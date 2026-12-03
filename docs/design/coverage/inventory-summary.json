@@ -1,0 +1,213 @@
+{
+  "commit": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+  "pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "page_counts": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    25
+  ],
+  "total_entries": 2025,
+  "groups": {
+    "apps": {
+      "blobs": 429,
+      "trees": 233
+    },
+    "rust/crates": {
+      "blobs": 558,
+      "trees": 137
+    },
+    "rust/apps": {
+      "blobs": 158,
+      "trees": 17
+    },
+    "rust/tests": {
+      "blobs": 14,
+      "trees": 11
+    },
+    "rust/xtask": {
+      "blobs": 51,
+      "trees": 3
+    },
+    "docs": {
+      "blobs": 162,
+      "trees": 7
+    },
+    "catalog": {
+      "blobs": 42,
+      "trees": 2
+    },
+    "contracts": {
+      "blobs": 50,
+      "trees": 6
+    },
+    "gateway": {
+      "blobs": 19,
+      "trees": 5
+    },
+    "infrastructure": {
+      "blobs": 31,
+      "trees": 16
+    },
+    "legal-and-policies": {
+      "blobs": 6,
+      "trees": 1
+    },
+    "scripts": {
+      "blobs": 5,
+      "trees": 1
+    },
+    ".github": {
+      "blobs": 16,
+      "trees": 2
+    },
+    ".walk": {
+      "blobs": 1,
+      "trees": 1
+    },
+    "root and other Rust entries": {
+      "blobs": 40,
+      "trees": 1
+    }
+  },
+  "scope": "aggregate inventory only; per-path evidence not retained",
+  "cargo_manifest_count": 71,
+  "batch386": {
+    "main_head": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "inventory_complete": true,
+    "directories": 443,
+    "blobs": 1582,
+    "inventory": "docs/design/coverage/repository-path-inventory.json",
+    "complete_semantic_source_review": false,
+    "path_evidence_count": 52
+  },
+  "batch387": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 36,
+    "documents_touched": 24
+  },
+  "batch388": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 12,
+    "documents_touched": 7
+  },
+  "batch389": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 15,
+    "documents_touched": 4
+  },
+  "batch390": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 8,
+    "documents_touched": 3
+  },
+  "batch391": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 9,
+    "documents_touched": 3
+  },
+  "batch392": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 13,
+    "documents_touched": 2
+  },
+  "batch393": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 12,
+    "documents_touched": 2
+  },
+  "batch394": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 12,
+    "documents_touched": 2
+  },
+  "batch395": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 11,
+    "documents_touched": 2
+  },
+  "batch396": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 12,
+    "documents_touched": 2
+  },
+  "batch397": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 11,
+    "documents_touched": 2
+  },
+  "batch398": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 8,
+    "documents_touched": 3
+  },
+  "batch399": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 11,
+    "documents_touched": 3
+  },
+  "batch400": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 9,
+    "documents_touched": 3
+  },
+  "batch401": {
+    "source_revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "tracked_paths": 2025,
+    "inspection_evidence_paths": 9,
+    "documents_touched": 3
+  }
+}

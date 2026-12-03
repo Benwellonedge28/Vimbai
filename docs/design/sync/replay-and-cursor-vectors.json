@@ -1,0 +1,146 @@
+{
+  "purpose": "Design-only page shape. Values use sync v2 decimal strings for exact cross-language vectors.",
+  "vectors": [
+    {
+      "prior": "0",
+      "high": "0",
+      "limit": 10,
+      "rows": [],
+      "expect": {
+        "page_end": "0",
+        "has_more": false
+      }
+    },
+    {
+      "prior": "0",
+      "high": "2",
+      "limit": 2,
+      "rows": [
+        "1",
+        "2"
+      ],
+      "expect": {
+        "page_end": "2",
+        "has_more": false
+      }
+    },
+    {
+      "prior": "0",
+      "high": "3",
+      "limit": 2,
+      "rows": [
+        "1",
+        "2",
+        "3"
+      ],
+      "expect": {
+        "page_end": "2",
+        "has_more": true
+      }
+    },
+    {
+      "prior": "2",
+      "high": "3",
+      "limit": 2,
+      "rows": [
+        "3"
+      ],
+      "expect": {
+        "page_end": "3",
+        "has_more": false
+      }
+    },
+    {
+      "prior": "3",
+      "high": "2",
+      "limit": 2,
+      "rows": [],
+      "expect": "PriorBeyondHighWater"
+    },
+    {
+      "prior": "0",
+      "high": "4",
+      "limit": 2,
+      "rows": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "expect": "TooManyRows"
+    },
+    {
+      "prior": "0",
+      "high": "1",
+      "limit": 2,
+      "rows": [
+        "2"
+      ],
+      "expect": "RowBeyondHighWater"
+    },
+    {
+      "prior": "0",
+      "high": "3",
+      "limit": 2,
+      "rows": [
+        "1",
+        "3"
+      ],
+      "expect": "Discontinuous"
+    },
+    {
+      "prior": "0",
+      "high": "4",
+      "limit": 2,
+      "rows": [
+        "1",
+        "2",
+        "4"
+      ],
+      "expect": "Discontinuous"
+    },
+    {
+      "prior": "0",
+      "high": "2",
+      "limit": 2,
+      "rows": [
+        "0",
+        "1"
+      ],
+      "expect": "Discontinuous"
+    },
+    {
+      "prior": "0",
+      "high": "4",
+      "limit": 2,
+      "rows": [
+        "1",
+        "2"
+      ],
+      "expect": "MissingTail"
+    },
+    {
+      "prior": "9223372036854775807",
+      "high": "9223372036854775807",
+      "limit": 1,
+      "rows": [],
+      "expect": {
+        "page_end": "9223372036854775807",
+        "has_more": false
+      }
+    },
+    {
+      "prior": "9223372036854775806",
+      "high": "9223372036854775807",
+      "limit": 1,
+      "rows": [
+        "9223372036854775807"
+      ],
+      "expect": {
+        "page_end": "9223372036854775807",
+        "has_more": false
+      }
+    }
+  ],
+  "additional_platform_case": "A limit equal to target usize::MAX returns LimitOverflow after the prior check."
+}

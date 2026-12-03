@@ -1,0 +1,3673 @@
+{
+  "commit": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+  "definition": "Every tracked Cargo package manifest and its declared dependency entries. Includes target predicates and workspace inheritance references. Per-path non-Cargo dependencies remain open.",
+  "manifests": {
+    "rust/apps/api-server/Cargo.toml": {
+      "package": "vimbai_api",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "futures-util",
+          "declaration": {
+            "version": "0.3",
+            "default-features": false,
+            "features": [
+              "std"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "analytics",
+          "declaration": {
+            "package": "vimbai_service_analytics",
+            "path": "../../crates/domains/analytics"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "advisory",
+          "declaration": {
+            "package": "vimbai_advisory",
+            "path": "../../crates/calculations/advisory"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "common",
+          "declaration": {
+            "package": "vimbai_common",
+            "path": "../../crates/common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "cost_accounting",
+          "declaration": {
+            "package": "vimbai_cost_accounting",
+            "path": "../../crates/calculations/cost_accounting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "store",
+          "declaration": {
+            "package": "vimbai_store",
+            "path": "../../crates/adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "tenancy",
+          "declaration": {
+            "package": "vimbai_tenancy",
+            "path": "../../crates/platform/tenancy"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "accounting",
+          "declaration": {
+            "package": "vimbai_service_accounting",
+            "path": "../../crates/domains/accounting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "budgeting_services",
+          "declaration": {
+            "package": "vimbai_service_budgeting",
+            "path": "../../crates/domains/budgeting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "costing",
+          "declaration": {
+            "package": "vimbai_service_costing",
+            "path": "../../crates/domains/costing"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "equity",
+          "declaration": {
+            "package": "vimbai_service_equity",
+            "path": "../../crates/domains/equity"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "equity_payroll",
+          "declaration": {
+            "package": "vimbai_equity_payroll",
+            "path": "../../crates/calculations/equity_payroll"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "calculation",
+          "declaration": {
+            "package": "vimbai_calculation_surface",
+            "path": "../../crates/application"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "finance",
+          "declaration": {
+            "package": "vimbai_service_finance",
+            "path": "../../crates/domains/finance"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "partnerships",
+          "declaration": {
+            "package": "vimbai_service_partnerships",
+            "path": "../../crates/domains/partnerships"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "npo",
+          "declaration": {
+            "package": "vimbai_service_npo",
+            "path": "../../crates/domains/npo"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "ledger",
+          "declaration": {
+            "package": "vimbai_ledger_services",
+            "path": "../../crates/kernel/ledger-services"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "receivables",
+          "declaration": {
+            "package": "vimbai_service_receivables",
+            "path": "../../crates/domains/receivables"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "tax_services",
+          "declaration": {
+            "package": "vimbai_service_tax",
+            "path": "../../crates/domains/taxation"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "payables",
+          "declaration": {
+            "package": "vimbai_service_payables",
+            "path": "../../crates/domains/payables"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "banking",
+          "declaration": {
+            "package": "vimbai_service_banking",
+            "path": "../../crates/domains/banking"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "reporting_services",
+          "declaration": {
+            "package": "vimbai_service_reporting",
+            "path": "../../crates/domains/reporting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "compliance",
+          "declaration": {
+            "package": "vimbai_service_compliance",
+            "path": "../../crates/domains/compliance"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "identity",
+          "declaration": {
+            "package": "vimbai_service_identity",
+            "path": "../../crates/domains/identity"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "mfa",
+          "declaration": {
+            "package": "vimbai_sso",
+            "path": "../../crates/platform/identity"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "book_sync",
+          "declaration": {
+            "package": "vimbai_service_offline_sync",
+            "path": "../../crates/platform/offline-sync"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "events",
+          "declaration": {
+            "package": "vimbai_service_events",
+            "path": "../../crates/platform/events"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "data",
+          "declaration": {
+            "package": "vimbai_service_data",
+            "path": "../../crates/domains/data"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "invoicing",
+          "declaration": {
+            "package": "vimbai_service_invoicing",
+            "path": "../../crates/domains/invoicing"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "automation",
+          "declaration": {
+            "package": "vimbai_automation",
+            "path": "../../crates/domains/automation"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "automation_hands",
+          "declaration": {
+            "package": "vimbai_automation_hands",
+            "path": "../../crates/application/automation-hands"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "multimodal",
+          "declaration": {
+            "package": "vimbai_service_multimodal",
+            "path": "../../crates/domains/multimodal"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "workflow",
+          "declaration": {
+            "package": "vimbai_service_workflow",
+            "path": "../../crates/domains/workflow"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "payroll",
+          "declaration": {
+            "package": "vimbai_service_payroll",
+            "path": "../../crates/domains/payroll"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "security_services",
+          "declaration": {
+            "package": "vimbai_service_security",
+            "path": "../../crates/domains/security"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "documents",
+          "declaration": {
+            "package": "vimbai_documents",
+            "path": "../../crates/platform/documents"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "alerts",
+          "declaration": {
+            "package": "vimbai_alerts",
+            "path": "../../crates/platform/alerts"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "notifications",
+          "declaration": {
+            "package": "vimbai_notifications",
+            "path": "../../crates/platform/notifications"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "webhooks",
+          "declaration": {
+            "package": "vimbai_webhooks",
+            "path": "../../crates/platform/webhooks"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "cache",
+          "declaration": {
+            "package": "vimbai_cache",
+            "path": "../../crates/platform/cache"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "audit_services",
+          "declaration": {
+            "package": "vimbai_service_audit",
+            "path": "../../crates/domains/audit"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "admin",
+          "declaration": {
+            "package": "vimbai_service_admin",
+            "path": "../../crates/platform/admin"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "integrations",
+          "declaration": {
+            "package": "vimbai_service_integrations",
+            "path": "../../crates/platform/integrations"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "payments",
+          "declaration": {
+            "package": "vimbai_service_payments",
+            "path": "../../crates/domains/payments"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "treasury",
+          "declaration": {
+            "package": "vimbai_service_treasury",
+            "path": "../../crates/domains/treasury"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "performance_measures",
+          "declaration": {
+            "package": "vimbai_performance_measures",
+            "path": "../../crates/calculations/performance_measures"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "treasury_fx",
+          "declaration": {
+            "package": "vimbai_treasury_fx",
+            "path": "../../crates/calculations/treasury_fx"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "group_accounting",
+          "declaration": {
+            "package": "vimbai_group_accounting",
+            "path": "../../crates/calculations/group_accounting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "assurance",
+          "declaration": {
+            "package": "vimbai_assurance",
+            "path": "../../crates/calculations/assurance"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "bridge",
+          "declaration": {
+            "package": "vimbai_bridge",
+            "path": "../../crates/adapters/wire"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "tax",
+          "declaration": {
+            "package": "vimbai_tax",
+            "path": "../../crates/calculations/tax"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "ifrs",
+          "declaration": {
+            "package": "vimbai_ifrs",
+            "path": "../../crates/calculations/ifrs"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "reporting",
+          "declaration": {
+            "package": "vimbai_reporting",
+            "path": "../../crates/calculations/reporting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "market_risk",
+          "declaration": {
+            "package": "vimbai_market_risk",
+            "path": "../../crates/calculations/market_risk"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "budgeting",
+          "declaration": {
+            "package": "vimbai_budgeting",
+            "path": "../../crates/calculations/budgeting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "ratios_statements",
+          "declaration": {
+            "package": "vimbai_ratios_statements",
+            "path": "../../crates/calculations/ratios_statements"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "assets",
+          "declaration": {
+            "package": "vimbai_assets",
+            "path": "../../crates/domains/assets"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "capital_valuation",
+          "declaration": {
+            "package": "vimbai_capital_valuation",
+            "path": "../../crates/calculations/capital_valuation"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "variance",
+          "declaration": {
+            "package": "vimbai_variance",
+            "path": "../../crates/calculations/variance"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "axum",
+          "declaration": {
+            "version": "0.7",
+            "features": [
+              "ws"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "base64",
+          "declaration": {
+            "version": "0.22"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "url",
+          "declaration": {
+            "version": "2"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "tokio",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "rt-multi-thread",
+              "macros",
+              "net",
+              "sync",
+              "time"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "chrono",
+          "declaration": {
+            "version": "0.4",
+            "default-features": false,
+            "features": [
+              "std",
+              "clock"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "getrandom",
+          "declaration": {
+            "version": "0.2"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "sha2",
+          "declaration": {
+            "version": "0.10"
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "vimbai_test_support",
+          "declaration": {
+            "path": "../../tests/support"
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "tower",
+          "declaration": {
+            "version": "0.5",
+            "features": [
+              "util"
+            ]
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "postgres",
+          "declaration": {
+            "version": "0.19",
+            "features": [
+              "with-serde_json-1"
+            ]
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "tokio-tungstenite",
+          "declaration": {
+            "version": "0.21"
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "futures-util",
+          "declaration": {
+            "version": "0.3",
+            "default-features": false,
+            "features": [
+              "std",
+              "sink"
+            ]
+          }
+        }
+      ]
+    },
+    "rust/apps/local-runtime/Cargo.toml": {
+      "package": "vimbai_local",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "api",
+          "declaration": {
+            "package": "vimbai_api",
+            "path": "../api-server"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "axum",
+          "declaration": {
+            "version": "0.7",
+            "features": [
+              "ws"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "chrono",
+          "declaration": {
+            "version": "0.4"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "preserve_order"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "sso",
+          "declaration": {
+            "package": "vimbai_sso",
+            "path": "../../crates/platform/identity"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_gateway",
+          "declaration": {
+            "path": "../../crates/adapters/gateway"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "tower",
+          "declaration": {
+            "version": "0.5",
+            "features": [
+              "util"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "tokio",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "rt-multi-thread",
+              "macros",
+              "net",
+              "sync",
+              "time"
+            ]
+          }
+        }
+      ]
+    },
+    "rust/apps/store-move/Cargo.toml": {
+      "package": "vimbai_store_move",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../crates/adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/apps/sync-server/Cargo.toml": {
+      "package": "vimbai_sync",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "api",
+          "declaration": {
+            "package": "vimbai_api",
+            "path": "../api-server"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "axum",
+          "declaration": {
+            "version": "0.7",
+            "features": [
+              "ws"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "chrono",
+          "declaration": {
+            "version": "0.4"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "preserve_order"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "sso",
+          "declaration": {
+            "package": "vimbai_sso",
+            "path": "../../crates/platform/identity"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "common",
+          "declaration": {
+            "package": "vimbai_common",
+            "path": "../../crates/common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_gateway",
+          "declaration": {
+            "path": "../../crates/adapters/gateway"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "tokio",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "rt-multi-thread",
+              "macros",
+              "net",
+              "sync",
+              "time"
+            ]
+          }
+        }
+      ]
+    },
+    "rust/apps/worker/Cargo.toml": {
+      "package": "vimbai_worker",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "automation",
+          "declaration": {
+            "package": "vimbai_automation",
+            "path": "../../crates/domains/automation"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "automation_hands",
+          "declaration": {
+            "package": "vimbai_automation_hands",
+            "path": "../../crates/application/automation-hands"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "common",
+          "declaration": {
+            "package": "vimbai_common",
+            "path": "../../crates/common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "notifications",
+          "declaration": {
+            "package": "vimbai_notifications",
+            "path": "../../crates/platform/notifications"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "offline_sync",
+          "declaration": {
+            "package": "vimbai_service_offline_sync",
+            "path": "../../crates/platform/offline-sync"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "store",
+          "declaration": {
+            "package": "vimbai_store",
+            "path": "../../crates/adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/adapters/database/Cargo.toml": {
+      "package": "vimbai_store",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "neo4j",
+          "declaration": {
+            "version": "0.2"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "rusqlite",
+          "declaration": {
+            "version": "0.42.0",
+            "features": [
+              "bundled"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "postgres",
+          "declaration": {
+            "version": "0.19",
+            "features": [
+              "with-serde_json-1"
+            ]
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "tempfile",
+          "declaration": {
+            "version": "3"
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "vimbai_test_support",
+          "declaration": {
+            "path": "../../../tests/support"
+          }
+        }
+      ]
+    },
+    "rust/crates/adapters/gateway/Cargo.toml": {
+      "package": "vimbai_gateway",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "axum",
+          "declaration": {
+            "version": "0.7",
+            "features": [
+              "ws"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "chrono",
+          "declaration": {
+            "version": "0.4"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "preserve_order"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "sso",
+          "declaration": {
+            "package": "vimbai_sso",
+            "path": "../../platform/identity"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "tower",
+          "declaration": {
+            "version": "0.5",
+            "features": [
+              "util"
+            ]
+          }
+        }
+      ]
+    },
+    "rust/crates/adapters/wire/Cargo.toml": {
+      "package": "vimbai_bridge",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "bigdecimal",
+          "declaration": {
+            "version": "0.4",
+            "features": [
+              "serde"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_advisory",
+          "declaration": {
+            "path": "../../calculations/advisory"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_budgeting",
+          "declaration": {
+            "path": "../../calculations/budgeting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_cost_accounting",
+          "declaration": {
+            "path": "../../calculations/cost_accounting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_assets",
+          "declaration": {
+            "path": "../../domains/assets"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_capital_valuation",
+          "declaration": {
+            "path": "../../calculations/capital_valuation"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_ifrs",
+          "declaration": {
+            "path": "../../calculations/ifrs"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_reporting",
+          "declaration": {
+            "path": "../../calculations/reporting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_ratios_statements",
+          "declaration": {
+            "path": "../../calculations/ratios_statements"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_tax",
+          "declaration": {
+            "path": "../../calculations/tax"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_treasury_fx",
+          "declaration": {
+            "path": "../../calculations/treasury_fx"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_group_accounting",
+          "declaration": {
+            "path": "../../calculations/group_accounting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_tax_reporting",
+          "declaration": {
+            "path": "../../calculations/tax_reporting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_performance_measures",
+          "declaration": {
+            "path": "../../calculations/performance_measures"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_market_risk",
+          "declaration": {
+            "path": "../../calculations/market_risk"
+          }
+        }
+      ]
+    },
+    "rust/crates/application/Cargo.toml": {
+      "package": "vimbai_calculation_surface",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_assets",
+          "declaration": {
+            "path": "../domains/assets"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_capital_valuation",
+          "declaration": {
+            "path": "../calculations/capital_valuation"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_service_finance",
+          "declaration": {
+            "path": "../domains/finance"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_service_treasury",
+          "declaration": {
+            "path": "../domains/treasury"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../adapters/database"
+          }
+        }
+      ]
+    },
+    "rust/crates/application/automation-hands/Cargo.toml": {
+      "package": "vimbai_automation_hands",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "automation",
+          "declaration": {
+            "package": "vimbai_automation",
+            "path": "../../domains/automation"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "accounting",
+          "declaration": {
+            "package": "vimbai_service_accounting",
+            "path": "../../domains/accounting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "assets",
+          "declaration": {
+            "package": "vimbai_assets",
+            "path": "../../domains/assets"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "common",
+          "declaration": {
+            "package": "vimbai_common",
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "store",
+          "declaration": {
+            "package": "vimbai_store",
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/advisory/Cargo.toml": {
+      "package": "vimbai_advisory",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/assurance/Cargo.toml": {
+      "package": "vimbai_assurance",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/budgeting/Cargo.toml": {
+      "package": "vimbai_budgeting",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/capital_valuation/Cargo.toml": {
+      "package": "vimbai_capital_valuation",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/cost_accounting/Cargo.toml": {
+      "package": "vimbai_cost_accounting",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_capital_valuation",
+          "declaration": {
+            "path": "../capital_valuation"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/equity_payroll/Cargo.toml": {
+      "package": "vimbai_equity_payroll",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/group_accounting/Cargo.toml": {
+      "package": "vimbai_group_accounting",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "indexmap",
+          "declaration": {
+            "version": "2.7.1",
+            "features": [
+              "serde"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/ifrs/Cargo.toml": {
+      "package": "vimbai_ifrs",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/market_risk/Cargo.toml": {
+      "package": "vimbai_market_risk",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "indexmap",
+          "declaration": {
+            "version": "2.7.1",
+            "features": [
+              "serde"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/performance_measures/Cargo.toml": {
+      "package": "vimbai_performance_measures",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "indexmap",
+          "declaration": {
+            "version": "2.7.1",
+            "features": [
+              "serde"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/ratios_statements/Cargo.toml": {
+      "package": "vimbai_ratios_statements",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/reporting/Cargo.toml": {
+      "package": "vimbai_reporting",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true,
+            "features": [
+              "preserve_order"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "indexmap",
+          "declaration": {
+            "version": "=2.7.1",
+            "features": [
+              "serde"
+            ]
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/tax/Cargo.toml": {
+      "package": "vimbai_tax",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/tax_reporting/Cargo.toml": {
+      "package": "vimbai_tax_reporting",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_reporting",
+          "declaration": {
+            "path": "../reporting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "indexmap",
+          "declaration": {
+            "version": "2.7.1",
+            "features": [
+              "serde"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/treasury_fx/Cargo.toml": {
+      "package": "vimbai_treasury_fx",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "bigdecimal",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/calculations/variance/Cargo.toml": {
+      "package": "vimbai_variance",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/common/Cargo.toml": {
+      "package": "vimbai_common",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "bigdecimal",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/accounting/Cargo.toml": {
+      "package": "vimbai_service_accounting",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_ledger_core",
+          "declaration": {
+            "path": "../../kernel/ledger-core",
+            "package": "vimbai-ledger-core"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_ledger_services",
+          "declaration": {
+            "path": "../../kernel/ledger-services"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/analytics/Cargo.toml": {
+      "package": "vimbai_service_analytics",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/assets/Cargo.toml": {
+      "package": "vimbai_assets",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/audit/Cargo.toml": {
+      "package": "vimbai_service_audit",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/automation/Cargo.toml": {
+      "package": "vimbai_automation",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "indexmap",
+          "declaration": {
+            "version": "2.7.1"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/banking/Cargo.toml": {
+      "package": "vimbai_service_banking",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_ledger_services",
+          "declaration": {
+            "path": "../../kernel/ledger-services"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/budgeting/Cargo.toml": {
+      "package": "vimbai_service_budgeting",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/compliance/Cargo.toml": {
+      "package": "vimbai_service_compliance",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/costing/Cargo.toml": {
+      "package": "vimbai_service_costing",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_cost_accounting",
+          "declaration": {
+            "path": "../../calculations/cost_accounting"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/data/Cargo.toml": {
+      "package": "vimbai_service_data",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/equity/Cargo.toml": {
+      "package": "vimbai_service_equity",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_ledger_services",
+          "declaration": {
+            "path": "../../kernel/ledger-services"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/finance/Cargo.toml": {
+      "package": "vimbai_service_finance",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/identity/Cargo.toml": {
+      "package": "vimbai_service_identity",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/invoicing/Cargo.toml": {
+      "package": "vimbai_service_invoicing",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/multimodal/Cargo.toml": {
+      "package": "vimbai_service_multimodal",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/npo/Cargo.toml": {
+      "package": "vimbai_service_npo",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_service_offline_sync",
+          "declaration": {
+            "path": "../../platform/offline-sync"
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/partnerships/Cargo.toml": {
+      "package": "vimbai_service_partnerships",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/payables/Cargo.toml": {
+      "package": "vimbai_service_payables",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/payments/Cargo.toml": {
+      "package": "vimbai_service_payments",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/payroll/Cargo.toml": {
+      "package": "vimbai_service_payroll",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/receivables/Cargo.toml": {
+      "package": "vimbai_service_receivables",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/reporting/Cargo.toml": {
+      "package": "vimbai_service_reporting",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/security/Cargo.toml": {
+      "package": "vimbai_service_security",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/taxation/Cargo.toml": {
+      "package": "vimbai_service_tax",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/treasury/Cargo.toml": {
+      "package": "vimbai_service_treasury",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_treasury_fx",
+          "declaration": {
+            "path": "../../calculations/treasury_fx"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/domains/workflow/Cargo.toml": {
+      "package": "vimbai_service_workflow",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/kernel/ledger-core/Cargo.toml": {
+      "package": "vimbai-ledger-core",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "sha2",
+          "declaration": {
+            "version": "0.10"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "hex",
+          "declaration": {
+            "version": "0.4"
+          }
+        }
+      ]
+    },
+    "rust/crates/kernel/ledger-services/Cargo.toml": {
+      "package": "vimbai_ledger_services",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai-ledger-core",
+          "declaration": {
+            "path": "../ledger-core"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/access-control/abac/Cargo.toml": {
+      "package": "vimbai_abac",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "indexmap",
+          "declaration": {
+            "version": "2.7.1"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/access-control/rbac/Cargo.toml": {
+      "package": "vimbai_rbac",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "indexmap",
+          "declaration": {
+            "version": "2.7.1"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/admin/Cargo.toml": {
+      "package": "vimbai_service_admin",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/alerts/Cargo.toml": {
+      "package": "vimbai_alerts",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/cache/Cargo.toml": {
+      "package": "vimbai_cache",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "package": "vimbai_store",
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/documents/Cargo.toml": {
+      "package": "vimbai_documents",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/events/Cargo.toml": {
+      "package": "vimbai_service_events",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_webhooks",
+          "declaration": {
+            "path": "../webhooks"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "tokio",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "sync",
+              "rt",
+              "time"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "lapin",
+          "declaration": {
+            "version": "2"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "futures-util",
+          "declaration": {
+            "version": "0.3",
+            "default-features": false,
+            "features": [
+              "std"
+            ]
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/identity/Cargo.toml": {
+      "package": "vimbai_sso",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "base64",
+          "declaration": {
+            "version": "0.22"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "chrono",
+          "declaration": {
+            "version": "0.4",
+            "default-features": false,
+            "features": [
+              "std",
+              "clock"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "hmac",
+          "declaration": {
+            "version": "0.12"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "indexmap",
+          "declaration": {
+            "version": "2.7.1"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "p256",
+          "declaration": {
+            "version": "0.13",
+            "features": [
+              "ecdsa"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "quick-xml",
+          "declaration": {
+            "version": "0.36"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "rsa",
+          "declaration": {
+            "version": "0.9",
+            "features": [
+              "sha2"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "sha2",
+          "declaration": {
+            "version": "0.10"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "sha1",
+          "declaration": {
+            "version": "0.10"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "getrandom",
+          "declaration": {
+            "version": "0.2"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "subtle",
+          "declaration": {
+            "version": "2"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "bcrypt",
+          "declaration": {
+            "version": "0.15"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "unicode-normalization",
+          "declaration": {
+            "version": "0.1"
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/integrations/Cargo.toml": {
+      "package": "vimbai_service_integrations",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/notifications/Cargo.toml": {
+      "package": "vimbai_notifications",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/offline-sync/Cargo.toml": {
+      "package": "vimbai_service_offline_sync",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/tenancy/Cargo.toml": {
+      "package": "vimbai_tenancy",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_service_offline_sync",
+          "declaration": {
+            "path": "../offline-sync"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "chrono",
+          "declaration": {
+            "version": "0.4",
+            "default-features": false,
+            "features": [
+              "std",
+              "clock"
+            ]
+          }
+        }
+      ]
+    },
+    "rust/crates/platform/webhooks/Cargo.toml": {
+      "package": "vimbai_webhooks",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "package": "vimbai_store",
+            "path": "../../adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "hmac",
+          "declaration": {
+            "version": "0.12"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "sha2",
+          "declaration": {
+            "version": "0.10"
+          }
+        }
+      ]
+    },
+    "rust/tests/financial-integrity/Cargo.toml": {
+      "package": "vimbai_financial_integrity",
+      "dependencies": [
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "vimbai-ledger-core",
+          "declaration": {
+            "path": "../../crates/kernel/ledger-core"
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../crates/common"
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "vimbai_service_accounting",
+          "declaration": {
+            "path": "../../crates/domains/accounting"
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../crates/adapters/database"
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "vimbai_service_treasury",
+          "declaration": {
+            "path": "../../crates/domains/treasury"
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "vimbai_service_costing",
+          "declaration": {
+            "path": "../../crates/domains/costing"
+          }
+        },
+        {
+          "kind": "dev-dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/tests/scale/Cargo.toml": {
+      "package": "vimbai_scale",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_common",
+          "declaration": {
+            "path": "../../crates/common"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai-ledger-core",
+          "declaration": {
+            "path": "../../crates/kernel/ledger-core"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "vimbai_store",
+          "declaration": {
+            "path": "../../crates/adapters/database"
+          }
+        },
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/tests/support/Cargo.toml": {
+      "package": "vimbai_test_support",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "postgres",
+          "declaration": {
+            "version": "0.19",
+            "features": [
+              "with-serde_json-1"
+            ]
+          }
+        }
+      ]
+    },
+    "rust/xtask/Cargo.toml": {
+      "package": "xtask",
+      "dependencies": [
+        {
+          "kind": "dependencies",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "workspace": true
+          }
+        }
+      ]
+    },
+    "rust/Cargo.toml": {
+      "package": null,
+      "dependencies": [
+        {
+          "kind": "workspace-inheritance",
+          "target": null,
+          "alias": "serde",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "derive"
+            ]
+          }
+        },
+        {
+          "kind": "workspace-inheritance",
+          "target": null,
+          "alias": "serde_json",
+          "declaration": {
+            "version": "1",
+            "features": [
+              "preserve_order"
+            ]
+          }
+        },
+        {
+          "kind": "workspace-inheritance",
+          "target": null,
+          "alias": "bigdecimal",
+          "declaration": {
+            "version": "0.4",
+            "features": [
+              "serde"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "storage_authority_order": [
+    "common exact value, identity vocabulary and application grant contract",
+    "tenancy policy and baseline RBAC/ABAC evaluator semantics",
+    "store semantic key, registered projection and atomic receipt",
+    "SQLite and PostgreSQL implementations",
+    "cross-backend and application-boundary conformance"
+  ],
+  "legacy_relationships_requiring_resolution": [
+    "ADR-010 versus per-Book membership fallback inside an organisation Book",
+    "legacy Book key, platform state, direct Graph facade and new authorization trust",
+    "API transport claims versus durable receipt replay",
+    "unreviewed authorities for ambiguous database kind aliases and wire endpoint policy"
+  ]
+}

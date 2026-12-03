@@ -1,0 +1,152 @@
+{
+  "purpose": "Design-only fixtures. Dummy envelope bytes test framing and do not represent accepted cryptographic envelopes.",
+  "sequences": [
+    {
+      "input": "0",
+      "accepted": true,
+      "canonical": "0"
+    },
+    {
+      "input": "1",
+      "accepted": true,
+      "canonical": "1"
+    },
+    {
+      "input": "9007199254740993",
+      "accepted": true,
+      "canonical": "9007199254740993"
+    },
+    {
+      "input": "9223372036854775807",
+      "accepted": true,
+      "canonical": "9223372036854775807"
+    },
+    {
+      "input": "9223372036854775808",
+      "accepted": false,
+      "canonical": null
+    },
+    {
+      "input": "01",
+      "accepted": false,
+      "canonical": null
+    },
+    {
+      "input": "",
+      "accepted": false,
+      "canonical": null
+    },
+    {
+      "input": "-0",
+      "accepted": false,
+      "canonical": null
+    },
+    {
+      "input": "+1",
+      "accepted": false,
+      "canonical": null
+    },
+    {
+      "input": "1e3",
+      "accepted": false,
+      "canonical": null
+    },
+    {
+      "input": " 1",
+      "accepted": false,
+      "canonical": null
+    },
+    {
+      "input": "1.0",
+      "accepted": false,
+      "canonical": null
+    },
+    {
+      "input": "١",
+      "accepted": false,
+      "canonical": null
+    },
+    {
+      "input": 1,
+      "accepted": false,
+      "canonical": null
+    },
+    {
+      "input": null,
+      "accepted": false,
+      "canonical": null
+    }
+  ],
+  "fingerprints": [
+    {
+      "input": {
+        "deployment_id": "deployment-test",
+        "actor_id": "actor-test",
+        "book_id": "book-test",
+        "request": {
+          "batch_id": "1fcbe16a-483f-4e5d-8ca2-cb20e9454578",
+          "device_id": "device-test",
+          "entries": [
+            {
+              "entry_id": "ad0c93fc-0f29-48db-b622-a63e261461cc",
+              "envelope": "AQID"
+            }
+          ]
+        }
+      },
+      "batch_frame_hex": "76696d6261692e73796e632e707573682e7632000000000f6465706c6f796d656e742d746573740000000a6163746f722d7465737400000009626f6f6b2d746573740000000b6465766963652d746573740000002431666362653136612d343833662d346535642d386361322d636232306539343534353738000000010000002461643063393366632d306632392d343864622d623632322d6136336532363134363163630000000301020300",
+      "entry_frame_hex": "76696d6261692e73796e632e656e7472792e7632000000000f6465706c6f796d656e742d7465737400000009626f6f6b2d746573740000000a6163746f722d746573740000000b6465766963652d746573740000002461643063393366632d306632392d343864622d623632322d6136336532363134363163630000000301020300",
+      "batch_sha256": "7f9c2c98e53bafae102cb8e5e4369b81341bcf72bb7df968558f945332766c79",
+      "entry_sha256": "2875f0dcd2aef439ad8c6fdc95a3b91adf44257da16f9ec95f72f146c0b44d0e",
+      "envelope_sha256": "039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81"
+    },
+    {
+      "input": {
+        "deployment_id": "deployment-test",
+        "actor_id": "actor-test",
+        "book_id": "book-test",
+        "request": {
+          "batch_id": "1fcbe16a-483f-4e5d-8ca2-cb20e9454578",
+          "device_id": "device-test",
+          "entries": [
+            {
+              "entry_id": "ad0c93fc-0f29-48db-b622-a63e261461cc",
+              "envelope": "AQID",
+              "claim": {
+                "record_key": "draft:α",
+                "revision": "9007199254740993"
+              }
+            }
+          ]
+        }
+      },
+      "batch_frame_hex": "76696d6261692e73796e632e707573682e7632000000000f6465706c6f796d656e742d746573740000000a6163746f722d7465737400000009626f6f6b2d746573740000000b6465766963652d746573740000002431666362653136612d343833662d346535642d386361322d636232306539343534353738000000010000002461643063393366632d306632392d343864622d623632322d61363365323631343631636300000003010203010000000864726166743aceb10000001039303037313939323534373430393933",
+      "entry_frame_hex": "76696d6261692e73796e632e656e7472792e7632000000000f6465706c6f796d656e742d7465737400000009626f6f6b2d746573740000000a6163746f722d746573740000000b6465766963652d746573740000002461643063393366632d306632392d343864622d623632322d61363365323631343631636300000003010203010000000864726166743aceb10000001039303037313939323534373430393933",
+      "batch_sha256": "335a8125e9d3aa371884a7444b1814acbdecb61667036cc45785640c531121d5",
+      "entry_sha256": "a0d6e03d2d597bc9b43b0c83b41f7e6abbbaf8345558996b262828d0b5e0116f",
+      "envelope_sha256": "039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81"
+    },
+    {
+      "input": {
+        "deployment_id": "deployment-test",
+        "actor_id": "actor-test",
+        "book_id": "book-test",
+        "request": {
+          "batch_id": "1fcbe16a-483f-4e5d-8ca2-cb20e9454578",
+          "device_id": "device-test",
+          "entries": [
+            {
+              "entry_id": "ad0c93fc-0f29-48db-b622-a63e261461cc",
+              "envelope": "AQIE"
+            }
+          ]
+        }
+      },
+      "batch_frame_hex": "76696d6261692e73796e632e707573682e7632000000000f6465706c6f796d656e742d746573740000000a6163746f722d7465737400000009626f6f6b2d746573740000000b6465766963652d746573740000002431666362653136612d343833662d346535642d386361322d636232306539343534353738000000010000002461643063393366632d306632392d343864622d623632322d6136336532363134363163630000000301020400",
+      "entry_frame_hex": "76696d6261692e73796e632e656e7472792e7632000000000f6465706c6f796d656e742d7465737400000009626f6f6b2d746573740000000a6163746f722d746573740000000b6465766963652d746573740000002461643063393366632d306632392d343864622d623632322d6136336532363134363163630000000301020400",
+      "batch_sha256": "6afc944a10fb356ffc5e03265f9451498b2af203234163e0bf84c840ba54e63b",
+      "entry_sha256": "9065301eae5084fd8f8b275175470946994bcdfe274c08b42752d3c000d94043",
+      "envelope_sha256": "d4b29a968c40173638ded8d174c86957afa211be479cee020dba5dfe127d91ca"
+    }
+  ]
+}

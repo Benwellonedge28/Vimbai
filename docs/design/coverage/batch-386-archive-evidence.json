@@ -1,0 +1,139 @@
+{
+  "verified_archives": [
+    {
+      "batch": 368,
+      "archive": "Vimbai-Comprehensive-System-Design-Stage-3-Batch-368.zip",
+      "archive_sha256": "85586da25a5c607431c79ab7e530dfc6ccf5be7e92d2930e9e183cbf8e1a6a3d",
+      "archive_bytes": 844589,
+      "entry_count": 71,
+      "crc_verified": true,
+      "numbered_architecture_headings": 382,
+      "last_heading_number": 382,
+      "manifests": [
+        {
+          "manifest": "Vimbai-Stage-3-Batch-368-manifest.json",
+          "observed_version": 2,
+          "manifest_sha256": "033be696f2ba8b363c91a93d4238cd7767136c7dcf3a0c54f991f6086750c903",
+          "archive_digest_matches": true,
+          "entries_match": true,
+          "entry_hash_mismatches": [],
+          "historical_annotations": []
+        },
+        {
+          "manifest": "Vimbai-Stage-3-Batch-368-manifest(1).json",
+          "observed_version": 0,
+          "manifest_sha256": "033be696f2ba8b363c91a93d4238cd7767136c7dcf3a0c54f991f6086750c903",
+          "archive_digest_matches": true,
+          "entries_match": true,
+          "entry_hash_mismatches": [],
+          "historical_annotations": []
+        }
+      ]
+    },
+    {
+      "batch": 384,
+      "archive": "Vimbai-Comprehensive-System-Design-Stage-3-Batch-384.zip",
+      "archive_sha256": "e50e3707814741d342b52b70f5066bd8ee24c4ffed6239dcab03c1b5a6aa0462",
+      "archive_bytes": 921931,
+      "entry_count": 106,
+      "crc_verified": true,
+      "numbered_architecture_headings": 398,
+      "last_heading_number": 398,
+      "manifests": [
+        {
+          "manifest": "Vimbai-Stage-3-Batch-384-manifest.json",
+          "observed_version": null,
+          "manifest_sha256": "d385700c1407b8d7857b23a4706046a1873f5779730f49e9e4550508249ba05c",
+          "archive_digest_matches": true,
+          "entries_match": true,
+          "entry_hash_mismatches": [],
+          "historical_annotations": [
+            "docs/design/components/rust/apps/local-runtime/src/main.rs.md",
+            "docs/architecture/comprehensive-system-design.md",
+            "docs/design/components/rust/apps/api-server/src/tenancy_gate.rs.md",
+            "docs/design/components/rust/apps/api-server/src/identity.rs.md",
+            "docs/design/components/rust/crates/adapters/database/src/write.rs.md",
+            "docs/design/coverage/status.json"
+          ]
+        },
+        {
+          "manifest": "Vimbai-Stage-3-Batch-384-manifest(1).json",
+          "observed_version": 0,
+          "manifest_sha256": "d385700c1407b8d7857b23a4706046a1873f5779730f49e9e4550508249ba05c",
+          "archive_digest_matches": true,
+          "entries_match": true,
+          "entry_hash_mismatches": [],
+          "historical_annotations": [
+            "docs/design/components/rust/apps/local-runtime/src/main.rs.md",
+            "docs/architecture/comprehensive-system-design.md",
+            "docs/design/components/rust/apps/api-server/src/tenancy_gate.rs.md",
+            "docs/design/components/rust/apps/api-server/src/identity.rs.md",
+            "docs/design/components/rust/crates/adapters/database/src/write.rs.md",
+            "docs/design/coverage/status.json"
+          ]
+        }
+      ]
+    },
+    {
+      "batch": 385,
+      "archive": "Vimbai-Comprehensive-System-Design-Stage-3-Batch-385.zip",
+      "archive_sha256": "b297b8556b08455912e9838dd4ec4c7d0c9b8f5b97bcdecbfcca5521a9b89d92",
+      "archive_bytes": 924558,
+      "entry_count": 106,
+      "crc_verified": true,
+      "numbered_architecture_headings": 399,
+      "last_heading_number": 399,
+      "manifests": [
+        {
+          "manifest": "Vimbai-Stage-3-Batch-385-manifest.json",
+          "observed_version": 0,
+          "manifest_sha256": "0d779d2c33e7efa75bab45b436bf642c1d1f7ee5ed151bc6578a1cdcce9a6353",
+          "archive_digest_matches": true,
+          "entries_match": true,
+          "entry_hash_mismatches": [],
+          "historical_annotations": [
+            "docs/design/components/rust/apps/local-runtime/src/main.rs.md",
+            "docs/architecture/comprehensive-system-design.md",
+            "docs/design/components/rust/apps/api-server/src/tenancy_gate.rs.md",
+            "docs/design/components/rust/apps/api-server/src/identity.rs.md",
+            "docs/design/components/rust/crates/adapters/database/src/write.rs.md",
+            "docs/design/coverage/status.json"
+          ]
+        },
+        {
+          "manifest": "Vimbai-Stage-3-Batch-385-manifest(1).json",
+          "observed_version": 0,
+          "manifest_sha256": "0d779d2c33e7efa75bab45b436bf642c1d1f7ee5ed151bc6578a1cdcce9a6353",
+          "archive_digest_matches": true,
+          "entries_match": true,
+          "entry_hash_mismatches": [],
+          "historical_annotations": [
+            "docs/design/components/rust/apps/local-runtime/src/main.rs.md",
+            "docs/architecture/comprehensive-system-design.md",
+            "docs/design/components/rust/apps/api-server/src/tenancy_gate.rs.md",
+            "docs/design/components/rust/apps/api-server/src/identity.rs.md",
+            "docs/design/components/rust/crates/adapters/database/src/write.rs.md",
+            "docs/design/coverage/status.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "retained_batch_369_report_on_368": [
+    "docs/design/components/rust/apps/local-runtime/src/main.rs.md",
+    "docs/architecture/comprehensive-system-design.md",
+    "docs/design/components/rust/apps/api-server/src/tenancy_gate.rs.md",
+    "docs/design/components/rust/apps/api-server/src/identity.rs.md",
+    "docs/design/components/rust/crates/adapters/database/src/write.rs.md",
+    "docs/design/coverage/status.json"
+  ],
+  "retained_batch_385_report_on_384": [
+    "docs/design/components/rust/apps/local-runtime/src/main.rs.md",
+    "docs/architecture/comprehensive-system-design.md",
+    "docs/design/components/rust/apps/api-server/src/tenancy_gate.rs.md",
+    "docs/design/components/rust/apps/api-server/src/identity.rs.md",
+    "docs/design/components/rust/crates/adapters/database/src/write.rs.md",
+    "docs/design/coverage/status.json"
+  ],
+  "historical_copies_status": "The reports remain preserved. Current saved copies verify. Earlier bytes and cause of mismatch have not been established."
+}

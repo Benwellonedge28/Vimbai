@@ -1,0 +1,12 @@
+# Identity rejection contract
+Status: D2 candidate; target D4. Source blob 432137d4e64d7ceed8762bcd8188d7a930532239.
+Owns stable authentication error mapping, not authorization decisions, translations or audit persistence. Existing SsoError uses MessageKey, Locale and MessageCatalogue from i18n.
+
+## Interface
+Preserve code(), status_code(), localized(), to_json() and std::error::Error compatibility. Proposed private diagnostic field replaces public arbitrary detail after consumer migration. Introduce `PublicAuthError { code: &'static str, message: String, status: u16 }` and `public_response(&self, locale: &Locale)->PublicAuthError`. Diagnostic evidence is a separate typed record with correlation ID and allowlisted reason fields, accessible only to scoped audit authority. No token, password, OTP, recovery code, raw assertion or secret in Display, Debug, public JSON or logs. Existing with_detail must sanitize or be deprecated and removed after callers migrate.
+
+## Behaviour
+Map existing MessageKey codes without renaming. Public credential failures use a uniform authentication rejection response where account enumeration is possible; preserve specific internal code in protected audit. Configuration errors visible only to authorized administrators. HTTP mapping remains 401 authentication, 403 authenticated denial, 400 malformed request/configuration where safe; infrastructure unavailability maps to 503 at runtime adapter. Never turn errors into grants. Localized text must not alter machine decisions. Public JSON retains detail/code fields for compatibility; detail contains only approved catalogue text. Escape at rendering boundary, not by concatenating untrusted diagnostic text. Bound diagnostic storage by deployment resource policy, never silently drop mandatory security evidence; affected sensitive operation fails safely when evidence cannot be persisted. No global logging, network, secrets or storage in pure error mapping. Independent organisation audit scope; offline diagnostics follow same redaction.
+
+## Acceptance
+E1 stable codes unchanged; E2 secret sentinel absent from public JSON/Display/Debug; E3 attacker-controlled issuer text cannot inject log lines; E4 unknown account and wrong password indistinguishable publicly; E5 locale changes text only; E6 unavailable audit sink cannot grant protected operation; E7 cross-Book diagnostic access denied; E8 malformed locale falls back deterministically. Verify i18n keys, all constructors, HTTP adapters and audit owner before D4. No runtime tests executed.
