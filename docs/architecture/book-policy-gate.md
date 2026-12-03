@@ -4,7 +4,7 @@ Baseline `728f9a22a5371f40fce7278c31566f8a074f2884`. Roadmap P12, ADR-014 and AD
 
 ## Existing behavior
 
-`rust/xtask/src/safety.rs` runs source checks, and `rust/xtask/src/boundaries.rs::ledger_authority_outside_the_kernel` checks ownership of posting. `rust/crates/domains/accounting/src/measures.rs` stores measures as `BookMeasure` rows. `rust/crates/domains/accounting/src/progress.rs` computes a fixed compatibility response. The rule protecting Book policy still lacks its requested gate.
+`rust/xtask/src/safety.rs` runs source checks, and `rust/xtask/src/boundaries.rs::ledger_authority_outside_the_kernel` checks ownership of posting. `rust/crates/domains/accounting/src/measures.rs` stores measures as `BookMeasure` rows. `rust/crates/domains/accounting/src/progress.rs` computes a fixed compatibility response. The account-number ratchet in `rust/xtask/src/business_words.rs` and the role checks in `rust/xtask/src/vocabulary.rs` already cover part of ADR-014. The remaining work is the syntax-aware policy check and the compatibility-response guard. The HTTP test `a_measure_a_person_adds_is_a_row_that_can_be_taken_away` already proves that a Book-owned measure can be added, read and removed without editing a handler.
 
 ## Implementation
 

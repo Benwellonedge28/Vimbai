@@ -6,6 +6,9 @@ publish = false
 description = "Repository tooling: the generators and gates that outlived the Python scripts"
 
 [dependencies]
-serde_json = { workspace = true }
+proc-macro2 = { version = "1", features = ["span-locations"] }
+serde.workspace = true
+serde_json.workspace = true
+syn = { version = "2", features = ["full", "visit"] }
 
 [dev-dependencies]

@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use xtask::safety;
+use xtask::{book_policy, safety};
 
 fn repository() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -161,4 +161,124 @@ fn python_in_the_repository_is_reported_and_absent_from_this_one() {
         .any(|problem| problem.contains("requirements-test.txt")));
 
     std::fs::remove_dir_all(&scratch).expect("the scratch directory goes");
+}
+
+const RULES_FILE: &str = "rust/xtask/tests/fixtures/book-policy/rules.json";
+const PROGRESS_FILE: &str = "rust/crates/domains/accounting/src/progress.rs";
+const ACCOUNTING_FILE: &str = "rust/crates/domains/accounting/src/lib.rs";
+
+fn policy_repository(name: &str) -> (PathBuf, serde_json::Value) {
+    let root = scratch(name);
+    for directory in book_policy::SOURCE_ROOTS {
+        write(&root, &format!("{directory}/lib.rs"), "fn book() {}\n");
+    }
+    write(
+        &root,
+        PROGRESS_FILE,
+        include_str!("../../crates/domains/accounting/src/progress.rs"),
+    );
+    let mut rules: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/book-policy/rules.json"))
+            .expect("Book policy fixture");
+    rules["legacy"] = serde_json::json!({});
+    rules["default_sources"] = serde_json::json!([]);
+    write(&root, RULES_FILE, &rules.to_string());
+    (root, rules)
+}
+
+#[test]
+fn the_book_policy_gate_holds_on_the_actual_repository() {
+    let report =
+        book_policy::check(&repository()).expect("read the Book policy and production sources");
+    assert!(report.files > book_policy::SOURCE_ROOTS.len());
+    assert!(report.findings.is_empty(), "{:#?}", report.findings);
+}
+
+#[test]
+fn refuses_book_specific_literals_in_production_branches() {
+    let (root, _) = policy_repository("book-policy-protected-literals");
+    write(
+        &root,
+        ACCOUNTING_FILE,
+        r#"fn report(currency: &str) -> bool {
+            match currency {
+                "ZWL" => true,
+                other => other.eq_ignore_ascii_case("USD"),
+            }
+        }"#,
+    );
+    let report = book_policy::check(&root).expect("valid Rust and fixture");
+    assert_eq!(report.findings.len(), 2, "{:#?}", report.findings);
+    assert!(report.findings[0].contains("src/lib.rs:3: Book-specific literal \"ZWL\""));
+    assert!(report.findings[1].contains("Read the currency from this Book"));
+    std::fs::remove_dir_all(root).expect("remove the fixture repository");
+}
+
+#[test]
+fn accepts_default_data_tests_and_protocol_literals() {
+    let (root, mut rules) = policy_repository("book-policy-permitted-literals");
+    let chart = "rust/crates/domains/accounting/src/chart.rs";
+    rules["default_sources"] = serde_json::json!([chart]);
+    write(&root, RULES_FILE, &rules.to_string());
+    write(
+        &root,
+        chart,
+        r#"fn default_money() { let currency = "USD"; }"#,
+    );
+    write(
+        &root,
+        ACCOUNTING_FILE,
+        r#"// let currency = "USD";
+        #[cfg(all(test, feature = "fixture"))]
+        mod fixtures {
+            fn data() { let currency = "USD"; }
+        }
+        fn read(fields: &serde_json::Value) {
+            let currency = fields.get("currency");
+            let date = "2026-01-01";
+            let zero = "0";
+        }"#,
+    );
+    let report = book_policy::check(&root).expect("valid Rust and fixture");
+    assert!(report.findings.is_empty(), "{:#?}", report.findings);
+    std::fs::remove_dir_all(root).expect("remove the fixture repository");
+}
+
+#[test]
+fn fails_when_scan_is_empty_or_a_baseline_entry_is_stale() {
+    let (root, mut rules) = policy_repository("book-policy-stale-and-empty");
+    rules["legacy"] = serde_json::json!({
+        "rust/crates/domains/accounting/src/lib.rs::book::usd": "Test exception"
+    });
+    write(&root, RULES_FILE, &rules.to_string());
+    let report = book_policy::check(&root).expect("valid Rust and fixture");
+    assert_eq!(report.findings.len(), 1, "{:#?}", report.findings);
+    assert!(report.findings[0].contains("stale exception"));
+    std::fs::remove_dir_all(root.join(book_policy::SOURCE_ROOTS[2])).expect("empty a source root");
+    let error = book_policy::check(&root)
+        .err()
+        .expect("an empty scan must fail");
+    assert!(error.contains("no Rust production sources read"), "{error}");
+    std::fs::remove_dir_all(root).expect("remove the fixture repository");
+}
+
+#[test]
+fn rejects_new_compatibility_fields_and_invalid_source() {
+    let (root, _) = policy_repository("book-policy-progress-compatibility");
+    let progress = std::fs::read_to_string(root.join(PROGRESS_FILE)).expect("read fixture");
+    let progress = progress.replacen(
+        "\"total\": wire(&cash)",
+        "\"total\": wire(&cash), \"custom_margin\": 0",
+        1,
+    );
+    write(&root, PROGRESS_FILE, &progress);
+    let report = book_policy::check(&root).expect("valid Rust and fixture");
+    assert_eq!(report.findings.len(), 1, "{:#?}", report.findings);
+    assert!(report.findings[0].contains("cash.custom_margin"));
+    write(&root, PROGRESS_FILE, "fn incomplete(");
+    let error = book_policy::check(&root)
+        .err()
+        .expect("invalid source must fail");
+    assert!(error.contains(PROGRESS_FILE), "{error}");
+    std::fs::remove_dir_all(root).expect("remove the fixture repository");
 }

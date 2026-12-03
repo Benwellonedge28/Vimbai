@@ -133,3 +133,42 @@ ADR-006.
 
 
 - [Batch 388 continuation](design/coverage/batch-388.md) records confirmed tenancy decisions and client/server synchronization readiness.
+
+### Design reference directories
+
+- `design/components/apps/flutter/lib/features/books/data/`
+- `design/components/apps/flutter/lib/features/organisations/data/`
+- `design/components/apps/flutter/test/features/books/`
+- `design/components/contracts/openapi/v1/domains/`
+- `design/components/gateway/go/middleware/`
+- `design/components/rust/`
+- `design/components/rust/apps/api-server/src/`
+- `design/components/rust/apps/local-runtime/src/`
+- `design/components/rust/apps/store-move/src/`
+- `design/components/rust/apps/sync-server/src/`
+- `design/components/rust/crates/adapters/database/`
+- `design/components/rust/crates/adapters/database/src/`
+- `design/components/rust/crates/adapters/database/tests/`
+- `design/components/rust/crates/adapters/database/tests/conformance/`
+- `design/components/rust/crates/adapters/gateway/`
+- `design/components/rust/crates/adapters/gateway/src/`
+- `design/components/rust/crates/adapters/wire/src/`
+- `design/components/rust/crates/common/`
+- `design/components/rust/crates/common/src/`
+- `design/components/rust/crates/domains/security/src/`
+- `design/components/rust/crates/platform/access-control/abac/`
+- `design/components/rust/crates/platform/access-control/abac/src/`
+- `design/components/rust/crates/platform/access-control/rbac/`
+- `design/components/rust/crates/platform/access-control/rbac/src/`
+- `design/components/rust/crates/platform/identity/`
+- `design/components/rust/crates/platform/identity/src/`
+- `design/components/rust/crates/platform/offline-sync/src/`
+- `design/components/rust/crates/platform/tenancy/`
+- `design/components/rust/crates/platform/tenancy/src/`
+- `design/mandates/`
+- `design/rust/crates/platform/identity/`
+- `design/rust/crates/platform/identity/src/`
+- `design/security/identity/`
+- `design/security/threat-modelling/`
+- `design/security/zero-trust/`
+- `design/sync/`

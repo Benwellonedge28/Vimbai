@@ -604,7 +604,7 @@ fn the_documentation_index_names_every_document_and_runs_only_commands_that_exis
     std::fs::write(scratch.join("docs/domains/ledger.md"), "# a page\n").expect("a page");
     std::fs::write(
         scratch.join("docs/README.md"),
-        "One page per domain, 1 pages, in `domains/`, and the decisions in `decisions/`. Run `cargo run -p xtask -- gateway`.\n",
+        "One page per domain, 1 pages, in `domains/`, including the [ledger page](domains/ledger.md), and the decisions in `decisions/`. Run `cargo run -p xtask -- gateway`.\n",
     )
     .expect("an honest index");
     assert_eq!(
@@ -615,10 +615,16 @@ fn the_documentation_index_names_every_document_and_runs_only_commands_that_exis
 
     std::fs::write(
         scratch.join("docs/README.md"),
-        "One page per domain, 3 pages, in `domains/`. Run `cargo run -p xtask -- imaginary`.\n",
+        "One page per domain, 3 pages, in `domains/`. The [missing page](domains/missing.md) moved. Run `cargo run -p xtask -- imaginary`.\n",
     )
     .expect("an index that has drifted");
     let drifted = documentation::documentation_index(&scratch);
+    assert!(
+        drifted.iter().any(|problem| {
+            problem == "docs/README.md names docs/domains/missing.md, which does not exist"
+        }),
+        "a broken Markdown link was not reported using its destination: {drifted:?}"
+    );
     assert!(
         drifted.iter().any(|problem| problem.contains("imaginary")),
         "a documented command that does not exist went unnoticed: {drifted:?}"
