@@ -39,9 +39,11 @@ pull request.
 | 015 | A ledger is created when a posting needs it, and control accounts are never invented |
 | 016 | A rule's step reaches the engine, and a Book opens with the clock's work already done |
 | 017 | A measure is a row in the Book, built from six sources and checked against the Book's own chart |
+| 018 | An account is found by its purpose, not by its name |
 
 ## Architecture
 
+- `architecture/comprehensive-system-design.md` - proposed master architectural specification v2.0.0, Draft — Stage 1; subject to existing binding decisions and further verification.
 - `architecture/overview.md` - **start here.** The platform as built: one engine, what each binary may and may not do,
   the crate families, how money is carried, where the tree differs from the design document and why.
 - `architecture/system-boundaries.md` - what each layer owns, and where one part stops and the next begins.
@@ -119,3 +121,15 @@ the catalogue does not have, or if a page leaves out one of its own prefixes.
 Who to call: the runbook says what is wrong and what to do about it, but an escalation path is a fact about an
 organisation rather than about this repository. Compliance detail beyond financial integrity. Anything belonging to Vimbai Pay or the developer platform, which are out of scope by ADR-005 and
 ADR-006.
+
+
+## Cumulative design checkpoint
+
+- [Batch 386 continuation checkpoint](design/coverage/batch-386.md) indexes the source-grounded storage, wire and access-control supplements.
+- [Cumulative design index](design/DESIGN.md) describes the design overlay and its coverage registries.
+
+
+- [Batch 387 continuation](design/coverage/batch-387.md) records tenancy, access-policy and sync specifications, with readiness tracked per work package.
+
+
+- [Batch 388 continuation](design/coverage/batch-388.md) records confirmed tenancy decisions and client/server synchronization readiness.

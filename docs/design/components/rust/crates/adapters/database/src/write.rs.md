@@ -1,0 +1,13 @@
+# rust/crates/adapters/database/src/write.rs
+
+Status: D2 candidate; local unclaimed design draft. Target D4.
+Source commit: `0801fdb6807c99f985a6a8ace878cf9de42345c6`; blob `04dc40e8ec93f7c924a1f380620931fb4ae7b1dd`. Full source inspected in Batch 368. Proposed contracts below are not implemented or frozen.
+
+## Ownership and evidence
+`store_record<G: Graph + ?Sized>(graph: &G, scope: &BookScope, kind: RecordKind, body: Value) -> Result<Value, StoreError>` calls `Records::create` and `created_record`. `remember` clones request and fills missing response fields from it. These are single-record helpers, not evidence of a multi-record atomic transaction. Echoed fields are not proof of persistence. Owns write response projection only; Graph/Records own persistence, identity owns credential semantics.
+
+## Proposed contract
+Retain compatibility helper for non-sensitive legacy responses only after caller audit. Introduce typed committed receipt projection at existing storage authority, not a second transaction engine. Conceptual `project_committed(receipt: &CommittedRecord, projection: &ResponseProjection) -> Result<Value, StoreError>` accepts only persisted values and explicitly authorized public fields. `CommittedRecord` must originate from successful commit, cannot be deserialized from caller input. Distinguish request echo metadata from persisted state in versioned wire contract. Never use `remember` for credentials, grants, challenges, audit evidence or financial posting receipts. No secret in response, debug or error. Scope is trusted and immutable; enforce record kind and scope at storage boundary. Unknown commit outcome returns indeterminate with operation ID; retry queries durable receipt before repeating. No successful receipt on partial write. Configurable size and concurrency budgets; no silent truncation. Atomic challenge consumption, session issuance and audit outbox require actual backend transaction proof, not chained helper calls. Offline same invariants; replicas must not redeem same challenge independently.
+
+## Acceptance and freeze
+WR01 persisted fields match readback. WR02 omitted request field never appears as committed evidence. WR03 sensitive fields excluded. WR04 cross-scope write refused. WR05 failed commit yields no receipt. WR06 ambiguous commit resolved by idempotent lookup. WR07 oversized input rejected without mutation. WR08 concurrent redemption at most one success. WR09 audit failure rolls back protected mutation. WR10 adapter parity across supported backends. Freeze blocked by Graph/Records, backend and caller inspection; no new transaction API asserted to exist.

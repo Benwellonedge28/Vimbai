@@ -1,0 +1,2243 @@
+{
+  "base_commit": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+  "reported_tree_entries": 2025,
+  "root_pages_reviewed": [
+    1,
+    21
+  ],
+  "inventory_complete": true,
+  "historical_sections": 415,
+  "new_foundation_documents": 13,
+  "source_specific_documents_added": 17,
+  "frozen": 0,
+  "blocked": [
+    "executable source reads",
+    "nested instructions",
+    "full inventory",
+    "conformance"
+  ],
+  "inventory_pages_retrieved": 21,
+  "inventory_entries_reported": 2025,
+  "inventory_path_registry_complete": true,
+  "latest_batch": 401,
+  "governance_contracts_added": 3,
+  "dependency_graph_verified": false,
+  "design_freeze_approved": false,
+  "threat_modelling_documents_added": 4,
+  "threat_modelling_readiness": "D2 candidate",
+  "zero_trust_documents_added": 3,
+  "zero_trust_readiness": "D2 candidate",
+  "target_readiness": "D4",
+  "identity_documents_added": 3,
+  "identity_readiness": "D2 candidate",
+  "identity_foundations": {
+    "clock.rs": "D2 candidate",
+    "error.rs": "D2 candidate",
+    "Cargo.toml": "D1 candidate",
+    "crypto.rs": "D2 candidate",
+    "password.rs": "D2 candidate",
+    "i18n.rs": "D2 candidate",
+    "totp.rs": "D2 candidate",
+    "jose.rs": "D2 candidate",
+    "claims.rs": "D2 candidate",
+    "discovery.rs": "D2 candidate",
+    "idp.rs": "D2 candidate",
+    "saml.rs": "D2 candidate",
+    "session.rs": "D2 candidate",
+    "store.rs": "D2 candidate",
+    "accounts.rs": "D2 candidate",
+    "mfa.rs": "D2 candidate",
+    "recovery.rs": "D2 candidate",
+    "lib.rs": "D2 candidate"
+  },
+  "batch365_blockers": [
+    "remaining accounts and MFA source",
+    "nested instructions",
+    "transaction adapters",
+    "runtime consumers",
+    "mirror path reconciliation"
+  ],
+  "identity_mirror_reconciled": true,
+  "batch366_blockers": [
+    "remaining accounts tests",
+    "fixtures and tests inventory",
+    "nested instructions",
+    "transaction adapters",
+    "runtime consumers",
+    "canonical types"
+  ],
+  "identity_conformance_documents_added": 3,
+  "identity_tests_source_review": "complete",
+  "identity_accounts_source_review": "complete",
+  "batch368_documents_added": 3,
+  "batch368_acceptance_criteria": 34,
+  "batch368_blockers": [
+    "nested instructions",
+    "API identity and gateway consumers",
+    "Graph/Records and backend transaction guarantees",
+    "canonical types",
+    "runtime conformance"
+  ],
+  "batch369_previous_manifest_mismatch": [
+    "docs/design/components/rust/apps/local-runtime/src/main.rs.md",
+    "docs/architecture/comprehensive-system-design.md",
+    "docs/design/components/rust/apps/api-server/src/tenancy_gate.rs.md",
+    "docs/design/components/rust/apps/api-server/src/identity.rs.md",
+    "docs/design/components/rust/crates/adapters/database/src/write.rs.md",
+    "docs/design/coverage/status.json"
+  ],
+  "batch369_documents_added": 3,
+  "batch369_acceptance_criteria": 30,
+  "batch369_blockers": [
+    "full SQLite and PostgreSQL source review",
+    "Graph and migrations contracts",
+    "tenancy consumers",
+    "nested instructions",
+    "runtime conformance"
+  ],
+  "batch370_documents_added": 2,
+  "batch370_acceptance_criteria": 30,
+  "batch370_blockers": [
+    "remaining database lib.rs source",
+    "full SQLite/PostgreSQL review",
+    "migration SQL and consumers",
+    "nested instructions",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch371_documents_added": 3,
+  "batch371_acceptance_criteria": 30,
+  "batch371_blockers": [
+    "remaining database lib.rs and backend source",
+    "consumer reconciliation",
+    "nested instructions",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch372_documents_added": 3,
+  "batch372_acceptance_criteria": 30,
+  "batch372_blockers": [
+    "common Money and wire contracts",
+    "remaining database source and consumers",
+    "nested instructions",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch373_documents_added": 3,
+  "batch373_acceptance_criteria": 30,
+  "batch373_blockers": [
+    "remaining lib.rs, fake.rs and backend review",
+    "Money and wire contracts",
+    "workspace features and consumers",
+    "nested instructions",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch374_documents_added": 2,
+  "batch374_acceptance_criteria": 24,
+  "batch374_blockers": [
+    "Money remaining tests and consumers",
+    "database lib.rs and backend complete review",
+    "nested instructions",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch375_documents_added": 3,
+  "batch375_acceptance_criteria": 30,
+  "money_source_review": "complete",
+  "batch375_blockers": [
+    "FX and ISO catalogue review",
+    "consumer and wire reconciliation",
+    "database backend and lib.rs review",
+    "nested instructions",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch376_documents_added": 4,
+  "batch376_acceptance_criteria": 38,
+  "batch376_blockers": [
+    "consumer and accounting policy reconciliation",
+    "remaining common and database source review",
+    "nested instructions",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch377_documents_added": 4,
+  "batch377_acceptance_criteria": 40,
+  "batch377_blockers": [
+    "dates.rs and iso_currencies.rs",
+    "workspace manifest and lockfile",
+    "consumer and nested instruction reconciliation",
+    "remaining database source",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch378_documents_added": 4,
+  "batch378_acceptance_criteria": 32,
+  "batch378_blockers": [
+    "workspace manifest and lockfile",
+    "consumer and wire reconciliation",
+    "nested instructions",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch379_documents_added": 2,
+  "batch379_acceptance_criteria": 20,
+  "batch379_blockers": [
+    "remaining lockfile and database lib.rs source",
+    "consumer and wire reconciliation",
+    "native workspace and CI review",
+    "nested instructions",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch380_documents_added": 1,
+  "batch380_acceptance_criteria": 12,
+  "batch380_blockers": [
+    "remaining database lib.rs and backend review",
+    "lockfile remainder",
+    "wire and native workspace review",
+    "nested instructions",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch381_documents_added": 1,
+  "batch381_acceptance_criteria": 14,
+  "batch381_blockers": [
+    "remaining database lib.rs and backend source",
+    "lockfile and wire review",
+    "consumer and nested instruction reconciliation",
+    "runtime conformance",
+    "historical Batch 368 manifest discrepancy"
+  ],
+  "batch382_documents_expanded": 1,
+  "batch382_acceptance_criteria": 14,
+  "batch382_blockers": [
+    "database remaining source and backend review",
+    "consumer and nested instructions",
+    "lockfile and wire review",
+    "historical Batch 368 manifest discrepancy",
+    "runtime conformance"
+  ],
+  "batch383_documents_expanded": 1,
+  "batch383_acceptance_criteria": 14,
+  "batch383_blockers": [
+    "remaining database source 96001–109700 and backend review",
+    "consumer and nested instruction reconciliation",
+    "lockfile and wire review",
+    "historical Batch 368 manifest discrepancy",
+    "runtime conformance"
+  ],
+  "batch384_documents_expanded": 1,
+  "batch384_acceptance_criteria": 16,
+  "batch384_blockers": [
+    "earlier partially inspected lib.rs ranges and backend review",
+    "consumer and nested instruction reconciliation",
+    "lockfile and wire review",
+    "historical Batch 368 manifest discrepancy",
+    "runtime conformance"
+  ],
+  "batch385_documents_expanded": 1,
+  "batch385_acceptance_criteria": 20,
+  "batch385_sqlite_reviewed_characters": 24000,
+  "batch385_blockers": [
+    "remaining SQLite source",
+    "PostgreSQL parity",
+    "consumer and nested instructions",
+    "lockfile audit",
+    "historical Batch 368 manifest discrepancy",
+    "runtime conformance"
+  ],
+  "batch386": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "reviewed_path_evidence": {
+      ".github/workflows/library-ci.yml": {
+        "git_object": "9557cf5f6560d355cb7c1198d3c6c91735ff92e8",
+        "scope": "PostgreSQL service configuration inspected"
+      },
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "scope": "Applicable instructions reviewed, with section 14 used as the design structure"
+      },
+      "docs/README.md": {
+        "git_object": "a595622129e1024f1e0265e2fc169949cb7adb38",
+        "scope": "Documentation navigation and repository verification requirements reviewed"
+      },
+      "docs/ROADMAP.md": {
+        "git_object": "14864f5d3c91422f5a5c242512a0bd257c214944",
+        "scope": "Selected P2, P3, P6, P8 and P9 entries reviewed"
+      },
+      "docs/architecture/book-policy-gate.md": {
+        "git_object": "54a6b82af50fbce2784c42b63c24ea4a3c805ef0",
+        "scope": "Existing normative context reviewed"
+      },
+      "docs/architecture/dependency-rules.md": {
+        "git_object": "035ae4baacdcc98338b59bf80047a9f283d99e36",
+        "scope": "Relevant layer and dependency constraints reviewed"
+      },
+      "docs/architecture/system-boundaries.md": {
+        "git_object": "bd114098cb9e9855bef20399eb590fcb4e4920b3",
+        "scope": "Relevant architecture boundaries reviewed"
+      },
+      "docs/architecture/verified-store-cutover.md": {
+        "git_object": "c8a548656f5a0b1ced51ea5d3ecc44711456dc1d",
+        "scope": "Existing migration proposal reviewed"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "scope": "Complete ADR reviewed"
+      },
+      "docs/decisions/ADR-011-schema-migrations.md": {
+        "git_object": "2c1654aaaf18bcfb270181f56229c3841ee35d71",
+        "scope": "Complete ADR reviewed"
+      },
+      "gateway/go/middleware/auth.go": {
+        "git_object": "1184d99a8a1e4d26f2c3b6ce0c2808a0ef9d32cf",
+        "scope": "Ingress header sanitation and auth path inspected"
+      },
+      "gateway/go/middleware/book_context.go": {
+        "git_object": "ede0effe5303bffeebf288ef91bbe78631624dfc",
+        "scope": "Selected membership response and caching path inspected"
+      },
+      "rust-toolchain.toml": {
+        "git_object": "def4f0c8d0c4d6f944b42f461849e6f9704fe6da",
+        "scope": "Complete file reviewed"
+      },
+      "rust/Cargo.lock": {
+        "git_object": "e155170544dbe2ab992fd7eb27d1b89afb9e5d35",
+        "scope": "Full structural TOML and lock dependency-reference validation"
+      },
+      "rust/apps/api-server/src/idempotency.rs": {
+        "git_object": "5fe0029da13ad7628b3f01b3036044d71fef1b59",
+        "scope": "Operational path and claim ordering inspected"
+      },
+      "rust/apps/api-server/src/identity.rs": {
+        "git_object": "94be4da84f70d7771c4a8214abe42b76c562a930",
+        "scope": "Selected declarations and key, account, token, session, audit and refresh paths. Remaining handlers pending."
+      },
+      "rust/apps/api-server/src/lib.rs": {
+        "git_object": "f4771cf530e4faf988dfc937669b59ac72770b2b",
+        "scope": "Router composition and selected wire consumer bindings reviewed"
+      },
+      "rust/apps/api-server/src/records.rs": {
+        "git_object": "9a4157eaf1488c58343ebae77b0c220d67e4bae2",
+        "scope": "Startup, device import and zero-trust domain handlers/bindings reviewed"
+      },
+      "rust/apps/api-server/src/tenancy_gate.rs": {
+        "git_object": "2672cbf8894508c994d7099e58799c8520e21f2b",
+        "scope": "Complete tenancy gate. Relevant router, idempotency and tenancy access control inspected. Whole API route catalogue pending."
+      },
+      "rust/apps/api-server/tests/zero_trust_http.rs": {
+        "git_object": "8f7adf0cd6c85988787883ea57cb342ab263a64d",
+        "scope": "Complete HTTP compatibility test source reviewed"
+      },
+      "rust/apps/local-runtime/src/main.rs": {
+        "git_object": "893b8752bd53f2d7a52ed9a61e29c69c827c6998",
+        "scope": "Complete main.rs. Relevant local gateway and API store startup paths inspected."
+      },
+      "rust/apps/sync-server/src/main.rs": {
+        "git_object": "315367ede052c5ed16b377dad16ac2103755d7ac",
+        "scope": "Symbol and route inventory only"
+      },
+      "rust/crates/adapters/database/Cargo.toml": {
+        "git_object": "66239ab975d89d74e8ba8c2e9ca94e25f8eb3879",
+        "scope": "Complete manifest reviewed"
+      },
+      "rust/crates/adapters/database/src/lib.rs": {
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "scope": "Core interface and missing transaction and scope ranges reviewed. Legacy kind declarations structurally inventoried. Exhaustive per-kind semantic ownership and test-body reconciliation pending."
+      },
+      "rust/crates/adapters/database/src/postgres.rs": {
+        "git_object": "d47422db9f1fe0c7a18889abfee15144dcd3662e",
+        "scope": "complete"
+      },
+      "rust/crates/adapters/database/src/sqlite.rs": {
+        "git_object": "fd6b34543750211172e7f5c7af79fb2154035619",
+        "scope": "complete"
+      },
+      "rust/crates/adapters/database/tests/conformance/mod.rs": {
+        "git_object": "2a8d0094388dab9a58fea20b50bac7f0decbf7cf",
+        "scope": "complete"
+      },
+      "rust/crates/adapters/database/tests/every_store_keeps_the_same_rules.rs": {
+        "git_object": "2e3699c556c8564c0dd83eaa75ec4ecb95919ee2",
+        "scope": "Complete runner reviewed"
+      },
+      "rust/crates/adapters/gateway/src/gateway.rs": {
+        "git_object": "a7b31bc8c3d1bd1f651cfede4bacc71f5fcf1dda",
+        "scope": "Complete local gateway routing and membership path reviewed"
+      },
+      "rust/crates/adapters/wire/Cargo.toml": {
+        "git_object": "11294fc89389081140190e2c94ea960ca08fa23a",
+        "scope": "Complete manifest reviewed"
+      },
+      "rust/crates/adapters/wire/src/assurance.rs": {
+        "git_object": "ddaff2e7f8ddd9c0d5d11b551d2f6b2ca497d3a9",
+        "scope": "Selected declarations, wire DTOs, handlers and tests inspected"
+      },
+      "rust/crates/adapters/wire/src/http.rs": {
+        "git_object": "5553d4a36856de35326e6e03fb8583ec33f35638",
+        "scope": "complete"
+      },
+      "rust/crates/adapters/wire/src/lib.rs": {
+        "git_object": "a9b70b2c84c8317c9d5afeea17762cf2a43eea89",
+        "scope": "complete"
+      },
+      "rust/crates/domains/security/src/zero_trust.rs": {
+        "git_object": "24d9da3e1669bfb46a358e6e7b57eee0cc80d2a2",
+        "scope": "Complete source and zero_trust_http.rs reviewed. Associated record handlers and bindings inspected."
+      },
+      "rust/crates/kernel/ledger-core/Cargo.lock": {
+        "git_object": "b3b4f7be5dff527a3159ab254535c540dfc35d1c",
+        "scope": "Full structural TOML and lock dependency-reference validation"
+      },
+      "rust/crates/platform/access-control/abac": {
+        "git_object": "37cd43c7a604634cafbf207338a0cf0813d3358b",
+        "scope": "Production modules and manifest reviewed. Test cases inventoried by name and relevant assertions sampled."
+      },
+      "rust/crates/platform/access-control/abac/Cargo.toml": {
+        "git_object": "de68c841c3b878f338d304f3f151b47ef9e12e89",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/abac/src/decision.rs": {
+        "git_object": "06098d4518863bd3a7c4355e689cf5be2fcc477a",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/abac/src/lib.rs": {
+        "git_object": "ac0bec7b609eff0d7411d879a24034c01ee9a0a8",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/abac/src/operator.rs": {
+        "git_object": "bd009ea18715ac692dbc08e1d6885d4c10337cbd",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/abac/src/rule.rs": {
+        "git_object": "c936eeeb43ebea559b34baaf0eb427b6af56e0e8",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/abac/src/store.rs": {
+        "git_object": "5d0f257d7a355635f296e1d8b1406ce20c19cd31",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/abac/src/tests.rs": {
+        "git_object": "4f029b7470e34d7b25ffc9d8b732ab24e4dc05d8",
+        "scope": "Test names and selected assertions inventoried"
+      },
+      "rust/crates/platform/access-control/rbac": {
+        "git_object": "3a6ed627b0b99c9f16b581811ecafc9681db24a5",
+        "scope": "Production modules and manifest reviewed. Test cases inventoried by name and relevant assertions sampled."
+      },
+      "rust/crates/platform/access-control/rbac/Cargo.toml": {
+        "git_object": "a2befc913b82c92838bef44c2f373e09ed9ba604",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/rbac/src/assignment.rs": {
+        "git_object": "fab2852f21d405a2074fa8eca41b71dddda04173",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/rbac/src/lib.rs": {
+        "git_object": "1ca7abd0c7bfc68858f7bdfe744a1193adeb68f7",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/rbac/src/permission.rs": {
+        "git_object": "7855b827b159f771e2caa6e28a8af5136387b436",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/rbac/src/role.rs": {
+        "git_object": "98e8021bfe10ab67a4e538429bf7c1c2bf4011dd",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/rbac/src/store.rs": {
+        "git_object": "6c7c2c5fa94c4ece14b425c0ff071dcfbf299076",
+        "scope": "Complete source reviewed"
+      },
+      "rust/crates/platform/access-control/rbac/src/tests.rs": {
+        "git_object": "47df43c0262f7fff8d033583d5a99e2159878f7d",
+        "scope": "Test names and selected assertions inventoried"
+      },
+      "rust/crates/platform/tenancy/src/access.rs": {
+        "git_object": "dd2a91cec3a8bfc69c4e868f5418ccfe9011bc51",
+        "scope": "Complete file reviewed"
+      }
+    },
+    "documents": [
+      {
+        "source_path": "rust/Cargo.lock",
+        "design_path": "docs/design/components/rust/Cargo.lock.md",
+        "readiness": "D2 candidate",
+        "authority": "Workspace dependency governance. Cargo resolves packages, the workspace controls approved dependency provenance and build profiles.",
+        "git_object": "e155170544dbe2ab992fd7eb27d1b89afb9e5d35",
+        "review": "Full structural TOML and lock dependency-reference validation",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/apps/api-server/src/identity.rs",
+        "design_path": "docs/design/components/rust/apps/api-server/src/identity.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "API server. Tenancy owns membership under ADR-010. Identity owns authenticated principals. Storage commits receipts under ADR-007.",
+        "git_object": "94be4da84f70d7771c4a8214abe42b76c562a930",
+        "review": "Selected declarations and key, account, token, session, audit and refresh paths. Remaining handlers pending.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/apps/api-server/src/tenancy_gate.rs",
+        "design_path": "docs/design/components/rust/apps/api-server/src/tenancy_gate.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "API server. Tenancy owns membership under ADR-010. Identity owns authenticated principals. Storage commits receipts under ADR-007.",
+        "git_object": "2672cbf8894508c994d7099e58799c8520e21f2b",
+        "review": "Complete tenancy gate. Relevant router, idempotency and tenancy access control inspected. Whole API route catalogue pending.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/apps/local-runtime/src/main.rs",
+        "design_path": "docs/design/components/rust/apps/local-runtime/src/main.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Local runtime owns bootstrap and deployment admission. Shared identity, gateway, tenancy and store authorities own security and persistence semantics.",
+        "git_object": "893b8752bd53f2d7a52ed9a61e29c69c827c6998",
+        "review": "Complete main.rs. Relevant local gateway and API store startup paths inspected.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/lib.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Database adapter. ADR-007 and ADR-011 govern storage and schema. ADR-002 governs posting integrity.",
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "review": "Core interface and missing transaction and scope ranges reviewed. Legacy kind declarations structurally inventoried. Exhaustive per-kind semantic ownership and test-body reconciliation pending.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/postgres.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/postgres.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Database adapter. ADR-007 and ADR-011 govern storage and schema. ADR-002 governs posting integrity.",
+        "git_object": "d47422db9f1fe0c7a18889abfee15144dcd3662e",
+        "review": "complete",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/sqlite.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/sqlite.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Database adapter. ADR-007 and ADR-011 govern storage and schema. ADR-002 governs posting integrity.",
+        "git_object": "fd6b34543750211172e7f5c7af79fb2154035619",
+        "review": "complete",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/tests/conformance/mod.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/tests/conformance/mod.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Database adapter. ADR-007 and ADR-011 govern storage and schema. ADR-002 governs posting integrity.",
+        "git_object": "2a8d0094388dab9a58fea20b50bac7f0decbf7cf",
+        "review": "complete",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/adapters/wire/src/http.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/wire/src/http.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Wire HTTP facade adapts parsed values. The API server owns route and transport policy.",
+        "git_object": "5553d4a36856de35326e6e03fb8583ec33f35638",
+        "review": "complete",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/adapters/wire/src/lib.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/wire/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Wire adapter. Common owns exact money and identifiers. ADR-004 governs API versions.",
+        "git_object": "a9b70b2c84c8317c9d5afeea17762cf2a43eea89",
+        "review": "complete",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/domains/security/src/zero_trust.rs",
+        "design_path": "docs/design/components/rust/crates/domains/security/src/zero_trust.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Security domain owns AccessPolicy and AccessAttempt administration. API authorization and platform policy engines own protected-request admission.",
+        "git_object": "24d9da3e1669bfb46a358e6e7b57eee0cc80d2a2",
+        "review": "Complete source and zero_trust_http.rs reviewed. Associated record handlers and bindings inspected.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/abac",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/abac/DESIGN.md",
+        "readiness": "D2 candidate",
+        "authority": "ABAC crate. Identity and tenancy supply verified context. Application enforcement owns the final grant.",
+        "git_object": "37cd43c7a604634cafbf207338a0cf0813d3358b",
+        "review": "Production modules and manifest reviewed. Test cases inventoried by name and relevant assertions sampled.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/abac/src/decision.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/abac/src/decision.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "ABAC combines rule evidence. The composed service owns authorization and the approval workflow owns independent approval records.",
+        "git_object": "06098d4518863bd3a7c4355e689cf5be2fcc477a",
+        "review": "Complete source reviewed",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/abac/src/operator.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/abac/src/operator.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "ABAC operator module owns predicate semantics. Common owns decimal, currency and identifier meaning.",
+        "git_object": "bd009ea18715ac692dbc08e1d6885d4c10337cbd",
+        "review": "Complete source reviewed",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/rbac",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/rbac/DESIGN.md",
+        "readiness": "D2 candidate",
+        "authority": "RBAC crate. Tenancy selects the scope under ADR-010. Identity establishes the actor.",
+        "git_object": "3a6ed627b0b99c9f16b581811ecafc9681db24a5",
+        "review": "Production modules and manifest reviewed. Test cases inventoried by name and relevant assertions sampled.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/rbac/src/assignment.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/rbac/src/assignment.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "RBAC assignment component. Tenancy, identity and authorization policy own actor and scope proof.",
+        "git_object": "fab2852f21d405a2074fa8eca41b71dddda04173",
+        "review": "Complete source reviewed",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/rbac/src/role.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/rbac/src/role.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "RBAC catalogue owns role graph validity and provenance. The RBAC facade owns the authorization answer.",
+        "git_object": "98e8021bfe10ab67a4e538429bf7c1c2bf4011dd",
+        "review": "Complete source reviewed",
+        "change": "added"
+      }
+    ],
+    "verification": "static commit, pinned inventory, dependency declarations, lock syntax/resolution and archive checks",
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false,
+    "open_items": [
+      "Resolve ADR-010 membership precedence vs current organisation Book fallback before any protected-path cutover.",
+      "Finish separate storage file and Graph caller reviews, assign legacy record kind and relationship ownership, and finalize scoped operation and revision contracts.",
+      "Complete identity handler inventory, protected route and WebSocket coverage, both gateway boundaries and the sync server.",
+      "Complete per-file RBAC/ABAC, wire assurance and API consumer specifications and map approvals to approved workflow ownership.",
+      "Validate active dependency features/targets, external code and licenses, and run real-backend conformance and migration/failover testing.",
+      "Older archive copies that originally produced recorded mismatches remain unavailable in the evidence reviewed. Current saved artifact copies verify."
+    ]
+  },
+  "batch387": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "previous_archive_sha256": "9aee93df403de5bca15a455eb16576b3b94f351d259bfa3c6f33a4dc32ad6cec",
+    "documents": [
+      {
+        "source_path": "gateway/go/middleware/auth.go",
+        "design_path": "docs/design/components/gateway/go/middleware/auth.go.md",
+        "readiness": "D2 candidate",
+        "authority": "Go gateway owns hosted transport authentication. Platform identity owns verification policy and API owns authorization.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "1184d99a8a1e4d26f2c3b6ce0c2808a0ef9d32cf",
+        "inspection": "Complete pinned file read, with named consumer boundaries reconciled where identified",
+        "change": "added"
+      },
+      {
+        "source_path": "gateway/go/middleware/book_context.go",
+        "design_path": "docs/design/components/gateway/go/middleware/book_context.go.md",
+        "readiness": "D2 candidate",
+        "authority": "Go gateway owns lookup transport and admission cache. Platform tenancy controls membership.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "ede0effe5303bffeebf288ef91bbe78631624dfc",
+        "inspection": "Complete pinned file read, with named consumer boundaries reconciled where identified",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/apps/sync-server/src/main.rs",
+        "design_path": "docs/design/components/rust/apps/sync-server/src/main.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Sync server owns process bootstrap and selected surface. Identity, API and storage own authenticated sync and durability.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "315367ede052c5ed16b377dad16ac2103755d7ac",
+        "inspection": "Complete pinned file read, with named consumer boundaries reconciled where identified",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/apps/sync-server/src/surface.rs",
+        "design_path": "docs/design/components/rust/apps/sync-server/src/surface.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Sync surface owns operation eligibility. Gateway and API own authentication and authorization.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "497bbd1fae60a7663367dc72e0bbce9a9d604b8c",
+        "inspection": "Complete pinned file read, with named consumer boundaries reconciled where identified",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/adapters/gateway/Cargo.toml",
+        "design_path": "docs/design/components/rust/crates/adapters/gateway/Cargo.toml.md",
+        "readiness": "D2 candidate",
+        "authority": "Workspace owns dependency and toolchain policy. The named crate owns this manifest.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "102eca92ccae6d9e118f2f98cac9bc05eed0f414",
+        "inspection": "Manifest read completely. Direct relationship verified against workspace manifest/lock evidence.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/adapters/gateway/src/addresses.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/gateway/src/addresses.rs.md",
+        "readiness": "D4 implementation-ready, isolated route-table contract",
+        "authority": "Local gateway adapter owns deterministic profile path mapping. API owns route authorization.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "9a8290235f12e7c25ddf9849d86069b96faee4b3",
+        "inspection": "Complete pinned file read, with named consumer boundaries reconciled where identified",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/adapters/gateway/src/gateway.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/gateway/src/gateway.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Rust gateway adapter owns local verified request context. API/tenancy own protected authorization.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "a7b31bc8c3d1bd1f651cfede4bacc71f5fcf1dda",
+        "inspection": "Complete pinned file read, with named consumer boundaries reconciled where identified",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/abac/Cargo.toml",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/abac/Cargo.toml.md",
+        "readiness": "D2 candidate",
+        "authority": "Workspace owns dependency and toolchain policy. The named crate owns this manifest.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "de68c841c3b878f338d304f3f151b47ef9e12e89",
+        "inspection": "Manifest read completely. Direct relationship verified against workspace manifest/lock evidence.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/abac/src/lib.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/abac/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "ABAC platform. The crate design governs policy semantics. Tenancy, identity and application own verified scope, actor and final enforcement.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "ac0bec7b609eff0d7411d879a24034c01ee9a0a8",
+        "inspection": "Complete pinned file reviewed. Callers and related tests checked for this contract.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/abac/src/rule.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/abac/src/rule.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "ABAC platform. The crate design governs policy semantics. Tenancy, identity and application own verified scope, actor and final enforcement.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "c936eeeb43ebea559b34baaf0eb427b6af56e0e8",
+        "inspection": "Complete pinned file reviewed. Callers and related tests checked for this contract.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/abac/src/store.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/abac/src/store.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "ABAC platform. The crate design governs policy semantics. Tenancy, identity and application own verified scope, actor and final enforcement.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "5d0f257d7a355635f296e1d8b1406ce20c19cd31",
+        "inspection": "Complete pinned file reviewed. Callers and related tests checked for this contract.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/abac/src/tests.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/abac/src/tests.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "ABAC platform. The crate design governs policy semantics. Tenancy, identity and application own verified scope, actor and final enforcement.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "4f029b7470e34d7b25ffc9d8b732ab24e4dc05d8",
+        "inspection": "Complete pinned file reviewed. Callers and related tests checked for this contract.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/rbac/Cargo.toml",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/rbac/Cargo.toml.md",
+        "readiness": "D2 candidate",
+        "authority": "Workspace owns dependency and toolchain policy. The named crate owns this manifest.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "a2befc913b82c92838bef44c2f373e09ed9ba604",
+        "inspection": "Manifest read completely. Direct relationship verified against workspace manifest/lock evidence.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/rbac/src/lib.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/rbac/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "RBAC platform. The crate design governs policy semantics. Tenancy, identity and application own verified scope, actor and final enforcement.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "1ca7abd0c7bfc68858f7bdfe744a1193adeb68f7",
+        "inspection": "Complete pinned file reviewed. Callers and related tests checked for this contract.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/rbac/src/permission.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/rbac/src/permission.rs.md",
+        "readiness": "D4 implementation-ready, isolated parser and matcher",
+        "authority": "RBAC permission vocabulary. Application route registry owns which permission names are issued.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "7855b827b159f771e2caa6e28a8af5136387b436",
+        "inspection": "Complete pinned file read, with named consumer boundaries reconciled where identified",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/rbac/src/store.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/rbac/src/store.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "RBAC platform. The crate design governs policy semantics. Tenancy, identity and application own verified scope, actor and final enforcement.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "6c7c2c5fa94c4ece14b425c0ff071dcfbf299076",
+        "inspection": "Complete pinned file reviewed. Callers and related tests checked for this contract.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/access-control/rbac/src/tests.rs",
+        "design_path": "docs/design/components/rust/crates/platform/access-control/rbac/src/tests.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "RBAC platform. The crate design governs policy semantics. Tenancy, identity and application own verified scope, actor and final enforcement.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "47df43c0262f7fff8d033583d5a99e2159878f7d",
+        "inspection": "Complete pinned file reviewed. Callers and related tests checked for this contract.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/offline-sync/src/conflict.rs",
+        "design_path": "docs/design/components/rust/crates/platform/offline-sync/src/conflict.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Offline-sync owns encrypted operation replication and standalone device workflows. Tenancy owns membership, store owns durability and ledger-core owns posting.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "479d8e8f36288a81b9a90d0cb122c6dbf5a5a213",
+        "inspection": "Complete conflict.rs and sync push caller read",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/offline-sync/src/lib.rs",
+        "design_path": "docs/design/components/rust/crates/platform/offline-sync/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Offline-sync owns encrypted operation replication and standalone device workflows. Tenancy owns membership, store owns durability and ledger-core owns posting.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "097bea9f66a2eed68de5f9ae1ca8ddd1ba1059a9",
+        "inspection": "Complete root and manifest. Direct membership and runtime consumers located.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/offline-sync/src/sync.rs",
+        "design_path": "docs/design/components/rust/crates/platform/offline-sync/src/sync.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Offline-sync owns encrypted operation replication and standalone device workflows. Tenancy owns membership, store owns durability and ledger-core owns posting.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "ea996eb9aaff9298c74f884108f014077bc2f890",
+        "inspection": "Book membership, device register, push, pull, audit and related architecture contracts read. Remaining source areas inventoried.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/tenancy/Cargo.toml",
+        "design_path": "docs/design/components/rust/crates/platform/tenancy/Cargo.toml.md",
+        "readiness": "D2 candidate",
+        "authority": "Workspace owns dependency and toolchain policy. The named crate owns this manifest.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "be730440536faee0bd326e32a19a03f84836ae36",
+        "inspection": "Manifest read completely. Direct relationship verified against workspace manifest/lock evidence.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/tenancy/src/access.rs",
+        "design_path": "docs/design/components/rust/crates/platform/tenancy/src/access.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Tenancy platform. ADR-010 owns the membership rule and organisation lifecycle. ADR-007 owns persistence.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "dd2a91cec3a8bfc69c4e868f5418ccfe9011bc51",
+        "inspection": "Complete source reviewed",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/tenancy/src/lib.rs",
+        "design_path": "docs/design/components/rust/crates/platform/tenancy/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Tenancy platform. ADR-010 owns the membership rule and organisation lifecycle. ADR-007 owns persistence.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "036156dd2922b7d18bc0a1f57c0409e084d1b9f7",
+        "inspection": "Complete source reviewed",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/tenancy/src/organisation.rs",
+        "design_path": "docs/design/components/rust/crates/platform/tenancy/src/organisation.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Tenancy platform. ADR-010 owns the membership rule and organisation lifecycle. ADR-007 owns persistence.",
+        "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+        "git_object": "b3bdfa0d0412ef31ab5d9914d82a2413de7ee91b",
+        "inspection": "Complete source reviewed",
+        "change": "added"
+      }
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Applicable pinned root instructions and section 14 documentation structure"
+      },
+      "docs/SYNC.md": {
+        "git_object": "7146226e42f3399c447b5db7a882fdd5a9f28ebd",
+        "review": "Selected protocol and surface guidance checked"
+      },
+      "docs/architecture/book-sync-at-scale.md": {
+        "git_object": "8d525621120c8a03c6e8aa20ae78458837018995",
+        "review": "Existing architecture contract read for on-device versioned sync"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Accepted, source of two documented conflicts"
+      },
+      "docs/domains/organisations.md": {
+        "git_object": "d7c6149314040eb63674109f56187221afc38909",
+        "review": "Complete shipped tenancy and documented detach/fallback behavior analysed"
+      },
+      "gateway/go/config/services.json": {
+        "git_object": "39757ec9167adda8064550ad16ed2536019e24d0",
+        "review": "All routed prefixes and strip flags checked by structured inspection"
+      },
+      "gateway/go/main.go": {
+        "git_object": "3406cedc9ab01ff607cbadcdc38e3e5542608e5a",
+        "review": "Order of hosted authentication and Book context registration checked"
+      },
+      "gateway/go/middleware/auth.go": {
+        "git_object": "1184d99a8a1e4d26f2c3b6ce0c2808a0ef9d32cf",
+        "review": "Complete pinned file read, with named consumer boundaries reconciled where identified"
+      },
+      "gateway/go/middleware/book_context.go": {
+        "git_object": "ede0effe5303bffeebf288ef91bbe78631624dfc",
+        "review": "Complete pinned file read, with named consumer boundaries reconciled where identified"
+      },
+      "rust/apps/api-server/src/identity.rs": {
+        "git_object": "94be4da84f70d7771c4a8214abe42b76c562a930",
+        "review": "Organisation CRUD and attachment/detachment handlers inspected"
+      },
+      "rust/apps/api-server/src/records.rs": {
+        "git_object": "9a4157eaf1488c58343ebae77b0c220d67e4bae2",
+        "review": "Scope resolution and Book membership handlers inspected"
+      },
+      "rust/apps/api-server/tests/organisations_http.rs": {
+        "git_object": "5d1fa950a551e97d0c888fd6b885f130036ca5fb",
+        "review": "Test names inventoried and referenced by actual source and documentation"
+      },
+      "rust/apps/sync-server/src/main.rs": {
+        "git_object": "315367ede052c5ed16b377dad16ac2103755d7ac",
+        "review": "Complete pinned file read, with named consumer boundaries reconciled where identified"
+      },
+      "rust/apps/sync-server/src/surface.rs": {
+        "git_object": "497bbd1fae60a7663367dc72e0bbce9a9d604b8c",
+        "review": "Complete pinned file read, with named consumer boundaries reconciled where identified"
+      },
+      "rust/apps/sync-server/tests/sync_scenarios.rs": {
+        "git_object": "f2cfb62b64977009df718d300091ecf9b0c7f25f",
+        "review": "Process test inventory checked"
+      },
+      "rust/crates/adapters/gateway/Cargo.toml": {
+        "git_object": "102eca92ccae6d9e118f2f98cac9bc05eed0f414",
+        "review": "Manifest read completely. Direct relationship verified against workspace manifest/lock evidence."
+      },
+      "rust/crates/adapters/gateway/src/addresses.rs": {
+        "git_object": "9a8290235f12e7c25ddf9849d86069b96faee4b3",
+        "review": "Complete pinned file read, with named consumer boundaries reconciled where identified"
+      },
+      "rust/crates/adapters/gateway/src/gateway.rs": {
+        "git_object": "a7b31bc8c3d1bd1f651cfede4bacc71f5fcf1dda",
+        "review": "Complete pinned file read, with named consumer boundaries reconciled where identified"
+      },
+      "rust/crates/platform/access-control/abac/Cargo.toml": {
+        "git_object": "de68c841c3b878f338d304f3f151b47ef9e12e89",
+        "review": "Manifest read completely. Direct relationship verified against workspace manifest/lock evidence."
+      },
+      "rust/crates/platform/access-control/abac/src/lib.rs": {
+        "git_object": "ac0bec7b609eff0d7411d879a24034c01ee9a0a8",
+        "review": "Complete pinned file reviewed. Callers and related tests checked for this contract."
+      },
+      "rust/crates/platform/access-control/abac/src/rule.rs": {
+        "git_object": "c936eeeb43ebea559b34baaf0eb427b6af56e0e8",
+        "review": "Complete pinned file reviewed. Callers and related tests checked for this contract."
+      },
+      "rust/crates/platform/access-control/abac/src/store.rs": {
+        "git_object": "5d0f257d7a355635f296e1d8b1406ce20c19cd31",
+        "review": "Complete pinned file reviewed. Callers and related tests checked for this contract."
+      },
+      "rust/crates/platform/access-control/abac/src/tests.rs": {
+        "git_object": "4f029b7470e34d7b25ffc9d8b732ab24e4dc05d8",
+        "review": "Complete pinned file reviewed. Callers and related tests checked for this contract."
+      },
+      "rust/crates/platform/access-control/rbac/Cargo.toml": {
+        "git_object": "a2befc913b82c92838bef44c2f373e09ed9ba604",
+        "review": "Manifest read completely. Direct relationship verified against workspace manifest/lock evidence."
+      },
+      "rust/crates/platform/access-control/rbac/src/lib.rs": {
+        "git_object": "1ca7abd0c7bfc68858f7bdfe744a1193adeb68f7",
+        "review": "Complete pinned file reviewed. Callers and related tests checked for this contract."
+      },
+      "rust/crates/platform/access-control/rbac/src/permission.rs": {
+        "git_object": "7855b827b159f771e2caa6e28a8af5136387b436",
+        "review": "Complete pinned file read, with named consumer boundaries reconciled where identified"
+      },
+      "rust/crates/platform/access-control/rbac/src/store.rs": {
+        "git_object": "6c7c2c5fa94c4ece14b425c0ff071dcfbf299076",
+        "review": "Complete pinned file reviewed. Callers and related tests checked for this contract."
+      },
+      "rust/crates/platform/access-control/rbac/src/tests.rs": {
+        "git_object": "47df43c0262f7fff8d033583d5a99e2159878f7d",
+        "review": "Complete pinned file reviewed. Callers and related tests checked for this contract."
+      },
+      "rust/crates/platform/offline-sync/Cargo.toml": {
+        "git_object": "dadce47fcca627bad2989a94a61f53625e258327",
+        "review": "Complete file and workspace relationship reviewed"
+      },
+      "rust/crates/platform/offline-sync/src/conflict.rs": {
+        "git_object": "479d8e8f36288a81b9a90d0cb122c6dbf5a5a213",
+        "review": "Complete conflict.rs and sync push caller read"
+      },
+      "rust/crates/platform/offline-sync/src/lib.rs": {
+        "git_object": "097bea9f66a2eed68de5f9ae1ca8ddd1ba1059a9",
+        "review": "Complete root and manifest. Direct membership and runtime consumers located."
+      },
+      "rust/crates/platform/offline-sync/src/sync.rs": {
+        "git_object": "ea996eb9aaff9298c74f884108f014077bc2f890",
+        "review": "Book membership, device register, push, pull, audit and related architecture contracts read. Remaining source areas inventoried."
+      },
+      "rust/crates/platform/tenancy/Cargo.toml": {
+        "git_object": "be730440536faee0bd326e32a19a03f84836ae36",
+        "review": "Manifest read completely. Direct relationship verified against workspace manifest/lock evidence."
+      },
+      "rust/crates/platform/tenancy/src/access.rs": {
+        "git_object": "dd2a91cec3a8bfc69c4e868f5418ccfe9011bc51",
+        "review": "Complete source reviewed"
+      },
+      "rust/crates/platform/tenancy/src/lib.rs": {
+        "git_object": "036156dd2922b7d18bc0a1f57c0409e084d1b9f7",
+        "review": "Complete source reviewed"
+      },
+      "rust/crates/platform/tenancy/src/organisation.rs": {
+        "git_object": "b3bdfa0d0412ef31ab5d9914d82a2413de7ee91b",
+        "review": "Complete source reviewed"
+      }
+    },
+    "open_authority_decisions": [
+      {
+        "id": "ADR-010-MEMBERSHIP",
+        "status": "awaiting owner resolution",
+        "accepted_rule": "Attached Books require organisation membership. Standalone Books use per-Book membership.",
+        "observed": "access::allows falls back to an active Book membership when organisation membership does not allow access. The domain page documents fallback.",
+        "migration_evidence": "Snapshot Book membership and organisation membership, calculate checked per-Book access deltas and preserve audit history."
+      },
+      {
+        "id": "ADR-010-DETACH",
+        "status": "awaiting owner resolution",
+        "accepted_rule": "Detachment is outside the accepted membership model.",
+        "observed": "organisation::detach_book and API identity route exist. HTTP tests specify successful detachment under current behavior.",
+        "migration_evidence": "Inventory client and workflow use, then compare authorization before and after detachment. Preserve record identity and obtain explicit approval for changed access."
+      }
+    ],
+    "d4_isolated_contracts": [
+      "rust/crates/adapters/gateway/src/addresses.rs",
+      "rust/crates/platform/access-control/rbac/src/permission.rs"
+    ],
+    "full_repo_source_inspection": false,
+    "runtime_tests_executed": false,
+    "repository_modified": false
+  },
+  "batch388": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "apps/flutter/lib/features/books/data/book_sync_service.dart",
+        "design_path": "docs/design/components/apps/flutter/lib/features/books/data/book_sync_service.dart.md",
+        "readiness": "D2 candidate",
+        "authority": "Flutter Books data layer. Engine owns sync receipts and sequences, and local SQLite controls durable application.",
+        "git_object": "3e5e3141bb331c49ee7dfcd30de25f6b547b718e",
+        "inspection": "Registry, per-Book schema, crypto envelope, device enrollment, enqueue, push, pull and local-read flows reviewed. Remaining administration/key functions are inventory only.",
+        "change": "added"
+      },
+      {
+        "source_path": "apps/flutter/test/features/books/book_sync_offline_test.dart",
+        "design_path": "docs/design/components/apps/flutter/test/features/books/book_sync_offline_test.dart.md",
+        "readiness": "D2 candidate",
+        "authority": "Flutter Books feature owns local client verification. Engine integration is covered separately.",
+        "git_object": "de3078b80f244742506f79722141207205ebb860",
+        "inspection": "Complete test file reviewed and mapped to queue/client source.",
+        "change": "added"
+      },
+      {
+        "source_path": "contracts/openapi/v1/domains/book-membership.yaml",
+        "design_path": "docs/design/components/contracts/openapi/v1/domains/book-membership.yaml.md",
+        "readiness": "D2 candidate",
+        "authority": "OpenAPI generation owns the artifact. Tenancy owns the member decision and API owns public/internal route shape.",
+        "git_object": "c9dc3efae450a3733b63476bd882879ec97379dc",
+        "inspection": "Complete YAML read, /book-membership route and /books/{id}/membership handlers checked.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/tests/postgres_store.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/tests/postgres_store.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Database test owner. Shared conformance defines portable semantics, this file verifies provider-specific failure and transaction behavior.",
+        "git_object": "5a34b5158e04a62dd675b11dfde7d759894f8bb2",
+        "inspection": "Scope, posting, refusal, exact amount and concurrent writer tests reviewed. Remaining test bodies inventoried.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/tests/sqlite_store.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/tests/sqlite_store.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Database test owner. Shared conformance defines portable semantics, this file verifies provider-specific failure and transaction behavior.",
+        "git_object": "02dc3c13da71100588e32921014f0f01b6a2265c",
+        "inspection": "Exact amount, scope, child/account edges, platform and concurrent writer/seek tests inspected. Remaining test bodies inventoried.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/tenancy/src/access.rs",
+        "design_path": "docs/design/components/rust/crates/platform/tenancy/src/access.rs.md",
+        "readiness": "D4 implementation-ready, isolated membership selector",
+        "authority": "Tenancy owns membership and Book lifecycle. ADR-010 and the owner confirmation on 2 December 2026 establish membership and attachment policy.",
+        "git_object": "dd2a91cec3a8bfc69c4e868f5418ccfe9011bc51",
+        "inspection": "Complete source reviewed, with API, offline and contract consumers located.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/platform/tenancy/src/organisation.rs",
+        "design_path": "docs/design/components/rust/crates/platform/tenancy/src/organisation.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Tenancy owns membership and Book lifecycle. ADR-010 and the owner confirmation on 2 December 2026 establish membership and attachment policy.",
+        "git_object": "b3bdfa0d0412ef31ab5d9914d82a2413de7ee91b",
+        "inspection": "Complete source reviewed, with API, offline and contract consumers located.",
+        "change": "expanded"
+      }
+    ],
+    "confirmed_authority_decisions": [
+      {
+        "id": "ADR-010-MEMBERSHIP",
+        "status": "policy confirmed by owner",
+        "decision": "Require active membership of the owning organisation for attached Books, with no standalone Book fallback. Standalone Books continue to use their Book membership.",
+        "remaining": "Produce affected-access diff, qualify scoped evidence storage and migrate hosted, local and sync consumers."
+      },
+      {
+        "id": "ADR-010-DETACH",
+        "status": "policy confirmed by owner",
+        "decision": "Follow ADR-010 and retire detachment. Preserve existing Book assignments and historical detach evidence.",
+        "remaining": "Locate consumers, complete compatibility window and retire API/UI behavior under verified cutover."
+      }
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Root section 14 documentation structure and governing scope"
+      },
+      "apps/flutter/lib/features/books/data/book_sync_service.dart": {
+        "git_object": "3e5e3141bb331c49ee7dfcd30de25f6b547b718e",
+        "review": "Registry, per-Book schema, crypto envelope, device enrollment, enqueue, push, pull and local-read flows reviewed. Remaining administration/key functions are inventory only."
+      },
+      "apps/flutter/test/features/books/book_sync_offline_test.dart": {
+        "git_object": "de3078b80f244742506f79722141207205ebb860",
+        "review": "Complete test file reviewed and mapped to queue/client source."
+      },
+      "contracts/openapi/v1/domains/book-membership.yaml": {
+        "git_object": "c9dc3efae450a3733b63476bd882879ec97379dc",
+        "review": "Complete YAML read, /book-membership route and /books/{id}/membership handlers checked."
+      },
+      "docs/architecture/book-sync-at-scale.md": {
+        "git_object": "8d525621120c8a03c6e8aa20ae78458837018995",
+        "review": "Reviewed proposed composition and release contract"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Accepted tenancy rule reconciled with owner decisions in this assignment"
+      },
+      "rust/apps/api-server/src/records.rs": {
+        "git_object": "9a4157eaf1488c58343ebae77b0c220d67e4bae2",
+        "review": "Reviewed membership and push/pull handler discovery and normal dispatch"
+      },
+      "rust/apps/api-server/src/tenancy_gate.rs": {
+        "git_object": "2672cbf8894508c994d7099e58799c8520e21f2b",
+        "review": "Reviewed legacy mounted endpoint and scoped middleware references"
+      },
+      "rust/crates/adapters/database/tests/postgres_store.rs": {
+        "git_object": "5a34b5158e04a62dd675b11dfde7d759894f8bb2",
+        "review": "Scope, posting, refusal, exact amount and concurrent writer tests reviewed. Remaining test bodies inventoried."
+      },
+      "rust/crates/adapters/database/tests/sqlite_store.rs": {
+        "git_object": "02dc3c13da71100588e32921014f0f01b6a2265c",
+        "review": "Exact amount, scope, child/account edges, platform and concurrent writer/seek tests inspected. Remaining test bodies inventoried."
+      },
+      "rust/crates/platform/tenancy/src/access.rs": {
+        "git_object": "dd2a91cec3a8bfc69c4e868f5418ccfe9011bc51",
+        "review": "Complete source reviewed, with API, offline and contract consumers located."
+      },
+      "rust/crates/platform/tenancy/src/organisation.rs": {
+        "git_object": "b3bdfa0d0412ef31ab5d9914d82a2413de7ee91b",
+        "review": "Complete source reviewed, with API, offline and contract consumers located."
+      }
+    },
+    "d4_isolated_contracts": [
+      "rust/crates/platform/tenancy/src/access.rs"
+    ],
+    "full_repo_source_inspection": false,
+    "runtime_tests_executed": false,
+    "repository_modified": false
+  },
+  "batch389": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "apps/flutter/lib/features/organisations/data/organisation_service.dart",
+        "design_path": "docs/design/components/apps/flutter/lib/features/organisations/data/organisation_service.dart.md",
+        "readiness": "D2 candidate",
+        "authority": "Flutter organisations data layer owns transport and user projection. ADR-010 and the owner define one-way attachment.",
+        "git_object": "7e60191d59a6049e86ac87f78d6a50b87bd0be7b",
+        "inspection": "Complete service, makePrivate call sites in sheet, and related service and widget tests located.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/apps/api-server/src/idempotency.rs",
+        "design_path": "docs/design/components/rust/apps/api-server/src/idempotency.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "API middleware owns legacy HTTP matching. Semantic sync storage owns durable write receipts.",
+        "git_object": "5fe0029da13ad7628b3f01b3036044d71fef1b59",
+        "inspection": "Current claim, fingerprint, replay and update flow and lib.rs composition reviewed.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/apps/api-server/src/records.rs",
+        "design_path": "docs/design/components/rust/apps/api-server/src/records.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "API records owns transport scope and projection. Domain and store own sync semantics.",
+        "git_object": "9a4157eaf1488c58343ebae77b0c220d67e4bae2",
+        "inspection": "Book membership, device, entry and nearby route registration and scope helpers checked. Whole file was not inspected.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/platform/offline-sync/src/sync.rs",
+        "design_path": "docs/design/components/rust/crates/platform/offline-sync/src/sync.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Offline sync owns its commands. Tenancy owns membership authority and the database owns transactional storage.",
+        "git_object": "ea996eb9aaff9298c74f884108f014077bc2f890",
+        "inspection": "Book lifecycle, invitations, keys, metadata, audit, defaults, device and entry paths reviewed across Batches 387–389.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [
+      "docs/design/sync/protocol-v2.md",
+      "docs/design/sync/store-contract.md",
+      "docs/design/sync/protocol-v2-vectors.json"
+    ],
+    "d4_isolated_contracts": [
+      "docs/design/sync/protocol-v2.md#exact-sequence-codec"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Root section 14 documentation structure and governing scope"
+      },
+      "apps/flutter/lib/features/organisations/data/organisation_service.dart": {
+        "git_object": "7e60191d59a6049e86ac87f78d6a50b87bd0be7b",
+        "review": "Complete service, makePrivate call sites in sheet, and related service and widget tests located."
+      },
+      "apps/flutter/lib/features/organisations/presentation/put_book_in_organisation_sheet.dart": {
+        "git_object": "ea68ab882a8fa8bd1196d0fcf9cf7f3894ae8daf",
+        "review": "Detachment presentation action and method call located"
+      },
+      "apps/flutter/test/features/organisations/organisation_service_test.dart": {
+        "git_object": "029eab87d7f29b60047c261d299717f78e04e116",
+        "review": "Detachment behavior tests located"
+      },
+      "apps/flutter/test/features/organisations/put_book_in_organisation_sheet_test.dart": {
+        "git_object": "05075ed108acf0bff4f8a2771e9288f904d71caa",
+        "review": "Detachment fake and test paths located"
+      },
+      "docs/architecture/book-access-and-navigation.md": {
+        "git_object": "f8869374522dd07ecb4b2e42c698cce720a355fd",
+        "review": "Related access capability and cutover decisions reviewed"
+      },
+      "docs/architecture/book-sync-at-scale.md": {
+        "git_object": "8d525621120c8a03c6e8aa20ae78458837018995",
+        "review": "Full architecture document reviewed for query and transaction authority"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Accepted target and owner-confirmed policy carried forward"
+      },
+      "rust/apps/api-server/src/idempotency.rs": {
+        "git_object": "5fe0029da13ad7628b3f01b3036044d71fef1b59",
+        "review": "Current claim, fingerprint, replay and update flow and lib.rs composition reviewed."
+      },
+      "rust/apps/api-server/src/identity.rs": {
+        "git_object": "94be4da84f70d7771c4a8214abe42b76c562a930",
+        "review": "Detached and attach route call sites located"
+      },
+      "rust/apps/api-server/src/lib.rs": {
+        "git_object": "f4771cf530e4faf988dfc937669b59ac72770b2b",
+        "review": "Verified records router guard composition by source"
+      },
+      "rust/apps/api-server/src/records.rs": {
+        "git_object": "9a4157eaf1488c58343ebae77b0c220d67e4bae2",
+        "review": "Book membership, device, entry and nearby route registration and scope helpers checked. Whole file was not inspected."
+      },
+      "rust/apps/api-server/tests/book_sync_http.rs": {
+        "git_object": "5df4cdad7426e7280423f51877249388ce275320",
+        "review": "Relevant Book HTTP test cases inventoried"
+      },
+      "rust/crates/adapters/database/src/shared.rs": {
+        "git_object": "3023366ff91ec887d2e3b67914599c8458152404",
+        "review": "Complete generic scoped row facade reviewed"
+      },
+      "rust/crates/platform/offline-sync/src/sync.rs": {
+        "git_object": "ea996eb9aaff9298c74f884108f014077bc2f890",
+        "review": "Book lifecycle, invitations, keys, metadata, audit, defaults, device and entry paths reviewed across Batches 387–389."
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch390": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "rust/crates/adapters/database/src/migrations.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/migrations.rs.md",
+        "readiness": "D4 implementation-ready, isolated strict planner",
+        "authority": "Database adapter owns pure migration planning. Provider discovery and migration execution are separately qualified.",
+        "git_object": "8f8d74f87026729f440757ccd42bdedab2cdf265",
+        "inspection": "Complete planner source and both provider discovery/application call paths reviewed.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/postgres.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/postgres.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Provider owns consistency, scope-qualified SQL and atomic write/activation. Batch 390 documents a design candidate.",
+        "git_object": "d47422db9f1fe0c7a18889abfee15144dcd3662e",
+        "inspection": "Schema steps, connection bootstrap, version probe, apply and rollback inspected.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/sqlite.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/sqlite.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Provider owns consistency, scope-qualified SQL and atomic write/activation. Batch 390 documents a design candidate.",
+        "git_object": "fd6b34543750211172e7f5c7af79fb2154035619",
+        "inspection": "Schema steps, WAL opening, verify/apply sequence and rollback inspected.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [
+      "docs/design/sync/membership-snapshot.md",
+      "docs/design/sync/migration-v2.md",
+      "docs/design/sync/migration-v2-ddl.md",
+      "docs/design/sync/migration-v2-vectors.json"
+    ],
+    "d4_isolated_contracts": [
+      "rust/crates/adapters/database/src/migrations.rs"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Root section 14 documentation structure"
+      },
+      "rust/crates/adapters/database/src/migrations.rs": {
+        "git_object": "8f8d74f87026729f440757ccd42bdedab2cdf265",
+        "review": "Complete planner source and both provider discovery/application call paths reviewed."
+      },
+      "rust/crates/adapters/database/src/postgres.rs": {
+        "git_object": "d47422db9f1fe0c7a18889abfee15144dcd3662e",
+        "review": "Schema steps, connection bootstrap, version probe, apply and rollback inspected."
+      },
+      "rust/crates/adapters/database/src/sqlite.rs": {
+        "git_object": "fd6b34543750211172e7f5c7af79fb2154035619",
+        "review": "Schema steps, WAL opening, verify/apply sequence and rollback inspected."
+      },
+      "rust/crates/platform/offline-sync/src/sync.rs": {
+        "git_object": "ea996eb9aaff9298c74f884108f014077bc2f890",
+        "review": "Legacy Book, membership, device and entry field mappings inspected"
+      },
+      "rust/crates/platform/tenancy/Cargo.toml": {
+        "git_object": "be730440536faee0bd326e32a19a03f84836ae36",
+        "review": "Existing tenancy-to-offline-sync dependency verified"
+      },
+      "rust/crates/platform/tenancy/src/access.rs": {
+        "git_object": "dd2a91cec3a8bfc69c4e868f5418ccfe9011bc51",
+        "review": "Membership precedence and legacy lookup verified"
+      },
+      "rust/crates/platform/tenancy/src/organisation.rs": {
+        "git_object": "b3bdfa0d0412ef31ab5d9914d82a2413de7ee91b",
+        "review": "Organisation membership/grant and attach/detach methods reviewed"
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch391": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "rust/apps/api-server/src/pagination.rs",
+        "design_path": "docs/design/components/rust/apps/api-server/src/pagination.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "API pagination owns generic v1 paging. The sync handler and authoritative store own scoped v2 cursors.",
+        "git_object": "0a8189a6fa0204d093367e40e536711348ae3dad",
+        "inspection": "Generic cursor codec and middleware entry inspected with guarded router and Book sync call site.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/apps/store-move/src/lib.rs",
+        "design_path": "docs/design/components/rust/apps/store-move/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Store-move owns operator workflow. Database provider and recovery authorities supply verified continuity evidence.",
+        "git_object": "a5d89f852eb6ad0a34f52fadde694166acf2c89d",
+        "inspection": "The cutover planner, move_all, move_guarded, Receipt projection and CLI call sites inspected.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/dump.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/dump.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Database export owns the evidence format. Providers own consistent snapshot enumeration.",
+        "git_object": "5a7222bf4682b1922a239e6ee0b9a31eb70e8384",
+        "inspection": "Export, parser, restore, comparison and swap call sites inspected.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [
+      "docs/design/sync/replay-and-cursor-state.md",
+      "docs/design/sync/replay-and-cursor-ddl.md",
+      "docs/design/sync/replay-and-cursor-vectors.json"
+    ],
+    "d4_isolated_contracts": [
+      "docs/design/sync/replay-and-cursor-state.md#d4-pure-page-shape-validator"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Root section 14 documentation structure"
+      },
+      "docs/architecture/portable-book-recovery.md": {
+        "git_object": "265214a69f292fc4f6b2c4743162383269fc2dcb",
+        "review": "Read for the separate device recovery path"
+      },
+      "docs/architecture/verified-store-cutover.md": {
+        "git_object": "c8a548656f5a0b1ced51ea5d3ecc44711456dc1d",
+        "review": "Read for secure export and cutover proposal"
+      },
+      "rust/apps/api-server/src/lib.rs": {
+        "git_object": "f4771cf530e4faf988dfc937669b59ac72770b2b",
+        "review": "Guard composition inspected"
+      },
+      "rust/apps/api-server/src/pagination.rs": {
+        "git_object": "0a8189a6fa0204d093367e40e536711348ae3dad",
+        "review": "Generic cursor codec and middleware entry inspected with guarded router and Book sync call site."
+      },
+      "rust/apps/store-move/src/lib.rs": {
+        "git_object": "a5d89f852eb6ad0a34f52fadde694166acf2c89d",
+        "review": "The cutover planner, move_all, move_guarded, Receipt projection and CLI call sites inspected."
+      },
+      "rust/apps/store-move/src/main.rs": {
+        "git_object": "002205e1f418aba420c87d6516084c3cb336fb60",
+        "review": "Move CLI rehearsal and occupied target options inspected"
+      },
+      "rust/apps/store-move/tests/cutover.rs": {
+        "git_object": "8a7a3a6c53053ec005b0bdc4420ffec4ad8303e1",
+        "review": "Existing generic cutover test coverage reviewed"
+      },
+      "rust/crates/adapters/database/src/dump.rs": {
+        "git_object": "5a7222bf4682b1922a239e6ee0b9a31eb70e8384",
+        "review": "Export, parser, restore, comparison and swap call sites inspected."
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch392": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "rust/apps/api-server/src/tenancy_gate.rs",
+        "design_path": "docs/architecture/book-access-and-navigation.md",
+        "readiness": "D2 candidate",
+        "authority": "P2 tenancy owns Book membership selection under ADR-010, the API owns authenticated dispatch, and storage proves snapshot and fence consistency.",
+        "git_object": "2672cbf8894508c994d7099e58799c8520e21f2b",
+        "inspection": "Complete tenancy gate read. Route composition, role evidence, records entrypoints and Book access policy reviewed.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/lib.rs",
+        "design_path": "docs/architecture/book-sync-at-scale.md",
+        "readiness": "D2 candidate",
+        "authority": "P8 database owns typed evidence and write fencing. ADR-007 and ADR-010 govern persistence and scope. The Book access work package owns decision semantics.",
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "inspection": "Graph semantic boundaries, shared scope, router consumers and provider transaction designs checked. Large files reviewed by relevant regions.",
+        "change": "added"
+      }
+    ],
+    "additional_designs": [],
+    "d4_isolated_contracts": [
+      "docs/architecture/book-sync-at-scale.md#authority-stamp-fixtures"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Repository governance, work claim, structure, design, verification and archive requirements reviewed"
+      },
+      "docs/README.md": {
+        "git_object": "a595622129e1024f1e0265e2fc169949cb7adb38",
+        "review": "Book access and sync package index paths confirmed"
+      },
+      "docs/ROADMAP.md": {
+        "git_object": "14864f5d3c91422f5a5c242512a0bd257c214944",
+        "review": "P2, P8 and P9 prerequisites and scope reviewed"
+      },
+      "docs/architecture/book-access-and-navigation.md": {
+        "git_object": "f8869374522dd07ecb4b2e42c698cce720a355fd",
+        "review": "Canonical existing Book access package read"
+      },
+      "docs/architecture/book-sync-at-scale.md": {
+        "git_object": "8d525621120c8a03c6e8aa20ae78458837018995",
+        "review": "Canonical existing sync package read"
+      },
+      "docs/decisions/ADR-007-data-storage.md": {
+        "git_object": "768b1bdfaff62c2176d1df040f263a0c7fa957af",
+        "review": "Storage deployment boundaries reviewed"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Accepted organisation membership and detachment target reviewed"
+      },
+      "rust/apps/api-server/src/lib.rs": {
+        "git_object": "f4771cf530e4faf988dfc937669b59ac72770b2b",
+        "review": "Guard composition and relevant mounted entrypoint inspected"
+      },
+      "rust/apps/api-server/src/records.rs": {
+        "git_object": "9a4157eaf1488c58343ebae77b0c220d67e4bae2",
+        "review": "Path-based and header-based Book scope extraction checked"
+      },
+      "rust/apps/api-server/src/tenancy_gate.rs": {
+        "git_object": "2672cbf8894508c994d7099e58799c8520e21f2b",
+        "review": "Complete tenancy gate read. Route composition, role evidence, records entrypoints and Book access policy reviewed."
+      },
+      "rust/crates/adapters/database/src/lib.rs": {
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "review": "Graph semantic boundaries, shared scope, router consumers and provider transaction designs checked. Large files reviewed by relevant regions."
+      },
+      "rust/crates/common/src/hash.rs": {
+        "git_object": "d594ca880ce8314235789b428afc40426067b420",
+        "review": "Shared SHA-256 interface checked"
+      },
+      "rust/crates/platform/tenancy/src/access.rs": {
+        "git_object": "dd2a91cec3a8bfc69c4e868f5418ccfe9011bc51",
+        "review": "Existing organisation then fallback membership branch reviewed"
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch393": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "rust/crates/adapters/database/src/shared.rs",
+        "design_path": "docs/architecture/book-sync-at-scale.md",
+        "readiness": "D2 candidate",
+        "authority": "The store owns revision persistence, typed access boundaries and atomic writer fences. Domain operations supply semantic changes.",
+        "git_object": "3023366ff91ec887d2e3b67914599c8458152404",
+        "inspection": "SharedRecords create, where_eq, update and delete; provider entrypoints and authority-writing consumers reviewed where relevant.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/platform/tenancy/src/organisation.rs",
+        "design_path": "docs/architecture/book-access-and-navigation.md",
+        "readiness": "D2 candidate",
+        "authority": "Tenancy owns membership and attachment semantics under ADR-010. The database implements the fence in the existing sync work package.",
+        "git_object": "b3bdfa0d0412ef31ab5d9914d82a2413de7ee91b",
+        "inspection": "Organisation grant, add_member, attach_book, detach_book and matching public API entries inspected. Related standalone and device operations reviewed.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [],
+    "d4_isolated_contracts": [
+      "docs/architecture/book-sync-at-scale.md#revision-planner-design-fixtures"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Applicable work claim, structure, scope, design and archive sections reviewed"
+      },
+      "docs/README.md": {
+        "git_object": "a595622129e1024f1e0265e2fc169949cb7adb38",
+        "review": "Existing architecture links confirmed"
+      },
+      "docs/ROADMAP.md": {
+        "git_object": "14864f5d3c91422f5a5c242512a0bd257c214944",
+        "review": "P2, P8 and P9 scope and prerequisite order checked"
+      },
+      "docs/decisions/ADR-007-data-storage.md": {
+        "git_object": "768b1bdfaff62c2176d1df040f263a0c7fa957af",
+        "review": "Storage publisher boundary checked"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Approved Book attachment and membership authority reviewed"
+      },
+      "rust/apps/api-server/src/identity.rs": {
+        "git_object": "94be4da84f70d7771c4a8214abe42b76c562a930",
+        "review": "Organisation and role endpoints located"
+      },
+      "rust/crates/adapters/database/src/postgres.rs": {
+        "git_object": "d47422db9f1fe0c7a18889abfee15144dcd3662e",
+        "review": "Provider shared update entrypoints identified"
+      },
+      "rust/crates/adapters/database/src/shared.rs": {
+        "git_object": "3023366ff91ec887d2e3b67914599c8458152404",
+        "review": "SharedRecords create, where_eq, update and delete; provider entrypoints and authority-writing consumers reviewed where relevant."
+      },
+      "rust/crates/adapters/database/src/sqlite.rs": {
+        "git_object": "fd6b34543750211172e7f5c7af79fb2154035619",
+        "review": "Provider shared update entrypoints identified"
+      },
+      "rust/crates/platform/offline-sync/src/sync.rs": {
+        "git_object": "ea996eb9aaff9298c74f884108f014077bc2f890",
+        "review": "Current Book, standalone member, device and progress changes located"
+      },
+      "rust/crates/platform/tenancy/src/access.rs": {
+        "git_object": "dd2a91cec3a8bfc69c4e868f5418ccfe9011bc51",
+        "review": "Membership selection and role fields checked"
+      },
+      "rust/crates/platform/tenancy/src/organisation.rs": {
+        "git_object": "b3bdfa0d0412ef31ab5d9914d82a2413de7ee91b",
+        "review": "Organisation grant, add_member, attach_book, detach_book and matching public API entries inspected. Related standalone and device operations reviewed."
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch394": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "rust/apps/api-server/src/identity.rs",
+        "design_path": "docs/architecture/book-access-and-navigation.md",
+        "readiness": "D2 candidate",
+        "authority": "Identity owns authentication and role publication, tenancy owns Book access, and providers enforce the qualified writer contract.",
+        "git_object": "94be4da84f70d7771c4a8214abe42b76c562a930",
+        "inspection": "Role create/update and session/token revocation reviewed with organisation handlers and earlier sync sources. Whole-file and all-deployment writer coverage remain open.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/lib.rs",
+        "design_path": "docs/architecture/book-sync-at-scale.md",
+        "readiness": "D2 candidate",
+        "authority": "Database adapter owns typed storage and the transaction boundary. Tenancy owns membership selection, and application and identity own authorization.",
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "inspection": "Graph semantic APIs, PlatformRecords and provider/shared adapters inspected by relevant regions. Prior provider, revision and restore contracts reconciled.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [],
+    "d4_isolated_contracts": [],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Applicable work claim, structure, scope, design and archive sections reviewed"
+      },
+      "docs/README.md": {
+        "git_object": "a595622129e1024f1e0265e2fc169949cb7adb38",
+        "review": "Existing architecture links confirmed"
+      },
+      "docs/ROADMAP.md": {
+        "git_object": "14864f5d3c91422f5a5c242512a0bd257c214944",
+        "review": "P2, P6, P8 and P9 scope and prerequisite order checked"
+      },
+      "docs/decisions/ADR-007-data-storage.md": {
+        "git_object": "768b1bdfaff62c2176d1df040f263a0c7fa957af",
+        "review": "Storage ownership and providers checked"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Approved Book attachment and membership authority reviewed"
+      },
+      "rust/apps/api-server/src/identity.rs": {
+        "git_object": "94be4da84f70d7771c4a8214abe42b76c562a930",
+        "review": "Role create/update and session/token revocation reviewed with organisation handlers and earlier sync sources. Whole-file and all-deployment writer coverage remain open."
+      },
+      "rust/apps/store-move/src/lib.rs": {
+        "git_object": "a5d89f852eb6ad0a34f52fadde694166acf2c89d",
+        "review": "Cutover and move call paths checked"
+      },
+      "rust/crates/adapters/database/src/dump.rs": {
+        "git_object": "5a7222bf4682b1922a239e6ee0b9a31eb70e8384",
+        "review": "Restore and generic reinstatement dispatch located"
+      },
+      "rust/crates/adapters/database/src/lib.rs": {
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "review": "Graph semantic APIs, PlatformRecords and provider/shared adapters inspected by relevant regions. Prior provider, revision and restore contracts reconciled."
+      },
+      "rust/crates/adapters/database/src/shared.rs": {
+        "git_object": "3023366ff91ec887d2e3b67914599c8458152404",
+        "review": "Generic shared writes reviewed"
+      },
+      "rust/crates/platform/offline-sync/src/sync.rs": {
+        "git_object": "ea996eb9aaff9298c74f884108f014077bc2f890",
+        "review": "Device, membership and progress writer paths reconciled with prior review"
+      },
+      "rust/crates/platform/tenancy/src/organisation.rs": {
+        "git_object": "b3bdfa0d0412ef31ab5d9914d82a2413de7ee91b",
+        "review": "Previous focused inspection of membership and attachment mutations"
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch395": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "rust/crates/adapters/database/src/lib.rs",
+        "design_path": "docs/architecture/book-sync-at-scale.md",
+        "readiness": "D2 candidate",
+        "authority": "P8 owns storage interlocks. Identity owns session interpretation and application policy publication owns the active rule snapshot.",
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "inspection": "Graph/provider proposal, API Live session writer paths and the prior authority/receipt architecture reconciled.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/platform/identity/src/accounts.rs",
+        "design_path": "docs/architecture/book-access-and-navigation.md",
+        "readiness": "D2 candidate",
+        "authority": "Platform identity owns credential and session authority; Book access uses its verified evidence under ADR-010.",
+        "git_object": "bbe48512ca0bedd68a525eb2926fd070c80cd8b1",
+        "inspection": "Token issuance/verification and relevant API sign-in, refresh, revoke and caller logic reviewed. Go ingress and SSO session owners checked separately.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [],
+    "d4_isolated_contracts": [
+      "docs/architecture/book-sync-at-scale.md#session-eligibility-fixtures"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Work claim, existing structure, design and verification requirements checked"
+      },
+      "docs/README.md": {
+        "git_object": "a595622129e1024f1e0265e2fc169949cb7adb38",
+        "review": "Existing Book access and sync architecture paths confirmed"
+      },
+      "docs/decisions/ADR-007-data-storage.md": {
+        "git_object": "768b1bdfaff62c2176d1df040f263a0c7fa957af",
+        "review": "Storage provider choices and prerequisites checked"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Accepted membership decision retained"
+      },
+      "gateway/go/middleware/auth.go": {
+        "git_object": "1184d99a8a1e4d26f2c3b6ce0c2808a0ef9d32cf",
+        "review": "Forwarded compatibility metadata checked"
+      },
+      "rust/apps/api-server/src/identity.rs": {
+        "git_object": "94be4da84f70d7771c4a8214abe42b76c562a930",
+        "review": "Sign-in, signed caller, refresh and session revocation paths read"
+      },
+      "rust/apps/api-server/tests/identity_http.rs": {
+        "git_object": "6fafb1f32f020f78e4da08f567f48110d533232b",
+        "review": "Existing legacy identity and refresh cases located"
+      },
+      "rust/crates/adapters/database/src/lib.rs": {
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "review": "Graph/provider proposal, API Live session writer paths and the prior authority/receipt architecture reconciled."
+      },
+      "rust/crates/adapters/gateway/src/gateway.rs": {
+        "git_object": "a7b31bc8c3d1bd1f651cfede4bacc71f5fcf1dda",
+        "review": "Local route membership forwarding path inspected"
+      },
+      "rust/crates/platform/identity/src/accounts.rs": {
+        "git_object": "bbe48512ca0bedd68a525eb2926fd070c80cd8b1",
+        "review": "Token issuance/verification and relevant API sign-in, refresh, revoke and caller logic reviewed. Go ingress and SSO session owners checked separately."
+      },
+      "rust/crates/platform/identity/src/session.rs": {
+        "git_object": "70f9c11d6ffa02ad8438b25a28f34e837a110852",
+        "review": "In-process SSO validation and revocation evidence reviewed"
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch396": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "gateway/go/main.go",
+        "design_path": "docs/architecture/book-sync-at-scale.md",
+        "readiness": "D2 candidate",
+        "authority": "Gateway owns transport. The engine owns verified route/credential admission and the store owns scoped mutation durability.",
+        "git_object": "3406cedc9ab01ff607cbadcdc38e3e5542608e5a",
+        "inspection": "Go AuthMiddleware, ValidateToken, reverse proxy Director and retry branches, Rust gateway check and runtime mount evidence reviewed.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/platform/identity/src/claims.rs",
+        "design_path": "docs/architecture/book-access-and-navigation.md",
+        "readiness": "D2 candidate",
+        "authority": "Identity owns credential verification and evidence construction. Tenancy owns current membership and the engine owns route admission.",
+        "git_object": "c0f58670583816fc347bc4f043481436e6b6b823",
+        "inspection": "Relevant accounts token, JOSE/claims, API session and credential ingress code inspected at the pinned revision.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [],
+    "d4_isolated_contracts": [
+      "docs/architecture/book-access-and-navigation.md#protected-sync-claim-mapping-fixtures"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Work claim, existing structure, design and verification requirements checked"
+      },
+      "docs/README.md": {
+        "git_object": "a595622129e1024f1e0265e2fc169949cb7adb38",
+        "review": "Existing Book access and sync architecture paths confirmed"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Accepted membership decision retained"
+      },
+      "gateway/go/main.go": {
+        "git_object": "3406cedc9ab01ff607cbadcdc38e3e5542608e5a",
+        "review": "Go AuthMiddleware, ValidateToken, reverse proxy Director and retry branches, Rust gateway check and runtime mount evidence reviewed."
+      },
+      "gateway/go/middleware/auth.go": {
+        "git_object": "1184d99a8a1e4d26f2c3b6ce0c2808a0ef9d32cf",
+        "review": "Forwarded compatibility metadata checked"
+      },
+      "gateway/go/utils/jwt.go": {
+        "git_object": "74ddb5c73370d639b1096ac381241eb06950d6cf",
+        "review": "Gateway credential validation and refresh rejection inspected"
+      },
+      "rust/apps/api-server/src/identity.rs": {
+        "git_object": "94be4da84f70d7771c4a8214abe42b76c562a930",
+        "review": "Sign-in, signed caller, refresh and session revocation paths read"
+      },
+      "rust/apps/api-server/src/tenancy_gate.rs": {
+        "git_object": "2672cbf8894508c994d7099e58799c8520e21f2b",
+        "review": "Existing tenancy gate integration points reviewed"
+      },
+      "rust/crates/adapters/gateway/src/gateway.rs": {
+        "git_object": "a7b31bc8c3d1bd1f651cfede4bacc71f5fcf1dda",
+        "review": "Local route membership forwarding path inspected"
+      },
+      "rust/crates/platform/identity/src/claims.rs": {
+        "git_object": "c0f58670583816fc347bc4f043481436e6b6b823",
+        "review": "Relevant accounts token, JOSE/claims, API session and credential ingress code inspected at the pinned revision."
+      },
+      "rust/crates/platform/identity/src/jose.rs": {
+        "git_object": "ee2298f11fb25eb60bf649dc46dd7f342d2236ae",
+        "review": "Verified header and identity JOSE integration inspected"
+      },
+      "rust/crates/platform/identity/src/session.rs": {
+        "git_object": "70f9c11d6ffa02ad8438b25a28f34e837a110852",
+        "review": "In-process SSO validation and revocation evidence reviewed"
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch397": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "rust/apps/api-server/src/identity.rs",
+        "design_path": "docs/architecture/book-sync-at-scale.md",
+        "readiness": "D2 candidate",
+        "authority": "API identity orchestrates completed authentication. Identity owns credential signatures and the durable provider owns session and key fences.",
+        "git_object": "94be4da84f70d7771c4a8214abe42b76c562a930",
+        "inspection": "Identity HTTP sign-in, MFA, legacy session/refresh issuance, password change and session revoke paths inspected.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/platform/identity/src/jose.rs",
+        "design_path": "docs/architecture/book-access-and-navigation.md",
+        "readiness": "D2 candidate",
+        "authority": "Identity owns evidence construction. Deployment key authority owns versioned signing and verification metadata.",
+        "git_object": "ee2298f11fb25eb60bf649dc46dd7f342d2236ae",
+        "inspection": "Complete JOSE implementation reviewed. Existing claims, provider verification and Cargo dependency integrations reviewed for this profile.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [],
+    "d4_isolated_contracts": [
+      "docs/architecture/book-access-and-navigation.md#protected-key-resolution-fixtures"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Sections 8 and 14 and local draft scope checked"
+      },
+      "docs/README.md": {
+        "git_object": "a595622129e1024f1e0265e2fc169949cb7adb38",
+        "review": "Existing architecture index checked"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Attached Book membership authority retained"
+      },
+      "rust/Cargo.lock": {
+        "git_object": "e155170544dbe2ab992fd7eb27d1b89afb9e5d35",
+        "review": "Identity dependency entries for p256, ecdsa, base64 and serde_json checked"
+      },
+      "rust/apps/api-server/src/identity.rs": {
+        "git_object": "94be4da84f70d7771c4a8214abe42b76c562a930",
+        "review": "Identity HTTP sign-in, MFA, legacy session/refresh issuance, password change and session revoke paths inspected."
+      },
+      "rust/crates/platform/identity/Cargo.toml": {
+        "git_object": "028e494cc1fdb6e322430bf8fe475e7df7eeee55",
+        "review": "Identity dependencies and edition checked"
+      },
+      "rust/crates/platform/identity/src/accounts.rs": {
+        "git_object": "bbe48512ca0bedd68a525eb2926fd070c80cd8b1",
+        "review": "Legacy access and MFA token issuance and verification inspected"
+      },
+      "rust/crates/platform/identity/src/claims.rs": {
+        "git_object": "c0f58670583816fc347bc4f043481436e6b6b823",
+        "review": "External ID token mapping and Batch 396 integration checked"
+      },
+      "rust/crates/platform/identity/src/clock.rs": {
+        "git_object": "96a0ec3a76ca9d22c64351a46bd2f4caff5744a5",
+        "review": "Existing supplied-clock timestamp convention reviewed"
+      },
+      "rust/crates/platform/identity/src/jose.rs": {
+        "git_object": "ee2298f11fb25eb60bf649dc46dd7f342d2236ae",
+        "review": "Complete JOSE implementation reviewed. Existing claims, provider verification and Cargo dependency integrations reviewed for this profile."
+      },
+      "rust/crates/platform/identity/src/tests.rs": {
+        "git_object": "48092b26fbb4515e11fc7629dab9c4112bdd708f",
+        "review": "Existing JOSE algorithms, malformed token and SSO integration fixtures identified"
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch398": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "rust/crates/adapters/database/src/lib.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "The protected store owns definitive key ordering. Identity owns verification proof. Deployment key authority owns publication.",
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "inspection": "Graph semantic operations and capabilities reviewed, with existing v2 authority, session and receipt specimens reconciled.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/postgres.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/postgres.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "PostgreSQL adapter owns transaction and lock discipline. Publisher and receipt readers use the shared canonical authority.",
+        "git_object": "d47422db9f1fe0c7a18889abfee15144dcd3662e",
+        "inspection": "Existing connection and worker model, Graph capability and scoped transaction entry points inspected.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/sqlite.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/sqlite.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "SQLite adapter owns ordering on the authoritative database file under the shared protected store contract.",
+        "git_object": "fd6b34543750211172e7f5c7af79fb2154035619",
+        "inspection": "Connection configuration, migration transaction and generic scoped writers inspected.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [],
+    "d4_isolated_contracts": [
+      "docs/architecture/book-sync-at-scale.md#live-key-gate-reference-evidence"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Local work scope and section 14 structure applied"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Attached Book membership decision retained"
+      },
+      "rust/crates/adapters/database/Cargo.toml": {
+        "git_object": "66239ab975d89d74e8ba8c2e9ca94e25f8eb3879",
+        "review": "Existing bundled SQLite and PostgreSQL driver dependencies checked"
+      },
+      "rust/crates/adapters/database/src/lib.rs": {
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "review": "Graph semantic operations and capabilities reviewed, with existing v2 authority, session and receipt specimens reconciled."
+      },
+      "rust/crates/adapters/database/src/postgres.rs": {
+        "git_object": "d47422db9f1fe0c7a18889abfee15144dcd3662e",
+        "review": "Existing connection and worker model, Graph capability and scoped transaction entry points inspected."
+      },
+      "rust/crates/adapters/database/src/sqlite.rs": {
+        "git_object": "fd6b34543750211172e7f5c7af79fb2154035619",
+        "review": "Connection configuration, migration transaction and generic scoped writers inspected."
+      },
+      "rust/crates/adapters/database/tests/postgres_store.rs": {
+        "git_object": "5a34b5158e04a62dd675b11dfde7d759894f8bb2",
+        "review": "Real-server fixture and explicit skip behavior checked"
+      },
+      "rust/crates/adapters/database/tests/sqlite_store.rs": {
+        "git_object": "02dc3c13da71100588e32921014f0f01b6a2265c",
+        "review": "Existing test harness and scoped contract coverage located"
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch399": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "rust/apps/api-server/src/lib.rs",
+        "design_path": "docs/design/components/rust/apps/api-server/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "The API engine owns protected registration and definitive admission. Hosted and local runtime composition owns activation inputs.",
+        "git_object": "f4771cf530e4faf988dfc937669b59ac72770b2b",
+        "inspection": "Read API router and supplied-store entry points, main startup, local-runtime mounts and sync-server filter/file selection.",
+        "change": "added"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/choose.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/choose.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "The database adapter qualifies an explicitly selected provider. Deployment composition owns configuration and route exposure.",
+        "git_object": "3e5ff34cdc6a5c329a6e2927a19e69ee851732a7",
+        "inspection": "Full chooser reviewed with records.rs selection, provider open paths and accepted storage ADR.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/dump.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/dump.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "The deployment key publisher owns key commands. The protected store owns observed transaction outcomes. Export owns the signed recovery envelope.",
+        "git_object": "5a7222bf4682b1922a239e6ee0b9a31eb70e8384",
+        "inspection": "Dump take, parse, reinstate and comparison behavior reviewed alongside earlier cover and the Batch 398 fence schema.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [],
+    "d4_isolated_contracts": [
+      "docs/architecture/book-sync-at-scale.md#provider-qualification-reference-evidence"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Local work scope and section 14 structure applied"
+      },
+      "docs/decisions/ADR-007-data-storage.md": {
+        "git_object": "768b1bdfaff62c2176d1df040f263a0c7fa957af",
+        "review": "Deployment PostgreSQL and device SQLite ownership confirmed"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Attached Book membership decision retained"
+      },
+      "rust/apps/api-server/src/lib.rs": {
+        "git_object": "f4771cf530e4faf988dfc937669b59ac72770b2b",
+        "review": "Read API router and supplied-store entry points, main startup, local-runtime mounts and sync-server filter/file selection."
+      },
+      "rust/apps/api-server/src/main.rs": {
+        "git_object": "cfb1092ffb8257878ad894c77af5c96e78c6ef41",
+        "review": "Hosted main and governed router composition inspected"
+      },
+      "rust/apps/api-server/src/records.rs": {
+        "git_object": "9a4157eaf1488c58343ebae77b0c220d67e4bae2",
+        "review": "Legacy provider precedence and device import path inspected"
+      },
+      "rust/apps/local-runtime/src/main.rs": {
+        "git_object": "893b8752bd53f2d7a52ed9a61e29c69c827c6998",
+        "review": "SQLite filename, legacy signer and mounted startup inspected"
+      },
+      "rust/apps/sync-server/src/main.rs": {
+        "git_object": "315367ede052c5ed16b377dad16ac2103755d7ac",
+        "review": "JSON filename and scoped gateway composition inspected"
+      },
+      "rust/crates/adapters/database/src/choose.rs": {
+        "git_object": "3e5ff34cdc6a5c329a6e2927a19e69ee851732a7",
+        "review": "Full chooser reviewed with records.rs selection, provider open paths and accepted storage ADR."
+      },
+      "rust/crates/adapters/database/src/dump.rs": {
+        "git_object": "5a7222bf4682b1922a239e6ee0b9a31eb70e8384",
+        "review": "Dump take, parse, reinstate and comparison behavior reviewed alongside earlier cover and the Batch 398 fence schema."
+      },
+      "rust/crates/adapters/database/src/migrations.rs": {
+        "git_object": "8f8d74f87026729f440757ccd42bdedab2cdf265",
+        "review": "Verification versus application entry points located"
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch400": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "rust/apps/store-move/src/lib.rs",
+        "design_path": "docs/design/components/rust/apps/store-move/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Recovery owns continuity validation and staged promotion. The operator tool presents evidence and coordinates approved gates.",
+        "git_object": "a5d89f852eb6ad0a34f52fadde694166acf2c89d",
+        "inspection": "Store-move full source, portable Book recovery architecture and generic Dump behavior reviewed.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/lib.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "The protected database port owns resulting receipt and catalog transaction order. Identity owns publisher decision and typed intent.",
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "inspection": "Existing Graph semantic ports and current API idempotency layer compared with Batch 398 lock and fence design.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/platform/identity/src/lib.rs",
+        "design_path": "docs/design/components/rust/crates/platform/identity/src/lib.rs.md",
+        "readiness": "D2 integration candidate",
+        "authority": "Identity owns the protected publication command and canonical representation. The provider owns execution and durable outcomes.",
+        "git_object": "491486e9860d51f01bded373ca28700e6c6466b7",
+        "inspection": "Identity lib module ownership, JOSE and existing sync fingerprint conventions reviewed.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [],
+    "d4_isolated_contracts": [
+      "docs/architecture/book-sync-at-scale.md#publication-reference-evidence"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Local work scope and section 14 structure confirmed"
+      },
+      "docs/architecture/portable-book-recovery.md": {
+        "git_object": "265214a69f292fc4f6b2c4743162383269fc2dcb",
+        "review": "Client recovery scope and store-move boundary checked"
+      },
+      "docs/decisions/ADR-007-data-storage.md": {
+        "git_object": "768b1bdfaff62c2176d1df040f263a0c7fa957af",
+        "review": "Provider roles remain existing decisions"
+      },
+      "rust/apps/api-server/src/idempotency.rs": {
+        "git_object": "5fe0029da13ad7628b3f01b3036044d71fef1b59",
+        "review": "Compatibility idempotency claim and result separation checked"
+      },
+      "rust/apps/store-move/src/lib.rs": {
+        "git_object": "a5d89f852eb6ad0a34f52fadde694166acf2c89d",
+        "review": "Store-move full source, portable Book recovery architecture and generic Dump behavior reviewed."
+      },
+      "rust/crates/adapters/database/src/dump.rs": {
+        "git_object": "5a7222bf4682b1922a239e6ee0b9a31eb70e8384",
+        "review": "Generic export and staged recovery dependency reviewed"
+      },
+      "rust/crates/adapters/database/src/lib.rs": {
+        "git_object": "b580d226d0d5bc4027d13eba17136b2f475035cc",
+        "review": "Existing Graph semantic ports and current API idempotency layer compared with Batch 398 lock and fence design."
+      },
+      "rust/crates/platform/identity/src/jose.rs": {
+        "git_object": "ee2298f11fb25eb60bf649dc46dd7f342d2236ae",
+        "review": "Separate token signature verification ownership verified"
+      },
+      "rust/crates/platform/identity/src/lib.rs": {
+        "git_object": "491486e9860d51f01bded373ca28700e6c6466b7",
+        "review": "Identity lib module ownership, JOSE and existing sync fingerprint conventions reviewed."
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  },
+  "batch401": {
+    "revision": "0801fdb6807c99f985a6a8ace878cf9de42345c6",
+    "documents": [
+      {
+        "source_path": "rust/apps/store-move/src/lib.rs",
+        "design_path": "docs/design/components/rust/apps/store-move/src/lib.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Store-move coordinates staged promotion. Export owns proof bytes and continuity authority owns the trusted checkpoint.",
+        "git_object": "a5d89f852eb6ad0a34f52fadde694166acf2c89d",
+        "inspection": "Existing move_guarded, cutover and Dump comparison paths read against Batch 400.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/adapters/database/src/dump.rs",
+        "design_path": "docs/design/components/rust/crates/adapters/database/src/dump.rs.md",
+        "readiness": "D2 integration candidate",
+        "authority": "Database export owns the canonical stream. The provider certifies complete extraction from the selected snapshot.",
+        "git_object": "5a7222bf4682b1922a239e6ee0b9a31eb70e8384",
+        "inspection": "Generic Dump traversal and restore, v2 receipt schema and scoped recovery contracts inspected.",
+        "change": "expanded"
+      },
+      {
+        "source_path": "rust/crates/platform/offline-sync/src/sync.rs",
+        "design_path": "docs/design/components/rust/crates/platform/offline-sync/src/sync.rs.md",
+        "readiness": "D2 candidate",
+        "authority": "Offline sync owns replay semantics. The provider owns definitive lookup and effects. Tenancy owns current authorization.",
+        "git_object": "ea996eb9aaff9298c74f884108f014077bc2f890",
+        "inspection": "Legacy push_entries, device and membership checks, and retry tests inspected.",
+        "change": "expanded"
+      }
+    ],
+    "additional_designs": [],
+    "d4_isolated_contracts": [
+      "docs/architecture/book-sync-at-scale.md#book-receipt-proof-reference-evidence"
+    ],
+    "source_evidence": {
+      "AGENTS.md": {
+        "git_object": "ca410a296f1a285f30308aa99ffe4bbef2ff4692",
+        "review": "Local work scope and section 14 applied"
+      },
+      "docs/decisions/ADR-007-data-storage.md": {
+        "git_object": "768b1bdfaff62c2176d1df040f263a0c7fa957af",
+        "review": "SQLite and PostgreSQL provider roles retained"
+      },
+      "docs/decisions/ADR-010-tenancy.md": {
+        "git_object": "b71e1d7bd509478b990285d77c1ee8298b2c14c5",
+        "review": "Active membership requirement retained"
+      },
+      "rust/apps/api-server/src/idempotency.rs": {
+        "git_object": "5fe0029da13ad7628b3f01b3036044d71fef1b59",
+        "review": "Legacy idempotency remains outside qualified replay"
+      },
+      "rust/apps/store-move/src/lib.rs": {
+        "git_object": "a5d89f852eb6ad0a34f52fadde694166acf2c89d",
+        "review": "Existing move_guarded, cutover and Dump comparison paths read against Batch 400."
+      },
+      "rust/crates/adapters/database/src/dump.rs": {
+        "git_object": "5a7222bf4682b1922a239e6ee0b9a31eb70e8384",
+        "review": "Generic Dump traversal and restore, v2 receipt schema and scoped recovery contracts inspected."
+      },
+      "rust/crates/adapters/database/src/postgres.rs": {
+        "git_object": "d47422db9f1fe0c7a18889abfee15144dcd3662e",
+        "review": "PostgreSQL scoped transaction ownership checked"
+      },
+      "rust/crates/adapters/database/src/sqlite.rs": {
+        "git_object": "fd6b34543750211172e7f5c7af79fb2154035619",
+        "review": "SQLite connection and transaction ownership checked"
+      },
+      "rust/crates/platform/offline-sync/src/sync.rs": {
+        "git_object": "ea996eb9aaff9298c74f884108f014077bc2f890",
+        "review": "Legacy push_entries, device and membership checks, and retry tests inspected."
+      }
+    },
+    "runtime_tests_executed": false,
+    "full_repo_source_inspection": false,
+    "repository_modified": false
+  }
+}
