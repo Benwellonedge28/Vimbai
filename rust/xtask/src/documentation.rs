@@ -143,7 +143,8 @@ pub fn documentation_index(root: &Path) -> Vec<String> {
         for word in line.split(|character: char| {
             character.is_whitespace() || character == '`' || character == '|' || character == ','
         }) {
-            let candidate = word.trim_matches(|character: char| {
+            let destination = word.rsplit_once("](").map_or(word, |(_, target)| target);
+            let candidate = destination.trim_matches(|character: char| {
                 matches!(character, ')' | '(' | '.' | ':' | ';' | '"')
             });
             if !candidate.ends_with(".md") || candidate.contains("http") {

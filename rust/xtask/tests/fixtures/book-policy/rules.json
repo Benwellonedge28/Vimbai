@@ -1,0 +1,30 @@
+{
+  "protected": {
+    "1000": "Read the cash account from this Book's chart.",
+    "1100": "Read the receivables account from this Book's chart.",
+    "2000": "Read the payables account from this Book's chart.",
+    "4000": "Read the sales account from this Book's chart.",
+    "6300": "Read the expense account from this Book's chart.",
+    "gst": "Read the tax identifier from this Book's tax policy.",
+    "manufacturing": "Read the classification from this Book's policy.",
+    "paye": "Read the tax identifier from this Book's tax policy.",
+    "restaurant": "Read the classification from this Book's policy.",
+    "retail": "Read the classification from this Book's policy.",
+    "usd": "Read the currency from this Book or the recorded transaction.",
+    "vat": "Read the tax identifier from this Book's tax policy.",
+    "zar": "Read the currency from this Book or the recorded transaction.",
+    "zwl": "Read the currency from this Book or the recorded transaction."
+  },
+  "default_sources": ["rust/crates/domains/accounting/src/chart.rs"],
+  "legacy": {
+    "rust/crates/domains/accounting/src/subsidiary_journals.rs::tax_account::vat": "Existing document posting fallback for charts without configured tax mappings. Accounting owns replacement in P12 package 02.",
+    "rust/crates/domains/accounting/src/tax.rs::holds_tax::vat": "Existing tax report fallback for charts without configured tax mappings. Accounting must migrate the report and posting readers together."
+  },
+  "progress_fields": [
+    "cash", "cash.accounts", "cash.total", "change", "change.costs", "change.profit", "change.revenue",
+    "compared_with", "compared_with.costs", "compared_with.from", "compared_with.profit",
+    "compared_with.revenue", "compared_with.to", "costs", "days", "from", "margin_percent",
+    "not_posted", "not_posted.drafts", "not_posted.oldest", "note", "owed_by_you", "owed_to_you",
+    "profit", "revenue", "tax", "tax.accounts", "tax.owed", "to"
+  ]
+}

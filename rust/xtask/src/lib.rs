@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 pub mod app_calls;
+pub mod book_policy;
 pub mod boundaries;
 pub mod business_words;
 pub mod catalog;

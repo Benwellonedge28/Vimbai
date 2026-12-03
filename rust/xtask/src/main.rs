@@ -9,9 +9,9 @@
 use std::process::ExitCode;
 
 use xtask::{
-    boundaries, catalog, deploy, documentation, domains, flutter, gateway, images, makefile,
-    manifests, openapi, owners, preflight, published, reachability, readme, safety, settings,
-    workflows, workspace,
+    book_policy, boundaries, catalog, deploy, documentation, domains, flutter, gateway, images,
+    makefile, manifests, openapi, owners, preflight, published, reachability, readme, safety,
+    settings, workflows, workspace,
 };
 
 const USAGE: &str = "\
@@ -36,6 +36,7 @@ COMMANDS:
     readme             check the front page's figure and citations against the catalogue and the decisions
     roadmap            check the roadmap's status table figures against the tree
     docs               check the index, the counts, the references and the tests a page names
+    book-policy --check check Book policy literals and the legacy progress response
     safety             check the safe-Rust rule and that no Python is left
     preflight          check that scripts/preflight.sh runs everything the pipelines run
     workspace          check that every crate on disk is a workspace member
@@ -303,6 +304,26 @@ fn main() -> ExitCode {
             );
             ExitCode::SUCCESS
         }
+        "book-policy" => match book_policy::check(&root) {
+            Ok(report) => {
+                println!("book-policy: scanned {} Rust files", report.files);
+                for source in book_policy::SOURCE_ROOTS {
+                    println!("  {source}");
+                }
+                for finding in &report.findings {
+                    eprintln!("{finding}");
+                }
+                if report.findings.is_empty() {
+                    ExitCode::SUCCESS
+                } else {
+                    ExitCode::FAILURE
+                }
+            }
+            Err(error) => {
+                eprintln!("book-policy: {error}");
+                ExitCode::FAILURE
+            }
+        },
         "safety" => {
             let mut problems = safety::roots_without_the_attribute(&root);
             problems.extend(safety::unsafe_that_does_something(&root));
