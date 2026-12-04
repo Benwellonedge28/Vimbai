@@ -248,6 +248,37 @@ fn specification(domain: &str, routes: &BTreeSet<Route>) -> String {
                 "      operationId: {}\n",
                 operation_id(method_of(route), &path)
             ));
+            if method == "get"
+                && matches!(
+                    path.as_str(),
+                    "/accounting/prepayments" | "/records/accounting/prepayments"
+                )
+            {
+                out.push_str(r#"      description: >-
+        Lists the prepayment register by default. The unregistered mode scans
+        journals and cash_only scans cash entries. Both are read-only within the
+        selected Book and return items, next_cursor, and supported. An empty page
+        can have a next cursor. The register_preview mode verifies the original
+        journal and cash evidence and returns a draft schedule. It requires
+        journal_entry_id, covers_from, months and expense_account.
+      parameters:
+        - { name: reconciliation, in: query, schema: { type: string, enum: [unregistered, cash_only, register_preview] } }
+        - { name: journal_entry_id, in: query, schema: { type: string } }
+        - { name: covers_from, in: query, schema: { type: string } }
+        - { name: months, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: expense_account, in: query, schema: { type: string } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 100 } }
+"#);
+            }
+            if method == "post"
+                && matches!(
+                    path.as_str(),
+                    "/accounting/prepayments" | "/records/accounting/prepayments"
+                )
+            {
+                out.push_str("      description: Record a prepayment or restore only its missing register with reconciliation=restore_register and the restore_token from a reviewed preview.\n");
+            }
             out.push_str(
                 "      responses: { \"200\": { $ref: \"#/components/responses/Answered\" }, \"401\": { $ref: \"#/components/responses/Unauthorized\" }, \"403\": { $ref: \"#/components/responses/Forbidden\" }, \"404\": { $ref: \"#/components/responses/NotFound\" }, \"422\": { $ref: \"#/components/responses/Refused\" } }\n",
             );

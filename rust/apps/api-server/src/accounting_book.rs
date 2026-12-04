@@ -27,7 +27,7 @@ use accounting::year_end_close;
 use axum::{
     extract::{Path, RawQuery, State},
     http::HeaderMap,
-    response::Response,
+    response::{IntoResponse, Response},
     routing::{delete, get, post},
     Json, Router,
 };
@@ -1218,11 +1218,29 @@ async fn post_depreciation_month(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    answer(depreciation::post_month(
-        graph.as_ref(),
-        &scope,
-        &body_of(payload),
-    ))
+    match depreciation::post_month(graph.as_ref(), &scope, &body_of(payload)) {
+        Ok(posted) => answer(Ok(posted)),
+        Err(interrupted) => {
+            let message = interrupted.to_string();
+            let response = answer(Err(interrupted.source));
+            match interrupted.progress {
+                Some(progress) => {
+                    let committed = progress["posted"].as_array().map_or(0, Vec::len);
+                    let message = if committed == 0 {
+                        message
+                    } else {
+                        format!("{committed} depreciation charges posted before the run stopped. {message}")
+                    };
+                    (
+                        response.status(),
+                        Json(json!({"error": message, "posting_progress": progress})),
+                    )
+                        .into_response()
+                }
+                None => response,
+            }
+        }
+    }
 }
 
 async fn post_depreciation_entry(

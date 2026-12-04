@@ -20,15 +20,15 @@
 //!   already posted.
 
 use serde_json::{json, Value};
-use vimbai_common::Money;
-use vimbai_store::amounts::wire;
-use vimbai_store::read::{field, money, money_or_nothing, optional, or_default, refused, text};
+use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
+use vimbai_store::read::{field, money, money_or_nothing, optional, refused, text};
 use vimbai_store::write::remember;
-use vimbai_store::{BookScope, Graph, Records, StoreError, EXPENSES_JOURNAL};
+use vimbai_store::{BookScope, ExpensePosting, Graph, Records, StoreError, EXPENSES_JOURNAL};
 
 use crate::cashbook;
 use crate::subsidiary_journals::{
-    check_tax_fits, post, post_taxed, post_taxed_lines, tax_from_total, TaxedDocument,
+    check_tax_fits, post_payload, post_taxed_lines_payload, post_taxed_payload, tax_from_total,
+    TaxedDocument,
 };
 
 /// Where the money left, as the cash book knows the account.
@@ -41,16 +41,6 @@ struct MoneyLeft {
     held_in: String,
     /// The chart account the money sits in, which the ledger credits.
     ledger_account: String,
-}
-
-/// What left the account, in the money it left in: the document's own figure when it was raised abroad, else the amount.
-fn cashbook_amount(payload: &Value, total: &Money) -> String {
-    let stated = text(payload, "document_total");
-    if stated.trim().is_empty() {
-        total.to_fixed(6)
-    } else {
-        stated
-    }
 }
 
 fn money_left(payload: &Value) -> Result<Option<MoneyLeft>, StoreError> {
@@ -71,28 +61,98 @@ fn money_left(payload: &Value) -> Result<Option<MoneyLeft>, StoreError> {
     }))
 }
 
+fn expense_identity(
+    scope: &BookScope,
+    reference: &str,
+    payload: &Value,
+) -> Result<(String, String), StoreError> {
+    let key =
+        json!({"version": "expense-reference-v1", "book": scope.book_id, "reference": reference});
+    let id = vimbai_ledger_core::hash_chain::genesis_stamp(&key)
+        .map_err(|_| refused("Could not identify this expense."))?;
+    let mut intent = payload.clone();
+    if let Some(fields) = intent.as_object_mut() {
+        fields.remove("created_at");
+        fields.remove("updated_at");
+    }
+    let fingerprint = vimbai_ledger_core::hash_chain::compute_entry_hash(&id, &intent)
+        .map_err(|_| refused("Could not identify this expense request."))?;
+    Ok((id, fingerprint))
+}
+
+fn public_receipt(mut receipt: Value) -> Value {
+    if let Some(fields) = receipt.as_object_mut() {
+        fields.remove("request_fingerprint");
+    }
+    receipt
+}
+
+fn expense_replay(
+    records: &Records<'_, impl Graph + ?Sized>,
+    scope: &BookScope,
+    id: &str,
+    fingerprint: &str,
+) -> Result<Option<Value>, StoreError> {
+    match records.get(scope, id) {
+        Ok(receipt) if field(&receipt, "request_fingerprint") == fingerprint => {
+            Ok(Some(public_receipt(receipt)))
+        }
+        Ok(_) => Err(StoreError::Conflict(
+            "This expense reference already belongs to a different request.".into(),
+        )),
+        Err(StoreError::NotFound) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+/// Find the committed result of this exact request without applying any financial effect.
+pub fn committed_expense(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    request: &Value,
+) -> Result<Option<Value>, StoreError> {
+    let reference = text(request, "reference_number");
+    if !graph.supports_atomic_posting_receipts() || reference.trim().is_empty() {
+        return Ok(None);
+    }
+    let (id, fingerprint) = expense_identity(scope, &reference, request)?;
+    expense_replay(
+        &Records::new(graph, EXPENSES_JOURNAL),
+        scope,
+        &id,
+        &fingerprint,
+    )
+}
+
 /// `POST /expenses-journal/`: a general expense, paid or still owed.
 pub fn create_expense(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    // a cost in another money is carried into the Book's own before a single line is posted, so the ledger never adds
-    // dollars to bond notes; the document keeps what it actually said
-    let (converted, document) = crate::document_currency::in_book_money(graph, scope, payload)?;
-    let payload = &converted;
-    let _ = &document;
-
-    let total = money(payload, "total_amount")?;
-    if total.is_zero() || total.is_negative() {
-        return Err(refused(
-            "An expense has to be more than nothing: say what was actually spent.",
-        ));
-    }
     let reference = text(payload, "reference_number");
     if reference.trim().is_empty() {
         return Err(refused(
             "Give the expense a reference of your own, so the same one cannot be recorded twice.",
+        ));
+    }
+    let receipts = Records::new(graph, EXPENSES_JOURNAL);
+    let retry = if graph.supports_atomic_posting_receipts() {
+        let (id, fingerprint) = expense_identity(scope, &reference, payload)?;
+        if let Some(receipt) = expense_replay(&receipts, scope, &id, &fingerprint)? {
+            return Ok(receipt);
+        }
+        Some((id, fingerprint))
+    } else {
+        None
+    };
+
+    let (converted, document) = crate::document_currency::in_book_money(graph, scope, payload)?;
+    let payload = &converted;
+    let total = money(payload, "total_amount")?;
+    if total.is_zero() || total.is_negative() {
+        return Err(refused(
+            "An expense has to be more than nothing: say what was actually spent.",
         ));
     }
     let expense_account = text(payload, "expense_account");
@@ -110,6 +170,16 @@ pub fn create_expense(
         (typed_tax, Vec::new())
     };
     check_tax_fits(&tax, &total, &format!("expense {reference}"))?;
+
+    if [&total, &tax]
+        .into_iter()
+        .chain(tax_lines.iter().map(|line| &line.3))
+        .any(|amount| amount.round(WIRE_AMOUNT_SCALE) != *amount)
+    {
+        return Err(refused(
+            "The expense uses more decimal places than the journal supports.",
+        ));
+    }
 
     let paid = money_left(payload)?;
     // owed unless it says it was paid: a cost that has not left the account yet is a liability, not a payment
@@ -130,10 +200,8 @@ pub fn create_expense(
         format!("Expense {reference} paid to {payee}")
     };
 
-    let entry_id = if tax.is_zero() {
-        post(
-            graph,
-            scope,
+    let entry = if tax.is_zero() {
+        post_payload(
             payload,
             format!("Expenses Journal: {reference}"),
             &reference,
@@ -142,11 +210,9 @@ pub fn create_expense(
             &credit_account,
             &total,
             &note,
-        )?
+        )
     } else if !tax_lines.is_empty() {
-        post_taxed_lines(
-            graph,
-            scope,
+        post_taxed_lines_payload(
             payload,
             format!("Expenses Journal: {reference}"),
             &reference,
@@ -157,9 +223,9 @@ pub fn create_expense(
             &total,
             &tax_lines,
             &note,
-        )?
+        )
     } else {
-        post_taxed(
+        post_taxed_payload(
             graph,
             scope,
             payload,
@@ -175,61 +241,105 @@ pub fn create_expense(
         )?
     };
 
-    // money that already left is recorded where the money the business holds is kept, in the same act as its double entry,
-    // so the cash book cannot end up believing the bank still has money the ledger has already spent
-    let cash_entry_id = match &paid {
-        Some(money) => {
-            let cash = cashbook::create_entry(
-                graph,
-                scope,
-                &json!({
-                    "bank_account": money.held_in,
-                    "account_code": expense_account,
-                    "entry_date": text(payload, "entry_date"),
-                    "voucher_number": reference,
-                    "description": if payee.trim().is_empty() {
-                        format!("Expense {reference}")
-                    } else {
-                        format!("Expense {reference} paid to {payee}")
-                    },
-                    // the figure that left the account, in the money it left in, exactly as it was spent
-                    "amount": cashbook_amount(payload, &total),
-                    "currency": or_default(payload, "document_currency", "USD"),
-                    "exchange_rate": or_default(payload, "document_rate", "1"),
-                    "is_debit": false,
-                    "book_type": "payments",
-                    "status": "posted",
-                }),
-            )?;
-            Some(field(&cash, "id").to_string())
-        }
-        None => None,
-    };
-
-    remember(
-        graph,
-        scope,
-        EXPENSES_JOURNAL,
+    let cash_request = paid.as_ref().map(|paid| {
+        let (currency, rate, amount) = if let Some(document) = &document {
+            (
+                document.currency.clone(),
+                document.rate.to_string(),
+                document.total.to_string(),
+            )
+        } else {
+            (
+                crate::document_currency::book_currency(graph, scope),
+                "1".into(),
+                total.to_string(),
+            )
+        };
         json!({
-            "reference_number": reference,
-            "expense_account": expense_account,
-            "paid_to": payee,
-            "expense_date": text(payload, "entry_date"),
-            "total_amount": wire(&total),
-            "tax_amount": wire(&tax),
-            "paid_from": paid.as_ref().map(|money| money.held_in.clone()),
-            "money_account": paid.as_ref().map(|money| money.ledger_account.clone()),
-            "payable_account": if paid.is_none() { credit_account } else { String::new() },
-            "description": text(payload, "description"),
-            "document_currency": text(payload, "document_currency"),
-            "document_rate": text(payload, "document_rate"),
-            "document_total": text(payload, "document_total"),
-            "notes": text(payload, "notes"),
-            "journal_entry_id": entry_id,
-            "cash_entry_id": cash_entry_id,
-            "created_at": text(payload, "created_at"),
-        }),
-    )
+            "bank_account": paid.held_in,
+            "account_code": expense_account,
+            "entry_date": text(payload, "entry_date"),
+            "voucher_number": reference,
+            "description": note,
+            "amount": amount,
+            "currency": currency,
+            "exchange_rate": rate,
+            "is_debit": false,
+            "book_type": "payments",
+            "status": "posted",
+        })
+    });
+
+    let mut receipt = json!({
+        "reference_number": reference,
+        "expense_account": expense_account,
+        "paid_to": payee,
+        "expense_date": text(payload, "entry_date"),
+        "total_amount": wire(&total),
+        "tax_amount": wire(&tax),
+        "paid_from": paid.as_ref().map(|money| money.held_in.clone()),
+        "money_account": paid.as_ref().map(|money| money.ledger_account.clone()),
+        "payable_account": if paid.is_none() { credit_account } else { String::new() },
+        "description": text(payload, "description"),
+        "document_currency": text(payload, "document_currency"),
+        "document_rate": text(payload, "document_rate"),
+        "document_total": text(payload, "document_total"),
+        "notes": text(payload, "notes"),
+        "journal_entry_id": Value::Null,
+        "cash_entry_id": Value::Null,
+        "created_at": text(payload, "created_at"),
+    });
+    if let Some((id, fingerprint)) = retry {
+        if let Some(document) = &document {
+            if [&document.total, &document.rate]
+                .into_iter()
+                .any(|amount| amount.round(WIRE_AMOUNT_SCALE) != *amount)
+            {
+                return Err(refused(
+                    "The foreign amount or exchange rate cannot be stored exactly.",
+                ));
+            }
+        }
+        receipt["id"] = json!(id);
+        receipt["request_fingerprint"] = json!(fingerprint);
+        let cash = cash_request
+            .as_ref()
+            .map(|request| {
+                let (mut fields, base) = cashbook::entry_fields(graph, scope, request)?;
+                let carried = if document.is_some() {
+                    base.round(2)
+                } else {
+                    base
+                };
+                if carried != total {
+                    return Err(refused(
+                        "The cash payment does not reconcile with the expense.",
+                    ));
+                }
+                fields["base_amount"] = json!(wire(&total));
+                Ok(fields)
+            })
+            .transpose()?;
+        let effect = ExpensePosting { receipt, cash };
+        return match crate::ledger_book::create_posting_with_receipt(
+            graph,
+            scope,
+            &entry,
+            vimbai_store::PostingReceipt::Expense(effect),
+        ) {
+            Ok(receipt) => Ok(public_receipt(receipt)),
+            Err(error) => expense_replay(&receipts, scope, &id, &fingerprint)?.ok_or(error),
+        };
+    }
+
+    // Legacy stores keep the existing non-transactional workflow.
+    let posted = crate::ledger_book::create_entry(graph, scope, &entry)?;
+    receipt["journal_entry_id"] = posted["id"].clone();
+    if let Some(request) = cash_request {
+        let cash = cashbook::create_entry(graph, scope, &request)?;
+        receipt["cash_entry_id"] = cash["id"].clone();
+    }
+    remember(graph, scope, EXPENSES_JOURNAL, receipt)
 }
 
 /// `GET /expenses-journal/`: what the Book has recorded, newest first.
@@ -272,12 +382,13 @@ pub fn list_expenses(
         .collect();
     kept.sort_by(|left, right| field(right, "expense_date").cmp(field(left, "expense_date")));
     kept.truncate(limit);
-    Ok(Value::Array(kept))
+    Ok(Value::Array(kept.into_iter().map(public_receipt).collect()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use vimbai_common::Money;
     use vimbai_store::fake::MemoryGraph;
 
     fn scope() -> BookScope {

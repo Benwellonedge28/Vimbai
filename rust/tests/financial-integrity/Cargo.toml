@@ -17,3 +17,5 @@ vimbai_store = { path = "../../crates/adapters/database" }
 vimbai_service_treasury = { path = "../../crates/domains/treasury" }
 vimbai_service_costing = { path = "../../crates/domains/costing" }
 serde_json = { workspace = true }
+vimbai_test_support = { path = "../support" }
+tempfile = "3"

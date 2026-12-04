@@ -87,6 +87,12 @@ function.
   purpose, because they are for reading and ranking. The test for which is
   which is whether arithmetic depends on the figure, not what it is called.
 
+Journal posting and draft creation validate exact amounts in ledger-core before writing. The
+current journal and client contract uses six fractional places. Amounts with nonzero digits
+beyond that scale are refused instead of being rounded into a different entry. Extra
+trailing zeros are harmless. Submit decimal strings if the JSON numeric decoder cannot
+represent the amount exactly.
+
 The Python services still declare amounts as `float`, so a ported service and
 its Python oracle disagree on the shape of the same field. That is the seam gap
 described below, and it closes by moving the Python models to `Decimal`.

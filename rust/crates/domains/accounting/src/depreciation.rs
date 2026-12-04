@@ -24,12 +24,16 @@
 
 use serde_json::{json, Value};
 use vimbai_common::Money;
-use vimbai_store::read::{field, money, refused, text};
-use vimbai_store::{BookScope, Graph, Records, StoreError, DEPRECIATION_ENTRY, FIXED_ASSET};
+use vimbai_store::amounts::WIRE_AMOUNT_SCALE;
+use vimbai_store::read::{field, journal_amount, money, refused, text};
+use vimbai_store::{
+    BookScope, Graph, PostingReceipt, Records, StoreError, DEPRECIATION_ENTRY, FIXED_ASSET,
+    JOURNAL_ENTRY, JOURNAL_LINE,
+};
 
 use crate::periods;
 use crate::subsidiary_journals::account_for_purpose;
-use crate::subsidiary_journals::post;
+use crate::subsidiary_journals::post_payload;
 
 /// The account the charge is a cost of, and the account that holds the wear.
 ///
@@ -106,20 +110,98 @@ fn with_asset_name(mut row: Value, names: &[(String, String)]) -> Value {
     row
 }
 
-/// Every depreciation row the register recorded for a period, newest row last.
+/// The recorded charges in a period, in stable asset and row order.
 fn rows_for<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
     period: &str,
 ) -> Result<Vec<Value>, StoreError> {
-    Ok(Records::new(graph, DEPRECIATION_ENTRY)
-        .list(scope, 5000)?
-        .into_iter()
-        .filter(|row| field(row, "period") == period)
-        .collect())
+    let mut rows: Vec<Value> = if graph.supports_atomic_posting_receipts() {
+        graph.store_shared_where(DEPRECIATION_ENTRY, &scope.book_id, "period", json!(period))?
+    } else {
+        Records::new(graph, DEPRECIATION_ENTRY)
+            .list(scope, 5000)?
+            .into_iter()
+            .filter(|row| field(row, "period") == period)
+            .collect()
+    };
+    rows.sort_by(|one, two| {
+        field(one, "asset_id")
+            .cmp(field(two, "asset_id"))
+            .then_with(|| field(one, "id").cmp(field(two, "id")))
+    });
+    Ok(rows)
 }
 
-/// Post one register row, unless it has already been posted.
+fn posted_row<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    row: &Value,
+    entry_date: &str,
+    expense: &str,
+    accumulated: &str,
+) -> Result<Option<Value>, StoreError> {
+    let id = field(row, "journal_entry_id");
+    if id.is_empty() {
+        return Ok(None);
+    }
+    let needs_review = || {
+        StoreError::Conflict("The depreciation register link could not be verified. Review the journal before posting.".into())
+    };
+    let entry = match Records::new(graph, JOURNAL_ENTRY).get_with_children(scope, id, JOURNAL_LINE)
+    {
+        Ok(entry) => entry,
+        Err(StoreError::NotFound) => return Err(needs_review()),
+        Err(error) => return Err(error),
+    };
+    let reference = format!("DEP-{}-{}", field(row, "asset_id"), field(row, "period"));
+    let amount = journal_amount(row, "depreciation_amount")?;
+    if amount.is_zero()
+        || amount.is_negative()
+        || field(&entry, "reference_number") != reference
+        || field(&entry, "source_module") != "Depreciation"
+        || field(&entry, "status") != "posted"
+        || field(&entry, "entry_date") != entry_date
+        || !crate::ledger_book::journal_stamp_matches(&entry)
+    {
+        return Err(needs_review());
+    }
+    let Some([first, second]) = entry["lines"].as_array().map(Vec::as_slice) else {
+        return Err(needs_review());
+    };
+    let (debit, credit) = if journal_amount(first, "credit")?.is_zero() {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    let debit_account = field(debit, "account_number");
+    let credit_account = field(credit, "account_number");
+    if debit_account.is_empty()
+        || credit_account.is_empty()
+        || debit_account == credit_account
+        || journal_amount(debit, "debit")? != amount
+        || journal_amount(credit, "credit")? != amount
+        || !journal_amount(debit, "credit")?.is_zero()
+        || !journal_amount(credit, "debit")?.is_zero()
+    {
+        return Err(needs_review());
+    }
+    if (!expense.is_empty() && debit_account != expense)
+        || (!accumulated.is_empty() && credit_account != accumulated)
+    {
+        return Err(StoreError::Conflict(
+            "The depreciation was already posted with different accounts.".into(),
+        ));
+    }
+    Ok(Some(row.clone()))
+}
+
+enum PostingOutcome {
+    Committed(Value),
+    AlreadyPosted(Value),
+}
+
+/// Post a fresh register snapshot or recover a posting won by another writer.
 fn post_row<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
@@ -127,24 +209,23 @@ fn post_row<G: Graph + ?Sized>(
     accounts: &Accounts,
     entry_date: &str,
     created_at: &str,
-) -> Result<Option<Value>, StoreError> {
-    // a row that already carries an entry is posted: posting it again would charge the same month's wear twice
-    if !field(row, "journal_entry_id").trim().is_empty() {
-        return Ok(None);
-    }
+) -> Result<PostingOutcome, StoreError> {
     let row_id = field(row, "id").to_string();
     let asset_id = field(row, "asset_id").to_string();
     let period = field(row, "period").to_string();
-    let amount = money(row, "depreciation_amount")?;
+    let amount = journal_amount(row, "depreciation_amount")?;
     if amount.is_zero() || amount.is_negative() {
         return Err(refused(
             "That month's depreciation is nothing, so there is no charge to post.",
         ));
     }
+    if amount.round(WIRE_AMOUNT_SCALE) != amount {
+        return Err(refused(
+            "The depreciation charge exceeds the journal's supported decimal precision.",
+        ));
+    }
     let reference = format!("DEP-{asset_id}-{period}");
-    let entry_id = post(
-        graph,
-        scope,
+    let entry = post_payload(
         &json!({"entry_date": entry_date, "created_at": created_at}),
         format!("Depreciation for {period}"),
         &reference,
@@ -153,14 +234,62 @@ fn post_row<G: Graph + ?Sized>(
         &accounts.accumulated,
         &amount,
         &format!("{period} wear"),
-    )?;
+    );
+    if graph.supports_atomic_posting_receipts() {
+        match crate::ledger_book::create_posting_with_receipt(
+            graph,
+            scope,
+            &entry,
+            PostingReceipt::Depreciation(row.clone()),
+        ) {
+            Ok(stamped) => return Ok(PostingOutcome::Committed(stamped)),
+            Err(error) => {
+                let current = Records::new(graph, DEPRECIATION_ENTRY).get(scope, &row_id)?;
+                if let Some(committed) = posted_row(
+                    graph,
+                    scope,
+                    &current,
+                    entry_date,
+                    &accounts.expense,
+                    &accounts.accumulated,
+                )? {
+                    return Ok(PostingOutcome::AlreadyPosted(committed));
+                }
+                return Err(error);
+            }
+        }
+    }
+    let posted = crate::ledger_book::create_entry(graph, scope, &entry)?;
+    let entry_id = field(&posted, "id");
     // the row keeps the entry that posted it, which is what stops a second run posting the same month again
     let stamped = Records::new(graph, DEPRECIATION_ENTRY).update(
         scope,
         &row_id,
         &json!({"journal_entry_id": entry_id}),
     )?;
-    Ok(Some(stamped))
+    Ok(PostingOutcome::Committed(stamped))
+}
+
+/// An interrupted batch carries the rows it committed before the first failure.
+#[derive(Debug)]
+pub struct MonthPostingError {
+    pub source: StoreError,
+    pub progress: Option<Value>,
+}
+
+impl std::fmt::Display for MonthPostingError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.source.fmt(formatter)
+    }
+}
+
+impl From<StoreError> for MonthPostingError {
+    fn from(source: StoreError) -> Self {
+        Self {
+            source,
+            progress: None,
+        }
+    }
 }
 
 /// Post a month's depreciation from the register.
@@ -171,47 +300,72 @@ pub fn post_month<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
     payload: &Value,
-) -> Result<Value, StoreError> {
+) -> Result<Value, MonthPostingError> {
     let period = text(payload, "period");
     let Some(period) = periods::period_of(&period) else {
         return Err(refused(
             "Say which month to post depreciation for, as a period such as 2026-11.",
-        ));
+        )
+        .into());
     };
     let Some(entry_date) = periods::last_day_of(&period) else {
-        return Err(refused("That period does not read as a month."));
+        return Err(refused("That period does not read as a month.").into());
     };
-    // a closed month is not written into: the charge belongs in the month that is still open
-    if let Some(refusal) = periods::refusal_for(graph, scope, &entry_date)? {
-        return Err(refused(&refusal));
-    }
     let rows = rows_for(graph, scope, &period)?;
     if rows.is_empty() {
         return Err(refused(&format!(
             "The asset register holds no depreciation for {period}, so there is nothing to post. Record the month in the register first."
-        )));
+        )).into());
     }
-    let accounts = accounts_for(graph, scope, payload)?;
+    let mut accounts = None;
     let names = asset_names(graph, scope)?;
     let created_at = text(payload, "created_at");
     let mut posted = Vec::new();
     let mut already = Vec::new();
     let mut total = Money::zero();
     for row in &rows {
-        match post_row(graph, scope, row, &accounts, &entry_date, &created_at)? {
-            Some(stamped) => {
-                total = total.plus(&money(&stamped, "depreciation_amount")?);
+        let outcome = (|| -> Result<PostingOutcome, StoreError> {
+            if !field(row, "journal_entry_id").is_empty() {
+                if graph.supports_atomic_posting_receipts() {
+                    posted_row(
+                        graph,
+                        scope,
+                        row,
+                        &entry_date,
+                        text(payload, "expense_account").trim(),
+                        text(payload, "accumulated_account").trim(),
+                    )?;
+                }
+                return Ok(PostingOutcome::AlreadyPosted(row.clone()));
+            }
+            if let Some(refusal) = periods::refusal_for(graph, scope, &entry_date)? {
+                return Err(refused(&refusal));
+            }
+            if accounts.is_none() {
+                accounts = Some(accounts_for(graph, scope, payload)?);
+            }
+            let accounts = accounts
+                .as_ref()
+                .ok_or_else(|| refused("Depreciation accounts are required."))?;
+            post_row(graph, scope, row, accounts, &entry_date, &created_at)
+        })();
+        match outcome {
+            Ok(PostingOutcome::Committed(stamped)) => {
+                total = total.plus(&journal_amount(&stamped, "depreciation_amount")?);
                 posted.push(with_asset_name(stamped, &names));
             }
-            None => already.push(with_asset_name(
-                json!({
-                    "asset_id": field(row, "asset_id"),
-                    "period": field(row, "period"),
-                    "depreciation_amount": field(row, "depreciation_amount"),
-                    "journal_entry_id": field(row, "journal_entry_id"),
-                }),
-                &names,
-            )),
+            Ok(PostingOutcome::AlreadyPosted(current)) => {
+                already.push(with_asset_name(current, &names));
+            }
+            Err(source) => {
+                return Err(MonthPostingError {
+                    source,
+                    progress: Some(json!({
+                        "period": period, "total": total.to_fixed(2), "posted": posted,
+                        "already_posted": already, "stopped_at": field(row, "id"),
+                    })),
+                })
+            }
         }
     }
     Ok(json!({
@@ -220,6 +374,33 @@ pub fn post_month<G: Graph + ?Sized>(
         "posted": posted,
         "already_posted": already,
     }))
+}
+
+/// Recover a single committed charge without executing a new posting.
+pub fn committed_depreciation(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    request: &Value,
+) -> Result<Option<Value>, StoreError> {
+    let id = text(request, "depreciation_entry_id");
+    if !graph.supports_atomic_posting_receipts() || id.trim().is_empty() {
+        return Ok(None);
+    }
+    let row = match Records::new(graph, DEPRECIATION_ENTRY).get(scope, id.trim()) {
+        Ok(row) => row,
+        Err(StoreError::NotFound) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    let entry_date = periods::last_day_of(field(&row, "period"))
+        .ok_or_else(|| refused("That row's period does not read as a month."))?;
+    posted_row(
+        graph,
+        scope,
+        &row,
+        &entry_date,
+        text(request, "expense_account").trim(),
+        text(request, "accumulated_account").trim(),
+    )
 }
 
 /// Post the charge for one register row, named by its id.
@@ -238,6 +419,23 @@ pub fn post_one<G: Graph + ?Sized>(
     let period = field(&row, "period").to_string();
     let entry_date = periods::last_day_of(&period)
         .ok_or_else(|| refused("That row's period does not read as a month."))?;
+    if !field(&row, "journal_entry_id").is_empty() {
+        if graph.supports_atomic_posting_receipts() {
+            if let Some(committed) = posted_row(
+                graph,
+                scope,
+                &row,
+                &entry_date,
+                text(payload, "expense_account").trim(),
+                text(payload, "accumulated_account").trim(),
+            )? {
+                return Ok(committed);
+            }
+        }
+        return Err(refused(&format!(
+            "The depreciation for {period} has already been posted to the ledger."
+        )));
+    }
     if let Some(refusal) = periods::refusal_for(graph, scope, &entry_date)? {
         return Err(refused(&refusal));
     }
@@ -250,10 +448,7 @@ pub fn post_one<G: Graph + ?Sized>(
         &entry_date,
         &text(payload, "created_at"),
     )? {
-        Some(stamped) => Ok(stamped),
-        None => Err(refused(&format!(
-            "The depreciation for {period} has already been posted to the ledger."
-        ))),
+        PostingOutcome::Committed(stamped) | PostingOutcome::AlreadyPosted(stamped) => Ok(stamped),
     }
 }
 

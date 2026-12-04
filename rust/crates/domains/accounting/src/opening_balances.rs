@@ -24,13 +24,16 @@
 
 use serde_json::{json, Value};
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
-use vimbai_store::read::{field, money_or_nothing, refused, text};
+use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
+use vimbai_store::read::{field, journal_amount, refused, text};
 use vimbai_store::write::remember;
-use vimbai_store::{BookScope, Graph, Records, StoreError, OPENING_BALANCE};
+use vimbai_store::{
+    BookScope, Graph, PostingReceipt, Records, StoreError, JOURNAL_ENTRY, JOURNAL_LINE,
+    OPENING_BALANCE,
+};
 
 use crate::ledger_book;
-use crate::subsidiary_journals::post_lines;
+use crate::subsidiary_journals::post_lines_payload;
 
 /// The reference an opening set carries. One set, so one reference: a second is refused by the ledger.
 const OPENING_REFERENCE: &str = "OPENING";
@@ -42,27 +45,17 @@ struct Stated {
     credit: Money,
 }
 
-/// The lines the caller stated, in the order they gave them, each moving one side or the other.
-fn stated_lines(
-    graph: &(impl Graph + ?Sized),
-    scope: &BookScope,
-    payload: &Value,
-) -> Result<Vec<Stated>, StoreError> {
-    let rows = payload
-        .get("lines")
-        .and_then(Value::as_array)
-        .ok_or_else(|| {
-            refused(
-                "An opening trial balance is a list of lines: which account, and what it holds.",
-            )
-        })?;
+/// The exact opening lines, in account-number order.
+fn stated_lines(payload: &Value, key: &str) -> Result<Vec<Stated>, StoreError> {
+    let rows = payload.get(key).and_then(Value::as_array).ok_or_else(|| {
+        refused("An opening trial balance is a list of lines: which account, and what it holds.")
+    })?;
     if rows.is_empty() {
         return Err(refused(
             "An opening trial balance with no lines states nothing. Say what the business already holds and owes.",
         ));
     }
-    let accounts = ledger_book::accounts(graph, scope)?;
-    let mut seen: Vec<String> = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
     let mut lines = Vec::with_capacity(rows.len());
     for row in rows {
         let number = text(row, "account_number");
@@ -72,23 +65,13 @@ fn stated_lines(
             ));
         }
         let number = number.trim().to_string();
-        if !accounts
-            .iter()
-            .any(|account| field(account, "account_number") == number)
-        {
-            return Err(refused(&format!(
-                "The chart has no account {number}. An opening balance lands in an account the business already keeps; \
-                 it cannot bring one into being."
-            )));
-        }
-        if seen.contains(&number) {
+        if !seen.insert(number.clone()) {
             return Err(refused(&format!(
                 "Account {number} appears twice in the opening set. State one figure for it, net of what it holds both ways."
             )));
         }
-        seen.push(number.clone());
-        let debit = money_or_nothing(row, "debit")?;
-        let credit = money_or_nothing(row, "credit")?;
+        let debit = journal_amount(row, "debit")?;
+        let credit = journal_amount(row, "credit")?;
         if debit.is_negative() || credit.is_negative() {
             return Err(refused(&format!(
                 "Account {number} states a figure less than nothing. Say the side it sits on with a figure that is not negative."
@@ -104,13 +87,156 @@ fn stated_lines(
                 "Account {number} states both a debit and a credit. State one figure for it, net of what it holds both ways."
             )));
         }
+        if [&debit, &credit]
+            .into_iter()
+            .any(|amount| amount.round(WIRE_AMOUNT_SCALE) != *amount)
+        {
+            return Err(refused(
+                "An opening amount exceeds the journal's supported decimal precision.",
+            ));
+        }
         lines.push(Stated {
             account: number,
             debit,
             credit,
         });
     }
+    lines.sort_by(|left, right| left.account.cmp(&right.account));
     Ok(lines)
+}
+
+fn opening_id(scope: &BookScope) -> Result<String, StoreError> {
+    vimbai_ledger_core::hash_chain::genesis_stamp(&json!({
+        "operation": "opening-balance-v1",
+        "book_id": scope.book_id,
+    }))
+    .map_err(|_| refused("Could not identify this opening set."))
+}
+
+fn opening_fingerprint(date: &str, notes: &str, lines: &[Stated]) -> Result<String, StoreError> {
+    let accounts = lines
+        .iter()
+        .map(|line| {
+            json!({
+                "account": line.account,
+                "debit": wire(&line.debit),
+                "credit": wire(&line.credit),
+            })
+        })
+        .collect::<Vec<_>>();
+    vimbai_ledger_core::hash_chain::genesis_stamp(&json!({
+        "version": 1, "entry_date": date, "notes": notes, "accounts": accounts,
+    }))
+    .map_err(|_| refused("Could not identify this opening request."))
+}
+
+fn opening_description(date: &str, notes: &str) -> String {
+    if notes.trim().is_empty() {
+        format!("Opening balances as at {date}")
+    } else {
+        format!("Opening balances as at {date}: {notes}")
+    }
+}
+
+fn public_receipt(mut receipt: Value) -> Value {
+    if let Some(fields) = receipt.as_object_mut() {
+        fields.remove("request_fingerprint");
+    }
+    receipt
+}
+
+fn unverified_legacy_opening() -> StoreError {
+    StoreError::Conflict(
+        "An opening set exists, but its journal and receipt could not be verified.".into(),
+    )
+}
+
+fn verify_legacy_opening(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    receipt: &Value,
+) -> Result<String, StoreError> {
+    let entry = Records::new(graph, JOURNAL_ENTRY)
+        .get_with_children(scope, field(receipt, "journal_entry_id"), JOURNAL_LINE)
+        .map_err(|error| {
+            if matches!(error, StoreError::NotFound) {
+                unverified_legacy_opening()
+            } else {
+                error
+            }
+        })?;
+    let date = field(receipt, "entry_date");
+    let notes = field(receipt, "notes");
+    if date.is_empty()
+        || field(&entry, "entry_date") != date
+        || field(&entry, "description") != opening_description(date, notes)
+        || field(&entry, "source_module") != "OpeningBalances"
+        || field(&entry, "reference_number") != OPENING_REFERENCE
+        || field(receipt, "reference_number") != OPENING_REFERENCE
+        || field(&entry, "status") != "posted"
+        || !ledger_book::journal_stamp_matches(&entry)
+    {
+        return Err(unverified_legacy_opening());
+    }
+    let journal = stated_lines(&entry, "lines").map_err(|_| unverified_legacy_opening())?;
+    let listed = stated_lines(receipt, "accounts").map_err(|_| unverified_legacy_opening())?;
+    let fingerprint = opening_fingerprint(date, notes, &listed)?;
+    if opening_fingerprint(date, notes, &journal)? != fingerprint {
+        return Err(unverified_legacy_opening());
+    }
+    Ok(fingerprint)
+}
+
+fn opening_replay(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    id: &str,
+    fingerprint: &str,
+) -> Result<Option<Value>, StoreError> {
+    let records = Records::new(graph, OPENING_BALANCE);
+    let (receipt, committed_fingerprint) = match records.get(scope, id) {
+        Ok(receipt) => {
+            let fingerprint = field(&receipt, "request_fingerprint").to_owned();
+            (receipt, fingerprint)
+        }
+        Err(StoreError::NotFound) => {
+            let legacy = records.list(scope, 2)?;
+            let [receipt] = legacy.as_slice() else {
+                return if legacy.is_empty() {
+                    Ok(None)
+                } else {
+                    Err(unverified_legacy_opening())
+                };
+            };
+            (
+                receipt.clone(),
+                verify_legacy_opening(graph, scope, receipt)?,
+            )
+        }
+        Err(error) => return Err(error),
+    };
+    if committed_fingerprint != fingerprint {
+        return Err(StoreError::Conflict(
+            "This Book already has an opening set. Review its journal before recording a correction.".into(),
+        ));
+    }
+    Ok(Some(public_receipt(receipt)))
+}
+
+/// Look up the outcome of the same opening request without making any financial changes.
+pub fn committed_opening_balance(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    request: &Value,
+) -> Result<Option<Value>, StoreError> {
+    if !graph.supports_atomic_posting_receipts() {
+        return Ok(None);
+    }
+    let date = text(request, "entry_date");
+    let notes = text(request, "notes");
+    let lines = stated_lines(request, "lines")?;
+    let fingerprint = opening_fingerprint(date.trim(), &notes, &lines)?;
+    opening_replay(graph, scope, &opening_id(scope)?, &fingerprint)
 }
 
 /// `POST /opening-balances`: state what the business already had and already owed on its first day.
@@ -123,13 +249,50 @@ pub fn post_opening_balances(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let entry_date = text(payload, "entry_date").trim().to_string();
-    if entry_date.is_empty() {
+    if vimbai_common::dates::day_of(&entry_date)
+        .map(vimbai_common::dates::date_of)
+        .as_deref()
+        != Some(entry_date.as_str())
+    {
         return Err(refused(
             "Say the first day of these books, as 2026-01-01. An opening balance belongs to a day, and every month after it \
              is measured from there.",
         ));
     }
-    let lines = stated_lines(graph, scope, payload)?;
+    let lines = stated_lines(payload, "lines")?;
+    let what = text(payload, "notes");
+    let identity = if graph.supports_atomic_posting_receipts() {
+        let id = opening_id(scope)?;
+        let fingerprint = opening_fingerprint(&entry_date, &what, &lines)?;
+        if let Some(receipt) = opening_replay(graph, scope, &id, &fingerprint)? {
+            return Ok(receipt);
+        }
+        Some((id, fingerprint))
+    } else {
+        None
+    };
+
+    let accounts = ledger_book::accounts(graph, scope)?;
+    for line in &lines {
+        let Some(account) = accounts
+            .iter()
+            .find(|account| field(account, "account_number") == line.account)
+        else {
+            return Err(refused(&format!(
+                "The chart has no account {}.",
+                line.account
+            )));
+        };
+        if !matches!(
+            field(account, "account_type"),
+            "asset" | "liability" | "equity"
+        ) {
+            return Err(refused(&format!(
+                "Opening balances require a balance-sheet account. Account {} is not eligible.",
+                line.account
+            )));
+        }
+    }
 
     // what the two sides come to, worked out here so the refusal can name the difference rather than say "unbalanced"
     let mut debits = Money::zero();
@@ -151,12 +314,7 @@ pub fn post_opening_balances(
         )));
     }
 
-    let what = text(payload, "notes");
-    let description = if what.trim().is_empty() {
-        format!("Opening balances as at {entry_date}")
-    } else {
-        format!("Opening balances as at {entry_date}: {what}")
-    };
+    let description = opening_description(&entry_date, &what);
     let dated = json!({"entry_date": entry_date, "created_at": text(payload, "created_at")});
     let stated: Vec<(String, Money, Money, String)> = lines
         .iter()
@@ -169,16 +327,13 @@ pub fn post_opening_balances(
             )
         })
         .collect();
-    // the ledger refuses a reference it has already posted, which is what stops a second first day
-    let entry_id = post_lines(
-        graph,
-        scope,
+    let entry = post_lines_payload(
         &dated,
         description,
         OPENING_REFERENCE,
         "OpeningBalances",
         &stated,
-    )?;
+    );
     let accounts: Vec<Value> = lines
         .iter()
         .map(|line| {
@@ -189,16 +344,31 @@ pub fn post_opening_balances(
             })
         })
         .collect();
-    let set = json!({
+    let mut set = json!({
         "entry_date": entry_date,
         "reference_number": OPENING_REFERENCE,
         "debits": wire(&debits),
         "credits": wire(&credits),
         "accounts": accounts,
-        "journal_entry_id": entry_id,
+        "journal_entry_id": Value::Null,
         "notes": what,
         "created_at": text(payload, "created_at"),
     });
+    if let Some((id, fingerprint)) = identity {
+        set["id"] = json!(id);
+        set["request_fingerprint"] = json!(fingerprint);
+        return match ledger_book::create_posting_with_receipt(
+            graph,
+            scope,
+            &entry,
+            PostingReceipt::OpeningBalance(set),
+        ) {
+            Ok(receipt) => Ok(public_receipt(receipt)),
+            Err(error) => opening_replay(graph, scope, &id, &fingerprint)?.ok_or(error),
+        };
+    }
+    let posted = ledger_book::create_entry(graph, scope, &entry)?;
+    set["journal_entry_id"] = posted["id"].clone();
     remember(graph, scope, OPENING_BALANCE, set)
 }
 
@@ -211,7 +381,7 @@ pub fn opening_balances<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let sets = Records::new(graph, OPENING_BALANCE).list(scope, 1)?;
     match sets.into_iter().next() {
-        Some(set) => Ok(set),
+        Some(set) => Ok(public_receipt(set)),
         None => Ok(json!({
             "entry_date": "",
             "reference_number": "",

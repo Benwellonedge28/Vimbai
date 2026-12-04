@@ -6,9 +6,48 @@
 //! the mirror; uniqueness (one reversal per original) is the writer's
 //! DB constraint, checked at the call site.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
+use vimbai_common::Money;
 
 use crate::double_entry::JournalLine;
+
+/// A line in an authoritative reversal comparison.
+pub type ExactMovement<'a> = (&'a str, Money, Money);
+
+/// Check the exact mirror of every line, including repeated accounts and amounts.
+pub fn check_exact_reversal(
+    original: &[ExactMovement<'_>],
+    reversal: &[ExactMovement<'_>],
+) -> bool {
+    if original.len() < 2 || original.len() != reversal.len() {
+        return false;
+    }
+
+    let mut expected = BTreeMap::new();
+    for (account, debit, credit) in original {
+        if account.is_empty()
+            || debit.is_negative()
+            || credit.is_negative()
+            || debit.is_zero() == credit.is_zero()
+        {
+            return false;
+        }
+        *expected.entry((*account, credit, debit)).or_insert(0usize) += 1;
+    }
+
+    for (account, debit, credit) in reversal {
+        let Some(remaining) = expected.get_mut(&(*account, debit, credit)) else {
+            return false;
+        };
+        if *remaining == 0 {
+            return false;
+        }
+        *remaining -= 1;
+    }
+    true
+}
 
 /// A reversal rule violation.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -102,7 +141,6 @@ pub fn check_reversal(original: &[AccountMovement], reversal: &[AccountMovement]
 /// Flattens journal lines (which may share accounts) into one
 /// `AccountMovement` per account, summing each side.
 pub fn flatten_lines(lines: &[JournalLine], accounts: &[String]) -> Vec<AccountMovement> {
-    use std::collections::BTreeMap;
     let mut per_account: BTreeMap<String, (f64, f64)> = BTreeMap::new();
     for (i, line) in lines.iter().enumerate() {
         let account = accounts.get(i).cloned().unwrap_or_default();
@@ -123,6 +161,26 @@ pub fn flatten_lines(lines: &[JournalLine], accounts: &[String]) -> Vec<AccountM
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exact_mirror_checks_precision_and_multiplicity() {
+        let amount = Money::parse("9007199254740993.000001").unwrap();
+        let nearby = Money::parse("9007199254740993.000002").unwrap();
+        let zero = Money::zero();
+        let original = [
+            ("cash", amount.clone(), zero.clone()),
+            ("cash", amount.clone(), zero.clone()),
+            ("revenue", zero.clone(), amount.plus(&amount)),
+        ];
+        let mut reversed = [
+            ("revenue", amount.plus(&amount), zero.clone()),
+            ("cash", zero.clone(), amount.clone()),
+            ("cash", zero, amount),
+        ];
+        assert!(check_exact_reversal(&original, &reversed));
+        reversed[2].2 = nearby;
+        assert!(!check_exact_reversal(&original, &reversed));
+    }
 
     fn original() -> Vec<AccountMovement> {
         vec![

@@ -1042,8 +1042,8 @@ pub fn routed(graph: Option<records::GraphHandle>) -> Router {
             // the tenancy gate decides whether the caller may touch the Book at all; the idempotency layer sits inside
             // it, so a repeat is only recognised once the caller has been allowed through and cannot be used to probe a
             // Book the caller cannot open
-            let guarded = pagination::guard(idempotency::guard(
-                tenancy_gate::guard(records::router(graph.clone()), graph.clone()),
+            let guarded = pagination::guard(tenancy_gate::guard(
+                idempotency::guard(records::router(graph.clone()), graph.clone()),
                 graph,
             ));
             calculations.merge(guarded)

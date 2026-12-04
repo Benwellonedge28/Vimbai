@@ -19,29 +19,7 @@ use serde_json::{json, Value};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::{BookScope, Graph, Records, StoreError, CLOSED_PERIOD};
 
-/// The month a date falls in: `2026-11-18` reads as `2026-11`.
-///
-/// A date the engine cannot read yields nothing, so an unreadable date never matches a closed period by accident and
-/// never silently escapes the check either: the posting path requires a date, and a missing one is refused there.
-pub fn month_of(date: &str) -> Option<String> {
-    let date = date.trim();
-    let mut parts = date.split('-');
-    let year = parts.next()?;
-    let month = parts.next()?;
-    if year.len() != 4 || month.len() != 2 {
-        return None;
-    }
-    if !year.chars().all(|digit| digit.is_ascii_digit())
-        || !month.chars().all(|digit| digit.is_ascii_digit())
-    {
-        return None;
-    }
-    let month_number: u32 = month.parse().ok()?;
-    if !(1..=12).contains(&month_number) {
-        return None;
-    }
-    Some(format!("{year}-{month}"))
-}
+pub use vimbai_common::dates::month_of;
 
 /// A period as a person writes it: `2026-11`, and nothing else.
 fn month_written_as_a_period(period: &str) -> Option<String> {

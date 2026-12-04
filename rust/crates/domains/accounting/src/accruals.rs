@@ -31,10 +31,13 @@
 
 use serde_json::{json, Value};
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
-use vimbai_store::read::{field, money, or_default, refused, text};
+use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
+use vimbai_store::read::{field, journal_amount, or_default, refused, text};
 use vimbai_store::write::remember;
-use vimbai_store::{BookScope, Graph, Records, StoreError, ACCRUAL, PREPAYMENT};
+use vimbai_store::{
+    BookScope, ExpensePosting, Graph, PostingReceipt, Records, StoreError, ACCRUAL, CASH_ENTRY,
+    JOURNAL_ENTRY, JOURNAL_LINE, PREPAYMENT,
+};
 
 use crate::cashbook;
 use crate::ledger_book;
@@ -59,7 +62,7 @@ fn cost_account<G: Graph + ?Sized>(
 }
 
 use crate::subsidiary_journals::{
-    account_for_purpose, account_named, accounts_of, must_be_open, positive, post,
+    account_for_purpose, account_named, accounts_of, must_be_open, positive, post_payload,
 };
 
 /// The month a document belongs to, as a period, and the day it is dated in the books.
@@ -80,19 +83,132 @@ fn month_of(payload: &Value, key: &str) -> Result<(String, String), StoreError> 
 // Accruals: a cost that belongs to a month nobody has billed yet.
 // ---------------------------------------------------------------------------------------------------------------
 
+fn accrual_request_id(scope: &BookScope, payload: &Value) -> Result<String, StoreError> {
+    let mut request = payload.clone();
+    if let Some(fields) = request.as_object_mut() {
+        fields.remove("created_at");
+        fields.remove("updated_at");
+    }
+    vimbai_ledger_core::hash_chain::genesis_stamp(
+        &json!({"version": "accrual-request-v1", "book": scope.book_id, "request": request}),
+    )
+    .map_err(|_| refused("Could not identify this accrual request."))
+}
+
+/// Recover the original result of a committed estimate without making a new posting.
+pub fn committed_accrual(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    request: &Value,
+) -> Result<Option<Value>, StoreError> {
+    if !graph.supports_atomic_posting_receipts() {
+        return Ok(None);
+    }
+    accrual_creation_receipt(graph, scope, &accrual_request_id(scope, request)?)
+}
+
+fn accrual_creation_receipt(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    id: &str,
+) -> Result<Option<Value>, StoreError> {
+    let mut receipt = match Records::new(graph, ACCRUAL).get(scope, id) {
+        Ok(receipt) => receipt,
+        Err(StoreError::NotFound) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    let unverified = || {
+        StoreError::Conflict(
+            "This estimate's original posting could not be verified. Review its journal.".into(),
+        )
+    };
+    let original = Records::new(graph, JOURNAL_ENTRY)
+        .get_with_children(scope, field(&receipt, "journal_entry_id"), JOURNAL_LINE)
+        .map_err(|error| match error {
+            StoreError::NotFound => unverified(),
+            other => other,
+        })?;
+    let lines = original["lines"].as_array().ok_or_else(unverified)?;
+    if !ledger_book::journal_stamp_matches(&original) {
+        return Err(unverified());
+    }
+    vimbai_store::verify_accrual_journal(&receipt, &original, lines).map_err(|_| unverified())?;
+
+    // This is the creation response. Reversal status is available from the accrual list.
+    receipt["reversal_entry_id"] = json!("");
+    receipt["reversed_on"] = json!("");
+    Ok(Some(receipt))
+}
+
+fn exact_input_amount(payload: &Value, key: &str) -> Result<Money, StoreError> {
+    if payload
+        .get(key)
+        .and_then(Value::as_number)
+        .is_some_and(|number| number.is_f64())
+    {
+        return Err(refused(&format!(
+            "Give {key} as a decimal string to preserve its exact value."
+        )));
+    }
+    journal_amount(payload, key)
+}
+
 /// `POST /accruals`: charge a month with a cost it has used but not been billed for, and owe it.
 pub fn record_accrual(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let (converted, document) = crate::document_currency::in_book_money(graph, scope, payload)?;
-    let payload = &converted;
-    let _ = &document;
+    let retry = if graph.supports_atomic_posting_receipts() {
+        let id = accrual_request_id(scope, payload)?;
+        if let Some(receipt) = accrual_creation_receipt(graph, scope, &id)? {
+            return Ok(receipt);
+        }
+        Some(id)
+    } else {
+        None
+    };
 
-    let amount = positive(payload, "amount", "An accrual")?;
+    let original = exact_input_amount(payload, "amount")?;
+    if original.is_zero() || original.is_negative() {
+        return Err(refused(
+            "An accrual has to be more than nothing: say what it is.",
+        ));
+    }
+    let currency = vimbai_common::document_money::named_currency(payload.get("currency"));
+    let rate = if payload["exchange_rate"]
+        .as_str()
+        .is_some_and(|stated| stated.trim().is_empty())
+    {
+        Money::zero()
+    } else {
+        exact_input_amount(payload, "exchange_rate")?
+    };
+    let foreign =
+        !currency.is_empty() && currency != crate::document_currency::book_currency(graph, scope);
+    let one = Money::from_i64(1);
+    let amount = if foreign {
+        if rate.is_zero() || rate.is_negative() {
+            return Err(refused(
+                "A foreign-currency accrual requires a positive exchange rate.",
+            ));
+        }
+        original.times(&rate)
+    } else {
+        if !rate.is_zero() && rate != one {
+            return Err(refused(
+                "An accrual in the Book's currency must use exchange rate 1 or leave it out.",
+            ));
+        }
+        original.clone()
+    };
+    if [&original, &rate, &amount]
+        .into_iter()
+        .any(|figure| figure.round(WIRE_AMOUNT_SCALE) != *figure)
+    {
+        return Err(refused("The accrual or its converted amount uses more decimal places than the journal supports."));
+    }
     let (period, entry_date) = month_of(payload, "period")?;
-    must_be_open(graph, scope, &entry_date)?;
     let expense = cost_account(graph, scope, payload)?;
     let accrued = account_named(
         graph,
@@ -118,9 +234,7 @@ pub fn record_accrual(
     let reference = format!("ACR-{period}-{expense}");
     // dated in the month whose profit it changes, not on the day somebody pressed the button
     let dated = json!({"entry_date": entry_date, "created_at": text(payload, "created_at")});
-    let entry_id = post(
-        graph,
-        scope,
+    let posting = post_payload(
         &dated,
         format!("Accruals Journal: {reference}"),
         &reference,
@@ -129,34 +243,199 @@ pub fn record_accrual(
         &accrued,
         &amount,
         &note,
-    )?;
-    remember(
-        graph,
-        scope,
-        ACCRUAL,
-        json!({
-            "period": period,
-            "entry_date": entry_date,
-            "expense_account": expense,
-            "accrued_account": accrued,
-            "amount": wire(&amount),
-            "description": what,
-            "document_currency": text(payload, "document_currency"),
-            "document_rate": text(payload, "document_rate"),
-            "document_amount": text(payload, "document_amount"),
-            "journal_entry_id": entry_id,
-            "reversal_entry_id": "",
-            "reversed_on": "",
-            "notes": text(payload, "notes"),
-            "created_at": text(payload, "created_at"),
-        }),
+    );
+    let mut receipt = json!({
+        "period": period,
+        "entry_date": entry_date,
+        "expense_account": expense,
+        "accrued_account": accrued,
+        "amount": wire(&amount),
+        "description": what,
+        "document_currency": if foreign { currency } else { String::new() },
+        "document_rate": if foreign { wire(&rate) } else { json!("") },
+        "document_amount": if foreign { wire(&original) } else { json!("") },
+        "reversal_entry_id": "",
+        "reversed_on": "",
+        "notes": text(payload, "notes"),
+        "created_at": text(payload, "created_at"),
+    });
+    if let Some(id) = retry {
+        receipt["id"] = json!(id);
+        return match ledger_book::create_posting_with_receipt(
+            graph,
+            scope,
+            &posting,
+            PostingReceipt::Accrual(receipt),
+        ) {
+            Ok(saved) => Ok(saved),
+            Err(error) => accrual_creation_receipt(graph, scope, &id)?.ok_or(error),
+        };
+    }
+    let entry = ledger_book::create_entry(graph, scope, &posting)?;
+    receipt["journal_entry_id"] = entry["id"].clone();
+    remember(graph, scope, ACCRUAL, receipt)
+}
+
+fn reversal_date(accrual: &Value, payload: &Value) -> Result<String, StoreError> {
+    let stated = text(payload, "reversed_on");
+    let date = if stated.trim().is_empty() {
+        let month = periods::period_of(field(accrual, "period"))
+            .ok_or_else(|| refused("The accrual period is invalid. Review the estimate."))?;
+        periods::first_day_after(&month)
+    } else {
+        stated.trim().to_owned()
+    };
+    if vimbai_common::dates::day_of(&date)
+        .map(vimbai_common::dates::date_of)
+        .as_deref()
+        != Some(date.as_str())
+    {
+        return Err(refused(
+            "Give the reversal date as a valid calendar day, such as 2026-12-01.",
+        ));
+    }
+    Ok(date)
+}
+
+fn unverified_reversal() -> StoreError {
+    StoreError::Conflict(
+        "This estimate's reversal could not be verified. Review its journal.".into(),
     )
+}
+
+fn load_reversal_entry(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    id: &str,
+) -> Result<Value, StoreError> {
+    match Records::new(graph, JOURNAL_ENTRY).get_with_children(scope, id, JOURNAL_LINE) {
+        Err(StoreError::NotFound) => Err(unverified_reversal()),
+        result => result,
+    }
+}
+
+fn verified_accrual_origin<'a>(
+    accrual: &Value,
+    original: &'a Value,
+) -> Result<&'a [Value], StoreError> {
+    if !ledger_book::journal_stamp_matches(original) {
+        return Err(unverified_reversal());
+    }
+    let Some(lines) = original["lines"].as_array() else {
+        return Err(unverified_reversal());
+    };
+    vimbai_store::verify_accrual_journal(accrual, original, lines)
+        .map_err(|_| unverified_reversal())?;
+    Ok(lines)
+}
+
+fn verified_accrual_receipt(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    accrual: &Value,
+) -> Result<Option<Value>, StoreError> {
+    let original_id = field(accrual, "journal_entry_id");
+    let stamped_id = field(accrual, "reversal_entry_id");
+    if original_id.is_empty() {
+        return Err(unverified_reversal());
+    }
+    let linked = graph.store_shared_where(
+        JOURNAL_ENTRY,
+        &scope.book_id,
+        "reverses_entry_id",
+        json!(original_id),
+    )?;
+    let [candidate] = linked.as_slice() else {
+        return if linked.is_empty()
+            && stamped_id.is_empty()
+            && field(accrual, "reversed_on").is_empty()
+        {
+            Ok(None)
+        } else {
+            Err(unverified_reversal())
+        };
+    };
+    // The posting may have committed since the caller first read the accrual.
+    let refreshed;
+    let accrual = if stamped_id.is_empty() {
+        refreshed = Records::new(graph, ACCRUAL).get(scope, field(accrual, "id"))?;
+        if field(&refreshed, "journal_entry_id") != original_id {
+            return Err(unverified_reversal());
+        }
+        &refreshed
+    } else {
+        accrual
+    };
+    let stamped_id = field(accrual, "reversal_entry_id");
+    let reversal_id = field(candidate, "id");
+    if reversal_id.is_empty() || (!stamped_id.is_empty() && stamped_id != reversal_id) {
+        return Err(unverified_reversal());
+    }
+    let reversal = load_reversal_entry(graph, scope, reversal_id)?;
+    let original = load_reversal_entry(graph, scope, original_id)?;
+    let date = field(&reversal, "entry_date");
+    if date.is_empty()
+        || field(&reversal, "status") != "posted"
+        || field(&reversal, "reverses_entry_id") != original_id
+        || (!field(accrual, "reversed_on").is_empty() && field(accrual, "reversed_on") != date)
+        || !ledger_book::journal_stamp_matches(&reversal)
+    {
+        return Err(unverified_reversal());
+    }
+    let lines = verified_accrual_origin(accrual, &original)?;
+    let Some(mirror) = reversal["lines"].as_array() else {
+        return Err(unverified_reversal());
+    };
+    vimbai_store::verify_journal_reversal(&scope.book_id, lines, mirror)
+        .map_err(|_| unverified_reversal())?;
+
+    let mut receipt = accrual.clone();
+    receipt["reversal_entry_id"] = json!(reversal_id);
+    receipt["reversed_on"] = json!(date);
+    if stamped_id.is_empty() {
+        receipt["reversal_evidence"] = json!("verified_legacy");
+    }
+    Ok(Some(receipt))
+}
+
+fn reversal_replay(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    accrual: &Value,
+    date: &str,
+) -> Result<Option<Value>, StoreError> {
+    let committed = verified_accrual_receipt(graph, scope, accrual)?;
+    if let Some(receipt) = &committed {
+        let original_date = field(receipt, "reversed_on");
+        if original_date != date {
+            return Err(StoreError::Conflict(format!("This estimate was already reversed on {original_date}. Review the journal before making another correction.")));
+        }
+    }
+    Ok(committed)
+}
+
+/// Recover the result of a committed accrual reversal without making a new posting.
+pub fn committed_accrual_reversal(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    request: &Value,
+) -> Result<Option<Value>, StoreError> {
+    let id = text(request, "accrual_id");
+    if !graph.supports_atomic_posting_receipts() || id.trim().is_empty() {
+        return Ok(None);
+    }
+    let accrual = match Records::new(graph, ACCRUAL).get(scope, id.trim()) {
+        Ok(accrual) => accrual,
+        Err(StoreError::NotFound) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    reversal_replay(graph, scope, &accrual, &reversal_date(&accrual, request)?)
 }
 
 /// `POST /accruals/reverse`: take an estimate back out, by reversing entry.
 ///
 /// The estimate is not edited and it is not deleted: the month it belongs to stays as it was believed, and the reversal is
-/// what undoes it. Reversing it again is refused, because one estimate has one reversal.
+/// what undoes it. A retry with the committed date recovers the same reversal on transactional stores.
 pub fn reverse_accrual(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
@@ -168,20 +447,37 @@ pub fn reverse_accrual(
     }
     let held = Records::new(graph, ACCRUAL);
     let accrual = held.get(scope, accrual_id.trim())?;
+    let on = reversal_date(&accrual, payload)?;
+    if graph.supports_atomic_posting_receipts() {
+        if let Some(receipt) = reversal_replay(graph, scope, &accrual, &on)? {
+            return Ok(receipt);
+        }
+        must_be_open(graph, scope, &on)?;
+        let original = load_reversal_entry(graph, scope, field(&accrual, "journal_entry_id"))?;
+        verified_accrual_origin(&accrual, &original)?;
+        return match ledger_book::write_reversal(
+            graph,
+            scope,
+            &original,
+            Some(&on),
+            Some(PostingReceipt::AccrualReversal(accrual.clone())),
+        ) {
+            Ok(receipt) => Ok(receipt),
+            Err(error) => {
+                let current = held.get(scope, accrual_id.trim())?;
+                if field(&current, "journal_entry_id") != field(&accrual, "journal_entry_id") {
+                    return Err(unverified_reversal());
+                }
+                reversal_replay(graph, scope, &current, &on)?.ok_or(error)
+            }
+        };
+    }
     if !field(&accrual, "reversal_entry_id").trim().is_empty() {
         return Err(refused(&format!(
             "The accrual for {} has already been reversed. One estimate has one reversal.",
             field(&accrual, "period")
         )));
     }
-    // a reversal dated today would land in whatever month the machine thinks it is, so it is dated either where the
-    // caller says or at the start of the month after the one the estimate belongs to
-    let stated = text(payload, "reversed_on");
-    let on = if stated.trim().is_empty() {
-        periods::first_day_after(field(&accrual, "period"))
-    } else {
-        stated.trim().to_string()
-    };
     must_be_open(graph, scope, &on)?;
     let reversal =
         ledger_book::reverse_entry(graph, scope, field(&accrual, "journal_entry_id"), Some(&on))?;
@@ -211,6 +507,16 @@ pub fn list_accruals<G: Graph + ?Sized>(
             .cmp(field(a, "period"))
             .then_with(|| field(a, "expense_account").cmp(field(b, "expense_account")))
     });
+    if graph.supports_atomic_posting_receipts() {
+        for row in &mut rows {
+            match verified_accrual_receipt(graph, scope, row) {
+                Ok(Some(verified)) => *row = verified,
+                Ok(None) => {}
+                Err(StoreError::Conflict(_)) => row["reversal_evidence"] = json!("needs_review"),
+                Err(error) => return Err(error),
+            }
+        }
+    }
     Ok(Value::Array(rows))
 }
 
@@ -231,6 +537,11 @@ fn cover_months(from: &str, months: i64) -> Result<Vec<String>, StoreError> {
     let month: i32 = start[5..7]
         .parse()
         .map_err(|_| refused("That period does not read as a month."))?;
+    if months > i64::from((10_000 - year) * 12 - (month - 1)) {
+        return Err(refused(
+            "The prepayment extends beyond the supported calendar.",
+        ));
+    }
     let mut covered = Vec::new();
     for step in 0..months {
         let walked = month + step as i32 - 1;
@@ -248,15 +559,180 @@ fn share_out(total: &Money, months: usize) -> Vec<Money> {
     total.allocate(&weights, 2)
 }
 
+fn prepayment_request_id(scope: &BookScope, payload: &Value) -> Result<String, StoreError> {
+    let mut request = payload.clone();
+    if let Some(fields) = request.as_object_mut() {
+        fields.remove("created_at");
+        fields.remove("updated_at");
+    }
+    vimbai_ledger_core::hash_chain::genesis_stamp(
+        &json!({"version": "prepayment-request-v1", "book": scope.book_id, "request": request}),
+    )
+    .map_err(|_| refused("Could not identify this prepayment request."))
+}
+
+#[derive(PartialEq, Eq)]
+enum PrepaymentCreationEvidence {
+    Verified,
+    VerifiedLegacy,
+    NeedsReview(&'static str),
+}
+
+impl PrepaymentCreationEvidence {
+    fn to_value(&self) -> Value {
+        match self {
+            Self::Verified => json!({"verification": "verified"}),
+            Self::VerifiedLegacy => json!({"verification": "verified_legacy"}),
+            Self::NeedsReview(reason) => json!({"verification": "needs_review", "reason": reason}),
+        }
+    }
+}
+
+fn inspect_prepayment_creation(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    receipt: &Value,
+) -> Result<PrepaymentCreationEvidence, StoreError> {
+    use PrepaymentCreationEvidence::{NeedsReview, Verified, VerifiedLegacy};
+
+    let journal_id = field(receipt, "journal_entry_id");
+    if journal_id.is_empty() {
+        return Ok(NeedsReview("missing_journal"));
+    }
+    let journal =
+        match Records::new(graph, JOURNAL_ENTRY).get_with_children(scope, journal_id, JOURNAL_LINE)
+        {
+            Ok(journal) => journal,
+            Err(StoreError::NotFound) => return Ok(NeedsReview("missing_journal")),
+            Err(error) => return Err(error),
+        };
+    let Some(lines) = journal["lines"].as_array() else {
+        return Ok(NeedsReview("unverified_journal"));
+    };
+    if !ledger_book::journal_stamp_matches(&journal) {
+        return Ok(NeedsReview("unverified_journal"));
+    }
+
+    let cash_id = field(receipt, "cash_entry_id");
+    if cash_id.is_empty() {
+        return Ok(NeedsReview("missing_cash_entry"));
+    }
+    let cash = match Records::new(graph, CASH_ENTRY).get(scope, cash_id) {
+        Ok(cash) => cash,
+        Err(StoreError::NotFound) => return Ok(NeedsReview("missing_cash_entry")),
+        Err(error) => return Err(error),
+    };
+    if vimbai_store::verify_prepayment_creation(receipt, &cash, &journal, lines).is_err() {
+        return Ok(NeedsReview("inconsistent_posting"));
+    }
+    match field(&cash, "journal_entry_id") {
+        linked if linked == journal_id => Ok(Verified),
+        "" => {
+            // Historical cash entries did not carry a journal ID. Require a single candidate
+            // for the recorded account, voucher and day before reporting the old evidence.
+            let candidates = graph.store_shared_where(
+                CASH_ENTRY,
+                &scope.book_id,
+                "voucher_number",
+                cash["voucher_number"].clone(),
+            )?;
+            let mut candidates = candidates.iter().filter(|candidate| {
+                field(candidate, "bank_account") == field(&cash, "bank_account")
+                    && field(candidate, "entry_date") == field(&cash, "entry_date")
+            });
+            if candidates
+                .next()
+                .is_some_and(|candidate| field(candidate, "id") == cash_id)
+                && candidates.next().is_none()
+            {
+                Ok(VerifiedLegacy)
+            } else {
+                Ok(NeedsReview("ambiguous_cash_entry"))
+            }
+        }
+        _ => Ok(NeedsReview("inconsistent_posting")),
+    }
+}
+
+fn prepayment_creation_review() -> StoreError {
+    StoreError::Conflict(
+        "This prepayment could not be verified. Review its journal and cash entry.".into(),
+    )
+}
+
+fn prepayment_creation_receipt(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    id: &str,
+) -> Result<Option<Value>, StoreError> {
+    let mut receipt = match Records::new(graph, PREPAYMENT).get(scope, id) {
+        Ok(receipt) => receipt,
+        Err(StoreError::NotFound) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    if inspect_prepayment_creation(graph, scope, &receipt)? != PrepaymentCreationEvidence::Verified
+    {
+        return Err(prepayment_creation_review());
+    }
+
+    // Recover the creation response even after releases have changed the register.
+    if let Some(fields) = receipt.as_object_mut() {
+        fields.remove("release_receipts");
+        fields.remove("released_entry_id");
+        fields.insert("released".into(), json!([]));
+    }
+    Ok(Some(receipt))
+}
+
+/// Recover a previously committed prepayment without changing balances.
+pub fn committed_prepayment(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<Option<Value>, StoreError> {
+    if !graph.supports_atomic_posting_receipts() {
+        return Ok(None);
+    }
+    if field(payload, "reconciliation") == "restore_register" {
+        return restored_prepayment_register(graph, scope, payload);
+    }
+    prepayment_creation_receipt(graph, scope, &prepayment_request_id(scope, payload)?)
+}
+
 /// `POST /prepayments`: money that has already left for something the business will use over several months.
 pub fn record_prepayment(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let (converted, document) = crate::document_currency::in_book_money(graph, scope, payload)?;
+    if field(payload, "reconciliation") == "restore_register" {
+        return restore_prepayment_register(graph, scope, payload);
+    }
+    let retry = if graph.supports_atomic_posting_receipts() {
+        let id = prepayment_request_id(scope, payload)?;
+        if let Some(saved) = prepayment_creation_receipt(graph, scope, &id)? {
+            return Ok(saved);
+        }
+        Some(id)
+    } else {
+        None
+    };
+    let mut exact = payload.clone();
+    if retry.is_some() {
+        let amount = exact_input_amount(payload, "total_amount")?;
+        if amount.is_zero() || amount.is_negative() {
+            return Err(refused("A prepayment has to be more than nothing."));
+        }
+        exact["total_amount"] = json!(amount.to_string());
+        if payload.get("exchange_rate").is_some_and(|rate| {
+            !rate.is_null() && !rate.as_str().is_some_and(|text| text.trim().is_empty())
+        }) {
+            exact["exchange_rate"] =
+                json!(exact_input_amount(payload, "exchange_rate")?.to_string());
+        }
+    }
+    let (converted, document) = crate::document_currency::in_book_money(graph, scope, &exact)?;
     let payload = &converted;
-    let _ = &document;
 
     let reference = text(payload, "reference_number");
     if reference.trim().is_empty() {
@@ -265,6 +741,12 @@ pub fn record_prepayment(
         ));
     }
     let total = positive(payload, "total_amount", "A prepayment")?;
+    if retry.is_some() && total.round(2) != total {
+        return Err(refused(
+            "The prepayment cannot be allocated exactly at the schedule's cent precision.",
+        ));
+    }
+
     let months = text(payload, "months").trim().parse::<i64>().unwrap_or(0);
     if months < 1 {
         return Err(refused(
@@ -292,6 +774,11 @@ pub fn record_prepayment(
     }
     let covered = cover_months(&text(payload, "covers_from"), months)?;
     let shares = share_out(&total, covered.len());
+    if retry.is_some() && shares.iter().any(Money::is_zero) {
+        return Err(refused(
+            "The prepayment does not cover at least one cent per month.",
+        ));
+    }
     let schedule: Vec<Value> = covered
         .iter()
         .zip(shares.iter())
@@ -308,18 +795,16 @@ pub fn record_prepayment(
         format!("Prepaid {reference}: {what}")
     };
     let dated = json!({"entry_date": entry_date, "created_at": text(payload, "created_at")});
-    let entry_id = post(
-        graph,
-        scope,
+    let journal = post_payload(
         &dated,
         format!("Prepayments Journal: {reference}"),
         &reference,
         "PrepaymentsJournal",
         &prepaid,
-        &money_account,
+        money_account.trim(),
         &total,
         &note,
-    )?;
+    );
     let stated_total = text(payload, "document_total");
     let cash_amount = if stated_total.trim().is_empty() {
         total.to_fixed(6)
@@ -327,10 +812,23 @@ pub fn record_prepayment(
         stated_total
     };
     // money that already left is recorded where the money the business holds is kept, in the same act as its double entry
-    let cash = cashbook::create_entry(
-        graph,
-        scope,
-        &json!({
+    let cash_currency = if retry.is_some() {
+        document
+            .as_ref()
+            .map(|document| document.currency.clone())
+            .unwrap_or_else(|| crate::document_currency::book_currency(graph, scope))
+    } else {
+        or_default(payload, "document_currency", "USD")
+    };
+    let (cash_amount, cash_rate) = if retry.is_some() {
+        document
+            .as_ref()
+            .map(|document| (document.total.to_string(), document.rate.to_string()))
+            .unwrap_or_else(|| (total.to_string(), "1".to_owned()))
+    } else {
+        (cash_amount, or_default(payload, "document_rate", "1"))
+    };
+    let cash_request = json!({
             "bank_account": held_in.trim(),
             "account_code": prepaid,
             "entry_date": entry_date,
@@ -338,18 +836,13 @@ pub fn record_prepayment(
             "description": note,
             // the figure that left the account, in the money it left in, exactly as it was paid
             "amount": cash_amount,
-            "currency": or_default(payload, "document_currency", "USD"),
-            "exchange_rate": or_default(payload, "document_rate", "1"),
+            "currency": cash_currency,
+            "exchange_rate": cash_rate,
             "is_debit": false,
             "book_type": "payments",
             "status": "posted",
-        }),
-    )?;
-    remember(
-        graph,
-        scope,
-        PREPAYMENT,
-        json!({
+    });
+    let mut receipt = json!({
             "reference_number": reference,
             "description": what,
             "total_amount": wire(&total),
@@ -364,41 +857,259 @@ pub fn record_prepayment(
             "document_currency": text(payload, "document_currency"),
             "document_rate": text(payload, "document_rate"),
             "document_total": text(payload, "document_total"),
-            "journal_entry_id": entry_id,
-            "cash_entry_id": field(&cash, "id"),
             "notes": text(payload, "notes"),
             "created_at": text(payload, "created_at"),
-        }),
-    )
+    });
+    if let Some(id) = retry {
+        if document.as_ref().is_some_and(|foreign| {
+            [&foreign.rate, &foreign.total]
+                .iter()
+                .any(|figure| figure.round(WIRE_AMOUNT_SCALE) != **figure)
+        }) {
+            return Err(refused(
+                "The foreign prepayment amount or rate cannot be stored exactly.",
+            ));
+        }
+        let (cash, base) = cashbook::entry_fields(graph, scope, &cash_request)?;
+        if base != total {
+            return Err(refused("The converted cash payment cannot be allocated exactly at the schedule's cent precision."));
+        }
+        if document.is_none() {
+            for name in ["document_currency", "document_rate", "document_total"] {
+                receipt[name] = json!("");
+            }
+        }
+        receipt["id"] = json!(id);
+        let write = || {
+            ledger_book::create_posting_with_receipt(
+                graph,
+                scope,
+                &journal,
+                PostingReceipt::Prepayment(ExpensePosting {
+                    receipt: receipt.clone(),
+                    cash: Some(cash.clone()),
+                }),
+            )
+        };
+        let result = match write() {
+            Err(error) if vimbai_store::journal_tip_advanced(&error) => {
+                if let Some(saved) = prepayment_creation_receipt(graph, scope, &id)? {
+                    return Ok(saved);
+                }
+                write()
+            }
+            result => result,
+        };
+        return match result {
+            Ok(saved) => Ok(saved),
+            Err(error) => prepayment_creation_receipt(graph, scope, &id)?.ok_or(error),
+        };
+    }
+    let entry = ledger_book::create_entry(graph, scope, &journal)?;
+    let cash = cashbook::create_entry(graph, scope, &cash_request)?;
+    receipt["journal_entry_id"] = entry["id"].clone();
+    receipt["cash_entry_id"] = cash["id"].clone();
+    remember(graph, scope, PREPAYMENT, receipt)
 }
 
-/// What a prepayment's month is, and what is left of it after the months already released.
-fn still_to_use(prepayment: &Value) -> Result<Money, StoreError> {
-    let total = money(prepayment, "total_amount")?;
+fn release_periods(prepayment: &Value) -> impl Iterator<Item = &str> {
+    prepayment["released"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+}
+
+fn scheduled_share<'a>(prepayment: &'a Value, period: &str) -> Option<&'a Value> {
+    prepayment["schedule"]
+        .as_array()?
+        .iter()
+        .find(|share| field(share, "period") == period)
+}
+
+fn release_reference(prepayment: &Value, period: &str) -> String {
+    format!("PRE-{}-{period}", field(prepayment, "reference_number"))
+}
+
+fn release_review(period: &str) -> StoreError {
+    StoreError::Conflict(format!("The release for {period} needs journal review."))
+}
+
+/// What is left after the released or reserved months. Legacy markers keep their months reserved.
+fn prepayment_balance(mut prepayment: Value) -> Result<Value, StoreError> {
+    let total = journal_amount(&prepayment, "total_amount")?;
+    let released: std::collections::BTreeSet<_> = release_periods(&prepayment).collect();
     let mut used = Money::zero();
-    for period in prepayment
-        .get("released")
-        .and_then(Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or_default()
-    {
-        let Some(period) = period.as_str() else {
-            continue;
-        };
-        if let Some(share) = prepayment
-            .get("schedule")
-            .and_then(Value::as_array)
-            .and_then(|schedule| {
-                schedule
-                    .iter()
-                    .find(|row| field(row, "period") == period)
-                    .cloned()
-            })
-        {
-            used = used.plus(&vimbai_store::amounts::stored_amount(&share, "amount")?);
+    for period in released {
+        if let Some(share) = scheduled_share(&prepayment, period) {
+            used = used.plus(&journal_amount(share, "amount")?);
         }
     }
-    Ok(total.minus(&used))
+    let left = total.minus(&used);
+    prepayment["still_to_use"] = if left.round(2) == left {
+        json!(left.to_fixed(2))
+    } else {
+        wire(&left)
+    };
+    Ok(prepayment)
+}
+
+fn release_journals(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    prepayment: &Value,
+    period: &str,
+) -> Result<Vec<Value>, StoreError> {
+    Ok(graph
+        .store_shared_where(
+            JOURNAL_ENTRY,
+            &scope.book_id,
+            "reference_number",
+            json!(release_reference(prepayment, period)),
+        )?
+        .into_iter()
+        .filter(|entry| field(entry, "source_module") == "PrepaymentsJournal")
+        .collect())
+}
+
+fn verified_release(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    prepayment: &Value,
+    period: &str,
+    persisted: Option<&Value>,
+) -> Result<Value, StoreError> {
+    let journal_id = if let Some(receipt) = persisted {
+        field(receipt, "journal_entry_id").to_owned()
+    } else {
+        let journals = release_journals(graph, scope, prepayment, period)?;
+        let [entry] = journals.as_slice() else {
+            return Err(release_review(period));
+        };
+        let id = field(entry, "id");
+        if release_periods(prepayment).last() == Some(period) {
+            let latest = field(prepayment, "released_entry_id");
+            if !latest.is_empty() && latest != id {
+                return Err(release_review(period));
+            }
+        }
+        id.to_owned()
+    };
+    if journal_id.is_empty() {
+        return Err(release_review(period));
+    }
+    let journal = Records::new(graph, JOURNAL_ENTRY)
+        .get_with_children(scope, &journal_id, JOURNAL_LINE)
+        .map_err(|error| match error {
+            StoreError::NotFound => release_review(period),
+            other => other,
+        })?;
+    let lines = journal["lines"]
+        .as_array()
+        .ok_or_else(|| release_review(period))?;
+    if !ledger_book::journal_stamp_matches(&journal) {
+        return Err(release_review(period));
+    }
+    let mut receipt = vimbai_store::prepayment_release_receipt(prepayment, period, &journal, lines)
+        .map_err(|_| release_review(period))?;
+    if persisted.is_some_and(|saved| saved != &receipt) {
+        return Err(release_review(period));
+    }
+    receipt["verification"] = json!(if persisted.is_some() {
+        "verified"
+    } else {
+        "verified_legacy"
+    });
+    Ok(receipt)
+}
+
+fn prepayment_projection(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    mut prepayment: Value,
+) -> Result<Value, StoreError> {
+    if !graph.supports_atomic_posting_receipts() {
+        return prepayment_balance(prepayment);
+    }
+    let mut history = std::collections::BTreeMap::new();
+    for receipt in prepayment["release_receipts"]
+        .as_array()
+        .into_iter()
+        .flatten()
+    {
+        let period = field(receipt, "period");
+        // Duplicate markers reserve the month and require review.
+        history
+            .entry(period)
+            .and_modify(|value| *value = Some(&Value::Null))
+            .or_insert(Some(receipt));
+    }
+    for period in release_periods(&prepayment) {
+        history.entry(period).or_insert(None);
+    }
+    let mut receipts = Vec::new();
+    let mut reserved: Vec<_> = release_periods(&prepayment).map(str::to_owned).collect();
+    for (period, saved) in history {
+        if !reserved.iter().any(|month| month == period) {
+            reserved.push(period.to_owned());
+        }
+        match verified_release(graph, scope, &prepayment, period, saved) {
+            Ok(receipt) => receipts.push(receipt),
+            Err(StoreError::Conflict(_)) => {
+                receipts.push(json!({"period": period, "verification": "needs_review"}))
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    prepayment["released"] = json!(reserved);
+    prepayment["release_receipts"] = json!(receipts);
+    prepayment_balance(prepayment)
+}
+
+fn release_command(payload: &Value) -> Result<(&str, String), StoreError> {
+    let id = field(payload, "prepayment_id").trim();
+    if id.is_empty() {
+        return Err(refused("Say which prepayment to release a month of."));
+    }
+    let period = periods::period_of(field(payload, "period"))
+        .ok_or_else(|| refused("Say which month to release, as a period such as 2026-11."))?;
+    Ok((id, period))
+}
+
+fn release_answer(mut projected: Value, period: &str) -> Result<Option<Value>, StoreError> {
+    let receipt = projected["release_receipts"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|row| field(row, "period") == period)
+        .cloned();
+    let Some(receipt) = receipt else {
+        return Ok(None);
+    };
+    if field(&receipt, "verification") == "needs_review" {
+        return Err(release_review(period));
+    }
+    projected["released_entry_id"] = receipt["journal_entry_id"].clone();
+    projected["release_receipt"] = receipt;
+    Ok(Some(projected))
+}
+
+/// Recover a committed monthly release through its verified per-period receipt.
+pub fn committed_prepayment_release(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<Option<Value>, StoreError> {
+    if !graph.supports_atomic_posting_receipts() {
+        return Ok(None);
+    }
+    let (id, period) = release_command(payload)?;
+    let prepayment = match Records::new(graph, PREPAYMENT).get(scope, id) {
+        Ok(prepayment) => prepayment,
+        Err(StoreError::NotFound) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    release_answer(prepayment_projection(graph, scope, prepayment)?, &period)
 }
 
 /// `POST /prepayments/release`: one month's share of a prepayment leaves the asset and becomes a cost.
@@ -407,57 +1118,44 @@ pub fn release_prepayment(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let prepayment_id = text(payload, "prepayment_id");
-    if prepayment_id.trim().is_empty() {
-        return Err(refused("Say which prepayment to release a month of."));
-    }
-    let stated = text(payload, "period");
-    let Some(period) = periods::period_of(&stated) else {
-        return Err(refused(
-            "Say which month to release, as a period such as 2026-11.",
-        ));
-    };
+    let (id, period) = release_command(payload)?;
     let held = Records::new(graph, PREPAYMENT);
-    let prepayment = held.get(scope, prepayment_id.trim())?;
-    let released: Vec<String> = prepayment
-        .get("released")
-        .and_then(Value::as_array)
-        .map(|periods| {
-            periods
-                .iter()
-                .filter_map(|period| period.as_str().map(str::to_string))
-                .collect()
-        })
-        .unwrap_or_default();
-    if released.iter().any(|already| already == &period) {
+    let prepayment = held.get(scope, id)?;
+    let atomic = graph.supports_atomic_posting_receipts();
+    if atomic {
+        if let Some(receipt) = release_answer(
+            prepayment_projection(graph, scope, prepayment.clone())?,
+            &period,
+        )? {
+            return Ok(receipt);
+        }
+        if matches!(
+            inspect_prepayment_creation(graph, scope, &prepayment)?,
+            PrepaymentCreationEvidence::NeedsReview(_)
+        ) {
+            return Err(prepayment_creation_review());
+        }
+    } else if release_periods(&prepayment).any(|already| already == period) {
         return Err(refused(&format!(
             "{period} has already been released for this prepayment. Releasing it again would spend the same money twice."
         )));
     }
-    let share = prepayment
-        .get("schedule")
-        .and_then(Value::as_array)
-        .and_then(|schedule| {
-            schedule
-                .iter()
-                .find(|row| field(row, "period") == period)
-                .cloned()
-        })
-        .ok_or_else(|| {
-            refused(&format!(
-                "{period} is not one of the months this prepayment covers, so there is nothing of it to release in that month."
-            ))
-        })?;
-    let amount = vimbai_store::amounts::stored_amount(&share, "amount")?;
+    let share = scheduled_share(&prepayment, &period).ok_or_else(|| {
+        refused(&format!(
+            "{period} is not one of the months this prepayment covers."
+        ))
+    })?;
+    let amount = journal_amount(share, "amount")?;
+    if amount.is_zero() || amount.is_negative() || amount.round(WIRE_AMOUNT_SCALE) != amount {
+        return Err(refused(
+            "The prepayment's scheduled amount cannot be posted exactly.",
+        ));
+    }
     let entry_date = periods::last_day_of(&period)
         .ok_or_else(|| refused("That period does not read as a month."))?;
-    must_be_open(graph, scope, &entry_date)?;
-    let reference = format!("PRE-{}-{period}", field(&prepayment, "reference_number"));
-    let dated = json!({"entry_date": entry_date, "created_at": text(payload, "created_at")});
-    let entry_id = post(
-        graph,
-        scope,
-        &dated,
+    let reference = release_reference(&prepayment, &period);
+    let posting = post_payload(
+        &json!({"entry_date": entry_date, "created_at": text(payload, "created_at")}),
         format!("Prepayments Journal: {reference}"),
         &reference,
         "PrepaymentsJournal",
@@ -468,21 +1166,464 @@ pub fn release_prepayment(
             "{period} share of prepayment {}",
             field(&prepayment, "reference_number")
         ),
-    )?;
-    let mut now_released = released;
-    now_released.push(period.clone());
-    let updated = held.update(
-        scope,
-        prepayment_id.trim(),
-        &json!({"released": now_released, "released_entry_id": entry_id}),
-    )?;
-    // what is left of the prepayment after this month, so the caller does not have to work it out
-    let left = still_to_use(&updated)?.to_fixed(2);
-    let mut answer = updated;
-    if let Some(object) = answer.as_object_mut() {
-        object.insert("still_to_use".to_string(), json!(left));
+    );
+    if atomic {
+        // A journal with no receipt or legacy marker may be an interrupted old release.
+        if !release_journals(graph, scope, &prepayment, &period)?.is_empty() {
+            return committed_prepayment_release(graph, scope, payload)?
+                .ok_or_else(|| release_review(&period));
+        }
+        let write = || {
+            ledger_book::create_posting_with_receipt(
+                graph,
+                scope,
+                &posting,
+                PostingReceipt::PrepaymentRelease {
+                    prepayment_id: id.to_owned(),
+                    period: period.clone(),
+                },
+            )
+        };
+        let first = write();
+        let result = match first {
+            Err(error) if vimbai_store::journal_tip_advanced(&error) => {
+                if let Some(receipt) = committed_prepayment_release(graph, scope, payload)? {
+                    return Ok(receipt);
+                }
+                write()
+            }
+            other => other,
+        };
+        return match result {
+            Ok(saved) => release_answer(prepayment_projection(graph, scope, saved)?, &period)?
+                .ok_or_else(|| release_review(&period)),
+            Err(error) => committed_prepayment_release(graph, scope, payload)?.ok_or(error),
+        };
     }
-    Ok(answer)
+    let entry = ledger_book::create_entry(graph, scope, &posting)?;
+    let mut released: Vec<&str> = release_periods(&prepayment).collect();
+    released.push(&period);
+    prepayment_balance(held.update(
+        scope,
+        id,
+        &json!({"released": released, "released_entry_id": entry["id"]}),
+    )?)
+}
+
+fn unregistered_prepayment(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    header: &Value,
+) -> Result<Option<Value>, StoreError> {
+    let reference = field(header, "reference_number");
+    let id = field(header, "id");
+    if id.is_empty()
+        || reference.is_empty()
+        || field(header, "source_module") != "PrepaymentsJournal"
+        || field(header, "status") != "posted"
+        || !field(header, "reverses_entry_id").is_empty()
+        || field(header, "description") != format!("Prepayments Journal: {reference}")
+    {
+        return Ok(None);
+    }
+    let journal = Records::new(graph, JOURNAL_ENTRY).get_with_children(scope, id, JOURNAL_LINE)?;
+    let Some(lines) = journal["lines"].as_array() else {
+        return Ok(None);
+    };
+    let note = format!("Prepaid {reference}");
+    let prefix = format!("{note}: ");
+    if lines.len() != 2
+        || !lines.iter().all(|line| {
+            let description = field(line, "description");
+            description == note || description.starts_with(&prefix)
+        })
+    {
+        return Ok(None);
+    }
+    for (property, value) in [("journal_entry_id", id), ("reference_number", reference)] {
+        if !graph
+            .store_shared_where(PREPAYMENT, &scope.book_id, property, json!(value))?
+            .is_empty()
+        {
+            return Ok(None);
+        }
+    }
+    let entry_date = field(&journal, "entry_date");
+    let mut result = json!({
+        "reference_number": reference, "journal_entry_id": id, "entry_date": entry_date,
+        "verification": "needs_review", "reason": "unverified_journal",
+    });
+    if !ledger_book::journal_stamp_matches(&journal) {
+        return Ok(Some(result));
+    }
+    let amounts = || {
+        let first = (
+            &lines[0],
+            journal_amount(&lines[0], "debit")?,
+            journal_amount(&lines[0], "credit")?,
+        );
+        let second = (
+            &lines[1],
+            journal_amount(&lines[1], "debit")?,
+            journal_amount(&lines[1], "credit")?,
+        );
+        Ok::<_, StoreError>(if first.1.is_zero() {
+            (second, first)
+        } else {
+            (first, second)
+        })
+    };
+    let Ok(((debit, amount, debit_credit), (credit, credit_debit, credit_amount))) = amounts()
+    else {
+        return Ok(Some(result));
+    };
+    let prepaid = field(debit, "account_number");
+    let money = field(credit, "account_number");
+    if amount.is_zero()
+        || amount.is_negative()
+        || amount != credit_amount
+        || !debit_credit.is_zero()
+        || !credit_debit.is_zero()
+        || prepaid.is_empty()
+        || money.is_empty()
+        || prepaid == money
+    {
+        return Ok(Some(result));
+    }
+    result["amount"] = json!(amount.to_string());
+    result["reason"] = json!("missing_cash_entry");
+    let candidates = graph.store_shared_where(
+        CASH_ENTRY,
+        &scope.book_id,
+        "voucher_number",
+        json!(reference),
+    )?;
+    let mut eligible = candidates.iter().filter(|cash| {
+        let link = field(cash, "journal_entry_id");
+        (link.is_empty() || link == id)
+            && !field(cash, "bank_account").is_empty()
+            && field(cash, "entry_date") == entry_date
+            && field(cash, "account_code") == prepaid
+            && field(cash, "status") == "posted"
+            && field(cash, "book_type") == "payments"
+            && cash.get("is_debit").and_then(Value::as_bool) == Some(false)
+            && journal_amount(cash, "base_amount").is_ok_and(|base| base == amount)
+    });
+    if let Some(cash) = eligible.next() {
+        if eligible.next().is_some() {
+            result["reason"] = json!("ambiguous_cash_entries");
+        } else {
+            result["reason"] = json!("missing_register");
+            result["cash_candidate_id"] = cash["id"].clone();
+        }
+    }
+    Ok(Some(result))
+}
+
+fn unregistered_prepayment_cash(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    cash: &Value,
+) -> Result<Option<Value>, StoreError> {
+    let id = field(cash, "id");
+    let reference = field(cash, "voucher_number");
+    let date = field(cash, "entry_date");
+    let Some(amount) = vimbai_store::prepayment_cash_amount(cash) else {
+        return Ok(None);
+    };
+    for (property, value) in [("cash_entry_id", id), ("reference_number", reference)] {
+        if !graph
+            .store_shared_where(PREPAYMENT, &scope.book_id, property, json!(value))?
+            .is_empty()
+        {
+            return Ok(None);
+        }
+    }
+    let journal = Records::new(graph, JOURNAL_ENTRY);
+    let link = field(cash, "journal_entry_id");
+    if !link.is_empty() {
+        match journal.get(scope, link) {
+            Ok(_) => return Ok(None),
+            Err(StoreError::NotFound) => {}
+            Err(error) => return Err(error),
+        }
+    }
+    let original_note = format!("Prepayments Journal: {reference}");
+    if graph
+        .store_shared_where(
+            JOURNAL_ENTRY,
+            &scope.book_id,
+            "reference_number",
+            json!(reference),
+        )?
+        .iter()
+        .any(|entry| {
+            field(entry, "source_module") == "PrepaymentsJournal"
+                && field(entry, "status") == "posted"
+                && field(entry, "reverses_entry_id").is_empty()
+                && field(entry, "description") == original_note
+        })
+    {
+        return Ok(None);
+    }
+    Ok(Some(json!({
+        "reference_number": reference, "cash_entry_id": id, "entry_date": date,
+        "amount": amount.to_string(), "verification": "needs_review", "reason": "cash_without_journal",
+    })))
+}
+
+fn unregistered_prepayments(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    query: &Value,
+    cash_only: bool,
+) -> Result<Value, StoreError> {
+    if !graph.supports_atomic_posting_receipts() {
+        return Ok(json!({"items": [], "next_cursor": null, "supported": false}));
+    }
+    // Paginate the source records. Even a page with no findings may have a successor.
+    let limit = vimbai_store::query::query_page(query, 100, 200).max(1);
+    let cursor = text(query, "cursor");
+    let kind = if cash_only { CASH_ENTRY } else { JOURNAL_ENTRY };
+    let page = Records::new(graph, kind).list(&scope.clone().after(cursor), limit + 1)?;
+    let mut items = Vec::new();
+    for header in page.iter().take(limit) {
+        let finding = if cash_only {
+            unregistered_prepayment_cash(graph, scope, header)?
+        } else {
+            unregistered_prepayment(graph, scope, header)?
+        };
+        if let Some(finding) = finding {
+            items.push(finding);
+        }
+    }
+    let next = (page.len() > limit).then(|| field(&page[limit - 1], "id"));
+    Ok(json!({"items": items, "next_cursor": next, "supported": true}))
+}
+
+struct PreparedRegisterPreview {
+    response: Value,
+    journal: Value,
+    cash: Value,
+}
+
+/// Preview a missing register row from the original posting and an operator's proposed schedule.
+fn preview_prepayment_register(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    query: &Value,
+) -> Result<PreparedRegisterPreview, StoreError> {
+    if !graph.supports_atomic_posting_receipts() {
+        return Err(refused(
+            "This store cannot verify historical prepayment evidence.",
+        ));
+    }
+    let id = text(query, "journal_entry_id");
+    if id.trim().is_empty() {
+        return Err(refused("Select the original prepayment journal."));
+    }
+    let months = vimbai_store::query::query_number(query, "months", 0);
+    if months < 1 {
+        return Err(refused(
+            "Supply the original number of months from the payment documents.",
+        ));
+    }
+    let (period, entry_date) = month_of(query, "covers_from")?;
+    let expense = cost_account(graph, scope, query)?;
+    let journal =
+        Records::new(graph, JOURNAL_ENTRY).get_with_children(scope, id.trim(), JOURNAL_LINE)?;
+    let inconsistent = || {
+        StoreError::Conflict(
+        "The original journal and cash entry cannot support a register preview. Review the posting evidence.".into(),
+    )
+    };
+    let finding = unregistered_prepayment(graph, scope, &journal)?.ok_or_else(inconsistent)?;
+    if field(&finding, "reason") != "missing_register"
+        || field(&journal, "entry_date") != entry_date
+    {
+        return Err(inconsistent());
+    }
+    if graph
+        .store_shared_where(
+            JOURNAL_ENTRY,
+            &scope.book_id,
+            "reverses_entry_id",
+            journal["id"].clone(),
+        )?
+        .iter()
+        .any(|entry| field(entry, "status") == "posted")
+    {
+        return Err(StoreError::Conflict("The original prepayment journal has a posted reversal. Review the correction before rebuilding its register.".into()));
+    }
+
+    let cash_id = field(&finding, "cash_candidate_id");
+    let cash = Records::new(graph, CASH_ENTRY).get(scope, cash_id)?;
+    let amount = journal_amount(&finding, "amount")?;
+    if amount.round(2) != amount
+        || vimbai_store::prepayment_cash_amount(&cash).as_ref() != Some(&amount)
+    {
+        return Err(inconsistent());
+    }
+    let Some(lines) = journal["lines"].as_array() else {
+        return Err(inconsistent());
+    };
+    let [first, second] = lines.as_slice() else {
+        return Err(inconsistent());
+    };
+    let (debit, credit) = if journal_amount(first, "debit")?.is_zero() {
+        (second, first)
+    } else {
+        (first, second)
+    };
+    let prepaid = field(debit, "account_number");
+    if expense == prepaid {
+        return Err(refused(
+            "Choose an expense account distinct from the prepaid asset.",
+        ));
+    }
+    let draft = json!({
+        "reference_number": journal["reference_number"],
+        "journal_entry_id": journal["id"],
+        "cash_entry_id": cash["id"],
+        "total_amount": wire(&amount),
+        "prepaid_account": prepaid,
+        "money_account": field(credit, "account_number"),
+        "paid_from": field(&cash, "bank_account"),
+        "expense_account": expense,
+        "covers_from": period,
+        "months": months,
+    });
+    if !ledger_book::journal_stamp_matches(&journal)
+        || vimbai_store::verify_prepayment_creation(&draft, &cash, &journal, lines).is_err()
+    {
+        return Err(inconsistent());
+    }
+    let covered = cover_months(&period, months)?;
+    let shares = share_out(&amount, covered.len());
+    if shares.iter().any(Money::is_zero) {
+        return Err(refused(
+            "The prepayment does not cover at least one cent per month.",
+        ));
+    }
+    let schedule = covered
+        .iter()
+        .zip(&shares)
+        .map(|(month, amount)| {
+            Ok(json!({
+                "period": month,
+                "amount": wire(amount),
+                "has_release_journal": !release_journals(graph, scope, &draft, month)?.is_empty(),
+            }))
+        })
+        .collect::<Result<Vec<_>, StoreError>>()?;
+    let mut response = json!({
+        "status": "draft",
+        "posting_date": entry_date,
+        "register": draft,
+        "schedule": schedule,
+    });
+    let token = vimbai_ledger_core::hash_chain::genesis_stamp(
+        &json!({"version": "prepayment-register-restore-v1", "book": scope.book_id,
+            "preview": response, "journal": journal, "cash": cash}),
+    )
+    .map_err(|_| refused("Could not identify this register preview."))?;
+    response["restore_token"] = json!(token);
+    Ok(PreparedRegisterPreview {
+        response,
+        journal,
+        cash,
+    })
+}
+
+fn restore_register_id(scope: &BookScope, payload: &Value) -> Result<String, StoreError> {
+    let journal = field(payload, "journal_entry_id").trim();
+    if journal.is_empty() || field(payload, "restore_token").is_empty() {
+        return Err(refused("Review the register preview before restoring it."));
+    }
+    vimbai_ledger_core::hash_chain::genesis_stamp(
+        &json!({"version": "restored-prepayment-v1", "book": scope.book_id, "journal": journal}),
+    )
+    .map_err(|_| refused("Could not identify this register restoration."))
+}
+
+fn restored_prepayment_register(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<Option<Value>, StoreError> {
+    let id = restore_register_id(scope, payload)?;
+    let mut receipt = match Records::new(graph, PREPAYMENT).get(scope, &id) {
+        Ok(receipt) => receipt,
+        Err(StoreError::NotFound) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    if field(&receipt, "restore_token") != field(payload, "restore_token")
+        || receipt["months"].as_i64()
+            != Some(vimbai_store::query::query_number(payload, "months", 0))
+        || periods::period_of(field(payload, "covers_from")).as_deref()
+            != Some(field(&receipt, "covers_from"))
+        || field(payload, "expense_account").trim() != field(&receipt, "expense_account")
+    {
+        return Err(StoreError::Conflict(
+            "This journal already has a different restored register.".into(),
+        ));
+    }
+    if let Some(fields) = receipt.as_object_mut() {
+        fields.remove("release_receipts");
+        fields.remove("released_entry_id");
+        fields.insert("released".into(), json!([]));
+    }
+    Ok(Some(receipt))
+}
+
+fn restore_prepayment_register(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<Value, StoreError> {
+    if !graph.supports_atomic_posting_receipts() {
+        return Err(refused("This store cannot restore a register atomically."));
+    }
+    let id = restore_register_id(scope, payload)?;
+    if let Some(receipt) = restored_prepayment_register(graph, scope, payload)? {
+        return Ok(receipt);
+    }
+    let plan = match preview_prepayment_register(graph, scope, payload) {
+        Ok(plan) => plan,
+        Err(error) => return restored_prepayment_register(graph, scope, payload)?.ok_or(error),
+    };
+    let token = field(payload, "restore_token");
+    if field(&plan.response, "restore_token") != token {
+        return Err(StoreError::Conflict(
+            "The prepayment evidence changed. Review an updated preview.".into(),
+        ));
+    }
+    let mut receipt = plan.response["register"].clone();
+    let schedule = plan.response["schedule"]
+        .as_array()
+        .ok_or_else(|| refused("This register preview has no schedule."))?;
+    if schedule
+        .iter()
+        .any(|share| share["has_release_journal"] == true)
+    {
+        return Err(StoreError::Conflict("This prepayment has existing release journals. Reconcile them before restoring the register.".into()));
+    }
+    receipt["id"] = json!(id);
+    receipt["restore_token"] = json!(token);
+    receipt["released"] = json!([]);
+    receipt["schedule"] = json!(schedule
+        .iter()
+        .map(|share| json!({"period": share["period"], "amount": share["amount"]}))
+        .collect::<Vec<_>>());
+    let repair = vimbai_store::PrepaymentRegisterRestore {
+        receipt,
+        journal: plan.journal,
+        cash: plan.cash,
+    };
+    match Records::new(graph, PREPAYMENT).restore_prepayment_register(scope, repair) {
+        Ok(saved) => Ok(saved),
+        Err(error) => restored_prepayment_register(graph, scope, payload)?.ok_or(error),
+    }
 }
 
 /// `GET /prepayments`: what has been paid in advance, with what is still to be used on each.
@@ -491,21 +1632,26 @@ pub fn list_prepayments<G: Graph + ?Sized>(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
+    match field(query, "reconciliation") {
+        "unregistered" => return unregistered_prepayments(graph, scope, query, false),
+        "cash_only" => return unregistered_prepayments(graph, scope, query, true),
+        "register_preview" => return Ok(preview_prepayment_register(graph, scope, query)?.response),
+        _ => {}
+    }
     let account = text(query, "expense_account");
-    let rows: Vec<Value> = Records::new(graph, PREPAYMENT)
+    let rows = Records::new(graph, PREPAYMENT)
         .list(scope, 5000)?
         .into_iter()
         .filter(|row| account.trim().is_empty() || field(row, "expense_account") == account.trim())
-        .collect();
-    let mut stated = Vec::new();
-    for mut row in rows {
-        let left = still_to_use(&row)?.to_fixed(2);
-        if let Some(object) = row.as_object_mut() {
-            object.insert("still_to_use".to_string(), json!(left));
-        }
-        stated.push(row);
-    }
-    Ok(Value::Array(stated))
+        .map(|mut row| {
+            if graph.supports_atomic_posting_receipts() {
+                row["creation_evidence"] =
+                    inspect_prepayment_creation(graph, scope, &row)?.to_value();
+            }
+            prepayment_projection(graph, scope, row)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(Value::Array(rows))
 }
 
 #[cfg(test)]
@@ -513,6 +1659,7 @@ mod tests {
     use super::*;
     use serde_json::json;
     use vimbai_store::fake::MemoryGraph;
+    use vimbai_store::read::money;
 
     fn scope() -> BookScope {
         BookScope::new("user-1", "book-1")

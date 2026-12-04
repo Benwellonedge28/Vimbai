@@ -220,16 +220,17 @@ fn the_schema_applies_rolls_back_and_applies_again_over_a_real_book() {
     );
 
     // going back to an empty schema drops what was there, which is why a rollback is only safe with a dump beside it
-    store.rollback().expect("a rollback");
-    assert_eq!(store.version().expect("a version"), 1);
-    store.rollback().expect("the last step");
-    assert_eq!(store.version().expect("a version"), 0);
+    let steps = vimbai_store::sqlite::SCHEMA.len() as i64;
+    for version in (0..steps).rev() {
+        store.rollback().expect("undo a schema step");
+        assert_eq!(store.version().expect("a version"), version);
+    }
     store
         .rollback()
         .expect("a rollback past the beginning is a no-op");
 
     store.reapply().expect("a re-apply");
-    assert_eq!(store.version().expect("a version"), 2);
+    assert_eq!(store.version().expect("a version"), steps);
 
     before.restore(&store).expect("a restore");
     let after = Dump::take(&store, 10_000).expect("a dump");

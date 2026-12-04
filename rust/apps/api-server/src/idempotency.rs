@@ -145,6 +145,78 @@ async fn relevant(graph: GraphHandle, request: Request, next: Next) -> Response 
                 .and_then(Value::as_str)
                 .unwrap_or("in_progress");
             if state != "done" {
+                // A posting receipt can survive a process stopping before recording the HTTP response.
+                if method == Method::POST {
+                    if let Ok(request) = serde_json::from_slice(&bytes) {
+                        let scope = store::BookScope::new(&user_id, &book_id);
+                        let committed = match path.as_str() {
+                            "/accounting/expenses-journal"
+                            | "/records/accounting/expenses-journal" => {
+                                accounting::expenses::committed_expense(
+                                    graph.as_ref(),
+                                    &scope,
+                                    &request,
+                                )
+                            }
+                            "/accounting/opening-balances"
+                            | "/records/accounting/opening-balances" => {
+                                accounting::opening_balances::committed_opening_balance(
+                                    graph.as_ref(),
+                                    &scope,
+                                    &request,
+                                )
+                            }
+                            "/accounting/depreciation/one"
+                            | "/records/accounting/depreciation/one" => {
+                                accounting::depreciation::committed_depreciation(
+                                    graph.as_ref(),
+                                    &scope,
+                                    &request,
+                                )
+                            }
+                            "/accounting/accruals" | "/records/accounting/accruals" => {
+                                accounting::accruals::committed_accrual(
+                                    graph.as_ref(),
+                                    &scope,
+                                    &request,
+                                )
+                            }
+                            "/accounting/prepayments" | "/records/accounting/prepayments" => {
+                                accounting::accruals::committed_prepayment(
+                                    graph.as_ref(),
+                                    &scope,
+                                    &request,
+                                )
+                            }
+                            "/accounting/prepayments/release"
+                            | "/records/accounting/prepayments/release" => {
+                                accounting::accruals::committed_prepayment_release(
+                                    graph.as_ref(),
+                                    &scope,
+                                    &request,
+                                )
+                            }
+                            "/accounting/accruals/reverse"
+                            | "/records/accounting/accruals/reverse" => {
+                                accounting::accruals::committed_accrual_reversal(
+                                    graph.as_ref(),
+                                    &scope,
+                                    &request,
+                                )
+                            }
+                            _ => Ok(None),
+                        };
+                        match committed {
+                            Ok(Some(receipt)) => {
+                                return ([("idempotent-replay", "true")], Json(receipt))
+                                    .into_response()
+                            }
+                            Ok(None) => {}
+                            Err(error) => return crate::records::answer(Err(error)),
+                        }
+                    }
+                }
+
                 return (
                     StatusCode::CONFLICT,
                     Json(json!({

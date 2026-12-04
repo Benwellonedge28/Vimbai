@@ -349,3 +349,448 @@ async fn the_layer_is_mounted_where_the_binaries_serve() {
     assert!(second.0.is_success(), "{:?}", second);
     assert_eq!(second.1, first.1, "the same Book, not a second one");
 }
+
+#[tokio::test]
+async fn an_expense_receipt_recovers_the_response_after_the_financial_commit() {
+    let graph = Arc::new(store::sqlite::SqliteGraph::in_memory().unwrap());
+    let scope = store::BookScope::new("user-1", "book-1");
+    accounting::chart::seed_opening_chart(&*graph, &scope, "business").unwrap();
+    let request = json!({
+        "entry_date": "2026-11-24", "reference_number": "EXP-REPLAY",
+        "expense_account": "6300", "total_amount": "50.00",
+    });
+    let receipt = accounting::expenses::create_expense(&*graph, &scope, &request).unwrap();
+
+    let path = "/accounting/expenses-journal";
+    let fingerprint = common::hash::sha256_hex(format!("POST\n{path}\n{request}").as_bytes());
+    let id = common::hash::sha256_hex(b"user-1\x1fbook-1\x1fexpense-replay");
+    store::PlatformRecords::new(&*graph, vimbai_api::idempotency::CLAIM)
+        .create(&json!({"id": id, "state": "in_progress", "fingerprint": fingerprint}))
+        .unwrap();
+
+    let router = vimbai_api::routed(Some(graph.clone()));
+    let (status, body, replayed) =
+        send(router, Method::POST, path, Some("expense-replay"), request).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(replayed);
+    assert_eq!(body, receipt);
+    assert_eq!(
+        store::Records::new(&*graph, store::JOURNAL_ENTRY)
+            .list(&scope, 10)
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn an_opening_receipt_recovers_the_response_after_the_financial_commit() {
+    let graph = Arc::new(store::sqlite::SqliteGraph::in_memory().unwrap());
+    let scope = store::BookScope::new("user-1", "book-1");
+    accounting::chart::seed_opening_chart(&*graph, &scope, "business").unwrap();
+    let request = json!({
+        "entry_date": "2026-01-01",
+        "lines": [
+            {"account_number": "1010", "debit": "50"},
+            {"account_number": "3000", "credit": "50"},
+        ],
+    });
+    let receipt =
+        accounting::opening_balances::post_opening_balances(&*graph, &scope, &request).unwrap();
+    let path = "/accounting/opening-balances";
+    let fingerprint = common::hash::sha256_hex(format!("POST\n{path}\n{request}").as_bytes());
+    let id = common::hash::sha256_hex(b"user-1\x1fbook-1\x1fopening-replay");
+    store::PlatformRecords::new(&*graph, vimbai_api::idempotency::CLAIM)
+        .create(&json!({"id": id, "state": "in_progress", "fingerprint": fingerprint}))
+        .unwrap();
+
+    let router = vimbai_api::routed(Some(graph.clone()));
+    let (status, body, replayed) =
+        send(router, Method::POST, path, Some("opening-replay"), request).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(replayed);
+    assert_eq!(body, receipt);
+    assert_eq!(
+        store::Records::new(&*graph, store::JOURNAL_ENTRY)
+            .list(&scope, 10)
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn a_committed_depreciation_charge_recovers_its_lost_http_response() {
+    let graph = Arc::new(store::sqlite::SqliteGraph::in_memory().unwrap());
+    let scope = store::BookScope::new("user-1", "book-1");
+    accounting::chart::seed_opening_chart(&*graph, &scope, "business").unwrap();
+    store::Records::new(&*graph, store::DEPRECIATION_ENTRY).create(&scope, &json!({
+        "id": "charge-1", "asset_id": "equipment", "period": "2026-11", "depreciation_amount": "50",
+    })).unwrap();
+    let request = json!({"depreciation_entry_id": "charge-1"});
+    let receipt = accounting::depreciation::post_one(&*graph, &scope, &request).unwrap();
+    let path = "/accounting/depreciation/one";
+    let fingerprint = common::hash::sha256_hex(format!("POST\n{path}\n{request}").as_bytes());
+    let id = common::hash::sha256_hex(b"user-1\x1fbook-1\x1fdepreciation-replay");
+    store::PlatformRecords::new(&*graph, vimbai_api::idempotency::CLAIM)
+        .create(&json!({"id": id, "state": "in_progress", "fingerprint": fingerprint}))
+        .unwrap();
+    let router = vimbai_api::routed(Some(graph.clone()));
+    let (status, body, replayed) = send(
+        router,
+        Method::POST,
+        path,
+        Some("depreciation-replay"),
+        request,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(replayed);
+    assert_eq!(body, receipt);
+    assert_eq!(
+        store::Records::new(&*graph, store::JOURNAL_ENTRY)
+            .list(&scope, 10)
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn a_committed_accrual_reversal_recovers_its_lost_http_response() {
+    let graph = Arc::new(store::sqlite::SqliteGraph::in_memory().unwrap());
+    let scope = store::BookScope::new("user-1", "book-1");
+    accounting::chart::seed_opening_chart(&*graph, &scope, "business").unwrap();
+    let original = accounting::accruals::record_accrual(
+        &*graph,
+        &scope,
+        &json!({
+            "period": "2026-11", "amount": "48.17", "expense_account": "6100",
+        }),
+    )
+    .unwrap();
+    let request = json!({"accrual_id": original["id"]});
+    let receipt = accounting::accruals::reverse_accrual(&*graph, &scope, &request).unwrap();
+    let path = "/accounting/accruals/reverse";
+    let fingerprint = common::hash::sha256_hex(format!("POST\n{path}\n{request}").as_bytes());
+    let id = common::hash::sha256_hex(b"user-1\x1fbook-1\x1faccrual-replay");
+    store::PlatformRecords::new(&*graph, vimbai_api::idempotency::CLAIM)
+        .create(&json!({"id": id, "state": "in_progress", "fingerprint": fingerprint}))
+        .unwrap();
+    let router = vimbai_api::routed(Some(graph.clone()));
+    let (status, body, replayed) =
+        send(router, Method::POST, path, Some("accrual-replay"), request).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(replayed);
+    assert_eq!(body, receipt);
+    assert_eq!(
+        store::Records::new(&*graph, store::JOURNAL_ENTRY)
+            .list(&scope, 10)
+            .unwrap()
+            .len(),
+        2
+    );
+}
+
+#[tokio::test]
+async fn a_committed_initial_accrual_recovers_its_lost_http_response() {
+    let graph = Arc::new(store::sqlite::SqliteGraph::in_memory().unwrap());
+    let scope = store::BookScope::new("user-1", "book-1");
+    accounting::chart::seed_opening_chart(&*graph, &scope, "business").unwrap();
+    let request = json!({"period": "2026-11", "amount": "48.17", "expense_account": "6100"});
+    let receipt = accounting::accruals::record_accrual(&*graph, &scope, &request).unwrap();
+    let path = "/records/accounting/accruals";
+    let fingerprint = common::hash::sha256_hex(format!("POST\n{path}\n{request}").as_bytes());
+    let id = common::hash::sha256_hex(b"user-1\x1fbook-1\x1finitial-accrual-replay");
+    store::PlatformRecords::new(&*graph, vimbai_api::idempotency::CLAIM)
+        .create(&json!({"id": id, "state": "in_progress", "fingerprint": fingerprint}))
+        .unwrap();
+    let router = vimbai_api::routed(Some(graph.clone()));
+    let (status, body, replayed) = send(
+        router,
+        Method::POST,
+        path,
+        Some("initial-accrual-replay"),
+        request,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(replayed);
+    assert_eq!(body, receipt);
+    assert_eq!(
+        store::Records::new(&*graph, store::JOURNAL_ENTRY)
+            .list(&scope, 10)
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn a_committed_prepayment_release_recovers_its_lost_http_response() {
+    let graph = Arc::new(store::sqlite::SqliteGraph::in_memory().unwrap());
+    let scope = store::BookScope::new("user-1", "book-1");
+    accounting::chart::seed_opening_chart(&*graph, &scope, "business").unwrap();
+    accounting::cashbook::create_account(
+        &*graph,
+        &scope,
+        &json!({
+            "account_name": "Bank", "account_number": "1010", "account_code": "bank",
+            "opening_balance": "100.00",
+        }),
+    )
+    .unwrap();
+    let prepayment = accounting::accruals::record_prepayment(
+        &*graph,
+        &scope,
+        &json!({
+            "reference_number": "INS-HTTP", "total_amount": "60.00", "months": "1",
+            "covers_from": "2026-11", "paid_from": "bank", "money_account": "1010",
+            "expense_account": "6300",
+        }),
+    )
+    .unwrap();
+    let request = json!({"prepayment_id": prepayment["id"], "period": "2026-11"});
+    let receipt = accounting::accruals::release_prepayment(&*graph, &scope, &request).unwrap();
+    accounting::periods::close_period(
+        &*graph,
+        &scope,
+        &json!({
+            "period": "2026-11", "closes_on": "2026-11-30",
+        }),
+    )
+    .unwrap();
+    let path = "/accounting/prepayments/release";
+    let fingerprint = common::hash::sha256_hex(format!("POST\n{path}\n{request}").as_bytes());
+    let id = common::hash::sha256_hex(b"user-1\x1fbook-1\x1fprepayment-replay");
+    store::PlatformRecords::new(&*graph, vimbai_api::idempotency::CLAIM)
+        .create(&json!({"id": id, "state": "in_progress", "fingerprint": fingerprint}))
+        .unwrap();
+    let (status, body, replayed) = send(
+        vimbai_api::routed(Some(graph.clone())),
+        Method::POST,
+        path,
+        Some("prepayment-replay"),
+        request,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(replayed);
+    assert_eq!(body, receipt);
+    assert_eq!(
+        store::Records::new(&*graph, store::JOURNAL_ENTRY)
+            .list(&scope, 10)
+            .unwrap()
+            .len(),
+        2
+    );
+}
+
+#[tokio::test]
+async fn a_committed_initial_prepayment_recovers_its_lost_http_response() {
+    let graph = Arc::new(store::sqlite::SqliteGraph::in_memory().unwrap());
+    let scope = store::BookScope::new("user-1", "book-1");
+    accounting::chart::seed_opening_chart(&*graph, &scope, "business").unwrap();
+    accounting::cashbook::create_account(
+        &*graph,
+        &scope,
+        &json!({
+            "account_name": "Bank", "account_number": "1010", "account_code": "bank",
+            "opening_balance": "100.00",
+        }),
+    )
+    .unwrap();
+    let request = json!({
+        "reference_number": "INS-HTTP-INIT", "total_amount": "60.00", "months": "3",
+        "covers_from": "2026-01", "paid_from": "bank", "money_account": "1010",
+        "expense_account": "6300",
+    });
+    let receipt = accounting::accruals::record_prepayment(&*graph, &scope, &request).unwrap();
+    let path = "/records/accounting/prepayments";
+    let fingerprint = common::hash::sha256_hex(format!("POST\n{path}\n{request}").as_bytes());
+    let id = common::hash::sha256_hex(b"user-1\x1fbook-1\x1finitial-prepayment-replay");
+    store::PlatformRecords::new(&*graph, vimbai_api::idempotency::CLAIM)
+        .create(&json!({"id": id, "state": "in_progress", "fingerprint": fingerprint}))
+        .unwrap();
+    let (status, body, replayed) = send(
+        vimbai_api::routed(Some(graph.clone())),
+        Method::POST,
+        path,
+        Some("initial-prepayment-replay"),
+        request,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(replayed);
+    assert_eq!(body, receipt);
+    for kind in [store::JOURNAL_ENTRY, store::CASH_ENTRY, store::PREPAYMENT] {
+        assert_eq!(
+            store::Records::new(&*graph, kind)
+                .list(&scope, 10)
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+}
+
+#[tokio::test]
+async fn prepayment_reconciliation_is_opt_in_and_read_only() {
+    let graph = Arc::new(store::sqlite::SqliteGraph::in_memory().unwrap());
+    let scope = store::BookScope::new("user-1", "book-1");
+    accounting::chart::seed_opening_chart(&*graph, &scope, "business").unwrap();
+    accounting::cashbook::create_account(
+        &*graph,
+        &scope,
+        &json!({
+            "account_name": "Bank", "account_number": "1010", "account_code": "bank",
+            "opening_balance": "100.00",
+        }),
+    )
+    .unwrap();
+    let receipt = accounting::accruals::record_prepayment(
+        &*graph,
+        &scope,
+        &json!({
+            "reference_number": "INS-UNREGISTERED", "total_amount": "60.00", "months": "2",
+            "covers_from": "2026-01", "paid_from": "bank", "money_account": "1010",
+            "expense_account": "6300",
+        }),
+    )
+    .unwrap();
+    store::Records::new(&*graph, store::PREPAYMENT)
+        .delete(&scope, receipt["id"].as_str().unwrap())
+        .unwrap();
+    let router = vimbai_api::routed(Some(graph.clone()));
+    let (status, ordinary, _) = send(
+        router.clone(),
+        Method::GET,
+        "/accounting/prepayments",
+        None,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(ordinary, json!([]));
+    for route in ["/accounting/prepayments", "/records/accounting/prepayments"] {
+        let path = format!("{route}?reconciliation=unregistered&limit=1");
+        let (status, report, _) = send(router.clone(), Method::GET, &path, None, Value::Null).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(report["supported"], true);
+        assert!(report["next_cursor"].is_null());
+        assert_eq!(
+            report["items"][0]["journal_entry_id"],
+            receipt["journal_entry_id"]
+        );
+        assert_eq!(report["items"][0]["reason"], "missing_register");
+    }
+    let journal = receipt["journal_entry_id"].as_str().unwrap();
+    let path = format!("/records/accounting/prepayments?reconciliation=register_preview&journal_entry_id={journal}&covers_from=2026-01&expense_account=6300&months=2");
+    let (status, proposal, _) = send(router.clone(), Method::GET, &path, None, Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{proposal:?}");
+    assert_eq!(proposal["status"], "draft");
+    assert_eq!(
+        proposal["register"]["cash_entry_id"],
+        receipt["cash_entry_id"]
+    );
+    assert_eq!(proposal["schedule"][0]["amount"], "30.000000");
+    store::Records::new(&*graph, store::CASH_ENTRY).create(&scope, &json!({
+        "id": "cash-only", "voucher_number": "INS-CASH", "description": "Prepaid INS-CASH",
+        "status": "posted", "bank_account": "bank", "account_code": "1300", "book_type": "payments",
+        "entry_date": "2026-02-28", "is_debit": false, "base_amount": "15.00",
+    })).unwrap();
+    let (status, report, _) = send(
+        router.clone(),
+        Method::GET,
+        "/records/accounting/prepayments?reconciliation=cash_only",
+        None,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(report["items"].as_array().unwrap().len(), 1);
+    assert_eq!(report["items"][0]["cash_entry_id"], "cash-only");
+    assert_eq!(report["items"][0]["reason"], "cash_without_journal");
+    let (status, body, _) = send(router, Method::POST, "/accounting/prepayments", None, json!({
+        "reference_number": "INS-CASH", "total_amount": "30.00", "months": "2",
+        "covers_from": "2026-02", "paid_from": "bank", "money_account": "1010", "expense_account": "6300",
+    })).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert!(body
+        .to_string()
+        .contains("prepayment cash entry already uses"));
+    assert_eq!(
+        store::Records::new(&*graph, store::JOURNAL_ENTRY)
+            .list(&scope, 10)
+            .unwrap()
+            .len(),
+        1
+    );
+    assert_eq!(
+        store::Records::new(&*graph, store::CASH_ENTRY)
+            .list(&scope, 10)
+            .unwrap()
+            .len(),
+        2
+    );
+
+    assert!(store::Records::new(&*graph, store::PREPAYMENT)
+        .list(&scope, 10)
+        .unwrap()
+        .is_empty());
+}
+
+#[tokio::test]
+async fn a_restored_register_recovers_a_lost_reply_without_a_second_register() {
+    let graph = Arc::new(store::sqlite::SqliteGraph::in_memory().unwrap());
+    let scope = store::BookScope::new("user-1", "book-1");
+    accounting::chart::seed_opening_chart(&*graph, &scope, "business").unwrap();
+    accounting::cashbook::create_account(&*graph, &scope, &json!({
+        "account_name": "Bank", "account_number": "1010", "account_code": "bank", "opening_balance": "100.00",
+    })).unwrap();
+    let original = accounting::accruals::record_prepayment(&*graph, &scope, &json!({
+        "reference_number": "INS-HTTP-RESTORE", "total_amount": "60.00", "months": "2",
+        "covers_from": "2026-01", "paid_from": "bank", "money_account": "1010", "expense_account": "6300",
+    })).unwrap();
+    store::Records::new(&*graph, store::PREPAYMENT)
+        .delete(&scope, original["id"].as_str().unwrap())
+        .unwrap();
+    let mut request = json!({
+        "reconciliation": "register_preview", "journal_entry_id": original["journal_entry_id"],
+        "covers_from": "2026-01", "expense_account": "6300", "months": 2,
+    });
+    let preview = accounting::accruals::list_prepayments(&*graph, &scope, &request).unwrap();
+    request["reconciliation"] = json!("restore_register");
+    request["restore_token"] = preview["restore_token"].clone();
+    let path = "/accounting/prepayments";
+    let router = vimbai_api::routed(Some(graph.clone()));
+    let (status, receipt, _) =
+        send(router.clone(), Method::POST, path, None, request.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{receipt}");
+    assert_eq!(receipt["journal_entry_id"], original["journal_entry_id"]);
+    let fingerprint = common::hash::sha256_hex(format!("POST\n{path}\n{request}").as_bytes());
+    let id = common::hash::sha256_hex(b"user-1\x1fbook-1\x1fprepayment-register-restored");
+    store::PlatformRecords::new(&*graph, vimbai_api::idempotency::CLAIM)
+        .create(&json!({"id": id, "state": "in_progress", "fingerprint": fingerprint}))
+        .unwrap();
+    let (status, body, replayed) = send(
+        router,
+        Method::POST,
+        path,
+        Some("prepayment-register-restored"),
+        request,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(replayed);
+    assert_eq!(body, receipt);
+    for kind in [store::PREPAYMENT, store::JOURNAL_ENTRY, store::CASH_ENTRY] {
+        assert_eq!(
+            store::Records::new(&*graph, kind)
+                .list(&scope, 10)
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+}

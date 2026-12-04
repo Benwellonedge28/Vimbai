@@ -58,6 +58,12 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
   bool _reading = true;
   bool _saving = false;
   String? _trouble;
+  List<UnregisteredPrepayment> _unregistered = const [];
+  String? _unregisteredNext;
+  String? _unregisteredError;
+  bool _scanning = false;
+  bool _unregisteredScanned = false;
+  bool _cashOnly = false;
 
   @override
   void initState() {
@@ -218,6 +224,59 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
     }
   }
 
+  void _selectUnregisteredSource(bool cashOnly) {
+    if (_cashOnly == cashOnly) return;
+    setState(() {
+      _cashOnly = cashOnly;
+      _unregistered = const [];
+      _unregisteredNext = null;
+      _unregisteredError = null;
+      _unregisteredScanned = false;
+    });
+  }
+
+  Future<void> _scanUnregistered() async {
+    setState(() {
+      _scanning = true;
+      _unregisteredError = null;
+    });
+    try {
+      final page = await _posting.unregisteredPrepayments(
+        cursor: _unregisteredNext,
+        cashOnly: _cashOnly,
+      );
+      if (!mounted) return;
+      setState(() {
+        _unregisteredScanned = true;
+        _unregistered = [..._unregistered, ...page.items];
+        _unregisteredNext = page.next;
+      });
+    } catch (failure) {
+      if (!mounted) return;
+      setState(() => _unregisteredError = CouldNotRead.reasonOf(failure));
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
+  Future<void> _openRegisterPreview(UnregisteredPrepayment finding) async {
+    final restored = await showDialog<bool>(
+      context: context,
+      builder: (_) => _RegisterPreviewDialog(
+        posting: _posting,
+        finding: finding,
+        expenseAccounts: _costAccounts,
+      ),
+    );
+    if (!mounted || restored != true) return;
+    setState(() {
+      _unregistered = const [];
+      _unregisteredNext = null;
+      _unregisteredScanned = false;
+    });
+    await _read();
+  }
+
   String _costName(String number) {
     for (final account in _costAccounts) {
       if (account.accountNumber == number) return account.accountName;
@@ -369,6 +428,96 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                   ),
                 ],
                 const SizedBox(height: 28),
+                ExpansionTile(
+                  title: const Text('Unregistered prepayments'),
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('Journal entries'),
+                          selected: !_cashOnly,
+                          onSelected: _scanning
+                              ? null
+                              : (_) => _selectUnregisteredSource(false),
+                        ),
+                        ChoiceChip(
+                          label: const Text('Cash entries'),
+                          selected: _cashOnly,
+                          onSelected: _scanning
+                              ? null
+                              : (_) => _selectUnregisteredSource(true),
+                        ),
+                      ],
+                    ),
+                    if (_unregisteredError != null) Text(_unregisteredError!),
+                    for (final finding in _unregistered)
+                      ListTile(
+                        title: Text(finding.reference),
+                        subtitle: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(switch (finding.reason) {
+                              'missing_register' => 'Register row missing',
+                              'missing_cash_entry' =>
+                                'Register and matching cash entry missing',
+                              'ambiguous_cash_entries' =>
+                                'Multiple cash entries need review',
+                              'cash_without_journal' =>
+                                'Cash entry without a matching journal or register row',
+                              _ => 'Journal evidence needs review',
+                            }),
+                            Text(
+                              [
+                                finding.date,
+                                finding.amount,
+                              ].where((text) => text.isNotEmpty).join(' · '),
+                            ),
+                            if (finding.journalId.isNotEmpty)
+                              SelectableText('Journal ${finding.journalId}'),
+                            if (finding.cashEntryId.isNotEmpty)
+                              SelectableText(
+                                'Cash entry ${finding.cashEntryId}',
+                              ),
+                            if (finding.cashCandidateId.isNotEmpty)
+                              SelectableText(
+                                'Possible cash entry ${finding.cashCandidateId}',
+                              ),
+                            if (finding.reason == 'missing_register' &&
+                                finding.journalId.isNotEmpty)
+                              TextButton(
+                                onPressed: () => _openRegisterPreview(finding),
+                                child: const Text('Preview register'),
+                              ),
+                          ],
+                        ),
+                      ),
+                    if (_unregisteredScanned &&
+                        _unregistered.isEmpty &&
+                        _unregisteredNext == null)
+                      ListTile(
+                        title: Text(
+                          _cashOnly
+                              ? 'No cash-only prepayment candidates found.'
+                              : 'No unregistered prepayment journals found.',
+                        ),
+                      ),
+                    if (!_unregisteredScanned || _unregisteredNext != null)
+                      TextButton(
+                        onPressed: _scanning ? null : _scanUnregistered,
+                        child: Text(
+                          _scanning
+                              ? (_cashOnly
+                                    ? 'Scanning cash book'
+                                    : 'Scanning journal')
+                              : _unregisteredScanned
+                              ? 'Scan next page'
+                              : (_cashOnly ? 'Scan cash book' : 'Scan journal'),
+                        ),
+                      ),
+                  ],
+                ),
                 Text('Still to be used', style: theme.textTheme.titleSmall),
                 const SizedBox(height: 6),
                 if (_recorded.isEmpty)
@@ -396,12 +545,39 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                             style: theme.textTheme.bodySmall,
                           ),
                           const SizedBox(height: 8),
-                          if (prepayment.isUsedUp)
+                          if (prepayment.creationNeedsReview)
+                            Text(
+                              'Review the original journal and cash entry before releasing another month.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.error,
+                              ),
+                            ),
+                          if (prepayment.hasReleaseReview)
+                            Text(
+                              'Some months need journal review before they can be confirmed.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.error,
+                              ),
+                            ),
+                          if (prepayment.releaseReceipts.isNotEmpty)
+                            ExpansionTile(
+                              tilePadding: EdgeInsets.zero,
+                              title: const Text('Monthly release history'),
+                              children: [
+                                for (final receipt
+                                    in prepayment.releaseReceipts)
+                                  _ReleaseEvidence(receipt: receipt),
+                              ],
+                            ),
+                          if (!prepayment.creationNeedsReview &&
+                              prepayment.isUsedUp &&
+                              !prepayment.hasReleaseReview)
                             Text(
                               'Every month of it has been used up.',
                               style: theme.textTheme.bodySmall,
-                            )
-                          else
+                            ),
+                          if (!prepayment.creationNeedsReview &&
+                              !prepayment.isUsedUp)
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton(
@@ -419,6 +595,217 @@ class _PaidUpFrontPageState extends State<PaidUpFrontPage> {
                   ),
               ],
             ),
+    );
+  }
+}
+
+class _ReleaseEvidence extends StatelessWidget {
+  const _ReleaseEvidence({required this.receipt});
+
+  final PrepaymentRelease receipt;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = switch (receipt.verification) {
+      ReleaseVerification.verified => 'Verified',
+      ReleaseVerification.verifiedLegacy => 'Verified from journal history',
+      ReleaseVerification.needsReview => 'Needs journal review',
+    };
+    if (receipt.verification == ReleaseVerification.needsReview) {
+      return ListTile(title: Text(receipt.period), subtitle: Text(label));
+    }
+    return ListTile(
+      title: Text(receipt.period),
+      subtitle: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$label · ${receipt.amount} · ${receipt.entryDate}'),
+          SelectableText('Journal ${receipt.journalEntryId}'),
+        ],
+      ),
+    );
+  }
+}
+
+class _RegisterPreviewDialog extends StatefulWidget {
+  const _RegisterPreviewDialog({
+    required this.posting,
+    required this.finding,
+    required this.expenseAccounts,
+  });
+
+  final AccrualPostingService posting;
+  final UnregisteredPrepayment finding;
+  final List<Account> expenseAccounts;
+
+  @override
+  State<_RegisterPreviewDialog> createState() => _RegisterPreviewDialogState();
+}
+
+class _RegisterPreviewDialogState extends State<_RegisterPreviewDialog> {
+  late String _coversFrom = widget.finding.date.split('-').take(2).join('-');
+  String _months = '';
+  String? _expenseAccount;
+  bool _loading = false;
+  String? _issue;
+  PrepaymentRegisterPreview? _draft;
+
+  Future<void> _preview() async {
+    final months = int.tryParse(_months.trim());
+    final expense = _expenseAccount;
+    if (months == null || months < 1 || expense == null) {
+      setState(
+        () => _issue =
+            'Enter the original months of cover and select the expense account.',
+      );
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _issue = null;
+      _draft = null;
+    });
+    try {
+      final draft = await widget.posting.previewPrepaymentRegister(
+        journalId: widget.finding.journalId,
+        coversFrom: _coversFrom.trim(),
+        months: months,
+        expenseAccount: expense,
+      );
+      if (mounted) setState(() => _draft = draft);
+    } catch (failure) {
+      if (mounted) setState(() => _issue = CouldNotRead.reasonOf(failure));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _restore() async {
+    final draft = _draft;
+    final months = int.tryParse(_months.trim());
+    final expense = _expenseAccount;
+    if (draft == null || !draft.canRestore || months == null || expense == null)
+      return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Restore this register?'),
+        content: const Text(
+          'Confirm the schedule against the original payment documents. Vimbai will add the register row using the existing journal and cash entry.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Confirm restoration'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    setState(() {
+      _loading = true;
+      _issue = null;
+    });
+    try {
+      await widget.posting.restorePrepaymentRegister(
+        journalId: widget.finding.journalId,
+        coversFrom: _coversFrom.trim(),
+        months: months,
+        expenseAccount: expense,
+        restoreToken: draft.restoreToken,
+      );
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (failure) {
+      if (mounted) setState(() => _issue = CouldNotRead.reasonOf(failure));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final draft = _draft;
+    return AlertDialog(
+      title: Text('Preview register · ${widget.finding.reference}'),
+      scrollable: true,
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Use the original payment documents to confirm the schedule.',
+          ),
+          TextFormField(
+            initialValue: _coversFrom,
+            enabled: !_loading,
+            decoration: const InputDecoration(
+              labelText: 'Original start month',
+            ),
+            onChanged: (value) => setState(() {
+              _coversFrom = value;
+              _draft = null;
+            }),
+          ),
+          TextFormField(
+            enabled: !_loading,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Original months of cover',
+            ),
+            onChanged: (value) => setState(() {
+              _months = value;
+              _draft = null;
+            }),
+          ),
+          DropdownButtonFormField<String>(
+            initialValue: _expenseAccount,
+            decoration: const InputDecoration(
+              labelText: 'Original expense account',
+            ),
+            items: [
+              for (final account in widget.expenseAccounts)
+                DropdownMenuItem(
+                  value: account.accountNumber,
+                  child: Text(account.accountName),
+                ),
+            ],
+            onChanged: _loading
+                ? null
+                : (value) => setState(() {
+                    _expenseAccount = value;
+                    _draft = null;
+                  }),
+          ),
+          if (_issue != null) Text(_issue!),
+          if (draft != null) ...[
+            Text('Draft total · ${draft.total}'),
+            for (final month in draft.schedule)
+              Text(
+                '${month.period} · ${month.amount}${month.hasReleaseJournal ? ' · Review existing release journal' : ''}',
+              ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Close'),
+        ),
+        FilledButton(
+          onPressed: _loading ? null : _preview,
+          child: Text(_loading ? 'Checking evidence' : 'Check evidence'),
+        ),
+        if (draft?.canRestore == true)
+          FilledButton(
+            onPressed: _loading ? null : _restore,
+            child: const Text('Restore register'),
+          ),
+      ],
     );
   }
 }

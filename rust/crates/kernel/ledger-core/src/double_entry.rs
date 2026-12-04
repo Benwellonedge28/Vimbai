@@ -29,7 +29,7 @@ impl JournalLine {
 /// A double-entry rule violation.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "code", content = "detail", rename_all = "snake_case")]
-pub enum ValidationError {
+pub enum ValidationError<T = f64> {
     /// A line moved money on both sides at once.
     LineMovesBothSides { line: usize },
     /// A line moved no money at all.
@@ -39,7 +39,7 @@ pub enum ValidationError {
     /// Fewer than two lines: not an entry.
     TooFewLines { lines: usize },
     /// Debits and credits do not sum to the same total.
-    Unbalanced { debits: f64, credits: f64 },
+    Unbalanced { debits: T, credits: T },
 }
 
 /// The scale an amount is read at. No currency states more than four decimal places; ten is chosen so that a figure
@@ -48,11 +48,11 @@ pub const LEDGER_SCALE: i64 = 10;
 
 /// Outcome of validating a journal entry's lines.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct ValidationReport {
+pub struct ValidationReport<T = f64> {
     pub valid: bool,
-    pub total_debits: f64,
-    pub total_credits: f64,
-    pub errors: Vec<ValidationError>,
+    pub total_debits: T,
+    pub total_credits: T,
+    pub errors: Vec<ValidationError<T>>,
 }
 
 /// Validates a candidate journal entry's lines against double-entry rules.
@@ -98,6 +98,34 @@ pub fn validate_lines(lines: &[JournalLine]) -> ValidationReport {
 /// `Money` - the services do - comes straight here, and [`validate_lines`] is the `f64` door onto it, so there is one
 /// implementation of double entry rather than one per caller.
 pub fn validate_money_lines(lines: &[(Money, Money)]) -> ValidationReport {
+    let exact = validate_exact_lines(lines);
+    ValidationReport {
+        valid: exact.valid,
+        total_debits: exact.total_debits.to_f64_lossy(),
+        total_credits: exact.total_credits.to_f64_lossy(),
+        errors: exact
+            .errors
+            .into_iter()
+            .map(|error| match error {
+                ValidationError::LineMovesBothSides { line } => {
+                    ValidationError::LineMovesBothSides { line }
+                }
+                ValidationError::LineMovesNothing { line } => {
+                    ValidationError::LineMovesNothing { line }
+                }
+                ValidationError::InvalidAmount { line } => ValidationError::InvalidAmount { line },
+                ValidationError::TooFewLines { lines } => ValidationError::TooFewLines { lines },
+                ValidationError::Unbalanced { debits, credits } => ValidationError::Unbalanced {
+                    debits: debits.to_f64_lossy(),
+                    credits: credits.to_f64_lossy(),
+                },
+            })
+            .collect(),
+    }
+}
+
+/// Validate authoritative journal lines and return their exact totals and diagnostics.
+pub fn validate_exact_lines(lines: &[(Money, Money)]) -> ValidationReport<Money> {
     let mut errors = Vec::new();
 
     if lines.len() < 2 {
@@ -140,15 +168,15 @@ pub fn validate_money_lines(lines: &[(Money, Money)]) -> ValidationReport {
         && debits != credits
     {
         errors.push(ValidationError::Unbalanced {
-            debits: debits.to_f64_lossy(),
-            credits: credits.to_f64_lossy(),
+            debits: debits.clone(),
+            credits: credits.clone(),
         });
     }
 
     ValidationReport {
         valid: errors.is_empty(),
-        total_debits: debits.to_f64_lossy(),
-        total_credits: credits.to_f64_lossy(),
+        total_debits: debits,
+        total_credits: credits,
         errors,
     }
 }
