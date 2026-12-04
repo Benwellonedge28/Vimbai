@@ -309,6 +309,22 @@ pub fn create_entry<G: Graph + ?Sized>(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
+    let (fields, base) = entry_fields(graph, scope, payload)?;
+    let delta = if flag(payload, "is_debit") {
+        base
+    } else {
+        base.negate()
+    };
+    move_balance(graph, scope, &text(payload, "bank_account"), &delta)?;
+    Records::new(graph, CASH_ENTRY).create(scope, &fields)
+}
+
+/// Prepare the cash representation without mutating its account or creating a record.
+pub(crate) fn entry_fields<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<(Value, Money), StoreError> {
     let amount_value = amount(payload, "amount")?;
     let currency = or_default(payload, "currency", "USD");
     let rate = if payload.get("exchange_rate").is_some() {
@@ -326,34 +342,28 @@ pub fn create_entry<G: Graph + ?Sized>(
     };
 
     let debit = flag(payload, "is_debit");
-    let delta = if debit { base.clone() } else { base.negate() };
-    // the account moves first, as it did before the entry was written
-    move_balance(graph, scope, &text(payload, "bank_account"), &delta)?;
-
-    Records::new(graph, CASH_ENTRY).create(
-        scope,
-        &json!({
-            "book_type": or_default(payload, "book_type", "receipts"),
-            "entry_date": text(payload, "entry_date"),
-            "voucher_number": text(payload, "voucher_number"),
-            "description": text(payload, "description"),
-            "account_code": text(payload, "account_code"),
-            "amount": wire(&amount_value),
-            "is_debit": debit,
-            "reference": text(payload, "reference"),
-            "cheque_number": text(payload, "cheque_number"),
-            "bank_account": text(payload, "bank_account"),
-            "currency": currency,
-            "exchange_rate": wire(&rate),
-            "base_amount": wire(&base),
-            "narration": text(payload, "narration"),
-            "posted_by": text(payload, "posted_by"),
-            "status": or_default(payload, "status", "pending"),
-            // always unreconciled, whatever the client sent
-            "reconciled": false,
-            "reconciliation_id": Value::Null,
-        }),
-    )
+    let fields = json!({
+        "book_type": or_default(payload, "book_type", "receipts"),
+        "entry_date": text(payload, "entry_date"),
+        "voucher_number": text(payload, "voucher_number"),
+        "description": text(payload, "description"),
+        "account_code": text(payload, "account_code"),
+        "amount": wire(&amount_value),
+        "is_debit": debit,
+        "reference": text(payload, "reference"),
+        "cheque_number": text(payload, "cheque_number"),
+        "bank_account": text(payload, "bank_account"),
+        "currency": currency,
+        "exchange_rate": wire(&rate),
+        "base_amount": wire(&base),
+        "narration": text(payload, "narration"),
+        "posted_by": text(payload, "posted_by"),
+        "status": or_default(payload, "status", "pending"),
+        // always unreconciled, whatever the client sent
+        "reconciled": false,
+        "reconciliation_id": Value::Null,
+    });
+    Ok((fields, base))
 }
 
 /// `/entries` listing, newest first.

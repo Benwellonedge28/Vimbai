@@ -57,6 +57,16 @@ impl Walk {
     }
 
     async fn call(&self, method: Method, path: &str, body: Option<Value>) -> (StatusCode, Value) {
+        self.call_with_key(method, path, body, None).await
+    }
+
+    async fn call_with_key(
+        &self,
+        method: Method,
+        path: &str,
+        body: Option<Value>,
+        key: Option<&str>,
+    ) -> (StatusCode, Value) {
         let mut builder = Request::builder()
             .method(method)
             .uri(path)
@@ -69,6 +79,9 @@ impl Walk {
         }
         if !self.book.is_empty() {
             builder = builder.header("x-book-id", &self.book);
+        }
+        if let Some(key) = key {
+            builder = builder.header("idempotency-key", key);
         }
         let body = match body {
             Some(value) => Body::from(value.to_string()),
@@ -989,7 +1002,24 @@ async fn somebody_taken_out_of_a_book_cannot_read_or_post_to_it() {
         .await;
     assert_eq!(status, StatusCode::OK);
     guest.book = owner.book.clone();
-    guest.post_entry("posted", "80.00").await;
+    let posting = json!({
+        "entry_date": "2026-11-15",
+        "description": "Sale",
+        "status": "posted",
+        "lines": [
+            {"account_number": "1000", "debit": "80.00"},
+            {"account_number": "4000", "credit": "80.00"},
+        ],
+    });
+    let (status, posted) = guest
+        .call_with_key(
+            Method::POST,
+            "/accounting/journal-entries",
+            Some(posting.clone()),
+            Some("member-sale"),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{posted}");
     let before = owner.trial_balance().await;
 
     // the owner takes them out
@@ -1015,6 +1045,16 @@ async fn somebody_taken_out_of_a_book_cannot_read_or_post_to_it() {
         StatusCode::FORBIDDEN,
         "a revoked member cannot post into the Book: {refused}"
     );
+
+    let (status, refused) = guest
+        .call_with_key(
+            Method::POST,
+            "/accounting/journal-entries",
+            Some(posting),
+            Some("member-sale"),
+        )
+        .await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "{refused}");
 
     // and nothing changed for the people still in it
     let after = owner.trial_balance().await;

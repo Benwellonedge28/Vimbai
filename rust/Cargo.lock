@@ -3520,12 +3520,14 @@ name = "vimbai_financial_integrity"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "tempfile",
  "vimbai-ledger-core",
  "vimbai_common",
  "vimbai_service_accounting",
  "vimbai_service_costing",
  "vimbai_service_treasury",
  "vimbai_store",
+ "vimbai_test_support",
 ]
 
 [[package]]
@@ -3949,6 +3951,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "vimbai-ledger-core",
  "vimbai_common",
  "vimbai_test_support",
 ]

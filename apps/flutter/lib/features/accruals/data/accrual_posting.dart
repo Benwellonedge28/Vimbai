@@ -70,15 +70,66 @@ class Accrual {
 
 /// One month of a prepayment, as the engine split it.
 class MonthShare {
-  const MonthShare({required this.period, required this.amount});
+  const MonthShare({
+    required this.period,
+    required this.amount,
+    this.hasReleaseJournal = false,
+  });
 
   final String period;
   final String amount;
+  final bool hasReleaseJournal;
 
   factory MonthShare.fromJson(Map<String, dynamic> json) => MonthShare(
     period: (json['period'] as String?) ?? '',
     amount: (json['amount'] as String?) ?? '',
+    hasReleaseJournal: json['has_release_journal'] == true,
   );
+}
+
+enum ReleaseVerification { verified, verifiedLegacy, needsReview }
+
+/// The engine's evidence for one prepayment release.
+class PrepaymentRelease {
+  const PrepaymentRelease._({
+    required this.period,
+    required this.verification,
+    required this.journalEntryId,
+    required this.entryDate,
+    required this.amount,
+  });
+
+  final String period;
+  final ReleaseVerification verification;
+  final String journalEntryId;
+  final String entryDate;
+  final String amount;
+
+  factory PrepaymentRelease.fromJson(Map<String, dynamic> json) {
+    String field(String name) => switch (json[name]) {
+      String value => value.trim(),
+      _ => '',
+    };
+    final journal = field('journal_entry_id');
+    final date = field('entry_date');
+    final amount = field('amount');
+    final verification = switch (json['verification']) {
+      'verified'
+          when journal.isNotEmpty && date.isNotEmpty && amount.isNotEmpty =>
+        ReleaseVerification.verified,
+      'verified_legacy'
+          when journal.isNotEmpty && date.isNotEmpty && amount.isNotEmpty =>
+        ReleaseVerification.verifiedLegacy,
+      _ => ReleaseVerification.needsReview,
+    };
+    return PrepaymentRelease._(
+      period: field('period'),
+      verification: verification,
+      journalEntryId: journal,
+      entryDate: date,
+      amount: amount,
+    );
+  }
 }
 
 /// Money already paid for something the business has not used yet.
@@ -95,6 +146,8 @@ class Prepayment {
     required this.stillToUse,
     required this.schedule,
     required this.released,
+    this.releaseReceipts = const [],
+    this.creationNeedsReview = false,
   });
 
   final String id;
@@ -114,13 +167,23 @@ class Prepayment {
   /// What each month costs, exactly, so the parts add back to what was paid.
   final List<MonthShare> schedule;
 
-  /// The months already taken into the cost.
+  /// Released and reserved months reported by the engine.
   final List<String> released;
+  final List<PrepaymentRelease> releaseReceipts;
+  final bool creationNeedsReview;
+
+  bool get hasReleaseReview => releaseReceipts.any(
+    (receipt) => receipt.verification == ReleaseVerification.needsReview,
+  );
 
   /// The month to release next: the earliest one not yet used up.
   String get nextMonth {
+    final reserved = {
+      ...released,
+      for (final receipt in releaseReceipts) receipt.period,
+    };
     for (final share in schedule) {
-      if (!released.contains(share.period)) return share.period;
+      if (!reserved.contains(share.period)) return share.period;
     }
     return '';
   }
@@ -154,7 +217,65 @@ class Prepayment {
     released: ((json['released'] as List?) ?? const [])
         .whereType<String>()
         .toList(),
+    creationNeedsReview: switch (json['creation_evidence']) {
+      {'verification': 'needs_review'} => true,
+      _ => false,
+    },
+    releaseReceipts: ((json['release_receipts'] as List?) ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map(PrepaymentRelease.fromJson)
+        .where((receipt) => receipt.period.isNotEmpty)
+        .toList(),
   );
+}
+
+/// A posted prepayment journal to review before reconstructing its register row.
+class UnregisteredPrepayment {
+  const UnregisteredPrepayment({
+    required this.reference,
+    required this.journalId,
+    required this.date,
+    required this.amount,
+    required this.reason,
+    required this.cashCandidateId,
+    this.cashEntryId = '',
+  });
+
+  final String reference;
+  final String journalId;
+  final String date;
+  final String amount;
+  final String reason;
+  final String cashCandidateId;
+  final String cashEntryId;
+
+  factory UnregisteredPrepayment.fromJson(Map<String, dynamic> json) =>
+      UnregisteredPrepayment(
+        reference: (json['reference_number'] as String?) ?? '',
+        journalId: (json['journal_entry_id'] as String?) ?? '',
+        date: (json['entry_date'] as String?) ?? '',
+        amount: (json['amount'] as String?) ?? '',
+        reason: (json['reason'] as String?) ?? '',
+        cashCandidateId: (json['cash_candidate_id'] as String?) ?? '',
+        cashEntryId: (json['cash_entry_id'] as String?) ?? '',
+      );
+}
+
+class PrepaymentRegisterPreview {
+  const PrepaymentRegisterPreview({
+    required this.total,
+    required this.schedule,
+    this.restoreToken = '',
+  });
+
+  final String total;
+  final List<MonthShare> schedule;
+  final String restoreToken;
+
+  bool get canRestore =>
+      restoreToken.isNotEmpty &&
+      schedule.isNotEmpty &&
+      !schedule.any((share) => share.hasReleaseJournal);
 }
 
 /// Talking to the engine's accruals and prepayments journals.
@@ -252,6 +373,83 @@ class AccrualPostingService {
         .whereType<Map<String, dynamic>>()
         .map(Prepayment.fromJson)
         .toList();
+  }
+
+  Future<({List<UnregisteredPrepayment> items, String? next})>
+  unregisteredPrepayments({String? cursor, bool cashOnly = false}) async {
+    final endpoint = Uri.parse('$_base/accounting/prepayments').replace(
+      queryParameters: {
+        'reconciliation': cashOnly ? 'cash_only' : 'unregistered',
+        if (cursor != null) 'cursor': cursor,
+      },
+    );
+    final answer = await _client.get(endpoint, headers: _headers);
+    if (answer.statusCode != 200) throw Exception(_refusalOf(answer));
+    final body = jsonDecode(answer.body);
+    if (body is! Map<String, dynamic> || body['supported'] != true) {
+      throw Exception('This Book cannot scan for unregistered prepayments.');
+    }
+    return (
+      items: ((body['items'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(UnregisteredPrepayment.fromJson)
+          .toList(),
+      next: body['next_cursor'] as String?,
+    );
+  }
+
+  Future<PrepaymentRegisterPreview> previewPrepaymentRegister({
+    required String journalId,
+    required String coversFrom,
+    required int months,
+    required String expenseAccount,
+  }) async {
+    final endpoint = Uri.parse('$_base/accounting/prepayments').replace(
+      queryParameters: {
+        'reconciliation': 'register_preview',
+        'journal_entry_id': journalId,
+        'covers_from': coversFrom,
+        'months': months.toString(),
+        'expense_account': expenseAccount,
+      },
+    );
+    final answer = await _client.get(endpoint, headers: _headers);
+    if (answer.statusCode != 200) throw Exception(_refusalOf(answer));
+    final body = jsonDecode(answer.body);
+    if (body is! Map<String, dynamic> || body['status'] != 'draft') {
+      throw Exception('The Book did not return a register preview.');
+    }
+    final register = body['register'] as Map<String, dynamic>;
+    return PrepaymentRegisterPreview(
+      total: register['total_amount'] as String,
+      restoreToken: (body['restore_token'] as String?) ?? '',
+      schedule: ((body['schedule'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(MonthShare.fromJson)
+          .toList(),
+    );
+  }
+
+  Future<void> restorePrepaymentRegister({
+    required String journalId,
+    required String coversFrom,
+    required int months,
+    required String expenseAccount,
+    required String restoreToken,
+  }) async {
+    final answer = await _client.post(
+      Uri.parse('$_base/accounting/prepayments'),
+      headers: _headers,
+      body: jsonEncode({
+        'reconciliation': 'restore_register',
+        'journal_entry_id': journalId,
+        'covers_from': coversFrom,
+        'months': months,
+        'expense_account': expenseAccount,
+        'restore_token': restoreToken,
+      }),
+    );
+    if (answer.statusCode != 200) throw Exception(_refusalOf(answer));
   }
 
   /// Record money that has already left, for something the business will use over [months].

@@ -430,6 +430,526 @@ pub const EXPENSES_JOURNAL: RecordKind =
 pub const LEDGER_ACCOUNT: RecordKind = RecordKind::new("Account", "OWNS_LEDGER_ACCOUNT");
 pub const JOURNAL_ENTRY: RecordKind = RecordKind::new("JournalEntry", "OWNS_JOURNAL_ENTRY");
 
+/// A predecessor supplied by the posting command. Ordinary records and legacy imports may omit it.
+fn journal_predecessor(kind: RecordKind, props: &Value) -> Option<&str> {
+    if kind != JOURNAL_ENTRY {
+        return None;
+    }
+    props
+        .get("prev_hash")
+        .and_then(Value::as_str)
+        .filter(|hash| !hash.is_empty())
+}
+
+#[derive(Clone, Copy)]
+enum FamilyWrite<'a> {
+    Record,
+    Journal {
+        unique_reference: bool,
+        draft: Option<&'a Value>,
+        receipt: Option<&'a PostingReceipt>,
+    },
+}
+
+/// Expense receipt and optional cash entry that commit with the stamped journal.
+pub struct ExpensePosting {
+    pub receipt: Value,
+    pub cash: Option<Value>,
+}
+
+/// A reviewed register row and the original entries that support its restoration.
+pub struct PrepaymentRegisterRestore {
+    pub receipt: Value,
+    pub journal: Value,
+    pub cash: Value,
+}
+
+fn prepayment_restore_changed() -> StoreError {
+    StoreError::Conflict("The prepayment evidence changed or has related postings. Review the register and its journals.".into())
+}
+
+fn verify_prepayment_restore(
+    repair: &PrepaymentRegisterRestore,
+    journal: &Value,
+    cash: &Value,
+) -> Result<(), StoreError> {
+    let entry_id = read::field(journal, "id");
+    let link = read::field(cash, "journal_entry_id");
+    if journal != &repair.journal
+        || cash != &repair.cash
+        || read::field(&repair.receipt, "journal_entry_id") != entry_id
+        || read::field(&repair.receipt, "cash_entry_id") != read::field(cash, "id")
+        || (!link.is_empty() && link != entry_id)
+        || !repair.receipt["released"]
+            .as_array()
+            .is_some_and(Vec::is_empty)
+        || prepayment_cash_amount(cash).is_none()
+    {
+        return Err(prepayment_restore_changed());
+    }
+    let lines = journal["lines"]
+        .as_array()
+        .ok_or_else(prepayment_restore_changed)?;
+    verify_prepayment_creation(&repair.receipt, cash, journal, lines)?;
+    verify_prepayment_schedule(&repair.receipt)
+}
+
+/// Additional records that share an authoritative posting transaction.
+pub enum PostingReceipt {
+    Expense(ExpensePosting),
+    Prepayment(ExpensePosting),
+    OpeningBalance(Value),
+    Depreciation(Value),
+    Accrual(Value),
+    AccrualReversal(Value),
+    PrepaymentRelease {
+        prepayment_id: String,
+        period: String,
+    },
+}
+
+/// Check that an accrual's source journal posts precisely the cost and liability it records.
+pub fn verify_accrual_journal(
+    accrual: &Value,
+    entry: &Value,
+    lines: &[Value],
+) -> Result<(), StoreError> {
+    let invalid = || read::refused("The accrual does not match its journal.");
+    let expense = read::field(accrual, "expense_account");
+    let liability = read::field(accrual, "accrued_account");
+    let period = read::field(accrual, "period");
+    if expense.is_empty()
+        || liability.is_empty()
+        || expense == liability
+        || read::field(entry, "source_module") != "AccrualsJournal"
+        || read::field(entry, "status") != "posted"
+        || !read::field(entry, "reverses_entry_id").is_empty()
+        || read::field(entry, "reference_number") != format!("ACR-{period}-{expense}")
+        || read::field(entry, "entry_date") != read::field(accrual, "entry_date")
+        || journal_month(entry).as_deref() != Some(period)
+    {
+        return Err(invalid());
+    }
+    let [first, second] = lines else {
+        return Err(invalid());
+    };
+    let (debit, credit) = if read::field(first, "account_number") == expense {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    let amount = read::journal_amount(accrual, "amount")?;
+    if amount.is_zero()
+        || amount.is_negative()
+        || read::field(debit, "account_number") != expense
+        || read::field(credit, "account_number") != liability
+        || read::journal_amount(debit, "debit")? != amount
+        || !read::journal_amount(debit, "credit")?.is_zero()
+        || !read::journal_amount(credit, "debit")?.is_zero()
+        || read::journal_amount(credit, "credit")? != amount
+    {
+        return Err(invalid());
+    }
+    Ok(())
+}
+
+fn prepayment_release_changed() -> StoreError {
+    StoreError::Conflict(
+        "The prepayment release could not be verified. Reload the schedule and review its journal."
+            .into(),
+    )
+}
+
+/// Derive the receipt from the current schedule and check the original journal movement.
+pub fn prepayment_release_receipt(
+    prepayment: &Value,
+    period: &str,
+    entry: &Value,
+    lines: &[Value],
+) -> Result<Value, StoreError> {
+    let inconsistent = prepayment_release_changed;
+    let id = read::field(prepayment, "id");
+    let reference = read::field(prepayment, "reference_number");
+    let expense = read::field(prepayment, "expense_account");
+    let prepaid = read::field(prepayment, "prepaid_account");
+    let entry_id = read::field(entry, "id");
+    let entry_date = read::field(entry, "entry_date");
+    if [id, reference, expense, prepaid, entry_id].contains(&"")
+        || expense == prepaid
+        || read::field(entry, "source_module") != "PrepaymentsJournal"
+        || read::field(entry, "status") != "posted"
+        || !read::field(entry, "reverses_entry_id").is_empty()
+        || read::field(entry, "reference_number") != format!("PRE-{reference}-{period}")
+        || journal_month(entry).as_deref() != Some(period)
+        || !vimbai_common::dates::date_after(entry_date, 1)
+            .is_some_and(|next| vimbai_common::dates::month_of(&next).as_deref() != Some(period))
+    {
+        return Err(inconsistent());
+    }
+    let schedule = prepayment["schedule"].as_array().ok_or_else(inconsistent)?;
+    let mut matching = schedule
+        .iter()
+        .filter(|share| read::field(share, "period") == period);
+    let share = matching.next().ok_or_else(inconsistent)?;
+    if matching.next().is_some() {
+        return Err(inconsistent());
+    }
+    let amount = read::journal_amount(share, "amount")?;
+    let [first, second] = lines else {
+        return Err(inconsistent());
+    };
+    let (debit, credit) = if read::field(first, "account_number") == expense {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    if amount.is_zero()
+        || amount.is_negative()
+        || read::field(debit, "account_number") != expense
+        || read::field(credit, "account_number") != prepaid
+        || read::journal_amount(debit, "debit")? != amount
+        || !read::journal_amount(debit, "credit")?.is_zero()
+        || !read::journal_amount(credit, "debit")?.is_zero()
+        || read::journal_amount(credit, "credit")? != amount
+    {
+        return Err(inconsistent());
+    }
+    Ok(json!({
+        "prepayment_id": id,
+        "period": period,
+        "entry_date": entry_date,
+        "journal_entry_id": entry_id,
+        "expense_account": expense,
+        "prepaid_account": prepaid,
+        "amount": amounts::wire(&amount),
+    }))
+}
+
+fn verify_prepayment_schedule(prepayment: &Value) -> Result<(), StoreError> {
+    let schedule = prepayment["schedule"]
+        .as_array()
+        .ok_or_else(prepayment_release_changed)?;
+    let mut scheduled = vimbai_common::Money::zero();
+    let mut periods = std::collections::BTreeSet::new();
+    for share in schedule {
+        let month = read::field(share, "period");
+        let amount = read::journal_amount(share, "amount")?;
+        if month.is_empty() || !periods.insert(month) || amount.is_negative() {
+            return Err(prepayment_release_changed());
+        }
+        scheduled = scheduled.plus(&amount);
+    }
+    if scheduled != read::journal_amount(prepayment, "total_amount")? {
+        return Err(prepayment_release_changed());
+    }
+
+    Ok(())
+}
+
+fn apply_prepayment_release(
+    mut prepayment: Value,
+    period: &str,
+    entry: &Value,
+    lines: &[Value],
+) -> Result<Value, StoreError> {
+    let receipt = prepayment_release_receipt(&prepayment, period, entry, lines)?;
+    verify_prepayment_schedule(&prepayment)?;
+
+    let released = prepayment["released"]
+        .as_array_mut()
+        .ok_or_else(prepayment_release_changed)?;
+    if released.iter().any(|month| month.as_str() == Some(period)) {
+        return Err(prepayment_release_changed());
+    }
+    released.push(json!(period));
+    let history = prepayment
+        .as_object_mut()
+        .ok_or_else(prepayment_release_changed)?
+        .entry("release_receipts")
+        .or_insert_with(|| json!([]));
+    let history = history
+        .as_array_mut()
+        .ok_or_else(prepayment_release_changed)?;
+    if history
+        .iter()
+        .any(|row| read::field(row, "period") == period)
+    {
+        return Err(prepayment_release_changed());
+    }
+    history.push(receipt);
+    prepayment["released_entry_id"] = entry["id"].clone();
+    Ok(prepayment)
+}
+
+fn accrual_changed() -> StoreError {
+    StoreError::Conflict(
+        "The accrual changed before the reversal was committed. Reload the accrual.".into(),
+    )
+}
+
+fn depreciation_changed() -> StoreError {
+    StoreError::Conflict(
+        "The depreciation register changed before posting. Reload the register.".into(),
+    )
+}
+
+fn duplicate_depreciation() -> StoreError {
+    StoreError::Conflict("More than one depreciation charge was found for this asset and month. Review its register.".into())
+}
+
+fn opening_balance_exists() -> StoreError {
+    StoreError::Conflict(
+        "This Book already has an opening set. Review its journal before recording a correction."
+            .into(),
+    )
+}
+
+/// Check the posting evidence shared by the prepaid asset, cash book and register.
+pub fn verify_prepayment_creation(
+    receipt: &Value,
+    cash: &Value,
+    entry: &Value,
+    lines: &[Value],
+) -> Result<(), StoreError> {
+    let inconsistent = || read::refused("The prepayment, cash entry and journal do not reconcile.");
+    let reference = read::field(receipt, "reference_number");
+    let prepaid = read::field(receipt, "prepaid_account");
+    let money = read::field(receipt, "money_account");
+    let date = read::field(entry, "entry_date");
+    let amount = read::journal_amount(receipt, "total_amount")?;
+    if [
+        reference,
+        prepaid,
+        money,
+        date,
+        read::field(receipt, "paid_from"),
+    ]
+    .contains(&"")
+        || prepaid == money
+        || read::field(entry, "id").is_empty()
+        || read::field(entry, "status") != "posted"
+        || read::field(entry, "source_module") != "PrepaymentsJournal"
+        || !read::field(entry, "reverses_entry_id").is_empty()
+        || read::field(entry, "reference_number") != reference
+        || read::field(cash, "entry_date") != date
+        || read::field(cash, "voucher_number") != reference
+        || read::field(cash, "bank_account") != read::field(receipt, "paid_from")
+        || read::field(cash, "account_code") != prepaid
+        || read::field(cash, "status") != "posted"
+        || read::field(cash, "book_type") != "payments"
+        || cash.get("is_debit").and_then(Value::as_bool) != Some(false)
+        || amount.is_zero()
+        || amount.is_negative()
+        || read::journal_amount(cash, "base_amount")? != amount
+    {
+        return Err(inconsistent());
+    }
+    let [first, second] = lines else {
+        return Err(inconsistent());
+    };
+    let (debit, credit) = if read::field(first, "account_number") == prepaid {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    if read::field(debit, "account_number") != prepaid
+        || read::field(credit, "account_number") != money
+        || read::journal_amount(debit, "debit")? != amount
+        || !read::journal_amount(debit, "credit")?.is_zero()
+        || !read::journal_amount(credit, "debit")?.is_zero()
+        || read::journal_amount(credit, "credit")? != amount
+    {
+        return Err(inconsistent());
+    }
+    Ok(())
+}
+
+/// Recognize the original cash-book format for an already recorded prepayment.
+pub fn prepayment_cash_amount(cash: &Value) -> Option<vimbai_common::Money> {
+    let id = read::field(cash, "id");
+    let reference = read::field(cash, "voucher_number");
+    let date = read::field(cash, "entry_date");
+    if [
+        id,
+        reference,
+        date,
+        read::field(cash, "bank_account"),
+        read::field(cash, "account_code"),
+    ]
+    .contains(&"")
+        || read::field(cash, "status") != "posted"
+        || read::field(cash, "book_type") != "payments"
+        || cash.get("is_debit").and_then(Value::as_bool) != Some(false)
+    {
+        return None;
+    }
+    let note = format!("Prepaid {reference}");
+    let description = read::field(cash, "description");
+    if description != note && !description.starts_with(&format!("{note}: ")) {
+        return None;
+    }
+    if vimbai_common::dates::day_of(date)
+        .map(vimbai_common::dates::date_of)
+        .as_deref()
+        != Some(date)
+    {
+        return None;
+    }
+    let Ok(amount) = read::journal_amount(cash, "base_amount") else {
+        return None;
+    };
+    if amount.is_zero() || amount.is_negative() {
+        return None;
+    }
+    Some(amount)
+}
+
+fn prepayment_cash_reference_in_use() -> StoreError {
+    StoreError::Conflict(
+        "A posted prepayment cash entry already uses this reference. Review the cash entry and its journal before recording another payment.".into(),
+    )
+}
+
+fn expense_cash_balance(
+    account: &Value,
+    cash: &Value,
+    receipt: &Value,
+    kind: RecordKind,
+) -> Result<Value, StoreError> {
+    if kind == PREPAYMENT
+        && read::field(account, "account_number") != read::field(receipt, "money_account")
+    {
+        return Err(read::refused(
+            "The cash account does not post to the selected ledger account.",
+        ));
+    }
+    let delta = read::money(cash, "base_amount")?;
+    let total = read::money(receipt, "total_amount")?;
+    let balance = read::money(account, "current_balance")?.minus(&delta);
+    if delta.is_zero()
+        || delta.is_negative()
+        || delta != total
+        || balance.round(amounts::WIRE_AMOUNT_SCALE) != balance
+    {
+        return Err(read::refused(
+            "The cash entry does not reconcile with the posting in the Book's currency.",
+        ));
+    }
+    Ok(amounts::wire(&balance))
+}
+
+fn missing_expense_cash_account() -> StoreError {
+    read::refused("Select an existing, unambiguous cash account in this Book.")
+}
+
+fn draft_changed() -> StoreError {
+    StoreError::Conflict(
+        "The draft changed or was removed before posting. Reload the journal.".into(),
+    )
+}
+
+fn journal_tip_from_candidates(candidates: &[Option<String>]) -> Result<String, StoreError> {
+    match candidates {
+        [] => Ok(vimbai_ledger_core::hash_chain::GENESIS_HASH.to_owned()),
+        [Some(tip)] => Ok(tip.clone()),
+        [None] => Err(StoreError::Conflict(
+            "The Book's stamped journal has no unlinked tip.".into(),
+        )),
+        _ => Err(StoreError::Conflict(
+            "The Book's journal has multiple unlinked tips.".into(),
+        )),
+    }
+}
+
+fn journal_reference(props: &Value, unique_reference: bool) -> Option<(&str, &str)> {
+    let source = read::field(props, "source_module");
+    let reference = read::field(props, "reference_number");
+    (unique_reference && !source.is_empty() && !reference.is_empty()).then_some((source, reference))
+}
+
+fn journal_reversal(props: &Value) -> Option<&str> {
+    let original = read::field(props, "reverses_entry_id");
+    (!original.is_empty()).then_some(original)
+}
+
+fn journal_reference_taken() -> StoreError {
+    StoreError::Conflict("The source reference is already posted in this Book.".into())
+}
+
+fn journal_already_reversed() -> StoreError {
+    StoreError::Conflict("The original has already been reversed in this Book.".into())
+}
+
+fn journal_reversal_original_missing() -> StoreError {
+    StoreError::Conflict("The reversal requires a posted original in this Book.".into())
+}
+
+/// Verify the candidate mirrors all exact journal lines for this Book.
+pub fn verify_journal_reversal(
+    book_id: &str,
+    original: &[Value],
+    candidate: &[Value],
+) -> Result<(), StoreError> {
+    use vimbai_ledger_core::reversal::{check_exact_reversal, ExactMovement};
+
+    fn movements(lines: &[Value]) -> Result<Vec<ExactMovement<'_>>, StoreError> {
+        lines
+            .iter()
+            .map(|line| {
+                Ok((
+                    read::field(line, "account_number"),
+                    read::journal_amount(line, "debit")?,
+                    read::journal_amount(line, "credit")?,
+                ))
+            })
+            .collect()
+    }
+
+    if original
+        .iter()
+        .chain(candidate)
+        .any(|line| read::field(line, "book_id") != book_id)
+        || !check_exact_reversal(&movements(original)?, &movements(candidate)?)
+    {
+        return Err(StoreError::Conflict(
+            "The reversal must mirror every line of the original.".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn journal_month(props: &Value) -> Option<String> {
+    props
+        .get("entry_date")
+        .and_then(Value::as_str)
+        .and_then(vimbai_common::dates::month_of)
+}
+
+fn closes_month(kind: RecordKind, props: &Value) -> Option<&str> {
+    if kind != CLOSED_PERIOD || !read::field(props, "reopened_on").is_empty() {
+        return None;
+    }
+    let period = read::field(props, "period");
+    (!period.is_empty()).then_some(period)
+}
+
+fn journal_period_closed(month: &str) -> StoreError {
+    StoreError::Conflict(format!(
+        "{month} is closed; the requested write cannot be committed."
+    ))
+}
+
+const JOURNAL_TIP_CONFLICT: &str = "The Book's journal advanced before this posting was committed.";
+
+fn journal_predecessor_consumed() -> StoreError {
+    StoreError::Conflict(JOURNAL_TIP_CONFLICT.into())
+}
+
+/// Whether a posting may be retried with the current journal predecessor.
+pub fn journal_tip_advanced(error: &StoreError) -> bool {
+    matches!(error, StoreError::Conflict(message) if message == JOURNAL_TIP_CONFLICT)
+}
+
 /// An entry somebody is still writing: a bookkeeper's note, not a posting.
 ///
 /// A draft lives outside the journal on purpose. An entry in the journal is stamped into a hash chain that vouches for
@@ -984,6 +1504,63 @@ pub trait Graph {
         self.store_one(&cypher, params)
     }
 
+    /// Read the predecessor for the next authoritative append.
+    ///
+    /// Transactional providers derive this from links and compare it again within the commit.
+    /// Legacy providers keep their existing chronological read.
+    fn store_journal_tip(&self, scope: &BookScope) -> Result<String, StoreError> {
+        let entries = self.store_list_with_children(JOURNAL_ENTRY, scope, 4000, JOURNAL_LINE)?;
+        let latest = entries
+            .iter()
+            .max_by_key(|entry| (read::field(entry, "created_at"), read::field(entry, "id")));
+        Ok(latest
+            .map(|entry| read::field(entry, "entry_hash"))
+            .filter(|stamp| !stamp.is_empty())
+            .unwrap_or(vimbai_ledger_core::hash_chain::GENESIS_HASH)
+            .to_owned())
+    }
+
+    /// Whether this provider can commit a journal and its associated receipt together.
+    fn supports_atomic_posting_receipts(&self) -> bool {
+        false
+    }
+
+    /// Restore a register row after rechecking the source records under the Book guard.
+    fn store_restore_prepayment_register(
+        &self,
+        _scope: &BookScope,
+        _repair: PrepaymentRegisterRestore,
+    ) -> Result<Value, StoreError> {
+        Err(read::refused(
+            "This store cannot restore prepayment evidence atomically.",
+        ))
+    }
+
+    /// Commit a stamped journal family using the backend's journal transaction guards.
+    fn store_append_journal(
+        &self,
+        scope: &BookScope,
+        props: Value,
+        lines: Vec<Value>,
+        unique_reference: bool,
+        draft: Option<&Value>,
+        receipt: Option<PostingReceipt>,
+    ) -> Result<Value, StoreError> {
+        if receipt.is_some() {
+            return Err(StoreError::Graph(
+                "This store cannot commit a posting receipt atomically.".into(),
+            ));
+        }
+        let _ = unique_reference;
+        let posted =
+            self.store_create_with_children(JOURNAL_ENTRY, scope, props, JOURNAL_LINE, lines)?;
+        // Compatibility path for the legacy graph and scripted tests.
+        if let Some(draft) = draft {
+            self.store_delete(JOURNAL_DRAFT, scope, read::field(draft, "id"))?;
+        }
+        Ok(posted)
+    }
+
     /// One record and the children it owns.
     fn store_get_with_children(
         &self,
@@ -1469,6 +2046,311 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
         // different record calls its owner. The store assigns the id, so it must stamp the children itself.
         parent_key: &str,
     ) -> Result<Value, StoreError> {
+        let (props, held) = self.book_family(scope, fields, children, parent_key)?;
+        self.graph
+            .store_create_with_children(self.kind, scope, props, child, held)
+    }
+
+    /// Store a stamped journal and its lines under the Book's commit guards.
+    pub fn append_journal(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        lines: &[Value],
+        unique_reference: bool,
+    ) -> Result<Value, StoreError> {
+        self.commit_journal(scope, fields, lines, unique_reference, None, None)
+    }
+
+    /// Replace the matching draft snapshot with a posted journal at the same address.
+    pub fn promote_journal_draft(
+        &self,
+        scope: &BookScope,
+        draft: &Value,
+        fields: &Value,
+        lines: &[Value],
+        unique_reference: bool,
+    ) -> Result<Value, StoreError> {
+        let id = read::field(draft, "id");
+        if id.is_empty()
+            || id != read::field(fields, "id")
+            || read::field(draft, "book_id") != scope.book_id
+        {
+            return Err(draft_changed());
+        }
+        self.commit_journal(scope, fields, lines, unique_reference, Some(draft), None)
+    }
+
+    /// Store a validated journal and the receipt that identifies its single expense effect.
+    pub fn append_expense(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        lines: &[Value],
+        mut expense: ExpensePosting,
+    ) -> Result<Value, StoreError> {
+        self.stamp_payment(scope, fields, EXPENSES_JOURNAL, &mut expense)?;
+        self.commit_journal(
+            scope,
+            fields,
+            lines,
+            true,
+            None,
+            Some(PostingReceipt::Expense(expense)),
+        )
+    }
+
+    fn stamp_payment(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        kind: RecordKind,
+        payment: &mut ExpensePosting,
+    ) -> Result<(), StoreError> {
+        let id = read::field(fields, "id");
+        payment.receipt["journal_entry_id"] = json!(id);
+        if let Some(cash) = payment.cash.as_mut() {
+            cash["journal_entry_id"] = json!(id);
+            *cash = Value::Object(Records::new(self.graph, CASH_ENTRY).book_fields(scope, cash)?);
+            payment.receipt["cash_entry_id"] = cash["id"].clone();
+        }
+        payment.receipt =
+            Value::Object(Records::new(self.graph, kind).book_fields(scope, &payment.receipt)?);
+        Ok(())
+    }
+
+    /// Restore a register row without writing to the journal or cash book.
+    pub fn restore_prepayment_register(
+        &self,
+        scope: &BookScope,
+        mut repair: PrepaymentRegisterRestore,
+    ) -> Result<Value, StoreError> {
+        if self.kind != PREPAYMENT || read::field(&repair.receipt, "id").is_empty() {
+            return Err(prepayment_restore_changed());
+        }
+        repair.receipt = Value::Object(self.book_fields(scope, &repair.receipt)?);
+        self.graph.store_restore_prepayment_register(scope, repair)
+    }
+
+    /// Commit the prepaid asset, cash payment and register row in one transaction.
+    pub fn append_prepayment(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        lines: &[Value],
+        mut payment: ExpensePosting,
+    ) -> Result<Value, StoreError> {
+        let cash = payment
+            .cash
+            .as_ref()
+            .ok_or_else(|| read::refused("A prepayment requires its cash entry."))?;
+        verify_prepayment_creation(&payment.receipt, cash, fields, lines)?;
+        if self.kind != JOURNAL_ENTRY
+            || read::field(&payment.receipt, "id").is_empty()
+            || payment.receipt["released"]
+                .as_array()
+                .is_none_or(|months| !months.is_empty())
+            || payment.receipt.get("release_receipts").is_some()
+        {
+            return Err(read::refused(
+                "A new prepayment requires an unused schedule.",
+            ));
+        }
+        verify_prepayment_schedule(&payment.receipt)?;
+        self.stamp_payment(scope, fields, PREPAYMENT, &mut payment)?;
+        self.commit_journal(
+            scope,
+            fields,
+            lines,
+            true,
+            None,
+            Some(PostingReceipt::Prepayment(payment)),
+        )
+    }
+
+    /// Store the opening set and its journal in a single commit.
+    pub fn append_opening_balance(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        lines: &[Value],
+        mut receipt: Value,
+    ) -> Result<Value, StoreError> {
+        receipt["journal_entry_id"] = json!(read::field(fields, "id"));
+        let receipt =
+            Value::Object(Records::new(self.graph, OPENING_BALANCE).book_fields(scope, &receipt)?);
+        self.commit_journal(
+            scope,
+            fields,
+            lines,
+            true,
+            None,
+            Some(PostingReceipt::OpeningBalance(receipt)),
+        )
+    }
+
+    /// Append the journal and stamp the matching asset-register snapshot together.
+    pub fn append_depreciation(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        lines: &[Value],
+        register: Value,
+    ) -> Result<Value, StoreError> {
+        let asset = read::field(&register, "asset_id");
+        let period = read::field(&register, "period");
+        if asset.is_empty()
+            || period.is_empty()
+            || read::field(&register, "id").is_empty()
+            || read::field(&register, "book_id") != scope.book_id
+            || !read::field(&register, "journal_entry_id").is_empty()
+            || read::field(fields, "source_module") != "Depreciation"
+            || read::field(fields, "reference_number") != format!("DEP-{asset}-{period}")
+            || journal_month(fields).as_deref() != Some(period)
+        {
+            return Err(depreciation_changed());
+        }
+        let [debit, credit] = lines else {
+            return Err(depreciation_changed());
+        };
+        let amount = read::journal_amount(&register, "depreciation_amount")?;
+        let debit_account = read::field(debit, "account_number");
+        let credit_account = read::field(credit, "account_number");
+        if amount.is_zero()
+            || amount.is_negative()
+            || debit_account.is_empty()
+            || credit_account.is_empty()
+            || debit_account == credit_account
+            || read::journal_amount(debit, "debit")? != amount
+            || read::journal_amount(credit, "credit")? != amount
+            || !read::journal_amount(debit, "credit")?.is_zero()
+            || !read::journal_amount(credit, "debit")?.is_zero()
+        {
+            return Err(depreciation_changed());
+        }
+        self.commit_journal(
+            scope,
+            fields,
+            lines,
+            true,
+            None,
+            Some(PostingReceipt::Depreciation(register)),
+        )
+    }
+
+    /// Store the accrual alongside its validated posting.
+    pub fn append_accrual(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        lines: &[Value],
+        mut receipt: Value,
+    ) -> Result<Value, StoreError> {
+        let journal_id = read::field(fields, "id");
+        if self.kind.label != JOURNAL_ENTRY.label
+            || journal_id.is_empty()
+            || read::field(&receipt, "id").is_empty()
+            || !read::field(&receipt, "reversal_entry_id").is_empty()
+            || !read::field(&receipt, "reversed_on").is_empty()
+        {
+            return Err(read::refused(
+                "An accrual requires an original journal and a receipt ID.",
+            ));
+        }
+        verify_accrual_journal(&receipt, fields, lines)?;
+        receipt["journal_entry_id"] = json!(journal_id);
+        let receipt =
+            Value::Object(Records::new(self.graph, ACCRUAL).book_fields(scope, &receipt)?);
+        self.commit_journal(
+            scope,
+            fields,
+            lines,
+            true,
+            None,
+            Some(PostingReceipt::Accrual(receipt)),
+        )
+    }
+
+    /// Append a reversal and stamp the same Book's accrual snapshot in the transaction.
+    pub fn append_accrual_reversal(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        lines: &[Value],
+        original: Value,
+    ) -> Result<Value, StoreError> {
+        let original_id = read::field(&original, "journal_entry_id");
+        if original_id.is_empty()
+            || read::field(&original, "id").is_empty()
+            || read::field(&original, "book_id") != scope.book_id
+            || !read::field(&original, "reversal_entry_id").is_empty()
+            || read::field(fields, "reverses_entry_id") != original_id
+        {
+            return Err(accrual_changed());
+        }
+        self.commit_journal(
+            scope,
+            fields,
+            lines,
+            false,
+            None,
+            Some(PostingReceipt::AccrualReversal(original)),
+        )
+    }
+
+    /// Append the month's journal and retain its receipt on the locked prepayment record.
+    pub fn append_prepayment_release(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        lines: &[Value],
+        prepayment_id: String,
+        period: String,
+    ) -> Result<Value, StoreError> {
+        if self.kind.label != JOURNAL_ENTRY.label || prepayment_id.is_empty() {
+            return Err(prepayment_release_changed());
+        }
+        self.commit_journal(
+            scope,
+            fields,
+            lines,
+            true,
+            None,
+            Some(PostingReceipt::PrepaymentRelease {
+                prepayment_id,
+                period,
+            }),
+        )
+    }
+
+    fn commit_journal(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        lines: &[Value],
+        unique_reference: bool,
+        draft: Option<&Value>,
+        receipt: Option<PostingReceipt>,
+    ) -> Result<Value, StoreError> {
+        if journal_predecessor(self.kind, fields).is_none()
+            || read::field(fields, "entry_hash").is_empty()
+        {
+            return Err(read::refused(
+                "A journal append requires an integrity stamp.",
+            ));
+        }
+        let (props, lines) = self.book_family(scope, fields, lines, "entry_id")?;
+        self.graph
+            .store_append_journal(scope, props, lines, unique_reference, draft, receipt)
+    }
+
+    fn book_family(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        children: &[Value],
+        parent_key: &str,
+    ) -> Result<(Value, Vec<Value>), StoreError> {
         let props = self.book_fields(scope, fields)?;
         let id = props
             .get("id")
@@ -1480,8 +2362,7 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
             .enumerate()
             .map(|(index, line)| self.child_fields(scope, line, &id, parent_key, index))
             .collect::<Result<Vec<Value>, StoreError>>()?;
-        self.graph
-            .store_create_with_children(self.kind, scope, Value::Object(props), child, held)
+        Ok((Value::Object(props), held))
     }
 
     /// One record and the children it owns, read in ONE statement.

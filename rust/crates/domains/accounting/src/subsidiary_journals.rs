@@ -174,8 +174,33 @@ pub(crate) fn post(
     amount: &Money,
     line_note: &str,
 ) -> Result<String, StoreError> {
+    let entry = post_payload(
+        payload,
+        description,
+        reference,
+        source_module,
+        debit_account,
+        credit_account,
+        amount,
+        line_note,
+    );
+    let posted = ledger_book::create_entry(graph, scope, &entry)?;
+    Ok(field(&posted, "id").to_string())
+}
+
+#[allow(clippy::too_many_arguments)] // Same arguments as the posting operation.
+pub(crate) fn post_payload(
+    payload: &Value,
+    description: String,
+    reference: &str,
+    source_module: &str,
+    debit_account: &str,
+    credit_account: &str,
+    amount: &Money,
+    line_note: &str,
+) -> Value {
     let zero = Money::zero();
-    let entry = json!({
+    json!({
         "entry_date": text(payload, "entry_date"),
         "description": description,
         "reference_number": reference,
@@ -188,9 +213,7 @@ pub(crate) fn post(
             {"account_number": credit_account, "debit": wire(&zero), "credit": wire(amount),
              "description": line_note},
         ],
-    });
-    let posted = ledger_book::create_entry(graph, scope, &entry)?;
-    Ok(field(&posted, "id").to_string())
+    })
 }
 
 /// Posts an entry with one line per account it names, and returns the entry's id.
@@ -207,7 +230,19 @@ pub(crate) fn post_lines(
     source_module: &str,
     lines: &[(String, Money, Money, String)],
 ) -> Result<String, StoreError> {
-    let entry = json!({
+    let entry = post_lines_payload(payload, description, reference, source_module, lines);
+    let posted = ledger_book::create_entry(graph, scope, &entry)?;
+    Ok(field(&posted, "id").to_string())
+}
+
+pub(crate) fn post_lines_payload(
+    payload: &Value,
+    description: String,
+    reference: &str,
+    source_module: &str,
+    lines: &[(String, Money, Money, String)],
+) -> Value {
+    json!({
         "entry_date": text(payload, "entry_date"),
         "description": description,
         "reference_number": reference,
@@ -223,9 +258,7 @@ pub(crate) fn post_lines(
                 "description": note,
             }))
             .collect::<Vec<Value>>(),
-    });
-    let posted = ledger_book::create_entry(graph, scope, &entry)?;
-    Ok(field(&posted, "id").to_string())
+    })
 }
 
 /// A document's tax cannot be more than the document. A tax larger than the net is not a rate anybody charges; it is a
@@ -420,6 +453,35 @@ pub(crate) fn post_taxed_lines(
     tax_lines: &[TaxLine],
     line_note: &str,
 ) -> Result<String, StoreError> {
+    let entry = post_taxed_lines_payload(
+        payload,
+        description,
+        reference,
+        source_module,
+        kind,
+        debit_account,
+        credit_account,
+        net,
+        tax_lines,
+        line_note,
+    );
+    let posted = ledger_book::create_entry(graph, scope, &entry)?;
+    Ok(field(&posted, "id").to_string())
+}
+
+#[allow(clippy::too_many_arguments)] // Same arguments as the posting operation.
+pub(crate) fn post_taxed_lines_payload(
+    payload: &Value,
+    description: String,
+    reference: &str,
+    source_module: &str,
+    kind: TaxedDocument,
+    debit_account: &str,
+    credit_account: &str,
+    net: &Money,
+    tax_lines: &[TaxLine],
+    line_note: &str,
+) -> Value {
     let zero = Money::zero();
     let mut total_tax = Money::zero();
     for (_, _, _, amount) in tax_lines {
@@ -465,7 +527,7 @@ pub(crate) fn post_taxed_lines(
     } else {
         lines
     };
-    let entry = json!({
+    json!({
         "entry_date": text(payload, "entry_date"),
         "description": description,
         "reference_number": reference,
@@ -473,9 +535,7 @@ pub(crate) fn post_taxed_lines(
         "status": "posted",
         "created_at": text(payload, "created_at"),
         "lines": lines,
-    });
-    let posted = ledger_book::create_entry(graph, scope, &entry)?;
-    Ok(field(&posted, "id").to_string())
+    })
 }
 
 #[allow(clippy::too_many_arguments)] // one argument per posting decision, mirroring the document
@@ -493,6 +553,39 @@ pub(crate) fn post_taxed(
     tax: &Money,
     line_note: &str,
 ) -> Result<String, StoreError> {
+    let entry = post_taxed_payload(
+        graph,
+        scope,
+        payload,
+        description,
+        reference,
+        source_module,
+        kind,
+        debit_account,
+        credit_account,
+        net,
+        tax,
+        line_note,
+    )?;
+    let posted = ledger_book::create_entry(graph, scope, &entry)?;
+    Ok(field(&posted, "id").to_string())
+}
+
+#[allow(clippy::too_many_arguments)] // Same arguments as the posting operation.
+pub(crate) fn post_taxed_payload(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    payload: &Value,
+    description: String,
+    reference: &str,
+    source_module: &str,
+    kind: TaxedDocument,
+    debit_account: &str,
+    credit_account: &str,
+    net: &Money,
+    tax: &Money,
+    line_note: &str,
+) -> Result<Value, StoreError> {
     let zero = Money::zero();
     let untaxed = net.minus(tax);
     let tax_account = tax_account(graph, scope, payload)?;
@@ -526,7 +619,7 @@ pub(crate) fn post_taxed(
     } else {
         forward
     };
-    let entry = json!({
+    Ok(json!({
         "entry_date": text(payload, "entry_date"),
         "description": description,
         "reference_number": reference,
@@ -534,9 +627,7 @@ pub(crate) fn post_taxed(
         "status": "posted",
         "created_at": text(payload, "created_at"),
         "lines": lines,
-    });
-    let posted = ledger_book::create_entry(graph, scope, &entry)?;
-    Ok(field(&posted, "id").to_string())
+    }))
 }
 
 /// The listing filters the journals share: a date field and, where the service offered it, an owner

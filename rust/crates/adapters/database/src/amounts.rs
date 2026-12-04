@@ -61,8 +61,11 @@ pub fn stored_amount(record: &Value, key: &str) -> Result<Money, StoreError> {
 /// the figure on the wire was not, which is the worst version of this mistake because the store looks
 /// right. `tests/test_contracts.py` reads this function, so the contracts and the wire change together.
 pub fn wire(money: &Money) -> Value {
-    json!(money.to_fixed(6))
+    json!(money.to_fixed(WIRE_AMOUNT_SCALE))
 }
+
+/// The current decimal-string wire scale used by the store and ledger clients.
+pub const WIRE_AMOUNT_SCALE: i64 = 6;
 
 #[cfg(test)]
 mod tests {

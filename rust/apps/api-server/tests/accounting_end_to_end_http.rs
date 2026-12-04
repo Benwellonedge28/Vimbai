@@ -478,3 +478,48 @@ async fn a_book_trades_from_nothing_to_a_closed_month_and_the_reports_agree() {
         "the refusal says why and the way back: {late}"
     );
 }
+
+#[tokio::test]
+async fn an_interrupted_depreciation_month_reports_the_committed_rows() {
+    let graph = Arc::new(store::sqlite::SqliteGraph::in_memory().unwrap());
+    let scope = store::BookScope::new("writer", "asset-book");
+    accounting::chart::seed_opening_chart(&*graph, &scope, "business").unwrap();
+    let rows = store::Records::new(&*graph, store::DEPRECIATION_ENTRY);
+    for (asset, amount) in [("asset-a", "50"), ("asset-b", "0")] {
+        rows.create(
+            &scope,
+            &json!({
+                "id": asset, "asset_id": asset, "period": "2026-11", "depreciation_amount": amount,
+            }),
+        )
+        .unwrap();
+    }
+    let walk = Walk {
+        router: vimbai_api::records::router(graph.clone()),
+        user: scope.user_id.clone(),
+        book: scope.book_id.clone(),
+    };
+    let (status, body) = walk
+        .call(
+            Method::POST,
+            "/accounting/depreciation",
+            Some(json!({"period": "2026-11"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+    let progress = &body["posting_progress"];
+    assert_eq!(progress["posted"][0]["id"], "asset-a");
+    assert_eq!(progress["stopped_at"], "asset-b");
+    assert_eq!(progress["total"], "50.00");
+    assert!(body["error"]
+        .as_str()
+        .unwrap()
+        .contains("1 depreciation charge"));
+    assert_eq!(
+        store::Records::new(&*graph, store::JOURNAL_ENTRY)
+            .list(&scope, 10)
+            .unwrap()
+            .len(),
+        1
+    );
+}

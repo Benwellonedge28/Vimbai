@@ -44,12 +44,13 @@ use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 use vimbai_common::Money;
+use vimbai_ledger_core::double_entry::{validate_exact_lines, ValidationError};
 use vimbai_ledger_core::hash_chain::{
-    chain_state_from_digests, compute_entry_hash, EntryDigest, GENESIS_HASH,
+    chain_state_from_digests, compute_entry_hash, journal_link_order, EntryDigest, GENESIS_HASH,
 };
-use vimbai_store::amounts::wire;
-use vimbai_store::read::money_or_nothing;
+use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
 use vimbai_store::read::{field, flag, optional, or_default, refused, text};
+use vimbai_store::read::{journal_amount, money_or_nothing};
 use vimbai_store::{
     created_record, BookScope, Graph, Records, StoreError, CASH_BANK_ACCOUNT, JOURNAL_DRAFT,
     JOURNAL_DRAFT_LINE, JOURNAL_ENTRY, JOURNAL_LINE, LEDGER_ACCOUNT,
@@ -496,50 +497,64 @@ fn validated_lines(payload: &Value) -> Result<Vec<Value>, StoreError> {
     let rows = payload
         .get("lines")
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default();
-    if rows.len() < 2 {
-        return Err(refused("an entry needs at least two lines"));
+    let amounts: Vec<_> = rows
+        .iter()
+        .map(|line| {
+            Ok((
+                journal_amount(line, "debit")?,
+                journal_amount(line, "credit")?,
+            ))
+        })
+        .collect::<Result<_, StoreError>>()?;
+    let checked = validate_exact_lines(&amounts);
+
+    if let Some(error) = checked.errors.into_iter().next() {
+        let message = match error {
+            ValidationError::TooFewLines { .. } => "an entry needs at least two lines".to_string(),
+            ValidationError::InvalidAmount { line } => {
+                format!("line {line} carries a negative amount")
+            }
+            ValidationError::LineMovesBothSides { line } => {
+                format!("line {line} moves both sides of the entry")
+            }
+            ValidationError::LineMovesNothing { line } => format!("line {line} moves no money"),
+            ValidationError::Unbalanced { debits, credits } => {
+                format!(
+                    "debits and credits differ: {} against {}",
+                    diagnostic_amount(&debits),
+                    diagnostic_amount(&credits)
+                )
+            }
+        };
+        return Err(refused(&message));
     }
 
-    let mut debit_total = zero();
-    let mut credit_total = zero();
-    let mut lines = Vec::new();
-    for (index, line) in rows.iter().enumerate() {
-        let debit = money_or_nothing(line, "debit")?;
-        let credit = money_or_nothing(line, "credit")?;
-        if debit < zero() || credit < zero() {
-            return Err(refused(&format!("line {index} carries a negative amount")));
-        }
-        let moves_debit = positive(&debit);
-        let moves_credit = positive(&credit);
-        if moves_debit && moves_credit {
+    rows.iter().zip(amounts).enumerate().map(|(index, (line, (debit, credit)))| {
+        // The journal, reports and current clients share a six-place encoding. Refuse a posting
+        // that encoding cannot preserve rather than persisting something the kernel never validated.
+        if [&debit, &credit].into_iter().any(|amount| amount.round(WIRE_AMOUNT_SCALE) != *amount) {
             return Err(refused(&format!(
-                "line {index} moves both sides of the entry"
+                "line {index} uses more than {WIRE_AMOUNT_SCALE} supported decimal places; supply an amount within the journal's supported precision"
             )));
         }
-        if !moves_debit && !moves_credit {
-            return Err(refused(&format!("line {index} moves no money")));
-        }
-        debit_total = debit_total.plus(&debit);
-        credit_total = credit_total.plus(&credit);
-        lines.push(json!({
+        Ok(json!({
             "account_number": text(line, "account_number"),
             "debit": wire(&debit),
             "credit": wire(&credit),
             "description": text(line, "description"),
-            // said outright rather than inferred: the store links the line to its account by this side
-            "side": if moves_debit { "debit" } else { "credit" },
-        }));
+            "side": if debit.is_zero() { "credit" } else { "debit" },
+        }))
+    }).collect()
+}
+
+fn diagnostic_amount(amount: &Money) -> String {
+    if amount.round(WIRE_AMOUNT_SCALE) == *amount {
+        amount.to_fixed(WIRE_AMOUNT_SCALE)
+    } else {
+        amount.to_string()
     }
-    if debit_total != credit_total {
-        return Err(refused(&format!(
-            "debits and credits differ: {} against {}",
-            debit_total.to_fixed(6),
-            credit_total.to_fixed(6)
-        )));
-    }
-    Ok(lines)
 }
 
 /// The stamped fields of an entry, in the payload shape the kernel hashes.
@@ -617,6 +632,24 @@ fn in_creation_order(mut rows: Vec<Value>) -> Vec<Value> {
     rows
 }
 
+fn in_chain_order(rows: Vec<Value>) -> Vec<Value> {
+    // If links are structurally broken, the chronological walk still gives the
+    // digest verifier every row to report, including the disconnected ones.
+    let links = rows
+        .iter()
+        .map(|entry| (field(entry, "prev_hash"), field(entry, "entry_hash")));
+    match journal_link_order(links) {
+        Some(indexes) => {
+            let mut rows: Vec<_> = rows.into_iter().map(Some).collect();
+            indexes
+                .into_iter()
+                .filter_map(|index| rows[index].take())
+                .collect()
+        }
+        None => in_creation_order(rows),
+    }
+}
+
 fn newest_first(mut rows: Vec<Value>) -> Vec<Value> {
     rows.sort_by(|one, two| {
         field(two, "entry_date")
@@ -632,21 +665,38 @@ pub fn create_entry<G: Graph + ?Sized>(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
+    if payload
+        .get("reverses_entry_id")
+        .is_some_and(|value| !value.is_null() && value.as_str() != Some(""))
+    {
+        return Err(refused(
+            "Use the journal reversal command to correct a posting.",
+        ));
+    }
     // a draft is a note, not a posting: it is kept outside the journal until somebody posts it
     if or_default(payload, "status", "draft") == "draft" {
         return save_draft(graph, scope, payload);
     }
-    write_posting(graph, scope, payload, None)
+    write_posting(graph, scope, payload, None, None, None)
 }
 
-/// Write the posting itself. `reusing` is the id the entry will carry, which only the post-a-note path supplies: the note
-/// and the posting it becomes are the same thing at the same address, so following a link to the note still works after
-/// it is posted. A client naming its own id is not honoured, because an entry's id is not a field it gets to choose.
+pub(crate) fn create_posting_with_receipt<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    payload: &Value,
+    receipt: vimbai_store::PostingReceipt,
+) -> Result<Value, StoreError> {
+    write_posting(graph, scope, payload, None, None, Some(receipt))
+}
+
+/// Write the posting itself. A promotion carries the draft snapshot and keeps its original address.
 fn write_posting<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
     payload: &Value,
-    reusing: Option<&str>,
+    draft: Option<&Value>,
+    reverses: Option<&str>,
+    receipt: Option<vimbai_store::PostingReceipt>,
 ) -> Result<Value, StoreError> {
     let lines = validated_lines(payload)?;
     // every line must name an account this Book owns
@@ -668,7 +718,9 @@ fn write_posting<G: Graph + ?Sized>(
 
     let reference = text(payload, "reference_number");
     let source_module = or_default(payload, "source_module", "Manual");
-    if !reference.is_empty() && REFERENCE_CHECKED.contains(&source_module.as_str()) {
+    let unique_reference =
+        !reference.is_empty() && REFERENCE_CHECKED.contains(&source_module.as_str());
+    if unique_reference {
         let taken = entries(graph, scope)?.into_iter().any(|entry| {
             field(&entry, "reference_number") == reference
                 && field(&entry, "source_module") == source_module
@@ -681,8 +733,8 @@ fn write_posting<G: Graph + ?Sized>(
     }
 
     // the id comes first, because the stamp has to be taken over the id the entry will actually carry
-    let entry_id = reusing
-        .map(str::to_owned)
+    let entry_id = draft
+        .map(|draft| field(draft, "id").to_owned())
         .unwrap_or_else(|| vimbai_store::minted_id(&scope.book_id));
     let body = json!({
         "id": entry_id,
@@ -698,23 +750,11 @@ fn write_posting<G: Graph + ?Sized>(
     });
 
     let mut body = body;
-    let corrects = text(payload, "reverses_entry_id");
-    if !corrects.is_empty() {
-        body["reverses_entry_id"] = json!(corrects);
+    if let Some(original) = reverses {
+        body["reverses_entry_id"] = json!(original);
     }
 
-    let chain = in_creation_order(entries(graph, scope)?);
-    let prev_hash = chain
-        .last()
-        .map(|entry| {
-            let stored = field(entry, "entry_hash");
-            if stored.is_empty() {
-                GENESIS_HASH.to_string()
-            } else {
-                stored.to_string()
-            }
-        })
-        .unwrap_or_else(|| GENESIS_HASH.to_string());
+    let prev_hash = graph.store_journal_tip(scope)?;
 
     // the lines are children of the entry, not fields on it, so they are put back for the stamp: the chain has to vouch
     // for what the entry says, and what it says is its lines
@@ -742,13 +782,44 @@ fn write_posting<G: Graph + ?Sized>(
     if let Some(object) = body_without_lines.as_object_mut() {
         object.remove("lines");
     }
-    let saved = Records::new(graph, JOURNAL_ENTRY).create_with_children(
-        scope,
-        &body_without_lines,
-        JOURNAL_LINE,
-        &held,
-        "entry_id",
-    )?;
+    let journal = Records::new(graph, JOURNAL_ENTRY);
+    if let Some(receipt) = receipt {
+        return match receipt {
+            vimbai_store::PostingReceipt::Expense(expense) => {
+                journal.append_expense(scope, &body_without_lines, &held, expense)
+            }
+            vimbai_store::PostingReceipt::Prepayment(payment) => {
+                journal.append_prepayment(scope, &body_without_lines, &held, payment)
+            }
+            vimbai_store::PostingReceipt::OpeningBalance(opening) => {
+                journal.append_opening_balance(scope, &body_without_lines, &held, opening)
+            }
+            vimbai_store::PostingReceipt::Depreciation(register) => {
+                journal.append_depreciation(scope, &body_without_lines, &held, register)
+            }
+            vimbai_store::PostingReceipt::Accrual(accrual) => {
+                journal.append_accrual(scope, &body_without_lines, &held, accrual)
+            }
+            vimbai_store::PostingReceipt::PrepaymentRelease {
+                prepayment_id,
+                period,
+            } => journal.append_prepayment_release(
+                scope,
+                &body_without_lines,
+                &held,
+                prepayment_id,
+                period,
+            ),
+            vimbai_store::PostingReceipt::AccrualReversal(accrual) => {
+                journal.append_accrual_reversal(scope, &body_without_lines, &held, accrual)
+            }
+        };
+    }
+    let saved = if let Some(draft) = draft {
+        journal.promote_journal_draft(scope, draft, &body_without_lines, &held, unique_reference)?
+    } else {
+        journal.append_journal(scope, &body_without_lines, &held, unique_reference)?
+    };
     let mut answer = merge(stored_body, &saved);
     if let Some(object) = answer.as_object_mut() {
         object.insert("lines".into(), Value::Array(lines));
@@ -876,8 +947,8 @@ fn edit_draft<G: Graph + ?Sized>(
 
 /// `POST /journal-entries/{id}/post`: turn a note into the posting it describes.
 ///
-/// The posting is written by the ordinary door, so it is validated and stamped like any other entry, and only then is
-/// the note removed: a draft that failed to post stays exactly where it was rather than being lost.
+/// The posting is validated and stamped through the ordinary posting path. The transactional stores
+/// commit the journal and consume the matching draft snapshot together.
 pub fn post_draft<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
@@ -903,9 +974,7 @@ pub fn post_draft<G: Graph + ?Sized>(
         "created_at": field(&draft, "created_at"),
         "lines": entry_lines(&draft),
     });
-    let posted = write_posting(graph, scope, &posting, Some(draft_id))?;
-    Records::new(graph, JOURNAL_DRAFT).delete(scope, draft_id)?;
-    Ok(posted)
+    write_posting(graph, scope, &posting, Some(&draft), None, None)
 }
 
 /// `GET /accounts/{number}/postings`: the lines that moved one account, fetched through the ledger's own edges.
@@ -1080,28 +1149,41 @@ pub fn reverse_entry<G: Graph + ?Sized>(
         )));
     }
 
-    let mut lines = Vec::new();
-    for line in entry_lines(&original) {
-        // the sides swap and the amounts travel untouched; the stored side is what says which column is the money, so
-        // the correction's side is simply the other one and no amount is parsed to find out
-        let (debit, credit) = (field(&line, "credit"), field(&line, "debit"));
-        let moves_debit = field(&line, "side") == "credit";
-        lines.push(json!({
-            "account_number": field(&line, "account_number"),
-            "debit": debit,
-            "credit": credit,
-            "description": field(&line, "description"),
-            "side": if moves_debit { "debit" } else { "credit" },
-        }));
+    write_reversal(graph, scope, &original, corrected, None)
+}
+
+/// Write the exact mirror of a scoped journal entry with its optional posting receipt.
+pub(crate) fn write_reversal<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    original: &Value,
+    corrected: Option<&str>,
+    receipt: Option<vimbai_store::PostingReceipt>,
+) -> Result<Value, StoreError> {
+    let entry_id = field(original, "id");
+    if !posted(original) {
+        return Err(refused("The original entry must be posted."));
     }
 
-    let description = field(&original, "description");
-    let reference = field(&original, "reference_number");
+    let lines = entry_lines(original)
+        .iter()
+        .map(|line| {
+            Ok(json!({
+                "account_number": field(line, "account_number"),
+                "debit": journal_amount(line, "credit")?.to_string(),
+                "credit": journal_amount(line, "debit")?.to_string(),
+                "description": field(line, "description"),
+            }))
+        })
+        .collect::<Result<Vec<_>, StoreError>>()?;
+
+    let description = field(original, "description");
+    let reference = field(original, "reference_number");
     let posting = json!({
         "entry_date": corrected
             .map(str::to_owned)
             .filter(|date| !date.is_empty())
-            .unwrap_or_else(|| field(&original, "entry_date").to_string()),
+            .unwrap_or_else(|| field(original, "entry_date").to_string()),
         "description": if description.is_empty() {
             "Reversal".to_string()
         } else {
@@ -1116,10 +1198,9 @@ pub fn reverse_entry<G: Graph + ?Sized>(
         },
         "source_module": "Manual",
         "status": "posted",
-        "reverses_entry_id": entry_id,
         "lines": lines,
     });
-    write_posting(graph, scope, &posting, None)
+    write_posting(graph, scope, &posting, None, Some(entry_id), receipt)
 }
 
 /// `DELETE /journal-entries/{id}`: a draft can go, a posted entry cannot.
@@ -1150,13 +1231,31 @@ pub fn delete_entry<G: Graph + ?Sized>(
     Ok(json!({ "ok": true }))
 }
 
+/// Check the stamp on one stored journal entry, including the historical payload format.
+pub(crate) fn journal_stamp_matches(entry: &Value) -> bool {
+    let id = field(entry, "id");
+    let stamp = field(entry, "entry_hash");
+    let predecessor = field(entry, "prev_hash");
+    if id.is_empty() || stamp.is_empty() {
+        return false;
+    }
+    let predecessor = if predecessor.is_empty() {
+        GENESIS_HASH
+    } else {
+        predecessor
+    };
+    let matches =
+        |payload: &Value| compute_entry_hash(predecessor, payload).is_ok_and(|hash| hash == stamp);
+    matches(&entry_payload(id, entry)) || matches(&legacy_payload(id, entry))
+}
+
 /// `GET /ledger/integrity`: walks the chain and reports every entry.
 ///
 /// Each entry is judged under the rule it was written with: the exact decimal payload first, then the
 /// older floating-point payload. The whole chain is then walked in order, so a link broken between two
 /// entries is still seen.
 pub fn verify_chain<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    let chain = in_creation_order(entries(graph, scope)?);
+    let chain = in_chain_order(entries(graph, scope)?);
     let mut digests = Vec::new();
     let mut legacy_stamped = Vec::new();
 

@@ -152,6 +152,16 @@ pub fn money_or_nothing(payload: &Value, key: &str) -> Result<Money, StoreError>
     }
 }
 
+/// Read the decoder's decimal token without converting integers through floating point.
+pub fn journal_amount(line: &Value, key: &str) -> Result<Money, StoreError> {
+    match line.get(key) {
+        Some(Value::Number(number)) => {
+            Money::parse(&number.to_string()).map_err(|error| refused(&format!("{key}: {error}")))
+        }
+        _ => money_or_nothing(line, key),
+    }
+}
+
 /// A series of amounts, read exactly. Absent means an empty series, which the callers that need one
 /// refuse themselves rather than being given a zero they did not send.
 pub fn amounts(payload: &Value, key: &str) -> Result<Vec<vimbai_common::Money>, StoreError> {

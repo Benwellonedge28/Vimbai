@@ -3,8 +3,10 @@
 //! Every journal entry stores `entry_hash = SHA256(prev_hash || payload)`
 //! where `payload` is a canonical JSON dump of the entry's business fields
 //! (keys sorted). Because ledger entries are immutable (corrections are
-//! reversing entries only), the chain over `created_at` order is stable and
+//! reversing entries only), the chain over predecessor links is stable and
 //! any retroactive change breaks every later stamp.
+
+use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -95,6 +97,30 @@ pub struct ChainReport {
     pub entries_checked: usize,
     pub head_hash: String,
     pub errors: Vec<ChainError>,
+}
+
+/// Return input indexes in predecessor order when the recorded links describe a single chain.
+pub fn journal_link_order<'a>(
+    links: impl IntoIterator<Item = (&'a str, &'a str)>,
+) -> Option<Vec<usize>> {
+    let mut by_predecessor = BTreeMap::new();
+    for (index, (predecessor, stamp)) in links.into_iter().enumerate() {
+        let predecessor = if predecessor.is_empty() {
+            GENESIS_HASH
+        } else {
+            predecessor
+        };
+        if stamp.is_empty() || by_predecessor.insert(predecessor, (index, stamp)).is_some() {
+            return None;
+        }
+    }
+    let mut ordered = Vec::with_capacity(by_predecessor.len());
+    let mut cursor = GENESIS_HASH;
+    while let Some((index, stamp)) = by_predecessor.remove(cursor) {
+        ordered.push(index);
+        cursor = stamp;
+    }
+    by_predecessor.is_empty().then_some(ordered)
 }
 
 /// Walks a full chain in ledger order and verifies every stamp.

@@ -15,7 +15,7 @@
 
 use std::sync::Mutex;
 
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde_json::{json, Map, Value};
 
 use crate::columns::{checked_property, id_of, indexed, now_seq, unquote};
@@ -58,6 +58,21 @@ pub const SCHEMA: &[Step] = &[
              CREATE INDEX IF NOT EXISTS edges_to ON edges (to_id, label);",
         down: "DROP INDEX IF EXISTS edges_to;
                DROP TABLE IF EXISTS edges;",
+    },
+    Step {
+        name: "0003_journal_predecessor",
+        up: "CREATE INDEX IF NOT EXISTS journal_predecessor
+             ON records (book_id, json_extract(props, '$.prev_hash')) WHERE kind = 'JournalEntry';",
+        down: "DROP INDEX IF EXISTS journal_predecessor;",
+    },
+    Step {
+        name: "0004_journal_posting_identity",
+        up: "CREATE INDEX IF NOT EXISTS journal_source_reference
+             ON records (book_id, json_extract(props, '$.source_module'), json_extract(props, '$.reference_number')) WHERE kind = 'JournalEntry';
+             CREATE INDEX IF NOT EXISTS journal_reversal_original
+             ON records (book_id, json_extract(props, '$.reverses_entry_id')) WHERE kind = 'JournalEntry';",
+        down: "DROP INDEX IF EXISTS journal_reversal_original;
+               DROP INDEX IF EXISTS journal_source_reference;",
     },
 ];
 
@@ -216,49 +231,366 @@ fn rollback(connection: &mut Connection) -> Result<(), StoreError> {
     Ok(())
 }
 
-impl Graph for SqliteGraph {
-    fn capabilities(&self) -> crate::Capabilities {
-        crate::Capabilities {
-            name: "sqlite",
-            edges: true,
-            transactions: true,
+fn period_is_closed(
+    connection: &Connection,
+    scope: &BookScope,
+    month: &str,
+) -> Result<bool, StoreError> {
+    connection
+        .query_row(
+            "SELECT EXISTS (SELECT 1 FROM records
+         WHERE kind = ?1 AND book_id = ?2 AND json_extract(props, '$.period') = ?3
+           AND (COALESCE(json_extract(props, '$.reopened_on'), '') = ''
+                OR json_type(props, '$.reopened_on') <> 'text'))",
+            params![CLOSED_PERIOD.label, scope.book_id, month],
+            |row| row.get(0),
+        )
+        .map_err(graph)
+}
+
+fn journal_tip(connection: &Connection, scope: &BookScope) -> Result<String, StoreError> {
+    let mut statement = connection.prepare("WITH candidates AS (
+                 SELECT (json_extract(record.props, '$.entry_hash')) AS stamp
+                 FROM records record
+                 WHERE record.kind = 'JournalEntry' AND record.book_id = ?1 AND (json_extract(record.props, '$.entry_hash')) <> ''
+                   AND NOT EXISTS (SELECT 1 FROM records successor
+                       WHERE successor.kind = 'JournalEntry' AND successor.book_id = ?1
+                         AND (json_extract(successor.props, '$.prev_hash')) = (json_extract(record.props, '$.entry_hash')))
+                 LIMIT 2
+             )
+             SELECT stamp FROM candidates
+             UNION ALL
+             SELECT NULL WHERE NOT EXISTS (SELECT 1 FROM candidates)
+               AND EXISTS (SELECT 1 FROM records record
+                   WHERE record.kind = 'JournalEntry' AND record.book_id = ?1 AND (json_extract(record.props, '$.entry_hash')) <> '')").map_err(graph)?;
+    let tips = statement
+        .query_map(params![scope.book_id], |row| {
+            row.get::<_, Option<String>>(0)
+        })
+        .map_err(graph)?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(graph)?;
+    journal_tip_from_candidates(&tips)
+}
+
+fn commit_payment(
+    transaction: &Connection,
+    scope: &BookScope,
+    payment: &ExpensePosting,
+    kind: RecordKind,
+) -> Result<(), StoreError> {
+    if kind == PREPAYMENT {
+        let reference = crate::read::field(&payment.receipt, "reference_number");
+        let mut statement = transaction
+            .prepare(
+                "SELECT props FROM records WHERE kind = ?1 AND book_id = ?2
+             AND trim(json_extract(props, '$.voucher_number')) = trim(?3)",
+            )
+            .map_err(graph)?;
+        let mut rows = statement
+            .query(params![CASH_ENTRY.label, scope.book_id, reference])
+            .map_err(graph)?;
+        while let Some(row) = rows.next().map_err(graph)? {
+            let data: String = row.get(0).map_err(graph)?;
+            if prepayment_cash_amount(&unquote(&data)?).is_some() {
+                return Err(prepayment_cash_reference_in_use());
+            }
         }
     }
-    /// Refused on purpose.
-    ///
-    /// This store answers the semantic doors and nothing else. Keeping the refusal here means the trait's escape hatch
-    /// cannot quietly become this backend's interface: a caller that wants a statement answered would fail loudly here
-    /// instead of becoming a Cypher-shaped dependency of a database that has none.
-    fn run(&self, _statement: crate::Statement<'_>) -> Result<Vec<Value>, StoreError> {
-        Err(StoreError::Graph(
-            "the device store answers operations, not statements".into(),
-        ))
+    if let Some(cash) = &payment.cash {
+        let code = crate::read::field(cash, "bank_account");
+        let mut statement = transaction
+            .prepare(
+                "SELECT id, props FROM records WHERE kind = ?1 AND book_id = ?2
+             AND json_extract(props, '$.account_code') = ?3 LIMIT 2",
+            )
+            .map_err(graph)?;
+        let accounts = statement
+            .query_map(
+                params![CASH_BANK_ACCOUNT.label, scope.book_id, code],
+                |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+            )
+            .map_err(graph)?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(graph)?;
+        let [(id, stored)] = accounts.as_slice() else {
+            return Err(missing_expense_cash_account());
+        };
+        let mut account = unquote(stored)?;
+        account["current_balance"] = expense_cash_balance(&account, cash, &payment.receipt, kind)?;
+        transaction
+            .execute(
+                "UPDATE records SET props = ?1 WHERE kind = ?2 AND book_id = ?3 AND id = ?4",
+                params![
+                    account.to_string(),
+                    CASH_BANK_ACCOUNT.label,
+                    scope.book_id,
+                    id
+                ],
+            )
+            .map_err(graph)?;
+        insert_one(transaction, CASH_ENTRY.label, cash)?;
+        insert_edge(transaction, &scope.user_id, CASH_ENTRY.edge, id_of(cash)?)?;
     }
+    insert_one(transaction, kind.label, &payment.receipt)?;
+    insert_edge(
+        transaction,
+        &scope.user_id,
+        kind.edge,
+        id_of(&payment.receipt)?,
+    )
+}
 
-    fn store_create(
-        &self,
-        kind: RecordKind,
-        scope: &BookScope,
-        props: Value,
-    ) -> Result<Value, StoreError> {
-        let connection = self.lock()?;
-        insert_one(&connection, kind.label, &props)?;
-        insert_edge(&connection, &scope.user_id, kind.edge, id_of(&props)?)?;
-        Ok(props)
+fn commit_opening_balance(
+    transaction: &Connection,
+    scope: &BookScope,
+    receipt: &Value,
+) -> Result<(), StoreError> {
+    let exists: bool = transaction
+        .query_row(
+            "SELECT EXISTS (SELECT 1 FROM records WHERE kind = ?1 AND book_id = ?2)",
+            params![OPENING_BALANCE.label, scope.book_id],
+            |row| row.get(0),
+        )
+        .map_err(graph)?;
+    if exists {
+        return Err(opening_balance_exists());
     }
+    insert_one(transaction, OPENING_BALANCE.label, receipt)?;
+    insert_edge(
+        transaction,
+        &scope.user_id,
+        OPENING_BALANCE.edge,
+        id_of(receipt)?,
+    )
+}
 
-    fn store_create_with_children(
+fn commit_accrual_reversal(
+    transaction: &Connection,
+    scope: &BookScope,
+    expected: &Value,
+    reversal: &Value,
+) -> Result<Value, StoreError> {
+    let id = id_of(expected)?;
+    let mut record =
+        owned(transaction, ACCRUAL.label, &scope.book_id, id)?.ok_or_else(accrual_changed)?;
+    if &record != expected {
+        return Err(accrual_changed());
+    }
+    record["reversal_entry_id"] = reversal["id"].clone();
+    record["reversed_on"] = reversal["entry_date"].clone();
+    let updated = transaction
+        .execute(
+            "UPDATE records SET props = ?1 WHERE kind = ?2 AND book_id = ?3 AND id = ?4",
+            params![record.to_string(), ACCRUAL.label, scope.book_id, id],
+        )
+        .map_err(graph)?;
+    if updated != 1 {
+        return Err(accrual_changed());
+    }
+    Ok(record)
+}
+
+fn commit_prepayment_release(
+    transaction: &Connection,
+    scope: &BookScope,
+    id: &str,
+    period: &str,
+    entry: &Value,
+    lines: &[Value],
+) -> Result<Value, StoreError> {
+    let record = owned(transaction, PREPAYMENT.label, &scope.book_id, id)?
+        .ok_or_else(prepayment_release_changed)?;
+    let updated = apply_prepayment_release(record, period, entry, lines)?;
+    let changed = transaction
+        .execute(
+            "UPDATE records SET props = ?1 WHERE kind = ?2 AND book_id = ?3 AND id = ?4",
+            params![updated.to_string(), PREPAYMENT.label, scope.book_id, id],
+        )
+        .map_err(graph)?;
+    if changed != 1 {
+        return Err(prepayment_release_changed());
+    }
+    Ok(updated)
+}
+
+fn commit_depreciation(
+    transaction: &Connection,
+    scope: &BookScope,
+    expected: &Value,
+    journal_id: &str,
+) -> Result<Value, StoreError> {
+    let id = id_of(expected)?;
+    let mut record = owned(transaction, DEPRECIATION_ENTRY.label, &scope.book_id, id)?
+        .ok_or_else(depreciation_changed)?;
+    if &record != expected {
+        return Err(depreciation_changed());
+    }
+    let duplicate: bool = transaction.query_row(
+        "SELECT EXISTS (SELECT 1 FROM records WHERE kind = ?1 AND book_id = ?2 AND id <> ?3
+                         AND json_extract(props, '$.asset_id') = ?4 AND json_extract(props, '$.period') = ?5)",
+        params![DEPRECIATION_ENTRY.label, scope.book_id, id, read::field(expected, "asset_id"), read::field(expected, "period")],
+        |row| row.get(0),
+    ).map_err(graph)?;
+    if duplicate {
+        return Err(duplicate_depreciation());
+    }
+    record["journal_entry_id"] = json!(journal_id);
+    let updated = transaction
+        .execute(
+            "UPDATE records SET props = ?1 WHERE kind = ?2 AND book_id = ?3 AND id = ?4",
+            params![
+                record.to_string(),
+                DEPRECIATION_ENTRY.label,
+                scope.book_id,
+                id
+            ],
+        )
+        .map_err(graph)?;
+    if updated != 1 {
+        return Err(depreciation_changed());
+    }
+    Ok(record)
+}
+
+fn consume_draft(
+    transaction: &Connection,
+    scope: &BookScope,
+    id: &str,
+    expected: &Value,
+) -> Result<(), StoreError> {
+    let mut draft =
+        owned(transaction, JOURNAL_DRAFT.label, &scope.book_id, id)?.ok_or_else(draft_changed)?;
+    draft["lines"] = Value::Array(children_of(transaction, JOURNAL_DRAFT_LINE, id)?);
+    if &draft != expected {
+        return Err(draft_changed());
+    }
+    for line in draft["lines"].as_array().into_iter().flatten() {
+        delete_owned(transaction, JOURNAL_DRAFT_LINE, scope, id_of(line)?)?;
+    }
+    delete_owned(transaction, JOURNAL_DRAFT, scope, id)
+}
+
+fn delete_owned(
+    transaction: &Connection,
+    kind: RecordKind,
+    scope: &BookScope,
+    id: &str,
+) -> Result<(), StoreError> {
+    let removed = transaction
+        .execute(
+            "DELETE FROM records WHERE kind = ?1 AND id = ?2 AND book_id = ?3",
+            params![kind.label, id, scope.book_id],
+        )
+        .map_err(graph)?;
+    if removed == 0 {
+        return Err(StoreError::NotFound);
+    }
+    transaction
+        .execute(
+            "DELETE FROM edges WHERE from_id = ?1 OR to_id = ?1",
+            params![id],
+        )
+        .map_err(graph)?;
+    Ok(())
+}
+
+fn check_journal_identity(
+    transaction: &Connection,
+    scope: &BookScope,
+    props: &Value,
+    children: &[Value],
+    unique_reference: bool,
+) -> Result<(), StoreError> {
+    if let Some((source, reference)) = journal_reference(props, unique_reference) {
+        let taken: bool = transaction.query_row(
+            "SELECT EXISTS (SELECT 1 FROM records
+                 WHERE kind = 'JournalEntry' AND book_id = ?1
+                   AND json_extract(props, '$.source_module') = ?2 AND json_extract(props, '$.reference_number') = ?3)",
+            params![scope.book_id, source, reference],
+            |row| row.get(0),
+        ).map_err(graph)?;
+        if taken {
+            return Err(journal_reference_taken());
+        }
+    }
+    if let Some(original_id) = journal_reversal(props) {
+        let original = owned(
+            transaction,
+            JOURNAL_ENTRY.label,
+            &scope.book_id,
+            original_id,
+        )?;
+        if !original.is_some_and(|entry| crate::read::field(&entry, "status") == "posted") {
+            return Err(journal_reversal_original_missing());
+        }
+        let reversed: bool = transaction.query_row(
+            "SELECT EXISTS (SELECT 1 FROM records
+             WHERE kind = 'JournalEntry' AND book_id = ?1 AND json_extract(props, '$.reverses_entry_id') = ?2)",
+            params![scope.book_id, original_id],
+            |row| row.get(0),
+        ).map_err(graph)?;
+        if reversed {
+            return Err(journal_already_reversed());
+        }
+        let original_lines = children_of(transaction, JOURNAL_LINE, original_id)?;
+        verify_journal_reversal(&scope.book_id, &original_lines, children)?;
+    }
+    Ok(())
+}
+
+impl SqliteGraph {
+    fn create_family(
         &self,
         kind: RecordKind,
         scope: &BookScope,
         props: Value,
         child: RecordKind,
         children: Vec<Value>,
+        write: FamilyWrite<'_>,
     ) -> Result<Value, StoreError> {
         let mut connection = self.lock()?;
         // ONE transaction: an entry without its lines, or lines that are not postings, is a state a ledger may not exist in
-        let transaction = connection.transaction().map_err(graph)?;
+        let predecessor = journal_predecessor(kind, &props);
+        let transaction = if predecessor.is_some() {
+            // Reserve SQLite's writer before reading, including across separate connections.
+            connection.transaction_with_behavior(TransactionBehavior::Immediate)
+        } else {
+            connection.transaction()
+        }
+        .map_err(graph)?;
+        if let Some(predecessor) = predecessor {
+            if let FamilyWrite::Journal {
+                unique_reference, ..
+            } = write
+            {
+                if journal_tip(&transaction, scope)? != predecessor {
+                    return Err(journal_predecessor_consumed());
+                }
+                check_journal_identity(&transaction, scope, &props, &children, unique_reference)?;
+            }
+            if let Some(month) = journal_month(&props) {
+                if period_is_closed(&transaction, scope, &month)? {
+                    return Err(journal_period_closed(&month));
+                }
+            }
+            let consumed: bool = transaction.query_row(
+                "SELECT EXISTS (SELECT 1 FROM records
+                 WHERE kind = 'JournalEntry' AND book_id = ?1 AND json_extract(props, '$.prev_hash') = ?2)",
+                params![scope.book_id, predecessor],
+                |row| row.get(0),
+            ).map_err(graph)?;
+            if consumed {
+                return Err(journal_predecessor_consumed());
+            }
+        }
         let parent = id_of(&props)?.to_owned();
+        if let FamilyWrite::Journal {
+            draft: Some(draft), ..
+        } = write
+        {
+            consume_draft(&transaction, scope, &parent, draft)?;
+        }
         insert_one(&transaction, kind.label, &props)?;
         insert_edge(&transaction, &scope.user_id, kind.edge, &parent)?;
         for line in &children {
@@ -278,10 +610,194 @@ impl Graph for SqliteGraph {
                 }
             }
         }
+        if let FamilyWrite::Journal {
+            receipt: Some(receipt),
+            ..
+        } = write
+        {
+            let saved = match receipt {
+                PostingReceipt::Expense(expense) => {
+                    commit_payment(&transaction, scope, expense, EXPENSES_JOURNAL)?;
+                    expense.receipt.clone()
+                }
+                PostingReceipt::Prepayment(payment) => {
+                    commit_payment(&transaction, scope, payment, PREPAYMENT)?;
+                    payment.receipt.clone()
+                }
+                PostingReceipt::OpeningBalance(opening) => {
+                    commit_opening_balance(&transaction, scope, opening)?;
+                    opening.clone()
+                }
+                PostingReceipt::Depreciation(register) => {
+                    commit_depreciation(&transaction, scope, register, &parent)?
+                }
+                PostingReceipt::Accrual(accrual) => {
+                    insert_one(&transaction, ACCRUAL.label, accrual)?;
+                    insert_edge(&transaction, &scope.user_id, ACCRUAL.edge, id_of(accrual)?)?;
+                    accrual.clone()
+                }
+                PostingReceipt::PrepaymentRelease {
+                    prepayment_id,
+                    period,
+                } => commit_prepayment_release(
+                    &transaction,
+                    scope,
+                    prepayment_id,
+                    period,
+                    &props,
+                    &children,
+                )?,
+                PostingReceipt::AccrualReversal(accrual) => {
+                    commit_accrual_reversal(&transaction, scope, accrual, &props)?
+                }
+            };
+            transaction.commit().map_err(graph)?;
+            return Ok(saved);
+        }
         transaction.commit().map_err(graph)?;
         let mut answer = props;
         answer["lines"] = Value::Array(children);
         Ok(answer)
+    }
+}
+
+impl Graph for SqliteGraph {
+    fn capabilities(&self) -> crate::Capabilities {
+        crate::Capabilities {
+            name: "sqlite",
+            edges: true,
+            transactions: true,
+        }
+    }
+    /// Refused on purpose.
+    ///
+    /// This store answers the semantic doors and nothing else. Keeping the refusal here means the trait's escape hatch
+    /// cannot quietly become this backend's interface: a caller that wants a statement answered would fail loudly here
+    /// instead of becoming a Cypher-shaped dependency of a database that has none.
+    fn run(&self, _statement: crate::Statement<'_>) -> Result<Vec<Value>, StoreError> {
+        Err(StoreError::Graph(
+            "the device store answers operations, not statements".into(),
+        ))
+    }
+
+    fn store_restore_prepayment_register(
+        &self,
+        scope: &BookScope,
+        repair: PrepaymentRegisterRestore,
+    ) -> Result<Value, StoreError> {
+        let journal_id = id_of(&repair.journal)?;
+        let cash_id = id_of(&repair.cash)?;
+        let reference = crate::read::field(&repair.receipt, "reference_number");
+        let release_prefix = format!("PRE-{reference}-");
+        let mut connection = self.lock()?;
+        let transaction = connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(graph)?;
+        let mut journal = owned(
+            &transaction,
+            JOURNAL_ENTRY.label,
+            &scope.book_id,
+            journal_id,
+        )?
+        .ok_or_else(prepayment_restore_changed)?;
+        journal["lines"] = Value::Array(children_of(&transaction, JOURNAL_LINE, journal_id)?);
+        let cash = owned(&transaction, CASH_ENTRY.label, &scope.book_id, cash_id)?
+            .ok_or_else(prepayment_restore_changed)?;
+        verify_prepayment_restore(&repair, &journal, &cash)?;
+        let blocked: bool = transaction.query_row(
+            "SELECT EXISTS (SELECT 1 FROM records WHERE book_id = ?1 AND (
+                (kind = 'Prepayment' AND (json_extract(props, '$.reference_number') = ?2
+                    OR json_extract(props, '$.journal_entry_id') = ?3 OR json_extract(props, '$.cash_entry_id') = ?4))
+                OR (kind = 'JournalEntry' AND (json_extract(props, '$.reverses_entry_id') = ?3
+                    OR (json_extract(props, '$.source_module') = 'PrepaymentsJournal'
+                        AND substr(json_extract(props, '$.reference_number'), 1, length(?5)) = ?5)))
+                OR (kind = 'CashEntry' AND id <> ?4 AND json_extract(props, '$.voucher_number') = ?2
+                    AND (json_extract(props, '$.journal_entry_id') = ?3
+                        OR json_extract(props, '$.entry_date') = ?6))
+            ))",
+            params![scope.book_id, reference, journal_id, cash_id, release_prefix,
+                crate::read::field(&cash, "entry_date")],
+            |row| row.get(0),
+        ).map_err(graph)?;
+        if blocked {
+            return Err(prepayment_restore_changed());
+        }
+        insert_one(&transaction, PREPAYMENT.label, &repair.receipt)?;
+        insert_edge(
+            &transaction,
+            &scope.user_id,
+            PREPAYMENT.edge,
+            id_of(&repair.receipt)?,
+        )?;
+        transaction.commit().map_err(graph)?;
+        Ok(repair.receipt)
+    }
+
+    fn store_create(
+        &self,
+        kind: RecordKind,
+        scope: &BookScope,
+        props: Value,
+    ) -> Result<Value, StoreError> {
+        let mut connection = self.lock()?;
+        if let Some(month) = closes_month(kind, &props) {
+            let transaction = connection
+                .transaction_with_behavior(TransactionBehavior::Immediate)
+                .map_err(graph)?;
+            if period_is_closed(&transaction, scope, month)? {
+                return Err(journal_period_closed(month));
+            }
+            insert_one(&transaction, kind.label, &props)?;
+            insert_edge(&transaction, &scope.user_id, kind.edge, id_of(&props)?)?;
+            transaction.commit().map_err(graph)?;
+        } else {
+            insert_one(&connection, kind.label, &props)?;
+            insert_edge(&connection, &scope.user_id, kind.edge, id_of(&props)?)?;
+        }
+        Ok(props)
+    }
+
+    fn store_create_with_children(
+        &self,
+        kind: RecordKind,
+        scope: &BookScope,
+        props: Value,
+        child: RecordKind,
+        children: Vec<Value>,
+    ) -> Result<Value, StoreError> {
+        self.create_family(kind, scope, props, child, children, FamilyWrite::Record)
+    }
+
+    fn store_journal_tip(&self, scope: &BookScope) -> Result<String, StoreError> {
+        let connection = self.lock()?;
+        journal_tip(&connection, scope)
+    }
+
+    fn supports_atomic_posting_receipts(&self) -> bool {
+        true
+    }
+
+    fn store_append_journal(
+        &self,
+        scope: &BookScope,
+        props: Value,
+        lines: Vec<Value>,
+        unique_reference: bool,
+        draft: Option<&Value>,
+        receipt: Option<PostingReceipt>,
+    ) -> Result<Value, StoreError> {
+        self.create_family(
+            JOURNAL_ENTRY,
+            scope,
+            props,
+            JOURNAL_LINE,
+            lines,
+            FamilyWrite::Journal {
+                unique_reference,
+                draft,
+                receipt: receipt.as_ref(),
+            },
+        )
     }
 
     fn store_get(
@@ -383,21 +899,7 @@ impl Graph for SqliteGraph {
     ) -> Result<(), StoreError> {
         let mut connection = self.lock()?;
         let transaction = connection.transaction().map_err(graph)?;
-        let removed = transaction
-            .execute(
-                "DELETE FROM records WHERE kind = ?1 AND id = ?2 AND book_id = ?3",
-                params![kind.label, id, scope.book_id],
-            )
-            .map_err(graph)?;
-        if removed == 0 {
-            return Err(StoreError::NotFound);
-        }
-        transaction
-            .execute(
-                "DELETE FROM edges WHERE from_id = ?1 OR to_id = ?1",
-                params![id],
-            )
-            .map_err(graph)?;
+        delete_owned(&transaction, kind, scope, id)?;
         transaction.commit().map_err(graph)?;
         Ok(())
     }

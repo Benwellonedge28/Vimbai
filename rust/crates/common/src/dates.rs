@@ -11,6 +11,27 @@
 //! day part is taken and the days are counted from it. A date that cannot be read has no day, so a caller
 //! can tell a missing date from the epoch rather than being handed a silent zero.
 
+/// The calendar month written in a business date, with the day and time ignored.
+pub fn month_of(date: &str) -> Option<String> {
+    let date = date.trim();
+    let mut parts = date.split('-');
+    let year = parts.next()?;
+    let month = parts.next()?;
+    if year.len() != 4 || month.len() != 2 {
+        return None;
+    }
+    if !year.chars().all(|digit| digit.is_ascii_digit())
+        || !month.chars().all(|digit| digit.is_ascii_digit())
+    {
+        return None;
+    }
+    let month_number: u32 = month.parse().ok()?;
+    if !(1..=12).contains(&month_number) {
+        return None;
+    }
+    Some(format!("{year}-{month}"))
+}
+
 /// The day part of a date written `YYYY-MM-DD...`, as a count of days from 1970-01-01.
 pub fn day_of(value: &str) -> Option<i64> {
     let text = value.trim();
