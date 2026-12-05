@@ -1,0 +1,1814 @@
+Worked for 25s
+
+### Vimbai Accounting — Comprehensive System Design
+
+Objective: Production-grade, universal, continuous accounting infrastructure.
+
+The accounting crate must become Vimbai's authoritative accounting-domain engine, capable of serving individuals, households, businesses, financial institutions, nonprofit organisations, governments and international organisations without requiring separate accounting engines for each category.
+
+It must expand the existing implementation rather than introduce a competing accounting crate, and must not duplicate the responsibilities of `ledger-core` or other crates.
+
+### 1\. Repository discovery
+
+I accessed the actual Vimbai repository through the Mukandara Repository Manager.
+
+| Property                | Verified value                                 |
+| ----------------------- | ---------------------------------------------- |
+| Repository              | Benwellonedge28/Vimbai                         |
+| Commit                  | eab5e732e9ac188c60499f9ece125d0e23717c7d       |
+| Existing crate          | rust/crates/domains/accounting/                |
+| Directory entries       | 48                                             |
+| Architecture approach   | Expand and restructure existing implementation |
+| Target                  | Production readiness                           |
+| Implementation language | Safe Rust                                      |
+
+The existing crate contains substantial implementations covering bookkeeping, accruals, financial statements, taxation, foreign currency, revenue recognition, depreciation, reconciliation, subsidiary journals, company accounting, fund accounting and other accounting functions.
+
+The requirements recovered from the ACCOUNT discussion include:
+
+* Continuous accounting without waiting for month-end or year-end.
+
+* Financial statements available for arbitrary dates and times.
+
+* End-to-end transaction processing.
+
+* Universal accounting principles and configurable accounting standards.
+
+* Scalability without arbitrary hardcoded limits.
+
+* Correctness, resilience, concurrency and security.
+
+* Clear separation between accounting-domain decisions and ledger integrity.
+
+* Expansion of existing functionality rather than unnecessary replacement.
+
+The recovered discussion also identifies previous concerns about truncated ledger queries, non-atomic revenue recognition and insufficient compliance evidence. These require verification against the pinned repository revision before being treated as current defects.
+
+### 2\. Fundamental architectural mandate
+
+Vimbai Accounting shall implement continuous, event-driven, policy-governed accounting, rather than accounting that depends on periodic batch processing.
+
+A financial period is a reporting and governance boundary. It must not be a prerequisite for calculating financial results.
+
+Once a transaction is successfully committed, all affected accounting information must become available through a consistent ledger revision.
+
+Where approvals, evidence, exchange rates or other required information are missing, Vimbai must explicitly indicate that the transaction remains pending. It must never silently treat an incomplete transaction as posted.
+
+### 3\. Ownership and separation of responsibilities
+
+The accounting crate must determine what a transaction means financially, while ledger-core determines whether the resulting financial recording satisfies ledger integrity requirements.
+
+| Component                      | Authoritative responsibility                                                             |
+| ------------------------------ | ---------------------------------------------------------------------------------------- |
+| Accounting                     | Accounting principles, recognition, measurement, classification and financial statements |
+| Ledger-core                    | Double-entry invariants, journal integrity, canonical commitments and posting validation |
+| Database infrastructure        | Durable storage, database transactions, isolation and recovery                           |
+| Security                       | Authentication, authorisation, security policies and cryptographic services              |
+| Inventory domain               | Physical quantities, inventory movements and operational stock records                   |
+| Payroll domain, where provided | Employee records, remuneration and payroll operations                                    |
+| Tax services, where provided   | Jurisdiction-specific tax determination and regulatory operations                        |
+| Analytics                      | General financial analysis, forecasting and analytical infrastructure                    |
+| Intelligence                   | Recommendations, intelligent assistance and inference                                    |
+| Multimodal                     | Document extraction, OCR and evidence capture                                            |
+| Synchronisation                | Replication, transport and distributed synchronisation                                   |
+| Monetisation                   | Subscription and feature entitlements                                                    |
+| Accounting                     | Financial treatment of information received from these components                        |
+
+The neighbouring component responsibilities above are architectural boundaries, not a claim that every corresponding crate has been verified at the current commit.
+
+### 3.1 Accounting must own
+
+* Accounting principles and policy interpretation.
+
+* Chart of accounts and financial account classification.
+
+* Accounting treatment of economic events.
+
+* Recognition and derecognition.
+
+* Measurement and remeasurement.
+
+* Accounting schedules.
+
+* Posting-intent generation.
+
+* Financial statement semantics.
+
+* Accounting reconciliation.
+
+* Consolidation and elimination accounting.
+
+* Accounting period governance.
+
+* Accounting compliance evaluation.
+
+* Financial disclosures and explanatory notes.
+
+### 3.2 Accounting must not own
+
+Database engines, cryptographic algorithms, authentication systems, network protocols, payment processing, general-purpose AI engines, physical inventory management, independent ledger implementations or duplicated monetary arithmetic primitives.
+
+### 4\. Existing repository structure
+
+The following structure was verified directly against the repository tree.
+
+```text
+rust/crates/domains/accounting/
+├── Cargo.toml
+├── assets/
+│   └── accounting-standards.json
+└── src/
+    ├── lib.rs
+    ├── accruals.rs
+    ├── aged_payables.rs
+    ├── aged_receivables.rs
+    ├── ageing.rs
+    ├── bad_debts.rs
+    ├── balance_sheet.rs
+    ├── bank_reconciliation.rs
+    ├── bookkeeping.rs
+    ├── cash_flow.rs
+    ├── cash_flow_schedule.rs
+    ├── cashbook.rs
+    ├── chart.rs
+    ├── company_accounting.rs
+    ├── departments.rs
+    ├── depreciation.rs
+    ├── document_currency.rs
+    ├── doubtful_debts.rs
+    ├── exchange.rs
+    ├── expenses.rs
+    ├── facts.rs
+    ├── find.rs
+    ├── fund_accounting.rs
+    ├── fx_balances.rs
+    ├── fx_revaluation.rs
+    ├── fx_settlement.rs
+    ├── ifrs_reports.rs
+    ├── intercompany.rs
+    ├── ledger_book.rs
+    ├── measures.rs
+    ├── opening_balances.rs
+    ├── payroll.rs
+    ├── periods.rs
+    ├── progress.rs
+    ├── revenue_recognition.rs
+    ├── standards.rs
+    ├── stock_adjustments.rs
+    ├── subsidiary_journals.rs
+    ├── suspense.rs
+    ├── tax.rs
+    ├── tax_ledger.rs
+    ├── taxes.rs
+    ├── trading_account.rs
+    └── year_end_close.rs
+```
+
+Several existing files are sufficiently large to justify decomposition into focused modules.
+
+### Selected existing source file sizes
+
+Verified repository blob sizes, decimal KB
+
+ledger_book.rs
+
+119.8 KB
+
+subsidiary_journals.rs
+
+110.5 KB
+
+accruals.rs
+
+77.5 KB
+
+taxes.rs
+
+50.7 KB
+
+departments.rs
+
+48.2 KB
+
+cashbook.rs
+
+46.8 KB
+
+bookkeeping.rs
+
+44.8 KB
+
+company_accounting.rs
+
+42.3 KB
+
+File size alone does not establish poor implementation quality. However, decomposition should improve maintainability, independent testing and responsibility isolation.
+
+### 5\. Proposed expanded directory structure
+
+The following is the target architecture, not a representation of files that already exist.
+
+Existing functionality must be preserved and migrated incrementally, with compatibility maintained until consumers have been reconciled.
+
+### 5.1 Crate foundation
+
+```text
+accounting/
+├── Cargo.toml
+├── README.md
+├── DESIGN.md
+├── CHANGELOG.md
+├── assets/
+├── contracts/
+├── docs/
+├── src/
+├── tests/
+├── benches/
+└── examples/
+```
+
+```text
+src/
+├── lib.rs
+├── error.rs
+├── foundation/
+│   ├── mod.rs
+│   ├── context.rs
+│   ├── identifiers.rs
+│   ├── accounting_basis.rs
+│   ├── effective_time.rs
+│   ├── reporting_scope.rs
+│   ├── policy_reference.rs
+│   ├── evidence_reference.rs
+│   ├── capabilities.rs
+│   └── outcomes.rs
+├── contracts/
+│   ├── mod.rs
+│   ├── commands.rs
+│   ├── queries.rs
+│   ├── events.rs
+│   ├── posting_intent.rs
+│   ├── posting_receipt.rs
+│   ├── report_snapshot.rs
+│   └── compatibility.rs
+└── ports/
+    ├── mod.rs
+    ├── ledger.rs
+    ├── persistence.rs
+    ├── authorisation.rs
+    ├── currency.rs
+    ├── evidence.rs
+    ├── clock.rs
+    ├── resource_budget.rs
+    └── domain_events.rs
+```
+
+These ports must reuse existing workspace contracts wherever available. They must not introduce competing implementations of shared infrastructure.
+
+### 5.2 Accounting principles
+
+Accounting principles deserve a dedicated first-class directory rather than being scattered across bookkeeping and reporting implementations.
+
+```text
+src/principles/
+├── mod.rs
+├── registry.rs
+├── applicability.rs
+├── evaluation.rs
+├── conflicts.rs
+├── precedence.rs
+├── evidence.rs
+├── conceptual_framework/
+│   ├── mod.rs
+│   ├── reporting_entity.rs
+│   ├── economic_resources.rs
+│   ├── obligations.rs
+│   ├── equity.rs
+│   ├── income.rs
+│   └── expenses.rs
+├── assumptions/
+│   ├── mod.rs
+│   ├── going_concern.rs
+│   ├── accrual_basis.rs
+│   ├── cash_basis.rs
+│   ├── economic_entity.rs
+│   ├── monetary_unit.rs
+│   └── periodicity.rs
+├── recognition/
+│   ├── mod.rs
+│   ├── assets.rs
+│   ├── liabilities.rs
+│   ├── equity.rs
+│   ├── revenue.rs
+│   ├── expenses.rs
+│   ├── probability.rs
+│   └── derecognition.rs
+├── measurement/
+│   ├── mod.rs
+│   ├── historical_cost.rs
+│   ├── fair_value.rs
+│   ├── amortised_cost.rs
+│   ├── present_value.rs
+│   ├── current_cost.rs
+│   ├── recoverable_amount.rs
+│   └── estimation_uncertainty.rs
+├── qualitative/
+│   ├── mod.rs
+│   ├── relevance.rs
+│   ├── faithful_representation.rs
+│   ├── comparability.rs
+│   ├── verifiability.rs
+│   ├── timeliness.rs
+│   └── understandability.rs
+├── conventions/
+│   ├── mod.rs
+│   ├── materiality.rs
+│   ├── consistency.rs
+│   ├── prudence.rs
+│   ├── substance_over_form.rs
+│   ├── expense_attribution.rs
+│   └── full_disclosure.rs
+└── presentation/
+    ├── mod.rs
+    ├── aggregation.rs
+    ├── offsetting.rs
+    ├── classification.rs
+    ├── comparative_information.rs
+    └── disclosure_requirements.rs
+```
+
+Principles must be executable accounting rules where practical, not merely educational text.
+
+For example, `revenue.rs` determines whether revenue recognition criteria are satisfied. `measurement/` determines the applicable amount. The posting workflow converts the resulting accounting decision into a posting intent.
+
+Ledger-core remains responsible for enforcing the underlying journal invariants.
+
+### 5.3 Accounting standards
+
+Expand the existing `standards.rs` and `accounting-standards.json`.
+
+```text
+src/standards/
+├── mod.rs
+├── registry.rs
+├── framework.rs
+├── applicability.rs
+├── effective_dates.rs
+├── versioning.rs
+├── jurisdiction.rs
+├── transitions.rs
+├── interpretation.rs
+├── requirements.rs
+├── compliance/
+│   ├── mod.rs
+│   ├── evaluator.rs
+│   ├── evidence.rs
+│   ├── findings.rs
+│   ├── exceptions.rs
+│   ├── disclosures.rs
+│   └── assessment.rs
+├── frameworks/
+│   ├── mod.rs
+│   ├── ifrs/
+│   │   ├── mod.rs
+│   │   ├── recognition.rs
+│   │   ├── measurement.rs
+│   │   ├── presentation.rs
+│   │   ├── disclosures.rs
+│   │   └── transitions.rs
+│   ├── ifrs_for_smes/
+│   │   ├── mod.rs
+│   │   ├── requirements.rs
+│   │   └── simplifications.rs
+│   ├── ipsas/
+│   │   ├── mod.rs
+│   │   ├── public_sector.rs
+│   │   ├── non_exchange_revenue.rs
+│   │   └── presentation.rs
+│   ├── national_gaap/
+│   │   ├── mod.rs
+│   │   ├── registry.rs
+│   │   └── local_requirements.rs
+│   └── special_purpose/
+│       ├── mod.rs
+│       ├── cash_basis.rs
+│       ├── personal.rs
+│       └── contractual.rs
+└── validation/
+    ├── mod.rs
+    ├── completeness.rs
+    ├── consistency.rs
+    └── rule_conflicts.rs
+```
+
+Vimbai must support multiple frameworks without rewriting its accounting engine.
+
+Accounting standards must have version identifiers, effective dates, jurisdictional applicability, transition provisions and verifiable provenance.
+
+Compliance results must distinguish:
+
+| Result                | Meaning                                        |
+| --------------------- | ---------------------------------------------- |
+| Compliant             | Applicable requirement evaluated and satisfied |
+| Noncompliant          | Requirement evaluated and failed               |
+| Not applicable        | Requirement does not apply                     |
+| Insufficient evidence | Compliance cannot be established               |
+| Not evaluated         | Evaluation has not been completed              |
+| Requires judgement    | Authorised professional judgement is necessary |
+
+Vimbai must never claim IFRS or IPSAS compliance merely because a report was generated.
+
+### 5.4 Accounting policies
+
+```text
+src/policies/
+├── mod.rs
+├── registry.rs
+├── book_policy.rs
+├── organisation_policy.rs
+├── inheritance.rs
+├── resolution.rs
+├── validation.rs
+├── versioning.rs
+├── effective_dates.rs
+├── approval_requirements.rs
+├── exceptions.rs
+├── changes.rs
+├── estimates.rs
+├── retrospective_application.rs
+├── prospective_application.rs
+└── defaults.rs
+```
+
+Policies determine how applicable standards and accounting principles are applied to a particular Book.
+
+A personal Book must not be forced to use the same accounting complexity as a multinational corporation.
+
+### 5.5 Chart of accounts
+
+Expand `chart.rs`.
+
+```text
+src/chart/
+├── mod.rs
+├── account.rs
+├── classification.rs
+├── normal_balance.rs
+├── hierarchy/
+│   ├── mod.rs
+│   ├── tree.rs
+│   ├── parentage.rs
+│   ├── cycle_detection.rs
+│   └── aggregation.rs
+├── lifecycle/
+│   ├── mod.rs
+│   ├── creation.rs
+│   ├── activation.rs
+│   ├── deactivation.rs
+│   ├── archival.rs
+│   └── deletion_eligibility.rs
+├── mappings/
+│   ├── mod.rs
+│   ├── financial_statements.rs
+│   ├── tax.rs
+│   ├── consolidation.rs
+│   └── external_chart.rs
+├── templates/
+│   ├── mod.rs
+│   ├── registry.rs
+│   ├── personal.rs
+│   ├── household.rs
+│   ├── commercial.rs
+│   ├── nonprofit.rs
+│   └── public_sector.rs
+└── validation/
+    ├── mod.rs
+    ├── uniqueness.rs
+    ├── posting_eligibility.rs
+    └── historical_usage.rs
+```
+
+Account hierarchies must not have arbitrary fixed depth limits. Traversal must remain cycle-safe and resource-aware.
+
+Accounts referenced by historical transactions must not be destructively deleted.
+
+### 5.6 Economic facts and bookkeeping
+
+Expand `facts.rs` and `bookkeeping.rs`.
+
+```text
+src/facts/
+├── mod.rs
+├── economic_event.rs
+├── business_fact.rs
+├── source.rs
+├── provenance.rs
+├── lifecycle.rs
+├── validation.rs
+├── classification.rs
+├── duplicate_detection.rs
+├── corrections.rs
+└── types/
+    ├── mod.rs
+    ├── sale.rs
+    ├── purchase.rs
+    ├── receipt.rs
+    ├── payment.rs
+    ├── transfer.rs
+    ├── adjustment.rs
+    ├── obligation.rs
+    └── noncash_event.rs
+
+src/bookkeeping/
+├── mod.rs
+├── transaction.rs
+├── workflow.rs
+├── accounting_decision.rs
+├── classification.rs
+├── recognition.rs
+├── measurement.rs
+├── account_resolution.rs
+├── intent_builder.rs
+├── validation.rs
+├── approvals.rs
+├── submission.rs
+├── completion.rs
+├── corrections.rs
+├── pending.rs
+└── exceptions.rs
+```
+
+A business fact must be traceable through every accounting decision to its final ledger posting.
+
+### 5.7 Accounting journals and ledger integration
+
+Expand `ledger_book.rs` and `subsidiary_journals.rs` without introducing another ledger engine.
+
+```text
+src/ledger_book/
+├── mod.rs
+├── service.rs
+├── book_context.rs
+├── posting_gateway.rs
+├── posting_receipts.rs
+├── account_activity.rs
+├── balance_queries.rs
+├── journal_queries.rs
+├── pagination.rs
+├── snapshot_queries.rs
+├── integrity_status.rs
+└── corrections.rs
+
+src/subsidiary_journals/
+├── mod.rs
+├── registry.rs
+├── general_journal.rs
+├── sales_journal.rs
+├── purchases_journal.rs
+├── receipts_journal.rs
+├── payments_journal.rs
+├── returns_journal.rs
+├── adjustment_journal.rs
+├── journal_classification.rs
+└── reconciliation.rs
+```
+
+Subsidiary journals must be accounting classifications or views of authoritative financial records, not competing stores of financial truth.
+
+### 5.8 Continuous accounting
+
+```text
+src/continuous/
+├── mod.rs
+├── coordinator.rs
+├── transaction_lifecycle.rs
+├── dependency_resolution.rs
+├── processing_status.rs
+├── commit_observer.rs
+├── revision.rs
+├── completeness.rs
+├── pending_obligations.rs
+├── schedules/
+│   ├── mod.rs
+│   ├── due_accounting.rs
+│   ├── accrual_schedule.rs
+│   ├── depreciation_schedule.rs
+│   ├── revenue_schedule.rs
+│   ├── remeasurement_schedule.rs
+│   └── catch_up.rs
+├── projections/
+│   ├── mod.rs
+│   ├── coordinator.rs
+│   ├── checkpoints.rs
+│   ├── invalidation.rs
+│   ├── incremental_updates.rs
+│   ├── historical_rebuild.rs
+│   └── reconciliation.rs
+└── consistency/
+    ├── mod.rs
+    ├── snapshot_alignment.rs
+    ├── revision_barriers.rs
+    ├── stale_detection.rs
+    └── completeness_checks.rs
+```
+
+This module is central to the continuous accounting requirement discussed in ACCOUNT.
+
+### Transaction example
+
+A business purchases inventory worth $1,000 on credit and subsequently pays $400.
+
+Illustrative accounting position immediately after each transaction
+
+### Transaction 1 — Inventory purchased
+
+| Account          | Debit  | Credit |
+| ---------------- | ------ | ------ |
+| Inventory        | $1,000 | —      |
+| Accounts payable | —      | $1,000 |
+
+### Transaction 2 — Supplier paid
+
+| Account          | Debit | Credit |
+| ---------------- | ----- | ------ |
+| Accounts payable | $400  | —      |
+| Cash             | —     | $400   |
+
+Inventory increase
+
+### $1,000
+
+Outstanding payable
+
+### $600
+
+Cash movement
+
+### −$400
+
+Net profit impact
+
+### $0
+
+The financial statements, supplier balances, cashbook and applicable accounting schedules must reflect the committed transactions without waiting for the end of the month.
+
+### 5.9 Financial statements and reporting
+
+Expand `balance_sheet.rs`, `cash_flow.rs`, `cash_flow_schedule.rs`, `ifrs_reports.rs` and `trading_account.rs`.
+
+```text
+src/reporting/
+├── mod.rs
+├── request.rs
+├── scope.rs
+├── snapshot.rs
+├── completeness.rs
+├── comparatives.rs
+├── drill_down.rs
+├── provenance.rs
+├── presentation_currency.rs
+├── statements/
+│   ├── mod.rs
+│   ├── financial_position/
+│   │   ├── mod.rs
+│   │   ├── assets.rs
+│   │   ├── liabilities.rs
+│   │   ├── equity.rs
+│   │   └── builder.rs
+│   ├── profit_or_loss/
+│   │   ├── mod.rs
+│   │   ├── revenue.rs
+│   │   ├── cost_of_sales.rs
+│   │   ├── expenses.rs
+│   │   └── builder.rs
+│   ├── comprehensive_income/
+│   │   ├── mod.rs
+│   │   ├── components.rs
+│   │   └── builder.rs
+│   ├── cash_flow/
+│   │   ├── mod.rs
+│   │   ├── direct.rs
+│   │   ├── indirect.rs
+│   │   ├── operating.rs
+│   │   ├── investing.rs
+│   │   ├── financing.rs
+│   │   ├── schedules.rs
+│   │   └── reconciliation.rs
+│   ├── changes_in_equity/
+│   │   ├── mod.rs
+│   │   ├── movements.rs
+│   │   └── builder.rs
+│   └── trading_account/
+│       ├── mod.rs
+│       ├── gross_profit.rs
+│       └── builder.rs
+├── trial_balance/
+│   ├── mod.rs
+│   ├── unadjusted.rs
+│   ├── adjusted.rs
+│   ├── post_closing.rs
+│   └── reconciliation.rs
+├── disclosures/
+│   ├── mod.rs
+│   ├── accounting_policies.rs
+│   ├── estimates.rs
+│   ├── commitments.rs
+│   ├── contingencies.rs
+│   ├── related_parties.rs
+│   └── subsequent_events.rs
+└── validation/
+    ├── mod.rs
+    ├── cross_statement.rs
+    ├── accounting_equation.rs
+    ├── cash_reconciliation.rs
+    └── disclosure_completeness.rs
+```
+
+### Arbitrary reporting intervals
+
+Users must be able to generate financial information for any valid reporting interval.
+
+### Continuous reporting — illustrative interface
+
+MinuteHourDayYear
+
+5 December 2026 · Full day
+
+Revenue
+
+### $12,400
+
+Expenses
+
+### $7,900
+
+Net profit
+
+### $4,500
+
+No period closure required
+
+Demonstration data only; not connected to Vimbai.
+
+Point-in-time statements, such as statements of financial position, must use an as-of timestamp. Flow statements, such as profit or loss, must use a reporting interval.
+
+### 5.10 Temporal accounting
+
+```text
+src/temporal/
+├── mod.rs
+├── economic_time.rs
+├── recognition_time.rs
+├── posting_time.rs
+├── knowledge_time.rs
+├── reporting_time.rs
+├── effective_intervals.rs
+├── historical_queries.rs
+├── backdated_events.rs
+├── late_arrivals.rs
+├── restatements.rs
+└── subsequent_events.rs
+```
+
+Vimbai must distinguish between when an economic event happened, when it was recognised, when it was recorded and when the system became aware of it.
+
+This enables historical reporting both as originally known and as subsequently corrected.
+
+### 5.11 Accounting periods
+
+Expand `periods.rs` and `year_end_close.rs`.
+
+```text
+src/periods/
+├── mod.rs
+├── calendar.rs
+├── fiscal_year.rs
+├── custom_period.rs
+├── lifecycle.rs
+├── status.rs
+├── restrictions.rs
+├── adjustment_periods.rs
+├── reopening.rs
+├── close/
+│   ├── mod.rs
+│   ├── readiness.rs
+│   ├── reconciliation.rs
+│   ├── pending_transactions.rs
+│   ├── outstanding_approvals.rs
+│   ├── required_adjustments.rs
+│   ├── integrity_requirements.rs
+│   └── completion.rs
+└── year_end/
+    ├── mod.rs
+    ├── retained_earnings.rs
+    ├── closing_intents.rs
+    ├── carry_forward.rs
+    ├── opening_validation.rs
+    └── completion.rs
+```
+
+Closing a period must protect approved historical results, satisfy governance requirements and perform applicable closing accounting.
+
+It must not be necessary for calculating current profit, balances or financial statements.
+
+### 5.12 Accruals, prepayments and deferrals
+
+Expand `accruals.rs`.
+
+```text
+src/accruals/
+├── mod.rs
+├── recognition.rs
+├── measurement.rs
+├── schedules.rs
+├── accrued_income/
+│   ├── mod.rs
+│   ├── recognition.rs
+│   └── settlement.rs
+├── accrued_expenses/
+│   ├── mod.rs
+│   ├── recognition.rs
+│   └── settlement.rs
+├── prepayments/
+│   ├── mod.rs
+│   ├── recognition.rs
+│   ├── allocation.rs
+│   └── amortisation.rs
+├── deferred_income/
+│   ├── mod.rs
+│   ├── recognition.rs
+│   └── release.rs
+└── lifecycle/
+    ├── mod.rs
+    ├── adjustments.rs
+    ├── reversals.rs
+    ├── cancellation.rs
+    └── completion.rs
+```
+
+Time-dependent accounting must be recognised according to applicable policies and schedules.
+
+Vimbai must not require a separate physical ledger posting every second merely to support minute-by-minute reporting. Where applicable, deterministic schedule calculations can provide explicitly identified interim adjustments until authoritative posting occurs.
+
+### 5.13 Revenue recognition
+
+Expand `revenue_recognition.rs`.
+
+```text
+src/revenue_recognition/
+├── mod.rs
+├── contract.rs
+├── contract_combination.rs
+├── performance_obligation.rs
+├── transaction_price.rs
+├── variable_consideration.rs
+├── allocation.rs
+├── recognition/
+│   ├── mod.rs
+│   ├── point_in_time.rs
+│   ├── over_time.rs
+│   ├── progress_measurement.rs
+│   └── completion.rs
+├── contract_balances/
+│   ├── mod.rs
+│   ├── contract_assets.rs
+│   ├── contract_liabilities.rs
+│   └── receivables.rs
+├── modifications.rs
+├── refunds.rs
+├── warranties.rs
+├── principal_agent.rs
+├── posting.rs
+└── disclosures.rs
+```
+
+Revenue recognition state and corresponding ledger changes must not become inconsistent because of separate, uncoordinated writes.
+
+### 5.14 Receivables and payables
+
+Expand `aged_receivables.rs`, `aged_payables.rs`, `ageing.rs`, `bad_debts.rs` and `doubtful_debts.rs`.
+
+```text
+src/receivables/
+├── mod.rs
+├── recognition.rs
+├── open_items.rs
+├── allocations.rs
+├── settlements.rs
+├── credit_notes.rs
+├── ageing.rs
+├── impairment/
+│   ├── mod.rs
+│   ├── expected_credit_loss.rs
+│   ├── doubtful_debts.rs
+│   ├── allowances.rs
+│   ├── write_offs.rs
+│   └── recoveries.rs
+└── reconciliation.rs
+
+src/payables/
+├── mod.rs
+├── recognition.rs
+├── open_items.rs
+├── allocations.rs
+├── settlements.rs
+├── debit_notes.rs
+├── ageing.rs
+└── reconciliation.rs
+
+src/ageing/
+├── mod.rs
+├── buckets.rs
+├── due_dates.rs
+├── calculation.rs
+├── configuration.rs
+└── aggregation.rs
+```
+
+Ageing buckets must be configurable. Financial settlement accounting must remain distinct from actual payment execution.
+
+### 5.15 Cash accounting and reconciliation
+
+Expand `cashbook.rs` and `bank_reconciliation.rs`.
+
+```text
+src/cashbook/
+├── mod.rs
+├── receipts.rs
+├── payments.rs
+├── transfers.rs
+├── petty_cash.rs
+├── cash_equivalents.rs
+├── balances.rs
+└── reconciliation.rs
+
+src/reconciliation/
+├── mod.rs
+├── session.rs
+├── matching.rs
+├── tolerances.rs
+├── exceptions.rs
+├── evidence.rs
+├── approval.rs
+├── completion.rs
+├── bank/
+│   ├── mod.rs
+│   ├── statement_items.rs
+│   ├── ledger_items.rs
+│   ├── outstanding_items.rs
+│   ├── deposits_in_transit.rs
+│   └── adjustments.rs
+├── subledger/
+│   ├── mod.rs
+│   ├── receivables.rs
+│   ├── payables.rs
+│   ├── inventory.rs
+│   ├── assets.rs
+│   ├── payroll.rs
+│   └── tax.rs
+└── intercompany/
+    ├── mod.rs
+    ├── matching.rs
+    └── differences.rs
+```
+
+Reconciliation must never alter posted entries directly. Differences requiring correction must produce authorised accounting intents.
+
+### 5.16 Assets and depreciation
+
+Expand `depreciation.rs`.
+
+```text
+src/assets/
+├── mod.rs
+├── recognition.rs
+├── capitalisation.rs
+├── component_accounting.rs
+├── carrying_amount.rs
+├── subsequent_expenditure.rs
+├── depreciation/
+│   ├── mod.rs
+│   ├── method.rs
+│   ├── straight_line.rs
+│   ├── reducing_balance.rs
+│   ├── units_of_production.rs
+│   ├── schedules.rs
+│   ├── useful_life.rs
+│   └── residual_value.rs
+├── amortisation/
+│   ├── mod.rs
+│   ├── intangible_assets.rs
+│   └── schedules.rs
+├── impairment/
+│   ├── mod.rs
+│   ├── indicators.rs
+│   ├── recoverable_amount.rs
+│   ├── recognition.rs
+│   └── reversal.rs
+├── revaluation/
+│   ├── mod.rs
+│   ├── measurement.rs
+│   └── accounting_treatment.rs
+└── disposal/
+    ├── mod.rs
+    ├── derecognition.rs
+    └── gain_or_loss.rs
+```
+
+Operational asset management belongs outside accounting. This module owns the financial treatment of assets.
+
+### 5.17 Inventory accounting
+
+Expand `stock_adjustments.rs`.
+
+```text
+src/inventory_accounting/
+├── mod.rs
+├── recognition.rs
+├── acquisition_cost.rs
+├── conversion_cost.rs
+├── cost_assignment/
+│   ├── mod.rs
+│   ├── fifo.rs
+│   ├── weighted_average.rs
+│   └── specific_identification.rs
+├── valuation/
+│   ├── mod.rs
+│   ├── net_realisable_value.rs
+│   ├── write_downs.rs
+│   └── reversals.rs
+├── cost_of_sales.rs
+├── stock_adjustments.rs
+├── losses.rs
+├── returns.rs
+└── reconciliation.rs
+```
+
+The inventory domain remains authoritative for physical stock. Accounting determines recognised costs, carrying amounts and financial adjustments.
+
+### 5.18 Expenses and cost accounting
+
+Expand `expenses.rs`, `departments.rs` and relevant accounting portions of `measures.rs`.
+
+```text
+src/expenses/
+├── mod.rs
+├── recognition.rs
+├── classification.rs
+├── allocation.rs
+├── reimbursement.rs
+├── capital_or_revenue.rs
+└── adjustments.rs
+
+src/cost_accounting/
+├── mod.rs
+├── cost_objects.rs
+├── cost_centres.rs
+├── profit_centres.rs
+├── direct_costs.rs
+├── indirect_costs.rs
+├── overheads/
+│   ├── mod.rs
+│   ├── pools.rs
+│   ├── allocation_bases.rs
+│   └── absorption.rs
+├── methods/
+│   ├── mod.rs
+│   ├── job_costing.rs
+│   ├── process_costing.rs
+│   ├── activity_based.rs
+│   └── standard_costing.rs
+└── variances/
+    ├── mod.rs
+    ├── material.rs
+    ├── labour.rs
+    └── overhead.rs
+
+src/dimensions/
+├── mod.rs
+├── departments.rs
+├── projects.rs
+├── segments.rs
+├── funds.rs
+├── classification.rs
+├── allocation.rs
+└── aggregation.rs
+```
+
+General forecasting and predictive analytics remain outside the accounting crate.
+
+### 5.19 Foreign currency accounting
+
+Expand `document_currency.rs`, `exchange.rs`, `fx_balances.rs`, `fx_revaluation.rs` and `fx_settlement.rs`.
+
+```text
+src/foreign_currency/
+├── mod.rs
+├── functional_currency.rs
+├── transaction_currency.rs
+├── presentation_currency.rs
+├── document_currency.rs
+├── rates/
+│   ├── mod.rs
+│   ├── selection.rs
+│   ├── effective_date.rs
+│   ├── provenance.rs
+│   └── supersession.rs
+├── recognition/
+│   ├── mod.rs
+│   ├── initial.rs
+│   ├── monetary_items.rs
+│   └── nonmonetary_items.rs
+├── balances.rs
+├── revaluation/
+│   ├── mod.rs
+│   ├── calculation.rs
+│   ├── unrealised.rs
+│   └── accounting_treatment.rs
+├── settlement/
+│   ├── mod.rs
+│   ├── partial.rs
+│   ├── full.rs
+│   └── realised.rs
+└── translation/
+    ├── mod.rs
+    ├── foreign_operations.rs
+    ├── translation_differences.rs
+    └── presentation.rs
+```
+
+Vimbai must not impose two or six decimal places universally. Currency precision, calculation precision, settlement precision and display precision must be distinguished using shared exact monetary types.
+
+### 5.20 Tax accounting
+
+Expand `tax.rs`, `taxes.rs` and `tax_ledger.rs`.
+
+```text
+src/tax_accounting/
+├── mod.rs
+├── tax_classification.rs
+├── recognition.rs
+├── recoverability.rs
+├── tax_accounts.rs
+├── indirect_tax/
+│   ├── mod.rs
+│   ├── input_tax.rs
+│   ├── output_tax.rs
+│   ├── adjustments.rs
+│   └── settlement.rs
+├── income_tax/
+│   ├── mod.rs
+│   ├── current_tax.rs
+│   ├── deferred_tax.rs
+│   ├── temporary_differences.rs
+│   └── tax_losses.rs
+├── withholding.rs
+├── tax_ledger.rs
+├── reconciliation.rs
+└── disclosures.rs
+```
+
+Tax rates, jurisdictions and statutory rules must not be permanently hardcoded into the accounting engine.
+
+### 5.21 Payroll accounting
+
+Expand `payroll.rs`.
+
+```text
+src/payroll_accounting/
+├── mod.rs
+├── payroll_fact.rs
+├── gross_remuneration.rs
+├── deductions.rs
+├── employer_contributions.rs
+├── employee_benefits.rs
+├── accrued_remuneration.rs
+├── payroll_liabilities.rs
+├── cost_allocation.rs
+├── settlement.rs
+├── adjustments.rs
+└── reconciliation.rs
+```
+
+Accounting consumes authorised payroll results. It must not duplicate employee administration or payroll payment infrastructure.
+
+### 5.22 Company and equity accounting
+
+Expand `company_accounting.rs`.
+
+```text
+src/equity/
+├── mod.rs
+├── ownership_contributions.rs
+├── capital_accounts.rs
+├── drawings.rs
+├── share_capital/
+│   ├── mod.rs
+│   ├── issuance.rs
+│   ├── share_premium.rs
+│   ├── repurchases.rs
+│   └── capital_changes.rs
+├── retained_earnings.rs
+├── reserves.rs
+├── distributions.rs
+├── dividends.rs
+└── changes_in_equity.rs
+```
+
+Corporate ownership registries and securities trading are outside the accounting crate.
+
+### 5.23 Fund and public-sector accounting
+
+Expand `fund_accounting.rs`.
+
+```text
+src/fund_accounting/
+├── mod.rs
+├── fund.rs
+├── restricted_funds.rs
+├── unrestricted_funds.rs
+├── endowments.rs
+├── grants/
+│   ├── mod.rs
+│   ├── recognition.rs
+│   ├── conditions.rs
+│   ├── deferred_grants.rs
+│   └── releases.rs
+├── interfund_transactions.rs
+├── fund_balances.rs
+└── reporting.rs
+
+src/public_sector/
+├── mod.rs
+├── appropriations.rs
+├── commitments.rs
+├── encumbrances.rs
+├── non_exchange_revenue.rs
+├── public_assets.rs
+├── transfers.rs
+├── budgetary_accounting.rs
+└── reporting.rs
+```
+
+Budgetary accounting here refers to accounting for authorised appropriations and commitments, not duplicating general budgeting software.
+
+### 5.24 Intercompany and consolidation
+
+Expand `intercompany.rs`.
+
+```text
+src/consolidation/
+├── mod.rs
+├── reporting_group.rs
+├── scope.rs
+├── control_assessment.rs
+├── ownership_interests.rs
+├── account_mapping.rs
+├── policy_alignment.rs
+├── reporting_date_alignment.rs
+├── intercompany/
+│   ├── mod.rs
+│   ├── transactions.rs
+│   ├── balances.rs
+│   ├── matching.rs
+│   └── differences.rs
+├── eliminations/
+│   ├── mod.rs
+│   ├── receivables_payables.rs
+│   ├── income_expenses.rs
+│   ├── unrealised_profit.rs
+│   └── investments.rs
+├── business_combinations/
+│   ├── mod.rs
+│   ├── acquisition_accounting.rs
+│   ├── identifiable_net_assets.rs
+│   └── goodwill.rs
+├── noncontrolling_interests.rs
+├── equity_method.rs
+├── foreign_operations.rs
+├── changes_in_control.rs
+└── consolidated_statements.rs
+```
+
+Consolidation must not modify the underlying independent Books.
+
+### 5.25 Advanced accounting treatments
+
+```text
+src/specialised/
+├── mod.rs
+├── leases/
+│   ├── mod.rs
+│   ├── recognition.rs
+│   ├── lease_liability.rs
+│   ├── right_of_use_asset.rs
+│   ├── modifications.rs
+│   └── disclosures.rs
+├── financial_instruments/
+│   ├── mod.rs
+│   ├── classification.rs
+│   ├── recognition.rs
+│   ├── measurement.rs
+│   ├── impairment.rs
+│   ├── derecognition.rs
+│   └── disclosures.rs
+├── provisions/
+│   ├── mod.rs
+│   ├── recognition.rs
+│   ├── measurement.rs
+│   ├── contingencies.rs
+│   └── settlement.rs
+├── borrowing_costs/
+│   ├── mod.rs
+│   ├── capitalisation.rs
+│   └── expense_recognition.rs
+├── employee_benefits/
+│   ├── mod.rs
+│   ├── short_term.rs
+│   ├── post_employment.rs
+│   └── termination.rs
+├── agriculture/
+│   ├── mod.rs
+│   ├── biological_assets.rs
+│   └── agricultural_produce.rs
+└── hyperinflation/
+    ├── mod.rs
+    ├── applicability.rs
+    ├── price_indices.rs
+    ├── restatement.rs
+    └── disclosures.rs
+```
+
+These are proposed extensions for broader accounting coverage. They have not been established as existing implementations.
+
+### 5.26 Opening balances, suspense and migration
+
+Expand `opening_balances.rs` and `suspense.rs`.
+
+```text
+src/opening_balances/
+├── mod.rs
+├── preparation.rs
+├── account_mapping.rs
+├── validation.rs
+├── supporting_evidence.rs
+├── posting.rs
+└── reconciliation.rs
+
+src/suspense/
+├── mod.rs
+├── recognition.rs
+├── classification.rs
+├── unresolved_items.rs
+├── investigation.rs
+├── clearance.rs
+└── reporting.rs
+
+src/migration/
+├── mod.rs
+├── accounting_mapping.rs
+├── historical_balances.rs
+├── historical_transactions.rs
+├── opening_position.rs
+├── reconciliation.rs
+├── cutover.rs
+└── verification.rs
+```
+
+OCR, document parsing and external system connectors supply evidence to accounting. They must not bypass accounting validation.
+
+### 5.27 Accounting corrections
+
+```text
+src/corrections/
+├── mod.rs
+├── error_classification.rs
+├── current_period.rs
+├── prior_period.rs
+├── reversal_intent.rs
+├── replacement_intent.rs
+├── adjustment_intent.rs
+├── restatement.rs
+├── materiality.rs
+├── disclosure.rs
+└── verification.rs
+```
+
+Accounting determines the required corrective treatment. Ledger-core validates the reversal or replacement against immutable historical entries.
+
+### 5.28 Accounting search, progress and measures
+
+Expand `find.rs`, `progress.rs` and `measures.rs`.
+
+```text
+src/queries/
+├── mod.rs
+├── account_search.rs
+├── transaction_search.rs
+├── accounting_filters.rs
+├── historical_activity.rs
+├── pagination.rs
+└── drill_down.rs
+
+src/progress/
+├── mod.rs
+├── accounting_completion.rs
+├── pending_items.rs
+├── reconciliation_status.rs
+├── compliance_status.rs
+└── reporting_readiness.rs
+
+src/measures/
+├── mod.rs
+├── carrying_amounts.rs
+├── recognised_amounts.rs
+├── accounting_aggregates.rs
+├── gross_profit.rs
+├── net_profit.rs
+└── working_capital_components.rs
+```
+
+Only accounting-derived measures belong here. General-purpose statistical and predictive analysis belongs in analytics.
+
+### 6\. Continuous accounting consistency model
+
+A financial report must identify the authoritative ledger revision from which it was generated.
+
+If a projection has not caught up, Vimbai must either calculate from the authoritative snapshot, wait within an authorised resource budget or explicitly return the earlier revision with its freshness status.
+
+It must not combine inconsistent revisions and present them as one accurate financial statement.
+
+### 7\. Universal accounting scalability
+
+Vimbai must scale from one offline personal Book to multinational organisations operating billions of financial records.
+
+| Deployment                 | Accounting behaviour                           |
+| -------------------------- | ---------------------------------------------- |
+| Personal offline device    | Local accounting and immediate reports         |
+| Household                  | Shared accounting with appropriate permissions |
+| Sole trader                | Cash or accrual accounting                     |
+| Small business             | Receivables, payables, assets and taxation     |
+| Enterprise                 | Multiple departments, entities and currencies  |
+| Financial institution      | Specialised financial instrument accounting    |
+| Government                 | Public-sector and fund accounting              |
+| International organisation | Multi-framework reporting and consolidation    |
+
+All use the same accounting engine with different policies, capabilities and reporting requirements.
+
+### Scalability requirements
+
+* No arbitrary transaction-count limits.
+
+* No silent truncation of accounting results.
+
+* Resource-aware streaming and pagination.
+
+* Incremental accounting projections.
+
+* Historical checkpoints.
+
+* Deterministic parallel calculation.
+
+* Bounded memory consumption.
+
+* Configurable workload budgets.
+
+* Tenant and Book failure isolation.
+
+* Cancellation and resumable processing.
+
+* Rebuildable derived accounting state.
+
+* Support for both embedded and distributed deployment.
+
+Physical resource constraints remain necessary. They must be explicit, configurable and safely enforced rather than hidden inside accounting calculations.
+
+### 8\. Security and governance
+
+```text
+src/governance/
+├── mod.rs
+├── accounting_permissions.rs
+├── approval_requirements.rs
+├── segregation_of_duties.rs
+├── materiality_controls.rs
+├── policy_changes.rs
+├── restricted_periods.rs
+├── exceptional_transactions.rs
+├── evidence_requirements.rs
+└── audit_requirements.rs
+```
+
+Accounting defines the business controls required for particular accounting actions. The security infrastructure enforces identity, RBAC, ABAC and authorisation.
+
+All posting producers, including automated depreciation, tax adjustments and revenue recognition, must follow the same security and integrity requirements as manually entered transactions.
+
+### 9\. Accounting reliability and recovery
+
+```text
+src/reliability/
+├── mod.rs
+├── operation_identity.rs
+├── retry_classification.rs
+├── incomplete_work.rs
+├── recovery_coordinator.rs
+├── projection_rebuild.rs
+├── reconciliation_after_recovery.rs
+├── consistency_checks.rs
+└── diagnostics.rs
+```
+
+Accounting must survive application termination, power loss, interrupted synchronisation, database failures and repeated transaction submissions.
+
+Physical backup, database recovery and cryptographic integrity verification remain delegated to their authoritative infrastructure components.
+
+### 10\. Extensibility
+
+```text
+src/extensions/
+├── mod.rs
+├── registry.rs
+├── accounting_rule.rs
+├── accounting_treatment.rs
+├── framework_provider.rs
+├── report_definition.rs
+├── capability_negotiation.rs
+├── compatibility.rs
+└── validation.rs
+```
+
+Adding a new Book type, industry, jurisdiction, accounting framework or financial report must not require rewriting the entire accounting crate.
+
+Extensions must not override mandatory ledger integrity or security controls.
+
+### 11\. Accounting assets and machine-readable contracts
+
+```text
+assets/
+├── accounting-standards.json
+├── schemas/
+│   ├── accounting-standard.schema.json
+│   ├── accounting-policy.schema.json
+│   ├── chart-template.schema.json
+│   └── report-definition.schema.json
+├── standards/
+│   ├── registry.json
+│   ├── ifrs/
+│   ├── ifrs-for-smes/
+│   ├── ipsas/
+│   ├── national/
+│   └── special-purpose/
+├── chart-templates/
+│   ├── personal/
+│   ├── household/
+│   ├── commercial/
+│   ├── nonprofit/
+│   └── public-sector/
+└── report-definitions/
+    ├── financial-position/
+    ├── profit-or-loss/
+    ├── cash-flow/
+    ├── changes-in-equity/
+    └── disclosures/
+
+contracts/
+├── accounting-command.schema.json
+├── accounting-event.schema.json
+├── accounting-decision.schema.json
+├── posting-intent.schema.json
+├── report-request.schema.json
+├── report-snapshot.schema.json
+├── compliance-result.schema.json
+└── compatibility-policy.json
+```
+
+Standard definitions must respect applicable licensing restrictions. Machine-readable requirements must have authoritative provenance and must not imply that unverified rules constitute complete implementation of a published standard.
+
+### 12\. Testing and verification architecture
+
+```text
+tests/
+├── principles/
+├── standards/
+├── policies/
+├── chart/
+├── bookkeeping/
+├── continuous/
+├── temporal/
+├── reporting/
+├── periods/
+├── accruals/
+├── revenue_recognition/
+├── receivables/
+├── payables/
+├── reconciliation/
+├── assets/
+├── inventory/
+├── cost_accounting/
+├── foreign_currency/
+├── taxation/
+├── payroll/
+├── equity/
+├── fund_accounting/
+├── public_sector/
+├── consolidation/
+├── specialised/
+├── migration/
+├── corrections/
+├── integration/
+│   ├── ledger_contract.rs
+│   ├── sqlite_conformance.rs
+│   ├── postgres_conformance.rs
+│   ├── security_enforcement.rs
+│   └── continuous_reporting.rs
+├── properties/
+│   ├── accounting_equation.rs
+│   ├── deterministic_recognition.rs
+│   ├── allocation_conservation.rs
+│   ├── currency_conservation.rs
+│   └── report_consistency.rs
+├── concurrency/
+│   ├── concurrent_posting.rs
+│   ├── report_during_posting.rs
+│   ├── duplicate_submission.rs
+│   └── concurrent_policy_change.rs
+├── recovery/
+│   ├── interrupted_processing.rs
+│   ├── projection_rebuild.rs
+│   └── replay_equivalence.rs
+└── regression/
+    ├── large_ledger_reporting.rs
+    ├── historical_account_usage.rs
+    ├── atomic_revenue_recognition.rs
+    └── compliance_without_evidence.rs
+
+benches/
+├── transaction_processing.rs
+├── report_generation.rs
+├── incremental_projections.rs
+├── consolidation.rs
+├── account_hierarchy.rs
+└── large_scale_reconciliation.rs
+
+examples/
+├── personal_accounting.rs
+├── household_accounting.rs
+├── sole_trader.rs
+├── accrual_accounting.rs
+├── multi_currency.rs
+├── continuous_reporting.rs
+├── fund_accounting.rs
+└── consolidated_reporting.rs
+```
+
+### 13\. Existing file migration matrix
+
+Every existing source file must be accounted for during restructuring.
+
+| Existing file          | Target ownership                                       |
+| ---------------------- | ------------------------------------------------------ |
+| accruals.rs            | accruals/                                              |
+| aged_payables.rs       | payables/                                              |
+| aged_receivables.rs    | receivables/                                           |
+| ageing.rs              | ageing/                                                |
+| bad_debts.rs           | receivables/impairment/                                |
+| balance_sheet.rs       | reporting/statements/financial_position/               |
+| bank_reconciliation.rs | reconciliation/bank/                                   |
+| bookkeeping.rs         | bookkeeping/                                           |
+| cash_flow.rs           | reporting/statements/cash_flow/                        |
+| cash_flow_schedule.rs  | Cash flow schedules                                    |
+| cashbook.rs            | cashbook/                                              |
+| chart.rs               | chart/                                                 |
+| company_accounting.rs  | equity/ and applicable accounting modules              |
+| departments.rs         | dimensions/ and cost accounting                        |
+| depreciation.rs        | assets/depreciation/                                   |
+| document_currency.rs   | foreign_currency/                                      |
+| doubtful_debts.rs      | receivables/impairment/                                |
+| exchange.rs            | foreign_currency/rates/                                |
+| expenses.rs            | expenses/                                              |
+| facts.rs               | facts/                                                 |
+| find.rs                | queries/                                               |
+| fund_accounting.rs     | fund_accounting/                                       |
+| fx_balances.rs         | foreign_currency/                                      |
+| fx_revaluation.rs      | foreign_currency/revaluation/                          |
+| fx_settlement.rs       | foreign_currency/settlement/                           |
+| ifrs_reports.rs        | reporting/ and standards applicability                 |
+| intercompany.rs        | consolidation/intercompany/                            |
+| ledger_book.rs         | ledger_book/                                           |
+| lib.rs                 | Public crate interface                                 |
+| measures.rs            | measures/ and appropriate external analytics ownership |
+| opening_balances.rs    | opening_balances/                                      |
+| payroll.rs             | payroll_accounting/                                    |
+| periods.rs             | periods/                                               |
+| progress.rs            | progress/                                              |
+| revenue_recognition.rs | revenue_recognition/                                   |
+| standards.rs           | standards/                                             |
+| stock_adjustments.rs   | inventory_accounting/                                  |
+| subsidiary_journals.rs | subsidiary_journals/                                   |
+| suspense.rs            | suspense/                                              |
+| tax.rs                 | tax_accounting/                                        |
+| tax_ledger.rs          | tax_accounting/                                        |
+| taxes.rs               | tax_accounting/                                        |
+| trading_account.rs     | reporting/statements/trading_account/                  |
+| year_end_close.rs      | periods/year_end/                                      |
+
+This migration matrix is provisional at the function level. Individual functions must be inspected before relocation.
+
+### 14\. Production acceptance requirements
+
+| Guarantee            | Required evidence                                             |
+| -------------------- | ------------------------------------------------------------- |
+| Correctness          | Verified accounting calculations and applicable standards     |
+| Atomicity            | No partially committed accounting operations                  |
+| Consistency          | Financial statements reconcile to authoritative records       |
+| Idempotency          | Repeated submissions cannot duplicate financial effects       |
+| Determinism          | Equivalent inputs and policies produce equivalent decisions   |
+| Immutability         | No destructive modification of posted financial records       |
+| Concurrency          | Concurrent accounting operations preserve correctness         |
+| Scalability          | No silently truncated reports or fixed record ceilings        |
+| Recoverability       | Interrupted accounting processing can safely resume           |
+| Security             | Every financial action is appropriately authorised            |
+| Traceability         | Every recognised amount has supporting provenance             |
+| Temporal correctness | Historical and current reports are reproducible               |
+| Interoperability     | Shared contracts remain compatible                            |
+| Extensibility        | New accounting capabilities do not require engine rewrites    |
+| Offline operation    | Core accounting does not require internet connectivity        |
+| Failure isolation    | Failure in one Book does not corrupt other Books              |
+| Resource safety      | Large workloads cannot cause uncontrolled resource exhaustion |
+
+### 15\. Documentation standards
+
+Every directory, nested directory and implementation file should have a corresponding design contract following the repository's established documentation conventions.
+
+Each contract must define its purpose, scope, ownership, exclusions, dependencies, public interfaces, inputs, outputs, accounting invariants, security requirements, concurrency behaviour, failure modes, resource requirements, recovery behaviour, compatibility, testing requirements, acceptance criteria and freeze criteria.
+
+No file should be considered implementation-ready merely because its filename and purpose have been specified.
+
+### 16\. Implementation sequence
+
+| Phase | Work                                                                  |
+| ----- | --------------------------------------------------------------------- |
+| 1     | Complete source and dependency inspection                             |
+| 2     | Resolve existing correctness and atomicity defects                    |
+| 3     | Establish authoritative accounting contracts                          |
+| 4     | Extract principles, standards and policies                            |
+| 5     | Restructure chart, facts and bookkeeping                              |
+| 6     | Reconcile ledger-core integration                                     |
+| 7     | Implement continuous and temporal accounting                          |
+| 8     | Establish consistent financial reporting                              |
+| 9     | Expand existing specialised accounting functionality                  |
+| 10    | Implement universal framework extensions                              |
+| 11    | Verify security, concurrency and recovery                             |
+| 12    | Complete performance and cross-backend conformance                    |
+| 13    | Complete per-file design documentation                                |
+| 14    | Establish D4 design readiness and subsequent implementation readiness |
+
+### 17\. Repository verification status and limitations
+
+Access actual Vimbai repository
+
+Completed
+
+Pin repository commit
+
+Completed
+
+Inspect accounting directory tree
+
+Completed
+
+Account for every existing source filename
+
+Completed
+
+Recover available ACCOUNT discussion requirements
+
+Completed
+
+Inspect every source file in full
+
+Pending
+
+Verify all neighbouring crate contracts
+
+Pending
+
+Verify repository documentation conventions
+
+Pending
+
+Complete individual file design contracts
+
+Pending
+
+Certify D4 readiness
+
+Pending
+
+This is a repository-tree-aligned architectural draft, not yet a fully verified, implementation-ready design document.
+
+I verified the actual accounting directory and its existing files, but I have not completed line-by-line source inspection or verified every neighbouring crate. The complete original ACCOUNT transcript was also not available; its recoverable requirements were incorporated.
+
+The proposed new directories and files are architectural decisions, not claims about existing repository functionality. No repository files were modified.
+
+The central design requirement remains that Vimbai should perform accounting continuously, correctly, securely and independently of reporting-period closure, while retaining ledger-core as the authoritative financial integrity kernel.
