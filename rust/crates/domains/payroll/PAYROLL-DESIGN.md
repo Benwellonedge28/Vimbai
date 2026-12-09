@@ -1,58 +1,46 @@
-Worked for 1m 31s
+Worked for 35s
 
-### VIMBAI PAYROLL
+### VIMBAI — PAYROLL CRATE COMPREHENSIVE DESIGN DOCUMENT
 
-### Comprehensive domain architecture and engineering design specification
+Document: `PAYROLL-DESIGN.md` Location: `rust/crates/domains/payroll/` Implementation language: Safe Rust Target readiness: D4 or higher Architecture: Offline-first, modular, deterministic, jurisdiction-neutral, distributed and independently verifiable Document purpose: Expansion and architectural reconciliation of the existing Payroll crate, with explicit separation from Human Resources, Accounting and Ledger Core.
 
-| Specification           | Definition                                                                                                 |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Target directory        | rust/crates/domains/payroll/                                                                               |
-| Existing package        | vimbai_service_payroll                                                                                     |
-| Target readiness        | D4 — implementation readiness                                                                              |
-| Implementation language | Safe Rust                                                                                                  |
-| Architecture            | Offline-first, distributed, federated, modular and resilient                                               |
-| Financial authority     | Ledger Core                                                                                                |
-| Domain responsibility   | Payroll, remuneration, employee benefits, leave, compensation and employment-related financial obligations |
-| Monetary representation | Authoritative vimbai_common::Money                                                                         |
-| Money custody           | Prohibited                                                                                                 |
-| Implementation strategy | Expand the existing crate                                                                                  |
-| Intended scale          | Individual employers through multinational organisations and governments                                   |
+### PART I — Repository assessment
 
-### PART I — ACTUAL REPOSITORY VERIFICATION
+### 1\. Verified existing repository structure
 
-### 1\. Existing repository structure
+I accessed the actual [Vimbai repository](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com) through the Repository Manager.
 
-I inspected the actual Vimbai repository using the Repository Manager, including the complete source of the existing Payroll crate.
+The inspected commit is:
 
-Verified commit:
+```text
+29f1fcbd52be9557d964f4df386caecfa00a8153
+```
 
-`e91faae45fd306a5a144123cf024498ad7f4418f`
+Unlike some of the newly proposed domain crates, Payroll already contains Rust source code and an extensive design document.
 
-[View the verified Payroll crate](https://github.com/Benwellonedge28/Vimbai/tree/e91faae45fd306a5a144123cf024498ad7f4418f/rust/crates/domains/payroll?utm_source=chatgpt.com)
+The verified directory structure is:
 
 ```text
 rust/crates/domains/payroll/
 ├── Cargo.toml
+├── PAYROLL-DESIGN.md
 └── src/
-    ├── lib.rs
-    └── benefits.rs
+    ├── benefits.rs
+    └── lib.rs
 ```
 
-Existing Rust source
+| Existing file     | Size          |
+| ----------------- | ------------- |
+| Cargo.toml        | 382 bytes     |
+| PAYROLL-DESIGN.md | 111,290 bytes |
+| src/benefits.rs   | 16,278 bytes  |
+| src/lib.rs        | 340 bytes     |
 
-### 16,618 bytes
+The objective is therefore to strengthen and expand the existing Payroll crate, not introduce a competing Payroll V2 crate.
 
-benefits.rs
+The most important architectural requirement is to establish a single authoritative owner for every employment-related and payroll-related operation, particularly where existing benefits functionality overlaps with the Human Resources design.
 
-16,278 bytes
-
-lib.rs
-
-340 bytes
-
-The existing Payroll crate is primarily a benefits administration and leave accrual service. It does not currently contain a complete payroll processing engine within this directory.
-
-### 2\. Existing package manifest
+### 2\. Existing package and dependencies
 
 The actual `Cargo.toml` contains:
 
@@ -71,3514 +59,3617 @@ vimbai_store = { path = "../../adapters/database" }
 serde_json = { workspace = true }
 ```
 
-The package name and workspace inheritance conventions shall be preserved.
+The existing package name, workspace inheritance conventions and authoritative shared dependencies shall be preserved.
 
-Both existing Rust files enforce:
+Both existing Rust source files enforce:
 
 ```rust
 #![forbid(unsafe_code)]
 ```
 
-### 3\. Existing functionality
+### 3\. Existing functionality and architectural collision
 
-The complete `benefits.rs` implementation exposes six public service functions.
+The current `src/benefits.rs` contains three persistent record kinds:
 
-| Existing function           | Responsibility                  |
-| --------------------------- | ------------------------------- |
-| offer_benefit_plan()        | Create an employee benefit plan |
-| benefit_plans_offered()     | Retrieve benefit plans          |
-| enroll_employee()           | Enrol an employee in a plan     |
-| list_employee_enrollments() | Retrieve employee enrolments    |
-| accrue_leave()              | Record leave accrual and usage  |
-| list_employee_leave()       | Retrieve employee leave history |
+| Record kind       | Ownership relationship |
+| ----------------- | ---------------------- |
+| BenefitPlan       | OWNS_BENEFIT_PLAN      |
+| BenefitEnrollment | OWNS_ENROLLMENT        |
+| LeaveAccrual      | OWNS_LEAVE_ACCRUAL     |
 
-### 4\. Existing persistent record types
+The inspected implementation supports:
 
-```rust
-pub const PLAN: RecordKind =
-    RecordKind::new("BenefitPlan", "OWNS_BENEFIT_PLAN");
+* Benefit plan registration and retrieval.
 
-pub const ENROLLMENT: RecordKind =
-    RecordKind::new("BenefitEnrollment", "OWNS_ENROLLMENT");
+* Employee enrolment in benefit plans.
 
-pub const ACCRUAL: RecordKind =
-    RecordKind::new("LeaveAccrual", "OWNS_LEAVE_ACCRUAL");
-```
+* Duplicate enrolment prevention.
 
-These existing record identities and relationships must be considered during migration.
+* Book-scoped records.
 
-### 5\. Existing classifications
-
-| Classification           | Supported values                                |
-| ------------------------ | ----------------------------------------------- |
-| Benefit plans            | Pension, medical, dental, life insurance, leave |
-| Leave types              | Annual, sick, maternity, compassionate          |
-| Initial plan status      | Active                                          |
-| Initial enrolment status | Active                                          |
-
-The expanded architecture shall support additional classifications through validated, versioned definitions.
-
-### 6\. Existing strengths
-
-The current implementation already provides useful foundations:
-
-* Safe Rust enforcement.
-
-* Book-scoped persistence.
-
-* Exact decimal arithmetic for leave calculations.
-
-* Cross-Book benefit-plan access protection.
-
-* Duplicate enrolment detection.
+* Leave accrual and consumption.
 
 * Running leave balances.
 
-* Historical leave records.
+* Employee and employer contribution percentages.
 
-* Six existing unit tests covering documented behaviour.
+It also contains fixed classifications:
 
-These foundations shall be strengthened rather than discarded.
+```rust
+pub const PLAN_TYPES: [&str; 5] = [
+    "pension",
+    "medical",
+    "dental",
+    "life_insurance",
+    "leave",
+];
 
-### 7\. Identified implementation weaknesses
-
-| Existing behaviour                                            | Required improvement                                 |
-| ------------------------------------------------------------- | ---------------------------------------------------- |
-| Fixed five benefit-plan types                                 | Extensible benefit registry                          |
-| Fixed four leave types                                        | Jurisdiction-aware leave definitions                 |
-| Fixed 1,000-record retrieval limits                           | Indexed retrieval and pagination                     |
-| Leave quantities represented using Money                      | Dedicated exact time and leave quantity types        |
-| Leave balance stored to two decimal places                    | Explicit precision and rounding policies             |
-| Invalid numeric responses become zero                         | Typed errors and migration quarantine                |
-| Contribution percentages lack explicit range validation       | Validated contribution rules                         |
-| Eligibility months recorded but not enforced during enrolment | Authoritative eligibility evaluation                 |
-| Enrolment checks employee ID is nonempty                      | Authoritative employment reference validation        |
-| Enrolment duplicate check precedes separate creation          | Atomic uniqueness enforcement                        |
-| Leave balance derived from latest timestamp                   | Deterministic effective-date and revision processing |
-| Caller-supplied timestamps                                    | Trusted recording time and validated effective dates |
-| Negative leave usage not explicitly rejected                  | Validated movement semantics                         |
-| Positive accrual required for every movement                  | Independent accrual, usage and adjustment operations |
-| Concurrent leave movements can derive the same prior balance  | Transactional concurrency protection                 |
-| Beneficiary stored as unrestricted text                       | Typed, privacy-preserving beneficiary references     |
-| No complete payroll-run lifecycle in this crate               | Implement comprehensive payroll processing           |
-| No accounting integration in the existing manifest            | Introduce approved orchestration contracts           |
-
-Some existing tests deliberately preserve historical behaviour, including rejection of unknown leave types and zero accruals. Those behaviours must be migrated through versioned contracts rather than silently changed.
-
-### 8\. Expansion strategy
-
-The existing `benefits.rs` shall be expanded into dedicated benefits and leave subsystems while preserving its public compatibility interface.
-
-Payroll must become considerably more than benefits administration. It must manage the entire financial lifecycle of compensating employees and other eligible workers, from employment compensation agreements through earnings, deductions, statutory obligations, accounting recognition and confirmed payment.
-
-It must not become a second Ledger Core, taxation engine, payment processor or general-purpose human resources management system.
-
-### 9\. Critical discovery: existing payroll calculations elsewhere
-
-The repository already contains a separate calculation crate:
-
-```text
-rust/crates/calculations/equity_payroll/
-├── Cargo.toml
-└── src/
-    ├── lib.rs
-    ├── eps.rs
-    ├── partnership.rs
-    ├── partnership_changes.rs
-    ├── partnership_closure.rs
-    ├── payroll.rs
-    ├── payroll_accounting.rs
-    ├── pension.rs
-    ├── share_capital.rs
-    └── share_registry.rs
+pub const LEAVE_TYPES: [&str; 4] = [
+    "annual",
+    "sick",
+    "maternity",
+    "compassionate",
+];
 ```
 
-Package name:
+These classifications are insufficient as universal employment classifications.
+
+The existing implementation uses `Money` for leave quantities and converts certain decimal results into two-decimal JSON numbers, with invalid parsing potentially returning zero.
+
+These behaviours require reconciliation rather than replication.
+
+### 4\. Human Resources design verification
+
+I also accessed the current repository document:
 
 ```text
-vimbai_equity_payroll
+rust/crates/domains/human_resources/
+└── HUMAN-RESOURCES-DESIGN.md
 ```
 
-I inspected its manifest, public exports and the payroll-related source declarations at the same verified commit.
+The existing Human Resources design explicitly establishes:
 
-| Existing calculation function | Responsibility                           |
-| ----------------------------- | ---------------------------------------- |
-| payroll_run()                 | Payroll computations                     |
-| payroll_taxes()               | Payroll tax computations                 |
-| process_payroll()             | Payroll accounting calculations          |
-| process_payroll_from_json()   | JSON-based payroll calculation interface |
-| calculate_pension()           | Defined-benefit pension calculations     |
+| Authority                           | Owning component |
+| ----------------------------------- | ---------------- |
+| Employment relationships            | Human Resources  |
+| Workforce administration            | Human Resources  |
+| Financial remuneration calculations | Payroll          |
+| Financial recognition               | Accounting       |
+| Authoritative financial postings    | Ledger Core      |
 
-The existing `payroll.rs` uses floating-point representations, while `payroll_accounting.rs` uses `Money` for monetary amounts but floating-point rates. The pension calculation also requires a precision review.
+However, the existing Payroll design describes its responsibilities as including benefits, leave, compensation and employment-related financial obligations.
 
-These calculations must be strengthened at their authoritative location, not copied into `domains/payroll/`.
+This creates a genuine ownership collision that must be corrected.
 
-The Payroll domain owns the payroll lifecycle, employment compensation records, benefits, leave, payroll obligations and operational decisions. The calculation crate owns reusable mathematical computations.
+The rewritten Payroll design shall remove operational employment administration from Payroll while retaining the monetary consequences of employment.
 
-### PART II — FUNDAMENTAL PURPOSE
+### 5\. Existing Accounting payroll implementation
 
-### 10\. Universal payroll infrastructure
+The repository also contains:
 
-Vimbai Payroll shall support the complete financial relationship between employers, employees, eligible workers, beneficiaries and statutory institutions.
+```text
+rust/crates/domains/accounting/src/payroll.rs
+```
 
-It shall support:
+The inspected source explicitly states that a payroll run is calculated before being submitted to Accounting.
 
-* Salaries and wages.
+Accounting currently receives stated payroll amounts and validates relationships such as:
 
-* Hourly and daily remuneration.
+\\text{Net pay}=\\text{Gross pay}-\\text{Withholdings}\\text{Employer cost}=\\text{Gross pay}+\\text{Employer contributions}
 
-* Piecework and production-based compensation.
+The existing Accounting implementation then records the corresponding expenses and liabilities through its ledger integration.
 
-* Commissions and bonuses.
+This confirms the intended separation:
 
-* Allowances and benefits.
+Human Resources establishes employment facts. Payroll calculates monetary obligations. Accounting determines and records financial treatment. Ledger Core preserves authoritative financial records.
 
-* Overtime and shift premiums.
+Payroll must not duplicate the existing payroll journal implementation.
 
-* Employee deductions.
+### PART II — Payroll institutional purpose
 
-* Employer contributions.
+### 6\. Primary responsibility
 
-* Statutory payroll obligations.
+The Payroll crate shall become Vimbai's universal employment remuneration and payroll financial calculation engine.
 
-* Pension contributions.
+It shall calculate, validate, explain, reconcile and preserve the monetary consequences of employment, contractual work and other eligible remuneration arrangements.
 
-* Leave entitlements.
+It shall support employers ranging from individuals employing a single worker to multinational organisations processing millions of remuneration records across multiple jurisdictions.
 
-* Employee advances and loan deductions.
+The Payroll crate shall not become a Human Resources management system, banking system, accounting engine or independent ledger.
 
-* Termination compensation.
+### 7\. Strategic objectives
 
-* International payroll.
+Payroll shall support:
 
-* Multi-currency payroll.
+* Universal remuneration calculation.
 
-* Retroactive adjustments.
+* Continuous payroll processing.
 
-* Payroll accounting and reconciliation.
+* Salaried, hourly, daily, piece-rate and commission-based remuneration.
 
-Payroll shall support both formal and informal employment arrangements, subject to applicable laws and organisational policies.
+* Multiple employment arrangements.
 
-### 11\. Supported organisations
+* Multiple payroll frequencies.
 
-Households
+* Multiple currencies and jurisdictions.
 
-Domestic workers and caregivers
+* Statutory and voluntary deductions.
 
-Sole traders
+* Employee and employer contributions.
 
-Small employers
+* Retroactive remuneration adjustments.
 
-Companies
+* Benefits taxation and monetary valuation.
 
-Commercial workforces
+* Pension and insurance contribution coordination.
 
-Communities
+* Termination and retirement remuneration.
 
-Eligible community workers
+* Payroll forecasting and simulations.
 
-NPOs
+* Exact monetary arithmetic.
 
-Employees and programme workers
+* Deterministic and independently reproducible calculations.
 
-Governments
+* Offline-first processing.
 
-Public servants
+* Distributed and concurrent processing.
 
-Industries
+* Continuous accounting integration.
 
-Shift and production workers
+* Historical payroll reconstruction.
 
-International organisations
+* Explainable payroll intelligence.
 
-Multinational workforces
+* Long-term regulatory extensibility.
 
-The same payroll architecture shall support an employer with one employee and an organisation with millions of employment and payroll records.
+* Resource-constrained and enterprise-scale deployments.
 
-### PART III — NON-DUPLICATION ARCHITECTURE
+No jurisdiction, currency, payroll frequency, employment category, contribution rate or organisation size shall become a permanent architectural restriction.
 
-### 12\. Authoritative responsibilities
-
-| Component                   | Authoritative responsibility                           |
-| --------------------------- | ------------------------------------------------------ |
-| Payroll                     | Compensation lifecycle and payroll obligations         |
-| calculations/equity_payroll | Payroll and pension mathematics                        |
-| ledger-core                 | Authoritative financial transaction integrity          |
-| ledger-services             | Ledger operations and account-purpose resolution       |
-| Accounting                  | Recognition, measurement and financial classification  |
-| Taxation                    | Tax rules, calculations and statutory tax requirements |
-| Payments                    | Payment evidence and reconciliation                    |
-| Payables                    | Recognised obligations and their settlement            |
-| Treasury                    | Liquidity and funding                                  |
-| Insurance                   | Insurance policies and claims                          |
-| Equity                      | Share-based instruments and ownership                  |
-| Budgeting                   | Workforce budgets                                      |
-| Costing                     | Cost allocation and production costing                 |
-| Finance                     | Financial planning                                     |
-| Identity                    | Employee and beneficiary identities                    |
-| Documents                   | Document rendering and storage                         |
-| Multimodal and OCR+         | Document and evidence extraction                       |
-| Security                    | Security decisions                                     |
-| RBAC and ABAC               | Access authorisation                                   |
-| Compliance                  | Regulatory requirements                                |
-| Risk                        | Risk assessment                                        |
-| Audit                       | Independent assurance                                  |
-| Runtime                     | Execution and resource management                      |
-| Database adapters           | Persistence and transaction isolation                  |
-| Synchronisation             | Distributed replication                                |
-| Common                      | Shared types and exact monetary arithmetic             |
-| Application                 | Cross-domain orchestration                             |
-
-Where a neighbouring component's exact path or implementation has not been verified, its ownership in this table represents a proposed architectural boundary.
-
-### 13\. Payroll architecture
-
-Employment agreements
-
-Time and attendance
-
-Benefits and leave
-
-### Vimbai Payroll
-
-Compensation agreements and eligibility
-
-Earnings and deductions
-
-Payroll calculation orchestration
-
-Payroll runs and approvals
-
-Benefits and statutory obligations
-
-Payroll reconciliation
-
-Payroll calculations
-
-Taxation
-
-Accounting
-
-Payments
-
-Payables
-
-Costing
-
-Ledger Core
-
-Authoritative financial recording
-
-Storage · Runtime · Security · Synchronisation
-
-### 14\. Prohibited responsibilities
-
-Payroll shall not independently implement:
-
-* General ledger or double-entry transaction engines.
-
-* A second payroll calculation library.
-
-* Tax legislation engines.
-
-* Banking or money transfer networks.
-
-* Custodial employee wallets.
-
-* Pension fund investment management.
-
-* Insurance underwriting.
-
-* General employee authentication.
-
-* Recruitment and applicant tracking.
-
-* General employee performance management.
-
-* Cryptographic algorithms.
-
-* Distributed consensus.
-
-* General-purpose document rendering.
-
-* Independent financial account balances.
-
-### PART IV — ROOT DIRECTORY
-
-### 15\. Proposed root structure
+### PART III — Human Resources and Payroll separation
+
+### 8\. Authoritative ownership matrix
+
+This ownership matrix shall govern both crates.
+
+| Capability                         | Human Resources                     | Payroll                        |
+| ---------------------------------- | ----------------------------------- | ------------------------------ |
+| Worker identity reference          | Owns employment association         | Consumes                       |
+| Employee profile                   | Owns                                | References                     |
+| Recruitment                        | Owns                                | None                           |
+| Employment contract administration | Owns                                | Consumes approved terms        |
+| Employment status                  | Owns                                | Consumes                       |
+| Position and job grade             | Owns                                | References                     |
+| Department assignment              | Owns assignment                     | Consumes                       |
+| Working schedules                  | Owns                                | Consumes                       |
+| Attendance                         | Owns                                | Consumes                       |
+| Timesheets                         | Owns                                | Consumes approved quantities   |
+| Overtime authorisation             | Owns                                | Calculates remuneration        |
+| Leave entitlement                  | Owns                                | Consumes                       |
+| Leave accrual in hours or days     | Owns                                | None                           |
+| Leave approval                     | Owns                                | Consumes                       |
+| Paid leave valuation               | Supplies evidence                   | Owns calculation               |
+| Unpaid leave                       | Owns approved duration              | Calculates monetary adjustment |
+| Benefit eligibility                | Owns                                | Consumes                       |
+| Benefit enrolment                  | Owns                                | Consumes                       |
+| Benefit plan administration        | Owns employment participation rules | References                     |
+| Contribution rates                 | References approved terms           | Applies authoritative rates    |
+| Compensation agreements            | Owns approved terms                 | Consumes                       |
+| Salary calculation                 | Supplies agreed salary              | Owns calculation               |
+| Bonus eligibility                  | Owns approved eligibility           | Calculates amount              |
+| Performance evaluation             | Owns                                | Consumes approved awards       |
+| Commission remuneration            | Supplies approved entitlement       | Owns payroll calculation       |
+| Disciplinary proceedings           | Owns                                | None                           |
+| Employment termination             | Owns                                | Calculates final remuneration  |
+| Payroll periods                    | References                          | Owns                           |
+| Payroll runs                       | None                                | Owns                           |
+| Gross remuneration                 | None                                | Owns                           |
+| Net remuneration                   | None                                | Owns                           |
+| Payroll deductions                 | Supplies relevant evidence          | Owns calculation               |
+| Payslip financial data             | References                          | Owns                           |
+| Employer payroll cost              | References                          | Owns calculation               |
+| Payroll reconciliation             | Supplies employment evidence        | Owns                           |
+| Payroll adjustments                | Supplies corrected employment facts | Owns monetary adjustment       |
+
+### 9\. Fundamental non-duplication rule
+
+Human Resources shall answer:
+
+> Who works for the organisation, under what employment terms, for how long, with what approved entitlements?
+
+Payroll shall answer:
+
+> What remuneration and employment-related monetary obligations arise from those approved facts?
+
+Accounting shall answer:
+
+> How must those obligations be recognised, measured, classified and presented financially?
+
+Ledger Core shall answer:
+
+> What authoritative financial transactions have been committed?
+
+### 10\. Existing benefits migration
+
+The existing `benefits.rs` must undergo a controlled ownership transition.
+
+| Existing functionality            | Proposed destination  |
+| --------------------------------- | --------------------- |
+| Benefit plan registration         | Human Resources       |
+| Benefit plan eligibility          | Human Resources       |
+| Employee enrolment                | Human Resources       |
+| Beneficiary administration        | Human Resources       |
+| Leave accrual                     | Human Resources       |
+| Leave consumption                 | Human Resources       |
+| Leave balances                    | Human Resources       |
+| Monetary benefit calculation      | Payroll               |
+| Employee contribution calculation | Payroll               |
+| Employer contribution calculation | Payroll               |
+| Benefit-related deductions        | Payroll               |
+| Taxable benefit calculation       | Payroll with Taxation |
+| Benefit financial reconciliation  | Payroll               |
+
+Existing record identities and historical data must be preserved.
+
+During migration, compatibility interfaces may remain available, but only one authoritative writer shall exist for each migrated record type.
+
+Payroll must not maintain a second independent employee benefit register or leave balance.
+
+### PART IV — Architectural relationships
+
+### 11\. Domain architecture
+
+Logical authority and information flow. Cross-domain coordination must use approved application contracts rather than uncontrolled sibling-domain imports.
+
+### 12\. Other domain boundaries
+
+| Component             | Authoritative responsibility                  |
+| --------------------- | --------------------------------------------- |
+| Human Resources       | Employment and workforce administration       |
+| Departmental          | Department structures and responsibilities    |
+| Contracts             | General contractual representation            |
+| Taxation              | Statutory tax rules and tax calculations      |
+| Pensions              | Pension obligations and scheme administration |
+| Insurance             | Insurance policies and actuarial obligations  |
+| Common Actuarial      | Reusable actuarial mathematics                |
+| Common Financial Math | Reusable financial mathematics                |
+| Costing               | Labour cost allocation                        |
+| Budgeting             | Payroll budgets and expenditure controls      |
+| Finance               | Financing and financial planning              |
+| Treasury              | Liquidity and funding requirements            |
+| Payables              | Authoritative payable administration          |
+| Banking               | Banking records and reconciliation            |
+| Accounting            | Financial recognition and journal preparation |
+| Ledger Services       | Ledger orchestration                          |
+| Ledger Core           | Authoritative financial postings              |
+| Reporting             | Report presentation and distribution          |
+| Workflow              | Generic approval execution                    |
+| Audit                 | Independent audit procedures                  |
+| Compliance            | Regulatory compliance decisions               |
+| Security              | Authorisation and security enforcement        |
+| Identity              | Verified identity                             |
+| Runtime               | Execution and resource management             |
+| Platform Events       | Generic event delivery                        |
+
+### PART V — Complete proposed directory architecture
+
+### 13\. Root structure
 
 ```text
 rust/crates/domains/payroll/
 ├── Cargo.toml
-├── AGENTS.md
 ├── README.md
 ├── PAYROLL-DESIGN.md
-├── CHANGELOG.md
-├── contracts/
-├── policies/
-├── standards/
-├── profiles/
-├── docs/
+├── PAYROLL-CONTRACT.md
+├── PAYROLL-INVARIANTS.md
+├── PAYROLL-INTEGRATION.md
+├── PAYROLL-SECURITY.md
+├── PAYROLL-MIGRATION.md
+├── PAYROLL-VERIFICATION.md
 ├── src/
+├── config/
+├── schemas/
+├── reference_data/
+├── fixtures/
 ├── tests/
 ├── benches/
-└── examples/
+├── examples/
+├── verification/
+├── evidence/
+└── docs/
 ```
 
-All additional directories and files below represent the proposed expansion of the verified existing crate.
-
-### PART V — FOUNDATION
-
-### 16\. Foundational types and contracts
+### 14\. Complete source directory
 
 ```text
 src/
 ├── lib.rs
-├── error.rs
-├── result.rs
-│
 ├── foundation/
-│   ├── mod.rs
-│   ├── identifiers.rs
-│   ├── payroll_context.rs
-│   ├── organisation_context.rs
-│   ├── book_context.rs
-│   ├── jurisdiction_context.rs
-│   ├── effective_date.rs
-│   ├── recording_time.rs
-│   ├── version.rs
-│   ├── provenance.rs
-│   ├── invariants.rs
-│   └── validation.rs
-│
-├── model/
-│   ├── mod.rs
-│   ├── employment.rs
-│   ├── compensation.rs
-│   ├── payroll_period.rs
-│   ├── payroll_run.rs
-│   ├── employee_pay.rs
-│   ├── earning.rs
-│   ├── deduction.rs
-│   ├── contribution.rs
-│   ├── benefit.rs
-│   ├── entitlement.rs
-│   ├── obligation.rs
-│   ├── payroll_result.rs
-│   └── payroll_status.rs
-│
-└── contracts/
-    ├── mod.rs
-    ├── commands.rs
-    ├── queries.rs
-    ├── repository.rs
-    ├── calculation_provider.rs
-    ├── taxation_provider.rs
-    ├── accounting_provider.rs
-    ├── identity_provider.rs
-    ├── employment_provider.rs
-    ├── policy_provider.rs
-    ├── payment_provider.rs
-    ├── calendar_provider.rs
-    └── operation_outcome.rs
+├── context/
+├── policies/
+├── profiles/
+├── classifications/
+├── employment_inputs/
+├── compensation_inputs/
+├── time_inputs/
+├── leave_inputs/
+├── benefit_inputs/
+├── payroll_groups/
+├── payroll_calendar/
+├── payroll_periods/
+├── payroll_cycles/
+├── payroll_runs/
+├── continuous_payroll/
+├── calculation/
+├── remuneration/
+├── earnings/
+├── salaries/
+├── wages/
+├── overtime/
+├── allowances/
+├── bonuses/
+├── commissions/
+├── incentives/
+├── piecework/
+├── shift_premiums/
+├── tips/
+├── equity_compensation/
+├── deferred_compensation/
+├── noncash_remuneration/
+├── benefits/
+├── leave_valuation/
+├── reimbursements/
+├── deductions/
+├── statutory_deductions/
+├── voluntary_deductions/
+├── garnishments/
+├── employee_contributions/
+├── employer_contributions/
+├── taxation_coordination/
+├── pension_coordination/
+├── insurance_coordination/
+├── social_security/
+├── gross_pay/
+├── net_pay/
+├── employer_cost/
+├── minimum_remuneration/
+├── prorating/
+├── rounding/
+├── retroactive/
+├── adjustments/
+├── arrears/
+├── overpayments/
+├── advances/
+├── recoveries/
+├── termination_pay/
+├── retirement_pay/
+├── expatriate_payroll/
+├── multi_currency/
+├── multi_jurisdiction/
+├── multi_employment/
+├── shadow_payroll/
+├── contractor_remuneration/
+├── public_sector/
+├── sector_profiles/
+├── obligations/
+├── remittance_coordination/
+├── settlement_reconciliation/
+├── payslips/
+├── payroll_register/
+├── year_to_date/
+├── historical/
+├── forecasting/
+├── simulation/
+├── actuarial_integration/
+├── labour_costing/
+├── budgeting_integration/
+├── accounting_integration/
+├── financial_references/
+├── reconciliation/
+├── controls/
+├── approvals/
+├── compliance/
+├── evidence/
+├── intelligence/
+├── queries/
+├── projections/
+├── metrics/
+├── events/
+├── persistence/
+├── integration/
+├── interoperability/
+├── offline/
+├── synchronisation/
+├── concurrency/
+├── distributed/
+├── federation/
+├── resilience/
+├── recovery/
+├── security/
+├── privacy/
+├── compatibility/
+├── migration/
+├── performance_engineering/
+└── verification/
 ```
 
-Shared domain types shall be defined once. Other subsystems shall consume them rather than creating incompatible representations.
+The directories represent the proposed target architecture. They shall be implemented progressively with complete functionality, tests and documentation rather than empty files or placeholder implementations.
 
-### PART VI — EMPLOYMENT COMPENSATION REGISTRY
+### PART VI — Foundations and policy infrastructure
 
-### 17\. Employment relationships
+### 15\. Foundation
 
 ```text
-src/employment/
+foundation/
+├── mod.rs
+├── identifiers.rs
+├── errors.rs
+├── result.rs
+├── version.rs
+├── capabilities.rs
+├── invariants.rs
+├── validation.rs
+├── references.rs
+├── temporal.rs
+├── provenance.rs
+├── monetary_types.rs
+├── quantity_references.rs
+└── calculation_identity.rs
+```
+
+Foundation shall establish Payroll-specific identities, validation and domain errors.
+
+It must reuse authoritative Common representations for money, currency, duration, rates, quantities and mathematical operations.
+
+### 16\. Context
+
+```text
+context/
+├── mod.rs
+├── book.rs
+├── organisation.rs
+├── employment.rs
+├── jurisdiction.rs
+├── payroll.rs
+├── authority.rs
+├── effective_time.rs
+├── calculation_time.rs
+└── execution.rs
+```
+
+Every payroll calculation shall establish its authorised Book, employment reference, applicable policies, effective period and calculation context.
+
+### 17\. Policies
+
+```text
+policies/
+├── mod.rs
+├── registry.rs
+├── versioning.rs
+├── resolution.rs
+├── precedence.rs
+├── effective_dates.rs
+├── validation.rs
+├── applicability.rs
+├── remuneration/
+│   ├── mod.rs
+│   ├── earnings.rs
+│   ├── overtime.rs
+│   ├── allowances.rs
+│   └── minimum_pay.rs
+├── deductions/
+│   ├── mod.rs
+│   ├── priority.rs
+│   ├── limits.rs
+│   ├── protected_earnings.rs
+│   └── carry_forward.rs
+├── contributions/
+│   ├── mod.rs
+│   ├── employee.rs
+│   ├── employer.rs
+│   ├── thresholds.rs
+│   └── ceilings.rs
+├── calculations/
+│   ├── mod.rs
+│   ├── precision.rs
+│   ├── rounding.rs
+│   ├── prorating.rs
+│   └── sequencing.rs
+└── operational/
+    ├── mod.rs
+    ├── approval.rs
+    ├── corrections.rs
+    ├── finalisation.rs
+    └── offline.rs
+```
+
+Policies shall be effective-dated, versioned, attributable and independently reproducible.
+
+Statutory rates and legal rules shall be consumed from their authoritative owners rather than maintained as competing copies.
+
+### 18\. Profiles
+
+```text
+profiles/
+├── mod.rs
+├── registry.rs
+├── individual_employer.rs
+├── household_employer.rs
+├── community.rs
+├── sole_trader.rs
+├── company.rs
+├── nonprofit.rs
+├── cooperative.rs
+├── multinational.rs
+├── government.rs
+└── custom.rs
+```
+
+Adding another Book type shall not require rewriting the Payroll engine.
+
+### 19\. Classifications
+
+```text
+classifications/
+├── mod.rs
+├── earning_type.rs
+├── deduction_type.rs
+├── contribution_type.rs
+├── remuneration_type.rs
+├── payroll_run_type.rs
+├── adjustment_type.rs
+├── obligation_type.rs
+├── taxable_treatment.rs
+└── mappings.rs
+```
+
+These classifications describe payroll financial treatment, not employee job classifications.
+
+### PART VII — Authoritative Human Resources inputs
+
+### 20\. Employment inputs
+
+```text
+employment_inputs/
 ├── mod.rs
 ├── employment_reference.rs
-├── employee_reference.rs
-├── employer_reference.rs
-├── employment_registry.rs
-├── employment_classification.rs
+├── employment_snapshot.rs
+├── worker_reference.rs
 ├── employment_status.rs
-├── employment_history.rs
-│
-├── relationships/
-│   ├── mod.rs
-│   ├── permanent_employment.rs
-│   ├── temporary_employment.rs
-│   ├── fixed_term_employment.rs
-│   ├── casual_employment.rs
-│   ├── seasonal_employment.rs
-│   ├── part_time_employment.rs
-│   ├── apprenticeship.rs
-│   ├── internship.rs
-│   ├── domestic_employment.rs
-│   └── custom_relationship.rs
-│
-├── assignments/
-│   ├── mod.rs
-│   ├── position_reference.rs
-│   ├── department_reference.rs
-│   ├── branch_reference.rs
-│   ├── cost_centre_reference.rs
-│   ├── project_reference.rs
-│   ├── multiple_assignments.rs
-│   └── assignment_history.rs
-│
-└── lifecycle/
-    ├── mod.rs
-    ├── employment_activation.rs
-    ├── employment_amendment.rs
-    ├── employment_suspension.rs
-    ├── employment_transfer.rs
-    ├── employment_termination.rs
-    └── employment_reactivation.rs
+├── contract_reference.rs
+├── position_reference.rs
+├── department_reference.rs
+├── effective_dates.rs
+├── validation.rs
+└── provenance.rs
 ```
 
-Payroll owns employment information necessary for compensation. If a separate workforce or HR component becomes authoritative, Payroll shall consume its employment records rather than duplicate them.
+Payroll shall consume approved employment snapshots.
 
-Independent contractors must not automatically be treated as employees. Their classification determines whether Payroll or Payables owns the applicable obligation.
+It shall not create employees, terminate employment, change positions or modify employment contracts.
 
-### PART VII — EMPLOYEE PAYROLL PROFILES
-
-### 18\. Payroll-specific employee information
+### 21\. Compensation inputs
 
 ```text
-src/profiles/
+compensation_inputs/
 ├── mod.rs
-├── employee_payroll_profile.rs
-├── employer_payroll_profile.rs
-├── payroll_profile_registry.rs
-├── payroll_profile_version.rs
-│
-├── employee/
-│   ├── mod.rs
-│   ├── employee_number.rs
-│   ├── identity_binding.rs
-│   ├── tax_registration_binding.rs
-│   ├── statutory_registration_binding.rs
-│   ├── payment_preference.rs
-│   ├── payment_destination_binding.rs
-│   ├── payroll_currency.rs
-│   ├── tax_residency_binding.rs
-│   ├── benefit_eligibility.rs
-│   └── profile_history.rs
-│
-└── employer/
-    ├── mod.rs
-    ├── employer_registration_binding.rs
-    ├── payroll_registration.rs
-    ├── statutory_scheme_binding.rs
-    ├── default_pay_schedule.rs
-    ├── payroll_authority.rs
-    └── employer_profile_history.rs
+├── approved_terms.rs
+├── salary_reference.rs
+├── wage_rate_reference.rs
+├── compensation_revision.rs
+├── allowance_entitlement.rs
+├── bonus_entitlement.rs
+├── commission_entitlement.rs
+├── effective_dates.rs
+├── approval_evidence.rs
+└── validation.rs
 ```
 
-Identity documents, bank credentials and sensitive personal information shall remain with their authoritative components.
+An agreed salary is an employment fact. Calculating the amount due for a particular payroll period is a Payroll responsibility.
 
-Payroll should retain references and only the minimum information necessary to perform its responsibilities.
-
-### PART VIII — COMPENSATION AGREEMENTS
-
-### 19\. Remuneration structures
+### 22\. Time inputs
 
 ```text
-src/compensation/
+time_inputs/
 ├── mod.rs
-├── compensation_agreement.rs
-├── compensation_registry.rs
-├── compensation_version.rs
-├── compensation_currency.rs
-├── compensation_effective_date.rs
-│
-├── structures/
-│   ├── mod.rs
-│   ├── fixed_salary.rs
-│   ├── hourly_wage.rs
-│   ├── daily_wage.rs
-│   ├── weekly_wage.rs
-│   ├── piece_rate.rs
-│   ├── commission_based.rs
-│   ├── performance_based.rs
-│   ├── mixed_compensation.rs
-│   └── custom_structure.rs
-│
-├── grades/
-│   ├── mod.rs
-│   ├── salary_grade.rs
-│   ├── salary_band.rs
-│   ├── salary_step.rs
-│   ├── pay_scale.rs
-│   ├── grade_assignment.rs
-│   └── grade_progression.rs
-│
-├── agreements/
-│   ├── mod.rs
-│   ├── individual_agreement.rs
-│   ├── collective_agreement_binding.rs
-│   ├── minimum_wage_binding.rs
-│   ├── contractual_entitlement.rs
-│   └── agreement_validation.rs
-│
-└── changes/
-    ├── mod.rs
-    ├── salary_revision.rs
-    ├── wage_revision.rs
-    ├── promotion_binding.rs
-    ├── compensation_reduction.rs
-    ├── cost_of_living_adjustment.rs
-    ├── retroactive_revision.rs
-    └── compensation_history.rs
+├── approved_time.rs
+├── timesheet_reference.rs
+├── attendance_reference.rs
+├── ordinary_hours.rs
+├── overtime_hours.rs
+├── shift_reference.rs
+├── holiday_hours.rs
+├── approved_absence.rs
+├── completeness.rs
+└── reconciliation.rs
 ```
 
-Compensation changes must be effective-dated and historically reproducible.
+Payroll shall not maintain independent timesheets or attendance registers.
 
-A salary increase must not overwrite the salary used to calculate a previously committed payroll.
-
-### PART IX — PAYROLL CALENDARS
-
-### 20\. Payroll periods and schedules
+### 23\. Leave inputs
 
 ```text
-src/calendar/
+leave_inputs/
 ├── mod.rs
-├── payroll_calendar.rs
-├── payroll_schedule.rs
-├── payroll_period.rs
-├── pay_date.rs
-├── cutoff_date.rs
-├── tax_period_binding.rs
-├── financial_period_binding.rs
-│
-├── frequencies/
-│   ├── mod.rs
-│   ├── daily.rs
-│   ├── weekly.rs
-│   ├── fortnightly.rs
-│   ├── semimonthly.rs
-│   ├── monthly.rs
-│   ├── irregular.rs
-│   └── custom_frequency.rs
-│
-└── adjustments/
-    ├── mod.rs
-    ├── holiday_binding.rs
-    ├── non_working_day_binding.rs
-    ├── pay_date_adjustment.rs
-    ├── partial_period.rs
-    ├── employment_start_period.rs
-    └── employment_end_period.rs
+├── approved_leave.rs
+├── leave_reference.rs
+├── paid_duration.rs
+├── unpaid_duration.rs
+├── entitlement_snapshot.rs
+├── leave_encashment_authorisation.rs
+├── effective_dates.rs
+└── validation.rs
 ```
 
-The general calendar engine shall remain outside Payroll.
+Human Resources shall remain authoritative for all leave quantities and balances.
 
-Payroll defines compensation periods and pay schedules using shared calendar services.
-
-### PART X — TIME AND ATTENDANCE
-
-### 21\. Payroll-relevant time records
+### 24\. Benefit inputs
 
 ```text
-src/time/
+benefit_inputs/
 ├── mod.rs
-├── time_quantity.rs
-├── time_unit.rs
-├── payable_time.rs
-├── time_record_reference.rs
-│
-├── attendance/
-│   ├── mod.rs
-│   ├── attendance_binding.rs
-│   ├── clock_record_binding.rs
-│   ├── attendance_summary.rs
-│   ├── absence_record.rs
-│   ├── unpaid_absence.rs
-│   └── attendance_validation.rs
-│
-├── timesheets/
-│   ├── mod.rs
-│   ├── timesheet_reference.rs
-│   ├── timesheet_submission.rs
-│   ├── timesheet_approval.rs
-│   ├── timesheet_correction.rs
-│   └── timesheet_reconciliation.rs
-│
-├── shifts/
-│   ├── mod.rs
-│   ├── shift_reference.rs
-│   ├── ordinary_shift.rs
-│   ├── night_shift.rs
-│   ├── weekend_shift.rs
-│   ├── holiday_shift.rs
-│   └── shift_premium_binding.rs
-│
-└── overtime/
-    ├── mod.rs
-    ├── overtime_eligibility.rs
-    ├── overtime_record.rs
-    ├── overtime_approval.rs
-    ├── overtime_rate_binding.rs
-    ├── compensatory_time.rs
-    └── overtime_reconciliation.rs
+├── plan_reference.rs
+├── enrolment_reference.rs
+├── eligibility_evidence.rs
+├── contribution_terms.rs
+├── coverage_reference.rs
+├── effective_dates.rs
+├── approved_changes.rs
+└── validation.rs
 ```
 
-Hours, minutes, days and production quantities must use exact quantity types rather than monetary types.
+Payroll shall consume approved benefit enrolments and calculate their monetary effects.
 
-Attendance monitoring hardware, biometrics and employee surveillance shall not be implemented here.
+### PART VIII — Payroll administration
 
-### PART XI — EARNINGS
-
-### 22\. Earnings subsystem
+### 25\. Payroll groups
 
 ```text
-src/earnings/
+payroll_groups/
 ├── mod.rs
-├── earning_definition.rs
-├── earning_registry.rs
-├── earning_classification.rs
-├── earning_component.rs
-├── earning_eligibility.rs
-├── earning_period.rs
-│
-├── regular/
-│   ├── mod.rs
-│   ├── basic_salary.rs
-│   ├── ordinary_wages.rs
-│   ├── hourly_earnings.rs
-│   ├── daily_earnings.rs
-│   └── piecework_earnings.rs
-│
-├── variable/
-│   ├── mod.rs
-│   ├── overtime_earnings.rs
-│   ├── commission.rs
-│   ├── performance_bonus.rs
-│   ├── production_bonus.rs
-│   ├── annual_bonus.rs
-│   ├── signing_bonus.rs
-│   ├── retention_bonus.rs
-│   └── discretionary_bonus.rs
-│
-├── allowances/
-│   ├── mod.rs
-│   ├── housing_allowance.rs
-│   ├── transport_allowance.rs
-│   ├── meal_allowance.rs
-│   ├── travel_allowance.rs
-│   ├── hardship_allowance.rs
-│   ├── relocation_allowance.rs
-│   ├── responsibility_allowance.rs
-│   ├── communication_allowance.rs
-│   ├── subsistence_allowance.rs
-│   └── custom_allowance.rs
-│
-├── premiums/
-│   ├── mod.rs
-│   ├── night_shift_premium.rs
-│   ├── weekend_premium.rs
-│   ├── holiday_premium.rs
-│   ├── hazard_premium.rs
-│   └── on_call_premium.rs
-│
-└── adjustments/
-    ├── mod.rs
-    ├── salary_arrears.rs
-    ├── back_pay.rs
-    ├── retroactive_earnings.rs
-    ├── underpayment_correction.rs
-    └── earning_reversal.rs
+├── aggregate.rs
+├── registry.rs
+├── membership_references.rs
+├── calculation_profile.rs
+├── currency_context.rs
+├── jurisdiction_context.rs
+├── processing_schedule.rs
+└── validation.rs
 ```
 
-New earning types shall be supported through versioned definitions and calculation bindings.
+Payroll groups organise financial processing. They do not replace Human Resources organisational structures.
 
-Taxability must be determined by applicable Taxation policies, not inferred from the earning's name.
-
-### PART XII — DEDUCTIONS
-
-### 23\. Employee deduction management
+### 26\. Payroll calendar
 
 ```text
-src/deductions/
+payroll_calendar/
 ├── mod.rs
-├── deduction_definition.rs
-├── deduction_registry.rs
-├── deduction_classification.rs
-├── deduction_authority.rs
-├── deduction_priority.rs
-├── deduction_limit.rs
-├── deduction_eligibility.rs
-│
-├── statutory/
-│   ├── mod.rs
-│   ├── income_tax_binding.rs
-│   ├── social_security_binding.rs
-│   ├── mandatory_pension_binding.rs
-│   ├── statutory_levy_binding.rs
-│   └── statutory_deduction.rs
-│
-├── voluntary/
-│   ├── mod.rs
-│   ├── pension_contribution.rs
-│   ├── medical_contribution.rs
-│   ├── insurance_contribution.rs
-│   ├── union_subscription.rs
-│   ├── savings_contribution.rs
-│   ├── charitable_contribution.rs
-│   └── voluntary_deduction.rs
-│
-├── recovery/
-│   ├── mod.rs
-│   ├── salary_advance_binding.rs
-│   ├── employee_loan_binding.rs
-│   ├── overpayment_recovery.rs
-│   ├── authorised_debt_recovery.rs
-│   └── recovery_schedule.rs
-│
-├── legal/
-│   ├── mod.rs
-│   ├── garnishment_order.rs
-│   ├── court_order_binding.rs
-│   ├── maintenance_order_binding.rs
-│   ├── protected_earnings.rs
-│   └── legal_priority_binding.rs
-│
-└── processing/
-    ├── mod.rs
-    ├── deduction_instruction.rs
-    ├── deduction_validation.rs
-    ├── deduction_application.rs
-    ├── insufficient_earnings.rs
-    ├── deduction_arrears.rs
-    ├── deduction_suspension.rs
-    └── deduction_reconciliation.rs
+├── calendar_reference.rs
+├── frequency.rs
+├── daily.rs
+├── weekly.rs
+├── fortnightly.rs
+├── semi_monthly.rs
+├── monthly.rs
+├── quarterly.rs
+├── annual.rs
+├── irregular.rs
+├── cutoffs.rs
+└── scheduled_dates.rs
 ```
 
-Deductions must have valid authority and must respect applicable protected earnings, statutory priorities and legal restrictions.
+The authoritative Common Calendar shall provide shared calendar and date functionality.
 
-Payroll shall not automatically permit deductions merely because an employer entered them.
-
-### PART XIII — EMPLOYER CONTRIBUTIONS
-
-### 24\. Employer-funded obligations
+### 27\. Payroll periods
 
 ```text
-src/contributions/
+payroll_periods/
 ├── mod.rs
-├── contribution_definition.rs
-├── contribution_registry.rs
-├── contribution_basis.rs
-├── contribution_eligibility.rs
-├── contribution_component.rs
-│
-├── employer/
-│   ├── mod.rs
-│   ├── employer_pension.rs
-│   ├── employer_social_security.rs
-│   ├── employer_medical.rs
-│   ├── employer_insurance.rs
-│   ├── employer_levy.rs
-│   └── employer_matching.rs
-│
-├── employee/
-│   ├── mod.rs
-│   ├── employee_pension.rs
-│   ├── employee_social_security.rs
-│   ├── employee_medical.rs
-│   └── employee_insurance.rs
-│
-└── reconciliation/
-    ├── mod.rs
-    ├── contribution_obligation.rs
-    ├── contribution_payment_binding.rs
-    ├── contribution_arrears.rs
-    ├── contribution_difference.rs
-    └── contribution_reconciliation.rs
+├── aggregate.rs
+├── registry.rs
+├── opening.rs
+├── effective_range.rs
+├── cutoff.rs
+├── status.rs
+├── finalisation.rs
+├── reopening.rs
+└── history.rs
 ```
 
-Employer contributions must remain distinguishable from deductions from employee earnings.
+Payroll periods shall remain distinct from accounting periods, tax years and employment contract periods.
 
-Employer contributions may increase employment costs without reducing employee net pay.
-
-### PART XIV — BENEFITS ADMINISTRATION
-
-### 25\. Expansion of the existing `benefits.rs`
+### 28\. Payroll cycles
 
 ```text
-src/benefits/
+payroll_cycles/
 ├── mod.rs
-├── benefit_registry.rs
-├── benefit_definition.rs
-├── benefit_classification.rs
-├── benefit_context.rs
-│
-├── plans/
-│   ├── mod.rs
-│   ├── benefit_plan.rs
-│   ├── plan_registration.rs
-│   ├── plan_version.rs
-│   ├── plan_activation.rs
-│   ├── plan_amendment.rs
-│   ├── plan_suspension.rs
-│   ├── plan_termination.rs
-│   └── plan_history.rs
-│
-├── eligibility/
-│   ├── mod.rs
-│   ├── eligibility_policy.rs
-│   ├── service_period_requirement.rs
-│   ├── employment_requirement.rs
-│   ├── grade_requirement.rs
-│   ├── waiting_period.rs
-│   ├── dependent_eligibility.rs
-│   └── eligibility_evaluation.rs
-│
-├── enrolment/
-│   ├── mod.rs
-│   ├── enrolment_registry.rs
-│   ├── enrolment_request.rs
-│   ├── employee_enrolment.rs
-│   ├── dependent_enrolment.rs
-│   ├── beneficiary_reference.rs
-│   ├── duplicate_enrolment_guard.rs
-│   ├── enrolment_amendment.rs
-│   ├── enrolment_suspension.rs
-│   ├── enrolment_termination.rs
-│   └── enrolment_history.rs
-│
-├── healthcare/
-│   ├── mod.rs
-│   ├── medical_plan_binding.rs
-│   ├── dental_plan_binding.rs
-│   ├── optical_plan_binding.rs
-│   ├── dependent_coverage.rs
-│   └── healthcare_contribution.rs
-│
-├── insurance/
-│   ├── mod.rs
-│   ├── life_insurance_binding.rs
-│   ├── disability_insurance_binding.rs
-│   ├── accident_insurance_binding.rs
-│   └── insurance_contribution.rs
-│
-├── non_cash/
-│   ├── mod.rs
-│   ├── company_vehicle.rs
-│   ├── employer_housing.rs
-│   ├── employer_meals.rs
-│   ├── education_benefit.rs
-│   ├── childcare_benefit.rs
-│   ├── communication_benefit.rs
-│   ├── wellness_benefit.rs
-│   └── custom_benefit.rs
-│
-└── valuation/
-    ├── mod.rs
-    ├── benefit_value_binding.rs
-    ├── taxable_benefit_binding.rs
-    ├── non_taxable_benefit_binding.rs
-    ├── benefit_cost_binding.rs
-    └── benefit_reconciliation.rs
+├── regular.rs
+├── supplementary.rs
+├── off_cycle.rs
+├── emergency.rs
+├── correction.rs
+├── termination.rs
+├── retrospective.rs
+└── scheduling_contract.rs
 ```
 
-### 26\. Benefit lifecycle
-
-Benefit plan established
-
-Versioned contribution and eligibility rules
-
-Employee eligibility evaluated
-
-Employment and policy evidence checked
-
-Employee enrolled
-
-Authorised enrolment and beneficiary references
-
-Contribution assessed
-
-Employee and employer amounts calculated
-
-Obligation recognised
-
-Accounting and Payables integration
-
-Contribution settlement confirmed
-
-External payment evidence reconciled
-
-The existing benefit-plan and enrolment records shall be preserved through migration.
-
-### PART XV — LEAVE ADMINISTRATION
-
-### 27\. Comprehensive leave management
+### 29\. Payroll runs
 
 ```text
-src/leave/
+payroll_runs/
 ├── mod.rs
-├── leave_registry.rs
-├── leave_definition.rs
-├── leave_classification.rs
-├── leave_quantity.rs
-├── leave_unit.rs
-├── leave_context.rs
-│
-├── types/
-│   ├── mod.rs
-│   ├── annual_leave.rs
-│   ├── sick_leave.rs
-│   ├── maternity_leave.rs
-│   ├── paternity_leave.rs
-│   ├── parental_leave.rs
-│   ├── adoption_leave.rs
-│   ├── compassionate_leave.rs
-│   ├── bereavement_leave.rs
-│   ├── study_leave.rs
-│   ├── examination_leave.rs
-│   ├── sabbatical_leave.rs
-│   ├── unpaid_leave.rs
-│   ├── compensatory_leave.rs
-│   └── custom_leave.rs
-│
-├── entitlements/
-│   ├── mod.rs
-│   ├── leave_entitlement.rs
-│   ├── statutory_entitlement_binding.rs
-│   ├── contractual_entitlement.rs
-│   ├── service_based_entitlement.rs
-│   ├── prorated_entitlement.rs
-│   └── entitlement_history.rs
-│
-├── accrual/
-│   ├── mod.rs
-│   ├── accrual_policy.rs
-│   ├── accrual_schedule.rs
-│   ├── accrual_movement.rs
-│   ├── periodic_accrual.rs
-│   ├── service_based_accrual.rs
-│   ├── hourly_accrual.rs
-│   ├── accrual_correction.rs
-│   └── accrual_reconciliation.rs
-│
-├── usage/
-│   ├── mod.rs
-│   ├── leave_request.rs
-│   ├── leave_approval.rs
-│   ├── leave_reservation.rs
-│   ├── leave_consumption.rs
-│   ├── partial_day_leave.rs
-│   ├── leave_cancellation.rs
-│   └── leave_usage_history.rs
-│
-├── balances/
-│   ├── mod.rs
-│   ├── opening_balance.rs
-│   ├── accrued_balance.rs
-│   ├── available_balance.rs
-│   ├── reserved_balance.rs
-│   ├── consumed_balance.rs
-│   ├── carried_forward_balance.rs
-│   ├── expired_balance.rs
-│   └── historical_balance.rs
-│
-├── carry_forward/
-│   ├── mod.rs
-│   ├── carry_forward_policy.rs
-│   ├── carry_forward_limit.rs
-│   ├── expiry_policy.rs
-│   ├── carry_forward_movement.rs
-│   └── expiry_movement.rs
-│
-└── encashment/
-    ├── mod.rs
-    ├── encashment_eligibility.rs
-    ├── encashment_request.rs
-    ├── encashment_calculation_binding.rs
-    ├── termination_encashment.rs
-    ├── accounting_binding.rs
-    └── encashment_reconciliation.rs
-```
-
-### 28\. Leave balance illustration
-
-### Employee leave balance
-
-Opening days
-
-Days accrued
-
-Days taken
-
-Days expired
-
-Remaining leave
-
-### 9.5 days
-
-Illustrative arithmetic. Production leave balances shall use exact quantities and validated movement records.
-
-### 29\. Leave invariants
-
-The expanded leave subsystem must guarantee that:
-
-* Leave can be consumed without requiring a simultaneous positive accrual.
-
-* Concurrent leave requests cannot consume the same entitlement twice.
-
-* Historical balances can be reconstructed.
-
-* Backdated movements trigger deterministic recalculation.
-
-* Negative balances require explicit applicable policy.
-
-* Accruals, consumption, expiration and adjustments remain separate.
-
-* Leave quantities and financial leave liabilities remain distinct.
-
-Accounting owns the monetary recognition of compensated absences and associated liabilities.
-
-### PART XVI — PENSIONS AND RETIREMENT BENEFITS
-
-### 30\. Pension administration
-
-```text
-src/pensions/
-├── mod.rs
-├── pension_scheme_reference.rs
-├── pension_membership.rs
-├── pension_eligibility.rs
-├── pension_contribution_binding.rs
-│
-├── defined_contribution/
-│   ├── mod.rs
-│   ├── scheme_membership.rs
-│   ├── employee_contribution.rs
-│   ├── employer_contribution.rs
-│   ├── contribution_obligation.rs
-│   └── contribution_reconciliation.rs
-│
-├── defined_benefit/
-│   ├── mod.rs
-│   ├── benefit_scheme_binding.rs
-│   ├── pensionable_service.rs
-│   ├── pensionable_earnings.rs
-│   ├── actuarial_valuation_binding.rs
-│   ├── obligation_measurement_binding.rs
-│   ├── service_cost_binding.rs
-│   └── accounting_binding.rs
-│
-├── retirement/
-│   ├── mod.rs
-│   ├── retirement_eligibility.rs
-│   ├── retirement_event.rs
-│   ├── retirement_benefit_binding.rs
-│   ├── pension_payment_binding.rs
-│   └── retirement_reconciliation.rs
-│
-└── portability/
-    ├── mod.rs
-    ├── scheme_transfer_binding.rs
-    ├── preserved_benefit_binding.rs
-    └── membership_history.rs
-```
-
-### 31\. Actuarial boundaries
-
-Payroll supplies pensionable earnings, employment service periods, contribution histories and relevant benefit data.
-
-Actuarial mathematics, mortality assumptions, discounting, longevity modelling and pension obligation measurement shall remain with the authoritative calculation and actuarial components.
-
-The verified existing `calculations/equity_payroll/src/pension.rs` must be reconciled before introducing additional pension calculation functionality.
-
-### PART XVII — EMPLOYEE INCENTIVES
-
-### 32\. Incentive compensation
-
-```text
-src/incentives/
-├── mod.rs
-├── incentive_definition.rs
-├── incentive_eligibility.rs
-├── incentive_award.rs
-│
-├── short_term/
-│   ├── mod.rs
-│   ├── annual_bonus.rs
-│   ├── performance_award.rs
-│   ├── profit_sharing_binding.rs
-│   └── incentive_payment_binding.rs
-│
-├── long_term/
-│   ├── mod.rs
-│   ├── deferred_compensation.rs
-│   ├── retention_award.rs
-│   ├── vesting_schedule_binding.rs
-│   └── deferred_obligation_binding.rs
-│
-└── share_based/
-    ├── mod.rs
-    ├── share_award_binding.rs
-    ├── employee_option_binding.rs
-    ├── restricted_share_binding.rs
-    ├── vesting_event_binding.rs
-    ├── valuation_binding.rs
-    ├── withholding_binding.rs
-    └── accounting_binding.rs
-```
-
-Equity owns share instruments and ownership changes. Payroll owns their employee compensation relationship.
-
-Accounting owns the recognition and measurement of share-based compensation under applicable standards.
-
-### PART XVIII — EMPLOYEE ADVANCES AND LOANS
-
-### 33\. Payroll-linked recovery
-
-```text
-src/advances/
-├── mod.rs
-├── salary_advance_reference.rs
-├── advance_eligibility.rs
-├── advance_request.rs
-├── advance_approval_binding.rs
-├── advance_payment_binding.rs
-├── advance_recovery_instruction.rs
-├── outstanding_advance_binding.rs
-├── recovery_capacity.rs
-└── advance_reconciliation.rs
-
-src/employee_loans/
-├── mod.rs
-├── loan_reference.rs
-├── loan_agreement_binding.rs
-├── outstanding_principal_binding.rs
-├── interest_binding.rs
-├── repayment_schedule_binding.rs
-├── payroll_recovery_instruction.rs
-├── missed_recovery.rs
-├── termination_recovery.rs
-└── loan_reconciliation.rs
-```
-
-Payroll shall not implement an independent lending system.
-
-It shall manage authorised deductions and reconcile them against authoritative loan and advance records.
-
-### PART XIX — EXPENSE REIMBURSEMENTS
-
-### 34\. Payroll reimbursement integration
-
-```text
-src/reimbursements/
-├── mod.rs
-├── expense_claim_binding.rs
-├── reimbursement_reference.rs
-├── reimbursement_approval_binding.rs
-├── reimbursement_eligibility.rs
-├── travel_reimbursement.rs
-├── subsistence_reimbursement.rs
-├── mileage_reimbursement_binding.rs
-├── business_expense_reimbursement.rs
-├── taxable_reimbursement_binding.rs
-├── non_taxable_reimbursement_binding.rs
-├── payroll_application.rs
-└── reimbursement_reconciliation.rs
-```
-
-The authoritative expense claim remains outside Payroll.
-
-Payroll must distinguish reimbursements from earnings and prevent a claim from being paid through both Payroll and Payables.
-
-### PART XX — STATUTORY PAYROLL
-
-### 35\. Statutory obligations
-
-```text
-src/statutory/
-├── mod.rs
-├── statutory_context.rs
-├── statutory_scheme_reference.rs
-├── statutory_registration_binding.rs
-├── statutory_obligation.rs
-├── statutory_period.rs
-│
-├── income_tax/
-│   ├── mod.rs
-│   ├── withholding_requirement.rs
-│   ├── taxable_earnings_binding.rs
-│   ├── tax_allowance_binding.rs
-│   ├── tax_credit_binding.rs
-│   ├── withholding_calculation_binding.rs
-│   ├── withholding_obligation.rs
-│   └── withholding_reconciliation.rs
-│
-├── social_security/
-│   ├── mod.rs
-│   ├── scheme_membership.rs
-│   ├── contribution_basis_binding.rs
-│   ├── employee_contribution_binding.rs
-│   ├── employer_contribution_binding.rs
-│   └── contribution_obligation.rs
-│
-├── levies/
-│   ├── mod.rs
-│   ├── employment_levy_binding.rs
-│   ├── training_levy_binding.rs
-│   ├── compensation_fund_binding.rs
-│   └── statutory_levy_obligation.rs
-│
-└── remittance/
-    ├── mod.rs
-    ├── remittance_schedule.rs
-    ├── remittance_obligation.rs
-    ├── remittance_statement.rs
-    ├── statutory_return_binding.rs
-    ├── payment_evidence_binding.rs
-    ├── remittance_arrears.rs
-    └── remittance_reconciliation.rs
-```
-
-Payroll shall support systems such as PAYE, social security contributions, national pension schemes and other employment-related statutory requirements.
-
-No country's tax brackets, contribution ceilings or statutory rates shall be permanently hardcoded into Payroll.
-
-### PART XXI — JURISDICTIONAL PAYROLL
-
-### 36\. Global payroll policies
-
-```text
-src/jurisdictions/
-├── mod.rs
-├── jurisdiction_registry.rs
-├── jurisdiction_profile.rs
-├── jurisdiction_resolution.rs
-├── applicable_law_binding.rs
-├── employment_jurisdiction.rs
-├── tax_jurisdiction_binding.rs
-├── social_security_jurisdiction.rs
-├── minimum_wage_binding.rs
-├── statutory_leave_binding.rs
-├── overtime_requirement_binding.rs
-├── deduction_restriction_binding.rs
-├── termination_requirement_binding.rs
-├── reporting_requirement_binding.rs
-├── policy_effective_date.rs
-├── policy_version.rs
-└── jurisdiction_validation.rs
-```
-
-Vimbai shall support multiple national, regional and local jurisdictions simultaneously.
-
-Adding a jurisdiction should involve adding and validating the applicable policy definitions and authoritative Taxation and Compliance bindings.
-
-It must not require rewriting the payroll engine.
-
-### PART XXII — PAYROLL CALCULATION ORCHESTRATION
-
-### 37\. Calculation integration
-
-```text
-src/calculation/
-├── mod.rs
-├── calculation_context.rs
-├── calculation_request.rs
+├── aggregate.rs
+├── identity.rs
+├── registry.rs
+├── run_type.rs
+├── scope.rs
+├── input_snapshot.rs
 ├── calculation_snapshot.rs
-├── calculation_result.rs
-├── calculation_version.rs
-│
-├── inputs/
+├── worker_results.rs
+├── totals.rs
+├── revision.rs
+├── lifecycle/
 │   ├── mod.rs
-│   ├── compensation_input.rs
-│   ├── time_input.rs
-│   ├── earnings_input.rs
-│   ├── deduction_input.rs
-│   ├── contribution_input.rs
-│   ├── benefit_input.rs
-│   └── statutory_input.rs
-│
-├── bindings/
-│   ├── mod.rs
-│   ├── gross_pay_binding.rs
-│   ├── proration_binding.rs
-│   ├── overtime_binding.rs
-│   ├── commission_binding.rs
-│   ├── deduction_binding.rs
-│   ├── taxation_binding.rs
-│   ├── contribution_binding.rs
-│   ├── pension_binding.rs
-│   └── net_pay_binding.rs
-│
-├── execution/
-│   ├── mod.rs
-│   ├── calculation_plan.rs
-│   ├── calculation_dependencies.rs
-│   ├── calculation_order.rs
-│   ├── employee_calculation.rs
-│   ├── batch_calculation.rs
-│   └── calculation_failure.rs
-│
-└── verification/
+│   ├── draft.rs
+│   ├── validation.rs
+│   ├── calculation.rs
+│   ├── review.rs
+│   ├── approval.rs
+│   ├── finalisation.rs
+│   ├── accounting_submission.rs
+│   └── reconciliation.rs
+└── commands/
     ├── mod.rs
-    ├── input_validation.rs
-    ├── output_validation.rs
-    ├── monetary_validation.rs
-    ├── policy_validation.rs
-    ├── deterministic_replay.rs
-    └── calculation_reconciliation.rs
+    ├── create.rs
+    ├── calculate.rs
+    ├── recalculate.rs
+    ├── submit.rs
+    ├── approve.rs
+    ├── finalise.rs
+    └── correct.rs
 ```
 
-The calculation subsystem shall orchestrate authoritative computations rather than reimplementing the mathematics.
+Finalised payroll results shall be immutable financial calculation records. Corrections shall produce new attributable adjustment records.
 
-### 38\. Required changes to existing calculation contracts
+### PART IX — Continuous payroll processing
 
-| Verified file                                         | Required reconciliation                                     |
-| ----------------------------------------------------- | ----------------------------------------------------------- |
-| calculations/equity_payroll/src/payroll.rs            | Replace authoritative floating-point monetary arithmetic    |
-| calculations/equity_payroll/src/payroll_accounting.rs | Use exact rate representations and external policy inputs   |
-| calculations/equity_payroll/src/pension.rs            | Verify actuarial assumptions, precision and reproducibility |
-| calculations/equity_payroll/src/lib.rs                | Preserve or version existing public interfaces              |
-
-Existing compatibility functions may remain while new exact calculation contracts are introduced.
-
-### PART XXIII — GROSS-TO-NET PAYROLL
-
-### 39\. Payroll result composition
+### 30\. Continuous payroll
 
 ```text
-src/figures/
+continuous_payroll/
 ├── mod.rs
-├── gross_cash_earnings.rs
-├── gross_remuneration.rs
-├── taxable_earnings_binding.rs
-├── non_cash_benefit_value.rs
-├── pre_tax_deductions.rs
-├── statutory_deductions.rs
-├── post_tax_deductions.rs
-├── employee_contributions.rs
-├── employer_contributions.rs
-├── reimbursement_amount.rs
-├── net_pay.rs
-├── employer_cost.rs
-├── payroll_obligation_total.rs
-├── rounding_difference.rs
-└── payroll_reconciliation.rs
+├── employment_events.rs
+├── remuneration_events.rs
+├── incremental_calculation.rs
+├── earned_remuneration.rs
+├── accrued_remuneration.rs
+├── estimated_deductions.rs
+├── provisional_contributions.rs
+├── period_to_date.rs
+├── year_to_date.rs
+├── recalculation_dependencies.rs
+├── recognition_evidence.rs
+├── finalisation_bridge.rs
+└── reconciliation.rs
 ```
 
-### 40\. Interactive payroll illustration
+Vimbai shall not require users to wait until month-end to understand payroll expenses and obligations.
 
-### Gross-to-net payroll
+It shall distinguish:
 
-Illustrative employee compensation
+| Financial state | Meaning                                      |
+| --------------- | -------------------------------------------- |
+| Estimated       | Based on projected employment activity       |
+| Earned          | Supported by approved employment facts       |
+| Calculated      | Processed under applicable payroll rules     |
+| Approved        | Authorised for finalisation                  |
+| Recognised      | Accepted by Accounting                       |
+| Committed       | Supported by an authoritative ledger receipt |
+| Settled         | Supported by external settlement evidence    |
+| Reconciled      | Relevant authoritative records agree         |
 
-Basic salary
+Continuous calculation shall not automatically recognise every estimated obligation as a committed accounting transaction.
 
-Overtime
+Accounting shall determine the appropriate recognition event.
 
-Allowances
+### PART X — Universal calculation engine
 
-Income tax deduction
+### 31\. Calculation architecture
 
-Employee pension
+```text
+calculation/
+├── mod.rs
+├── engine.rs
+├── request.rs
+├── response.rs
+├── context.rs
+├── execution_plan.rs
+├── dependency_graph.rs
+├── rule_resolution.rs
+├── deterministic_order.rs
+├── input_validation.rs
+├── intermediate_values.rs
+├── calculation_trace.rs
+├── result_validation.rs
+├── precision.rs
+├── exceptions.rs
+├── explanation.rs
+├── replay.rs
+└── stages/
+    ├── mod.rs
+    ├── employment_inputs.rs
+    ├── remuneration_basis.rs
+    ├── ordinary_earnings.rs
+    ├── variable_earnings.rs
+    ├── benefits.rs
+    ├── taxable_bases.rs
+    ├── employee_contributions.rs
+    ├── statutory_deductions.rs
+    ├── voluntary_deductions.rs
+    ├── employer_contributions.rs
+    ├── net_remuneration.rs
+    ├── employer_cost.rs
+    └── validation.rs
+```
 
-Other deductions
+The calculation engine shall use a validated dependency graph.
 
-Employer contributions
+A single permanently hardcoded calculation order is insufficient because jurisdictions may apply deductions, exemptions and contribution bases differently.
 
-Gross earnings $1,800.00
+Circular rule dependencies shall be detected and rejected.
 
-Employee deductions $350.00
+### 32\. Calculation contract
 
-Net pay
+```rust
+pub struct PayrollCalculationRequest {
+    pub calculation_id: CalculationId,
+    pub employment: EmploymentSnapshotReference,
+    pub period: PayrollPeriodReference,
+    pub input_snapshot: InputSnapshotReference,
+    pub policy_snapshot: PolicySnapshotReference,
+    pub currency: CurrencyReference,
+    pub calculation_revision: CalculationRevision,
+}
+```
 
-Deductions
+```rust
+pub struct PayrollCalculationResult {
+    pub calculation_id: CalculationId,
+    pub earnings: Vec<EarningResult>,
+    pub benefits: Vec<BenefitResult>,
+    pub deductions: Vec<DeductionResult>,
+    pub employee_contributions: Vec<ContributionResult>,
+    pub employer_contributions: Vec<ContributionResult>,
+    pub gross_remuneration: Money,
+    pub net_remuneration: Money,
+    pub employer_cost: Money,
+    pub evidence: CalculationEvidenceReference,
+}
+```
 
-Employee net pay
+These are illustrative target contracts. Exact types and import paths must be reconciled with the workspace before implementation.
 
-### $1,450.00
+### PART XI — Remuneration and earnings
+
+### 33\. Remuneration
+
+```text
+remuneration/
+├── mod.rs
+├── aggregate.rs
+├── remuneration_basis.rs
+├── fixed.rs
+├── variable.rs
+├── recurring.rs
+├── nonrecurring.rs
+├── cash.rs
+├── noncash.rs
+├── taxable.rs
+├── exempt.rs
+├── deferred.rs
+└── classification.rs
+```
+
+### 34\. Earnings
+
+```text
+earnings/
+├── mod.rs
+├── earning.rs
+├── earning_basis.rs
+├── earning_components.rs
+├── eligibility.rs
+├── calculation.rs
+├── aggregation.rs
+├── adjustments.rs
+├── effective_dates.rs
+└── evidence.rs
+```
+
+### 35\. Salaries and wages
+
+```text
+salaries/
+├── mod.rs
+├── salary_basis.rs
+├── annual_salary.rs
+├── monthly_salary.rs
+├── periodic_salary.rs
+├── salary_revision.rs
+├── partial_period.rs
+└── calculation.rs
+
+wages/
+├── mod.rs
+├── wage_basis.rs
+├── hourly.rs
+├── daily.rs
+├── weekly.rs
+├── ordinary_time.rs
+├── approved_quantities.rs
+└── calculation.rs
+```
+
+### 36\. Overtime
+
+```text
+overtime/
+├── mod.rs
+├── approved_time_reference.rs
+├── overtime_basis.rs
+├── applicable_rate.rs
+├── multipliers.rs
+├── ordinary_overtime.rs
+├── weekend_overtime.rs
+├── holiday_overtime.rs
+├── tiered_overtime.rs
+├── calculation.rs
+└── validation.rs
+```
+
+Overtime rates must be policy-driven. Multipliers such as 1.5 or 2 shall not be universal defaults.
+
+### 37\. Allowances
+
+```text
+allowances/
+├── mod.rs
+├── allowance_reference.rs
+├── recurring.rs
+├── nonrecurring.rs
+├── housing.rs
+├── transport.rs
+├── meals.rs
+├── hardship.rs
+├── relocation.rs
+├── communication.rs
+├── subsistence.rs
+├── taxable_treatment.rs
+└── calculation.rs
+```
+
+### 38\. Bonuses, commissions and incentives
+
+```text
+bonuses/
+├── mod.rs
+├── approved_award.rs
+├── annual.rs
+├── performance.rs
+├── retention.rs
+├── signing.rs
+├── discretionary.rs
+├── prorating.rs
+└── calculation.rs
+
+commissions/
+├── mod.rs
+├── approved_entitlement.rs
+├── commission_basis.rs
+├── flat_rate.rs
+├── tiered_rate.rs
+├── threshold.rs
+├── clawback.rs
+└── calculation.rs
+
+incentives/
+├── mod.rs
+├── incentive_reference.rs
+├── approved_conditions.rs
+├── monetary_award.rs
+├── vesting_reference.rs
+└── calculation.rs
+```
+
+Human Resources owns performance evaluation and approved award eligibility. Sales owns sales activity. Payroll calculates remuneration from approved evidence.
+
+### 39\. Piecework and shift premiums
+
+```text
+piecework/
+├── mod.rs
+├── production_reference.rs
+├── approved_units.rs
+├── unit_rate.rs
+├── quality_adjustment.rs
+├── minimum_pay_check.rs
+└── calculation.rs
+
+shift_premiums/
+├── mod.rs
+├── shift_reference.rs
+├── night_shift.rs
+├── weekend_shift.rs
+├── holiday_shift.rs
+├── differential_rate.rs
+└── calculation.rs
+```
+
+Manufacturing remains authoritative for production records.
+
+### 40\. Tips and gratuities
+
+```text
+tips/
+├── mod.rs
+├── declared_tip_reference.rs
+├── pooled_tip_reference.rs
+├── allocation_result.rs
+├── taxable_treatment.rs
+├── remuneration_inclusion.rs
+└── reconciliation.rs
+```
+
+Payroll shall not operate an independent collection or custody system for tips.
+
+### 41\. Equity and deferred compensation
+
+```text
+equity_compensation/
+├── mod.rs
+├── award_reference.rs
+├── vesting_evidence.rs
+├── exercise_reference.rs
+├── valuation_reference.rs
+├── taxable_event.rs
+├── withholding.rs
+└── reconciliation.rs
+
+deferred_compensation/
+├── mod.rs
+├── arrangement_reference.rs
+├── earned_amount.rs
+├── deferred_amount.rs
+├── vesting_reference.rs
+├── release_conditions.rs
+└── reconciliation.rs
+```
+
+Equity, Ownership, Investment and Accounting retain their respective authoritative responsibilities.
+
+### 42\. Noncash remuneration
+
+```text
+noncash_remuneration/
+├── mod.rs
+├── benefit_reference.rs
+├── valuation_reference.rs
+├── taxable_value.rs
+├── exempt_value.rs
+├── employee_contribution_offset.rs
+├── payroll_inclusion.rs
+└── reconciliation.rs
+```
+
+Noncash remuneration must not be incorrectly added to the cash amount owed to an employee.
+
+### PART XII — Benefits and leave valuation
+
+### 43\. Benefits
+
+The existing `benefits.rs` shall eventually be replaced by a financial-benefits module after controlled migration of its operational records.
+
+```text
+benefits/
+├── mod.rs
+├── monetary_benefit.rs
+├── plan_reference.rs
+├── enrolment_reference.rs
+├── eligibility_evidence.rs
+├── valuation_basis.rs
+├── taxable_benefits.rs
+├── exempt_benefits.rs
+├── employee_cost.rs
+├── employer_cost.rs
+├── contributions.rs
+├── adjustments.rs
+└── reconciliation.rs
+```
+
+The module shall not create benefit plans or enrol employees.
+
+### 44\. Leave valuation
+
+```text
+leave_valuation/
+├── mod.rs
+├── approved_leave_reference.rs
+├── paid_leave.rs
+├── unpaid_leave.rs
+├── sick_leave.rs
+├── parental_leave.rs
+├── annual_leave.rs
+├── special_leave.rs
+├── encashment.rs
+├── termination_leave.rs
+├── valuation_basis.rs
+├── remuneration_adjustment.rs
+├── accrued_leave_value.rs
+└── reconciliation.rs
+```
+
+The distinction is fundamental:
+
+\\text{Leave monetary value}
+=
+\\text{Approved leave quantity}
+\\times
+\\text{Applicable remuneration rate}
+
+Human Resources supplies the quantity. Payroll calculates the monetary value. Accounting determines whether and how the amount becomes a recognised expense or liability.
+
+Payroll shall never independently modify the underlying leave balance.
+
+### 45\. Reimbursements
+
+```text
+reimbursements/
+├── mod.rs
+├── approved_expense_reference.rs
+├── reimbursement_entitlement.rs
+├── taxable_treatment.rs
+├── payroll_inclusion.rs
+├── duplicate_detection.rs
+└── reconciliation.rs
+```
+
+Expense administration and approval remain with the appropriate expense-owning domain. Payroll coordinates approved reimbursements included in payroll.
+
+### PART XIII — Deductions and contributions
+
+### 46\. Deduction engine
+
+```text
+deductions/
+├── mod.rs
+├── deduction.rs
+├── deduction_basis.rs
+├── eligibility.rs
+├── authorisation.rs
+├── priority.rs
+├── sequencing.rs
+├── protected_earnings.rs
+├── deduction_limits.rs
+├── insufficient_earnings.rs
+├── partial_deduction.rs
+├── carry_forward.rs
+├── cancellation.rs
+└── reconciliation.rs
+```
+
+Deductions shall respect applicable statutory priorities, employee authorisation requirements and protected earnings.
+
+### 47\. Statutory deductions
+
+```text
+statutory_deductions/
+├── mod.rs
+├── statutory_reference.rs
+├── income_tax.rs
+├── social_security.rs
+├── mandatory_pension.rs
+├── statutory_insurance.rs
+├── statutory_levies.rs
+├── exemptions.rs
+├── thresholds.rs
+├── cumulative_basis.rs
+└── reconciliation.rs
+```
+
+### 48\. Voluntary deductions
+
+```text
+voluntary_deductions/
+├── mod.rs
+├── authorisation_reference.rs
+├── union_subscriptions.rs
+├── voluntary_pension.rs
+├── insurance.rs
+├── savings_arrangements.rs
+├── employee_loans.rs
+├── charitable_deductions.rs
+├── cancellation.rs
+└── reconciliation.rs
+```
+
+Payroll shall not independently administer the underlying loans, savings arrangements or insurance policies.
+
+### 49\. Garnishments
+
+```text
+garnishments/
+├── mod.rs
+├── legal_order_reference.rs
+├── authority_validation.rs
+├── protected_income.rs
+├── priority.rs
+├── applicable_limits.rs
+├── outstanding_amount.rs
+├── calculation.rs
+├── expiry.rs
+└── reconciliation.rs
+```
+
+Legal deductions must be supported by valid authority and jurisdiction-specific rules.
+
+### 50\. Employee contributions
+
+```text
+employee_contributions/
+├── mod.rs
+├── contribution_basis.rs
+├── pension.rs
+├── social_security.rs
+├── medical.rs
+├── insurance.rs
+├── thresholds.rs
+├── ceilings.rs
+├── exemptions.rs
+├── calculation.rs
+└── reconciliation.rs
+```
+
+### 51\. Employer contributions
+
+```text
+employer_contributions/
+├── mod.rs
+├── contribution_basis.rs
+├── pension.rs
+├── social_security.rs
+├── medical.rs
+├── insurance.rs
+├── employment_levies.rs
+├── thresholds.rs
+├── ceilings.rs
+├── calculation.rs
+└── reconciliation.rs
+```
+
+Employer contributions must remain separate from employee deductions and net remuneration.
+
+### PART XIV — Taxation, pensions and insurance
+
+### 52\. Taxation coordination
+
+```text
+taxation_coordination/
+├── mod.rs
+├── tax_context.rs
+├── tax_registration_reference.rs
+├── tax_residency_reference.rs
+├── taxable_earnings.rs
+├── taxable_benefits.rs
+├── allowable_deductions.rs
+├── exemptions.rs
+├── tax_credits.rs
+├── withholding_request.rs
+├── cumulative_tax_basis.rs
+├── annualisation_request.rs
+├── tax_result.rs
+├── retroactive_tax.rs
+└── reconciliation.rs
+```
+
+Taxation shall remain authoritative for tax calculation rules.
+
+Payroll shall assemble the appropriate remuneration facts, request authoritative tax calculations and reconcile the returned results.
+
+The architecture shall accommodate PAYE, progressive taxation, flat-rate taxation, cumulative taxation, tax credits, exemptions and other jurisdiction-specific arrangements.
+
+### 53\. Pension coordination
+
+```text
+pension_coordination/
+├── mod.rs
+├── scheme_reference.rs
+├── membership_reference.rs
+├── pensionable_earnings.rs
+├── employee_contribution.rs
+├── employer_contribution.rs
+├── additional_contribution.rs
+├── contribution_ceiling.rs
+├── contribution_holiday.rs
+├── arrears.rs
+├── obligation_reference.rs
+└── reconciliation.rs
+```
+
+Payroll shall not maintain an independent pension fund or calculate actuarial pension liabilities.
+
+### 54\. Insurance coordination
+
+```text
+insurance_coordination/
+├── mod.rs
+├── policy_reference.rs
+├── coverage_reference.rs
+├── premium_reference.rs
+├── employee_share.rs
+├── employer_share.rs
+├── payroll_deduction.rs
+├── coverage_adjustment.rs
+└── reconciliation.rs
+```
+
+Insurance owns premium determination, underwriting, policy administration and actuarial risk.
+
+### 55\. Social security
+
+```text
+social_security/
+├── mod.rs
+├── scheme_reference.rs
+├── registration_reference.rs
+├── contribution_basis.rs
+├── employee_contribution.rs
+├── employer_contribution.rs
+├── thresholds.rs
+├── ceilings.rs
+├── exemptions.rs
+├── statutory_obligation.rs
+└── reconciliation.rs
+```
+
+Zimbabwe's NSSA and equivalent arrangements worldwide shall be supported through jurisdictional policies, not embedded as the universal model.
+
+### PART XV — Gross pay, net pay and employer cost
+
+### 56\. Gross pay
+
+```text
+gross_pay/
+├── mod.rs
+├── cash_earnings.rs
+├── ordinary_earnings.rs
+├── variable_earnings.rs
+├── adjustments.rs
+├── aggregation.rs
+└── validation.rs
+```
+
+### 57\. Net pay
+
+```text
+net_pay/
+├── mod.rs
+├── gross_reference.rs
+├── employee_deductions.rs
+├── employee_contributions.rs
+├── cash_adjustments.rs
+├── reimbursements.rs
+├── negative_net_pay.rs
+├── calculation.rs
+└── validation.rs
+```
+
+### 58\. Employer cost
+
+```text
+employer_cost/
+├── mod.rs
+├── gross_remuneration.rs
+├── employer_contributions.rs
+├── employer_benefits.rs
+├── employment_levies.rs
+├── additional_costs.rs
+├── aggregation.rs
+└── validation.rs
+```
+
+### Illustrative payroll calculation
+
+Synthetic payroll example — not a statutory tax calculator
+
+Basic salary ($)
+
+Additional earnings ($)
+
+Assessed income tax ($)
+
+Employee contributions ($)
+
+Other deductions ($)
+
+Employer contributions ($)
+
+Gross cash earnings
+
+### $2,300.00
+
+Total deductions
+
+### $400.00
+
+Net remuneration
+
+### $1,900.00
 
 Total employer cost
 
-### $1,920.00
+### $2,450.00
 
-Amounts are hypothetical. Tax and contribution values are manually entered, not calculated from any country's legislation.
+Net remuneration
 
-Production calculations shall separately account for cash earnings, non-cash benefits, reimbursements, taxable amounts and employer contributions.
-
-### PART XXIV — PAYROLL RUN MANAGEMENT
-
-### 41\. Payroll runs
-
-```text
-src/runs/
-├── mod.rs
-├── payroll_run_registry.rs
-├── payroll_run_identity.rs
-├── payroll_run_type.rs
-├── payroll_run_scope.rs
-├── payroll_run_version.rs
-├── payroll_run_status.rs
-│
-├── types/
-│   ├── mod.rs
-│   ├── regular_run.rs
-│   ├── supplementary_run.rs
-│   ├── off_cycle_run.rs
-│   ├── bonus_run.rs
-│   ├── correction_run.rs
-│   ├── termination_run.rs
-│   ├── retroactive_run.rs
-│   └── custom_run.rs
-│
-├── preparation/
-│   ├── mod.rs
-│   ├── employee_selection.rs
-│   ├── employment_snapshot.rs
-│   ├── compensation_snapshot.rs
-│   ├── attendance_snapshot.rs
-│   ├── benefit_snapshot.rs
-│   ├── deduction_snapshot.rs
-│   ├── policy_snapshot.rs
-│   └── preparation_validation.rs
-│
-├── processing/
-│   ├── mod.rs
-│   ├── run_initialisation.rs
-│   ├── employee_processing.rs
-│   ├── batch_processing.rs
-│   ├── run_progress.rs
-│   ├── partial_run.rs
-│   ├── failed_employee.rs
-│   ├── run_retry.rs
-│   └── run_result.rs
-│
-├── review/
-│   ├── mod.rs
-│   ├── payroll_preview.rs
-│   ├── variance_review.rs
-│   ├── exception_review.rs
-│   ├── employee_review.rs
-│   ├── approval_request.rs
-│   └── approval_evidence.rs
-│
-└── completion/
-    ├── mod.rs
-    ├── run_finalisation.rs
-    ├── accounting_submission.rs
-    ├── accounting_confirmation.rs
-    ├── obligation_creation_binding.rs
-    ├── payment_schedule_binding.rs
-    ├── completion_validation.rs
-    └── run_closure.rs
-```
-
-### 42\. Payroll lifecycle
-
-Draft
-
-Payroll period and employee scope established
-
-Prepared
-
-Authoritative inputs captured and validated
-
-Calculated
-
-Gross pay, deductions and contributions determined
-
-Reviewed
-
-Variances and exceptions investigated
-
-Approved
-
-Authorised approval bound to the exact run version
-
-Accounting committed
-
-Authoritative ledger receipts obtained
-
-Payment pending
-
-Recognised obligations awaiting settlement
-
-Paid and reconciled
-
-External payment evidence matched
-
-Calculation, approval, accounting recognition and payment settlement must remain independent state dimensions.
-
-A calculated payroll is not necessarily approved, and an approved payroll is not necessarily paid.
-
-### PART XXV — CONTINUOUS PAYROLL
-
-### 43\. Real-time employment financial visibility
-
-```text
-src/continuous/
-├── mod.rs
-├── continuous_payroll_context.rs
-├── earned_compensation_view.rs
-├── accrued_wage_view.rs
-├── estimated_net_pay_view.rs
-├── accrued_benefit_view.rs
-├── accrued_leave_view.rs
-├── employer_cost_view.rs
-├── current_obligation_view.rs
-├── incremental_calculation_binding.rs
-├── effective_date_projection.rs
-├── committed_snapshot_binding.rs
-└── freshness_status.rs
-```
-
-Users shall be able to view employment costs and payroll information at any authorised point in time.
-
-They shall not need to wait for month-end merely to see how much compensation has accrued.
-
-However, estimated payroll, recognised accrued compensation, approved payroll and actual settlement must be clearly distinguished.
-
-### PART XXVI — PAYROLL ADJUSTMENTS
-
-### 44\. Corrections and retroactive processing
-
-```text
-src/adjustments/
-├── mod.rs
-├── adjustment_registry.rs
-├── adjustment_reference.rs
-├── original_payroll_binding.rs
-├── adjustment_reason.rs
-│
-├── retroactive/
-│   ├── mod.rs
-│   ├── retroactive_salary.rs
-│   ├── retroactive_allowance.rs
-│   ├── retroactive_overtime.rs
-│   ├── retroactive_tax_binding.rs
-│   ├── retroactive_contribution.rs
-│   └── historical_difference.rs
-│
-├── corrections/
-│   ├── mod.rs
-│   ├── underpayment.rs
-│   ├── overpayment.rs
-│   ├── missing_employee.rs
-│   ├── incorrect_deduction.rs
-│   ├── incorrect_contribution.rs
-│   └── correction_validation.rs
-│
-└── reversals/
-    ├── mod.rs
-    ├── reversal_request.rs
-    ├── reversal_authority_binding.rs
-    ├── payroll_reversal.rs
-    ├── accounting_reversal_binding.rs
-    ├── replacement_payroll.rs
-    └── reversal_reconciliation.rs
-```
-
-Previously committed payroll records must not be silently overwritten.
-
-Corrections shall preserve the original run, adjustment reason, approval, financial difference and authoritative accounting references.
-
-### PART XXVII — TERMINATION AND FINAL PAY
-
-### 45\. Employment separation
-
-```text
-src/termination/
-├── mod.rs
-├── termination_reference.rs
-├── termination_reason.rs
-├── termination_effective_date.rs
-├── termination_authority_binding.rs
-│
-├── final_pay/
-│   ├── mod.rs
-│   ├── outstanding_salary.rs
-│   ├── outstanding_overtime.rs
-│   ├── outstanding_bonus.rs
-│   ├── unused_leave_binding.rs
-│   ├── notice_pay.rs
-│   ├── severance_pay_binding.rs
-│   ├── gratuity_binding.rs
-│   └── final_pay_result.rs
-│
-├── recoveries/
-│   ├── mod.rs
-│   ├── outstanding_advance_binding.rs
-│   ├── outstanding_loan_binding.rs
-│   ├── lawful_recovery_binding.rs
-│   └── recovery_reconciliation.rs
-│
-└── completion/
-    ├── mod.rs
-    ├── final_pay_approval.rs
-    ├── benefit_termination_binding.rs
-    ├── statutory_notification_binding.rs
-    ├── accounting_binding.rs
-    ├── settlement_binding.rs
-    └── termination_reconciliation.rs
-```
-
-Termination benefits must follow applicable employment law, contractual requirements and accounting standards.
-
-No termination event shall automatically erase historical employment records or outstanding obligations.
-
-### PART XXVIII — INTERNATIONAL PAYROLL
-
-### 46\. Multi-country employment
-
-```text
-src/international/
-├── mod.rs
-├── international_payroll_context.rs
-├── expatriate_assignment.rs
-├── international_assignment_binding.rs
-├── host_country_binding.rs
-├── home_country_binding.rs
-├── multiple_tax_jurisdictions.rs
-├── split_payroll.rs
-├── shadow_payroll.rs
-├── tax_equalisation_binding.rs
-├── tax_protection_binding.rs
-├── foreign_allowance.rs
-├── relocation_benefit.rs
-├── international_social_security_binding.rs
-├── double_taxation_binding.rs
-└── international_reconciliation.rs
-```
-
-### 47\. Multi-currency payroll
-
-```text
-src/currency/
-├── mod.rs
-├── contract_currency.rs
-├── payroll_currency.rs
-├── payment_currency.rs
-├── functional_currency_binding.rs
-├── presentation_currency_binding.rs
-├── exchange_rate_binding.rs
-├── exchange_rate_evidence.rs
-├── multi_currency_earnings.rs
-├── multi_currency_deductions.rs
-├── currency_conversion_binding.rs
-├── exchange_difference_binding.rs
-└── currency_reconciliation.rs
-```
-
-Original contractual amounts, calculated amounts and settlement amounts must remain independently traceable.
-
-### PART XXIX — PAYROLL COST DISTRIBUTION
-
-### 48\. Cost allocation
-
-```text
-src/cost_distribution/
-├── mod.rs
-├── payroll_cost_component.rs
-├── allocation_context.rs
-├── allocation_instruction.rs
-├── allocation_basis_binding.rs
-│
-├── dimensions/
-│   ├── mod.rs
-│   ├── department_binding.rs
-│   ├── branch_binding.rs
-│   ├── cost_centre_binding.rs
-│   ├── project_binding.rs
-│   ├── programme_binding.rs
-│   ├── grant_binding.rs
-│   └── production_order_binding.rs
-│
-└── processing/
-    ├── mod.rs
-    ├── allocation_request.rs
-    ├── time_based_allocation_binding.rs
-    ├── percentage_allocation_binding.rs
-    ├── allocation_result.rs
-    ├── unallocated_cost.rs
-    └── allocation_reconciliation.rs
-```
-
-Costing owns the authoritative cost-allocation algorithms and production-cost treatment.
-
-Payroll supplies employment cost facts and consumes validated allocation results.
-
-### Illustrative payroll cost distribution
-
-Total employment costs: $100,000
-
-### PART XXX — PAYROLL OBLIGATIONS
-
-### 49\. Obligation lifecycle
-
-```text
-src/obligations/
-├── mod.rs
-├── obligation_reference.rs
-├── obligation_classification.rs
-├── obligation_context.rs
-├── obligation_amount.rs
-├── obligation_due_date.rs
-├── employee_net_pay_obligation.rs
-├── tax_withholding_obligation.rs
-├── pension_obligation.rs
-├── medical_contribution_obligation.rs
-├── insurance_contribution_obligation.rs
-├── statutory_levy_obligation.rs
-├── third_party_deduction_obligation.rs
-├── deferred_compensation_obligation.rs
-├── payable_binding.rs
-├── settlement_status_binding.rs
-└── obligation_reconciliation.rs
-```
-
-Payroll owns the origin and composition of payroll obligations.
-
-Payables and Ledger Core remain authoritative for applicable recognised payable balances and settlement effects.
-
-### PART XXXI — PAYROLL PAYMENT INTEGRATION
-
-### 50\. Salary settlement evidence
-
-```text
-src/payments/
-├── mod.rs
-├── payroll_payment_context.rs
-├── employee_payment_instruction.rs
-├── payment_destination_binding.rs
-├── payment_schedule.rs
-├── payment_batch_reference.rs
-├── payment_instruction_export.rs
-│
-├── methods/
-│   ├── mod.rs
-│   ├── bank_payment_binding.rs
-│   ├── cash_payment_binding.rs
-│   ├── mobile_money_binding.rs
-│   ├── cheque_payment_binding.rs
-│   └── split_payment_binding.rs
-│
-└── reconciliation/
-    ├── mod.rs
-    ├── payment_evidence_binding.rs
-    ├── partial_salary_payment.rs
-    ├── unpaid_salary.rs
-    ├── failed_salary_payment.rs
-    ├── returned_salary_payment.rs
-    ├── duplicate_payment_detection.rs
-    └── payroll_payment_reconciliation.rs
-```
-
-Payroll may prepare authorised salary payment schedules or export payment instructions for external use.
-
-Vimbai shall not independently execute the money transfers.
-
-### PART XXXII — ACCOUNTING INTEGRATION
-
-### 51\. Payroll accounting facts
-
-```text
-src/accounting/
-├── mod.rs
-├── accounting_context.rs
-├── account_purpose_binding.rs
-├── accounting_dimension_binding.rs
-│
-├── facts/
-│   ├── mod.rs
-│   ├── salary_expense_fact.rs
-│   ├── wage_expense_fact.rs
-│   ├── overtime_expense_fact.rs
-│   ├── bonus_expense_fact.rs
-│   ├── employer_contribution_fact.rs
-│   ├── employee_deduction_fact.rs
-│   ├── statutory_obligation_fact.rs
-│   ├── leave_liability_fact.rs
-│   ├── pension_obligation_fact.rs
-│   ├── termination_benefit_fact.rs
-│   ├── deferred_compensation_fact.rs
-│   └── reimbursement_fact.rs
-│
-├── recognition/
-│   ├── mod.rs
-│   ├── recognition_request.rs
-│   ├── accounting_policy_binding.rs
-│   ├── journal_draft_binding.rs
-│   ├── committed_receipt.rs
-│   ├── rejected_receipt.rs
-│   ├── uncertain_outcome.rs
-│   └── reversal_binding.rs
-│
-└── verification/
-    ├── mod.rs
-    ├── ledger_reference_validation.rs
-    ├── recognised_amount_validation.rs
-    ├── payroll_control_reconciliation.rs
-    └── accounting_reconciliation.rs
-```
-
-### 52\. Illustrative payroll accounting
-
-Assume the following payroll:
-
-| Component                     | Amount  |
-| ----------------------------- | ------- |
-| Gross cash earnings           | $10,000 |
-| Employee income tax           | $1,200  |
-| Employee pension deduction    | $500    |
-| Other employee deductions     | $300    |
-| Employer pension contribution | $800    |
-| Net employee pay              | $8,000  |
-| Total employer cost           | $10,800 |
-
-Illustrative recognition entry:
-
-| Account                       | Debit   | Credit  |
-| ----------------------------- | ------- | ------- |
-| Salary expense                | $10,000 |         |
-| Employer pension expense      | $800    |         |
-| Employee salaries payable     |         | $8,000  |
-| Income tax payable            |         | $1,200  |
-| Pension contributions payable |         | $1,300  |
-| Other deductions payable      |         | $300    |
-| Total                         | $10,800 | $10,800 |
-
-When external salary payment is confirmed:
-
-| Account                   | Debit  | Credit |
-| ------------------------- | ------ | ------ |
-| Employee salaries payable | $8,000 |        |
-| Bank                      |        | $8,000 |
-
-These are illustrative entries. Actual recognition and account resolution shall follow Accounting and Ledger Services policies.
-
-Payroll must not fabricate journal identifiers or independently mutate ledger balances.
-
-### PART XXXIII — ACCOUNTING STANDARDS
-
-### 53\. Employee benefit standards
-
-The architecture shall accommodate applicable standards, including:
-
-| Standard                      | Relevant area                                                           |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| IAS 19                        | Employee benefits                                                       |
-| IFRS 2                        | Share-based payment                                                     |
-| IAS 21                        | Foreign currency effects                                                |
-| IAS 37                        | Applicable provisions and contingencies outside more specific standards |
-| IFRS for SMEs Section 28      | Employee benefits                                                       |
-| IPSAS 39                      | Public-sector employee benefits                                         |
-| National accounting standards | Jurisdiction-specific treatment                                         |
-
-Accounting owns the interpretation and application of these standards.
-
-Payroll supplies the underlying employee benefit and compensation facts.
-
-No claim of standards certification or statutory compliance shall be made without independent verification.
-
-### PART XXXIV — EXACT MONETARY AND QUANTITY ARITHMETIC
-
-### 54\. Precision requirements
-
-| Value                 | Required representation                      |
-| --------------------- | -------------------------------------------- |
-| Salary                | Exact Money                                  |
-| Wage                  | Exact Money                                  |
-| Tax                   | Exact Money                                  |
-| Contribution          | Exact Money                                  |
-| Commission rate       | Exact decimal or rational rate               |
-| Hours worked          | Exact time quantity                          |
-| Leave days            | Exact leave quantity                         |
-| Production units      | Exact quantity                               |
-| Exchange rate         | Authoritative exact rate                     |
-| Actuarial assumptions | Explicit numerical precision and methodology |
-
-Payroll shall preserve Vimbai's six-decimal monetary wire-boundary policy while respecting currency-specific settlement rounding.
-
-The existing two-decimal leave-balance storage must be migrated carefully to avoid introducing artificial historical entitlements.
-
-Rounding must be explicit, deterministic, policy-controlled and reproducible.
-
-Missing or invalid values must never silently become zero.
-
-### PART XXXV — PAYSLIPS AND DOCUMENTS
-
-### 55\. Payroll documents
-
-```text
-src/documents/
-├── mod.rs
-├── payslip_binding.rs
-├── payroll_register_binding.rs
-├── salary_statement_binding.rs
-├── earnings_statement_binding.rs
-├── employment_compensation_binding.rs
-├── benefit_statement_binding.rs
-├── leave_statement_binding.rs
-├── pension_statement_binding.rs
-├── tax_certificate_binding.rs
-├── statutory_return_binding.rs
-├── payment_schedule_binding.rs
-├── deduction_statement_binding.rs
-├── final_pay_statement_binding.rs
-├── document_revision_binding.rs
-└── document_verification_binding.rs
-```
-
-### 56\. Illustrative employee payslip
-
-### VIMBAI
-
-Example Employer Ltd.
-
-PAYSLIP
-
-November 2026
-
-Employee
-
-Example Employee
-
-Employee number
-
-EMP-001
-
-Department
-
-Administration
-
-Currency
-
-USD
-
-Earnings
-
-Basic salary
-
-1,500.00
-
-Overtime
-
-200.00
-
-Allowances
-
-100.00
-
-Gross earnings 1,800.00
-
-Deductions
+$1,900.00
 
 Income tax
 
-220.00
+$250.00
 
-Pension
+Employee contributions
 
-90.00
+$100.00
 
 Other deductions
 
-40.00
-
-Total deductions 350.00
-
-Net salary
-
-### $1,450.00
-
-Employer contributions $120.00
-
-Annual leave balance 9.5 days
-
-Illustrative document only. Payroll supplies the authoritative data; the Documents component renders the payslip.
-
-### PART XXXVI — MULTIMODAL AND OCR INTEGRATION
-
-### 57\. Payroll evidence extraction
-
-```text
-src/extraction/
-├── mod.rs
-├── employment_contract_binding.rs
-├── historical_payslip_binding.rs
-├── timesheet_extraction_binding.rs
-├── attendance_document_binding.rs
-├── benefit_enrolment_binding.rs
-├── pension_statement_binding.rs
-├── tax_certificate_binding.rs
-├── deduction_authority_binding.rs
-├── extracted_field_mapping.rs
-├── extraction_confidence_binding.rs
-├── human_review_binding.rs
-└── extraction_provenance.rs
-```
-
-Users shall be able to migrate historical payroll records from physical books, spreadsheets, scanned documents and other payroll systems.
-
-Extracted data must undergo validation before becoming authoritative.
-
-### PART XXXVII — PAYROLL RECONCILIATION
-
-### 58\. Reconciliation subsystem
-
-```text
-src/reconciliation/
-├── mod.rs
-├── reconciliation_context.rs
-├── reconciliation_request.rs
-├── reconciliation_snapshot.rs
-├── reconciliation_result.rs
-│
-├── payroll/
-│   ├── mod.rs
-│   ├── employee_count_reconciliation.rs
-│   ├── earnings_reconciliation.rs
-│   ├── deduction_reconciliation.rs
-│   ├── contribution_reconciliation.rs
-│   ├── net_pay_reconciliation.rs
-│   └── employer_cost_reconciliation.rs
-│
-├── obligations/
-│   ├── mod.rs
-│   ├── employee_payable_reconciliation.rs
-│   ├── statutory_payable_reconciliation.rs
-│   ├── pension_payable_reconciliation.rs
-│   └── third_party_payable_reconciliation.rs
-│
-├── external/
-│   ├── mod.rs
-│   ├── bank_payment_reconciliation.rs
-│   ├── mobile_payment_reconciliation.rs
-│   ├── statutory_statement_reconciliation.rs
-│   ├── pension_statement_reconciliation.rs
-│   └── benefit_provider_reconciliation.rs
-│
-└── discrepancies/
-    ├── mod.rs
-    ├── missing_employee.rs
-    ├── duplicate_employee_pay.rs
-    ├── missing_earning.rs
-    ├── incorrect_deduction.rs
-    ├── incorrect_contribution.rs
-    ├── unpaid_employee.rs
-    ├── overpaid_employee.rs
-    ├── ledger_difference.rs
-    ├── discrepancy_resolution.rs
-    └── reconciliation_evidence.rs
-```
-
-A payroll run shall not be declared reconciled merely because calculations completed successfully.
-
-### PART XXXVIII — APPROVALS AND GOVERNANCE
-
-### 59\. Payroll-specific approvals
-
-```text
-src/approvals/
-├── mod.rs
-├── approval_context.rs
-├── approval_requirement_binding.rs
-├── approval_request.rs
-├── compensation_approval.rs
-├── overtime_approval.rs
-├── bonus_approval.rs
-├── deduction_approval.rs
-├── benefit_approval.rs
-├── payroll_run_approval.rs
-├── adjustment_approval.rs
-├── termination_pay_approval.rs
-├── approval_version_binding.rs
-├── segregation_of_duties_binding.rs
-├── approval_revocation.rs
-└── approval_evidence.rs
-```
-
-An approval must apply to an exact payroll version.
-
-Changing an approved salary, deduction or payroll input shall invalidate the affected approval when required by policy.
-
-General approval workflow execution remains outside Payroll.
-
-### PART XXXIX — SECURITY AND PRIVACY
-
-### 60\. Security integration
-
-```text
-src/security/
-├── mod.rs
-├── actor_context_binding.rs
-├── book_scope_binding.rs
-├── organisation_scope_binding.rs
-├── employee_scope_binding.rs
-├── payroll_access_binding.rs
-├── salary_access_binding.rs
-├── benefit_access_binding.rs
-├── leave_access_binding.rs
-├── deduction_authority_binding.rs
-├── payroll_approval_binding.rs
-├── payment_instruction_authority.rs
-├── segregation_of_duties.rs
-├── sensitive_data_guard.rs
-├── export_authorisation.rs
-└── security_evidence.rs
-```
-
-### 61\. Employee privacy
-
-```text
-src/privacy/
-├── mod.rs
-├── payroll_data_classification.rs
-├── salary_confidentiality.rs
-├── employee_self_service_scope.rs
-├── manager_visibility_scope.rs
-├── beneficiary_privacy.rs
-├── medical_information_minimisation.rs
-├── payment_destination_masking.rs
-├── field_disclosure_binding.rs
-├── retention_policy_binding.rs
-├── redaction_binding.rs
-└── privacy_evidence.rs
-```
-
-Payroll information is highly sensitive.
-
-An employee must not gain access to another employee's salary merely because both belong to the same organisation.
-
-Medical benefit administration should not unnecessarily expose diagnoses or clinical information.
-
-### PART XL — PAYROLL FRAUD INDICATORS
-
-### 62\. Domain-specific evidence
-
-```text
-src/fraud_evidence/
-├── mod.rs
-├── ghost_employee_signal.rs
-├── duplicate_employee_signal.rs
-├── duplicate_payroll_signal.rs
-├── unexplained_salary_change.rs
-├── unauthorised_bonus_signal.rs
-├── excessive_overtime_signal.rs
-├── altered_timesheet_signal.rs
-├── unauthorised_deduction_signal.rs
-├── duplicate_payment_destination.rs
-├── unexpected_bank_detail_change.rs
-├── unexplained_payroll_variance.rs
-├── terminated_employee_payment.rs
-├── conflicting_leave_record.rs
-├── contribution_discrepancy.rs
-├── risk_escalation_binding.rs
-└── incident_binding.rs
-```
-
-These are indicators requiring investigation, not automatic findings of wrongdoing.
-
-Risk, Security, Compliance and Audit retain their respective authoritative responsibilities.
-
-### PART XLI — OFFLINE-FIRST PAYROLL
-
-### 63\. Offline capabilities
-
-```text
-src/offline/
-├── mod.rs
-├── offline_context.rs
-├── local_payroll_profile.rs
-├── local_compensation_record.rs
-├── local_timesheet.rs
-├── local_leave_record.rs
-├── local_benefit_record.rs
-├── cached_policy_binding.rs
-├── cached_authority_binding.rs
-├── offline_payroll_preview.rs
-├── offline_payroll_calculation.rs
-├── provisional_payroll.rs
-├── deferred_approval.rs
-├── deferred_verification.rs
-├── deferred_accounting_binding.rs
-├── synchronisation_binding.rs
-└── offline_reconciliation.rs
-```
-
-| Operation                         | Offline support                           |
-| --------------------------------- | ----------------------------------------- |
-| Record employee compensation      | Yes                                       |
-| Record attendance and timesheets  | Yes                                       |
-| Record leave movements            | Yes                                       |
-| Calculate payroll                 | Yes, with valid local inputs and policies |
-| Generate payslips                 | Yes                                       |
-| Approve payroll                   | Where valid local authority exists        |
-| Recognise payroll in local ledger | Where local authority permits             |
-| Verify current external tax rules | Requires sufficient current evidence      |
-| Confirm external salary payments  | Requires valid payment evidence           |
-| Transfer money                    | Outside Payroll responsibility            |
-
-An offline employer shall not need a cloud subscription merely to calculate and record salaries.
-
-### PART XLII — DISTRIBUTED AND FEDERATED PAYROLL
-
-### 64\. Distributed domain contracts
-
-```text
-src/distributed/
-├── mod.rs
-├── distributed_context.rs
-├── payroll_authority_scope.rs
-├── organisation_partition.rs
-├── branch_authority_binding.rs
-├── delegated_payroll_processing.rs
-├── authority_epoch_binding.rs
-├── distributed_run_identity.rs
-├── distributed_employee_reference.rs
-├── distributed_policy_version.rs
-├── concurrent_payroll_run.rs
-├── conflicting_compensation.rs
-├── conflicting_leave_movement.rs
-├── conflicting_deduction.rs
-├── partition_context.rs
-├── authoritative_run_confirmation.rs
-├── cross_entity_reconciliation.rs
-└── federation_binding.rs
-```
-
-A multinational organisation may operate separate payroll authorities for different subsidiaries, branches and jurisdictions.
-
-Failure in one payroll authority must not compromise unrelated organisations.
-
-Distributed networking, consensus and replication shall remain with Runtime and Synchronisation.
-
-### PART XLIII — CONCURRENCY AND IDEMPOTENCY
-
-### 65\. Concurrency contracts
-
-```text
-src/concurrency/
-├── mod.rs
-├── operation_identity.rs
-├── expected_version.rs
-├── employee_period_guard.rs
-├── compensation_version_guard.rs
-├── payroll_run_guard.rs
-├── earning_identity_guard.rs
-├── deduction_capacity_guard.rs
-├── benefit_enrolment_guard.rs
-├── leave_balance_guard.rs
-├── leave_reservation_guard.rs
-├── approval_version_guard.rs
-├── obligation_identity_guard.rs
-├── settlement_identity_guard.rs
-├── adjustment_identity_guard.rs
-├── conflict_classification.rs
-└── reconciliation_binding.rs
-```
-
-### 66\. Concurrent leave example
-
-Available employee leave
-
-### 10 days
-
-Request A
-
-### 7 days
-
-Request B
-
-### 6 days
-
-Atomic entitlement validation
-
-A accepted first
-
-7 days reserved
-
-B conflicts
-
-Only 3 days remain
-
-Illustrative policy prohibiting negative leave balances.
-
-### 67\. Idempotency requirements
-
-| Operation                         | Required behaviour            |
-| --------------------------------- | ----------------------------- |
-| Repeated payroll run command      | Return existing outcome       |
-| Same identity with changed inputs | Explicit conflict             |
-| Repeated earning import           | No duplicate earnings         |
-| Repeated benefit enrolment        | No duplicate active enrolment |
-| Repeated leave accrual            | No duplicate entitlement      |
-| Repeated deduction instruction    | No duplicate deduction        |
-| Repeated accounting request       | No duplicate posting          |
-| Repeated payment confirmation     | No duplicate settlement       |
-| Repeated statutory remittance     | No duplicate financial effect |
-
-### PART XLIV — RESILIENCE AND RECOVERY
-
-### 68\. Recovery subsystem
-
-```text
-src/recovery/
-├── mod.rs
-├── recovery_context.rs
-├── interrupted_payroll_preparation.rs
-├── interrupted_payroll_calculation.rs
-├── interrupted_batch_processing.rs
-├── interrupted_benefit_enrolment.rs
-├── interrupted_leave_movement.rs
-├── interrupted_approval.rs
-├── interrupted_accounting.rs
-├── interrupted_obligation_creation.rs
-├── interrupted_payment_reconciliation.rs
-├── interrupted_statutory_remittance.rs
-├── uncertain_accounting_outcome.rs
-├── uncertain_payment_outcome.rs
-├── projection_recovery_binding.rs
-├── recovery_plan.rs
-├── recovery_verification.rs
-└── recovery_evidence.rs
-```
-
-| Failure                      | Required outcome                         |
-| ---------------------------- | ---------------------------------------- |
-| Power interruption           | Recover durable payroll state            |
-| Calculation failure          | Preserve explicit employee-level failure |
-| Partial payroll run          | Report completed and incomplete items    |
-| Taxation unavailable         | Preserve pending calculation requirement |
-| Invalid statutory policy     | Prevent unsupported finalisation         |
-| Accounting timeout           | Preserve uncertain outcome               |
-| Duplicate retry              | No duplicate financial effects           |
-| Payment provider unavailable | Salary obligation remains outstanding    |
-| Database failure             | No false success                         |
-| Network partition            | Protect authoritative payroll state      |
-| Organisation failure         | Contain affected failure domain          |
-
-### PART XLV — EMPLOYEE SELF-SERVICE
-
-### 69\. Payroll self-service contracts
-
-```text
-src/self_service/
-├── mod.rs
-├── employee_context.rs
-├── employee_payroll_view.rs
-├── payslip_query.rs
-├── earnings_history.rs
-├── deduction_history.rs
-├── benefit_membership_view.rs
-├── leave_balance_view.rs
-├── leave_request_binding.rs
-├── compensation_statement.rs
-├── tax_certificate_query.rs
-├── payment_status_view.rs
-├── payroll_dispute_request.rs
-└── authorised_profile_update.rs
-```
-
-The crate provides authorised domain contracts and projections.
-
-User interfaces shall remain within Vimbai's application and presentation layers.
-
-### My employment
-
-Example
-
-Latest net salary
-
-### $1,450.00
-
-Payment reconciled
-
-Payslips
-
-Salary history
-
-Leave
-
-9.5 days available
-
-Benefits
-
-Medical and pension
-
-Deductions
-
-Contribution history
-
-Attendance
-
-Approved work hours
-
-Tax documents
-
-Annual statements
-
-### PART XLVI — REPORTING
-
-### 70\. Payroll reporting
-
-```text
-src/reporting/
-├── mod.rs
-├── reporting_context.rs
-├── reporting_snapshot.rs
-├── reporting_period.rs
-│
-├── payroll/
-│   ├── mod.rs
-│   ├── payroll_register.rs
-│   ├── employee_earnings_report.rs
-│   ├── gross_to_net_report.rs
-│   ├── payroll_summary.rs
-│   ├── deduction_report.rs
-│   ├── contribution_report.rs
-│   └── employer_cost_report.rs
-│
-├── benefits/
-│   ├── mod.rs
-│   ├── benefit_plan_report.rs
-│   ├── enrolment_report.rs
-│   ├── pension_contribution_report.rs
-│   ├── leave_balance_report.rs
-│   ├── leave_usage_report.rs
-│   └── leave_liability_binding.rs
-│
-├── statutory/
-│   ├── mod.rs
-│   ├── withholding_report.rs
-│   ├── social_security_report.rs
-│   ├── statutory_contribution_report.rs
-│   ├── remittance_report.rs
-│   └── statutory_return_binding.rs
-│
-├── organisational/
-│   ├── mod.rs
-│   ├── departmental_payroll.rs
-│   ├── branch_payroll.rs
-│   ├── project_payroll.rs
-│   ├── jurisdiction_payroll.rs
-│   └── consolidated_payroll_binding.rs
-│
-└── freshness/
-    ├── mod.rs
-    ├── committed_version.rs
-    ├── projection_progress.rs
-    ├── consistency_status.rs
-    └── report_provenance.rs
-```
-
-### 71\. Illustrative employer dashboard
-
-### Payroll overview
-
-Illustrative data
-
-Active employees
-
-### 1,250
-
-Gross payroll
-
-### $850,000
-
-Employee deductions
-
-### $150,000
-
-Net payroll
-
-### $700,000
+$50.00
 
 Employer contributions
 
-### $85,000
+$150.00
 
-Total employer cost
+Production calculations shall use authoritative exact decimal arithmetic. This example uses simplified cent-based arithmetic for illustration.
 
-### $935,000
+The general production model must distinguish cash earnings, taxable earnings, pensionable earnings, noncash benefits, reimbursable expenses and employer costs.
 
-### Employment cost trend
+They are not necessarily equal.
 
-### Payroll composition
+### PART XVI — Precision and remuneration controls
 
-Reports shall be available at any authorised minute, hour, day, month or year, with explicit freshness and accounting status.
-
-### PART XLVII — PAYROLL ANALYTICS AND INTELLIGENCE
-
-### 72\. Domain-specific analytics
+### 59\. Minimum remuneration
 
 ```text
-src/analytics/
+minimum_remuneration/
 ├── mod.rs
-├── payroll_cost_trend.rs
-├── compensation_distribution.rs
-├── salary_variance.rs
-├── overtime_cost_analysis.rs
-├── benefit_cost_analysis.rs
-├── contribution_analysis.rs
-├── leave_utilisation.rs
-├── absence_cost_binding.rs
-├── payroll_growth.rs
-├── departmental_cost_analysis.rs
-├── compensation_budget_binding.rs
-├── historical_comparison.rs
-└── analytics_evidence.rs
-```
-
-### 73\. Intelligence signals
-
-```text
-src/signals/
-├── mod.rs
-├── unusual_salary_change.rs
-├── rising_overtime_cost.rs
-├── missing_payroll_input.rs
-├── approaching_statutory_deadline.rs
-├── overdue_salary_obligation.rs
-├── benefit_eligibility_change.rs
-├── expiring_leave_entitlement.rs
-├── payroll_budget_variance.rs
-├── contribution_discrepancy.rs
-├── employee_underpayment_signal.rs
-├── payroll_reconciliation_signal.rs
-└── intelligence_binding.rs
-```
-
-Payroll provides explainable domain signals.
-
-Vimbai Intelligence owns general reasoning, recommendation orchestration and cross-domain analysis.
-
-### PART XLVIII — COMPLIANCE AND AUDIT
-
-### 74\. Compliance integration
-
-```text
-src/compliance/
-├── mod.rs
-├── employment_law_binding.rs
-├── minimum_wage_requirement.rs
-├── working_time_requirement.rs
-├── overtime_requirement.rs
-├── statutory_leave_requirement.rs
-├── lawful_deduction_requirement.rs
-├── protected_earnings_requirement.rs
-├── statutory_contribution_requirement.rs
-├── payroll_reporting_requirement.rs
-├── equal_pay_requirement_binding.rs
-├── termination_requirement.rs
-├── record_retention_binding.rs
+├── applicable_policy.rs
+├── remuneration_basis.rs
+├── hourly_equivalent.rs
+├── piecework_equivalent.rs
+├── permitted_exclusions.rs
+├── shortfall.rs
+├── adjustment_request.rs
 └── compliance_evidence.rs
 ```
 
-### 75\. Audit evidence
+Minimum wage rules shall be jurisdiction-specific and effective-dated.
+
+### 60\. Prorating
 
 ```text
-src/audit/
+prorating/
 ├── mod.rs
-├── employment_evidence.rs
-├── compensation_change_evidence.rs
-├── timesheet_evidence.rs
-├── earning_evidence.rs
-├── deduction_evidence.rs
-├── benefit_evidence.rs
-├── leave_movement_evidence.rs
-├── calculation_evidence.rs
-├── approval_evidence.rs
-├── payroll_run_evidence.rs
-├── accounting_evidence.rs
-├── settlement_evidence.rs
-├── statutory_evidence.rs
-├── adjustment_evidence.rs
-├── historical_provenance.rs
-└── audit_binding.rs
+├── basis.rs
+├── calendar_days.rs
+├── working_days.rs
+├── working_hours.rs
+├── fixed_divisor.rs
+├── partial_employment.rs
+├── midperiod_changes.rs
+├── multiple_rates.rs
+└── validation.rs
 ```
 
-Payroll shall expose independently verifiable evidence without duplicating the Audit crate.
+There shall be no universal assumption that every month contains 30 working or calendar days.
 
-### PART XLIX — POLICY MANAGEMENT
-
-### 76\. Payroll policies
+### 61\. Rounding
 
 ```text
-src/policies/
+rounding/
 ├── mod.rs
-├── payroll_policy.rs
-├── policy_registry.rs
-├── policy_resolution.rs
-├── policy_version.rs
-├── policy_effective_date.rs
-├── policy_validation.rs
-│
-├── compensation/
-│   ├── mod.rs
-│   ├── compensation_policy.rs
-│   ├── overtime_policy.rs
-│   ├── bonus_policy.rs
-│   └── allowance_policy.rs
-│
-├── deductions/
-│   ├── mod.rs
-│   ├── deduction_policy.rs
-│   ├── deduction_priority.rs
-│   ├── protected_earnings_policy.rs
-│   └── recovery_policy.rs
-│
-├── benefits/
-│   ├── mod.rs
-│   ├── eligibility_policy.rs
-│   ├── contribution_policy.rs
-│   └── enrolment_policy.rs
-│
-├── leave/
-│   ├── mod.rs
-│   ├── accrual_policy.rs
-│   ├── usage_policy.rs
-│   ├── carry_forward_policy.rs
-│   └── encashment_policy.rs
-│
-└── processing/
-    ├── mod.rs
-    ├── payroll_run_policy.rs
-    ├── approval_policy_binding.rs
-    ├── rounding_policy_binding.rs
-    ├── correction_policy.rs
-    └── reconciliation_policy.rs
+├── policy_reference.rs
+├── currency_precision.rs
+├── statutory_precision.rs
+├── intermediate_precision.rs
+├── final_precision.rs
+├── residual_allocation.rs
+└── reconciliation.rs
 ```
 
-Payroll policies must be versioned, validated and effective-dated.
+Payroll shall preserve Vimbai's authoritative `Money` representation and applicable six-decimal wire convention.
 
-No arbitrary hardcoded limits shall exist for employee numbers, salary amounts, payroll periods, benefit plans, leave types or supported jurisdictions.
+It shall not:
 
-Operational resource limits must remain configurable and deployment-aware.
+* Use floating-point arithmetic for authoritative monetary calculations.
 
-### PART L — DOMAIN EVENTS
+* Assume every currency has two decimal places.
 
-### 77\. Payroll events
+* Round every intermediate calculation prematurely.
+
+* Convert invalid monetary inputs into zero.
+
+* Silently discard rounding differences.
+
+### PART XVII — Retroactive processing and adjustments
+
+### 62\. Retroactive payroll
 
 ```text
-src/events/
+retroactive/
 ├── mod.rs
-├── payroll_event.rs
-├── employee_payroll_registered.rs
-├── compensation_established.rs
-├── compensation_changed.rs
-├── timesheet_approved.rs
-├── earning_recorded.rs
-├── deduction_authorised.rs
-├── benefit_plan_created.rs
-├── employee_enrolled.rs
-├── enrolment_terminated.rs
-├── leave_accrued.rs
-├── leave_reserved.rs
-├── leave_consumed.rs
-├── leave_adjusted.rs
-├── payroll_run_created.rs
-├── payroll_calculated.rs
-├── payroll_approved.rs
-├── payroll_committed.rs
-├── payroll_adjusted.rs
-├── payroll_reversed.rs
-├── obligation_recognised.rs
-├── salary_payment_confirmed.rs
-├── statutory_remittance_confirmed.rs
-├── payroll_reconciled.rs
-├── discrepancy_detected.rs
-└── publication_binding.rs
+├── trigger.rs
+├── historical_input_snapshot.rs
+├── historical_policy_snapshot.rs
+├── affected_periods.rs
+├── dependency_analysis.rs
+├── recalculation.rs
+├── original_result.rs
+├── corrected_result.rs
+├── difference.rs
+├── tax_adjustment.rs
+├── contribution_adjustment.rs
+├── accounting_request.rs
+└── reconciliation.rs
 ```
 
-Event delivery infrastructure shall remain outside Payroll.
+Retroactive calculations shall preserve both the original result and corrected result.
 
-Sensitive salary details must not be unnecessarily exposed through event payloads.
+\\text{Adjustment}
+=
+\\text{Corrected entitlement}
+-
+\\text{Previously recognised entitlement}
 
-### PART LI — QUERIES
+The adjustment must account for earlier corrections so that differences are not recognised repeatedly.
 
-### 78\. Query subsystem
+### 63\. Adjustments
 
 ```text
-src/queries/
+adjustments/
 ├── mod.rs
-├── employee_payroll_lookup.rs
-├── employment_lookup.rs
-├── compensation_lookup.rs
-├── compensation_history.rs
-├── payroll_run_lookup.rs
-├── employee_pay_lookup.rs
-├── earnings_lookup.rs
-├── deduction_lookup.rs
-├── benefit_plan_lookup.rs
-├── enrolment_lookup.rs
-├── leave_balance_lookup.rs
-├── leave_history_lookup.rs
-├── statutory_obligation_lookup.rs
-├── outstanding_salary_query.rs
-├── historical_payroll_query.rs
-├── departmental_payroll_query.rs
-├── committed_snapshot.rs
-├── pagination_binding.rs
-├── streaming_query.rs
-└── aggregate_query.rs
+├── adjustment.rs
+├── reason.rs
+├── earning_adjustment.rs
+├── deduction_adjustment.rs
+├── contribution_adjustment.rs
+├── tax_adjustment.rs
+├── effective_period.rs
+├── approval_reference.rs
+├── original_result_reference.rs
+└── reconciliation.rs
 ```
 
-All authoritative aggregate queries must cover the complete applicable dataset.
-
-The existing fixed 1,000-record retrieval limits shall not remain part of financial correctness.
-
-### PART LII — IMPORT AND EXPORT
-
-### 79\. Payroll migration from other systems
+### 64\. Arrears and overpayments
 
 ```text
-src/import/
+arrears/
 ├── mod.rs
-├── import_request.rs
-├── source_mapping.rs
-├── employee_mapping.rs
-├── employment_mapping.rs
-├── compensation_mapping.rs
-├── earnings_mapping.rs
-├── deduction_mapping.rs
-├── benefit_plan_mapping.rs
-├── enrolment_mapping.rs
-├── leave_balance_mapping.rs
-├── historical_payroll_mapping.rs
-├── pension_mapping.rs
-├── statutory_obligation_mapping.rs
+├── arrears_reference.rs
+├── outstanding_amount.rs
+├── affected_period.rs
+├── calculation.rs
+├── settlement_reference.rs
+└── reconciliation.rs
+
+overpayments/
+├── mod.rs
+├── detection.rs
+├── original_result.rs
+├── corrected_entitlement.rs
+├── recoverable_amount.rs
+├── recovery_authorisation.rs
+└── reconciliation.rs
+```
+
+### 65\. Advances and recoveries
+
+```text
+advances/
+├── mod.rs
+├── advance_reference.rs
+├── outstanding_amount.rs
+├── authorised_deduction.rs
+├── recovery_schedule_reference.rs
+└── reconciliation.rs
+
+recoveries/
+├── mod.rs
+├── recovery_reference.rs
+├── authorisation.rs
+├── protected_earnings.rs
+├── deduction_schedule.rs
+├── partial_recovery.rs
+├── outstanding_balance_reference.rs
+└── reconciliation.rs
+```
+
+Underlying employee loan and advance balances remain authoritative in their appropriate financial domains.
+
+### PART XVIII — Termination and retirement remuneration
+
+### 66\. Termination pay
+
+```text
+termination_pay/
+├── mod.rs
+├── termination_reference.rs
+├── final_ordinary_earnings.rs
+├── outstanding_overtime.rs
+├── notice_pay.rs
+├── severance.rs
+├── redundancy.rs
+├── gratuity.rs
+├── leave_encashment.rs
+├── outstanding_bonus.rs
+├── deductions.rs
+├── statutory_treatment.rs
+├── final_calculation.rs
+└── reconciliation.rs
+```
+
+Human Resources establishes the approved employment termination and applicable employment facts.
+
+Payroll calculates the final monetary consequences.
+
+### 67\. Retirement pay
+
+```text
+retirement_pay/
+├── mod.rs
+├── retirement_reference.rs
+├── final_remuneration.rs
+├── retirement_gratuity.rs
+├── accrued_entitlements.rs
+├── pension_transition_reference.rs
+├── final_contributions.rs
+└── reconciliation.rs
+```
+
+Pensions remains responsible for pension benefits and pension scheme liabilities.
+
+### PART XIX — International and complex payroll
+
+### 68\. Expatriate payroll
+
+```text
+expatriate_payroll/
+├── mod.rs
+├── assignment_reference.rs
+├── home_jurisdiction.rs
+├── host_jurisdiction.rs
+├── expatriate_allowances.rs
+├── tax_equalisation.rs
+├── tax_protection.rs
+├── hypothetical_tax.rs
+├── split_remuneration.rs
+├── social_security_coordination.rs
+└── reconciliation.rs
+```
+
+### 69\. Multi-currency payroll
+
+```text
+multi_currency/
+├── mod.rs
+├── contract_currency.rs
+├── calculation_currency.rs
+├── settlement_currency.rs
+├── functional_currency_reference.rs
+├── exchange_rate_reference.rs
+├── conversion_request.rs
+├── split_currency.rs
+├── rounding_residual.rs
+└── reconciliation.rs
+```
+
+Currency conversion shall use authoritative exchange-rate evidence and shared monetary operations.
+
+### 70\. Multi-jurisdiction payroll
+
+```text
+multi_jurisdiction/
+├── mod.rs
+├── jurisdiction_resolution.rs
+├── employment_location_reference.rs
+├── tax_residency_reference.rs
+├── applicable_legislation.rs
+├── treaty_reference.rs
+├── social_security_agreement.rs
+├── allocation_basis.rs
+├── multiple_obligations.rs
+└── reconciliation.rs
+```
+
+### 71\. Multiple employment relationships
+
+```text
+multi_employment/
+├── mod.rs
+├── employment_references.rs
+├── separate_calculations.rs
+├── combined_basis.rs
+├── shared_thresholds.rs
+├── statutory_aggregation.rs
 ├── duplicate_detection.rs
-├── import_preview.rs
-├── import_validation.rs
-└── import_reconciliation.rs
+└── reconciliation.rs
 ```
 
-### 80\. Payroll export
+A worker may have multiple employment relationships. Their identities must not be collapsed into a single employment record.
+
+Cross-employer aggregation shall occur only when legally applicable and authorised.
+
+### 72\. Shadow payroll
 
 ```text
-src/export/
+shadow_payroll/
 ├── mod.rs
-├── export_request.rs
-├── export_scope.rs
-├── payroll_register_export.rs
-├── payslip_export_binding.rs
-├── statutory_return_export_binding.rs
-├── pension_schedule_export.rs
-├── payment_schedule_export.rs
-├── leave_report_export.rs
-├── benefit_report_export.rs
-├── accounting_export_binding.rs
-├── redaction_binding.rs
-└── export_receipt.rs
+├── arrangement_reference.rs
+├── reporting_basis.rs
+├── host_tax_obligations.rs
+├── home_payroll_reference.rs
+├── duplicate_remuneration_control.rs
+├── calculation.rs
+└── reconciliation.rs
 ```
 
-Generic PDF, CSV, spreadsheet and encrypted Book serialization shall remain outside Payroll.
+Shadow payroll must not duplicate actual employee remuneration or employer expenses.
 
-### PART LIII — LEGACY MIGRATION
-
-### 81\. Migration subsystem
+### 73\. Contractor remuneration
 
 ```text
-src/migration/
+contractor_remuneration/
 ├── mod.rs
-├── legacy_benefit_plan.rs
-├── legacy_plan_type.rs
-├── legacy_contribution_rate.rs
-├── legacy_eligibility_months.rs
-├── legacy_enrolment.rs
-├── legacy_employee_reference.rs
-├── legacy_beneficiary.rs
-├── legacy_leave_accrual.rs
-├── legacy_leave_type.rs
-├── legacy_leave_quantity.rs
-├── legacy_leave_balance.rs
-├── legacy_timestamp.rs
-├── legacy_numeric_fallback.rs
-├── duplicate_enrolment_resolution.rs
-├── historical_balance_reconstruction.rs
-├── migration_validation.rs
-└── migration_receipt.rs
+├── contractor_reference.rs
+├── contract_reference.rs
+├── classification_evidence.rs
+├── approved_remuneration.rs
+├── withholding_request.rs
+├── applicable_contributions.rs
+└── reconciliation.rs
 ```
 
-### 82\. Compatibility subsystem
+Independent contractor invoices shall ordinarily remain within Purchases and Payables. Payroll shall process contractor remuneration only where the applicable arrangement requires payroll treatment.
+
+### PART XX — Industry and public-sector support
+
+### 74\. Public-sector payroll
 
 ```text
-src/compatibility/
+public_sector/
 ├── mod.rs
-├── legacy_benefits_exports.rs
-├── legacy_plan_commands.rs
-├── legacy_plan_responses.rs
-├── legacy_enrolment_commands.rs
-├── legacy_enrolment_responses.rs
-├── legacy_leave_commands.rs
-├── legacy_leave_responses.rs
-├── legacy_service_routes.rs
-├── legacy_calculation_binding.rs
-├── contract_versions.rs
-├── deprecation.rs
-└── compatibility_validation.rs
+├── salary_scale_reference.rs
+├── grade_reference.rs
+├── statutory_allowances.rs
+├── appropriation_reference.rs
+├── budget_control_reference.rs
+├── public_service_contributions.rs
+├── arrears.rs
+└── reconciliation.rs
 ```
 
-### 83\. Existing function migration mapping
+Human Resources owns grades and employment appointments. Public Finance and Budgeting own appropriation and budget controls.
 
-| Existing function           | Proposed destination                      |
-| --------------------------- | ----------------------------------------- |
-| offer_benefit_plan()        | benefits/plans/plan_registration.rs       |
-| benefit_plans_offered()     | queries/benefit_plan_lookup.rs            |
-| enroll_employee()           | benefits/enrolment/employee_enrolment.rs  |
-| list_employee_enrollments() | queries/enrolment_lookup.rs               |
-| accrue_leave()              | leave/accrual/ and leave/usage/           |
-| list_employee_leave()       | queries/leave_history_lookup.rs           |
-| plan_answer()               | Legacy response compatibility             |
-| enrollment_answer()         | Legacy response compatibility             |
-| accrual_answer()            | Legacy response compatibility             |
-| as_number()                 | Replace with validated serialization      |
-| days()                      | Replace with exact leave quantity parsing |
-
-### 84\. Migration requirements
-
-The existing `BenefitPlan`, `BenefitEnrollment` and `LeaveAccrual` records shall not be deleted or silently reinterpreted.
-
-Historical leave balances shall be reconstructed from available movements and compared with stored balances.
-
-Where previous two-decimal rounding or invalid data prevents exact reconstruction, the discrepancy shall be explicitly recorded and resolved through an authorised migration process.
-
-### PART LIV — SCALABILITY AND WORKLOAD MANAGEMENT
-
-### 85\. Workload contracts
+### 75\. Sector profiles
 
 ```text
-src/workloads/
+sector_profiles/
 ├── mod.rs
-├── workload_descriptor.rs
-├── employee_import_workload.rs
-├── timesheet_import_workload.rs
-├── payroll_preparation_workload.rs
-├── payroll_calculation_workload.rs
-├── payroll_review_workload.rs
-├── payroll_commit_workload.rs
-├── benefit_enrolment_workload.rs
-├── leave_accrual_workload.rs
-├── statutory_reporting_workload.rs
-├── payslip_generation_binding.rs
-├── reconciliation_workload.rs
-├── projection_rebuild_workload.rs
-├── partitioning_contract.rs
-├── streaming_contract.rs
-├── cancellation_contract.rs
-└── resource_requirements.rs
+├── registry.rs
+├── agriculture.rs
+├── mining.rs
+├── manufacturing.rs
+├── construction.rs
+├── transport.rs
+├── logistics.rs
+├── retail.rs
+├── hospitality.rs
+├── healthcare.rs
+├── education.rs
+├── banking.rs
+├── insurance.rs
+├── technology.rs
+├── government.rs
+├── nonprofit.rs
+└── custom.rs
 ```
 
-### 86\. Intended scale
+Industry-specific rules shall extend the common payroll engine rather than introduce independent payroll engines for each industry.
 
-Individual employer
+### PART XXI — Payroll obligations and reconciliation
 
-One employee on an offline mobile device
-
-Small business
-
-Multiple employees and basic benefits
-
-Enterprise
-
-Thousands of employees and multiple departments
-
-Large organisation
-
-Partitioned payroll processing and concurrent workloads
-
-Government
-
-Large public-sector workforces and statutory schemes
-
-Global infrastructure
-
-Independent multinational and federated payroll authorities
-
-Required scalability characteristics include indexed retrieval, incremental calculations, bounded memory, streaming imports, partition-aware processing, backpressure and workload cancellation.
-
-The Payroll crate must not implement a separate runtime or scheduler.
-
-### PART LV — MACHINE-READABLE CONTRACTS
-
-### 87\. Contract directory
+### 76\. Obligations
 
 ```text
-payroll/contracts/
-├── employment.schema.json
-├── employee-payroll-profile.schema.json
-├── employer-payroll-profile.schema.json
-├── compensation-agreement.schema.json
-├── salary-grade.schema.json
-├── payroll-period.schema.json
-├── payroll-schedule.schema.json
-├── timesheet.schema.json
-├── earning.schema.json
-├── deduction.schema.json
-├── contribution.schema.json
-├── benefit-plan.schema.json
-├── benefit-enrolment.schema.json
-├── benefit-eligibility.schema.json
-├── leave-definition.schema.json
-├── leave-entitlement.schema.json
-├── leave-movement.schema.json
-├── leave-balance.schema.json
-├── pension-membership.schema.json
-├── statutory-obligation.schema.json
-├── payroll-run.schema.json
-├── payroll-calculation.schema.json
-├── employee-pay-result.schema.json
-├── payroll-approval.schema.json
-├── payroll-adjustment.schema.json
-├── payroll-reversal.schema.json
-├── payroll-obligation.schema.json
-├── termination-pay.schema.json
-├── payroll-payment.schema.json
-├── accounting-fact.schema.json
-├── committed-receipt.schema.json
-├── payslip-data.schema.json
-├── reconciliation-result.schema.json
-├── operation-outcome.schema.json
-└── payroll-event.schema.json
+obligations/
+├── mod.rs
+├── aggregate.rs
+├── obligation_identity.rs
+├── employee_remuneration.rs
+├── tax_withholding.rs
+├── pension_contribution.rs
+├── social_security.rs
+├── insurance_contribution.rs
+├── third_party_deduction.rs
+├── employer_contribution.rs
+├── due_date.rs
+├── outstanding_reference.rs
+└── reconciliation.rs
 ```
 
-Each contract shall define types, versioning, scope, validation, monetary precision, authority, failure semantics and compatibility.
+These records describe calculated payroll obligations and their authoritative financial references.
 
-### PART LVI — BOOK PROFILES
+They shall not become a competing general-purpose liabilities register.
 
-### 88\. Profile directory
+### 77\. Remittance coordination
 
 ```text
-payroll/profiles/
-├── profile.schema.json
-├── household/
-│   └── domestic-employment.json
-├── sole_trader/
-│   └── default.json
-├── partnership/
-│   └── default.json
-├── community/
-│   └── default.json
-├── company/
-│   └── default.json
-├── cooperative/
-│   └── default.json
-├── npo/
-│   └── default.json
-├── government/
-│   └── default.json
-├── international/
-│   └── default.json
-└── custom/
+remittance_coordination/
+├── mod.rs
+├── statutory_schedule.rs
+├── employee_schedule.rs
+├── contribution_schedule.rs
+├── third_party_schedule.rs
+├── due_date.rs
+├── reporting_reference.rs
+├── external_confirmation.rs
+└── reconciliation.rs
 ```
 
-Book profiles define applicable capabilities and policies.
+Payroll shall prepare schedules and record authoritative evidence of externally completed remittances.
 
-Adding a new Book type must not require rewriting Payroll.
-
-Commercial feature availability shall be determined through Monetization and application capability contracts, not independently implemented subscription logic.
-
-### PART LVII — TESTING AND VERIFICATION
-
-### 89\. Test directory
+### 78\. Settlement reconciliation
 
 ```text
-payroll/tests/
-├── conformance/
-├── integration/
-├── employment/
-├── profiles/
-├── compensation/
-├── calendar/
-├── time/
-├── earnings/
-├── deductions/
-├── contributions/
-├── benefits/
-│   ├── plans/
-│   ├── eligibility/
-│   ├── enrolment/
-│   └── valuation/
-├── leave/
-│   ├── entitlements/
-│   ├── accrual/
-│   ├── usage/
-│   ├── balances/
-│   └── encashment/
-├── pensions/
-├── incentives/
-├── advances/
-├── employee_loans/
-├── reimbursements/
-├── statutory/
-├── jurisdictions/
-├── calculation/
-├── figures/
-├── runs/
-├── continuous/
-├── adjustments/
-├── termination/
-├── international/
-├── currency/
-├── cost_distribution/
-├── obligations/
-├── payments/
-├── accounting/
-├── reconciliation/
-├── approvals/
-├── security/
-├── privacy/
-├── offline/
-├── distributed/
-├── concurrency/
-├── recovery/
-├── property/
-├── fault_injection/
-├── migration/
-├── compatibility/
-└── scale/
+settlement_reconciliation/
+├── mod.rs
+├── obligation_reference.rs
+├── settlement_reference.rs
+├── matching.rs
+├── partial_settlement.rs
+├── outstanding_amount.rs
+├── rejected_settlement.rs
+├── duplicate_detection.rs
+├── discrepancy.rs
+└── verification.rs
 ```
 
-### 90\. Benchmark directory
+The existence of a calculated net remuneration amount does not prove that the employee has received it.
+
+### PART XXII — Payslips and payroll records
+
+### 79\. Payslips
 
 ```text
-payroll/benches/
-├── employee_lookup.rs
-├── compensation_lookup.rs
-├── benefit_enrolment.rs
-├── leave_balance_calculation.rs
-├── concurrent_leave_movements.rs
-├── payroll_preparation.rs
-├── employee_calculation.rs
-├── batch_payroll_calculation.rs
-├── payroll_reconciliation.rs
-├── historical_payroll_query.rs
-├── statutory_obligation_generation.rs
-├── bulk_employee_import.rs
-├── bulk_timesheet_import.rs
-└── projection_rebuild.rs
+payslips/
+├── mod.rs
+├── payslip_identity.rs
+├── financial_content.rs
+├── employment_reference.rs
+├── earning_lines.rs
+├── deduction_lines.rs
+├── contribution_lines.rs
+├── taxable_bases.rs
+├── net_remuneration.rs
+├── year_to_date.rs
+├── versioning.rs
+├── correction.rs
+├── confidentiality.rs
+└── verification.rs
 ```
 
-### 91\. Mandatory acceptance criteria
+Payroll owns the authoritative financial content of a payslip.
 
-| Scenario                         | Required outcome                       |
-| -------------------------------- | -------------------------------------- |
-| Invalid compensation amount      | Explicit rejection                     |
-| Unknown earning classification   | Validated extension or rejection       |
-| Duplicate employee payroll       | No duplicate financial effect          |
-| Missing tax policy               | Explicit incomplete calculation        |
-| Invalid contribution rate        | Rejected                               |
-| Ineligible benefit enrolment     | Prevented                              |
-| Concurrent duplicate enrolment   | Atomic uniqueness                      |
-| Leave usage without accrual      | Supported where authorised             |
-| Concurrent leave consumption     | No unauthorised over-consumption       |
-| Backdated leave movement         | Deterministic reconstruction           |
-| Invalid historical leave balance | Explicit discrepancy                   |
-| Negative net pay                 | Applicable policy and legal validation |
-| Unauthorised deduction           | Prevented                              |
-| Changed approved payroll         | Approval revalidation                  |
-| Retroactive salary revision      | Correct historical difference          |
-| Payroll reversal                 | Original history preserved             |
-| Missing ledger receipt           | No false accounting confirmation       |
-| Partial salary payment           | Outstanding obligation preserved       |
-| Duplicate payment evidence       | No duplicate settlement                |
-| Terminated employee payment      | Explicit eligibility review            |
-| Multi-currency payroll           | Original currencies preserved          |
-| Cross-Book access                | Prevented unless authorised            |
-| Employee privacy                 | Field-level protection                 |
-| Power failure                    | Recoverable                            |
-| Large employee register          | No silent truncation                   |
-| Provider outage                  | Failure isolation                      |
-| Unsafe Rust                      | Prohibited                             |
-| Direct money transfer            | Outside crate responsibility           |
+Document rendering, PDF generation and distribution shall use the appropriate Reporting and document infrastructure.
 
-### PART LVIII — FUNDAMENTAL GUARANTEES
-
-### 92\. Required engineering characteristics
-
-| Guarantee       | Payroll interpretation                                              |
-| --------------- | ------------------------------------------------------------------- |
-| Atomicity       | Related payroll changes commit consistently                         |
-| Consistency     | Earnings, deductions and obligations reconcile                      |
-| Isolation       | Employees, organisations and concurrent operations remain protected |
-| Durability      | Committed payroll survives failures                                 |
-| Immutability    | Historical payroll evidence is preserved                            |
-| Determinism     | Identical versioned inputs produce equivalent results               |
-| Idempotency     | Repeated operations do not duplicate financial effects              |
-| Traceability    | Every amount traces to its origin and applicable policy             |
-| Recoverability  | Interrupted payroll operations safely resume or reconcile           |
-| Confidentiality | Salary and employee information remain protected                    |
-| Accountability  | Payroll approvals and corrections are verifiable                    |
-| Reproducibility | Historical payroll can be independently reconstructed               |
-
-These guarantees must be verified end to end with the authoritative infrastructure components.
-
-### PART LIX — DOCUMENTATION
-
-### 93\. Documentation structure
+### 80\. Payroll register
 
 ```text
-payroll/docs/
-├── architecture/
-│   ├── overview.md
-│   ├── domain-boundaries.md
-│   ├── employment-model.md
-│   ├── compensation-model.md
-│   ├── earnings-model.md
-│   ├── deductions-model.md
-│   ├── contributions-model.md
-│   ├── benefits-model.md
-│   ├── leave-model.md
-│   ├── pension-model.md
-│   ├── payroll-calculation.md
-│   ├── payroll-run-lifecycle.md
-│   ├── continuous-payroll.md
-│   ├── statutory-payroll.md
-│   ├── international-payroll.md
-│   ├── accounting-integration.md
-│   ├── monetary-invariants.md
-│   ├── security-model.md
-│   ├── privacy-model.md
-│   ├── concurrency-model.md
-│   ├── offline-model.md
-│   └── distributed-model.md
-├── subsystems/
-├── files/
-├── contracts/
-├── policies/
-├── standards/
-├── migration/
-├── operations/
-└── verification/
+payroll_register/
+├── mod.rs
+├── register_identity.rs
+├── run_reference.rs
+├── employee_results.rs
+├── earning_totals.rs
+├── deduction_totals.rs
+├── contribution_totals.rs
+├── employer_cost_totals.rs
+├── currency_totals.rs
+├── validation.rs
+└── reconciliation.rs
 ```
 
-### 94\. Independent per-file design contracts
-
-Every implementation file shall have a corresponding design contract containing:
+### 81\. Year-to-date records
 
 ```text
-PURPOSE
-STATUS
-SCOPE
-RESPONSIBILITIES
-NON_RESPONSIBILITIES
-DEPENDENCIES
-PUBLIC_CONTRACT
-INPUTS
-OUTPUTS
-STATE_MODEL
-DOMAIN_INVARIANTS
-MONETARY_INVARIANTS
-QUANTITY_INVARIANTS
-SECURITY_REQUIREMENTS
-PRIVACY_REQUIREMENTS
-CONCURRENCY
-RESOURCE_REQUIREMENTS
-FAILURE_SEMANTICS
-RECOVERY
-COMPATIBILITY
-IMPLEMENTATION_REQUIREMENTS
-VERIFICATION_REQUIREMENTS
-FREEZE_CRITERIA
+year_to_date/
+├── mod.rs
+├── tax_year_reference.rs
+├── earnings.rs
+├── taxable_earnings.rs
+├── pensionable_earnings.rs
+├── deductions.rs
+├── contributions.rs
+├── employer_cost.rs
+├── opening_values.rs
+├── adjustments.rs
+├── cumulative_thresholds.rs
+└── reconciliation.rs
 ```
 
-No empty placeholder implementations shall be accepted.
+Year-to-date calculations shall prevent duplicated accumulation following retries or retrospective adjustments.
 
-The final format must comply with Vimbai's applicable repository governance.
-
-### PART LX — CONSOLIDATED TARGET STRUCTURE
-
-### 95\. Complete proposed Payroll crate
+### 82\. Historical payroll
 
 ```text
-rust/crates/domains/payroll/
-├── Cargo.toml
-├── AGENTS.md
+historical/
+├── mod.rs
+├── as_of.rs
+├── effective_time.rs
+├── recorded_time.rs
+├── calculation_time.rs
+├── policy_history.rs
+├── input_history.rs
+├── result_history.rs
+├── reconstruction.rs
+└── verification.rs
+```
+
+Users shall be able to inspect payroll information as it was originally calculated and as subsequently corrected.
+
+### PART XXIII — Forecasting, simulations and actuarial integration
+
+### 83\. Forecasting
+
+```text
+forecasting/
+├── mod.rs
+├── forecast_context.rs
+├── workforce_plan_reference.rs
+├── compensation_assumptions.rs
+├── headcount_assumptions.rs
+├── salary_growth.rs
+├── overtime_assumptions.rs
+├── contribution_assumptions.rs
+├── future_payroll_cost.rs
+├── scenario_reference.rs
+└── uncertainty.rs
+```
+
+Human Resources owns workforce planning. Payroll calculates the financial implications of approved workforce scenarios.
+
+### 84\. Simulation
+
+```text
+simulation/
+├── mod.rs
+├── scenario.rs
+├── salary_change.rs
+├── contribution_change.rs
+├── tax_change.rs
+├── workforce_change.rs
+├── remuneration_comparison.rs
+├── employer_cost_comparison.rs
+├── sensitivity_request.rs
+└── result.rs
+```
+
+Simulated payroll must never create actual employee obligations or financial postings.
+
+### 85\. Actuarial integration
+
+```text
+actuarial_integration/
+├── mod.rs
+├── workforce_cashflow_inputs.rs
+├── salary_projection_inputs.rs
+├── contribution_projection_inputs.rs
+├── retirement_reference.rs
+├── mortality_assumption_reference.rs
+├── turnover_assumption_reference.rs
+├── actuarial_model_reference.rs
+├── actuarial_result_reference.rs
+└── reconciliation.rs
+```
+
+Payroll shall provide employment-related monetary inputs to actuarial models.
+
+It shall not duplicate:
+
+* Mortality modelling.
+
+* Survival probabilities.
+
+* Pension liability valuation.
+
+* Discounting mathematics.
+
+* Insurance reserving.
+
+* Defined-benefit actuarial calculations.
+
+* Long-term actuarial risk models.
+
+These remain within Common Actuarial, Pensions, Insurance and the appropriate financial domains.
+
+Accounting shall determine recognition under applicable employee benefit standards.
+
+### PART XXIV — Costing and budgeting integration
+
+### 86\. Labour costing
+
+```text
+labour_costing/
+├── mod.rs
+├── labour_cost_components.rs
+├── department_reference.rs
+├── project_reference.rs
+├── cost_centre_reference.rs
+├── production_reference.rs
+├── approved_time_reference.rs
+├── allocation_request.rs
+├── allocation_result.rs
+├── unallocated_cost.rs
+└── reconciliation.rs
+```
+
+Payroll calculates labour remuneration and employer contributions.
+
+Costing determines how those costs are allocated to products, projects, departments, services and other cost objects.
+
+Payroll shall not create an independent cost allocation engine.
+
+### 87\. Budgeting integration
+
+```text
+budgeting_integration/
+├── mod.rs
+├── payroll_budget_reference.rs
+├── forecast_request.rs
+├── actual_cost_reference.rs
+├── commitment_reference.rs
+├── budget_control_request.rs
+├── variance_reference.rs
+└── reconciliation.rs
+```
+
+Budgeting remains authoritative for budget formulation, allocation and variance analysis.
+
+### PART XXV — Accounting and Ledger Core integration
+
+### 88\. Accounting integration
+
+```text
+accounting_integration/
+├── mod.rs
+├── economic_event_reference.rs
+├── recognition_evidence.rs
+├── remuneration_event.rs
+├── employer_contribution_event.rs
+├── deduction_event.rs
+├── benefit_event.rs
+├── accrued_remuneration.rs
+├── retroactive_adjustment.rs
+├── termination_event.rs
+├── accounting_request.rs
+├── accounting_receipt.rs
+├── recognition_status.rs
+└── reconciliation.rs
+```
+
+The existing:
+
+```text
+domains/accounting/src/payroll.rs
+```
+
+shall remain the authoritative payroll accounting integration until an approved architectural refactoring establishes otherwise.
+
+The Payroll crate must not reproduce its journal generation logic.
+
+### 89\. Illustrative accounting relationship
+
+For the earlier illustrative payroll calculation:
+
+| Financial consequence          | Debit  | Credit |
+| ------------------------------ | ------ | ------ |
+| Gross remuneration expense     | $2,300 | —      |
+| Employer contribution expense  | $150   | —      |
+| Employee remuneration payable  | —      | $1,900 |
+| Tax withheld payable           | —      | $250   |
+| Employee contributions payable | —      | $100   |
+| Other deductions payable       | —      | $50    |
+| Employer contributions payable | —      | $150   |
+| Total                          | $2,450 | $2,450 |
+
+This illustrates the financial relationship only.
+
+The existing Accounting implementation groups certain liabilities into a deductions account with itemised evidence. The example above does not claim that the current implementation generates these seven separate lines.
+
+Account selection, grouping, recognition and posting remain Accounting responsibilities.
+
+### 90\. Financial references
+
+```text
+financial_references/
+├── mod.rs
+├── payroll_result_reference.rs
+├── payable_reference.rs
+├── liability_reference.rs
+├── tax_obligation_reference.rs
+├── pension_obligation_reference.rs
+├── accounting_event_reference.rs
+├── journal_reference.rs
+├── ledger_receipt.rs
+└── verification_reference.rs
+```
+
+### 91\. Ledger guarantees
+
+Payroll integration shall preserve:
+
+| Guarantee                | Required behaviour                                                 |
+| ------------------------ | ------------------------------------------------------------------ |
+| Atomicity                | No partially committed authoritative journal                       |
+| Consistency              | Payroll financial facts satisfy required relationships             |
+| Isolation                | Concurrent runs cannot corrupt shared obligations                  |
+| Durability               | Committed results survive failures                                 |
+| Immutability             | Finalised history cannot be silently rewritten                     |
+| Determinism              | Identical validated inputs produce reproducible results            |
+| Idempotency              | Retried operations do not duplicate obligations                    |
+| Traceability             | Financial records resolve to payroll evidence                      |
+| Recoverability           | Interrupted processing can resume safely                           |
+| Independent verification | Results can be verified outside the original calculation execution |
+
+Payroll shall consume these ledger guarantees through the existing architecture, not implement a separate ledger.
+
+### PART XXVI — Reconciliation and internal controls
+
+### 92\. Reconciliation
+
+```text
+reconciliation/
+├── mod.rs
+├── case.rs
+├── employment_matching.rs
+├── compensation_matching.rs
+├── time_matching.rs
+├── leave_matching.rs
+├── benefit_matching.rs
+├── gross_pay_matching.rs
+├── deduction_matching.rs
+├── contribution_matching.rs
+├── tax_matching.rs
+├── net_pay_matching.rs
+├── employer_cost_matching.rs
+├── accounting_matching.rs
+├── ledger_receipt_matching.rs
+├── settlement_matching.rs
+├── discrepancies.rs
+├── resolution.rs
+└── verification.rs
+```
+
+### 93\. Controls
+
+```text
+controls/
+├── mod.rs
+├── control_context.rs
+├── segregation_of_duties.rs
+├── employment_validation.rs
+├── duplicate_worker_detection.rs
+├── duplicate_run_detection.rs
+├── abnormal_remuneration.rs
+├── unauthorised_adjustment.rs
+├── deduction_limits.rs
+├── negative_net_pay.rs
+├── statutory_validation.rs
+├── total_validation.rs
+├── financial_reference_validation.rs
+└── override_evidence.rs
+```
+
+### 94\. Approvals
+
+```text
+approvals/
+├── mod.rs
+├── approval_requirement.rs
+├── calculation_review.rs
+├── payroll_approval.rs
+├── adjustment_approval.rs
+├── authority_reference.rs
+├── decision_reference.rs
+├── conditional_approval.rs
+├── rejection.rs
+├── expiry.rs
+└── revocation.rs
+```
+
+Workflow executes generic approvals. Payroll defines the business conditions that require approval.
+
+### 95\. Compliance
+
+```text
+compliance/
+├── mod.rs
+├── jurisdiction_context.rs
+├── statutory_requirements.rs
+├── remuneration_requirements.rs
+├── deduction_requirements.rs
+├── contribution_requirements.rs
+├── reporting_requirements.rs
+├── assessment_request.rs
+├── decision_reference.rs
+├── exceptions.rs
+└── remediation.rs
+```
+
+Payroll shall not duplicate the general regulatory policy engine.
+
+### PART XXVII — Evidence and intelligence
+
+### 96\. Evidence
+
+```text
+evidence/
+├── mod.rs
+├── evidence_reference.rs
+├── input_snapshot.rs
+├── policy_snapshot.rs
+├── calculation_trace.rs
+├── intermediate_values.rs
+├── rounding_evidence.rs
+├── authority_reference.rs
+├── approval_evidence.rs
+├── financial_evidence.rs
+├── reconciliation_evidence.rs
+├── integrity_reference.rs
+└── verification.rs
+```
+
+Every material payroll result must explain:
+
+* Which employment facts were used.
+
+* Which remuneration terms were applicable.
+
+* Which policy versions were applied.
+
+* Which calculation steps were performed.
+
+* Which rates and bases were used.
+
+* Which rounding rules were applied.
+
+* Who authorised the result.
+
+* Which accounting and ledger references resulted.
+
+### 97\. Payroll intelligence
+
+```text
+intelligence/
+├── mod.rs
+├── rules/
+│   ├── mod.rs
+│   ├── registry.rs
+│   ├── evaluation.rs
+│   └── explanations.rs
+├── detection/
+│   ├── mod.rs
+│   ├── duplicate_remuneration.rs
+│   ├── unexpected_salary_change.rs
+│   ├── unusual_overtime_cost.rs
+│   ├── excessive_deductions.rs
+│   ├── missing_contributions.rs
+│   ├── expired_policy.rs
+│   ├── inactive_employment_reference.rs
+│   └── reconciliation_anomaly.rs
+├── opportunities/
+│   ├── mod.rs
+│   ├── calculation_improvement.rs
+│   ├── cost_visibility.rs
+│   ├── policy_update.rs
+│   └── reconciliation_improvement.rs
+└── recommendations/
+    ├── mod.rs
+    ├── recommendation.rs
+    ├── evidence.rs
+    ├── confidence.rs
+    └── limitations.rs
+```
+
+Payroll intelligence shall function without requiring an external AI model.
+
+It shall not autonomously change employment terms, salaries, deductions or finalised payroll results.
+
+### PART XXVIII — Queries, projections and reporting
+
+### 98\. Queries
+
+```text
+queries/
+├── mod.rs
+├── payroll_run.rs
+├── payroll_runs.rs
+├── worker_result.rs
+├── payroll_period.rs
+├── payslip.rs
+├── earnings.rs
+├── deductions.rs
+├── contributions.rs
+├── employer_cost.rs
+├── outstanding_obligations.rs
+├── year_to_date.rs
+├── historical.rs
+├── filtering.rs
+├── pagination.rs
+└── authorisation.rs
+```
+
+No fixed record limit shall silently truncate a complete payroll query.
+
+### 99\. Projections
+
+```text
+projections/
+├── mod.rs
+├── payroll_summary.rs
+├── payroll_register.rs
+├── remuneration_summary.rs
+├── deduction_summary.rs
+├── contribution_summary.rs
+├── employer_cost_summary.rs
+├── department_cost_reference.rs
+├── jurisdiction_summary.rs
+├── currency_summary.rs
+├── outstanding_obligations.rs
+├── reconciliation_status.rs
+├── checkpoints.rs
+├── freshness.rs
+└── rebuild.rs
+```
+
+### 100\. Metrics
+
+```text
+metrics/
+├── mod.rs
+├── gross_remuneration.rs
+├── net_remuneration.rs
+├── employer_cost.rs
+├── overtime_cost.rs
+├── contribution_cost.rs
+├── benefit_cost.rs
+├── adjustment_frequency.rs
+├── calculation_accuracy.rs
+├── processing_duration.rs
+├── reconciliation_rate.rs
+└── exception_rate.rs
+```
+
+### Illustrative payroll dashboard
+
+Example organisation · Synthetic payroll data
+
+Workers processed
+
+### 1,248
+
+Gross remuneration
+
+### $624,000
+
+Net remuneration
+
+### $493,000
+
+Total employer cost
+
+### $681,000
+
+Monthly payroll cost
+
+Calculation exceptions
+
+3
+
+Awaiting approval
+
+12
+
+Reconciled results
+
+99.2%
+
+Payroll supplies authorised financial data. Reporting and application interfaces own presentation.
+
+### PART XXIX — Events and persistence
+
+### 101\. Events
+
+```text
+events/
+├── mod.rs
+├── envelope.rs
+├── versioning.rs
+├── classification.rs
+├── input_events.rs
+├── calculation_events.rs
+├── payroll_run_events.rs
+├── remuneration_events.rs
+├── deduction_events.rs
+├── contribution_events.rs
+├── adjustment_events.rs
+├── obligation_events.rs
+├── accounting_events.rs
+├── reconciliation_events.rs
+└── publication_contract.rs
+```
+
+Proposed Payroll-owned events:
+
+```text
+PayrollRunCreated
+PayrollInputsValidated
+PayrollCalculationCompleted
+PayrollCalculationRejected
+PayrollRunApproved
+PayrollRunFinalised
+PayrollAdjustmentCalculated
+PayrollObligationEstablished
+PayrollAccountingRequested
+PayrollAccountingReceiptRecorded
+PayrollSettlementEvidenceRecorded
+PayrollReconciliationCompleted
+PayrollDiscrepancyDetected
+```
+
+Payroll shall consume, rather than redefine, Human Resources events such as employment commencement, approved timesheet, approved leave and compensation revision.
+
+### 102\. Persistence
+
+```text
+persistence/
+├── mod.rs
+├── repository_contract.rs
+├── record_kinds.rs
+├── record_mapping.rs
+├── payroll_run_repository.rs
+├── calculation_repository.rs
+├── result_repository.rs
+├── obligation_repository.rs
+├── evidence_repository.rs
+├── revision_control.rs
+├── transaction_boundary.rs
+├── indexes.rs
+├── checkpoints.rs
+└── consistency.rs
+```
+
+The existing `vimbai_store` abstraction shall be reused.
+
+Payroll shall not implement independent SQLite or PostgreSQL providers.
+
+### PART XXX — Integration and interoperability
+
+### 103\. Integration
+
+```text
+integration/
+├── mod.rs
+├── contracts.rs
+├── capabilities.rs
+├── requests.rs
+├── responses.rs
+├── human_resources.rs
+├── departmental.rs
+├── contracts_domain.rs
+├── taxation.rs
+├── pensions.rs
+├── insurance.rs
+├── costing.rs
+├── budgeting.rs
+├── finance.rs
+├── treasury.rs
+├── payables.rs
+├── banking.rs
+├── accounting.rs
+├── ledger_services.rs
+├── reporting.rs
+├── workflow.rs
+├── compliance.rs
+├── security.rs
+└── identity.rs
+```
+
+These modules shall define Payroll-owned boundary contracts and mappings. They do not authorise direct imports between sibling domain crates.
+
+### 104\. Interoperability
+
+```text
+interoperability/
+├── mod.rs
+├── capabilities.rs
+├── mapping.rs
+├── validation.rs
+├── import/
+│   ├── mod.rs
+│   ├── legacy_payroll.rs
+│   ├── payroll_register.rs
+│   ├── opening_balances.rs
+│   ├── year_to_date.rs
+│   └── structured_records.rs
+├── export/
+│   ├── mod.rs
+│   ├── payroll_register.rs
+│   ├── statutory_schedule.rs
+│   ├── contribution_schedule.rs
+│   ├── payslip_data.rs
+│   └── evidence_package.rs
+└── standards/
+    ├── mod.rs
+    ├── jurisdiction_profiles.rs
+    ├── payroll_schema_mapping.rs
+    └── reporting_mapping.rs
+```
+
+Vimbai's Multimodal and OCR capabilities may assist in importing legacy payslips, handwritten wage schedules and payroll records.
+
+Extracted information shall be treated as unverified input until validated.
+
+### PART XXXI — Offline-first operation
+
+### 105\. Offline
+
+```text
+offline/
+├── mod.rs
+├── capabilities.rs
+├── local_drafts.rs
+├── employment_snapshot_reference.rs
+├── cached_policy_reference.rs
+├── policy_freshness.rs
+├── local_calculation.rs
+├── provisional_results.rs
+├── pending_authorisation.rs
+├── pending_accounting.rs
+├── deferred_operations.rs
+└── reconnection.rs
+```
+
+| Operation                              | Offline capability                                 |
+| -------------------------------------- | -------------------------------------------------- |
+| Prepare payroll draft                  | Supported                                          |
+| Calculate using valid local inputs     | Supported                                          |
+| Review historical payroll              | Supported with authorisation                       |
+| Simulate remuneration                  | Supported                                          |
+| Apply verified cached policies         | Supported within validity constraints              |
+| Obtain newly published statutory rates | Requires updated authoritative evidence            |
+| Finalise payroll                       | Conditional on local authority and valid policies  |
+| Commit accounting results              | Depends on authoritative local ledger availability |
+| Confirm external settlement            | Requires authoritative evidence                    |
+
+Offline-first shall not mean financially incorrect or legally unverified processing.
+
+### 106\. Synchronisation
+
+```text
+synchronisation/
+├── mod.rs
+├── revision.rs
+├── change_set.rs
+├── dependencies.rs
+├── conflict_detection.rs
+├── conflict_classification.rs
+├── merge_policy.rs
+├── authoritative_resolution.rs
+├── policy_conflicts.rs
+├── calculation_conflicts.rs
+├── duplicate_suppression.rs
+└── reconciliation.rs
+```
+
+Finalised payroll results must never be resolved through unrestricted last-write-wins synchronisation.
+
+### PART XXXII — Concurrency and distributed operation
+
+### 107\. Concurrency
+
+```text
+concurrency/
+├── mod.rs
+├── run_revision.rs
+├── worker_calculation_identity.rs
+├── optimistic_control.rs
+├── transition_guards.rs
+├── period_ownership.rs
+├── cumulative_basis_reservation.rs
+├── deduction_reservation.rs
+├── idempotency.rs
+├── contention.rs
+├── retry_safety.rs
+└── conflict_resolution.rs
+```
+
+Concurrency controls must prevent two simultaneous runs from consuming the same cumulative deduction allowance or duplicating the same remuneration entitlement.
+
+### 108\. Distributed processing
+
+```text
+distributed/
+├── mod.rs
+├── operation_identity.rs
+├── coordination_contract.rs
+├── ownership.rs
+├── partition_context.rs
+├── worker_partitioning.rs
+├── calculation_partitioning.rs
+├── deterministic_aggregation.rs
+├── cross_partition_obligations.rs
+├── saga_state.rs
+├── compensation.rs
+├── checkpoints.rs
+└── reconciliation.rs
+```
+
+Payroll calculations may be partitioned across workers, organisations or processing groups.
+
+However, calculations sharing cumulative thresholds or obligations must be coordinated consistently.
+
+Generic distributed execution belongs to Runtime.
+
+### 109\. Federation
+
+```text
+federation/
+├── mod.rs
+├── organisation_reference.rs
+├── trust_context.rs
+├── shared_employment_reference.rs
+├── cross_organisation_calculation.rs
+├── selective_disclosure.rs
+├── external_attestation.rs
+├── acknowledgement.rs
+└── reconciliation.rs
+```
+
+Federation shall support authorised coordination between independently operated organisations without exposing complete payroll registers.
+
+### PART XXXIII — Resilience and recovery
+
+### 110\. Resilience
+
+```text
+resilience/
+├── mod.rs
+├── failure_classification.rs
+├── dependency_availability.rs
+├── degraded_capabilities.rs
+├── pending_operations.rs
+├── retry_policy_reference.rs
+├── calculation_isolation.rs
+├── compensation_requirements.rs
+└── escalation.rs
+```
+
+A failed calculation for one employee should not unnecessarily destroy valid calculations for thousands of unrelated employees.
+
+Run finalisation must nevertheless respect its declared completeness and atomicity requirements.
+
+### 111\. Recovery
+
+```text
+recovery/
+├── mod.rs
+├── interrupted_runs.rs
+├── interrupted_calculations.rs
+├── pending_approvals.rs
+├── pending_accounting_requests.rs
+├── missing_ledger_receipts.rs
+├── orphaned_references.rs
+├── checkpoint_recovery.rs
+├── projection_rebuild.rs
+├── reconciliation_recovery.rs
+├── quarantine.rs
+└── recovery_verification.rs
+```
+
+### Critical failure scenario
+
+If Accounting commits a payroll journal and Payroll crashes before receiving the receipt, recovery shall retrieve the already committed result using its stable operation identity.
+
+It must not submit a second unrelated journal.
+
+### PART XXXIV — Security and privacy
+
+### 112\. Security
+
+```text
+security/
+├── mod.rs
+├── access_context.rs
+├── resource_classification.rs
+├── permission_requirements.rs
+├── book_isolation.rs
+├── organisation_isolation.rs
+├── worker_isolation.rs
+├── payroll_group_isolation.rs
+├── segregation_of_duties.rs
+├── sensitive_operations.rs
+├── approval_requirements.rs
+├── security_decision_reference.rs
+├── replay_protection_requirements.rs
+└── incident_references.rs
+```
+
+Payroll shall integrate with Vimbai's zero-trust security architecture.
+
+Client-supplied claims of identity, role, authority or clearance shall not constitute authoritative evidence.
+
+### 113\. Privacy
+
+```text
+privacy/
+├── mod.rs
+├── salary_confidentiality.rs
+├── personal_data_references.rs
+├── data_minimisation.rs
+├── selective_disclosure.rs
+├── payslip_access.rs
+├── redaction_requirements.rs
+├── retention_requirements.rs
+├── jurisdiction_requirements.rs
+├── anonymised_analytics.rs
+└── disclosure_evidence.rs
+```
+
+An employee authorised to view their own payslip must not automatically gain access to another employee's remuneration.
+
+Managers shall receive only the payroll information necessary for their authorised responsibilities.
+
+Payroll shall avoid storing unnecessary personnel, medical, biometric or family information.
+
+### PART XXXV — Compatibility and migration
+
+### 114\. Compatibility
+
+```text
+compatibility/
+├── mod.rs
+├── schema_versions.rs
+├── event_versions.rs
+├── legacy_benefit_interface.rs
+├── legacy_enrolment_interface.rs
+├── legacy_leave_interface.rs
+├── legacy_payroll_results.rs
+├── capability_negotiation.rs
+└── deprecated_contracts.rs
+```
+
+### 115\. Migration
+
+```text
+migration/
+├── mod.rs
+├── discovery.rs
+├── source_inventory.rs
+├── consumer_inventory.rs
+├── mapping.rs
+├── validation.rs
+├── identity_preservation.rs
+├── benefits_migration.rs
+├── enrolment_migration.rs
+├── leave_migration.rs
+├── historical_payroll_linking.rs
+├── financial_reference_linking.rs
+├── precision_reconciliation.rs
+├── duplicate_detection.rs
+├── quarantine.rs
+├── single_writer_cutover.rs
+├── rollback.rs
+└── verification.rs
+```
+
+### 116\. Migration sequence for the existing `benefits.rs`
+
+| Stage | Required action                                          |
+| ----- | -------------------------------------------------------- |
+| 1     | Inventory existing benefit and leave records             |
+| 2     | Identify all API and application consumers               |
+| 3     | Preserve existing record identities                      |
+| 4     | Implement Human Resources authoritative record ownership |
+| 5     | Implement Payroll financial input contracts              |
+| 6     | Validate historical leave quantities                     |
+| 7     | Identify any historical precision loss                   |
+| 8     | Reconcile benefit contribution terms                     |
+| 9     | Introduce compatibility interfaces                       |
+| 10    | Transfer authoritative write ownership                   |
+| 11    | Verify historical and current results                    |
+| 12    | Retire duplicated operational administration             |
+| 13    | Replace benefits.rs with financial-benefits modules      |
+
+The Rust file `benefits.rs` and directory `benefits/mod.rs` must not coexist as competing module definitions.
+
+The transition must be coordinated within the implementation change.
+
+Historical financial records must not be reposted merely because operational ownership has changed.
+
+### PART XXXVI — Performance engineering
+
+### 117\. Performance
+
+```text
+performance_engineering/
+├── mod.rs
+├── workload_profiles.rs
+├── calculation_requirements.rs
+├── batch_processing.rs
+├── streaming_inputs.rs
+├── incremental_calculation.rs
+├── deterministic_parallelism.rs
+├── policy_cache_requirements.rs
+├── memory_requirements.rs
+├── query_requirements.rs
+├── index_requirements.rs
+├── backpressure_contract.rs
+├── large_payroll_runs.rs
+└── performance_evidence.rs
+```
+
+### 118\. Scalability targets
+
+| Deployment           | Target workload                                                 |
+| -------------------- | --------------------------------------------------------------- |
+| Household employer   | One or several workers                                          |
+| Sole trader          | Small workforce                                                 |
+| Small enterprise     | Multiple payroll groups                                         |
+| Large enterprise     | Thousands of concurrent calculations                            |
+| Multinational        | Multiple currencies and jurisdictions                           |
+| Government           | Large distributed payroll populations                           |
+| Federated deployment | Independent organisations coordinating authorised payroll facts |
+
+These are architectural workload targets, not verified benchmark results.
+
+No artificial employee-count ceiling shall be embedded into the Payroll domain.
+
+Resource limits shall remain configurable and enforceable.
+
+### PART XXXVII — Configuration and reference data
+
+### 119\. Configuration
+
+```text
+config/
 ├── README.md
-├── PAYROLL-DESIGN.md
-├── CHANGELOG.md
-├── contracts/
+├── capabilities/
+│   ├── household.toml
+│   ├── sole_trader.toml
+│   ├── company.toml
+│   └── enterprise.toml
 ├── policies/
-├── standards/
-├── profiles/
-├── docs/
-│
-├── src/
-│   ├── lib.rs
-│   ├── error.rs
-│   ├── result.rs
-│   │
-│   ├── foundation/
-│   ├── model/
-│   ├── contracts/
-│   ├── employment/
-│   ├── profiles/
-│   ├── compensation/
-│   ├── calendar/
-│   ├── time/
-│   ├── earnings/
-│   ├── deductions/
-│   ├── contributions/
-│   ├── benefits/
-│   ├── leave/
-│   ├── pensions/
-│   ├── incentives/
-│   ├── advances/
-│   ├── employee_loans/
-│   ├── reimbursements/
-│   ├── statutory/
-│   ├── jurisdictions/
-│   ├── calculation/
-│   ├── figures/
-│   ├── runs/
-│   ├── continuous/
-│   ├── adjustments/
-│   ├── termination/
-│   ├── international/
-│   ├── currency/
-│   ├── cost_distribution/
-│   ├── obligations/
-│   ├── payments/
-│   ├── accounting/
-│   ├── documents/
-│   ├── extraction/
-│   ├── reconciliation/
-│   ├── approvals/
-│   ├── security/
-│   ├── privacy/
-│   ├── fraud_evidence/
-│   ├── offline/
-│   ├── distributed/
-│   ├── concurrency/
-│   ├── recovery/
-│   ├── self_service/
-│   ├── reporting/
-│   ├── analytics/
-│   ├── signals/
-│   ├── compliance/
-│   ├── audit/
-│   ├── policies/
-│   ├── events/
-│   ├── queries/
-│   ├── import/
-│   ├── export/
-│   ├── migration/
-│   ├── compatibility/
-│   └── workloads/
-│
-├── tests/
-├── benches/
-└── examples/
+│   ├── remuneration.schema.json
+│   ├── deduction.schema.json
+│   ├── contribution.schema.json
+│   ├── rounding.schema.json
+│   └── finalisation.schema.json
+└── deployment/
+    ├── constrained.toml
+    ├── standard.toml
+    └── distributed.toml
 ```
 
-The proposed structure contains 57 top-level source subsystems.
-
-These are logical responsibility boundaries. Files with overlapping responsibilities must be consolidated or reduced to bindings during detailed design reconciliation rather than introducing duplicate implementations.
-
-### PART LXI — IMPLEMENTATION ROADMAP
-
-### 96\. Dependency-first implementation sequence
-
-* Repository reconciliation — Inspect all payroll consumers, routes, persistence contracts and governing design documents.
-
-* Calculation reconciliation — Strengthen existing payroll and pension calculations without duplicating them.
-
-* Foundation — Establish typed identifiers, monetary quantities, employment references and operation contracts.
-
-* Legacy benefits — Correct eligibility, contribution validation and enrolment concurrency.
-
-* Leave management — Replace unsafe running-balance assumptions with validated entitlement movements.
-
-* Employment compensation — Establish versioned employment and remuneration agreements.
-
-* Earnings and deductions — Implement extensible compensation components and authorised deduction rules.
-
-* Statutory integration — Bind authoritative tax, pension and social security policies.
-
-* Payroll runs — Implement preparation, calculation, review, approval and finalisation.
-
-* Accounting integration — Establish authoritative financial recognition and ledger receipts.
-
-* Obligations and payments — Implement payroll liability relationships and external settlement reconciliation.
-
-* Adjustments and termination — Implement retroactive processing, final pay and corrections.
-
-* International payroll — Implement jurisdictional and multi-currency compensation contracts.
-
-* Continuous reporting — Implement real-time, historical and incremental payroll views.
-
-* Security and resilience — Verify confidentiality, concurrency, offline operations and recovery.
-
-* Production assurance — Complete migration, conformance tests, benchmarks and independent file contracts.
-
-* D4 assessment — Freeze only after all implementation-readiness requirements are satisfied.
-
-### PART LXII — ULTIMATE CHARACTERISTICS
-
-### 97\. Target capabilities
-
-Universal payroll
-
-Salaries and wages
-
-Hourly compensation
-
-Piecework compensation
-
-Overtime
-
-Commissions
-
-Bonuses
-
-Allowances
-
-Statutory deductions
-
-Voluntary deductions
-
-Employer contributions
-
-Employee benefits
-
-Medical benefits
-
-Pensions
-
-Actuarial integration
-
-Leave administration
-
-Employee advances
-
-Loan recovery
-
-Expense reimbursements
-
-Termination benefits
-
-Share-based compensation
-
-International payroll
-
-Multi-currency
-
-Multi-jurisdiction
-
-Multi-organisation
-
-Continuous payroll
-
-Payroll reconciliation
-
-Exact arithmetic
-
-Historical reproducibility
-
-Offline-first
-
-Self-hostable
-
-Federated
-
-Distributed
-
-Concurrent
-
-Resilient
-
-Recoverable
-
-Idempotent
-
-Deterministic
-
-Privacy-first
-
-Zero-trust integration
-
-Auditable
-
-Extensible
-
-Resource-aware
-
-OCR integration
-
-Multimodal integration
-
-Safe Rust
-
-Non-custodial
-
-No direct money transfers
-
-These are proposed target capabilities, not verified existing implementations.
-
-### PART LXIII — FINAL ARCHITECTURAL BOUNDARIES
-
-### 98\. Responsibility summary
-
-| Question                                     | Responsible component                   |
-| -------------------------------------------- | --------------------------------------- |
-| Who is the employee?                         | Identity                                |
-| What compensation is agreed?                 | Payroll                                 |
-| What has the employee earned?                | Payroll                                 |
-| What leave is available?                     | Payroll                                 |
-| Which benefits apply?                        | Payroll                                 |
-| How are amounts mathematically calculated?   | Calculations                            |
-| What tax rules apply?                        | Taxation                                |
-| What pension assumptions apply?              | Authoritative actuarial calculations    |
-| What financial obligations arise?            | Payroll and Payables                    |
-| How should costs be allocated?               | Costing                                 |
-| How should compensation be recognised?       | Accounting                              |
-| What is the authoritative financial balance? | Ledger Core                             |
-| Has the employee actually been paid?         | Payments evidence reconciled by Payroll |
-| How are payslips rendered?                   | Documents                               |
-| How are records protected?                   | Security                                |
-| How are workloads executed?                  | Runtime                                 |
-| Who transfers the salary?                    | External financial institutions         |
-
-Payroll owns compensation administration and payroll lifecycle. Calculations owns mathematics. Taxation owns tax rules. Accounting owns recognition. Payments owns settlement evidence. Ledger Core owns financial transaction integrity.
-
-### PART LXIV — FINAL REPOSITORY ASSESSMENT
-
-### 99\. Verification status
-
-| Requirement                           | Status        |
-| ------------------------------------- | ------------- |
-| Existing Payroll directory            | Verified      |
-| Existing package manifest             | Verified      |
-| Complete lib.rs                       | Inspected     |
-| Complete benefits.rs                  | Inspected     |
-| Existing unit test source             | Inspected     |
-| Existing calculation crate            | Verified      |
-| Payroll calculation public interfaces | Inspected     |
-| Pension calculation public interfaces | Inspected     |
-| Existing weaknesses                   | Identified    |
-| Expanded architecture                 | Specified     |
-| Non-duplication boundaries            | Proposed      |
-| Complete cross-crate reconciliation   | Outstanding   |
-| Independent per-file design contracts | Outstanding   |
-| Implementation                        | Not performed |
-| Compilation and testing               | Not performed |
-| D4 readiness freeze                   | Outstanding   |
-
-### 100\. Inspection limitations and final recommendation
-
-I inspected the complete existing Payroll domain source and verified the separate `calculations/equity_payroll` crate at commit `e91faae45fd306a5a144123cf024498ad7f4418f`.
-
-I have not completed an exhaustive semantic audit of every calculation implementation, every neighbouring crate, API consumer, database contract or repository governance document.
-
-The additional directories and files are proposed architecture. No repository files have been modified, and no tests have been executed.
-
-I recommend retaining both existing crates:
+### 120\. Reference data
 
 ```text
-rust/crates/
-├── calculations/
-│   └── equity_payroll/
-│       └── Reusable payroll and pension mathematics
-│
-└── domains/
-    └── payroll/
-        └── Comprehensive payroll administration
+reference_data/
+├── README.md
+├── manifest.json
+├── remuneration_classifications/
+│   └── registry.json
+├── deduction_classifications/
+│   └── registry.json
+├── contribution_classifications/
+│   └── registry.json
+├── payroll_profiles/
+│   ├── registry.json
+│   └── jurisdiction_mappings/
+├── calculation_profiles/
+│   ├── registry.json
+│   └── effective_versions/
+└── provenance/
+    ├── sources.json
+    ├── licences.json
+    └── checksums.json
 ```
 
-This preserves existing functionality, prevents unnecessary duplication and establishes a clear path toward a universal payroll infrastructure capable of serving individual employers, businesses, governments and international organisations without compromising Vimbai's offline-first, sovereign and non-custodial architecture.
+Statutory tax rates, pension rules and insurance rates shall remain with their authoritative owners.
+
+Payroll-specific mappings shall reference those rules and their effective versions.
+
+### 121\. Schemas
+
+```text
+schemas/
+├── payroll_run.schema.json
+├── payroll_input_snapshot.schema.json
+├── payroll_calculation.schema.json
+├── earning_result.schema.json
+├── deduction_result.schema.json
+├── contribution_result.schema.json
+├── payroll_result.schema.json
+├── payroll_adjustment.schema.json
+├── payroll_obligation.schema.json
+├── payslip_data.schema.json
+├── payroll_event.schema.json
+└── payroll_projection.schema.json
+```
+
+### PART XXXVIII — Testing and independent verification
+
+### 122\. Internal verification
+
+```text
+src/verification/
+├── mod.rs
+├── invariants.rs
+├── input_verifier.rs
+├── calculation_verifier.rs
+├── remuneration_verifier.rs
+├── deduction_verifier.rs
+├── contribution_verifier.rs
+├── cumulative_basis_verifier.rs
+├── obligation_verifier.rs
+├── financial_reference_verifier.rs
+├── reconciliation_verifier.rs
+├── deterministic_replay.rs
+└── verification_result.rs
+```
+
+### 123\. Tests
+
+```text
+tests/
+├── common/
+│   ├── mod.rs
+│   ├── builders.rs
+│   └── fixtures.rs
+├── foundation.rs
+├── employment_inputs.rs
+├── compensation_inputs.rs
+├── time_inputs.rs
+├── leave_inputs.rs
+├── benefit_inputs.rs
+├── payroll_periods.rs
+├── payroll_runs.rs
+├── continuous_payroll.rs
+├── calculation.rs
+├── salaries.rs
+├── wages.rs
+├── overtime.rs
+├── allowances.rs
+├── bonuses.rs
+├── commissions.rs
+├── benefits.rs
+├── leave_valuation.rs
+├── deductions.rs
+├── statutory_deductions.rs
+├── garnishments.rs
+├── contributions.rs
+├── taxation_integration.rs
+├── pension_integration.rs
+├── insurance_integration.rs
+├── gross_pay.rs
+├── net_pay.rs
+├── employer_cost.rs
+├── prorating.rs
+├── rounding.rs
+├── retroactive.rs
+├── termination_pay.rs
+├── multi_currency.rs
+├── multi_jurisdiction.rs
+├── year_to_date.rs
+├── simulation.rs
+├── accounting_integration.rs
+├── ledger_integration.rs
+├── reconciliation.rs
+├── human_resources_boundary.rs
+├── security.rs
+├── privacy.rs
+├── offline.rs
+├── synchronisation.rs
+├── concurrency.rs
+├── distributed.rs
+├── recovery.rs
+├── migration.rs
+├── property_tests.rs
+└── end_to_end.rs
+```
+
+### 124\. Independent verification structure
+
+```text
+verification/
+├── README.md
+├── invariant_matrix.md
+├── requirements_traceability.md
+├── calculation_conformance/
+│   ├── ordinary_remuneration.json
+│   ├── variable_remuneration.json
+│   ├── deduction_cases.json
+│   ├── contribution_cases.json
+│   ├── rounding_cases.json
+│   └── retroactive_cases.json
+├── jurisdiction_conformance/
+├── deterministic_replay/
+├── backend_conformance/
+├── concurrency_verification/
+├── fault_injection/
+├── security_verification/
+├── ownership_verification/
+└── readiness/
+    ├── D0.md
+    ├── D1.md
+    ├── D2.md
+    ├── D3.md
+    └── D4.md
+```
+
+### 125\. Benchmarks
+
+```text
+benches/
+├── individual_calculation.rs
+├── bulk_calculation.rs
+├── concurrent_calculation.rs
+├── policy_resolution.rs
+├── cumulative_tax_basis.rs
+├── retroactive_calculation.rs
+├── payroll_reconciliation.rs
+├── projection_rebuild.rs
+├── constrained_device.rs
+└── large_payroll_run.rs
+```
+
+Benchmarks shall measure latency distributions, throughput, memory consumption, contention, recovery duration and calculation reproducibility.
+
+### PART XXXIX — Mandatory Payroll invariants
+
+### 126\. Financial and architectural invariants
+
+| ID      | Mandatory requirement                                                                       |
+| ------- | ------------------------------------------------------------------------------------------- |
+| PAY-001 | Every payroll run has a stable identity.                                                    |
+| PAY-002 | Every result belongs to an authorised Book.                                                 |
+| PAY-003 | Organisation isolation must be preserved.                                                   |
+| PAY-004 | Employment facts must originate from authoritative sources.                                 |
+| PAY-005 | Payroll must not create independent employee master records.                                |
+| PAY-006 | Payroll must not independently modify employment contracts.                                 |
+| PAY-007 | Payroll must not independently approve attendance.                                          |
+| PAY-008 | Payroll must not independently modify timesheets.                                           |
+| PAY-009 | Payroll must not maintain independent leave balances.                                       |
+| PAY-010 | Payroll must not independently enrol employees in benefits.                                 |
+| PAY-011 | Monetary calculations must use authoritative Money.                                         |
+| PAY-012 | Monetary values must carry applicable currency identity.                                    |
+| PAY-013 | Invalid monetary values must not silently become zero.                                      |
+| PAY-014 | Floating-point arithmetic must not determine authoritative remuneration.                    |
+| PAY-015 | Calculation policies must be versioned.                                                     |
+| PAY-016 | Effective dates must be preserved.                                                          |
+| PAY-017 | Identical validated inputs must produce reproducible results.                               |
+| PAY-018 | Calculation dependencies must be validated.                                                 |
+| PAY-019 | Circular calculation dependencies must be rejected.                                         |
+| PAY-020 | Intermediate precision must be preserved.                                                   |
+| PAY-021 | Rounding must follow applicable policy.                                                     |
+| PAY-022 | Rounding residuals must remain traceable.                                                   |
+| PAY-023 | Cash and noncash remuneration must remain distinguishable.                                  |
+| PAY-024 | Taxable and pensionable earnings must remain distinguishable.                               |
+| PAY-025 | Employee deductions must not be counted twice.                                              |
+| PAY-026 | Employer contributions must not reduce net pay unless legally attributable to the employee. |
+| PAY-027 | Gross remuneration must reconcile to its components.                                        |
+| PAY-028 | Net remuneration must reconcile to applicable cash components.                              |
+| PAY-029 | Employer cost must reconcile to its components.                                             |
+| PAY-030 | Statutory deductions require applicable authoritative rules.                                |
+| PAY-031 | Voluntary deductions require valid authorisation.                                           |
+| PAY-032 | Garnishments require valid legal authority.                                                 |
+| PAY-033 | Protected earnings requirements must be respected.                                          |
+| PAY-034 | Deduction priority must be policy-driven.                                                   |
+| PAY-035 | Contribution ceilings must be respected.                                                    |
+| PAY-036 | Shared cumulative thresholds must not be consumed twice.                                    |
+| PAY-037 | Negative net remuneration requires explicit resolution.                                     |
+| PAY-038 | Invalid employment references must not produce finalised results.                           |
+| PAY-039 | Missing mandatory inputs must be reported.                                                  |
+| PAY-040 | Expired policy evidence must not silently remain valid.                                     |
+| PAY-041 | Estimated payroll must remain distinguishable from finalised payroll.                       |
+| PAY-042 | Simulations must not create actual obligations.                                             |
+| PAY-043 | Finalised calculations must remain immutable.                                               |
+| PAY-044 | Corrections must preserve original results.                                                 |
+| PAY-045 | Retroactive calculations must preserve historical policies.                                 |
+| PAY-046 | Adjustment amounts must account for previous corrections.                                   |
+| PAY-047 | Duplicate commands must not duplicate remuneration.                                         |
+| PAY-048 | Duplicate runs must not duplicate obligations.                                              |
+| PAY-049 | Concurrent changes must detect stale revisions.                                             |
+| PAY-050 | Payroll must not directly mutate ledger balances.                                           |
+| PAY-051 | Payroll must not independently generate authoritative journals.                             |
+| PAY-052 | Accounting recognition must remain authoritative in Accounting.                             |
+| PAY-053 | Ledger receipts must resolve to authoritative records.                                      |
+| PAY-054 | Interrupted accounting requests must be recoverable.                                        |
+| PAY-055 | Recovery must not duplicate financial postings.                                             |
+| PAY-056 | Calculated obligations must not imply settlement.                                           |
+| PAY-057 | Settlement requires authoritative evidence.                                                 |
+| PAY-058 | Partial settlement must preserve outstanding obligations.                                   |
+| PAY-059 | Payslip financial content must reconcile to the finalised result.                           |
+| PAY-060 | Year-to-date accumulation must be idempotent.                                               |
+| PAY-061 | Historical payroll must remain reconstructable.                                             |
+| PAY-062 | Cross-currency aggregation requires valid conversion evidence.                              |
+| PAY-063 | Multiple employment relationships must remain distinct.                                     |
+| PAY-064 | Shadow payroll must not duplicate remuneration.                                             |
+| PAY-065 | Contractor classification must not be silently altered.                                     |
+| PAY-066 | Payroll must not duplicate actuarial models.                                                |
+| PAY-067 | Payroll must not duplicate cost allocation engines.                                         |
+| PAY-068 | Payroll must not duplicate tax calculation authority.                                       |
+| PAY-069 | Payroll must not duplicate pension scheme administration.                                   |
+| PAY-070 | Payroll must not duplicate insurance administration.                                        |
+| PAY-071 | Projections must be rebuildable.                                                            |
+| PAY-072 | Projection freshness must be disclosed.                                                     |
+| PAY-073 | Reconciliation differences must remain visible.                                             |
+| PAY-074 | Offline provisional results must be clearly identified.                                     |
+| PAY-075 | Synchronisation must preserve payroll invariants.                                           |
+| PAY-076 | Financial conflicts must not use unrestricted last-write-wins.                              |
+| PAY-077 | Confidential remuneration data must be protected.                                           |
+| PAY-078 | Employee access must be appropriately scoped.                                               |
+| PAY-079 | Cross-organisation disclosure requires authorisation.                                       |
+| PAY-080 | Security decisions require authoritative evidence.                                          |
+| PAY-081 | Sensitive overrides require traceable authority.                                            |
+| PAY-082 | Calculation evidence must remain independently verifiable.                                  |
+| PAY-083 | Historical policy changes must not silently rewrite results.                                |
+| PAY-084 | Imported payroll records require validation.                                                |
+| PAY-085 | Migration must preserve historical identities.                                              |
+| PAY-086 | Migrated record types must have one authoritative writer.                                   |
+| PAY-087 | Historical financial records must not be reposted during migration.                         |
+| PAY-088 | Unsupported jurisdictional rules must be explicitly reported.                               |
+| PAY-089 | Business limits must be configurable.                                                       |
+| PAY-090 | Queries must not silently truncate complete results.                                        |
+| PAY-091 | Runtime resource constraints must be respected.                                             |
+| PAY-092 | Independent worker failures must be isolated where appropriate.                             |
+| PAY-093 | Run finalisation must satisfy declared completeness requirements.                           |
+| PAY-094 | Distributed aggregation must preserve exact monetary results.                               |
+| PAY-095 | Every production calculation must have an explanation trace.                                |
+| PAY-096 | Every material financial decision must be attributable.                                     |
+| PAY-097 | Safe Rust must be enforced.                                                                 |
+| PAY-098 | Database neutrality must be preserved.                                                      |
+| PAY-099 | Placeholder implementations must not qualify as completed capabilities.                     |
+| PAY-100 | Production readiness must be established through independent evidence.                      |
+
+### PART XL — Cargo and library integration
+
+### 127\. Proposed updated manifest
+
+The existing dependency paths are preserved.
+
+```toml
+[package]
+name = "vimbai_service_payroll"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = """
+Universal payroll remuneration calculation,
+employment-related monetary obligations,
+contributions, deductions and reconciliation.
+"""
+
+[dependencies]
+vimbai_common = { path = "../../common" }
+vimbai_store = { path = "../../adapters/database" }
+serde_json = { workspace = true }
+```
+
+Additional dependencies shall be introduced only after workspace reconciliation establishes their necessity and compatibility.
+
+### 128\. Proposed initial library entry point
+
+```rust
+#![forbid(unsafe_code)]
+
+//! Universal payroll calculation and financial
+//! coordination services.
+//!
+//! Payroll consumes authoritative employment
+//! facts and calculates remuneration,
+//! deductions, contributions and associated
+//! monetary obligations.
+//!
+//! Employment administration belongs to
+//! Human Resources.
+//!
+//! Financial recognition belongs to Accounting.
+//! Authoritative postings belong to Ledger Core.
+
+pub mod foundation;
+pub mod context;
+pub mod policies;
+
+pub mod employment_inputs;
+pub mod compensation_inputs;
+pub mod time_inputs;
+pub mod leave_inputs;
+pub mod benefit_inputs;
+
+pub mod payroll_periods;
+pub mod payroll_runs;
+pub mod calculation;
+
+pub mod remuneration;
+pub mod earnings;
+pub mod deductions;
+
+pub mod gross_pay;
+pub mod net_pay;
+pub mod employer_cost;
+
+pub mod accounting_integration;
+pub mod reconciliation;
+pub mod verification;
+```
+
+The existing `benefits` module shall remain available during migration until its replacement and compatibility requirements have been satisfied.
+
+Modules shall only be exported once their implementations exist.
+
+### PART XLI — End-to-end processing
+
+### 129\. Payroll lifecycle
+
+1
+
+Employment facts
+
+Human Resources supplies approved employment, time, leave and compensation evidence.
+
+2
+
+Input validation
+
+Payroll validates authority, completeness and effective dates.
+
+3
+
+Policy resolution
+
+Applicable remuneration, taxation and contribution rules are established.
+
+4
+
+Calculation
+
+Gross earnings, deductions, contributions and net remuneration are calculated.
+
+5
+
+Review and approval
+
+Required controls and authorised approvals are satisfied.
+
+6
+
+Finalisation
+
+An immutable, versioned payroll result is established.
+
+7
+
+Accounting recognition
+
+Accounting receives the economic facts and determines financial treatment.
+
+8
+
+Ledger commitment
+
+Authoritative financial records are committed and verified.
+
+9
+
+Settlement reconciliation
+
+External settlement evidence is matched against obligations.
+
+10
+
+Continuous visibility
+
+Authorised payroll and financial projections remain current.
+
+### 130\. Continuous financial visibility
+
+An organisation shall be able to inspect, subject to authority:
+
+| Time            | Available information                              |
+| --------------- | -------------------------------------------------- |
+| Any minute      | Latest calculated payroll and projection freshness |
+| Any hour        | Accrued and estimated employment costs             |
+| Any day         | Approved remuneration and outstanding obligations  |
+| Any week        | Payroll costs and deduction summaries              |
+| Any month       | Period payroll results and reconciliation          |
+| Any year        | Annual and cumulative payroll information          |
+| Historical date | Reconstructed historical payroll position          |
+
+Users shall not be required to wait for an arbitrary monthly closing event to view valid financial information.
+
+Estimates, recognised liabilities and committed financial records must remain clearly distinguishable.
+
+### PART XLII — Implementation roadmap
+
+### 131\. Implementation sequence
+
+| Phase | Deliverable                                                |
+| ----- | ---------------------------------------------------------- |
+| 1     | Complete repository governance reconciliation              |
+| 2     | Complete Payroll and Human Resources design reconciliation |
+| 3     | Approve authoritative ownership boundaries                 |
+| 4     | Inventory existing benefits consumers                      |
+| 5     | Preserve existing package and dependencies                 |
+| 6     | Implement foundation types                                 |
+| 7     | Implement authorised payroll context                       |
+| 8     | Implement policy resolution                                |
+| 9     | Implement Human Resources input contracts                  |
+| 10    | Implement employment snapshots                             |
+| 11    | Implement compensation snapshots                           |
+| 12    | Implement time input validation                            |
+| 13    | Implement leave input validation                           |
+| 14    | Implement benefit input validation                         |
+| 15    | Migrate operational benefits administration                |
+| 16    | Migrate operational leave administration                   |
+| 17    | Implement payroll groups                                   |
+| 18    | Implement payroll periods                                  |
+| 19    | Implement payroll runs                                     |
+| 20    | Implement deterministic calculation engine                 |
+| 21    | Implement ordinary salaries and wages                      |
+| 22    | Implement overtime and allowances                          |
+| 23    | Implement variable remuneration                            |
+| 24    | Implement monetary benefits                                |
+| 25    | Implement leave valuation                                  |
+| 26    | Implement deductions                                       |
+| 27    | Implement employee contributions                           |
+| 28    | Implement employer contributions                           |
+| 29    | Integrate Taxation                                         |
+| 30    | Integrate Pensions and Insurance                           |
+| 31    | Implement gross and net remuneration                       |
+| 32    | Implement employer cost                                    |
+| 33    | Implement rounding and prorating                           |
+| 34    | Implement retroactive calculations                         |
+| 35    | Implement termination remuneration                         |
+| 36    | Implement multi-currency processing                        |
+| 37    | Implement multi-jurisdiction processing                    |
+| 38    | Implement cumulative payroll calculations                  |
+| 39    | Implement payroll obligations                              |
+| 40    | Implement payslip financial content                        |
+| 41    | Integrate existing Accounting payroll service              |
+| 42    | Verify ledger integration                                  |
+| 43    | Implement settlement reconciliation                        |
+| 44    | Implement continuous payroll                               |
+| 45    | Integrate Costing and Budgeting                            |
+| 46    | Implement forecasts and simulations                        |
+| 47    | Integrate actuarial calculation inputs                     |
+| 48    | Implement payroll intelligence                             |
+| 49    | Implement queries and projections                          |
+| 50    | Implement offline processing                               |
+| 51    | Implement synchronisation                                  |
+| 52    | Implement concurrency controls                             |
+| 53    | Implement distributed processing                           |
+| 54    | Implement federated coordination                           |
+| 55    | Implement security and privacy controls                    |
+| 56    | Implement recovery and fault injection                     |
+| 57    | Complete historical migration                              |
+| 58    | Verify backend conformance                                 |
+| 59    | Complete performance benchmarks                            |
+| 60    | Complete independent D4 assessment                         |
+
+### 132\. First production vertical slice
+
+Before implementing every specialised payroll arrangement, Vimbai should demonstrate the following complete working pathway:
+
+* Human Resources establishes an approved employment relationship.
+
+* Approved salary and working-time evidence become available.
+
+* Payroll validates the inputs.
+
+* Payroll calculates ordinary remuneration.
+
+* Applicable tax and contribution calculations are obtained.
+
+* Gross and net remuneration are calculated.
+
+* Employer cost is established.
+
+* The payroll result is approved and finalised.
+
+* Payslip financial content is generated.
+
+* Accounting receives the payroll facts.
+
+* Ledger Services obtains an authoritative ledger commitment.
+
+* Payroll records and verifies the receipt.
+
+* External settlement evidence is reconciled.
+
+* Current payroll and financial projections become available.
+
+* Crash recovery demonstrates that no duplicate obligation or journal is created.
+
+This establishes the foundation on which all advanced payroll capabilities can be built.
+
+### PART XLIII — D4 readiness requirements
+
+### 133\. Mandatory acceptance checklist
+
+### Payroll readiness assessment
+
+0/44
+
+Manual acceptance checklist. Selecting a requirement does not constitute technical verification.
+
+Complete repository governance reconciliation
+
+Human Resources ownership boundaries approved
+
+Existing benefits consumers reconciled
+
+Operational benefit administration migrated
+
+Operational leave administration migrated
+
+Single authoritative writer verified
+
+Workspace compilation successful
+
+Safe Rust enforcement verified
+
+Authoritative Money integration verified
+
+Employment input validation verified
+
+Policy versioning verified
+
+Deterministic calculation verified
+
+Ordinary remuneration verified
+
+Variable remuneration verified
+
+Deduction priorities verified
+
+Employee contributions verified
+
+Employer contributions verified
+
+Taxation integration verified
+
+Pension integration verified
+
+Insurance integration verified
+
+Gross and net reconciliation verified
+
+Employer cost reconciliation verified
+
+Retroactive calculations verified
+
+Multi-currency processing verified
+
+Multi-jurisdiction processing verified
+
+Payslip financial accuracy verified
+
+Continuous payroll verified
+
+Accounting integration verified
+
+Ledger commitment verification completed
+
+Settlement reconciliation verified
+
+Book and organisation isolation verified
+
+Zero-trust enforcement verified
+
+Payroll confidentiality verified
+
+Idempotency verified
+
+Concurrency verified
+
+Offline processing verified
+
+Synchronisation verified
+
+Distributed processing verified
+
+Crash recovery verified
+
+Historical migration verified
+
+SQLite and PostgreSQL conformance verified
+
+Performance benchmarks completed
+
+No placeholder implementations
+
+Independent D4 assessment completed
+
+Copy readiness checklist
+
+### PART XLIV — Final architectural position
+
+### 134\. What Payroll shall become
+
+The Payroll crate shall become a universal, deterministic and independently verifiable employment remuneration engine capable of supporting individual employers, households, sole traders, companies, multinational organisations, public institutions and governments.
+
+It shall support continuous payroll visibility, complex remuneration arrangements, international employment, statutory obligations, exact monetary calculations, distributed processing and comprehensive financial integration.
+
+It shall remain lightweight enough for an offline mobile device while supporting large-scale enterprise deployments.
+
+### 135\. Final separation of responsibilities
+
+| Domain          | Fundamental question                                                     |
+| --------------- | ------------------------------------------------------------------------ |
+| Human Resources | Who works, under what terms, and with what approved entitlements?        |
+| Payroll         | How much remuneration and employment-related monetary obligation arises? |
+| Taxation        | What statutory tax treatment applies?                                    |
+| Pensions        | What pension obligations and scheme rules apply?                         |
+| Insurance       | What insurance coverage and premium obligations apply?                   |
+| Costing         | Where should employment costs be allocated?                              |
+| Budgeting       | What employment expenditure is planned and authorised?                   |
+| Accounting      | How should the financial consequences be recognised?                     |
+| Ledger Core     | What authoritative financial records have been committed?                |
+
+Human Resources manages people and employment. Payroll manages the monetary consequences of employment. Accounting manages financial recognition. Ledger Core maintains authoritative financial truth.
+
+This separation must remain intact regardless of how large or sophisticated Vimbai becomes.
+
+### 136\. Repository verification and limitations
+
+| Verification activity                      | Status                      |
+| ------------------------------------------ | --------------------------- |
+| Current repository commit identified       | Verified                    |
+| Complete Payroll directory inventory       | Verified                    |
+| Existing Payroll manifest                  | Fully inspected             |
+| Existing Payroll library entry point       | Fully inspected             |
+| Existing benefits implementation           | Partially inspected         |
+| Existing Accounting payroll implementation | Partially inspected         |
+| Existing Payroll design document           | Partially inspected         |
+| Existing Human Resources design document   | Partially inspected         |
+| Human Resources ownership collision        | Identified                  |
+| Proposed ownership resolution              | Specified, not yet approved |
+| Complete existing design reconciliation    | Pending                     |
+| Complete ADR and dependency audit          | Pending                     |
+| Implementation                             | Not performed               |
+| Compilation and testing                    | Not performed               |
+| Repository modification                    | None                        |
+
+The principal architectural decision in this rewrite is to transfer operational benefit administration, enrolment and leave administration to Human Resources while preserving all payroll-related monetary calculations within Payroll.
+
+This is a proposed ownership transition, not an already implemented repository change. A complete reading and reconciliation of both existing design documents, their consumers and applicable architectural decisions remains necessary before replacing the existing normative specification.
+
+Recommended document location:
+
+```text
+rust/crates/domains/payroll/PAYROLL-DESIGN.md
+```
+
+Final target: A secure, sovereign, scalable, exact, continuous, resilient, offline-first and independently verifiable Payroll domain that integrates with Human Resources and Vimbai's financial infrastructure without duplicating their responsibilities.
