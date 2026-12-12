@@ -39,25 +39,47 @@ pub struct SignedLedgerCheckpoint {
 }
 
 impl SignedLedgerCheckpoint {
-    pub fn domain(&self) -> &KeyDomain { &self.domain }
-    pub fn key_id(&self) -> &str { &self.key_id }
-    pub fn sequence(&self) -> u64 { self.document.sequence }
-    pub fn digest(&self) -> &str { &self.digest }
-    pub fn predecessor(&self) -> Option<&str> { self.document.previous_checkpoint.as_deref() }
-    pub fn prefix(&self) -> &LedgerPrefix { &self.document.prefix }
-    pub fn issued_at(&self) -> u64 { self.document.issued_at }
-    pub fn expires_at(&self) -> u64 { self.document.expires_at }
+    pub fn domain(&self) -> &KeyDomain {
+        &self.domain
+    }
+    pub fn key_id(&self) -> &str {
+        &self.key_id
+    }
+    pub fn sequence(&self) -> u64 {
+        self.document.sequence
+    }
+    pub fn digest(&self) -> &str {
+        &self.digest
+    }
+    pub fn predecessor(&self) -> Option<&str> {
+        self.document.previous_checkpoint.as_deref()
+    }
+    pub fn prefix(&self) -> &LedgerPrefix {
+        &self.document.prefix
+    }
+    pub fn issued_at(&self) -> u64 {
+        self.document.issued_at
+    }
+    pub fn expires_at(&self) -> u64 {
+        self.document.expires_at
+    }
 
     pub fn require_current(&self, now: u64) -> Result<(), StoreError> {
         if now < self.issued_at() || now >= self.expires_at() {
-            return Err(StoreError::Conflict("ledger checkpoint is outside its signed lifetime".into()));
+            return Err(StoreError::Conflict(
+                "ledger checkpoint is outside its signed lifetime".into(),
+            ));
         }
         Ok(())
     }
 }
 
 pub fn verify_signed_checkpoint(
-    domain: &KeyDomain, spki_der: &[u8], signed: &str, budget: NonZeroUsize, now: u64,
+    domain: &KeyDomain,
+    spki_der: &[u8],
+    signed: &str,
+    budget: NonZeroUsize,
+    now: u64,
 ) -> Result<SignedLedgerCheckpoint, StoreError> {
     if signed.len() > budget.get() {
         return Err(refused("signed ledger checkpoint exceeds its byte budget"));
@@ -69,9 +91,12 @@ pub fn verify_signed_checkpoint(
     let payload = envelope["payload"].as_str().ok_or_else(invalid)?;
     let document: Document = serde_json::from_str(payload).map_err(|_| invalid())?;
     if document.kind != LEDGER_CHECKPOINT_KIND
-        || document.sequence == 0 || (document.sequence == 1) != document.previous_checkpoint.is_none()
-        || document.issued_at > now || document.expires_at <= now
-        || document.book_id != domain.book_id() || document.organisation_id.as_deref() != domain.organisation_id()
+        || document.sequence == 0
+        || (document.sequence == 1) != document.previous_checkpoint.is_none()
+        || document.issued_at > now
+        || document.expires_at <= now
+        || document.book_id != domain.book_id()
+        || document.organisation_id.as_deref() != domain.organisation_id()
     {
         return Err(invalid());
     }
@@ -80,5 +105,10 @@ pub fn verify_signed_checkpoint(
     }
     document.prefix.validate()?;
     let digest = hashing_requirements::signed_payload_revision(payload);
-    Ok(SignedLedgerCheckpoint { domain: domain.clone(), key_id, document, digest })
+    Ok(SignedLedgerCheckpoint {
+        domain: domain.clone(),
+        key_id,
+        document,
+        digest,
+    })
 }

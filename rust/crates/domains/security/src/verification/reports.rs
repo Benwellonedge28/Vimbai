@@ -8,7 +8,9 @@ use vimbai_store::StoreError;
 use crate::resource_security::memory_requirements::require_json_bytes;
 
 pub fn complete_integrity_report(
-    mut report: Value, entries_captured: usize, byte_budget: NonZeroUsize,
+    mut report: Value,
+    entries_captured: usize,
+    byte_budget: NonZeroUsize,
 ) -> Result<Value, StoreError> {
     let complete = super::invariants::verification_complete(&report, entries_captured)?;
     report["entries_captured"] = json!(entries_captured);

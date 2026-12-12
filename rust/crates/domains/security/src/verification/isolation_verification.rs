@@ -12,7 +12,9 @@ pub fn require_unique_rows(scope: &BookScope, rows: &[(String, Value)]) -> Resul
     for (kind, row) in rows {
         record_disclosure::require_scoped(scope, row)?;
         if !seen.insert((kind.as_str(), field(row, "id"))) {
-            return Err(StoreError::Conflict("protected disclosure has duplicate records".into()));
+            return Err(StoreError::Conflict(
+                "protected disclosure has duplicate records".into(),
+            ));
         }
     }
     Ok(())

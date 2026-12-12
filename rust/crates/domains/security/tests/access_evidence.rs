@@ -47,17 +47,25 @@ fn bundle(signer: &SigningKey, reviewers: Value) -> ApprovalEvidenceBundle {
             }
         }
     });
-    ApprovalEvidenceBundle::from_json(&export.to_string(), NonZeroUsize::new(10_000).unwrap()).unwrap()
+    ApprovalEvidenceBundle::from_json(&export.to_string(), NonZeroUsize::new(10_000).unwrap())
+        .unwrap()
 }
 
 #[test]
 fn signed_evidence_requires_the_expected_book_and_a_distinct_quorum() {
     let signer = SigningKey::from_slice(&[35; 32]).unwrap();
     let public = signer.verifying_key().to_public_key_der().unwrap();
-    let expected = || ApprovalScope { book_id: "book", policy_id: "policy", archive_id: "archive" };
+    let expected = || ApprovalScope {
+        book_id: "book",
+        policy_id: "policy",
+        archive_id: "archive",
+    };
     let valid = bundle(&signer, json!(["checker", "reviewer"]));
     assert!(verify_bundle(&valid, expected(), public.as_bytes()).is_ok());
-    let wrong_scope = ApprovalScope { book_id: "other-book", ..expected() };
+    let wrong_scope = ApprovalScope {
+        book_id: "other-book",
+        ..expected()
+    };
     assert!(verify_bundle(&valid, wrong_scope, public.as_bytes()).is_err());
     let duplicate = bundle(&signer, json!(["checker", "checker"]));
     assert!(verify_bundle(&duplicate, expected(), public.as_bytes()).is_err());
@@ -68,26 +76,43 @@ fn native_attempts_cannot_be_rewritten_and_digest_detects_a_changed_import() {
     use vimbai_common::clock::unix_seconds;
     use vimbai_service_security::{
         access_evidence::queries::attempt_evidence,
-        context::{actor::Actor, authentication_evidence::AuthenticationEvidence,
-            book::Book, builder::SecurityContext, organisation::Organisation, provenance::Provenance},
+        context::{
+            actor::Actor, authentication_evidence::AuthenticationEvidence, book::Book,
+            builder::SecurityContext, organisation::Organisation, provenance::Provenance,
+        },
         evaluation::simulate_admitted,
     };
-    use vimbai_store::{sqlite::SqliteGraph, BookScope, PlatformRecords, Records, StoreError, ACCESS_ATTEMPT};
+    use vimbai_store::{
+        sqlite::SqliteGraph, BookScope, PlatformRecords, Records, StoreError, ACCESS_ATTEMPT,
+    };
 
     let source = SqliteGraph::in_memory().unwrap();
     let scope = BookScope::new("auditor", "book");
     let now = i64::try_from(unix_seconds().unwrap()).unwrap();
     let auth = AuthenticationEvidence::from_verified_identity(
-        Actor::from_identity("auditor".into()).unwrap(), Provenance::HostedAccessToken, now, now + 120,
-    ).unwrap();
-    let book = Book::from_tenancy(scope.clone(), "book", Organisation::from_tenancy(Some("org".into())).unwrap()).unwrap();
+        Actor::from_identity("auditor".into()).unwrap(),
+        Provenance::HostedAccessToken,
+        now,
+        now + 120,
+    )
+    .unwrap();
+    let book = Book::from_tenancy(
+        scope.clone(),
+        "book",
+        Organisation::from_tenancy(Some("org".into())).unwrap(),
+    )
+    .unwrap();
     let context = SecurityContext::from_admission(auth, book, None, None, now).unwrap();
     let attempt = simulate_admitted(
-        &source, &context, &json!({
+        &source,
+        &context,
+        &json!({
             "user_id": "synthetic-subject", "resource": "journal", "user_clearance": "restricted",
             "source_ip": "192.0.2.1", "timestamp": "1970-01-01T00:00:00Z", "authoritative": true,
-        }), NonZeroUsize::new(8),
-    ).unwrap();
+        }),
+        NonZeroUsize::new(8),
+    )
+    .unwrap();
     let id = attempt["id"].as_str().unwrap();
     let records = Records::new(&source, ACCESS_ATTEMPT);
     let stored = records.get(&scope, id).unwrap();
@@ -98,14 +123,28 @@ fn native_attempts_cannot_be_rewritten_and_digest_detects_a_changed_import() {
     assert!(!summary.to_string().contains("synthetic-subject"));
     assert!(!summary.to_string().contains("192.0.2.1"));
 
-    assert!(matches!(records.update(&scope, id, &json!({"granted":true})), Err(StoreError::Forbidden(_))));
-    assert!(matches!(records.delete(&scope, id), Err(StoreError::Forbidden(_))));
+    assert!(matches!(
+        records.update(&scope, id, &json!({"granted":true})),
+        Err(StoreError::Forbidden(_))
+    ));
+    assert!(matches!(
+        records.delete(&scope, id),
+        Err(StoreError::Forbidden(_))
+    ));
     let platform = PlatformRecords::new(&source, ACCESS_ATTEMPT);
     platform.reinstate(&stored).unwrap();
     let mut changed = stored.clone();
     changed["source_ip"] = json!("192.0.2.2");
-    assert!(matches!(platform.reinstate(&changed), Err(StoreError::Conflict(_))));
+    assert!(matches!(
+        platform.reinstate(&changed),
+        Err(StoreError::Conflict(_))
+    ));
     let copy = SqliteGraph::in_memory().unwrap();
-    PlatformRecords::new(&copy, ACCESS_ATTEMPT).reinstate(&changed).unwrap();
-    assert!(matches!(attempt_evidence(&copy, &context, id, None, None), Err(StoreError::Conflict(_))));
+    PlatformRecords::new(&copy, ACCESS_ATTEMPT)
+        .reinstate(&changed)
+        .unwrap();
+    assert!(matches!(
+        attempt_evidence(&copy, &context, id, None, None),
+        Err(StoreError::Conflict(_))
+    ));
 }

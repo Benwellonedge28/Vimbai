@@ -17,15 +17,22 @@ pub(super) fn reviewer_deadline(
 ) -> Result<i64, StoreError> {
     let mut reviewed = BTreeSet::new();
     for reviewer in reviewers {
-        if reviewer.is_empty() || reviewer.trim() != reviewer || reviewer.chars().any(char::is_control)
-            || reviewer == context.actor().id() || !reviewed.insert(reviewer.as_str())
+        if reviewer.is_empty()
+            || reviewer.trim() != reviewer
+            || reviewer.chars().any(char::is_control)
+            || reviewer == context.actor().id()
+            || !reviewed.insert(reviewer.as_str())
         {
-            return Err(refused("journal approval requires distinct reviewers other than the maker"));
+            return Err(refused(
+                "journal approval requires distinct reviewers other than the maker",
+            ));
         }
         if !authority.reviewer_may_approve(reviewer, approved_at)
             || !authority.reviewer_may_approve(reviewer, now)
         {
-            return Err(StoreError::Forbidden("a journal reviewer lacks current approval permission".into()));
+            return Err(StoreError::Forbidden(
+                "a journal reviewer lacks current approval permission".into(),
+            ));
         }
         for change in authority.assignment_changes(reviewer) {
             if change > now {
@@ -34,7 +41,9 @@ pub(super) fn reviewer_deadline(
         }
     }
     if reviewed.len() < required {
-        return Err(StoreError::Forbidden("journal approval quorum is incomplete".into()));
+        return Err(StoreError::Forbidden(
+            "journal approval quorum is incomplete".into(),
+        ));
     }
     Ok(deadline)
 }

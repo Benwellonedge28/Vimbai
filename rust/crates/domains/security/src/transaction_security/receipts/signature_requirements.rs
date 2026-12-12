@@ -23,7 +23,9 @@ impl OfflineReceiptSigner {
         let signer = ApprovalSigner::from_reader(reader)?;
         let pinned = provider_requirements::verification_key(pinned_spki)?;
         if !signer.matches_key(&pinned) {
-            return Err(StoreError::Forbidden("offline receipt key does not match its configured pin".into()));
+            return Err(StoreError::Forbidden(
+                "offline receipt key does not match its configured pin".into(),
+            ));
         }
         Ok(Self { signer, pinned })
     }
@@ -31,6 +33,10 @@ impl OfflineReceiptSigner {
     pub fn sign(&self, receipt: &ConfirmedOfflineJournal) -> Result<Value, StoreError> {
         let document = serde_json::to_value(&receipt.signed_scope)
             .map_err(|_| StoreError::Graph("offline receipt cannot be encoded".into()))?;
-        self.signer.sign_for(&self.pinned, DocumentPurpose::OfflineJournalReceipt, &document)
+        self.signer.sign_for(
+            &self.pinned,
+            DocumentPurpose::OfflineJournalReceipt,
+            &document,
+        )
     }
 }

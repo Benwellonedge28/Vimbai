@@ -15,7 +15,9 @@ pub(crate) enum Position {
 }
 
 pub(crate) fn classify(
-    current: &SequenceAnchor, predecessor: Option<&str>, retained: Option<&SequenceAnchor>,
+    current: &SequenceAnchor,
+    predecessor: Option<&str>,
+    retained: Option<&SequenceAnchor>,
 ) -> Result<Position, StoreError> {
     use Position::{Advance, ExactHead, Historical};
     match retained {
@@ -26,7 +28,10 @@ pub(crate) fn classify(
                 std::cmp::Ordering::Equal if current == head => Ok(ExactHead),
                 std::cmp::Ordering::Greater
                     if head.sequence().checked_add(1) == Some(current.sequence())
-                        && predecessor == Some(head.submission_digest()) => Ok(Advance),
+                        && predecessor == Some(head.submission_digest()) =>
+                {
+                    Ok(Advance)
+                }
                 _ => Err(conflict_evidence::sequence()),
             }
         }

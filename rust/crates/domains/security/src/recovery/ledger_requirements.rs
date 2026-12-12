@@ -13,32 +13,56 @@ use crate::{
     foundation::validation::identifier,
     key_policy::security_domains::KeyDomain,
     monetary_security::precision::input_validation::check_journal_amounts,
-    verification::{historical_verification::assemble, isolation_verification::require_unique_rows},
+    verification::{
+        historical_verification::assemble, isolation_verification::require_unique_rows,
+    },
 };
 
 use super::backup_requirements::RecoveryLimits;
 
 fn invalid() -> StoreError {
-    StoreError::Conflict("ledger recovery dump contains inconsistent records or relationships".into())
+    StoreError::Conflict(
+        "ledger recovery dump contains inconsistent records or relationships".into(),
+    )
 }
 
 pub(crate) fn ledger_dump(
-    source: Dump, domain: &KeyDomain, limits: &RecoveryLimits, strict: bool,
+    source: Dump,
+    domain: &KeyDomain,
+    limits: &RecoveryLimits,
+    strict: bool,
 ) -> Result<(Dump, Vec<Value>), StoreError> {
     let scope = BookScope::new("ledger-recovery", domain.book_id());
-    let selected = |kind: &str| [LEDGER_ACCOUNT.label, JOURNAL_ENTRY.label, JOURNAL_LINE.label].contains(&kind);
-    if strict && source.records.iter().any(|entry| {
-        !selected(entry.kind.as_str()) || field(&entry.record, "book_id") != domain.book_id()
-    }) {
+    let selected = |kind: &str| {
+        [
+            LEDGER_ACCOUNT.label,
+            JOURNAL_ENTRY.label,
+            JOURNAL_LINE.label,
+        ]
+        .contains(&kind)
+    };
+    if strict
+        && source.records.iter().any(|entry| {
+            !selected(entry.kind.as_str()) || field(&entry.record, "book_id") != domain.book_id()
+        })
+    {
         return Err(invalid());
     }
-    let mut records: Vec<_> = source.records.into_iter()
-        .filter(|entry| selected(entry.kind.as_str()) && field(&entry.record, "book_id") == domain.book_id())
+    let mut records: Vec<_> = source
+        .records
+        .into_iter()
+        .filter(|entry| {
+            selected(entry.kind.as_str()) && field(&entry.record, "book_id") == domain.book_id()
+        })
         .collect();
     if records.len() > limits.records.get() {
-        return Err(vimbai_store::read::refused("ledger recovery record budget exceeded"));
+        return Err(vimbai_store::read::refused(
+            "ledger recovery record budget exceeded",
+        ));
     }
-    records.sort_by(|one, two| (&one.kind, field(&one.record, "id")).cmp(&(&two.kind, field(&two.record, "id"))));
+    records.sort_by(|one, two| {
+        (&one.kind, field(&one.record, "id")).cmp(&(&two.kind, field(&two.record, "id")))
+    });
     let mut chart = BTreeMap::new();
     let mut edges = BTreeSet::new();
     let mut row_ids = BTreeSet::new();
@@ -68,13 +92,19 @@ pub(crate) fn ledger_dump(
             let side = field(line, "side");
             let id = field(line, "id");
             let parent = field(line, "entry_id");
-            let account = chart.get(field(line, "account_number")).ok_or_else(invalid)?;
+            let account = chart
+                .get(field(line, "account_number"))
+                .ok_or_else(invalid)?;
             let label = match side {
                 "debit" => "DEBITED",
                 "credit" => "CREDITED",
                 _ => return Err(invalid()),
             };
-            edges.insert((parent.to_owned(), JOURNAL_LINE.edge.to_owned(), id.to_owned()));
+            edges.insert((
+                parent.to_owned(),
+                JOURNAL_LINE.edge.to_owned(),
+                id.to_owned(),
+            ));
             edges.insert((id.to_owned(), label.to_owned(), (*account).to_owned()));
         }
         if entry.kind != LEDGER_ACCOUNT.label {
@@ -94,7 +124,10 @@ pub(crate) fn ledger_dump(
             }
         }
     }
-    let edges = edges.into_iter().map(|(from, label, to)| Edge { from, label, to }).collect::<Vec<_>>();
+    let edges = edges
+        .into_iter()
+        .map(|(from, label, to)| Edge { from, label, to })
+        .collect::<Vec<_>>();
     if strict && edges != source.edges {
         return Err(invalid());
     }

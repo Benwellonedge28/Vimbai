@@ -8,6 +8,9 @@ pub(super) fn validate(target: Option<&str>, owner: Option<&str>) -> Result<(), 
     suspension::validate(target, owner)
 }
 
-pub(super) fn require_admitted(target: Option<&str>, context: &SecurityContext) -> Result<(), StoreError> {
+pub(super) fn require_admitted(
+    target: Option<&str>,
+    context: &SecurityContext,
+) -> Result<(), StoreError> {
     suspension::require_active(target, context.organisation().id())
 }

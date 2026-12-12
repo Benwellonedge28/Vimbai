@@ -6,8 +6,7 @@ use vimbai_store::StoreError;
 use crate::verification::transaction_verification::LedgerPrefix;
 
 use super::{
-    failure_model::RecoveryFailure,
-    recovery_policy::PublicationTarget,
+    failure_model::RecoveryFailure, recovery_policy::PublicationTarget,
     restoration_verification::VerifiedRecovery,
 };
 
@@ -54,7 +53,9 @@ impl RecoveryEvidence {
     }
 
     pub(super) fn published(
-        recovery: &VerifiedRecovery, destination: &PublicationTarget, independent_approval: bool,
+        recovery: &VerifiedRecovery,
+        destination: &PublicationTarget,
+        independent_approval: bool,
     ) -> Result<Self, StoreError> {
         let mut evidence = Self::for_recovery(recovery, "isolated-recovery")?;
         evidence.destination = Some(destination.clone());

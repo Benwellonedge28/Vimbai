@@ -9,7 +9,9 @@ use crate::{
 
 pub(crate) fn require_connected(context: &SecurityContext) -> Result<(), StoreError> {
     if context.provenance() != Provenance::HostedAccessToken {
-        return Err(StoreError::Forbidden("offline confirmation requires a connected session".into()));
+        return Err(StoreError::Forbidden(
+            "offline confirmation requires a connected session".into(),
+        ));
     }
     revocation_epoch::required_admission(context)?;
     Ok(())

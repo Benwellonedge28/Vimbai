@@ -4,8 +4,8 @@ use std::num::NonZeroUsize;
 
 use vimbai_store::{read::refused, StoreError};
 
-use crate::foundation::resource_budgets::PolicyBudget;
 use super::exhaustion;
+use crate::foundation::resource_budgets::PolicyBudget;
 
 pub(crate) fn query_limit(budget: Option<NonZeroUsize>) -> Result<usize, StoreError> {
     match budget {

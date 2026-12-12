@@ -2,7 +2,10 @@
 
 use serde::Serialize;
 
-use crate::{evaluation::DecisionOutcome, risk::{evidence, Assessment}};
+use crate::{
+    evaluation::DecisionOutcome,
+    risk::{evidence, Assessment},
+};
 
 use super::impact::Impact;
 

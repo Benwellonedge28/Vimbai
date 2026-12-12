@@ -19,7 +19,10 @@ pub struct VerifiedActivation {
     approval: Option<ApprovedWindow>,
 }
 
-pub fn approval_candidate(recovery: &VerifiedRecovery, destination: &PublicationTarget) -> Result<Value, StoreError> {
+pub fn approval_candidate(
+    recovery: &VerifiedRecovery,
+    destination: &PublicationTarget,
+) -> Result<Value, StoreError> {
     RecoveryEvidence::verified(recovery)?;
     Ok(json!({
         "kind": RECOVERY_APPROVAL_KIND,
@@ -35,11 +38,17 @@ pub fn approval_candidate(recovery: &VerifiedRecovery, destination: &Publication
 
 impl VerifiedActivation {
     pub fn prepare(
-        recovery: VerifiedRecovery, destination: PublicationTarget, policy: PublicationPolicy<'_>,
+        recovery: VerifiedRecovery,
+        destination: PublicationTarget,
+        policy: PublicationPolicy<'_>,
     ) -> Result<Self, StoreError> {
         let now = RecoveryEvidence::verification_time(&recovery)?;
         let approval = policy.admit(&recovery, &destination, now)?;
-        Ok(Self { recovery, destination, approval })
+        Ok(Self {
+            recovery,
+            destination,
+            approval,
+        })
     }
 
     pub fn require_destination(&self, destination: &PublicationTarget) -> Result<(), StoreError> {
@@ -51,13 +60,19 @@ impl VerifiedActivation {
 
     pub fn require_current(&self) -> Result<(), StoreError> {
         let now = RecoveryEvidence::verification_time(&self.recovery)?;
-        if self.approval.as_ref().is_some_and(|window| now < window.issued_at || now >= window.expires_at) {
+        if self
+            .approval
+            .as_ref()
+            .is_some_and(|window| now < window.issued_at || now >= window.expires_at)
+        {
             return Err(RecoveryFailure::AuthorityExpired.error());
         }
         Ok(())
     }
 
-    pub fn dump(&self) -> &Dump { &self.recovery.dump }
+    pub fn dump(&self) -> &Dump {
+        &self.recovery.dump
+    }
 
     pub fn require_readback(&self, actual: &Dump) -> Result<(), StoreError> {
         fail_secure::require_intact_readback(self.dump(), actual)

@@ -17,7 +17,10 @@ pub struct LedgerPrefix {
 impl LedgerPrefix {
     /// The caller obtains the count and head from a complete, successful journal walk.
     pub fn from_verified_walk(entries: u64, head_sha256: String) -> Result<Self, StoreError> {
-        let prefix = Self { entries, head_sha256 };
+        let prefix = Self {
+            entries,
+            head_sha256,
+        };
         prefix.validate()?;
         Ok(prefix)
     }
@@ -25,17 +28,23 @@ impl LedgerPrefix {
     pub(crate) fn validate(&self) -> Result<(), StoreError> {
         validate_revision(&self.head_sha256)?;
         if (self.entries == 0) != (self.head_sha256 == ZERO_HEAD) {
-            return Err(vimbai_store::read::refused("checkpoint count does not match a journal head"));
+            return Err(vimbai_store::read::refused(
+                "checkpoint count does not match a journal head",
+            ));
         }
         Ok(())
     }
 
-    pub fn entries(&self) -> u64 { self.entries }
+    pub fn entries(&self) -> u64 {
+        self.entries
+    }
 
     pub fn require_match(&self, witnessed: &Self) -> Result<(), StoreError> {
         witnessed.validate()?;
         if self != witnessed {
-            return Err(StoreError::Conflict("journal does not match its independent checkpoint".into()));
+            return Err(StoreError::Conflict(
+                "journal does not match its independent checkpoint".into(),
+            ));
         }
         Ok(())
     }

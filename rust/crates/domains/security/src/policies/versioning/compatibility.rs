@@ -3,7 +3,8 @@
 use vimbai_store::StoreError;
 
 pub(in crate::policies) fn require_predecessor(
-    current: Option<&str>, declared: Option<&str>,
+    current: Option<&str>,
+    declared: Option<&str>,
 ) -> Result<(), StoreError> {
     if current != declared {
         return Err(revision_changed());

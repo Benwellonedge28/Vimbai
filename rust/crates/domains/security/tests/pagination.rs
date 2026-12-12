@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use std::num::NonZeroUsize;
 
 use vimbai_service_security::resource_security::pagination::PageBudget;

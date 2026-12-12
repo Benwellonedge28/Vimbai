@@ -10,7 +10,11 @@ use crate::{
     transaction_security::envelope,
 };
 
-pub(crate) fn parse(raw: &str, limit: NonZeroUsize, purpose: DocumentPurpose) -> Result<Value, StoreError> {
+pub(crate) fn parse(
+    raw: &str,
+    limit: NonZeroUsize,
+    purpose: DocumentPurpose,
+) -> Result<Value, StoreError> {
     let envelope = envelope::parse(raw, limit)?;
     downgrade_protection::require_expected(&envelope, purpose)?;
     Ok(envelope)

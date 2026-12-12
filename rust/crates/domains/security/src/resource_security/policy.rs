@@ -16,7 +16,11 @@ impl AdmissionPolicy {
         if deadline.is_zero() {
             return None;
         }
-        Some(Self { capacity, active, deadline })
+        Some(Self {
+            capacity,
+            active,
+            deadline,
+        })
     }
 
     pub fn capacity(self) -> NonZeroUsize {

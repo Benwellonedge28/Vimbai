@@ -1,6 +1,10 @@
 //! Optional monotonic start-rate budget with bounded retained credit.
 
-use std::{num::NonZeroUsize, sync::Mutex, time::{Duration, Instant}};
+use std::{
+    num::NonZeroUsize,
+    sync::Mutex,
+    time::{Duration, Instant},
+};
 
 const TOKEN: u128 = Duration::from_secs(1).as_nanos();
 
@@ -18,14 +22,27 @@ pub struct StartRate {
 impl StartRate {
     pub fn new(per_second: NonZeroUsize, burst: NonZeroUsize, now: Instant) -> Self {
         let capacity = (burst.get() as u128).saturating_mul(TOKEN);
-        Self { per_second, capacity, credit: Mutex::new(Credit { sampled: now, available: capacity }) }
+        Self {
+            per_second,
+            capacity,
+            credit: Mutex::new(Credit {
+                sampled: now,
+                available: capacity,
+            }),
+        }
     }
 
     /// Consume one start. A clock regression or a failed budget lock refuses admission.
     pub fn try_start(&self, now: Instant) -> bool {
-        let Ok(mut credit) = self.credit.lock() else { return false };
-        let Some(elapsed) = now.checked_duration_since(credit.sampled) else { return false };
-        let refill = elapsed.as_nanos().saturating_mul(self.per_second.get() as u128);
+        let Ok(mut credit) = self.credit.lock() else {
+            return false;
+        };
+        let Some(elapsed) = now.checked_duration_since(credit.sampled) else {
+            return false;
+        };
+        let refill = elapsed
+            .as_nanos()
+            .saturating_mul(self.per_second.get() as u128);
         credit.available = credit.available.saturating_add(refill).min(self.capacity);
         credit.sampled = now;
         if let Some(remaining) = credit.available.checked_sub(TOKEN) {

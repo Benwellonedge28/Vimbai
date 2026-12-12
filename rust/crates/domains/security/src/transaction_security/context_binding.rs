@@ -10,8 +10,13 @@ pub(crate) fn matches_lease(lease: &VerifiedLease, device: &str, digest: &str) -
     device == lease.device_id() && digest == lease.digest()
 }
 
-pub(crate) fn matches_receipt(receipt: &ReceiptDocument, scope: &BookScope, lease: &VerifiedLease) -> bool {
-    receipt.book_id == scope.book_id && receipt.actor_id == scope.user_id
+pub(crate) fn matches_receipt(
+    receipt: &ReceiptDocument,
+    scope: &BookScope,
+    lease: &VerifiedLease,
+) -> bool {
+    receipt.book_id == scope.book_id
+        && receipt.actor_id == scope.user_id
         && receipt.organisation_id.as_deref() == lease.organisation_id()
         && matches_lease(lease, &receipt.device_id, &receipt.lease_digest)
 }

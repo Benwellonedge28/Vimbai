@@ -15,15 +15,31 @@ pub(super) struct Selection<'a> {
 
 impl<'a> Selection<'a> {
     pub fn from_payload(payload: &'a Value) -> Result<Self, StoreError> {
-        let fields = payload.as_object().ok_or_else(|| refused("device quarantine requires an object"))?;
-        if fields.keys().any(|key| !matches!(key.as_str(), "device_id" | "reason" | "replacement_device_id")) {
+        let fields = payload
+            .as_object()
+            .ok_or_else(|| refused("device quarantine requires an object"))?;
+        if fields.keys().any(|key| {
+            !matches!(
+                key.as_str(),
+                "device_id" | "reason" | "replacement_device_id"
+            )
+        }) {
             return Err(refused("invalid device quarantine field"));
         }
-        let device = payload["device_id"].as_str().ok_or_else(|| refused("a device identifier is required"))?;
+        let device = payload["device_id"]
+            .as_str()
+            .ok_or_else(|| refused("a device identifier is required"))?;
         identifier(device).map_err(|error| refused(error.code()))?;
-        let replacement = release_requirements::optional_replacement(device, fields.get("replacement_device_id"))?;
+        let replacement = release_requirements::optional_replacement(
+            device,
+            fields.get("replacement_device_id"),
+        )?;
         let reason = model::reason(payload["reason"].as_str().unwrap_or_default())?;
-        Ok(Self { device, replacement, reason })
+        Ok(Self {
+            device,
+            replacement,
+            reason,
+        })
     }
 
     pub fn attributes(&self) -> serde_json::Map<String, Value> {

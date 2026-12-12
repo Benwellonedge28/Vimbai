@@ -3,13 +3,19 @@
 use crate::{
     context::builder::SecurityContext,
     enforcement::operation_binding::recheck_protected,
-    evaluation::{AuthoritySnapshot, DecisionOutcome, EvaluationBudget, ProtectedDecision, ProtectedRequest},
+    evaluation::{
+        AuthoritySnapshot, DecisionOutcome, EvaluationBudget, ProtectedDecision, ProtectedRequest,
+    },
     foundation::errors::SecurityError,
 };
 
 pub fn verify(
-    recorded: &ProtectedDecision, context: &SecurityContext, request: &ProtectedRequest<'_>,
-    authority: &AuthoritySnapshot<'_>, budget: EvaluationBudget, now_micros: i64,
+    recorded: &ProtectedDecision,
+    context: &SecurityContext,
+    request: &ProtectedRequest<'_>,
+    authority: &AuthoritySnapshot<'_>,
+    budget: EvaluationBudget,
+    now_micros: i64,
 ) -> Result<DecisionOutcome, SecurityError> {
     let reproduced = recheck_protected(recorded, context, request, authority, budget, now_micros)?;
     let outcome = DecisionOutcome::from(recorded);

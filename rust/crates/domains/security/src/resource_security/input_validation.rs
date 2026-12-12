@@ -8,7 +8,9 @@ use super::budgets::ByteBudget;
 
 pub fn require_encoded_query(query: &str, budget: ByteBudget) -> Result<(), StoreError> {
     if !budget.contains(query.len()) {
-        return Err(refused("protected query exceeds the configured byte budget"));
+        return Err(refused(
+            "protected query exceeds the configured byte budget",
+        ));
     }
     let malformed = || refused("protected query has invalid encoding");
     let mut decoded = Vec::with_capacity(query.len());

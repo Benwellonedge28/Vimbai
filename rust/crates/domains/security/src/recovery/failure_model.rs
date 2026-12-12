@@ -13,8 +13,12 @@ impl RecoveryFailure {
     pub(crate) fn error(self) -> StoreError {
         match self {
             Self::ReadbackMismatch => StoreError::Conflict("recovery_readback_mismatch".into()),
-            Self::AuthorityExpired => StoreError::Conflict("recovery_authority_outside_validity".into()),
-            Self::UnauthorisedPublication => StoreError::Forbidden("recovery_publication_not_authorised".into()),
+            Self::AuthorityExpired => {
+                StoreError::Conflict("recovery_authority_outside_validity".into())
+            }
+            Self::UnauthorisedPublication => {
+                StoreError::Forbidden("recovery_publication_not_authorised".into())
+            }
         }
     }
 }

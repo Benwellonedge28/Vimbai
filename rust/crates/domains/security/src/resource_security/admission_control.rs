@@ -10,13 +10,23 @@ pub fn read_complete(reader: impl Read, budget: ByteBudget) -> io::Result<Vec<u8
     Ok(bytes)
 }
 
-pub(crate) fn read_complete_into(reader: impl Read, budget: ByteBudget, bytes: &mut Vec<u8>) -> io::Result<()> {
+pub(crate) fn read_complete_into(
+    reader: impl Read,
+    budget: ByteBudget,
+    bytes: &mut Vec<u8>,
+) -> io::Result<()> {
     let limit = budget.probe_limit().ok_or_else(|| {
-        io::Error::new(io::ErrorKind::InvalidInput, "security document byte budget is out of range")
+        io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "security document byte budget is out of range",
+        )
     })?;
     reader.take(limit).read_to_end(bytes)?;
     if !budget.contains(bytes.len()) {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "security document exceeds its byte budget"));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "security document exceeds its byte budget",
+        ));
     }
     Ok(())
 }

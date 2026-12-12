@@ -1,17 +1,17 @@
 //! Contain a compromised replica under signed Book policy and durable admission.
 
-pub mod devices;
 pub mod books;
+pub mod devices;
 mod evidence;
+pub(crate) mod identities;
+pub(crate) mod integrations;
 mod model;
+pub(crate) mod organisations;
 mod policy;
 mod release_requirements;
 mod scope;
-pub(crate) mod identities;
 pub(crate) mod sessions;
-pub(crate) mod organisations;
 pub(crate) mod transactions;
-pub(crate) mod integrations;
 
 use std::collections::BTreeSet;
 
@@ -34,8 +34,11 @@ pub(crate) struct Containment {
 impl Containment {
     pub(crate) fn counts(&self) -> [usize; 5] {
         [
-            self.identities.len(), self.sessions.len(), self.transactions.len(),
-            self.integrations.len(), usize::from(self.suspended_organisation.is_some()),
+            self.identities.len(),
+            self.sessions.len(),
+            self.transactions.len(),
+            self.integrations.len(),
+            usize::from(self.suspended_organisation.is_some()),
         ]
     }
 

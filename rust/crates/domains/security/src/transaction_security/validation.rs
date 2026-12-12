@@ -3,16 +3,22 @@
 use vimbai_store::{read::refused, StoreError};
 
 use crate::{
-    offline_security::permissions::{lease::VerifiedLease, restrictions::LeaseRestrictions, scope::JournalOperation},
+    offline_security::permissions::{
+        lease::VerifiedLease, restrictions::LeaseRestrictions, scope::JournalOperation,
+    },
     resource_security::budgets::ByteBudget,
 };
 
 use super::canonical_payload;
 
 pub(crate) fn require_replica_command(
-    lease: &VerifiedLease, limits: &LeaseRestrictions, operation: JournalOperation, command: &str,
+    lease: &VerifiedLease,
+    limits: &LeaseRestrictions,
+    operation: JournalOperation,
+    command: &str,
 ) -> Result<(), StoreError> {
-    if !lease.permits(operation) || !limits.allowed_operations.contains(&operation)
+    if !lease.permits(operation)
+        || !limits.allowed_operations.contains(&operation)
         || !ByteBudget::new(limits.command_bytes).contains(command.len())
     {
         return Err(refused("invalid signed offline journal command"));

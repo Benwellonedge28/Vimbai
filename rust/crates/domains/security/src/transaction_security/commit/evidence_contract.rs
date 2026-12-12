@@ -1,7 +1,10 @@
 //! Verify a workflow provider's approval of an exact journal command.
 
 use serde::Deserialize;
-use vimbai_store::{journal_security::{JournalApprovalGuard, VerifiedReview}, StoreError};
+use vimbai_store::{
+    journal_security::{JournalApprovalGuard, VerifiedReview},
+    StoreError,
+};
 
 use crate::{
     context::builder::SecurityContext,
@@ -46,7 +49,8 @@ pub(crate) fn verify(
     let key = idempotency_contract::require_key(Some(idempotency_key))?;
     let key_digest = request_binding::digest(key.as_bytes());
     let command_digest = request_binding::digest(canonical);
-    if document.kind != JOURNAL_APPROVAL_KIND || document.operation != "journal:post"
+    if document.kind != JOURNAL_APPROVAL_KIND
+        || document.operation != "journal:post"
         || document.book_id != context.scope().book_id
         || document.organisation_id.as_deref() != context.organisation().id()
         || document.maker_id != context.actor().id()
@@ -57,17 +61,32 @@ pub(crate) fn verify(
         return Err(invalid());
     }
     let (approved_at, expiry) = expiration::checked_window(
-        document.approved_at, document.expires_at, now_micros, policy.max_validity_seconds,
+        document.approved_at,
+        document.expires_at,
+        now_micros,
+        policy.max_validity_seconds,
     )?;
     let deadline = preconditions::reviewer_deadline(
-        authority, context, &document.reviewers, policy.required_reviewers.get(), approved_at, now_micros, expiry,
+        authority,
+        context,
+        &document.reviewers,
+        policy.required_reviewers.get(),
+        approved_at,
+        now_micros,
+        expiry,
     )?;
     JournalApprovalGuard::from_verified_workflow(
-        context.scope(), document.authority_revision, command_digest,
-        key_digest, deadline, signed.to_owned(),
+        context.scope(),
+        document.authority_revision,
+        command_digest,
+        key_digest,
+        deadline,
+        signed.to_owned(),
         VerifiedReview {
-            id: document.approval_id, reviewers: document.reviewers,
-            approved_at: document.approved_at, expires_at: document.expires_at,
+            id: document.approval_id,
+            reviewers: document.reviewers,
+            approved_at: document.approved_at,
+            expires_at: document.expires_at,
         },
     )
 }

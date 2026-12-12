@@ -25,12 +25,16 @@ impl<'a> Change<'a> {
 
     pub(super) fn removed_step_up(&self) -> bool {
         self.before.verdict == Verdict::StepUpRequired
-            && matches!(self.after.verdict, Verdict::Permit | Verdict::ApprovalRequired)
+            && matches!(
+                self.after.verdict,
+                Verdict::Permit | Verdict::ApprovalRequired
+            )
     }
 
     pub(super) fn removed_approval(&self) -> bool {
         self.after.verdict == Verdict::Permit
-            && (self.before.verdict == Verdict::ApprovalRequired || self.removed(Obligation::Approval))
+            && (self.before.verdict == Verdict::ApprovalRequired
+                || self.removed(Obligation::Approval))
     }
 }
 
@@ -39,7 +43,11 @@ mod tests {
     use super::*;
 
     fn outcome(verdict: Verdict, obligations: &[Obligation]) -> DecisionOutcome {
-        DecisionOutcome { verdict, reason: None, obligations: obligations.to_vec() }
+        DecisionOutcome {
+            verdict,
+            reason: None,
+            obligations: obligations.to_vec(),
+        }
     }
 
     #[test]

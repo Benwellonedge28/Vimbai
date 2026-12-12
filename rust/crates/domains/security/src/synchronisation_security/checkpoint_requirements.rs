@@ -7,7 +7,9 @@ use crate::offline_security::{
 };
 
 pub(crate) fn load(
-    graph: &(impl Graph + ?Sized), scope: &BookScope, lease: &VerifiedLease,
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    lease: &VerifiedLease,
 ) -> Result<Option<SequenceAnchor>, StoreError> {
     let id = vimbai_store::offline_confirmation::head_id(scope, lease.device_id(), lease.digest());
     let head = match Records::new(graph, OFFLINE_CONFIRMATION_HEAD).get(scope, &id) {
@@ -15,5 +17,6 @@ pub(crate) fn load(
         Err(StoreError::NotFound) => return Ok(None),
         Err(error) => return Err(error),
     };
-    super::rollback_detection::read_anchor(&head, &id, scope, lease.device_id(), lease.digest()).map(Some)
+    super::rollback_detection::read_anchor(&head, &id, scope, lease.device_id(), lease.digest())
+        .map(Some)
 }

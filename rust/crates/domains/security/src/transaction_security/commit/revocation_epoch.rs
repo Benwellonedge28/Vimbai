@@ -5,7 +5,9 @@ use std::collections::BTreeSet;
 use serde::Deserialize;
 use vimbai_store::StoreError;
 
-use crate::{delegation::revocation::DelegationRevocations, key_policy::security_domains::KeyDomain};
+use crate::{
+    delegation::revocation::DelegationRevocations, key_policy::security_domains::KeyDomain,
+};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -20,7 +22,15 @@ impl DelegationRevocationDocument {
         [self.revoked_grants.len(), self.revoked_keys.len()]
     }
 
-    pub(crate) fn into_authority(self, domain: KeyDomain) -> Result<DelegationRevocations, StoreError> {
-        DelegationRevocations::from_authority(domain, self.epoch, self.revoked_grants, self.revoked_keys)
+    pub(crate) fn into_authority(
+        self,
+        domain: KeyDomain,
+    ) -> Result<DelegationRevocations, StoreError> {
+        DelegationRevocations::from_authority(
+            domain,
+            self.epoch,
+            self.revoked_grants,
+            self.revoked_keys,
+        )
     }
 }

@@ -3,8 +3,8 @@
 use serde_json::{json, Value};
 use vimbai_store::{read::field, BookScope, BookTextQuery, Graph, Records, StoreError};
 
-use crate::zero_trust::{POLICY, POLICY_ARCHIVE};
 use crate::policies::model::policy_answer;
+use crate::zero_trust::{POLICY, POLICY_ARCHIVE};
 
 /// Read a page of archived revisions for an active or retired policy.
 pub fn policy_history(
@@ -66,4 +66,3 @@ pub(crate) fn project_revision(row: &Value, policy_id: &str) -> Result<Value, St
 fn unreadable_receipt() -> StoreError {
     StoreError::Graph("stored policy approval receipt is unreadable".into())
 }
-

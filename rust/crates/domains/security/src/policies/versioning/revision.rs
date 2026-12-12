@@ -17,4 +17,3 @@ pub(crate) fn stamp_revision(fields: &mut Value, scope: &BookScope) {
         vimbai_common::clock::moment()
     ));
 }
-

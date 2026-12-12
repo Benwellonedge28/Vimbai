@@ -4,13 +4,21 @@ use serde_json::{json, Value};
 
 use crate::{
     context::builder::SecurityContext,
-    transaction_security::{commit::evidence_contract::JOURNAL_APPROVAL_KIND, replay::request_binding},
+    transaction_security::{
+        commit::evidence_contract::JOURNAL_APPROVAL_KIND, replay::request_binding,
+    },
 };
 
+#[allow(clippy::too_many_arguments)] // Each signed document field is an explicit bounded input.
 pub(super) fn document(
-    context: &SecurityContext, canonical: &[u8], operation_key: &str,
-    authority_revision: &str, approval_id: &str, reviewers: &[String],
-    approved_at: u64, expires_at: u64,
+    context: &SecurityContext,
+    canonical: &[u8],
+    operation_key: &str,
+    authority_revision: &str,
+    approval_id: &str,
+    reviewers: &[String],
+    approved_at: u64,
+    expires_at: u64,
 ) -> Value {
     json!({
         "kind": JOURNAL_APPROVAL_KIND, "approval_id": approval_id,

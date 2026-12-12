@@ -47,9 +47,15 @@ impl JournalDelegationDocument {
     }
 
     pub(crate) fn compile(
-        self, domain: KeyDomain, revision: &str, effective_at: u64, expires_at: u64, trust: PublicationTrust<'_>,
+        self,
+        domain: KeyDomain,
+        revision: &str,
+        effective_at: u64,
+        expires_at: u64,
+        trust: PublicationTrust<'_>,
     ) -> Result<JournalDelegationPolicy, StoreError> {
-        let spki = STANDARD.decode(self.root_spki_der_base64)
+        let spki = STANDARD
+            .decode(self.root_spki_der_base64)
             .map_err(|_| refused("invalid delegation authority key"))?;
         trust.require_separate_key(&spki)?;
         let scope = DelegationScope::new(domain.clone(), None, vec!["journal:post".into()])?;
@@ -58,14 +64,24 @@ impl JournalDelegationDocument {
             maximum_operations: self.maximum_operations,
             remaining_hops: self.remaining_hops.get(),
         };
-        let root = DelegationRoot::from_authority(self.root_principal.clone(), &spki, revision.to_owned(), scope, constraints)?;
+        let root = DelegationRoot::from_authority(
+            self.root_principal.clone(),
+            &spki,
+            revision.to_owned(),
+            scope,
+            constraints,
+        )?;
         Ok(JournalDelegationPolicy {
-            principal: self.root_principal, root, revocations: self.revocations.into_authority(domain)?,
+            principal: self.root_principal,
+            root,
+            revocations: self.revocations.into_authority(domain)?,
             chain_budget: ChainBudget {
-                maximum_links: self.maximum_links, maximum_envelope_bytes: self.maximum_grant_bytes,
+                maximum_links: self.maximum_links,
+                maximum_envelope_bytes: self.maximum_grant_bytes,
                 maximum_total_bytes: self.maximum_chain_bytes,
             },
-            proof_bytes: self.maximum_proof_bytes, challenge_seconds: self.challenge_seconds,
+            proof_bytes: self.maximum_proof_bytes,
+            challenge_seconds: self.challenge_seconds,
         })
     }
 }
