@@ -246,23 +246,39 @@ impl RuleSet {
 
     /// The rules that apply to a resource type, in evaluation order.
     pub fn for_resource(&self, organization_id: &str, resource_type: &str) -> Vec<Rule> {
-        let mut matching: Vec<Rule> = self
-            .rules
-            .values()
-            .filter(|rule| {
-                rule.organization_id == organization_id
-                    && rule.resource_type == resource_type
-                    && rule.enabled
-            })
-            .cloned()
-            .collect();
-        matching.sort_by(|left, right| {
+        Self::ordered(self.matching(organization_id, resource_type).collect())
+            .into_iter().cloned().collect()
+    }
+
+    pub(crate) fn for_resource_bounded<'a>(
+        &'a self, organization_id: &'a str, resource_type: &'a str, limit: usize,
+    ) -> Option<Vec<&'a Rule>> {
+        let mut matches = self.matching(organization_id, resource_type);
+        let rules = matches.by_ref().take(limit).collect();
+        if matches.next().is_some() {
+            return None;
+        }
+        Some(Self::ordered(rules))
+    }
+
+    fn matching<'a>(
+        &'a self, organization_id: &'a str, resource_type: &'a str,
+    ) -> impl Iterator<Item = &'a Rule> {
+        self.rules.values().filter(move |rule| {
+            rule.organization_id == organization_id
+                && rule.resource_type == resource_type
+                && rule.enabled
+        })
+    }
+
+    fn ordered(mut rules: Vec<&Rule>) -> Vec<&Rule> {
+        rules.sort_by(|left, right| {
             right
                 .priority
                 .cmp(&left.priority)
                 .then_with(|| left.name.cmp(&right.name))
         });
-        matching
+        rules
     }
 
     pub fn all(&self, organization_id: &str) -> Vec<Rule> {

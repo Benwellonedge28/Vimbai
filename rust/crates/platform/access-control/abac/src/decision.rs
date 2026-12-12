@@ -4,9 +4,11 @@
 //! requirements travel with the decision as obligations instead of blocking it,
 //! which is what the service did and what an approvals workflow needs.
 
+use std::{collections::BTreeSet, num::NonZeroUsize};
+
 use serde_json::{json, Map, Value};
 
-use crate::operator::Comparison;
+use crate::{exact::ExactComparison, operator::{Comparison, Operator}};
 use crate::rule::{Effect, Rule, RuleSet};
 
 /// The request being decided: whoever is acting, the resource, and the facts.
@@ -106,12 +108,45 @@ impl Decision {
 /// Evaluate one context. `default_effect` is what applies when no rule fires;
 /// deny is the safe default and the one the service effectively used.
 pub fn evaluate(rules: &RuleSet, context: &EvaluationContext, default_effect: Effect) -> Decision {
-    let applicable = rules.for_resource(&context.organization_id, &context.resource_type);
-    let mut evaluations = Vec::with_capacity(applicable.len());
+    let rules = rules.for_resource(&context.organization_id, &context.resource_type);
+    evaluate_with(rules.iter(), context, default_effect, |_, operator, attribute, operand| {
+        crate::operator::compare(operator, attribute, operand)
+    })
+}
+
+/// Compare with exact integer or decimal semantics and no numeric coercion for text fields.
+/// Callers must treat invalid or missing comparisons as indeterminate before using a decision.
+pub fn evaluate_exact(
+    rules: &RuleSet,
+    context: &EvaluationContext,
+    default_effect: Effect,
+    decimal_fields: &BTreeSet<String>,
+    max_decimal_digits: NonZeroUsize,
+    max_rules: usize,
+) -> Option<Decision> {
+    let rules = rules.for_resource_bounded(
+        &context.organization_id, &context.resource_type, max_rules,
+    )?;
+    Some(evaluate_with(rules, context, default_effect, |rule, operator, attribute, operand| {
+        ExactComparison {
+            decimal_field: decimal_fields.contains(&rule.condition_field),
+            max_decimal_digits,
+        }
+        .compare(operator, attribute, operand)
+    }))
+}
+
+fn evaluate_with<'a>(
+    applicable: impl IntoIterator<Item = &'a Rule>,
+    context: &EvaluationContext,
+    default_effect: Effect,
+    compare: impl Fn(&Rule, Operator, &Value, &Value) -> Comparison,
+) -> Decision {
+    let mut evaluations = Vec::new();
     let mut triggered: Vec<&Rule> = Vec::new();
 
-    for rule in &applicable {
-        let outcome = assess(rule, context);
+    for rule in applicable {
+        let outcome = assess(rule, context, &compare);
         if outcome.triggered {
             triggered.push(rule);
         }
@@ -163,7 +198,11 @@ pub fn evaluate(rules: &RuleSet, context: &EvaluationContext, default_effect: Ef
     }
 }
 
-fn assess(rule: &Rule, context: &EvaluationContext) -> RuleOutcome {
+fn assess(
+    rule: &Rule,
+    context: &EvaluationContext,
+    compare: impl Fn(&Rule, Operator, &Value, &Value) -> Comparison,
+) -> RuleOutcome {
     let mut outcome = RuleOutcome {
         rule_id: rule.id.clone(),
         rule_name: rule.name.clone(),
@@ -203,7 +242,7 @@ fn assess(rule: &Rule, context: &EvaluationContext) -> RuleOutcome {
         }
     };
 
-    match crate::operator::compare(operator, attribute, &rule.condition_value) {
+    match compare(rule, operator, attribute, &rule.condition_value) {
         Comparison::Matched => {
             outcome.triggered = true;
             outcome.reason = "matched";

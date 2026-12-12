@@ -129,7 +129,9 @@ pub fn chain_state_from_digests(digests: &[EntryDigest]) -> ChainReport {
     let mut prev = GENESIS_HASH.to_string();
     let mut head = GENESIS_HASH.to_string();
 
+    let mut entries_checked = 0;
     for d in digests {
+        entries_checked += 1;
         if d.prev_hash != prev {
             errors.push(ChainError::BrokenLink {
                 entry_id: d.entry_id.clone(),
@@ -164,7 +166,7 @@ pub fn chain_state_from_digests(digests: &[EntryDigest]) -> ChainReport {
 
     ChainReport {
         valid: errors.is_empty(),
-        entries_checked: digests.len(),
+        entries_checked,
         head_hash: head,
         errors,
     }

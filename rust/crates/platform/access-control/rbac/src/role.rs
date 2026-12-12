@@ -169,6 +169,40 @@ impl RoleCatalogue {
         lineage
     }
 
+    /// Require all reachable roles to belong to the same organisation.
+    /// A missing parent or cyclic stored hierarchy is incomplete authority.
+    pub fn has_scoped_hierarchy<'a>(
+        &'a self, roles: impl IntoIterator<Item = &'a str>, organisation: &str,
+    ) -> bool {
+        use std::collections::BTreeSet;
+
+        let mut done = BTreeSet::new();
+        let mut visiting = BTreeSet::new();
+        for root in roles {
+            let mut stack = vec![(root, false)];
+            while let Some((id, leaving)) = stack.pop() {
+                if leaving {
+                    visiting.remove(id);
+                    done.insert(id);
+                    continue;
+                }
+                if done.contains(id) {
+                    continue;
+                }
+                if !visiting.insert(id) {
+                    return false;
+                }
+                let Some(role) = self.get(id) else { return false };
+                if role.organization_id != organisation {
+                    return false;
+                }
+                stack.push((id, true));
+                stack.extend(role.inherits.iter().map(|parent| (parent.as_str(), false)));
+            }
+        }
+        true
+    }
+
     /// Resolve what a set of roles actually grants.
     ///
     /// Denies win, and a deny in a nearer role beats a grant in a farther one,

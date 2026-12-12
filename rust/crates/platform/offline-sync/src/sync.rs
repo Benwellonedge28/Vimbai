@@ -39,15 +39,15 @@ use vimbai_store::{BookScope, Graph, RecordKind, StoreError, JOURNAL_ENTRY};
 /// A shared Book and its sync sequence.
 pub const BOOK: RecordKind = RecordKind::new("SyncBook", "OWNS_SYNC_BOOK");
 /// One person's place in a Book.
-pub const MEMBERSHIP: RecordKind = RecordKind::new("SyncMembership", "OWNS_SYNC_MEMBERSHIP");
+pub use vimbai_store::protected_book_sharing::MEMBERSHIP;
 /// A device that pushes and pulls a Book.
-pub const DEVICE: RecordKind = RecordKind::new("SyncDevice", "OWNS_SYNC_DEVICE");
+pub const DEVICE: RecordKind = vimbai_store::SYNC_DEVICE;
 /// One opaque, already-encrypted entry.
 pub const ENTRY: RecordKind = RecordKind::new("SyncEntry", "OWNS_SYNC_ENTRY");
 /// One opaque, already-encrypted piece of Book metadata.
-pub const METADATA: RecordKind = RecordKind::new("SyncMetadata", "OWNS_SYNC_METADATA");
+pub use vimbai_store::protected_book_sharing::METADATA;
 /// The Book's own audit trail.
-pub const AUDIT: RecordKind = RecordKind::new("SyncAudit", "OWNS_SYNC_AUDIT");
+pub use vimbai_store::protected_book_sharing::AUDIT;
 
 /// The most privileged role in a Book.
 pub const OWNER: &str = "owner";
@@ -337,6 +337,9 @@ pub fn invite_member(
     book_id: &str,
     payload: &Value,
 ) -> Result<Value, StoreError> {
+    if graph.store_journal_protection_exists(book_id)? {
+        return Err(StoreError::Forbidden("protected Book invitations require signed authorisation".into()));
+    }
     let role = text(payload, "role");
     if !ROLES.contains(&role.as_str()) || role == OWNER {
         return Err(refused("invalid role for invitation"));
@@ -665,6 +668,7 @@ pub fn register_device(
             // was handed rather than by an internal one
             "device_id": device_id,
             "member_user_id": scope.user_id,
+            "active": true,
             "device_name": text(payload, "device_name"),
             "last_seen_seq": 0,
             "created_at": now,
@@ -706,10 +710,8 @@ pub fn push_entries(
         .where_eq(book_id, "device_id", &json!(device_id))?
         .into_iter()
         .find(|device| text(device, "member_user_id") == scope.user_id);
-    if owned.is_none() {
-        // a device belongs to a person as well as a Book, so one member's device cannot write as another
-        return Err(refused("device not registered for this book"));
-    }
+    let device = owned.ok_or_else(|| refused("device not registered for this book"))?;
+    vimbai_store::sync_device::require_owner(book_id, &scope.user_id, &device_id, &device)?;
     let mut seen = held(graph, ENTRY).where_eq(book_id, "book_id", &json!(book_id))?;
     // What survives the loop below is everything that is new: the repeats are counted rather than stored, and the
     // declared records are gathered so the whole batch can be decided before any of it is written.
@@ -782,13 +784,9 @@ pub fn push_entries(
         accepted += 1;
     }
     held(graph, BOOK).update(book_id, book_id, &json!({"seq": seq}))?;
-    if let Some(device) = owned {
-        held(graph, DEVICE).update(
-            book_id,
-            &text(&device, "id"),
-            &json!({"last_seen_seq": seq}),
-        )?;
-    }
+    held(graph, DEVICE).update(
+        book_id, &text(&device, "id"), &json!({"last_seen_seq": seq}),
+    )?;
     append_audit(
         graph,
         book_id,
@@ -888,6 +886,9 @@ pub fn upsert_metadata(
     let key = text(payload, "key");
     if key.is_empty() {
         return Err(refused("key is required"));
+    }
+    if key.starts_with("_wrapped_key:") && graph.store_journal_protection_exists(book_id)? {
+        return Err(StoreError::Forbidden("protected wrapped keys require an authorised invitation".into()));
     }
     store_metadata(
         graph,
@@ -1059,6 +1060,7 @@ pub fn list_devices(
                 "user_id": text(&device, "member_user_id"),
                 "device_name": text(&device, "device_name"),
                 "last_seen_seq": number(&device, "last_seen_seq") as i64,
+                "eligible": vimbai_store::sync_device::require_active(&device).is_ok(),
             }))
             .collect::<Vec<_>>(),
     }))
