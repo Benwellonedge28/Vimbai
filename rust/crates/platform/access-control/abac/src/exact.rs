@@ -39,7 +39,11 @@ impl ExactComparison {
             if values.is_empty() {
                 return None;
             }
-            let predicate = if operator == Operator::NotIn { Operator::In } else { operator };
+            let predicate = if operator == Operator::NotIn {
+                Operator::In
+            } else {
+                operator
+            };
             let mut matched = false;
             for value in values {
                 // Reject nested inputs instead of recursing through an unbounded tree.
@@ -48,7 +52,11 @@ impl ExactComparison {
                 }
                 matched |= self.compare_scalar(predicate, value, rule)?;
             }
-            return Some(if operator == Operator::NotIn { !matched } else { matched });
+            return Some(if operator == Operator::NotIn {
+                !matched
+            } else {
+                matched
+            });
         }
         self.compare_scalar(operator, attribute, rule)
     }
@@ -57,7 +65,11 @@ impl ExactComparison {
         match operator {
             Operator::Eq | Operator::Ne => {
                 let equal = self.equal(attribute, rule)?;
-                Some(if operator == Operator::Eq { equal } else { !equal })
+                Some(if operator == Operator::Eq {
+                    equal
+                } else {
+                    !equal
+                })
             }
             Operator::Gt | Operator::Gte | Operator::Lt | Operator::Lte => {
                 let order = self.decimal(attribute)?.cmp(&self.decimal(rule)?);
@@ -70,20 +82,32 @@ impl ExactComparison {
                 })
             }
             Operator::Between => {
-                let [low, high] = rule.as_array()?.as_slice() else { return None };
+                let [low, high] = rule.as_array()?.as_slice() else {
+                    return None;
+                };
                 let value = self.decimal(attribute)?;
                 let low = self.decimal(low)?;
                 let high = self.decimal(high)?;
-                Some(if low <= high { low <= value && value <= high } else { high <= value && value <= low })
+                Some(if low <= high {
+                    low <= value && value <= high
+                } else {
+                    high <= value && value <= low
+                })
             }
             Operator::In | Operator::NotIn => {
                 let mut included = false;
                 for candidate in rule.as_array()? {
                     included |= self.equal(attribute, candidate)?;
                 }
-                Some(if operator == Operator::In { included } else { !included })
+                Some(if operator == Operator::In {
+                    included
+                } else {
+                    !included
+                })
             }
-            Operator::Contains | Operator::StartsWith | Operator::EndsWith if !self.decimal_field => {
+            Operator::Contains | Operator::StartsWith | Operator::EndsWith
+                if !self.decimal_field =>
+            {
                 let attribute = attribute.as_str()?;
                 let rule = rule.as_str()?;
                 Some(match operator {
@@ -99,7 +123,9 @@ impl ExactComparison {
 
     fn equal(self, left: &Value, right: &Value) -> Option<bool> {
         if self.decimal_field || (left.is_number() && right.is_number()) {
-            return self.decimal(left).zip(self.decimal(right))
+            return self
+                .decimal(left)
+                .zip(self.decimal(right))
                 .map(|(left, right)| left.cmp(&right) == Ordering::Equal);
         }
         match (left, right) {
@@ -127,5 +153,9 @@ impl ExactComparison {
 }
 
 fn matches_result(result: bool) -> Comparison {
-    if result { Comparison::Matched } else { Comparison::DidNotMatch }
+    if result {
+        Comparison::Matched
+    } else {
+        Comparison::DidNotMatch
+    }
 }

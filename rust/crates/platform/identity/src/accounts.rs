@@ -569,7 +569,12 @@ pub fn issue_mfa_token(user: &User, secret: &str, now: DateTime<Utc>) -> Token {
 }
 
 /// Bind a pending challenge to the factor state seen during password authentication.
-pub fn issue_bound_mfa_token(user: &User, secret: &str, now: DateTime<Utc>, factor_binding: &str) -> Token {
+pub fn issue_bound_mfa_token(
+    user: &User,
+    secret: &str,
+    now: DateTime<Utc>,
+    factor_binding: &str,
+) -> Token {
     mfa_token(user, secret, now, Some(factor_binding))
 }
 
@@ -670,7 +675,10 @@ pub fn verify_token(token: &str, secret: &str, now: DateTime<Utc>) -> Option<Tok
             .and_then(Value::as_str)
             .map(|org| org.to_string()),
         expires_at,
-        mfa_binding: claims.get("mfa_binding").and_then(Value::as_str).map(str::to_owned),
+        mfa_binding: claims
+            .get("mfa_binding")
+            .and_then(Value::as_str)
+            .map(str::to_owned),
         session_id: match claims.get("sid") {
             Some(value) => Some(value.as_str().filter(|id| !id.is_empty())?.to_owned()),
             None => None,

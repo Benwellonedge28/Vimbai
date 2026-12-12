@@ -2,9 +2,8 @@
 
 use std::num::NonZeroUsize;
 
-use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
-use p256::ecdsa::{signature::Signer, Signature, SigningKey};
-use serde_json::{json, Value};
+use p256::ecdsa::SigningKey;
+use serde_json::json;
 use vimbai_rbac::{Assignment, Role};
 use vimbai_service_security::{
     context::{
@@ -19,15 +18,25 @@ pub(super) fn context(actor: &str, book: &str, now: u64) -> SecurityContext {
     context_for_org(actor, book, Some("org"), now)
 }
 
-pub(super) fn context_for_org(actor: &str, book: &str, org: Option<&str>, now: u64) -> SecurityContext {
+pub(super) fn context_for_org(
+    actor: &str,
+    book: &str,
+    org: Option<&str>,
+    now: u64,
+) -> SecurityContext {
     let authentication = AuthenticationEvidence::from_verified_identity(
-        Actor::from_identity(actor.into()).unwrap(), Provenance::HostedAccessToken,
-        now as i64, now as i64 + 300,
-    ).unwrap();
+        Actor::from_identity(actor.into()).unwrap(),
+        Provenance::HostedAccessToken,
+        now as i64,
+        now as i64 + 300,
+    )
+    .unwrap();
     let book = Book::from_tenancy(
-        BookScope::new(actor, book), book,
+        BookScope::new(actor, book),
+        book,
         Organisation::from_tenancy(org.map(str::to_owned)).unwrap(),
-    ).unwrap();
+    )
+    .unwrap();
     SecurityContext::from_admission(authentication, book, None, None, now as i64).unwrap()
 }
 
@@ -75,20 +84,13 @@ pub(super) fn snapshot_for_scope(
     envelope(key, payload)
 }
 
-pub(super) fn envelope(key: &SigningKey, payload: Value) -> String {
-    let payload = payload.to_string();
-    let signature: Signature = key.sign(payload.as_bytes());
-    let signature = signature.normalize_s().unwrap_or(signature);
-    let key_id = vimbai_common::hash::sha256_hex(key.verifying_key().to_encoded_point(true).as_bytes());
-    json!({
-        "algorithm": "ES256", "key_id": key_id, "payload": payload,
-        "signature": URL_SAFE_NO_PAD.encode(signature.to_bytes()),
-    }).to_string()
-}
-
 pub(super) fn budget() -> SnapshotBudget {
     SnapshotBudget {
         envelope_bytes: NonZeroUsize::new(20_000).unwrap(),
         records: NonZeroUsize::new(40).unwrap(),
     }
 }
+
+#[path = "signed_envelope.rs"]
+mod signed_envelope;
+pub(super) use signed_envelope::envelope;

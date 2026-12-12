@@ -172,7 +172,9 @@ impl RoleCatalogue {
     /// Require all reachable roles to belong to the same organisation.
     /// A missing parent or cyclic stored hierarchy is incomplete authority.
     pub fn has_scoped_hierarchy<'a>(
-        &'a self, roles: impl IntoIterator<Item = &'a str>, organisation: &str,
+        &'a self,
+        roles: impl IntoIterator<Item = &'a str>,
+        organisation: &str,
     ) -> bool {
         use std::collections::BTreeSet;
 
@@ -192,7 +194,9 @@ impl RoleCatalogue {
                 if !visiting.insert(id) {
                     return false;
                 }
-                let Some(role) = self.get(id) else { return false };
+                let Some(role) = self.get(id) else {
+                    return false;
+                };
                 if role.organization_id != organisation {
                     return false;
                 }

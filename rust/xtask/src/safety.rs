@@ -130,7 +130,8 @@ pub fn python_files(root: &Path) -> Vec<String> {
                 || name == "setup.py"
                 || name == "conftest.py"
                 || name == "pytest.ini"
-                || name.starts_with("requirements")
+                // Rust modules may legitimately be named requirements.rs.
+                || (name.starts_with("requirements") && !file.ends_with(".rs"))
         })
         .map(|file| format!("{file} is Python"))
         .collect()

@@ -8,8 +8,11 @@ use std::{collections::BTreeSet, num::NonZeroUsize};
 
 use serde_json::{json, Map, Value};
 
-use crate::{exact::ExactComparison, operator::{Comparison, Operator}};
 use crate::rule::{Effect, Rule, RuleSet};
+use crate::{
+    exact::ExactComparison,
+    operator::{Comparison, Operator},
+};
 
 /// The request being decided: whoever is acting, the resource, and the facts.
 #[derive(Debug, Clone, PartialEq)]
@@ -109,9 +112,12 @@ impl Decision {
 /// deny is the safe default and the one the service effectively used.
 pub fn evaluate(rules: &RuleSet, context: &EvaluationContext, default_effect: Effect) -> Decision {
     let rules = rules.for_resource(&context.organization_id, &context.resource_type);
-    evaluate_with(rules.iter(), context, default_effect, |_, operator, attribute, operand| {
-        crate::operator::compare(operator, attribute, operand)
-    })
+    evaluate_with(
+        rules.iter(),
+        context,
+        default_effect,
+        |_, operator, attribute, operand| crate::operator::compare(operator, attribute, operand),
+    )
 }
 
 /// Compare with exact integer or decimal semantics and no numeric coercion for text fields.
@@ -124,16 +130,20 @@ pub fn evaluate_exact(
     max_decimal_digits: NonZeroUsize,
     max_rules: usize,
 ) -> Option<Decision> {
-    let rules = rules.for_resource_bounded(
-        &context.organization_id, &context.resource_type, max_rules,
-    )?;
-    Some(evaluate_with(rules, context, default_effect, |rule, operator, attribute, operand| {
-        ExactComparison {
-            decimal_field: decimal_fields.contains(&rule.condition_field),
-            max_decimal_digits,
-        }
-        .compare(operator, attribute, operand)
-    }))
+    let rules =
+        rules.for_resource_bounded(&context.organization_id, &context.resource_type, max_rules)?;
+    Some(evaluate_with(
+        rules,
+        context,
+        default_effect,
+        |rule, operator, attribute, operand| {
+            ExactComparison {
+                decimal_field: decimal_fields.contains(&rule.condition_field),
+                max_decimal_digits,
+            }
+            .compare(operator, attribute, operand)
+        },
+    ))
 }
 
 fn evaluate_with<'a>(

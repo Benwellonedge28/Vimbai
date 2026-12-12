@@ -25,11 +25,11 @@
 #![forbid(unsafe_code)]
 
 pub mod accounts;
-pub mod durable_session;
 pub mod claims;
 pub mod clock;
 pub mod crypto;
 pub mod discovery;
+pub mod durable_session;
 pub mod error;
 pub mod i18n;
 pub mod idp;

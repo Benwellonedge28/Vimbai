@@ -12,8 +12,12 @@ pub fn sign_document(key: &SigningKey, document: &Value) -> (String, String) {
     let signature: Signature = key.sign(payload.as_bytes());
     let signature = signature.normalize_s().unwrap_or(signature);
     let digest = sha256_hex(payload.as_bytes());
-    (json!({
-        "algorithm": "ES256", "key_id": public_key_id(key), "payload": payload,
-        "signature": URL_SAFE_NO_PAD.encode(signature.to_bytes()),
-    }).to_string(), digest)
+    (
+        json!({
+            "algorithm": "ES256", "key_id": public_key_id(key), "payload": payload,
+            "signature": URL_SAFE_NO_PAD.encode(signature.to_bytes()),
+        })
+        .to_string(),
+        digest,
+    )
 }

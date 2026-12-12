@@ -2,10 +2,9 @@
 
 use vimbai_service_security::{
     context::{
-        action::Action, actor::Actor, authentication_evidence::AuthenticationEvidence,
-        book::Book, builder::SecurityContext, organisation::Organisation,
-        policy_snapshot::PolicySnapshot, provenance::Provenance, resource::Resource,
-        transaction_context::TransactionContext,
+        action::Action, actor::Actor, authentication_evidence::AuthenticationEvidence, book::Book,
+        builder::SecurityContext, organisation::Organisation, policy_snapshot::PolicySnapshot,
+        provenance::Provenance, resource::Resource, transaction_context::TransactionContext,
     },
     foundation::errors::SecurityError,
 };
@@ -21,7 +20,11 @@ fn authentication() -> AuthenticationEvidence {
     .unwrap()
 }
 
-fn book(requested_user: &str, requested_book: &str, resolved_book: &str) -> Result<Book, SecurityError> {
+fn book(
+    requested_user: &str,
+    requested_book: &str,
+    resolved_book: &str,
+) -> Result<Book, SecurityError> {
     Book::from_tenancy(
         BookScope::new(requested_user, requested_book),
         resolved_book,
@@ -48,8 +51,14 @@ fn admission_requires_the_same_actor_and_book_and_a_current_credential() {
     assert!(context.device().is_none());
     assert!(context.network().is_none());
     assert!(context.require_current(199).is_ok());
-    assert_eq!(context.require_current(200), Err(SecurityError::AuthenticationExpired));
-    assert_eq!(context.require_current(99), Err(SecurityError::AuthenticationExpired));
+    assert_eq!(
+        context.require_current(200),
+        Err(SecurityError::AuthenticationExpired)
+    );
+    assert_eq!(
+        context.require_current(99),
+        Err(SecurityError::AuthenticationExpired)
+    );
 }
 
 #[test]
@@ -63,16 +72,29 @@ fn transaction_binding_rejects_other_books_bytes_and_policy_revisions() {
     let snapshot = PolicySnapshot::from_authority("book-a".into(), "revision-1".into()).unwrap();
     assert!(matches!(
         TransactionContext::for_actor(
-            &context, elsewhere, action.clone(), snapshot.clone(), b"command", 150,
+            &context,
+            elsewhere,
+            action.clone(),
+            snapshot.clone(),
+            b"command",
+            150,
         ),
         Err(SecurityError::ScopeMismatch)
     ));
 
     let bound = TransactionContext::for_actor(
-        &context, resource.clone(), action.clone(), snapshot.clone(), b"command", 150,
-    ).unwrap();
+        &context,
+        resource.clone(),
+        action.clone(),
+        snapshot.clone(),
+        b"command",
+        150,
+    )
+    .unwrap();
     assert_eq!(bound.subject().id(), "actor");
-    assert!(bound.require_same_operation(&context, &resource, &action, &snapshot, b"command", 160).is_ok());
+    assert!(bound
+        .require_same_operation(&context, &resource, &action, &snapshot, b"command", 160)
+        .is_ok());
     assert_eq!(
         bound.require_same_operation(&context, &resource, &action, &snapshot, b"changed", 160),
         Err(SecurityError::OperationChanged)
@@ -90,7 +112,11 @@ fn transaction_binding_rejects_other_books_bytes_and_policy_revisions() {
     )
     .unwrap();
     let new_session = SecurityContext::from_admission(
-        renewed, book("actor", "book-a", "book-a").unwrap(), None, None, 210,
+        renewed,
+        book("actor", "book-a", "book-a").unwrap(),
+        None,
+        None,
+        210,
     )
     .unwrap();
     assert_eq!(
@@ -106,6 +132,8 @@ fn public_context_diagnostics_contain_only_service_generated_metadata() {
     let diagnostic = public_diagnostic(SecurityError::ScopeMismatch);
     assert_eq!(diagnostic["code"], "security.scope_mismatch");
     assert_eq!(diagnostic["recovery_action"], "check_book_access");
-    assert!(diagnostic["correlation_id"].as_str().is_some_and(|id| !id.is_empty()));
+    assert!(diagnostic["correlation_id"]
+        .as_str()
+        .is_some_and(|id| !id.is_empty()));
     assert_eq!(diagnostic.as_object().unwrap().len(), 5);
 }

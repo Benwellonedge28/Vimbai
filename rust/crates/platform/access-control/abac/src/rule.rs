@@ -247,11 +247,16 @@ impl RuleSet {
     /// The rules that apply to a resource type, in evaluation order.
     pub fn for_resource(&self, organization_id: &str, resource_type: &str) -> Vec<Rule> {
         Self::ordered(self.matching(organization_id, resource_type).collect())
-            .into_iter().cloned().collect()
+            .into_iter()
+            .cloned()
+            .collect()
     }
 
     pub(crate) fn for_resource_bounded<'a>(
-        &'a self, organization_id: &'a str, resource_type: &'a str, limit: usize,
+        &'a self,
+        organization_id: &'a str,
+        resource_type: &'a str,
+        limit: usize,
     ) -> Option<Vec<&'a Rule>> {
         let mut matches = self.matching(organization_id, resource_type);
         let rules = matches.by_ref().take(limit).collect();
@@ -262,7 +267,9 @@ impl RuleSet {
     }
 
     fn matching<'a>(
-        &'a self, organization_id: &'a str, resource_type: &'a str,
+        &'a self,
+        organization_id: &'a str,
+        resource_type: &'a str,
     ) -> impl Iterator<Item = &'a Rule> {
         self.rules.values().filter(move |rule| {
             rule.organization_id == organization_id

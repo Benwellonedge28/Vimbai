@@ -99,7 +99,9 @@ struct ResolvedAccess {
 }
 
 fn resolve(
-    graph: &(impl Graph + ?Sized), user_id: &str, book_id: &str,
+    graph: &(impl Graph + ?Sized),
+    user_id: &str,
+    book_id: &str,
 ) -> Result<ResolvedAccess, StoreError> {
     let book = sync::book_of(graph, book_id)?;
     let organisation_id = match text(&book, "organisation_id") {
@@ -110,12 +112,16 @@ fn resolve(
     if let Some(ref organisation_id) = organisation_id {
         match organisation::membership_for(graph, organisation_id, user_id)? {
             Some(membership) if text(&membership, "status") == organisation::ACTIVE => {
-                return Ok(ResolvedAccess { access: Access {
-                    book_id: book_id.to_string(),
-                    organisation_id: Some(organisation_id.clone()),
-                    role: text(&membership, "role"),
-                    via: Via::Organisation,
-                }, book, membership });
+                return Ok(ResolvedAccess {
+                    access: Access {
+                        book_id: book_id.to_string(),
+                        organisation_id: Some(organisation_id.clone()),
+                        role: text(&membership, "role"),
+                        via: Via::Organisation,
+                    },
+                    book,
+                    membership,
+                });
             }
             _ => {}
         }
@@ -125,12 +131,16 @@ fn resolve(
     // organisation also reaches, since a Book keeps the memberships it was opened with
     if let Some(membership) = sync::membership_for(graph, book_id, user_id)? {
         if text(&membership, "status") == "active" {
-            return Ok(ResolvedAccess { access: Access {
-                book_id: book_id.to_string(),
-                organisation_id,
-                role: text(&membership, "role"),
-                via: Via::Book,
-            }, book, membership });
+            return Ok(ResolvedAccess {
+                access: Access {
+                    book_id: book_id.to_string(),
+                    organisation_id,
+                    role: text(&membership, "role"),
+                    via: Via::Book,
+                },
+                book,
+                membership,
+            });
         }
     }
 
@@ -141,21 +151,45 @@ fn resolve(
 
 /// Check the protected write boundary and capture the rows that made the decision.
 pub fn protected_journal_membership(
-    graph: &(impl Graph + ?Sized), user_id: &str, book_id: &str,
-) -> Result<(Access, [vimbai_store::journal_admission::JournalRecordFence; 2]), StoreError> {
+    graph: &(impl Graph + ?Sized),
+    user_id: &str,
+    book_id: &str,
+) -> Result<
+    (
+        Access,
+        [vimbai_store::journal_admission::JournalRecordFence; 2],
+    ),
+    StoreError,
+> {
     protected_ledger_membership(graph, user_id, book_id, ProtectedAccess::Write)
 }
 
 pub fn protected_journal_read_membership(
-    graph: &(impl Graph + ?Sized), user_id: &str, book_id: &str,
-) -> Result<(Access, [vimbai_store::journal_admission::JournalRecordFence; 2]), StoreError> {
+    graph: &(impl Graph + ?Sized),
+    user_id: &str,
+    book_id: &str,
+) -> Result<
+    (
+        Access,
+        [vimbai_store::journal_admission::JournalRecordFence; 2],
+    ),
+    StoreError,
+> {
     protected_ledger_membership(graph, user_id, book_id, ProtectedAccess::Read)
 }
 
 /// Capture current administrator authority for a protected Book recovery preflight.
 pub fn protected_recovery_membership(
-    graph: &(impl Graph + ?Sized), user_id: &str, book_id: &str,
-) -> Result<(Access, [vimbai_store::journal_admission::JournalRecordFence; 2]), StoreError> {
+    graph: &(impl Graph + ?Sized),
+    user_id: &str,
+    book_id: &str,
+) -> Result<
+    (
+        Access,
+        [vimbai_store::journal_admission::JournalRecordFence; 2],
+    ),
+    StoreError,
+> {
     protected_ledger_membership(graph, user_id, book_id, ProtectedAccess::Recover)
 }
 
@@ -167,11 +201,24 @@ enum ProtectedAccess {
 }
 
 fn protected_ledger_membership(
-    graph: &(impl Graph + ?Sized), user_id: &str, book_id: &str, required: ProtectedAccess,
-) -> Result<(Access, [vimbai_store::journal_admission::JournalRecordFence; 2]), StoreError> {
+    graph: &(impl Graph + ?Sized),
+    user_id: &str,
+    book_id: &str,
+    required: ProtectedAccess,
+) -> Result<
+    (
+        Access,
+        [vimbai_store::journal_admission::JournalRecordFence; 2],
+    ),
+    StoreError,
+> {
     use vimbai_store::journal_admission::JournalRecordFence;
 
-    let ResolvedAccess { access, book, membership } = resolve(graph, user_id, book_id)?;
+    let ResolvedAccess {
+        access,
+        book,
+        membership,
+    } = resolve(graph, user_id, book_id)?;
     let allowed = match required {
         ProtectedAccess::Write => access.may_write(),
         ProtectedAccess::Recover => access.may_administer_security(),
@@ -182,9 +229,13 @@ fn protected_ledger_membership(
     };
     if !allowed
         || text(&membership, "member_user_id") != user_id
-        || access.organisation_id.as_deref().is_some_and(|organisation| {
-            access.via != Via::Organisation || text(&membership, "organisation_id") != organisation
-        })
+        || access
+            .organisation_id
+            .as_deref()
+            .is_some_and(|organisation| {
+                access.via != Via::Organisation
+                    || text(&membership, "organisation_id") != organisation
+            })
     {
         let reason = match required {
             ProtectedAccess::Write => "Book write permission is required",
@@ -193,14 +244,19 @@ fn protected_ledger_membership(
         };
         return Err(StoreError::Forbidden(reason.into()));
     }
-    let book_fence = JournalRecordFence::from_book(sync::BOOK, book_id, &book, &["organisation_id"])?;
+    let book_fence =
+        JournalRecordFence::from_book(sync::BOOK, book_id, &book, &["organisation_id"])?;
     let membership_fence = match access.via {
         Via::Organisation => JournalRecordFence::from_platform(
-            organisation::ORGANIZATION_MEMBERSHIP, &membership,
+            organisation::ORGANIZATION_MEMBERSHIP,
+            &membership,
             &["member_user_id", "organisation_id", "role", "status"],
         )?,
         Via::Book => JournalRecordFence::from_book(
-            sync::MEMBERSHIP, book_id, &membership, &["member_user_id", "role", "status"],
+            sync::MEMBERSHIP,
+            book_id,
+            &membership,
+            &["member_user_id", "role", "status"],
         )?,
     };
     Ok((access, [book_fence, membership_fence]))

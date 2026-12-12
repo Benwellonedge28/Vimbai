@@ -130,12 +130,14 @@ impl RbacStore {
         permission_text: &str,
         now_micros: i64,
     ) -> Option<Decision> {
-        let mut assignments = self.assignments.for_user(
-            user_id, Some(organization_id), now_micros, false,
-        );
+        let mut assignments =
+            self.assignments
+                .for_user(user_id, Some(organization_id), now_micros, false);
         assignments.retain(|assignment| assignment.assigned_at_micros <= now_micros);
         if !self.roles.has_scoped_hierarchy(
-            assignments.iter().map(|assignment| assignment.role_id.as_str()),
+            assignments
+                .iter()
+                .map(|assignment| assignment.role_id.as_str()),
             organization_id,
         ) {
             return None;

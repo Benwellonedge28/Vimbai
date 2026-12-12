@@ -44,10 +44,10 @@ pub use vimbai_store::protected_book_sharing::MEMBERSHIP;
 pub const DEVICE: RecordKind = vimbai_store::SYNC_DEVICE;
 /// One opaque, already-encrypted entry.
 pub const ENTRY: RecordKind = RecordKind::new("SyncEntry", "OWNS_SYNC_ENTRY");
-/// One opaque, already-encrypted piece of Book metadata.
-pub use vimbai_store::protected_book_sharing::METADATA;
 /// The Book's own audit trail.
 pub use vimbai_store::protected_book_sharing::AUDIT;
+/// One opaque, already-encrypted piece of Book metadata.
+pub use vimbai_store::protected_book_sharing::METADATA;
 
 /// The most privileged role in a Book.
 pub const OWNER: &str = "owner";
@@ -338,7 +338,9 @@ pub fn invite_member(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     if graph.store_journal_protection_exists(book_id)? {
-        return Err(StoreError::Forbidden("protected Book invitations require signed authorisation".into()));
+        return Err(StoreError::Forbidden(
+            "protected Book invitations require signed authorisation".into(),
+        ));
     }
     let role = text(payload, "role");
     if !ROLES.contains(&role.as_str()) || role == OWNER {
@@ -785,7 +787,9 @@ pub fn push_entries(
     }
     held(graph, BOOK).update(book_id, book_id, &json!({"seq": seq}))?;
     held(graph, DEVICE).update(
-        book_id, &text(&device, "id"), &json!({"last_seen_seq": seq}),
+        book_id,
+        &text(&device, "id"),
+        &json!({"last_seen_seq": seq}),
     )?;
     append_audit(
         graph,
@@ -888,7 +892,9 @@ pub fn upsert_metadata(
         return Err(refused("key is required"));
     }
     if key.starts_with("_wrapped_key:") && graph.store_journal_protection_exists(book_id)? {
-        return Err(StoreError::Forbidden("protected wrapped keys require an authorised invitation".into()));
+        return Err(StoreError::Forbidden(
+            "protected wrapped keys require an authorised invitation".into(),
+        ));
     }
     store_metadata(
         graph,
