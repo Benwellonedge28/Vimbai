@@ -10,7 +10,7 @@
 
 use serde_json::{json, Value};
 use vimbai_store::read::field;
-use vimbai_store::{BookScope, Graph, StoreError, JOURNAL_ENTRY, LEDGER_ACCOUNT};
+use vimbai_store::{BookScope, BookTextQuery, Graph, StoreError, JOURNAL_ENTRY, LEDGER_ACCOUNT};
 
 fn book_scope(book: &str) -> BookScope {
     BookScope::new("user-1", book)
@@ -31,7 +31,7 @@ fn an_account(book: &str, id: &str, number: &str, name: &str) -> Value {
 }
 
 /// Every rule a store must keep, run against one open store.
-pub fn every_rule(graph: &(impl Graph + ?Sized), book: &str) {
+pub fn every_rule(graph: &(impl Graph + Sync + ?Sized), book: &str) {
     let scope = book_scope(book);
     // a store Vimbai runs on says what it can do, and can hold a relationship: a Book whose records are not joined to
     // each other is not a Book Vimbai can move or dump faithfully
@@ -159,6 +159,108 @@ pub fn every_rule(graph: &(impl Graph + ?Sized), book: &str) {
         expected[2..].to_vec(),
         "a page past a place holds exactly the rows after it, in id order"
     );
+
+    let latest = BookTextQuery {
+        equals: Some(("name", "Row")),
+        missing: None,
+        order_by: "account_number",
+        descending: true,
+        after_id: None,
+        limit: 1,
+    };
+    let matched = graph
+        .store_list_by_text(LEDGER_ACCOUNT, &scope, latest)
+        .unwrap();
+    assert_eq!(matched.len(), 1);
+    assert_eq!(field(&matched[0], "account_number"), "2003");
+    assert!(graph
+        .store_list_by_text(LEDGER_ACCOUNT, &elsewhere, latest)
+        .unwrap()
+        .is_empty());
+    let seeked = graph
+        .store_list_by_text(
+            LEDGER_ACCOUNT,
+            &scope,
+            BookTextQuery {
+                order_by: "id",
+                descending: false,
+                after_id: Some(&expected[3]),
+                ..latest
+            },
+        )
+        .unwrap();
+    assert_eq!(field(&seeked[0], "id"), expected[4]);
+
+    let records = vimbai_store::Records::new(graph, LEDGER_ACCOUNT);
+    let archive_kind = vimbai_store::RecordKind::new("ConformanceRevision", "OWNS_TEST_REVISION");
+    let history = vimbai_store::Records::new(graph, archive_kind);
+    let archive_id = format!("{book}-archive");
+    records
+        .archive_revision(
+            &scope,
+            &id,
+            "",
+            &json!({"revision": "second", "name": "Changed"}),
+            archive_kind,
+            &json!({"id": archive_id, "prior": "Bank account"}),
+        )
+        .expect("archive and update in one write");
+    assert_eq!(
+        history.get(&scope, &archive_id).unwrap()["prior"],
+        "Bank account"
+    );
+    assert!(history.get(&elsewhere, &archive_id).is_err());
+    assert!(records
+        .archive_revision(
+            &scope,
+            &id,
+            "second",
+            &json!({"revision": "third", "name": "Invalid"}),
+            archive_kind,
+            &json!({"id": archive_id})
+        )
+        .is_err());
+    assert_eq!(records.get(&scope, &id).unwrap()["revision"], "second");
+    assert_eq!(records.get(&scope, &id).unwrap()["name"], "Changed");
+    assert_eq!(history.list(&scope, 10).unwrap().len(), 1);
+
+    let expired = records.archive_revision_guarded(
+        &scope,
+        &id,
+        vimbai_store::RevisionGuard {
+            expected_revision: "second",
+            expires_at_unix_seconds: Some(0),
+        },
+        &json!({"revision": "expired"}),
+        archive_kind,
+        &json!({"id": format!("{book}-expired")}),
+    );
+    assert!(matches!(expired, Err(StoreError::Conflict(_))));
+    assert_eq!(records.get(&scope, &id).unwrap()["revision"], "second");
+    assert_eq!(history.list(&scope, 10).unwrap().len(), 1);
+
+    let attempt = |revision: &str| {
+        records.archive_revision(
+            &scope,
+            &id,
+            "second",
+            &json!({"revision": revision}),
+            archive_kind,
+            &json!({"id": format!("{book}-{revision}"), "prior": "Changed"}),
+        )
+    };
+    let (left, right) = std::thread::scope(|threads| {
+        let left = threads.spawn(|| attempt("left"));
+        let right = threads.spawn(|| attempt("right"));
+        (left.join().unwrap(), right.join().unwrap())
+    });
+    assert!(
+        left.is_ok() ^ right.is_ok(),
+        "one concurrent update must win"
+    );
+    let refused = if left.is_err() { left } else { right };
+    assert!(matches!(refused, Err(StoreError::Conflict(_))));
+    assert_eq!(history.list(&scope, 10).unwrap().len(), 2);
 
     // deleting removes it, and deleting it again is refused rather than quietly fine
     graph

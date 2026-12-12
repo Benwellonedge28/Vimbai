@@ -17,7 +17,7 @@
 
 use serde_json::{json, Value};
 use vimbai_store::read::{field, refused, text};
-use vimbai_store::{BookScope, Graph, Records, StoreError, CLOSED_PERIOD};
+use vimbai_store::{protected_period::PeriodOperation, BookScope, Graph, Records, StoreError, CLOSED_PERIOD};
 
 pub use vimbai_common::dates::month_of;
 
@@ -64,18 +64,21 @@ pub fn closed_months<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
 ) -> Result<Vec<String>, StoreError> {
-    let mut months: Vec<String> = Records::new(graph, CLOSED_PERIOD)
-        .list(scope, 4000)?
-        .into_iter()
+    let rows = Records::new(graph, CLOSED_PERIOD).list(scope, 4000)?;
+    Ok(active_months(&rows))
+}
+
+fn active_months(rows: &[Value]) -> Vec<String> {
+    let mut months: Vec<String> = rows.iter()
         // a month that has been reopened is open again: the close record stays as the record of both acts, and the
         // reopening it carries is what says the month is no longer locked
         .filter(|record| field(record, "reopened_on").is_empty())
-        .map(|record| field(&record, "period").to_string())
+        .map(|record| field(record, "period").to_string())
         .filter(|period| !period.is_empty())
         .collect();
     months.sort();
     months.dedup();
-    Ok(months)
+    months
 }
 
 /// `POST /accounting/closed-periods/`: lock a month.
@@ -87,6 +90,19 @@ pub fn close_period<G: Graph + ?Sized>(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
+    let mut fields = prepare_close(payload)?;
+    let month = field(&fields, "period");
+    let already = closed_months(graph, scope)?;
+    if already.iter().any(|closed| closed == month) {
+        return Err(refused(&format!(
+            "{month} is already closed, so nothing more can be posted into it."
+        )));
+    }
+    fields["closed_by"] = json!(text(payload, "closed_by"));
+    Records::new(graph, CLOSED_PERIOD).create(scope, &fields)
+}
+
+fn prepare_close(payload: &Value) -> Result<Value, StoreError> {
     let period = text(payload, "period");
     // a period is written as a month, so it is read as one: appending a day would turn the year "2026" into January,
     // which is exactly the sort of half-right answer this check exists to stop
@@ -106,22 +122,7 @@ pub fn close_period<G: Graph + ?Sized>(
             "{month} has not started yet, so it cannot be closed. It can be closed once it is over."
         )));
     }
-    let already = closed_months(graph, scope)?;
-    if already.contains(&month) {
-        return Err(refused(&format!(
-            "{month} is already closed, so nothing more can be posted into it."
-        )));
-    }
-    let closed_by = text(payload, "closed_by");
-    Records::new(graph, CLOSED_PERIOD).create(
-        scope,
-        &json!({
-            "period": month,
-            "closes_on": closes_on,
-            "closed_by": closed_by,
-            "note": text(payload, "note"),
-        }),
-    )
+    Ok(json!({"period": month, "closes_on": closes_on, "note": text(payload, "note")}))
 }
 
 /// `GET /accounting/closed-periods/`: the months closed, and where the open books begin.
@@ -129,27 +130,38 @@ pub fn close_period<G: Graph + ?Sized>(
 /// `open_from` is the first day after the most recent closed month, which is the date a person needs when they are
 /// about to write an entry and want to know the earliest day it can carry.
 pub fn list_periods<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    let months = closed_months(graph, scope)?;
-    let closed: Vec<Value> = Records::new(graph, CLOSED_PERIOD)
-        .list(scope, 4000)?
-        .into_iter()
+    let rows = Records::new(graph, CLOSED_PERIOD).list(scope, 4000)?;
+    Ok(period_listing(&rows, true))
+}
+
+/// Build the existing period response from a consistent protected snapshot.
+pub fn protected_period_listing(rows: &[Value]) -> Value {
+    period_listing(rows, false)
+}
+
+fn period_listing(rows: &[Value], include_actor_and_notes: bool) -> Value {
+    let months = active_months(rows);
+    let closed: Vec<Value> = rows.iter()
         .filter(|record| !field(record, "period").is_empty())
         .map(|record| {
-            json!({
-                "period": field(&record, "period"),
-                "closes_on": field(&record, "closes_on"),
-                "closed_by": field(&record, "closed_by"),
-                "note": field(&record, "note"),
-                "reopened_on": field(&record, "reopened_on"),
-                "reopen_reason": field(&record, "reopen_reason"),
-            })
+            let mut projected = json!({
+                "period": field(record, "period"),
+                "closes_on": field(record, "closes_on"),
+                "reopened_on": field(record, "reopened_on"),
+            });
+            if include_actor_and_notes {
+                for key in ["closed_by", "note", "reopen_reason"] {
+                    projected[key] = json!(field(record, key));
+                }
+            }
+            projected
         })
         .collect();
-    Ok(json!({
+    json!({
         "closed": closed,
         "closed_months": months,
         "open_from": months.last().map(|month| first_day_after(month)),
-    }))
+    })
 }
 
 /// `POST /accounting/closed-periods/reopen`: unlock a month that was closed by mistake.
@@ -166,6 +178,33 @@ pub fn reopen_period<G: Graph + ?Sized>(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
+    let fields = prepare_reopen(payload)?;
+    let month = field(&fields, "period");
+    let reopened_on = field(&fields, "reopened_on");
+    let records = Records::new(graph, CLOSED_PERIOD).list(scope, 4000)?;
+    let Some(record) = records
+        .iter()
+        .find(|record| field(record, "period") == month && field(record, "reopened_on").is_empty())
+    else {
+        return Err(refused(&format!(
+            "{month} is not closed, so there is nothing to reopen. Only a month that has been closed can be reopened."
+        )));
+    };
+    if field(record, "closes_on") > reopened_on {
+        return Err(refused(&format!(
+            "{month} was closed on {}, so it cannot be reopened on {reopened_on}, a day before that. Reopen it on \
+             the day it was closed or later.",
+            field(record, "closes_on")
+        )));
+    }
+    let patch = json!({
+        "reopened_on": reopened_on, "reopen_reason": fields["reopen_reason"],
+        "reopened_by": text(payload, "reopened_by"),
+    });
+    Records::new(graph, CLOSED_PERIOD).update(scope, field(record, "id"), &patch)
+}
+
+fn prepare_reopen(payload: &Value) -> Result<Value, StoreError> {
     let period = text(payload, "period");
     let Some(month) = month_written_as_a_period(&period) else {
         return Err(refused(
@@ -186,31 +225,18 @@ pub fn reopen_period<G: Graph + ?Sized>(
              kept with the close so the books can be read later."
         )));
     }
-    let records = Records::new(graph, CLOSED_PERIOD).list(scope, 4000)?;
-    let Some(record) = records
-        .iter()
-        .find(|record| field(record, "period") == month && field(record, "reopened_on").is_empty())
-    else {
-        return Err(refused(&format!(
-            "{month} is not closed, so there is nothing to reopen. Only a month that has been closed can be reopened."
-        )));
-    };
-    if field(record, "closes_on") > reopened_on.as_str() {
-        return Err(refused(&format!(
-            "{month} was closed on {}, so it cannot be reopened on {reopened_on}, a day before that. Reopen it on \
-             the day it was closed or later.",
-            field(record, "closes_on")
-        )));
+    Ok(json!({"period": month, "reopened_on": reopened_on, "reopen_reason": reason}))
+}
+
+/// Derive the exact authorised financial command using the established period validation.
+pub fn prepare_protected_change(operation: PeriodOperation, payload: &Value) -> Result<Value, StoreError> {
+    if !payload.is_object() {
+        return Err(refused("a period change must be an object"));
     }
-    Records::new(graph, CLOSED_PERIOD).update(
-        scope,
-        field(record, "id"),
-        &json!({
-            "reopened_on": reopened_on,
-            "reopened_by": text(payload, "reopened_by"),
-            "reopen_reason": reason,
-        }),
-    )
+    match operation {
+        PeriodOperation::Close => prepare_close(payload),
+        PeriodOperation::Reopen => prepare_reopen(payload),
+    }
 }
 
 /// The first day of the month after `2026-11`, as a date: `2026-12-01`.
