@@ -21,28 +21,50 @@ pub struct OfflineVerificationKey {
 impl OfflineVerificationKey {
     /// Import a deployment-pinned public key. The caller binds the key's purpose and device identity.
     pub fn from_provider(
-        domain: KeyDomain, spki_der: Vec<u8>, not_before: u64, verify_until: u64, revoked_at: Option<u64>,
+        domain: KeyDomain,
+        spki_der: Vec<u8>,
+        not_before: u64,
+        verify_until: u64,
+        revoked_at: Option<u64>,
     ) -> Result<Self, StoreError> {
         if not_before >= verify_until {
             return Err(refused("invalid offline verification key lifetime"));
         }
         let key = provider_requirements::verification_key(&spki_der)?;
         Ok(Self {
-            book: domain, spki_der, key_id: hashing_requirements::public_key_id(&key), not_before,
+            book: domain,
+            spki_der,
+            key_id: hashing_requirements::public_key_id(&key),
+            not_before,
             expires_at: revocation_requirements::cap_deadline(verify_until, revoked_at),
         })
     }
 
-    pub fn require_current(&self, domain: &KeyDomain, time: TrustedTimeWindow) -> Result<&[u8], StoreError> {
-        if &self.book != domain || self.not_before > time.earliest() || self.expires_at <= time.latest() {
-            return Err(StoreError::Forbidden("offline verification key is outside the admitted scope or lifetime".into()));
+    pub fn require_current(
+        &self,
+        domain: &KeyDomain,
+        time: TrustedTimeWindow,
+    ) -> Result<&[u8], StoreError> {
+        if &self.book != domain
+            || self.not_before > time.earliest()
+            || self.expires_at <= time.latest()
+        {
+            return Err(StoreError::Forbidden(
+                "offline verification key is outside the admitted scope or lifetime".into(),
+            ));
         }
         Ok(&self.spki_der)
     }
 
     /// Pinned key identity material for separation checks independent of lifetime.
-    pub fn public_spki(&self) -> &[u8] { &self.spki_der }
+    pub fn public_spki(&self) -> &[u8] {
+        &self.spki_der
+    }
 
-    pub fn id(&self) -> &str { &self.key_id }
-    pub fn expires_at(&self) -> u64 { self.expires_at }
+    pub fn id(&self) -> &str {
+        &self.key_id
+    }
+    pub fn expires_at(&self) -> u64 {
+        self.expires_at
+    }
 }

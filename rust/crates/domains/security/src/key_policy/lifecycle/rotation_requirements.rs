@@ -4,7 +4,10 @@ use vimbai_store::{read::refused, StoreError};
 
 use crate::key_policy::signing_keys::PublicationKey;
 
-pub(crate) fn require_continuity(previous: &PublicationKey, successor: &PublicationKey) -> Result<(), StoreError> {
+pub(crate) fn require_continuity(
+    previous: &PublicationKey,
+    successor: &PublicationKey,
+) -> Result<(), StoreError> {
     let old = previous.lifetime();
     let new = successor.lifetime();
     if previous.id() == successor.id()
@@ -13,7 +16,9 @@ pub(crate) fn require_continuity(previous: &PublicationKey, successor: &Publicat
         || !previous.may_verify_at(new.not_before)
         || successor.publication_deadline() <= new.not_before
     {
-        return Err(refused("security key rotation would interrupt authority verification"));
+        return Err(refused(
+            "security key rotation would interrupt authority verification",
+        ));
     }
     Ok(())
 }

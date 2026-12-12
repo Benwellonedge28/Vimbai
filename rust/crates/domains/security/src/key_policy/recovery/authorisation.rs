@@ -58,9 +58,20 @@ pub struct AuthorisedRead {
 }
 
 impl AuthorisedRead {
-    pub fn require_current(&self, domain: &KeyDomain, key_id: &str, now: u64) -> Result<(), StoreError> {
-        if &self.domain != domain || self.key_id != key_id || now < self.issued_at || now >= self.expires_at {
-            return Err(StoreError::Forbidden("security.custody.key_authorisation_not_current".into()));
+    pub fn require_current(
+        &self,
+        domain: &KeyDomain,
+        key_id: &str,
+        now: u64,
+    ) -> Result<(), StoreError> {
+        if &self.domain != domain
+            || self.key_id != key_id
+            || now < self.issued_at
+            || now >= self.expires_at
+        {
+            return Err(StoreError::Forbidden(
+                "security.custody.key_authorisation_not_current".into(),
+            ));
         }
         Ok(())
     }
@@ -68,7 +79,10 @@ impl AuthorisedRead {
 
 impl CustodyPolicy {
     pub fn authorise(
-        &self, scope: &GrantScope<'_>, grants: &[String], now: u64,
+        &self,
+        scope: &GrantScope<'_>,
+        grants: &[String],
+        now: u64,
     ) -> Result<AuthorisedRead, StoreError> {
         self.require_count(grants.len())?;
         key_scope::require_same_book(&self.domain, scope.checkpoint.domain())?;
@@ -91,6 +105,11 @@ impl CustodyPolicy {
             }
             expires_at = expires_at.min(deadline);
         }
-        Ok(AuthorisedRead { domain: self.domain.clone(), key_id: scope.key_id.to_owned(), issued_at: now, expires_at })
+        Ok(AuthorisedRead {
+            domain: self.domain.clone(),
+            key_id: scope.key_id.to_owned(),
+            issued_at: now,
+            expires_at,
+        })
     }
 }

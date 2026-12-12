@@ -3,7 +3,8 @@
 use vimbai_store::{read::refused, StoreError};
 
 use crate::{
-    foundation::validation::identifier, monetary_security::currency_binding::require_bound_currency,
+    foundation::validation::identifier,
+    monetary_security::currency_binding::require_bound_currency,
     policies::versioning::epoch::validate_revision,
 };
 
@@ -19,9 +20,13 @@ pub struct RoundingPolicy<'a> {
 impl<'a> RoundingPolicy<'a> {
     /// Construct a policy binding from trusted policy and scope inputs.
     pub fn for_currency_display(
-        book_id: &'a str, organisation_id: Option<&'a str>, revision: &'a str, currency: &'a str,
+        book_id: &'a str,
+        organisation_id: Option<&'a str>,
+        revision: &'a str,
+        currency: &'a str,
     ) -> Result<Self, StoreError> {
-        if identifier(book_id).is_err() || organisation_id.is_some_and(|id| identifier(id).is_err()) {
+        if identifier(book_id).is_err() || organisation_id.is_some_and(|id| identifier(id).is_err())
+        {
             return Err(refused("security.money.invalid_rounding_scope"));
         }
         validate_revision(revision)?;
@@ -29,6 +34,12 @@ impl<'a> RoundingPolicy<'a> {
         if entry.minor_units < 0 || entry.minor_units > vimbai_store::amounts::WIRE_AMOUNT_SCALE {
             return Err(refused("security.money.unsupported_rounding_scale"));
         }
-        Ok(Self { book_id, organisation_id, revision, currency, scale: entry.minor_units })
+        Ok(Self {
+            book_id,
+            organisation_id,
+            revision,
+            currency,
+            scale: entry.minor_units,
+        })
     }
 }

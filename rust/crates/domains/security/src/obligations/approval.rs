@@ -26,7 +26,8 @@ pub(crate) struct ApprovalPolicy {
 
 impl ApprovalPolicyDocument {
     pub(crate) fn verify(self, trust: PublicationTrust<'_>) -> Result<ApprovalPolicy, StoreError> {
-        let verification_key = STANDARD.decode(self.spki_der_base64)
+        let verification_key = STANDARD
+            .decode(self.spki_der_base64)
             .map_err(|_| refused("invalid journal approval verification key"))?;
         trust.require_separate_key(&verification_key)?;
         Ok(ApprovalPolicy {

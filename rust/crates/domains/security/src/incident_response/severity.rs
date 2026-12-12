@@ -13,7 +13,11 @@ pub enum Severity {
 
 pub(crate) fn minimum(category: Category) -> Severity {
     match category {
-        Category::CredentialCompromise | Category::DeviceCompromise | Category::MaliciousSync => Severity::High,
-        Category::KeyCompromise | Category::TenantBreach | Category::Ransomware => Severity::Critical,
+        Category::CredentialCompromise | Category::DeviceCompromise | Category::MaliciousSync => {
+            Severity::High
+        }
+        Category::KeyCompromise | Category::TenantBreach | Category::Ransomware => {
+            Severity::Critical
+        }
     }
 }

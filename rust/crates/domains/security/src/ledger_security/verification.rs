@@ -10,13 +10,19 @@ use crate::{
 
 /// Require the independent baseline grant before the application reads an entry.
 /// The full scoped rule evaluation follows once accounting derives exact attributes.
-pub fn require_reversal_lookup(context: &SecurityContext, authority: &StoredAuthority) -> Result<(), StoreError> {
-    let now = unix_microseconds().ok_or_else(|| StoreError::Graph("journal verification clock unavailable".into()))?;
+pub fn require_reversal_lookup(
+    context: &SecurityContext,
+    authority: &StoredAuthority,
+) -> Result<(), StoreError> {
+    let now = unix_microseconds()
+        .ok_or_else(|| StoreError::Graph("journal verification clock unavailable".into()))?;
     authority.require_scope(context)?;
     revocation_epoch::required_admission(context)?;
     decision_freshness::require_fresh_authority(context, authority, now)?;
     if !authority.role_permits(context.actor().id(), "journal:reverse", now) {
-        return Err(StoreError::Forbidden("journal reversal permission is required".into()));
+        return Err(StoreError::Forbidden(
+            "journal reversal permission is required".into(),
+        ));
     }
     Ok(())
 }
@@ -31,14 +37,18 @@ use vimbai_store::{
 use crate::enforcement::record_disclosure;
 
 pub(super) fn require_ordered_rows(
-    scope: &BookScope, read: &LedgerRead<'_>, rows: &[Value],
+    scope: &BookScope,
+    read: &LedgerRead<'_>,
+    rows: &[Value],
 ) -> Result<(), StoreError> {
     let mut predecessor = read.after;
     for row in rows {
         record_disclosure::require_scoped(scope, row)?;
         let id = field(row, "id");
         if predecessor.is_some_and(|prior| prior >= id) {
-            return Err(StoreError::Conflict("protected ledger page order is invalid".into()));
+            return Err(StoreError::Conflict(
+                "protected ledger page order is invalid".into(),
+            ));
         }
         if read.resource == LedgerResource::Journal {
             let date = field(row, "entry_date");
@@ -46,7 +56,9 @@ pub(super) fn require_ordered_rows(
                 || read.start_date.is_some_and(|start| date < start)
                 || read.end_date.is_some_and(|end| date > end)
             {
-                return Err(StoreError::Conflict("protected journal is outside the selector".into()));
+                return Err(StoreError::Conflict(
+                    "protected journal is outside the selector".into(),
+                ));
             }
         }
         predecessor = Some(id);
@@ -55,7 +67,9 @@ pub(super) fn require_ordered_rows(
 }
 
 pub(crate) fn require_journal_lines(
-    scope: &BookScope, journal: &str, lines: &[Value],
+    scope: &BookScope,
+    journal: &str,
+    lines: &[Value],
 ) -> Result<(), StoreError> {
     let invalid = || StoreError::Conflict("protected journal line sequence is invalid".into());
     if lines.len() < 2 {
@@ -63,7 +77,9 @@ pub(crate) fn require_journal_lines(
     }
     for (index, line) in lines.iter().enumerate() {
         record_disclosure::journal_line(scope, journal, line)?;
-        let position = u64::try_from(index).ok().and_then(|value| value.checked_add(1));
+        let position = u64::try_from(index)
+            .ok()
+            .and_then(|value| value.checked_add(1));
         if position.is_none() || line["line_no"].as_u64() != position {
             return Err(invalid());
         }
@@ -73,18 +89,23 @@ pub(crate) fn require_journal_lines(
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn page_requires_scoped_rows_in_strict_selector_order() {
         let scope = BookScope::new("actor", "book");
         let read = LedgerRead {
-            resource: LedgerResource::Journal, target: None, after: Some("a"), start_date: None,
-            end_date: None, row_probe: 3, line_probe: None,
+            resource: LedgerResource::Journal,
+            target: None,
+            after: Some("a"),
+            start_date: None,
+            end_date: None,
+            row_probe: 3,
+            line_probe: None,
         };
         let row = json!({"id": "b", "book_id": "book", "status": "posted"});
-        assert!(require_ordered_rows(&scope, &read, &[row.clone()]).is_ok());
+        assert!(require_ordered_rows(&scope, &read, std::slice::from_ref(&row)).is_ok());
         assert!(require_ordered_rows(&scope, &read, &[row.clone(), row]).is_err());
         let wrong = json!({"id": "b", "book_id": "other", "status": "posted"});
         assert!(require_ordered_rows(&scope, &read, &[wrong]).is_err());

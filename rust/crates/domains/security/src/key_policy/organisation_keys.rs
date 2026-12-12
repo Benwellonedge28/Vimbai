@@ -15,7 +15,8 @@ pub struct OrganisationKeys {
 
 impl OrganisationKeys {
     pub fn from_trusted_configuration(
-        organisation: String, books: impl IntoIterator<Item = BookKeys>,
+        organisation: String,
+        books: impl IntoIterator<Item = BookKeys>,
     ) -> Result<Self, StoreError> {
         identifier(&organisation).map_err(|error| refused(error.code()))?;
         let mut indexed = BTreeMap::new();
@@ -27,19 +28,28 @@ impl OrganisationKeys {
                     return Err(refused("security.keys.publication_key_shared_across_books"));
                 }
             }
-            if indexed.insert(keys.domain().book_id().to_owned(), keys).is_some() {
+            if indexed
+                .insert(keys.domain().book_id().to_owned(), keys)
+                .is_some()
+            {
                 return Err(refused("security.keys.duplicate_book_key_configuration"));
             }
         }
         if indexed.is_empty() {
             return Err(refused("security.keys.missing_book_key_configuration"));
         }
-        Ok(Self { organisation, books: indexed })
+        Ok(Self {
+            organisation,
+            books: indexed,
+        })
     }
 
     pub fn for_book(&self, admitted: &KeyDomain) -> Result<&BookKeys, StoreError> {
         key_scope::require_organisation(admitted, &self.organisation)?;
-        let keys = self.books.get(admitted.book_id()).ok_or(StoreError::NotFound)?;
+        let keys = self
+            .books
+            .get(admitted.book_id())
+            .ok_or(StoreError::NotFound)?;
         key_scope::require_same_book(keys.domain(), admitted)?;
         Ok(keys)
     }

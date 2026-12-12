@@ -1,14 +1,22 @@
 //! Atomically archive the previous policy and activate its successor.
 
 use serde_json::{json, Value};
-use vimbai_store::{read::{field, flag, refused}, BookScope, Graph, Records, RevisionGuard, StoreError};
+use vimbai_store::{
+    read::{field, flag, refused},
+    BookScope, Graph, Records, RevisionGuard, StoreError,
+};
 
+use crate::policies::{
+    model::policy_answer,
+    versioning::revision::{policy_revision, stamp_revision},
+};
 use crate::{
-    access_evidence::integrity::{digest_contract::previous_policy_digest, signature_contract as receipt},
+    access_evidence::integrity::{
+        digest_contract::previous_policy_digest, signature_contract as receipt,
+    },
     approvals::ApprovalEvidence,
     zero_trust::{POLICY, POLICY_ARCHIVE},
 };
-use crate::policies::{model::policy_answer, versioning::revision::{policy_revision, stamp_revision}};
 
 pub(crate) struct PolicyChange {
     pub(crate) active: Value,
@@ -119,4 +127,3 @@ pub(crate) fn revise_policy(
         receipt: signed,
     })
 }
-

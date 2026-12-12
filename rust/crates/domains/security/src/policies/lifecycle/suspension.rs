@@ -28,13 +28,18 @@ impl Transition {
 
 pub(crate) fn require_active(transition: Option<&Transition>) -> Result<(), StoreError> {
     if transition.is_some_and(Transition::suspended) {
-        return Err(StoreError::Forbidden("security.policy.authority_suspended".into()));
+        return Err(StoreError::Forbidden(
+            "security.policy.authority_suspended".into(),
+        ));
     }
     Ok(())
 }
 
 pub(crate) fn require_matching_state(
-    next: &Transition, suspended: bool, current_configuration: &str, next_configuration: &str,
+    next: &Transition,
+    suspended: bool,
+    current_configuration: &str,
+    next_configuration: &str,
 ) -> Result<(), StoreError> {
     let allowed = match next {
         Transition::Suspend => !suspended && current_configuration == next_configuration,

@@ -26,7 +26,10 @@ pub(crate) struct KeyDeadlines {
 }
 
 impl PublicationTrust<'_> {
-    pub(crate) fn require_independent_checkpoint_key(self, spki_der: &[u8]) -> Result<(), StoreError> {
+    pub(crate) fn require_independent_checkpoint_key(
+        self,
+        spki_der: &[u8],
+    ) -> Result<(), StoreError> {
         self.require_separate_key(spki_der)
             .map_err(|_| refused("authority checkpoint requires an independent verification key"))
     }
@@ -42,27 +45,40 @@ impl PublicationTrust<'_> {
             Self::Book(keys) => keys.contains(&external_id),
         };
         if reused {
-            return Err(refused("security document requires a key separate from policy publication"));
+            return Err(refused(
+                "security document requires a key separate from policy publication",
+            ));
         }
         Ok(())
     }
 
     pub(crate) fn verify(
-        self, envelope: &Value, now: u64, operation: KeyUse,
+        self,
+        envelope: &Value,
+        now: u64,
+        operation: KeyUse,
     ) -> Result<KeyDeadlines, StoreError> {
         let purpose = DocumentPurpose::BookPublication;
         match self {
             Self::SingleKey(key) => {
                 verification::verify_document(key, envelope, purpose)?;
-                Ok(KeyDeadlines { publication: None, verification: None })
+                Ok(KeyDeadlines {
+                    publication: None,
+                    verification: None,
+                })
             }
             Self::Book(keys) => {
-                let id = envelope["key_id"].as_str().ok_or_else(|| refused("missing publication key identifier"))?;
+                let id = envelope["key_id"]
+                    .as_str()
+                    .ok_or_else(|| refused("missing publication key identifier"))?;
                 let key = keys.get(id)?;
-                let document = verification::verify_with_key(key.verifying_key(), envelope, purpose)?;
-                let effective_at = document["effective_at"].as_u64()
+                let document =
+                    verification::verify_with_key(key.verifying_key(), envelope, purpose)?;
+                let effective_at = document["effective_at"]
+                    .as_u64()
                     .ok_or_else(|| refused("invalid publication effective time"))?;
-                if effective_at > now || !key.may_verify(effective_at, now)
+                if effective_at > now
+                    || !key.may_verify(effective_at, now)
                     || (operation == KeyUse::Publish && now >= key.publication_deadline())
                 {
                     return Err(refused("publication key is outside its permitted lifetime"));

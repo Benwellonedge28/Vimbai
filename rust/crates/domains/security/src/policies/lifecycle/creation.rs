@@ -1,12 +1,15 @@
 //! Validate and create the first active policy revision.
 
 use serde_json::{json, Value};
-use vimbai_store::{read::{flag, optional, refused, text}, BookScope, Graph, Records, StoreError};
+use vimbai_store::{
+    read::{flag, optional, refused, text},
+    BookScope, Graph, Records, StoreError,
+};
 
 use crate::compatibility::legacy_policy::policy_fields;
-use crate::{approvals, zero_trust::POLICY};
 use crate::policies::validation::validate_flag;
 use crate::policies::{model::policy_answer, versioning::revision::stamp_revision};
+use crate::{approvals, zero_trust::POLICY};
 
 /// `POST /policies`: set an access policy.
 pub fn set_access_policy(
@@ -38,4 +41,3 @@ pub fn set_access_policy(
     let created = records.create(scope, &policy)?;
     Ok(policy_answer(&created))
 }
-

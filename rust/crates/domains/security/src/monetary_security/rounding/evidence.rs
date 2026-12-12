@@ -6,8 +6,10 @@ use serde::{Deserialize, Serialize};
 use vimbai_common::Money;
 use vimbai_store::{read::refused, StoreError};
 
-use crate::{monetary_security::currency_binding::require_bound_currency, resource_security::decimal_cost};
 use super::policy_binding::RoundingPolicy;
+use crate::{
+    monetary_security::currency_binding::require_bound_currency, resource_security::decimal_cost,
+};
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -24,18 +26,27 @@ pub struct RoundingEvidence {
 }
 
 impl RoundingEvidence {
-    pub fn result(&self) -> &str { &self.result }
-    pub fn adjustment(&self) -> &str { &self.adjustment }
+    pub fn result(&self) -> &str {
+        &self.result
+    }
+    pub fn adjustment(&self) -> &str {
+        &self.adjustment
+    }
 }
 
 /// Record the original literal, fixed result, and signed numerical adjustment.
 pub fn capture(
-    policy: &RoundingPolicy<'_>, presented_currency: &str, input: &str, digit_budget: NonZeroUsize,
+    policy: &RoundingPolicy<'_>,
+    presented_currency: &str,
+    input: &str,
+    digit_budget: NonZeroUsize,
 ) -> Result<RoundingEvidence, StoreError> {
     require_bound_currency(policy.currency, presented_currency)?;
     let exact_scale = decimal_cost::require_operand(input, digit_budget)?;
-    let exact_scale = i64::try_from(exact_scale).map_err(|_| refused("security.money.invalid_rounding_scale"))?;
-    let amount = Money::parse(input).map_err(|_| refused("security.money.invalid_rounding_operand"))?;
+    let exact_scale =
+        i64::try_from(exact_scale).map_err(|_| refused("security.money.invalid_rounding_scale"))?;
+    let amount =
+        Money::parse(input).map_err(|_| refused("security.money.invalid_rounding_operand"))?;
     let rounded = amount.round(policy.scale);
     Ok(RoundingEvidence {
         book_id: policy.book_id.into(),
@@ -46,6 +57,8 @@ pub fn capture(
         scale: policy.scale,
         input: input.into(),
         result: rounded.to_fixed(policy.scale),
-        adjustment: rounded.minus(&amount).to_fixed(exact_scale.max(policy.scale)),
+        adjustment: rounded
+            .minus(&amount)
+            .to_fixed(exact_scale.max(policy.scale)),
     })
 }

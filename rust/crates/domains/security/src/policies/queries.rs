@@ -3,8 +3,8 @@
 use serde_json::Value;
 use vimbai_store::{BookScope, BookTextQuery, Graph, Records, StoreError};
 
-use crate::zero_trust::POLICY;
 use super::model::policy_answer;
+use crate::zero_trust::POLICY;
 
 /// `GET /policies`: the caller's policies.
 pub fn access_policies_held(
@@ -35,4 +35,3 @@ pub fn access_policy_page(
     )?;
     Ok(Value::Array(held.iter().map(policy_answer).collect()))
 }
-

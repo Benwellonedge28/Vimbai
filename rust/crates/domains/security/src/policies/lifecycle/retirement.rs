@@ -3,8 +3,8 @@
 use serde_json::{json, Value};
 use vimbai_store::{BookScope, Graph, StoreError};
 
-use crate::policies::versioning::revision::policy_revision;
 use super::activation::revise_policy;
+use crate::policies::versioning::revision::policy_revision;
 
 /// Retire a policy while preserving its revision history.
 pub fn delete_policy(
@@ -34,4 +34,3 @@ pub fn retire_policy(
         json!({ "deleted": true, "policy_id": policy_id, "revision": policy_revision(&changed.active) }),
     )
 }
-

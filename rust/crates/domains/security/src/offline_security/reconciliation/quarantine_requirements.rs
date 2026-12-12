@@ -2,7 +2,9 @@
 
 use serde_json::{json, Value};
 
-use super::super::{permissions::lease::VerifiedLease, transactions::provisional_evidence::ProvisionalJournal};
+use super::super::{
+    permissions::lease::VerifiedLease, transactions::provisional_evidence::ProvisionalJournal,
+};
 
 #[derive(Clone, Copy)]
 pub enum QuarantineReason {
@@ -21,7 +23,11 @@ impl QuarantineReason {
     }
 }
 
-pub fn submission_quarantine(lease: &VerifiedLease, journal: &ProvisionalJournal, reason: QuarantineReason) -> Option<Value> {
+pub fn submission_quarantine(
+    lease: &VerifiedLease,
+    journal: &ProvisionalJournal,
+    reason: QuarantineReason,
+) -> Option<Value> {
     let anchor = journal.anchor();
     if lease.digest() != anchor.lease_digest() {
         return None;

@@ -19,11 +19,18 @@ pub struct PublicationKey {
 impl PublicationKey {
     /// The host imports this public key from its independent trust configuration.
     pub fn from_spki(
-        spki_der: &[u8], lifetime: KeyLifetime, revoked_at: Option<u64>,
+        spki_der: &[u8],
+        lifetime: KeyLifetime,
+        revoked_at: Option<u64>,
     ) -> Result<Self, StoreError> {
         lifetime.validate()?;
         let key = provider_requirements::verification_key(spki_der)?;
-        Ok(Self { id: hashing_requirements::public_key_id(&key), key, lifetime, revoked_at })
+        Ok(Self {
+            id: hashing_requirements::public_key_id(&key),
+            key,
+            lifetime,
+            revoked_at,
+        })
     }
 
     pub fn id(&self) -> &str {

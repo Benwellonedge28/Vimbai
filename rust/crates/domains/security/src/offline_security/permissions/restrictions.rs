@@ -1,6 +1,9 @@
 //! Host-configured limits that a signed offline lease cannot enlarge.
 
-use std::{collections::BTreeSet, num::{NonZeroU64, NonZeroUsize}};
+use std::{
+    collections::BTreeSet,
+    num::{NonZeroU64, NonZeroUsize},
+};
 
 use super::scope::JournalOperation;
 

@@ -8,7 +8,10 @@ use crate::{
 };
 
 pub(crate) fn require_active(
-    starts_at: u64, expires_at: u64, limit: u64, time: TrustedTimeWindow,
+    starts_at: u64,
+    expires_at: u64,
+    limit: u64,
+    time: TrustedTimeWindow,
 ) -> Result<DelegationWindow, StoreError> {
     let invalid = || refused("offline lease is outside its permitted validity window");
     let window = DelegationWindow::new(starts_at, expires_at).map_err(|_| invalid())?;

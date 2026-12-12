@@ -38,23 +38,38 @@ pub(super) struct LeaseScope {
 }
 
 impl LeaseScope {
-    pub(super) fn require_matching_admission(&self, context: &SecurityContext, device: &str) -> Result<(), StoreError> {
+    pub(super) fn require_matching_admission(
+        &self,
+        context: &SecurityContext,
+        device: &str,
+    ) -> Result<(), StoreError> {
         if self.book_id != context.scope().book_id
             || self.organisation_id.as_deref() != context.organisation().id()
-            || self.actor_id != context.actor().id() || self.device_id != device
+            || self.actor_id != context.actor().id()
+            || self.device_id != device
             || identifier(device).is_err()
         {
-            return Err(StoreError::Forbidden("offline lease is outside the verified actor, Book or device scope".into()));
+            return Err(StoreError::Forbidden(
+                "offline lease is outside the verified actor, Book or device scope".into(),
+            ));
         }
         Ok(())
     }
 
-    pub(super) fn validate_operations(&self, allowed: &BTreeSet<JournalOperation>) -> Result<(), StoreError> {
+    pub(super) fn validate_operations(
+        &self,
+        allowed: &BTreeSet<JournalOperation>,
+    ) -> Result<(), StoreError> {
         let domain = KeyDomain::new(self.book_id.clone(), self.organisation_id.clone())?;
         attenuation::require_operation_subset(
-            &domain, &self.device_id,
-            self.operations.iter().map(|operation| operation.permission().to_owned()),
-            allowed.iter().map(|operation| operation.permission().to_owned()),
+            &domain,
+            &self.device_id,
+            self.operations
+                .iter()
+                .map(|operation| operation.permission().to_owned()),
+            allowed
+                .iter()
+                .map(|operation| operation.permission().to_owned()),
         )
     }
 

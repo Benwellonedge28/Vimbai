@@ -12,14 +12,19 @@ use crate::{
 use super::approval::ApprovalPolicy;
 
 pub(crate) fn verify_journal<T: DeserializeOwned>(
-    policy: &ApprovalPolicy, signed: &str,
+    policy: &ApprovalPolicy,
+    signed: &str,
 ) -> Result<T, StoreError> {
     let invalid = || refused("malformed journal approval evidence");
     if signed.len() > policy.envelope_bytes.get() {
         return Err(refused("journal approval exceeds its byte budget"));
     }
     let envelope: Value = serde_json::from_str(signed).map_err(|_| invalid())?;
-    verify_document(&policy.verification_key, &envelope, DocumentPurpose::JournalApproval)?;
+    verify_document(
+        &policy.verification_key,
+        &envelope,
+        DocumentPurpose::JournalApproval,
+    )?;
     // Deserialize the exact signed bytes so duplicate fields in the document are refused.
     let payload = envelope["payload"].as_str().ok_or_else(invalid)?;
     serde_json::from_str(payload).map_err(|_| invalid())

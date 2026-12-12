@@ -11,6 +11,8 @@ pub(crate) fn needs_approval(decision: &ProtectedDecision) -> Result<bool, Store
     match (decision.verdict(), decision.obligations()) {
         (Verdict::Permit, []) => Ok(false),
         (Verdict::ApprovalRequired, [Obligation::Approval]) => Ok(true),
-        _ => Err(StoreError::Forbidden("journal security permit or required evidence is unavailable".into())),
+        _ => Err(StoreError::Forbidden(
+            "journal security permit or required evidence is unavailable".into(),
+        )),
     }
 }

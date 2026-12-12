@@ -17,7 +17,9 @@ impl ClockAnchor {
 
 pub(super) fn require_no_rollback(earliest: u64, retained: ClockAnchor) -> Result<(), StoreError> {
     if earliest < retained.earliest() {
-        return Err(StoreError::Conflict("offline clock moved behind its retained anchor".into()));
+        return Err(StoreError::Conflict(
+            "offline clock moved behind its retained anchor".into(),
+        ));
     }
     Ok(())
 }

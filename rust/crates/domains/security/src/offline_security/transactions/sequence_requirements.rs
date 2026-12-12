@@ -17,18 +17,32 @@ pub struct SequenceAnchor {
 
 impl SequenceAnchor {
     /// Restore an anchor from the replica's durable, trusted state.
-    pub fn from_retained_state(lease_digest: String, sequence: u64, submission_digest: String) -> Result<Self, StoreError> {
+    pub fn from_retained_state(
+        lease_digest: String,
+        sequence: u64,
+        submission_digest: String,
+    ) -> Result<Self, StoreError> {
         validate_revision(&lease_digest)?;
         validate_revision(&submission_digest)?;
         if sequence == 0 {
             return Err(refused("offline sequence must be positive"));
         }
-        Ok(Self { lease_digest, sequence, submission_digest })
+        Ok(Self {
+            lease_digest,
+            sequence,
+            submission_digest,
+        })
     }
 
-    pub fn lease_digest(&self) -> &str { &self.lease_digest }
-    pub fn sequence(&self) -> u64 { self.sequence }
-    pub fn submission_digest(&self) -> &str { &self.submission_digest }
+    pub fn lease_digest(&self) -> &str {
+        &self.lease_digest
+    }
+    pub fn sequence(&self) -> u64 {
+        self.sequence
+    }
+    pub fn submission_digest(&self) -> &str {
+        &self.submission_digest
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -38,7 +52,10 @@ pub enum SequenceOutcome {
 }
 
 pub(super) fn verify(
-    next: &SequenceAnchor, previous: Option<&str>, limit: u64, retained: Option<&SequenceAnchor>,
+    next: &SequenceAnchor,
+    previous: Option<&str>,
+    limit: u64,
+    retained: Option<&SequenceAnchor>,
 ) -> Result<SequenceOutcome, StoreError> {
     if next.sequence > limit {
         return Err(conflict_evidence::sequence());

@@ -3,9 +3,9 @@
 use serde_json::Value;
 use vimbai_store::{BookScope, Graph, StoreError};
 
+use super::activation::revise_policy;
 use crate::compatibility::legacy_policy::policy_fields;
 use crate::policies::model::policy_answer;
-use super::activation::revise_policy;
 
 /// Replace the active policy and preserve its prior state with the same commit.
 pub fn replace_policy(
@@ -22,4 +22,3 @@ pub fn replace_policy(
     let changed = revise_policy(graph, scope, policy_id, payload, patch, None)?;
     Ok(policy_answer(&changed.active))
 }
-

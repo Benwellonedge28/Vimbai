@@ -12,7 +12,9 @@ pub(super) enum AuthorityScope {
     OwningOrganisation,
 }
 
-pub(super) fn require_owning_membership(context: &SecurityContext) -> Result<AuthorityScope, StoreError> {
+pub(super) fn require_owning_membership(
+    context: &SecurityContext,
+) -> Result<AuthorityScope, StoreError> {
     // The provider validates the membership role when it creates this context.
     ownership_evidence::require_current_book_binding(context)?;
     Ok(match context.organisation().id() {

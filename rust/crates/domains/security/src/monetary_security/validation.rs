@@ -12,11 +12,17 @@ use super::{
 };
 
 pub fn check_manual_journal(
-    payload: &Value, digits: NonZeroUsize, limits: Option<JournalAmountLimits>,
+    payload: &Value,
+    digits: NonZeroUsize,
+    limits: Option<JournalAmountLimits>,
 ) -> Result<(), StoreError> {
     reject_unsupported_selectors(payload)?;
-    let lines = payload["lines"].as_array().ok_or_else(|| refused("protected journals require a line list"))?;
-    let mut meter = limits.map(|limits| JournalAmountMeter::start(limits, lines.len())).transpose()?;
+    let lines = payload["lines"]
+        .as_array()
+        .ok_or_else(|| refused("protected journals require a line list"))?;
+    let mut meter = limits
+        .map(|limits| JournalAmountMeter::start(limits, lines.len()))
+        .transpose()?;
     inspect_journal_amounts(lines, digits, reject_unsupported_selectors, |operand| {
         if let Some(meter) = &mut meter {
             meter.operand(operand.len())?;

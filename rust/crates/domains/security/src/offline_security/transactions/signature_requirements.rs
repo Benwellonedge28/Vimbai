@@ -5,12 +5,16 @@ use vimbai_store::{read::refused, StoreError};
 
 use crate::{
     access_evidence::integrity::verification::verify_with_key,
-    cryptographic_policy::{domain_separation::DocumentPurpose, hashing_requirements, provider_requirements},
+    cryptographic_policy::{
+        domain_separation::DocumentPurpose, hashing_requirements, provider_requirements,
+    },
     synchronisation_security::downgrade_protection,
     transaction_security::{context_binding, validation},
 };
 
-use super::super::permissions::{lease::VerifiedLease, restrictions::LeaseRestrictions, scope::JournalOperation};
+use super::super::permissions::{
+    lease::VerifiedLease, restrictions::LeaseRestrictions, scope::JournalOperation,
+};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -27,9 +31,16 @@ pub(super) struct Submission {
 }
 
 pub(super) fn verify(
-    raw: &str, public_key: &[u8], lease: &VerifiedLease, limits: &LeaseRestrictions,
+    raw: &str,
+    public_key: &[u8],
+    lease: &VerifiedLease,
+    limits: &LeaseRestrictions,
 ) -> Result<(Submission, String), StoreError> {
-    let envelope = downgrade_protection::parse(raw, limits.submission_bytes, DocumentPurpose::OfflineJournalSubmission)?;
+    let envelope = downgrade_protection::parse(
+        raw,
+        limits.submission_bytes,
+        DocumentPurpose::OfflineJournalSubmission,
+    )?;
     let invalid = || refused("invalid signed offline journal command");
     let key = provider_requirements::verification_key(public_key)?;
     if hashing_requirements::public_key_id(&key) != lease.device_key_id() {
@@ -42,5 +53,8 @@ pub(super) fn verify(
         return Err(invalid());
     }
     validation::require_replica_command(lease, limits, submission.operation, &submission.command)?;
-    Ok((submission, hashing_requirements::signed_payload_revision(payload)))
+    Ok((
+        submission,
+        hashing_requirements::signed_payload_revision(payload),
+    ))
 }

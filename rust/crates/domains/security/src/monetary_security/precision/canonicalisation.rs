@@ -7,7 +7,10 @@ use vimbai_store::{amounts::WIRE_AMOUNT_SCALE, StoreError};
 
 use super::{precision_loss, scale_validation};
 
-pub(crate) fn canonical_policy_amount(amount: &Money, digit_budget: NonZeroUsize) -> Result<String, StoreError> {
+pub(crate) fn canonical_policy_amount(
+    amount: &Money,
+    digit_budget: NonZeroUsize,
+) -> Result<String, StoreError> {
     precision_loss::require_exact_wire_value(amount)?;
     let decimal = amount.to_fixed(WIRE_AMOUNT_SCALE);
     let canonical = if decimal.contains('.') {

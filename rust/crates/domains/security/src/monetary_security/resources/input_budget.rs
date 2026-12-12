@@ -27,7 +27,10 @@ impl JournalAmountMeter {
         }
         let mut work = limits.max_scan_work.get();
         computational_budget::charge(&mut work, lines)?;
-        Ok(Self { operand_bytes: limits.max_operand_bytes.get(), work })
+        Ok(Self {
+            operand_bytes: limits.max_operand_bytes.get(),
+            work,
+        })
     }
 
     pub(crate) fn operand(&mut self, bytes: usize) -> Result<(), StoreError> {

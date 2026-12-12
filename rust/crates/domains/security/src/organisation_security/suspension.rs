@@ -11,10 +11,15 @@ pub(crate) fn validate(suspended: Option<&str>, owner: Option<&str>) -> Result<(
     Ok(())
 }
 
-pub(crate) fn require_active(suspended: Option<&str>, owner: Option<&str>) -> Result<(), StoreError> {
+pub(crate) fn require_active(
+    suspended: Option<&str>,
+    owner: Option<&str>,
+) -> Result<(), StoreError> {
     validate(suspended, owner)?;
     if suspended.is_some() {
-        return Err(StoreError::Forbidden("security.quarantine.organisation".into()));
+        return Err(StoreError::Forbidden(
+            "security.quarantine.organisation".into(),
+        ));
     }
     Ok(())
 }

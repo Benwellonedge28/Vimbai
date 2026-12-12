@@ -4,7 +4,14 @@ use std::collections::BTreeMap;
 
 use vimbai_store::{read::refused, StoreError};
 
-use super::{lifecycle::{destruction_requirements::{self, RetentionInventory}, rotation_requirements}, security_domains::KeyDomain, signing_keys::PublicationKey};
+use super::{
+    lifecycle::{
+        destruction_requirements::{self, RetentionInventory},
+        rotation_requirements,
+    },
+    security_domains::KeyDomain,
+    signing_keys::PublicationKey,
+};
 
 pub struct BookKeys {
     domain: KeyDomain,
@@ -13,7 +20,8 @@ pub struct BookKeys {
 
 impl BookKeys {
     pub fn from_trusted_configuration(
-        domain: KeyDomain, keys: impl IntoIterator<Item = PublicationKey>,
+        domain: KeyDomain,
+        keys: impl IntoIterator<Item = PublicationKey>,
     ) -> Result<Self, StoreError> {
         let mut indexed = BTreeMap::new();
         for key in keys {
@@ -24,7 +32,10 @@ impl BookKeys {
         if indexed.is_empty() {
             return Err(refused("missing security publication key configuration"));
         }
-        Ok(Self { domain, keys: indexed })
+        Ok(Self {
+            domain,
+            keys: indexed,
+        })
     }
 
     pub fn domain(&self) -> &KeyDomain {
@@ -32,7 +43,11 @@ impl BookKeys {
     }
 
     /// Validate the declared rotation before replacing trusted host configuration.
-    pub fn require_rotation(&self, previous_id: &str, successor_id: &str) -> Result<(), StoreError> {
+    pub fn require_rotation(
+        &self,
+        previous_id: &str,
+        successor_id: &str,
+    ) -> Result<(), StoreError> {
         rotation_requirements::require_continuity(self.get(previous_id)?, self.get(successor_id)?)
     }
 
@@ -43,12 +58,16 @@ impl BookKeys {
 
     /// Keep external ledger attestations independent of the policy publisher.
     pub fn require_separate_checkpoint_key(&self, spki_der: &[u8]) -> Result<(), StoreError> {
-        super::provider_requirements::PublicationTrust::Book(self).require_independent_checkpoint_key(spki_der)
+        super::provider_requirements::PublicationTrust::Book(self)
+            .require_independent_checkpoint_key(spki_der)
     }
 
     /// Check retention and active dependencies before removing a trust anchor.
     pub fn require_destruction_eligibility(
-        &self, key_id: &str, inventory: RetentionInventory<'_>, now: u64,
+        &self,
+        key_id: &str,
+        inventory: RetentionInventory<'_>,
+        now: u64,
     ) -> Result<(), StoreError> {
         destruction_requirements::require_eligible(self.get(key_id)?, inventory, now)
     }
@@ -62,6 +81,8 @@ impl BookKeys {
     }
 
     pub(super) fn get(&self, id: &str) -> Result<&PublicationKey, StoreError> {
-        self.keys.get(id).ok_or_else(|| refused("untrusted security publication key"))
+        self.keys
+            .get(id)
+            .ok_or_else(|| refused("untrusted security publication key"))
     }
 }
