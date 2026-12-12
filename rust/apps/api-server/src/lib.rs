@@ -21,6 +21,13 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 pub mod accounting_book;
+mod offline_staging;
+mod device_quarantine;
+mod protected_sharing;
+mod journal_trust;
+mod journal_read;
+mod journal_delegation;
+mod journal_workflow;
 pub mod accounting_standards;
 
 pub mod idempotency;
@@ -934,13 +941,45 @@ pub fn governed_router() -> Router {
 /// Every server this repository ships serves through here rather than calling `limits::govern` with its own idea of the
 /// numbers, so a laptop, a cluster node and a sync server are all bounded by the same door read from the same variables.
 pub fn governed(router: Router) -> Router {
-    limits::govern(router, limits::Limits::from_env())
+    limits::govern_deployed(router, limits::Limits::from_env())
 }
 
 pub fn router() -> Router {
     let graph = records::from_env();
     start_broker(graph.clone());
     routed(graph)
+}
+
+/// Build the on-device router and optionally mount its replica staging endpoint.
+pub fn local_router(loopback: bool) -> Result<Router, store::StoreError> {
+    let staging = offline_staging::StagingHost::from_environment(loopback)?;
+    let graph = records::from_env();
+    let extra = match (graph.as_ref(), staging) {
+        (Some(graph), Some(host)) => Some(offline_staging::router(graph.clone(), host)),
+        _ => None,
+    };
+    start_broker(graph.clone());
+    let router = routed(graph);
+    Ok(match extra {
+        Some(routes) => router.merge(routes),
+        None => router,
+    })
+}
+
+/// Mount authenticated replica confirmation only on an explicitly configured authority process.
+pub fn authoritative_router(loopback: bool) -> Result<Router, store::StoreError> {
+    let configuration = offline_staging::StagingHost::confirmation_from_environment(loopback)?;
+    let graph = records::from_env();
+    let extra = match (graph.as_ref(), configuration) {
+        (Some(graph), Some(host)) => Some(offline_staging::confirmation_router(graph.clone(), host)),
+        _ => None,
+    };
+    start_broker(graph.clone());
+    let router = routed(graph);
+    Ok(match extra {
+        Some(routes) => router.merge(routes),
+        None => router,
+    })
 }
 
 /// Start this pod's consumer: every event the bus publishes reaches this process's sockets from here.
@@ -1039,14 +1078,16 @@ pub fn routed(graph: Option<records::GraphHandle>) -> Router {
     // hold no records, so there is nothing there for a Book to protect.
     match graph {
         Some(graph) => {
-            // the tenancy gate decides whether the caller may touch the Book at all; the idempotency layer sits inside
-            // it, so a repeat is only recognised once the caller has been allowed through and cannot be used to probe a
-            // Book the caller cannot open
-            let guarded = pagination::guard(tenancy_gate::guard(
-                idempotency::guard(records::router(graph.clone()), graph.clone()),
-                graph,
-            ));
-            calculations.merge(guarded)
+            // Each route family checks Book authority before reaching its replay cache.
+            let legacy = tenancy_gate::guard(
+                idempotency::guard(
+                    records::router_without_book_security(graph.clone()),
+                    graph.clone(),
+                ),
+                graph.clone(),
+            );
+            let security = records::book_security_router(graph, true);
+            calculations.merge(pagination::guard(legacy.merge(security)))
         }
         None => calculations,
     }

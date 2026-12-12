@@ -3275,6 +3275,7 @@ dependencies = [
  "indexmap",
  "serde",
  "serde_json",
+ "vimbai_common",
 ]
 
 [[package]]
@@ -3304,6 +3305,7 @@ dependencies = [
  "chrono",
  "futures-util",
  "getrandom 0.2.17",
+ "p256",
  "postgres",
  "serde",
  "serde_json",
@@ -3885,8 +3887,14 @@ dependencies = [
 name = "vimbai_service_security"
 version = "0.1.0"
 dependencies = [
+ "base64",
+ "p256",
+ "ring",
+ "serde",
  "serde_json",
+ "vimbai_abac",
  "vimbai_common",
+ "vimbai_rbac",
  "vimbai_store",
 ]
 

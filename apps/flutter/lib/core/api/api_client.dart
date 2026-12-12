@@ -105,6 +105,38 @@ class ApiClient {
     return _guard(() => transport.post(url, headers: headers, body: body));
   }
 
+  /// Send a request bearing an origin-specific credential.
+  /// Redirects are refused by the caller and credentials stay out of the
+  /// shared session-renewal hook. Response bodies are bounded as they arrive.
+  Future<http.Response> postBoundedNoRedirect(
+    Uri url, {
+    required Map<String, String> headers,
+    required String body,
+    required int maximumResponseBytes,
+  }) {
+    if (maximumResponseBytes <= 0) {
+      throw ArgumentError.value(maximumResponseBytes, 'maximumResponseBytes');
+    }
+    final abort = Completer<void>();
+    return _guard(() async {
+      final request = http.AbortableRequest('POST', url, abortTrigger: abort.future)
+        ..followRedirects = false
+        ..headers.addAll(headers)
+        ..body = body;
+      final response = await transport.send(request);
+      final bytes = <int>[];
+      await for (final chunk in response.stream) {
+        if (chunk.length > maximumResponseBytes - bytes.length) {
+          throw const FormatException('Offline sync response exceeds its size budget');
+        }
+        bytes.addAll(chunk);
+      }
+      return http.Response.bytes(bytes, response.statusCode, headers: response.headers);
+    }).whenComplete(() {
+      abort.complete();
+    });
+  }
+
   Future<http.Response> put(
     Uri url, {
     Map<String, String>? headers,

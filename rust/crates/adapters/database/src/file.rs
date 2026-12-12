@@ -12,7 +12,9 @@ use std::sync::Mutex;
 use serde_json::Value;
 
 use crate::fake::MemoryGraph;
-use crate::{BookScope, Graph, RecordKind, StoreError};
+use crate::{
+    check_revision_deadline, BookScope, BookTextQuery, Graph, RecordKind, RevisionWrite, StoreError,
+};
 
 pub struct FileGraph {
     held: MemoryGraph,
@@ -49,12 +51,8 @@ impl FileGraph {
         self.held.snapshot()
     }
 
-    fn write_out(&self) -> Result<(), StoreError> {
-        let _only_one = self
-            .writing
-            .lock()
-            .expect("the write lock is never poisoned");
-        let text = self.held.snapshot().to_string();
+    fn write_out(&self, snapshot: &Value, deadline: Option<u64>) -> Result<(), StoreError> {
+        let text = snapshot.to_string();
         let temporary = self.path.with_extension("writing");
         if let Some(parent) = self.path.parent() {
             std::fs::create_dir_all(parent).map_err(|error| {
@@ -70,6 +68,7 @@ impl FileGraph {
         file.sync_all().map_err(|error| {
             StoreError::Graph(format!("cannot flush {}: {error}", temporary.display()))
         })?;
+        check_revision_deadline(deadline)?;
         std::fs::rename(&temporary, &self.path).map_err(|error| {
             StoreError::Graph(format!("cannot keep {}: {error}", self.path.display()))
         })?;
@@ -92,6 +91,15 @@ impl Graph for FileGraph {
             transactions: false,
         }
     }
+    fn store_list_by_text(
+        &self,
+        kind: RecordKind,
+        scope: &BookScope,
+        query: BookTextQuery<'_>,
+    ) -> Result<Vec<Value>, StoreError> {
+        self.held.store_list_by_text(kind, scope, query)
+    }
+
     fn store_list_after(
         &self,
         kind: RecordKind,
@@ -104,11 +112,59 @@ impl Graph for FileGraph {
 
     fn run(&self, statement: crate::Statement<'_>) -> Result<Vec<Value>, StoreError> {
         let (cypher, params) = statement.into_parts();
-        let rows = self.held.run(crate::Statement::new(cypher, params))?;
-        if changes_something(cypher) {
-            self.write_out()?;
+        if !changes_something(cypher) {
+            return self.held.run(crate::Statement::new(cypher, params));
         }
+        let _writer = self
+            .writing
+            .lock()
+            .expect("the write lock is never poisoned");
+        let rows = self.held.run(crate::Statement::new(cypher, params))?;
+        self.write_out(&self.held.snapshot(), None)?;
         Ok(rows)
+    }
+
+    fn store_create_totp_session(&self, write: crate::totp_session::TotpSessionWrite<'_>) -> Result<(), StoreError> {
+        let _writer = self.writing.lock().expect("the write lock is never poisoned");
+        let staged = MemoryGraph::new();
+        staged.restore(&self.held.snapshot());
+        let deadline = u64::try_from(write.challenge_expires_at)
+            .map_err(|_| StoreError::Forbidden("TOTP authentication challenge is no longer valid".into()))?;
+        staged.store_create_totp_session(write)?;
+        let snapshot = staged.snapshot();
+        self.write_out(&snapshot, Some(deadline))?;
+        self.held.restore(&snapshot);
+        Ok(())
+    }
+
+    fn store_journal_protection_exists(&self, book_id: &str) -> Result<bool, StoreError> {
+        let scope = crate::BookScope::new("", book_id);
+        let id = crate::journal_security::security_authority_head_id(book_id);
+        match self.store_get(crate::SECURITY_AUTHORITY, &scope, &id) {
+            Ok(_) => Ok(true),
+            Err(StoreError::NotFound) => Ok(false),
+            Err(error) => Err(error),
+        }
+    }
+
+    fn store_archive_revision(
+        &self,
+        kind: RecordKind,
+        scope: &BookScope,
+        change: RevisionWrite<'_>,
+    ) -> Result<Value, StoreError> {
+        let _writer = self
+            .writing
+            .lock()
+            .expect("the write lock is never poisoned");
+        let staged = MemoryGraph::new();
+        staged.restore(&self.held.snapshot());
+        let deadline = change.guard.expires_at_unix_seconds;
+        let current = staged.store_archive_revision(kind, scope, change)?;
+        let snapshot = staged.snapshot();
+        self.write_out(&snapshot, deadline)?;
+        self.held.restore(&snapshot);
+        Ok(current)
     }
 
     fn all_edges(&self) -> Result<Vec<(String, String, String)>, StoreError> {
@@ -116,8 +172,12 @@ impl Graph for FileGraph {
     }
 
     fn create_edge(&self, from: &str, label: &str, to: &str) -> Result<(), StoreError> {
+        let _writer = self
+            .writing
+            .lock()
+            .expect("the write lock is never poisoned");
         self.held.create_edge(from, label, to)?;
-        self.write_out()
+        self.write_out(&self.held.snapshot(), None)
     }
 }
 

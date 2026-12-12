@@ -448,6 +448,11 @@ paths:
       responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
     post:
       operationId: postAccountingJournalEntries
+      description: >-
+        A protected Book can require explicit acknowledgement of a policy warning.
+        The service responds with HTTP 422, code security.journal.warning_acknowledgement_required,
+        and an opaque challenge. After acknowledgement, retry the same journal and idempotency key,
+        adding that challenge as security_warning_acknowledgement. Required workflow approval still applies.
       responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
   /accounting/journal-entries/{}:
     parameters:
@@ -1649,6 +1654,11 @@ paths:
       responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
     post:
       operationId: postRecordsAccountingJournalEntries
+      description: >-
+        A protected Book can require explicit acknowledgement of a policy warning.
+        The service responds with HTTP 422, code security.journal.warning_acknowledgement_required,
+        and an opaque challenge. After acknowledgement, retry the same journal and idempotency key,
+        adding that challenge as security_warning_acknowledgement. Required workflow approval still applies.
       responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
   /records/accounting/journal-entries/{}:
     parameters:

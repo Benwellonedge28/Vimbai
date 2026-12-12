@@ -786,6 +786,15 @@ async fn a_second_factor_is_enrolled_from_an_authenticator_app_and_then_asked_fo
         "the second factor finishes the sign-in it was asked for: {body}"
     );
 
+    let sessions = vimbai_store::PlatformRecords::new(graph.as_ref(), vimbai_store::AUTHENTICATED_SESSION)
+        .matching("actor_id", &id, 10).unwrap();
+    assert_eq!(sessions.iter().filter(|row| row["mfa_verified_at"].is_i64()).count(), 1);
+    let account = vimbai_store::PlatformRecords::new(graph.as_ref(), vimbai_store::RecordKind::new("Account", "OWNS_ACCOUNT"))
+        .get(&id).unwrap().unwrap();
+    assert_eq!(account["mfa_last_step"], json!(later / mfa::totp::STEP_SECONDS));
+    let session = sessions.iter().find(|row| row["mfa_verified_at"].is_i64()).unwrap();
+    assert!(mfa::durable_session::recent_totp_expiry(session, &account, now() as i64, 60).is_some());
+
     // turning it off needs a code from it, so an unlocked phone is not enough
     let token = body["access_token"].as_str().unwrap().to_string();
     let (status, _) = call(

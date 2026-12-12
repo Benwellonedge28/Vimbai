@@ -32,6 +32,7 @@ import 'package:uuid/uuid.dart';
 import 'package:vimbai_mobile_client/features/books/models/book_models.dart';
 import 'package:vimbai_mobile_client/app/config.dart';
 import 'package:vimbai_mobile_client/features/books/data/book_context.dart';
+import 'package:vimbai_mobile_client/features/books/data/offline_journal_delivery.dart';
 
 /// An invitation that was accepted but left this phone unable to read the Book.
 ///
@@ -79,6 +80,28 @@ class BookSyncService {
   final Uuid _uuid = const Uuid();
   Database? _metaDb; // book registry + keys
   final Map<String, Database> _bookDbs = {};
+
+  final Map<String, ({
+    OfflineJournalDelivery delivery,
+    String deviceId,
+    String? leaseDigest,
+  })> _journalDeliveries = {};
+
+  /// Bind a provisioned shared Book to its replica and authority sessions.
+  void configureOfflineJournalDelivery({
+    required String bookId,
+    required String deviceId,
+    required OfflineJournalDelivery delivery,
+    String? leaseDigest,
+  }) {
+    _journalDeliveries[bookId] = (
+      delivery: delivery, deviceId: deviceId, leaseDigest: leaseDigest,
+    );
+  }
+
+  void removeOfflineJournalDelivery(String bookId) {
+    _journalDeliveries.remove(bookId);
+  }
 
   // -- registry ----------------------------------------------------------
 
@@ -928,6 +951,27 @@ class BookSyncService {
   /// Push all pending entries for a Book, then pull everything new.
   /// Returns (pushed, pulled).
   Future<Map<String, int>> syncBook(String bookId) async {
+    final journal = _journalDeliveries[bookId];
+    var delivery = <String, int>{};
+    if (journal != null) {
+      try {
+        final confirmed = await journal.delivery.deliver(
+          bookId: bookId, deviceId: journal.deviceId, leaseDigest: journal.leaseDigest,
+        );
+        delivery = {'offline_confirmed': confirmed};
+      } on OfflineJournalDeliveryException {
+        delivery = {'offline_confirmation_deferred': 1};
+      } on OfflineException {
+        delivery = {'offline_confirmation_deferred': 1};
+      } on FormatException {
+        delivery = {'offline_confirmation_deferred': 1};
+      }
+    }
+    final existing = await _syncBookEntries(bookId);
+    return {...existing, ...delivery};
+  }
+
+  Future<Map<String, int>> _syncBookEntries(String bookId) async {
     final meta = await _meta();
     final rows = await meta.query(
       'registry',
@@ -941,7 +985,7 @@ class BookSyncService {
     final localSeq = (row['local_seq'] as num?)?.toInt() ?? 0;
     if (deviceId.isEmpty) {
       await _ensureDevice(bookId);
-      return syncBook(bookId);
+      return _syncBookEntries(bookId);
     }
     final db = await _bookDb(bookId);
 

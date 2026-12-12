@@ -82,6 +82,13 @@ paths:
     get:
       operationId: getZeroTrustDataAttemptsUser
       responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
+  /zero-trust-data/attempts/{}/evidence:
+    parameters:
+      - $ref: "#/components/parameters/BookId"
+    get:
+      operationId: getZeroTrustDataAttemptsEvidence
+      description: Verify one scoped simulation attempt and return a redacted summary. The optional expected_sha256 query parameter checks an independently retained digest.
+      responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "409": { description: Evidence is unsealed or did not match. }, "422": { $ref: "#/components/responses/Refused" } }
   /zero-trust-data/evaluate:
     parameters:
       - $ref: "#/components/parameters/BookId"
@@ -105,4 +112,28 @@ paths:
       responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
     delete:
       operationId: deleteZeroTrustDataPolicies
+      responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
+  /zero-trust-data/policies/{}/proposals:
+    parameters:
+      - $ref: "#/components/parameters/BookId"
+    post:
+      operationId: postZeroTrustDataPoliciesProposals
+      responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
+  /zero-trust-data/policies/{}/proposals/{}:
+    parameters:
+      - $ref: "#/components/parameters/BookId"
+    get:
+      operationId: getZeroTrustDataPoliciesProposals
+      responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
+  /zero-trust-data/policies/{}/proposals/{}/approve:
+    parameters:
+      - $ref: "#/components/parameters/BookId"
+    post:
+      operationId: postZeroTrustDataPoliciesProposalsApprove
+      responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
+  /zero-trust-data/policies/{}/revisions:
+    parameters:
+      - $ref: "#/components/parameters/BookId"
+    get:
+      operationId: getZeroTrustDataPoliciesRevisions
       responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }

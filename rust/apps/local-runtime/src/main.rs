@@ -67,7 +67,8 @@ async fn serve(options: Options) {
         options.profile,
         options.data_dir.display()
     );
-    let engine = api::router();
+    let engine = api::local_router(address.ip().is_loopback())
+        .unwrap_or_else(|error| panic!("cannot configure local runtime: {error}"));
     // The profile decides which prefixes this machine serves, and everything it does not serve is refused rather than
     // forwarded: a core install answers the bookkeeping loop and says so, and `--profile full` answers every address the
     // cluster gateway routes. Before this, both answered all of them and only `/health` knew the difference.

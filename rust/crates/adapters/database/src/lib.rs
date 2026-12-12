@@ -29,18 +29,36 @@ pub mod amounts;
 pub mod choose;
 /// Moving records between stores: the thing that makes the store trait worth having.
 pub(crate) mod columns;
+mod access_attempt;
+mod authority_records;
 pub mod dump;
 /// A graph that records what it was asked and answers from a script, for the tests of the crates
 /// that sit on this one.
 #[doc(hidden)]
 pub mod fake;
 pub mod file;
+pub mod journal_admission;
+pub mod journal_security;
+mod journal_review;
+pub mod journal_reversal;
+pub mod protected_period;
+pub mod protected_ledger_read;
+pub mod protected_reporting;
+pub mod protected_book_sharing;
+pub mod protected_reconciliation;
+pub mod offline_journal;
+pub mod offline_confirmation;
+pub mod replica_receipt;
+pub mod delegation_usage;
 pub mod migrations;
 pub mod neo4j_client;
 pub mod postgres;
 pub mod query;
 pub mod read;
 pub mod shared;
+pub mod totp_session;
+pub mod sync_device;
+pub mod device_quarantine;
 pub mod sqlite;
 pub mod write;
 
@@ -100,6 +118,90 @@ impl RecordKind {
     }
 }
 
+/// A Book-scoped text query. Matching and ordering happen before the limit in a single read.
+#[derive(Clone, Copy, Debug)]
+pub struct BookTextQuery<'a> {
+    /// Exact, optional match against a stored text field.
+    pub equals: Option<(&'static str, &'a str)>,
+    /// Exclude records carrying this property.
+    pub missing: Option<&'static str>,
+    /// Text field used to order the result, with id as the tie-breaker.
+    pub order_by: &'static str,
+    pub descending: bool,
+    /// Exclusive id cursor when walking the collection in ascending id order.
+    pub after_id: Option<&'a str>,
+    pub limit: usize,
+}
+
+impl BookTextQuery<'_> {
+    fn validate(self) -> Result<i64, StoreError> {
+        columns::checked_property(self.order_by)?;
+        if let Some(key) = self.missing {
+            columns::checked_property(key)?;
+        }
+        if let Some((property, _)) = self.equals {
+            columns::checked_property(property)?;
+        }
+        if self.after_id.is_some() && (self.order_by != "id" || self.descending) {
+            return Err(StoreError::Invalid(
+                "a cursor requires ascending id order".into(),
+            ));
+        }
+        i64::try_from(self.limit)
+            .map_err(|_| StoreError::Invalid("record limit is out of range".into()))
+    }
+
+    fn direction(self) -> &'static str {
+        if self.descending {
+            "DESC"
+        } else {
+            "ASC"
+        }
+    }
+}
+
+/// Revision precondition and optional deadline for a scoped archive write.
+pub struct RevisionGuard<'a> {
+    pub expected_revision: &'a str,
+    pub expires_at_unix_seconds: Option<u64>,
+}
+
+/// Check a write deadline using the same server clock through each provider.
+pub fn check_revision_deadline(deadline: Option<u64>) -> Result<(), StoreError> {
+    if let Some(deadline) = deadline {
+        let now = vimbai_common::clock::unix_seconds().ok_or_else(|| {
+            StoreError::Graph("system clock unavailable for revision expiry".into())
+        })?;
+        if now >= deadline {
+            return Err(StoreError::Conflict("policy proposal expired".into()));
+        }
+    }
+    Ok(())
+}
+
+/// A scoped compare-and-archive write prepared by [`Records::archive_revision`].
+pub struct RevisionWrite<'a> {
+    id: &'a str,
+    guard: RevisionGuard<'a>,
+    patch: Map<String, Value>,
+    archive_kind: RecordKind,
+    archive: Value,
+}
+
+impl RevisionWrite<'_> {
+    fn apply(&self, current: &mut Value) -> Result<(), StoreError> {
+        check_revision_deadline(self.guard.expires_at_unix_seconds)?;
+        if read::field(current, "revision") != self.guard.expected_revision {
+            return Err(StoreError::Conflict("record revision changed".into()));
+        }
+        let properties = current
+            .as_object_mut()
+            .ok_or_else(|| StoreError::Graph("invalid stored record".into()))?;
+        properties.extend(self.patch.clone());
+        Ok(())
+    }
+}
+
 /// The records absorption-costing-service used to own.
 /// A request claim: the record that makes a retried write happen once.
 ///
@@ -107,6 +209,103 @@ impl RecordKind {
 /// the store has a door for removing one.
 pub const IDEMPOTENCY_CLAIM: RecordKind =
     RecordKind::new("IdempotencyClaim", "OWNS_IDEMPOTENCY_CLAIM");
+
+/// Current Book security policy, including its retirement marker.
+pub const ACCESS_POLICY: RecordKind = RecordKind::new("AccessPolicy", "OWNS_ACCESS_POLICY");
+/// Superseded Book security policy snapshot.
+pub const ACCESS_POLICY_REVISION: RecordKind =
+    RecordKind::new("AccessPolicyRevision", "OWNS_ACCESS_POLICY_REVISION");
+/// Administrator proposal tied to an exact Book security policy revision.
+pub const ACCESS_POLICY_PROPOSAL: RecordKind =
+    RecordKind::new("AccessPolicyProposal", "OWNS_ACCESS_POLICY_PROPOSAL");
+/// A recorded review of an exact proposal revision.
+pub const ACCESS_POLICY_APPROVAL_VOTE: RecordKind = RecordKind::new(
+    "AccessPolicyApprovalVote",
+    "OWNS_ACCESS_POLICY_APPROVAL_VOTE",
+);
+/// Book security simulation and its evaluated policy revisions.
+pub const ACCESS_ATTEMPT: RecordKind = RecordKind::new("AccessAttempt", "OWNS_ACCESS_ATTEMPT");
+
+/// Active signed protection snapshot. A Book has one addressable head.
+pub const SECURITY_AUTHORITY: RecordKind = RecordKind::new(
+    "SecurityAuthority", "OWNS_SECURITY_AUTHORITY",
+);
+/// Immutable predecessor of a signed protection snapshot.
+pub const SECURITY_AUTHORITY_REVISION: RecordKind = RecordKind::new(
+    "SecurityAuthorityRevision", "OWNS_SECURITY_AUTHORITY_REVISION",
+);
+
+pub const SYNC_DEVICE: RecordKind = RecordKind::new("SyncDevice", "OWNS_SYNC_DEVICE");
+pub const DEVICE_QUARANTINE_EVIDENCE: RecordKind = RecordKind::new(
+    "DeviceQuarantineEvidence", "OWNS_DEVICE_QUARANTINE_EVIDENCE",
+);
+
+/// A durable access session issued by the identity platform.
+pub const AUTHENTICATED_SESSION: RecordKind =
+    RecordKind::new("AuthenticatedSession", "OWNS_AUTHENTICATED_SESSION");
+
+/// Security evidence committed atomically with a protected journal.
+pub const JOURNAL_SECURITY_EVIDENCE: RecordKind = RecordKind::new(
+    "JournalSecurityEvidence", "OWNS_JOURNAL_SECURITY_EVIDENCE",
+);
+
+/// Bounded server-issued challenge for a single delegated journal command.
+pub const DELEGATION_JOURNAL_CHALLENGE: RecordKind = RecordKind::new(
+    "DelegationJournalChallenge", "OWNS_DELEGATION_JOURNAL_CHALLENGE",
+);
+
+/// Scoped quota counters and immutable command-nonce consumption evidence.
+pub const DELEGATION_QUOTA_COUNTER: RecordKind = RecordKind::new(
+    "DelegationQuotaCounter", "OWNS_DELEGATION_QUOTA_COUNTER",
+);
+pub const DELEGATION_USE_RECEIPT: RecordKind = RecordKind::new(
+    "DelegationUseReceipt", "OWNS_DELEGATION_USE_RECEIPT",
+);
+
+/// Authoritative receipts and latest head for reconciled device submissions.
+pub const OFFLINE_CONFIRMATION: RecordKind = RecordKind::new(
+    "OfflineJournalConfirmation", "OWNS_OFFLINE_JOURNAL_CONFIRMATION",
+);
+pub const OFFLINE_CONFIRMATION_HEAD: RecordKind = RecordKind::new(
+    "OfflineJournalConfirmationHead", "OWNS_OFFLINE_JOURNAL_CONFIRMATION_HEAD",
+);
+
+/// Verified authoritative receipt applied to one replica record.
+pub const OFFLINE_REPLICA_RECEIPT: RecordKind = RecordKind::new(
+    "OfflineReplicaReceipt", "OWNS_OFFLINE_REPLICA_RECEIPT",
+);
+
+/// Durable provisional submissions and their replica checkpoints.
+pub const OFFLINE_JOURNAL_PENDING: RecordKind = RecordKind::new(
+    "OfflineJournalPending", "OWNS_OFFLINE_JOURNAL_PENDING",
+);
+pub const OFFLINE_JOURNAL_HEAD: RecordKind = RecordKind::new(
+    "OfflineJournalHead", "OWNS_OFFLINE_JOURNAL_HEAD",
+);
+pub const OFFLINE_JOURNAL_CLOCK: RecordKind = RecordKind::new(
+    "OfflineJournalClock", "OWNS_OFFLINE_JOURNAL_CLOCK",
+);
+
+/// Durable evidence for an authorised accounting period transition.
+pub const RECONCILIATION_SECURITY_EVIDENCE: RecordKind = RecordKind::new(
+    "ReconciliationSecurityEvidence", "OWNS_RECONCILIATION_SECURITY_EVIDENCE",
+);
+pub const PERIOD_SECURITY_EVIDENCE: RecordKind = RecordKind::new(
+    "PeriodSecurityEvidence", "OWNS_PERIOD_SECURITY_EVIDENCE",
+);
+
+/// Immutable, single-use record of a workflow approval consumed with a journal.
+pub const JOURNAL_APPROVAL_CONSUMPTION: RecordKind = RecordKind::new(
+    "JournalApprovalConsumption", "OWNS_JOURNAL_APPROVAL_CONSUMPTION",
+);
+
+/// A protected workflow request and append-only reviewer decisions.
+pub const PROTECTED_WORKFLOW_INSTANCE: RecordKind = RecordKind::new(
+    "ProtectedWorkflowInstance", "OWNS_PROTECTED_WORKFLOW_INSTANCE",
+);
+pub const PROTECTED_WORKFLOW_VOTE: RecordKind = RecordKind::new(
+    "ProtectedWorkflowVote", "OWNS_PROTECTED_WORKFLOW_VOTE",
+);
 
 pub const PRODUCT_COST: RecordKind = RecordKind::new("ProductCost", "OWNS_PRODUCT_COST");
 pub const OVERHEAD_ABSORPTION: RecordKind =
@@ -448,6 +647,7 @@ enum FamilyWrite<'a> {
         unique_reference: bool,
         draft: Option<&'a Value>,
         receipt: Option<&'a PostingReceipt>,
+        security: Option<&'a journal_security::JournalSecurityGuard>,
     },
 }
 
@@ -1546,6 +1746,9 @@ pub trait Graph {
         draft: Option<&Value>,
         receipt: Option<PostingReceipt>,
     ) -> Result<Value, StoreError> {
+        if self.store_journal_protection_exists(&scope.book_id)? {
+            return Err(StoreError::Forbidden("Book requires protected journal authorisation".into()));
+        }
         if receipt.is_some() {
             return Err(StoreError::Graph(
                 "This store cannot commit a posting receipt atomically.".into(),
@@ -1559,6 +1762,123 @@ pub trait Graph {
             self.store_delete(JOURNAL_DRAFT, scope, read::field(draft, "id"))?;
         }
         Ok(posted)
+    }
+
+    /// Capture report inputs in one bounded statement after validating the live disclosure fence.
+    fn store_protected_report(
+        &self, _scope: &BookScope, _read: protected_reporting::ReportRead<'_>,
+        _security: &journal_security::JournalSecurityGuard,
+    ) -> Result<Vec<(String, Value)>, StoreError> {
+        Err(StoreError::Graph("protected reporting requires a native disclosure transaction".into()))
+    }
+
+    /// Verify authority and admission and read the selected ledger rows in one transaction.
+    fn store_read_protected_ledger(
+        &self, _scope: &BookScope, _read: protected_ledger_read::LedgerRead<'_>,
+        _security: &journal_security::JournalSecurityGuard,
+    ) -> Result<Vec<Value>, StoreError> {
+        Err(StoreError::Graph("protected ledger disclosure requires a native transaction".into()))
+    }
+
+    /// Read one in-scope provisional submission under the replica's authority fence.
+    fn store_next_offline_submission(
+        &self, _scope: &BookScope, _query: offline_journal::OfflineOutbox<'_>,
+        _security: &journal_security::JournalSecurityGuard,
+    ) -> Result<Option<Value>, StoreError> {
+        Err(StoreError::Graph("offline outbox requires native transaction support".into()))
+    }
+
+    /// Apply the confirmation without posting a journal in the replica.
+    fn store_apply_offline_receipt(
+        &self, _scope: &BookScope, _receipt: replica_receipt::ReceiptApplication<'_>,
+        _security: &journal_security::JournalSecurityGuard,
+    ) -> Result<replica_receipt::AppliedReceipt, StoreError> {
+        Err(StoreError::Graph("offline receipt application requires native transaction support".into()))
+    }
+
+    /// Hold the provisional command, sequence and clock anchor in one native commit.
+    fn store_stage_offline_journal(
+        &self, _scope: &BookScope, _stage: offline_journal::OfflineStage<'_>,
+        _security: &journal_security::JournalSecurityGuard,
+    ) -> Result<offline_journal::OfflineStageReceipt, StoreError> {
+        Err(StoreError::Graph("offline journal staging requires native transaction support".into()))
+    }
+
+    /// Run the accounting calculation under the native reconciliation transaction.
+    fn store_save_protected_reconciliation(
+        &self, _scope: &BookScope, _write: protected_reconciliation::ReconciliationWrite<'_>,
+        _calculate: &mut protected_reconciliation::CalculateReconciliation<'_>,
+    ) -> Result<Value, StoreError> {
+        Err(StoreError::Graph("protected reconciliation requires a native transaction".into()))
+    }
+
+    /// Atomically quarantine a registered Book device with its security evidence.
+    fn store_invite_protected_member(
+        &self, _scope: &BookScope, _invitation: protected_book_sharing::Invitation<'_>,
+    ) -> Result<Value, StoreError> {
+        Err(StoreError::Forbidden("protected invitations require a transactional Book backend".into()))
+    }
+
+    fn store_quarantine_device(
+        &self, _scope: &BookScope, _command: device_quarantine::DeviceQuarantine<'_>,
+    ) -> Result<Value, StoreError> {
+        Err(StoreError::Graph("device quarantine requires native transaction support".into()))
+    }
+
+    /// Change a period and record the authorised effect in a single transaction.
+    fn store_change_protected_period(
+        &self, _scope: &BookScope, _change: protected_period::PeriodChange<'_>,
+    ) -> Result<Value, StoreError> {
+        Err(StoreError::Graph("protected period changes require native transaction support".into()))
+    }
+
+    /// Whether this provider holds an enabled protected journal authority.
+    fn store_journal_protection_exists(&self, _book_id: &str) -> Result<bool, StoreError> {
+        Ok(false)
+    }
+
+    /// Commit a journal with security preconditions and evidence in the same write.
+    fn store_append_protected_journal(
+        &self,
+        _scope: &BookScope,
+        _props: Value,
+        _lines: Vec<Value>,
+        _unique_reference: bool,
+        _security: &journal_security::JournalSecurityGuard,
+    ) -> Result<Value, StoreError> {
+        Err(StoreError::Graph("this store cannot commit a protected journal atomically".into()))
+    }
+
+    /// Check live hosted review evidence before releasing an approval proof.
+    fn store_check_hosted_journal_review(
+        &self,
+        _scope: &BookScope,
+        _security: &journal_security::JournalSecurityGuard,
+    ) -> Result<(), StoreError> {
+        Err(StoreError::Graph("hosted journal reviews require native transaction support".into()))
+    }
+
+    /// Resolve a previously committed protected effect under the same authority lock.
+    fn store_recover_protected_journal(
+        &self,
+        _scope: &BookScope,
+        _security: &journal_security::JournalSecurityGuard,
+    ) -> Result<Option<Value>, StoreError> {
+        Err(StoreError::Graph("this store cannot recover a protected journal atomically".into()))
+    }
+
+    fn store_create_protected_workflow(
+        &self, _kind: RecordKind, _scope: &BookScope, _record: Value,
+        _security: &journal_security::JournalSecurityGuard,
+    ) -> Result<Value, StoreError> {
+        Err(StoreError::Graph("this store cannot guard workflow writing".into()))
+    }
+
+    fn store_get_protected_workflow(
+        &self, _kind: RecordKind, _scope: &BookScope, _id: &str,
+        _security: &journal_security::JournalSecurityGuard,
+    ) -> Result<Value, StoreError> {
+        Err(StoreError::Graph("this store cannot guard workflow reading".into()))
     }
 
     /// One record and the children it owns.
@@ -1635,6 +1955,40 @@ pub trait Graph {
         Ok(rows.into_iter().map(unwrap_node).collect())
     }
 
+    /// Read an ordered, filtered slice from one Book.
+    fn store_list_by_text(
+        &self,
+        kind: RecordKind,
+        scope: &BookScope,
+        query: BookTextQuery<'_>,
+    ) -> Result<Vec<Value>, StoreError> {
+        let limit = query.validate()?;
+        let mut params = scope.params();
+        params["limit"] = json!(limit);
+        let mut filter = String::from("x.book_id = $book_id");
+        if let Some((property, value)) = query.equals {
+            filter.push_str(&format!(" AND x.{property} = $value"));
+            params["value"] = json!(value);
+        }
+        if let Some(key) = query.missing {
+            filter.push_str(&format!(" AND x.{key} IS NULL"));
+        }
+        if let Some(after) = query.after_id {
+            filter.push_str(" AND x.id > $after");
+            params["after"] = json!(after);
+        }
+        let direction = query.direction();
+        let order = query.order_by;
+        let cypher = format!(
+            "MATCH (x:{label}) WHERE {filter}
+             RETURN x ORDER BY coalesce(x.{order}, '') {direction}, x.id {direction}
+             LIMIT $limit",
+            label = kind.label
+        );
+        let rows = self.run(Statement::new(&cypher, params))?;
+        Ok(rows.into_iter().map(unwrap_node).collect())
+    }
+
     /// A Book's records with the children each one owns, newest first and bounded.
     fn store_list_with_children(
         &self,
@@ -1682,6 +2036,28 @@ pub trait Graph {
         params["id"] = json!(id);
         params["patch"] = patch;
         self.store_one(&cypher, params)
+    }
+
+    /// Initialise a protection head in one deadline-checked transaction.
+    fn store_initialize_security_authority(
+        &self,
+        _scope: &BookScope,
+        _props: Value,
+        _deadline: u64,
+    ) -> Result<Value, StoreError> {
+        Err(StoreError::Graph("atomic security authority initialization is unavailable".into()))
+    }
+
+    /// Archive the previous revision and advance the current record in one scoped write.
+    fn store_archive_revision(
+        &self,
+        _kind: RecordKind,
+        _scope: &BookScope,
+        _change: RevisionWrite<'_>,
+    ) -> Result<Value, StoreError> {
+        Err(StoreError::Graph(
+            "this store cannot archive revisions atomically".into(),
+        ))
     }
 
     /// Remove a record from a Book. A miss is a miss, not a success.
@@ -1895,6 +2271,11 @@ pub trait Graph {
     // be findable before anybody knows who is asking, and it is the same account in every Book they open. No owner is
     // stamped, no Book is filtered on, and nothing here may be reached for to make an ordinary domain read easier.
 
+    /// Consume a verified TOTP step and create its session in one transaction.
+    fn store_create_totp_session(&self, _write: totp_session::TotpSessionWrite<'_>) -> Result<(), StoreError> {
+        Err(StoreError::Graph("durable TOTP sessions require transaction support".into()))
+    }
+
     /// Write a platform record, ownerless, exactly as given.
     ///
     /// One statement serves both a request and a restore, and the difference between them is the caller's: a request
@@ -2030,6 +2411,40 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
             .store_create(self.kind, scope, Value::Object(std::mem::take(&mut props)))
     }
 
+    /// Create the initial Book protection head. Duplicate IDs conflict.
+    pub fn initialize_security_authority(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        deadline: u64,
+    ) -> Result<Value, StoreError> {
+        if self.kind != SECURITY_AUTHORITY || read::field(fields, "id").is_empty()
+            || read::field(fields, "revision").is_empty()
+        {
+            return Err(StoreError::Invalid("invalid security authority head".into()));
+        }
+        let fields = self.book_fields(scope, fields)?;
+        self.graph.store_initialize_security_authority(scope, Value::Object(fields), deadline)
+    }
+
+    /// Create an append-only workflow record using a live security precondition.
+    pub fn create_protected_workflow(
+        &self, scope: &BookScope, fields: &Value,
+        security: &journal_security::JournalSecurityGuard,
+    ) -> Result<Value, StoreError> {
+        journal_security::require_protected_workflow_kind(self.kind)?;
+        self.graph.store_create_protected_workflow(
+            self.kind, scope, Value::Object(self.book_fields(scope, fields)?), security,
+        )
+    }
+
+    pub fn get_protected_workflow(
+        &self, scope: &BookScope, id: &str, security: &journal_security::JournalSecurityGuard,
+    ) -> Result<Value, StoreError> {
+        journal_security::require_protected_workflow_kind(self.kind)?;
+        self.graph.store_get_protected_workflow(self.kind, scope, id, security)
+    }
+
     /// Store a record together with the children it owns, in ONE statement.
     ///
     /// A child is not a list inside its parent: it is a record of its own, joined to the parent by an edge, so it can
@@ -2060,6 +2475,24 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
         unique_reference: bool,
     ) -> Result<Value, StoreError> {
         self.commit_journal(scope, fields, lines, unique_reference, None, None)
+    }
+
+    /// Append a protected journal using the same integrity and storage checks.
+    pub fn append_protected_journal(
+        &self,
+        scope: &BookScope,
+        fields: &Value,
+        lines: &[Value],
+        unique_reference: bool,
+        security: &journal_security::JournalSecurityGuard,
+    ) -> Result<Value, StoreError> {
+        if journal_predecessor(self.kind, fields).is_none()
+            || read::field(fields, "entry_hash").is_empty()
+        {
+            return Err(read::refused("A journal append requires an integrity stamp."));
+        }
+        let (props, lines) = self.book_family(scope, fields, lines, "entry_id")?;
+        self.graph.store_append_protected_journal(scope, props, lines, unique_reference, security)
     }
 
     /// Replace the matching draft snapshot with a posted journal at the same address.
@@ -2410,6 +2843,15 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
         }
     }
 
+    /// Match and order text records within this Book before taking the requested slice.
+    pub fn list_by_text(
+        &self,
+        scope: &BookScope,
+        query: BookTextQuery<'_>,
+    ) -> Result<Vec<Value>, StoreError> {
+        self.graph.store_list_by_text(self.kind, scope, query)
+    }
+
     /// The lines that moved one account, fetched through the edges rather than by reading every entry in the Book.
     ///
     /// This is what the `DEBITED`/`CREDITED` edges are for: an account's postings are a walk from the account inwards,
@@ -2431,6 +2873,64 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
         let patch = self.clean_fields(fields)?;
         self.graph
             .store_update(self.kind, scope, id, Value::Object(patch))
+    }
+
+    /// Advance a scoped record after comparing its revision and preserving its prior state.
+    pub fn archive_revision(
+        &self,
+        scope: &BookScope,
+        id: &str,
+        expected: &str,
+        patch: &Value,
+        archive_kind: RecordKind,
+        archive: &Value,
+    ) -> Result<Value, StoreError> {
+        self.archive_revision_guarded(
+            scope,
+            id,
+            RevisionGuard {
+                expected_revision: expected,
+                expires_at_unix_seconds: None,
+            },
+            patch,
+            archive_kind,
+            archive,
+        )
+    }
+
+    /// Compare the revision and deadline before committing the change and archive.
+    pub fn archive_revision_guarded(
+        &self,
+        scope: &BookScope,
+        id: &str,
+        guard: RevisionGuard<'_>,
+        patch: &Value,
+        archive_kind: RecordKind,
+        archive: &Value,
+    ) -> Result<Value, StoreError> {
+        let patch = self.clean_fields(patch)?;
+        if patch.contains_key("id")
+            || patch
+                .get("revision")
+                .and_then(Value::as_str)
+                .is_none_or(|revision| revision.is_empty() || revision == guard.expected_revision)
+        {
+            return Err(StoreError::Invalid(
+                "a revision must advance its token and keep its id".into(),
+            ));
+        }
+        let archive = Records::new(self.graph, archive_kind).book_fields(scope, archive)?;
+        self.graph.store_archive_revision(
+            self.kind,
+            scope,
+            RevisionWrite {
+                id,
+                guard,
+                patch,
+                archive_kind,
+                archive: Value::Object(archive),
+            },
+        )
     }
 
     pub fn delete(&self, scope: &BookScope, id: &str) -> Result<(), StoreError> {
