@@ -9,7 +9,7 @@ use std::sync::Mutex;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use crate::{BookScope, Graph, RecordKind, StoreError};
+use crate::{BookScope, BookTextQuery, Graph, RecordKind, RevisionWrite, StoreError};
 
 pub struct FakeGraph {
     rows: RefCell<Vec<Value>>,
@@ -250,6 +250,109 @@ impl Graph for MemoryGraph {
             transactions: false,
         }
     }
+    fn store_create_totp_session(&self, write: crate::totp_session::TotpSessionWrite<'_>) -> Result<(), StoreError> {
+        use crate::read::field;
+        let mut nodes = self.nodes.lock().expect("the memory graph is never poisoned");
+        let session_kind = crate::AUTHENTICATED_SESSION.label;
+        if nodes.iter().any(|node| node.label == session_kind && field(&node.props, "id") == field(write.session, "id")) {
+            return Err(StoreError::Conflict("identity session identifier is already in use".into()));
+        }
+        let account = nodes.iter_mut().find(|node| {
+            node.label == crate::totp_session::ACCOUNT.label && field(&node.props, "id") == write.account_id
+                && node.props.get("book_id").is_none_or(Value::is_null)
+        }).ok_or(StoreError::NotFound)?;
+        account.props = write.update(account.props.clone())?;
+        nodes.push(Node { label: session_kind.to_owned(), props: write.session.clone() });
+        Ok(())
+    }
+
+    fn store_list_by_text(
+        &self,
+        kind: RecordKind,
+        scope: &BookScope,
+        query: BookTextQuery<'_>,
+    ) -> Result<Vec<Value>, StoreError> {
+        query.validate()?;
+        fn text<'a>(row: &'a Value, key: &str) -> &'a str {
+            row.get(key).and_then(Value::as_str).unwrap_or_default()
+        }
+        let mut rows = self.held(&scope.book_id, kind.label);
+        rows.retain(|row| {
+            query.equals.is_none_or(|(field, wanted)| {
+                row.get(field).and_then(Value::as_str) == Some(wanted)
+            }) && query
+                .missing
+                .is_none_or(|key| row.get(key).is_none_or(Value::is_null))
+                && query.after_id.is_none_or(|after| text(row, "id") > after)
+        });
+        rows.sort_by(|left, right| {
+            let order = text(left, query.order_by)
+                .cmp(text(right, query.order_by))
+                .then_with(|| text(left, "id").cmp(text(right, "id")));
+            if query.descending {
+                order.reverse()
+            } else {
+                order
+            }
+        });
+        rows.truncate(query.limit);
+        Ok(rows)
+    }
+
+    fn store_journal_protection_exists(&self, book_id: &str) -> Result<bool, StoreError> {
+        let scope = crate::BookScope::new("", book_id);
+        let id = crate::journal_security::security_authority_head_id(book_id);
+        match self.store_get(crate::SECURITY_AUTHORITY, &scope, &id) {
+            Ok(_) => Ok(true),
+            Err(StoreError::NotFound) => Ok(false),
+            Err(error) => Err(error),
+        }
+    }
+
+    fn store_archive_revision(
+        &self,
+        kind: RecordKind,
+        scope: &BookScope,
+        change: RevisionWrite<'_>,
+    ) -> Result<Value, StoreError> {
+        let mut nodes = self
+            .nodes
+            .lock()
+            .expect("the memory graph is never poisoned");
+        let archive_id = crate::columns::id_of(&change.archive)?.to_owned();
+        if nodes.iter().any(|node| {
+            node.label == change.archive_kind.label
+                && crate::read::field(&node.props, "id") == archive_id
+        }) {
+            return Err(StoreError::Conflict(
+                "revision archive already exists".into(),
+            ));
+        }
+        let current = nodes
+            .iter_mut()
+            .find(|node| {
+                node.label == kind.label
+                    && crate::read::field(&node.props, "id") == change.id
+                    && node.props.get("book_id").and_then(Value::as_str) == Some(&scope.book_id)
+            })
+            .ok_or(StoreError::NotFound)?;
+        change.apply(&mut current.props)?;
+        let active = current.props.clone();
+        nodes.push(Node {
+            label: change.archive_kind.label.to_owned(),
+            props: change.archive,
+        });
+        self.edges
+            .lock()
+            .expect("the memory graph is never poisoned")
+            .push(Edge {
+                from: scope.user_id.clone(),
+                label: change.archive_kind.edge.to_owned(),
+                to: archive_id,
+            });
+        Ok(active)
+    }
+
     fn store_list_after(
         &self,
         kind: RecordKind,

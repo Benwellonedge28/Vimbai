@@ -45,7 +45,7 @@ use vimbai_store::{
 };
 
 use crate::ledger_book;
-use vimbai_store::read::{field, money, money_or_nothing, optional, or_default, refused, text};
+use vimbai_store::read::{field, journal_amount, money, money_or_nothing, optional, or_default, refused, text};
 use vimbai_store::write::remember;
 
 fn rows(payload: &Value, key: &str) -> Vec<Value> {
@@ -220,6 +220,27 @@ pub fn create_bank_reconciliation(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
+    let parsed = parse_reconciliation(payload)?;
+    let journal = Records::new(graph, vimbai_store::JOURNAL_ENTRY).list(scope, 4000)?;
+    remember(graph, scope, BANK_RECONCILIATION, reconciliation_from(&journal, parsed, text(payload, "created_at"))?)
+}
+
+/// Calculate from a fenced snapshot of the authoritative chart and posted journals.
+pub fn protected_bank_reconciliation(
+    chart: &[Value], journals: &[Value], command: &Value,
+) -> Result<Value, StoreError> {
+    let parsed = parse_reconciliation(command)?;
+    if !chart.iter().any(|row| field(row, "account_number") == parsed.0.as_str()) {
+        return Err(StoreError::NotFound);
+    }
+    for journal in journals {
+        ledger_book::protected_journal_amount(journal)
+            .map_err(|_| StoreError::Conflict("reconciliation snapshot contains an invalid posted journal".into()))?;
+    }
+    reconciliation_from(journals, parsed, String::new())
+}
+
+fn parse_reconciliation(payload: &Value) -> Result<(String, String, Money), StoreError> {
     let account_number = text(payload, "bank_account");
     if account_number.is_empty() {
         return Err(refused("bank_account is required"));
@@ -227,8 +248,12 @@ pub fn create_bank_reconciliation(
     let statement_date = text(payload, "statement_date");
     let statement_balance = money(payload, "statement_balance")?;
 
-    let journal = Records::new(graph, vimbai_store::JOURNAL_ENTRY).list(scope, 4000)?;
+    Ok((account_number, statement_date, statement_balance))
+}
 
+fn reconciliation_from(
+    journal: &[Value], (account_number, statement_date, statement_balance): (String, String, Money), created_at: String,
+) -> Result<Value, StoreError> {
     let mut book_balance = Money::zero();
     let mut lines = Vec::new();
     let mut movements: Vec<(String, String, Money, Money, String, String)> = Vec::new();
@@ -248,8 +273,8 @@ pub fn create_bank_reconciliation(
             if field(&line, "account_number") != account_number {
                 continue;
             }
-            let debit = money_or_nothing(&line, "debit")?;
-            let credit = money_or_nothing(&line, "credit")?;
+            let debit = journal_amount(&line, "debit")?;
+            let credit = journal_amount(&line, "credit")?;
             movements.push((
                 field(entry, "entry_date").to_string(),
                 field(entry, "description").to_string(),
@@ -283,11 +308,7 @@ pub fn create_bank_reconciliation(
     let difference = adjusted_bank.minus(&adjusted_book);
     let reconciled = difference == Money::zero();
 
-    remember(
-        graph,
-        scope,
-        BANK_RECONCILIATION,
-        json!({
+    Ok(json!({
             "bank_account_number": account_number,
             "bank_name": format!("Bank Account {account_number}"),
             "statement_date": statement_date,
@@ -306,9 +327,8 @@ pub fn create_bank_reconciliation(
             "is_reconciled": reconciled,
             "reconciled_date": Value::Null,
             "reconciled_by": Value::Null,
-            "created_at": text(payload, "created_at"),
-        }),
-    )
+            "created_at": created_at,
+    }))
 }
 
 /// `GET /bank-reconciliation/`.

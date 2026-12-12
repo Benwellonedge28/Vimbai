@@ -52,7 +52,9 @@ async fn serve() {
         limits.in_flight,
         limits.timeout.as_millis()
     );
-    axum::serve(listener, vimbai_api::governed_router())
+    let router = vimbai_api::authoritative_router(address.ip().is_loopback())
+        .unwrap_or_else(|error| panic!("cannot configure authoritative runtime: {error}"));
+    axum::serve(listener, vimbai_api::governed(router))
         .await
         .unwrap_or_else(|err| panic!("server stopped: {err}"));
 }

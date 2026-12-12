@@ -25,6 +25,7 @@
 #![forbid(unsafe_code)]
 
 pub mod accounts;
+pub mod durable_session;
 pub mod claims;
 pub mod clock;
 pub mod crypto;

@@ -12,11 +12,12 @@
 #![forbid(unsafe_code)]
 
 pub mod decision;
+mod exact;
 pub mod operator;
 pub mod rule;
 pub mod store;
 
-pub use decision::{evaluate, Decision, EvaluationContext, RuleOutcome};
+pub use decision::{evaluate, evaluate_exact, Decision, EvaluationContext, RuleOutcome};
 pub use operator::{compare, Comparison, Operator};
 pub use rule::{Effect, Rule, RuleError, RuleSet};
 pub use store::AbacStore;

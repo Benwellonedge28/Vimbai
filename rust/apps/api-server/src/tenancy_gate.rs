@@ -49,7 +49,23 @@ fn header(request: &Request, name: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-pub async fn check(graph: GraphHandle, request: Request, next: Next) -> Response {
+pub async fn check(graph: GraphHandle, mut request: Request, next: Next) -> Response {
+    use crate::journal_trust::{self, JournalMode};
+    if journal_trust::is_protected_journal_operation(&request) {
+        let mode = journal_trust::requested_book(request.headers())
+            .and_then(|book| journal_trust::mode(graph.as_ref(), book));
+        match mode {
+            Ok(mode @ JournalMode::Protected(_)) => {
+                request.extensions_mut().insert(mode);
+                // The protected handler resolves membership from the authenticated actor.
+                return next.run(request).await;
+            }
+            Ok(JournalMode::Legacy) => {
+                request.extensions_mut().insert(JournalMode::Legacy);
+            }
+            Err(error) => return crate::records::answer(Err(error)),
+        }
+    }
     let path = request.uri().path().to_string();
     if BOOK_LESS.iter().any(|open| path.starts_with(open)) {
         return next.run(request).await;

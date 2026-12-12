@@ -24,6 +24,13 @@ use crate::{Graph, PlatformRecords, RecordKind, StoreError};
 /// of this crate's source rather than trusting anybody to remember.
 pub const KINDS: &[RecordKind] = &[
     IDEMPOTENCY_CLAIM,
+    ACCESS_POLICY,
+    ACCESS_POLICY_REVISION,
+    ACCESS_POLICY_PROPOSAL,
+    ACCESS_POLICY_APPROVAL_VOTE,
+    ACCESS_ATTEMPT,
+    SECURITY_AUTHORITY,
+    SECURITY_AUTHORITY_REVISION,
     PRODUCT_COST,
     OVERHEAD_ABSORPTION,
     JOB,
@@ -149,6 +156,24 @@ pub const KINDS: &[RecordKind] = &[
     DOUBTFUL_DEBT_PROVISION_JOURNAL,
     LEDGER_ACCOUNT,
     JOURNAL_ENTRY,
+    JOURNAL_SECURITY_EVIDENCE,
+    PERIOD_SECURITY_EVIDENCE,
+    RECONCILIATION_SECURITY_EVIDENCE,
+    OFFLINE_CONFIRMATION,
+    OFFLINE_CONFIRMATION_HEAD,
+    OFFLINE_REPLICA_RECEIPT,
+    DELEGATION_JOURNAL_CHALLENGE,
+    DELEGATION_QUOTA_COUNTER,
+    DELEGATION_USE_RECEIPT,
+    OFFLINE_JOURNAL_PENDING,
+    OFFLINE_JOURNAL_HEAD,
+    OFFLINE_JOURNAL_CLOCK,
+    JOURNAL_APPROVAL_CONSUMPTION,
+    PROTECTED_WORKFLOW_INSTANCE,
+    PROTECTED_WORKFLOW_VOTE,
+    AUTHENTICATED_SESSION,
+    SYNC_DEVICE,
+    DEVICE_QUARANTINE_EVIDENCE,
     JOURNAL_DRAFT,
     CLOSED_PERIOD,
     STANDARDS_CONFIG,
@@ -333,7 +358,25 @@ impl Dump {
         let mut records = Vec::new();
         for kind in KINDS {
             let rows = PlatformRecords::new(graph, *kind).list(limit_per_kind)?;
-            for record in rows {
+            for mut record in rows {
+                if *kind == SYNC_DEVICE {
+                    crate::sync_device::restored(&mut record)?;
+                } else if *kind == AUTHENTICATED_SESSION {
+                    let fields = record.as_object_mut()
+                        .ok_or_else(|| StoreError::Invalid("invalid session record".into()))?;
+                    fields.insert("active".into(), json!(false));
+                } else if [
+                    PROTECTED_WORKFLOW_INSTANCE, PROTECTED_WORKFLOW_VOTE,
+                    OFFLINE_JOURNAL_PENDING, OFFLINE_JOURNAL_HEAD, OFFLINE_JOURNAL_CLOCK,
+                    OFFLINE_CONFIRMATION, OFFLINE_CONFIRMATION_HEAD, OFFLINE_REPLICA_RECEIPT,
+                    DELEGATION_JOURNAL_CHALLENGE, DELEGATION_QUOTA_COUNTER, DELEGATION_USE_RECEIPT,
+                    RECONCILIATION_SECURITY_EVIDENCE, DEVICE_QUARANTINE_EVIDENCE,
+                ].contains(kind) {
+                    let fields = record.as_object_mut()
+                        .ok_or_else(|| StoreError::Invalid("invalid protected workflow record".into()))?;
+                    fields.remove(crate::journal_review::VOTE_ADMISSION_FIELD);
+                    fields.insert("restored".into(), json!(true));
+                }
                 records.push(Entry {
                     kind: kind.label.to_string(),
                     record,
@@ -424,7 +467,32 @@ impl Dump {
                         entry.kind
                     ))
                 })?;
-            PlatformRecords::new(graph, *kind).reinstate(&entry.record)?;
+            if *kind == SYNC_DEVICE {
+                let mut device = entry.record.clone();
+                crate::sync_device::restored(&mut device)?;
+                PlatformRecords::new(graph, *kind).reinstate(&device)?;
+            } else if *kind == AUTHENTICATED_SESSION {
+                let mut inactive = entry.record.clone();
+                let fields = inactive.as_object_mut()
+                    .ok_or_else(|| StoreError::Invalid("invalid restored session record".into()))?;
+                fields.insert("active".into(), json!(false));
+                PlatformRecords::new(graph, *kind).reinstate(&inactive)?;
+            } else if [
+                    PROTECTED_WORKFLOW_INSTANCE, PROTECTED_WORKFLOW_VOTE,
+                    OFFLINE_JOURNAL_PENDING, OFFLINE_JOURNAL_HEAD, OFFLINE_JOURNAL_CLOCK,
+                    OFFLINE_CONFIRMATION, OFFLINE_CONFIRMATION_HEAD, OFFLINE_REPLICA_RECEIPT,
+                    DELEGATION_JOURNAL_CHALLENGE, DELEGATION_QUOTA_COUNTER, DELEGATION_USE_RECEIPT,
+                    RECONCILIATION_SECURITY_EVIDENCE, DEVICE_QUARANTINE_EVIDENCE,
+                ].contains(kind) {
+                let mut record = entry.record.clone();
+                let fields = record.as_object_mut()
+                    .ok_or_else(|| StoreError::Invalid("invalid restored workflow record".into()))?;
+                fields.remove(crate::journal_review::VOTE_ADMISSION_FIELD);
+                fields.insert("restored".into(), json!(true));
+                PlatformRecords::new(graph, *kind).reinstate(&record)?;
+            } else {
+                PlatformRecords::new(graph, *kind).reinstate(&entry.record)?;
+            }
             restored.records += 1;
         }
         for edge in &self.edges {

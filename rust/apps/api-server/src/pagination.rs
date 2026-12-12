@@ -181,6 +181,9 @@ async fn window(request: Request, next: Next) -> Response {
         .map(|accept| accept.to_ascii_lowercase().contains("ndjson"))
         .unwrap_or(false);
     let response = next.run(request).await;
+    if response.extensions().get::<crate::journal_read::NativeLedgerPage>().is_some() {
+        return response;
+    }
     let status = response.status();
     let (parts, body) = response.into_parts();
     let bytes = match to_bytes(body, 8 * 1024 * 1024).await {

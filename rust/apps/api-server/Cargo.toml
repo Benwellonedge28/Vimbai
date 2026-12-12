@@ -1,5 +1,6 @@
 [package]
 name = "vimbai_api"
+default-run = "vimbai-api"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -80,6 +81,7 @@ getrandom = "0.2"
 sha2 = "0.10"
 
 [dev-dependencies]
+p256 = { version = "0.13", features = ["ecdsa"] }
 vimbai_test_support = { path = "../../tests/support" }
 tower = { version = "0.5", features = ["util"] }
 # the engine's own tests reach a real Postgres when one is offered, rather than trusting a fake to agree with itself

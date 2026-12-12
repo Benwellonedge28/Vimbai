@@ -53,6 +53,12 @@ impl Access {
         }
     }
 
+    /// Security administration on attached Books requires organisation authority.
+    /// Existing Book memberships can still apply to legacy operations elsewhere.
+    pub fn may_administer_security(&self) -> bool {
+        (self.organisation_id.is_none() || self.via == Via::Organisation) && self.may_configure()
+    }
+
     /// The role is one of the ones that may write records in the Book.
     pub fn may_write(&self) -> bool {
         match self.via {
@@ -83,6 +89,18 @@ pub fn allows(
     user_id: &str,
     book_id: &str,
 ) -> Result<Access, StoreError> {
+    resolve(graph, user_id, book_id).map(|resolved| resolved.access)
+}
+
+struct ResolvedAccess {
+    access: Access,
+    book: Value,
+    membership: Value,
+}
+
+fn resolve(
+    graph: &(impl Graph + ?Sized), user_id: &str, book_id: &str,
+) -> Result<ResolvedAccess, StoreError> {
     let book = sync::book_of(graph, book_id)?;
     let organisation_id = match text(&book, "organisation_id") {
         empty if empty.trim().is_empty() => None,
@@ -92,12 +110,12 @@ pub fn allows(
     if let Some(ref organisation_id) = organisation_id {
         match organisation::membership_for(graph, organisation_id, user_id)? {
             Some(membership) if text(&membership, "status") == organisation::ACTIVE => {
-                return Ok(Access {
+                return Ok(ResolvedAccess { access: Access {
                     book_id: book_id.to_string(),
                     organisation_id: Some(organisation_id.clone()),
                     role: text(&membership, "role"),
                     via: Via::Organisation,
-                });
+                }, book, membership });
             }
             _ => {}
         }
@@ -107,18 +125,85 @@ pub fn allows(
     // organisation also reaches, since a Book keeps the memberships it was opened with
     if let Some(membership) = sync::membership_for(graph, book_id, user_id)? {
         if text(&membership, "status") == "active" {
-            return Ok(Access {
+            return Ok(ResolvedAccess { access: Access {
                 book_id: book_id.to_string(),
                 organisation_id,
                 role: text(&membership, "role"),
                 via: Via::Book,
-            });
+            }, book, membership });
         }
     }
 
     Err(StoreError::Forbidden(format!(
         "No active membership in book {book_id}"
     )))
+}
+
+/// Check the protected write boundary and capture the rows that made the decision.
+pub fn protected_journal_membership(
+    graph: &(impl Graph + ?Sized), user_id: &str, book_id: &str,
+) -> Result<(Access, [vimbai_store::journal_admission::JournalRecordFence; 2]), StoreError> {
+    protected_ledger_membership(graph, user_id, book_id, ProtectedAccess::Write)
+}
+
+pub fn protected_journal_read_membership(
+    graph: &(impl Graph + ?Sized), user_id: &str, book_id: &str,
+) -> Result<(Access, [vimbai_store::journal_admission::JournalRecordFence; 2]), StoreError> {
+    protected_ledger_membership(graph, user_id, book_id, ProtectedAccess::Read)
+}
+
+/// Capture current administrator authority for a protected Book recovery preflight.
+pub fn protected_recovery_membership(
+    graph: &(impl Graph + ?Sized), user_id: &str, book_id: &str,
+) -> Result<(Access, [vimbai_store::journal_admission::JournalRecordFence; 2]), StoreError> {
+    protected_ledger_membership(graph, user_id, book_id, ProtectedAccess::Recover)
+}
+
+#[derive(Clone, Copy)]
+enum ProtectedAccess {
+    Read,
+    Write,
+    Recover,
+}
+
+fn protected_ledger_membership(
+    graph: &(impl Graph + ?Sized), user_id: &str, book_id: &str, required: ProtectedAccess,
+) -> Result<(Access, [vimbai_store::journal_admission::JournalRecordFence; 2]), StoreError> {
+    use vimbai_store::journal_admission::JournalRecordFence;
+
+    let ResolvedAccess { access, book, membership } = resolve(graph, user_id, book_id)?;
+    let allowed = match required {
+        ProtectedAccess::Write => access.may_write(),
+        ProtectedAccess::Recover => access.may_administer_security(),
+        ProtectedAccess::Read => match access.via {
+            Via::Organisation => organisation::ROLES.contains(&access.role.as_str()),
+            Via::Book => sync::ROLES.contains(&access.role.as_str()),
+        },
+    };
+    if !allowed
+        || text(&membership, "member_user_id") != user_id
+        || access.organisation_id.as_deref().is_some_and(|organisation| {
+            access.via != Via::Organisation || text(&membership, "organisation_id") != organisation
+        })
+    {
+        let reason = match required {
+            ProtectedAccess::Write => "Book write permission is required",
+            ProtectedAccess::Read => "Book read permission is required",
+            ProtectedAccess::Recover => "Book recovery requires active security administration",
+        };
+        return Err(StoreError::Forbidden(reason.into()));
+    }
+    let book_fence = JournalRecordFence::from_book(sync::BOOK, book_id, &book, &["organisation_id"])?;
+    let membership_fence = match access.via {
+        Via::Organisation => JournalRecordFence::from_platform(
+            organisation::ORGANIZATION_MEMBERSHIP, &membership,
+            &["member_user_id", "organisation_id", "role", "status"],
+        )?,
+        Via::Book => JournalRecordFence::from_book(
+            sync::MEMBERSHIP, book_id, &membership, &["member_user_id", "role", "status"],
+        )?,
+    };
+    Ok((access, [book_fence, membership_fence]))
 }
 
 /// The same rule, for a caller who has nowhere to put the answer: ok, or the refusal a route answers with.
@@ -178,6 +263,23 @@ mod tests {
         sent.insert("name".to_string(), json!(name));
         let opened = organisation::create(graph, user, &sent).expect("an organisation");
         text(&opened["organisation"], "id")
+    }
+
+    #[test]
+    fn security_administration_uses_the_owners_of_the_current_boundary() {
+        let mut access = Access {
+            book_id: "book".to_string(),
+            organisation_id: None,
+            role: "owner".to_string(),
+            via: Via::Book,
+        };
+        assert!(access.may_administer_security());
+        access.organisation_id = Some("organisation".to_string());
+        assert!(!access.may_administer_security());
+        access.via = Via::Organisation;
+        assert!(access.may_administer_security());
+        access.role = "member".to_string();
+        assert!(!access.may_administer_security());
     }
 
     #[test]

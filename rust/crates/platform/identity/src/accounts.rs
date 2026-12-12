@@ -529,9 +529,21 @@ pub fn issue_access_token(
     now: DateTime<Utc>,
     lifetime_seconds: Option<i64>,
 ) -> Token {
+    issue_session_access_token(user, roles, secret, now, lifetime_seconds, None)
+}
+
+/// Issue the same access token with a signed reference to a hosted session.
+pub fn issue_session_access_token(
+    user: &User,
+    roles: &[Role],
+    secret: &str,
+    now: DateTime<Utc>,
+    lifetime_seconds: Option<i64>,
+    session_id: Option<&str>,
+) -> Token {
     let lifetime = lifetime_seconds.unwrap_or(ACCESS_TOKEN_SECONDS);
     let permissions = permissions_for(&user.role_ids, roles);
-    let payload = json!({
+    let mut payload = json!({
         "sub": user.id,
         "type": "access",
         "exp": (now + Duration::seconds(lifetime)).timestamp(),
@@ -541,6 +553,9 @@ pub fn issue_access_token(
         "role": user.role_ids.first().cloned().unwrap_or_else(|| "user".to_string()),
         "organization_id": user.organization_id,
     });
+    if let Some(session_id) = session_id {
+        payload["sid"] = json!(session_id);
+    }
     Token {
         value: sign_hs256(&payload, secret),
         expires_in: lifetime,
@@ -550,12 +565,24 @@ pub fn issue_access_token(
 /// The short-lived token handed out instead of a session when a second factor is owed. It carries the same shape so
 /// one verifier can read both, and says plainly that it is only good for finishing a sign-in.
 pub fn issue_mfa_token(user: &User, secret: &str, now: DateTime<Utc>) -> Token {
-    let payload = json!({
+    mfa_token(user, secret, now, None)
+}
+
+/// Bind a pending challenge to the factor state seen during password authentication.
+pub fn issue_bound_mfa_token(user: &User, secret: &str, now: DateTime<Utc>, factor_binding: &str) -> Token {
+    mfa_token(user, secret, now, Some(factor_binding))
+}
+
+fn mfa_token(user: &User, secret: &str, now: DateTime<Utc>, binding: Option<&str>) -> Token {
+    let mut payload = json!({
         "sub": user.id,
         "type": "mfa",
         "exp": (now + Duration::seconds(MFA_TOKEN_SECONDS)).timestamp(),
         "iat": now.timestamp(),
     });
+    if let Some(binding) = binding {
+        payload["mfa_binding"] = json!(binding);
+    }
     Token {
         value: sign_hs256(&payload, secret),
         expires_in: MFA_TOKEN_SECONDS,
@@ -571,6 +598,8 @@ pub struct TokenClaims {
     pub role: Option<String>,
     pub organization_id: Option<String>,
     pub expires_at: i64,
+    pub session_id: Option<String>,
+    pub mfa_binding: Option<String>,
 }
 
 /// Read and verify a token. A bad signature, a wrong algorithm, an expired token or a malformed body all answer `None`:
@@ -641,6 +670,11 @@ pub fn verify_token(token: &str, secret: &str, now: DateTime<Utc>) -> Option<Tok
             .and_then(Value::as_str)
             .map(|org| org.to_string()),
         expires_at,
+        mfa_binding: claims.get("mfa_binding").and_then(Value::as_str).map(str::to_owned),
+        session_id: match claims.get("sid") {
+            Some(value) => Some(value.as_str().filter(|id| !id.is_empty())?.to_owned()),
+            None => None,
+        },
     })
 }
 

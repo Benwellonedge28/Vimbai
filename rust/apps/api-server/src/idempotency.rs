@@ -48,10 +48,19 @@ const MAX_ANSWER: usize = 1_048_576;
 
 /// Put the layer in front of a router.
 pub fn guard(router: Router, graph: GraphHandle) -> Router {
+    guard_request(router, graph, false)
+}
+
+/// Security writes accept query inputs alongside the body. Bind both when replaying.
+pub(crate) fn guard_with_query(router: Router, graph: GraphHandle) -> Router {
+    guard_request(router, graph, true)
+}
+
+fn guard_request(router: Router, graph: GraphHandle, bind_query: bool) -> Router {
     router.layer(axum::middleware::from_fn(
         move |request: Request, next: Next| {
             let graph = graph.clone();
-            async move { relevant(graph, request, next).await }
+            async move { relevant(graph, request, next, bind_query).await }
         },
     ))
 }
@@ -94,7 +103,35 @@ fn fingerprint(method: &Method, path: &str, body: &[u8]) -> String {
     )
 }
 
-async fn relevant(graph: GraphHandle, request: Request, next: Next) -> Response {
+async fn relevant(graph: GraphHandle, mut request: Request, next: Next, bind_query: bool) -> Response {
+    use crate::journal_trust::{self, JournalMode};
+    if let Some(book) = crate::protected_sharing::invitation_book(&request) {
+        // Route extraction resolves encoded IDs. Leave those to the handler's authority check.
+        if book.contains('%') {
+            return next.run(request).await;
+        }
+        match journal_trust::mode(graph.as_ref(), book) {
+            Ok(JournalMode::Protected(_)) => return next.run(request).await,
+            Ok(JournalMode::Legacy) => {}
+            Err(error) => return crate::records::answer(Err(error)),
+        }
+    }
+    if journal_trust::is_protected_journal_operation(&request) {
+        let mode = match request.extensions().get::<JournalMode>() {
+            Some(mode) => Ok(mode.clone()),
+            None => journal_trust::requested_book(request.headers())
+                .and_then(|book| journal_trust::mode(graph.as_ref(), book)),
+        };
+        match mode {
+            Ok(mode @ JournalMode::Protected(_)) => {
+                request.extensions_mut().insert(mode);
+                // The journal's transaction owns the protected operation key.
+                return next.run(request).await;
+            }
+            Ok(JournalMode::Legacy) => {}
+            Err(error) => return crate::records::answer(Err(error)),
+        }
+    }
     if !is_write(request.method()) || header(&request, HEADER).is_none() {
         return next.run(request).await;
     }
@@ -107,7 +144,16 @@ async fn relevant(graph: GraphHandle, request: Request, next: Next) -> Response 
     let book_id = header(&request, "x-book-id").unwrap_or_default();
     let key = header(&request, HEADER).unwrap_or_default();
     let method = request.method().clone();
-    let path = request.uri().path().to_string();
+    let path = request.uri().path().to_owned();
+    let target = if bind_query {
+        request
+            .uri()
+            .path_and_query()
+            .map_or(path.as_str(), |uri| uri.as_str())
+    } else {
+        path.as_str()
+    }
+    .to_owned();
 
     // the body has to be read to fingerprint it, and read back into the request afterwards
     let (parts, body) = request.into_parts();
@@ -121,7 +167,7 @@ async fn relevant(graph: GraphHandle, request: Request, next: Next) -> Response 
                 .into_response()
         }
     };
-    let fingerprint = fingerprint(&method, &path, &bytes);
+    let fingerprint = fingerprint(&method, &target, &bytes);
     let id = claim_id(&user_id, &book_id, &key);
 
     let claims = PlatformRecords::new(&*graph, CLAIM);

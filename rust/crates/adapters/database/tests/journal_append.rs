@@ -1035,3 +1035,428 @@ fn postgres_initial_prepayment_receipt_failure_rolls_back_cash_and_journal() {
     let store = PostgresGraph::connect(database.dsn(), 1).unwrap();
     check_initial_prepayment_rollback(&store);
 }
+
+fn check_hosted_review_revocation(store: &impl Graph) {
+    use vimbai_common::{clock::unix_microseconds, hash::sha256_hex};
+    use vimbai_store::{
+        journal_admission::{JournalAdmissionFence, JournalRecordFence},
+        journal_security::{protected_review_vote_id, security_authority_head_id, JournalApprovalGuard, JournalSecurityGuard, VerifiedReview},
+        shared::SharedRecords, PlatformRecords, RecordKind, AUTHENTICATED_SESSION,
+        JOURNAL_APPROVAL_CONSUMPTION, JOURNAL_SECURITY_EVIDENCE, PROTECTED_WORKFLOW_INSTANCE,
+        PROTECTED_WORKFLOW_VOTE, SECURITY_AUTHORITY,
+    };
+
+    let accounts = PlatformRecords::new(store, RecordKind::new("Account", "OWNS_ACCOUNT"));
+    let sessions = PlatformRecords::new(store, AUTHENTICATED_SESSION);
+    let books = SharedRecords::new(store, RecordKind::new("SyncBook", "OWNS_SYNC_BOOK"));
+    let memberships = SharedRecords::new(store, RecordKind::new("SyncMembership", "OWNS_SYNC_MEMBERSHIP"));
+    for change in ["unrelated-field", "revoked-session", "revoked-membership", "changed-epoch"] {
+        let scope = BookScope::new(format!("{change}-maker"), change);
+        let reviewer = BookScope::new(format!("{change}-reviewer"), change);
+        let now = unix_microseconds().unwrap();
+        let at = u64::try_from(now / 1_000_000).unwrap();
+        let expiry = at + 120;
+        let deadline = i64::try_from(expiry).unwrap() * 1_000_000;
+        let envelope = "trusted-authority-fixture";
+        let envelope_digest = sha256_hex(envelope.as_bytes());
+        let revision = sha256_hex(b"revision");
+        let command = sha256_hex(b"original-command");
+        let key = "review-operation";
+        let key_digest = sha256_hex(key.as_bytes());
+        let head = security_authority_head_id(change);
+        Records::new(store, SECURITY_AUTHORITY).initialize_security_authority(
+            &scope, &json!({"id": head, "revision": revision, "envelope": envelope}), expiry,
+        ).unwrap();
+        let book = books.create(change, &json!({"id": change})).unwrap();
+        let admission = |actor: &BookScope| {
+            let account = accounts.create(&json!({
+                "id": actor.user_id, "status": "active", "session_epoch": "original-epoch",
+            })).unwrap();
+            let session_id = format!("session-{}", actor.user_id);
+            let session = sessions.create(&json!({
+                "id": session_id, "active": true, "actor_id": actor.user_id,
+                "credential_epoch": "original-epoch", "expires_at": expiry,
+            })).unwrap();
+            let member_id = format!("member-{}", actor.user_id);
+            let membership = memberships.create(change, &json!({
+                "id": member_id, "member_user_id": actor.user_id,
+                "status": "active", "role": "editor",
+            })).unwrap();
+            JournalAdmissionFence::from_verified_evidence(actor, [
+                JournalRecordFence::from_platform(
+                    RecordKind::new("Account", "OWNS_ACCOUNT"), &account, &["status", "session_epoch"],
+                ).unwrap(),
+                JournalRecordFence::from_platform(
+                    AUTHENTICATED_SESSION, &session, &["active", "actor_id", "credential_epoch", "expires_at"],
+                ).unwrap(),
+            ], [
+                JournalRecordFence::from_book(
+                    RecordKind::new("SyncBook", "OWNS_SYNC_BOOK"), change, &book, &["organisation_id"],
+                ).unwrap(),
+                JournalRecordFence::from_book(
+                    RecordKind::new("SyncMembership", "OWNS_SYNC_MEMBERSHIP"), change, &membership,
+                    &["member_user_id", "role", "status"],
+                ).unwrap(),
+            ]).unwrap()
+        };
+        let guard = |actor: &BookScope, admission: &JournalAdmissionFence| {
+            JournalSecurityGuard::from_authorised_command(
+                actor, &revision, &envelope_digest, &command, now, deadline, key,
+            ).unwrap().with_admission(actor, admission).unwrap()
+        };
+        let maker_guard = guard(&scope, &admission(&scope));
+        let reviewer_guard = guard(&reviewer, &admission(&reviewer));
+        let review_id = format!("{change}-review");
+        Records::new(store, PROTECTED_WORKFLOW_INSTANCE).create_protected_workflow(
+            &scope,
+            &json!({
+                "id": review_id, "authority_revision": revision, "command_sha256": command,
+                "operation_key_sha256": key_digest, "expires_at": expiry,
+                "tasks": [{"task_id": "task", "assigned_to_user_id": reviewer.user_id}],
+            }),
+            &maker_guard,
+        ).unwrap();
+        let votes = Records::new(store, PROTECTED_WORKFLOW_VOTE);
+        let vote = json!({
+            "id": protected_review_vote_id(&review_id, "task"), "review_id": review_id,
+            "task_id": "task", "approved_at": at, "status": "approve",
+        });
+        let mut forged = vote.clone();
+        forged["reviewer_admission_v1"] = json!({"records": []});
+        assert!(votes.create_protected_workflow(&reviewer, &forged, &reviewer_guard).is_err());
+        votes.create_protected_workflow(&reviewer, &vote, &reviewer_guard).unwrap();
+        let verified = JournalApprovalGuard::from_verified_workflow(
+            &scope, revision.clone(), command.clone(), key_digest.clone(),
+            deadline, "trusted-proof-fixture".into(),
+            VerifiedReview { id: review_id, reviewers: vec![reviewer.user_id.clone()], approved_at: at, expires_at: expiry },
+        ).unwrap();
+        let guarded = maker_guard.with_workflow_approval(verified).unwrap();
+        store.store_check_hosted_journal_review(&scope, &guarded).unwrap();
+        match change {
+            "unrelated-field" => {
+                sessions.update(&format!("session-{}", reviewer.user_id), &json!({"last_activity": "later"})).unwrap();
+            }
+            "revoked-session" => {
+                sessions.update(&format!("session-{}", reviewer.user_id), &json!({"active": false})).unwrap();
+            }
+            "revoked-membership" => {
+                memberships.update(change, &format!("member-{}", reviewer.user_id), &json!({"status": "revoked"})).unwrap();
+            }
+            "changed-epoch" => {
+                accounts.update(&reviewer.user_id, &json!({"session_epoch": "new-epoch"})).unwrap();
+            }
+            _ => unreachable!(),
+        }
+        let current = change == "unrelated-field";
+        assert_eq!(store.store_check_hosted_journal_review(&scope, &guarded).is_ok(), current);
+        let outcome = Records::new(store, JOURNAL_ENTRY).append_protected_journal(
+            &scope,
+            &json!({
+                "id": format!("{change}-journal"), "entry_date": "2026-11-01", "status": "posted",
+                "prev_hash": GENESIS_HASH, "entry_hash": "committed-hash",
+            }),
+            &[json!({"debit": "25"}), json!({"credit": "25"})],
+            false,
+            &guarded,
+        );
+        if current {
+            outcome.unwrap();
+        } else {
+            assert!(matches!(outcome, Err(StoreError::Forbidden(_))), "{outcome:?}");
+            assert_eq!(store.store_journal_tip(&scope).unwrap(), GENESIS_HASH);
+        }
+        let committed = if current { 1 } else { 0 };
+        for kind in [JOURNAL_ENTRY, JOURNAL_SECURITY_EVIDENCE, JOURNAL_APPROVAL_CONSUMPTION] {
+            assert_eq!(Records::new(store, kind).list(&scope, 10).unwrap().len(), committed);
+        }
+        assert_eq!(Records::new(store, JOURNAL_LINE).list(&scope, 10).unwrap().len(), 2 * committed);
+    }
+}
+
+#[test]
+fn sqlite_hosted_review_rechecks_reviewer_admission_at_commit() {
+    check_hosted_review_revocation(&SqliteGraph::in_memory().unwrap());
+}
+
+#[test]
+fn postgres_hosted_review_rechecks_reviewer_admission_at_commit() {
+    let Some(database) = TestSchema::open("hosted_review_admission") else {
+        eprintln!("postgres hosted review test skipped: VIMBAI_TEST_POSTGRES is not set");
+        return;
+    };
+    check_hosted_review_revocation(&PostgresGraph::connect(database.dsn(), 1).unwrap());
+}
+
+fn check_protected_period_transitions(store: &impl Graph) {
+    use vimbai_common::{clock::unix_microseconds, hash::sha256_hex};
+    use vimbai_store::{
+        journal_security::{security_authority_head_id, JournalSecurityGuard},
+        protected_period::{PeriodChange, PeriodOperation},
+        PERIOD_SECURITY_EVIDENCE, SECURITY_AUTHORITY,
+    };
+
+    let scope = BookScope::new("controller", "protected-december");
+    let now = unix_microseconds().unwrap();
+    let expires = now + 120_000_000;
+    let envelope = "period-authority-fixture";
+    let revision = sha256_hex(b"period-authority-revision");
+    Records::new(store, SECURITY_AUTHORITY).initialize_security_authority(
+        &scope,
+        &json!({
+            "id": security_authority_head_id(&scope.book_id), "revision": revision, "envelope": envelope,
+        }),
+        u64::try_from(expires / 1_000_000).unwrap(),
+    ).unwrap();
+    let legacy = Records::new(store, CLOSED_PERIOD);
+    let close = json!({"period": "2026-11", "closes_on": "2026-12-05", "note": "reviewed"});
+    let reopen = json!({
+        "period": "2026-11", "reopened_on": "2026-12-05", "reopen_reason": "late adjustment",
+    });
+    let guard = |operation: PeriodOperation, fields: &Value, key: &str| {
+        let command = operation.canonical(fields).unwrap();
+        JournalSecurityGuard::from_authorised_command(
+            &scope, &revision, &sha256_hex(envelope.as_bytes()), &sha256_hex(&command), now, expires, key,
+        ).unwrap()
+    };
+    let close_guard = guard(PeriodOperation::Close, &close, "close-period");
+    let reopen_guard = guard(PeriodOperation::Reopen, &reopen, "reopen-period");
+    let execute = |operation, fields: &Value, security: &JournalSecurityGuard| {
+        store.store_change_protected_period(&scope, PeriodChange { operation, fields, security })
+    };
+
+    assert!(matches!(legacy.create(&scope, &close), Err(StoreError::Forbidden(_))));
+    let closed = execute(PeriodOperation::Close, &close, &close_guard).unwrap();
+    assert_eq!(closed["closed_by"], "controller");
+    let id = closed["id"].as_str().unwrap();
+    assert!(matches!(legacy.delete(&scope, id), Err(StoreError::Forbidden(_))));
+    assert!(matches!(legacy.update(&scope, id, &reopen), Err(StoreError::Forbidden(_))));
+    assert!(matches!(
+        execute(PeriodOperation::Reopen, &reopen, &close_guard),
+        Err(StoreError::Forbidden(_))
+    ));
+    let reopened = execute(PeriodOperation::Reopen, &reopen, &reopen_guard).unwrap();
+    assert_eq!(reopened["id"], id);
+    assert_eq!(reopened["reopened_by"], "controller");
+    let replay = execute(PeriodOperation::Close, &close, &close_guard).unwrap();
+    assert_eq!(replay, closed);
+    assert_eq!(legacy.get(&scope, id).unwrap(), reopened);
+    let evidence = Records::new(store, PERIOD_SECURITY_EVIDENCE).list(&scope, 5).unwrap();
+    assert_eq!(evidence.len(), 2);
+}
+
+#[test]
+fn sqlite_protected_period_transitions_are_guarded_and_idempotent() {
+    check_protected_period_transitions(&SqliteGraph::in_memory().unwrap());
+}
+
+#[test]
+fn postgres_protected_period_transitions_are_guarded_and_idempotent() {
+    let Some(database) = TestSchema::open("protected_period_transitions") else {
+        eprintln!("postgres protected period test skipped: VIMBAI_TEST_POSTGRES is not set");
+        return;
+    };
+    check_protected_period_transitions(&PostgresGraph::connect(database.dsn(), 1).unwrap());
+}
+
+fn check_protected_reversal_binding(store: &impl Graph) {
+    use vimbai_common::{clock::unix_microseconds, hash::sha256_hex};
+    use vimbai_store::{
+        journal_reversal::JournalReversalTarget,
+        journal_security::{security_authority_head_id, JournalSecurityGuard},
+        JOURNAL_SECURITY_EVIDENCE, SECURITY_AUTHORITY,
+    };
+
+    let scope = BookScope::new("controller", "reversal-fence");
+    let entries = Records::new(store, JOURNAL_ENTRY);
+    let original = entries.append_journal(
+        &scope,
+        &json!({
+            "id": "protected-reversal-original", "entry_date": "2026-12-01", "status": "posted",
+            "prev_hash": GENESIS_HASH, "entry_hash": "original-stamp",
+        }),
+        &[
+            json!({"account_number": "cash", "debit": "13.000001", "credit": "0"}),
+            json!({"account_number": "sales", "debit": "0", "credit": "13.000001"}),
+        ],
+        false,
+    ).unwrap();
+    let now = unix_microseconds().unwrap();
+    let deadline = now + 120_000_000;
+    let revision = sha256_hex(b"reversal-authority");
+    let envelope = "reversal-authority-fixture";
+    Records::new(store, SECURITY_AUTHORITY).initialize_security_authority(
+        &scope,
+        &json!({
+            "id": security_authority_head_id(&scope.book_id), "revision": revision, "envelope": envelope,
+        }),
+        u64::try_from(deadline / 1_000_000).unwrap(),
+    ).unwrap();
+    let inverse = [
+        json!({"account_number": "cash", "debit": "0", "credit": "13.000001"}),
+        json!({"account_number": "sales", "debit": "13.000001", "credit": "0"}),
+    ];
+    let command = json!({"entry_date": "2026-12-05", "lines": inverse});
+    let correction = json!({
+        "id": "protected-reversal-result", "entry_date": "2026-12-05", "status": "posted",
+        "prev_hash": "original-stamp", "entry_hash": "reversal-stamp",
+        "reverses_entry_id": "protected-reversal-original",
+    });
+    let make_guard = |entry: &Value| {
+        let target = JournalReversalTarget::from_verified_entry(entry).unwrap();
+        let hash = sha256_hex(&target.canonical(&command).unwrap());
+        let guard = JournalSecurityGuard::from_authorised_command(
+            &scope, &revision, &sha256_hex(envelope.as_bytes()), &hash, now, deadline, "reversal-key",
+        ).unwrap();
+        guard.with_reversal(&scope, target, &command).unwrap()
+    };
+    let mut stale = original.clone();
+    stale["entry_hash"] = json!("incorrect-stamp");
+    assert!(matches!(entries.append_protected_journal(
+        &scope, &correction, &inverse, false, &make_guard(&stale),
+    ), Err(StoreError::Conflict(_))));
+    let guard = make_guard(&original);
+    let mut wrong_target = correction.clone();
+    wrong_target["reverses_entry_id"] = json!("different-original");
+    assert!(matches!(entries.append_protected_journal(
+        &scope, &wrong_target, &inverse, false, &guard,
+    ), Err(StoreError::Forbidden(_))));
+
+    let mut wrong_amount = inverse.clone();
+    wrong_amount[0]["credit"] = json!("13.000002");
+    wrong_amount[1]["debit"] = json!("13.000002");
+    assert!(matches!(entries.append_protected_journal(
+        &scope, &correction, &wrong_amount, false, &guard,
+    ), Err(StoreError::Conflict(_))));
+    assert_eq!(store.store_journal_tip(&scope).unwrap(), "original-stamp");
+    assert!(Records::new(store, JOURNAL_SECURITY_EVIDENCE).list(&scope, 5).unwrap().is_empty());
+
+    let saved = entries.append_protected_journal(&scope, &correction, &inverse, false, &guard).unwrap();
+    let recovered = store.store_recover_protected_journal(&scope, &guard).unwrap().unwrap();
+    assert_eq!(saved["id"], recovered["id"]);
+    assert_eq!(recovered["reverses_entry_id"], original["id"]);
+    let audit = Records::new(store, JOURNAL_SECURITY_EVIDENCE).list(&scope, 5).unwrap();
+    assert_eq!(audit.len(), 1);
+    assert_eq!(audit[0]["reverses_entry_hash"], original["entry_hash"]);
+}
+
+#[test]
+fn sqlite_protected_reversal_binds_the_original_and_exact_amounts() {
+    check_protected_reversal_binding(&SqliteGraph::in_memory().unwrap());
+}
+
+#[test]
+fn postgres_protected_reversal_binds_the_original_and_exact_amounts() {
+    let Some(database) = TestSchema::open("protected_reversal_binding") else {
+        eprintln!("postgres protected reversal test skipped: VIMBAI_TEST_POSTGRES is not set");
+        return;
+    };
+    check_protected_reversal_binding(&PostgresGraph::connect(database.dsn(), 1).unwrap());
+}
+
+fn check_offline_staging(store: &impl Graph) {
+    use vimbai_common::{clock::unix_microseconds, hash::sha256_hex};
+    use vimbai_store::{
+        journal_security::{security_authority_head_id, JournalSecurityGuard},
+        journal_admission::JournalRecordFence, offline_journal::{OfflineOutbox, OfflineStage}, shared::SharedRecords,
+        replica_receipt::ReceiptApplication, RecordKind,
+        OFFLINE_JOURNAL_CLOCK, OFFLINE_JOURNAL_HEAD, OFFLINE_JOURNAL_PENDING, OFFLINE_REPLICA_RECEIPT,
+        SECURITY_AUTHORITY,
+    };
+    let scope = BookScope::new("offline-clerk", "offline-shared-book");
+    let now = unix_microseconds().unwrap();
+    let expiry = now + 120_000_000;
+    let revision = sha256_hex(b"offline-authority");
+    let envelope = "offline-authority-fixture";
+    Records::new(store, SECURITY_AUTHORITY).initialize_security_authority(
+        &scope, &json!({
+            "id": security_authority_head_id(&scope.book_id), "revision": revision, "envelope": envelope,
+        }), u64::try_from(expiry / 1_000_000).unwrap(),
+    ).unwrap();
+    let lease = sha256_hex(b"lease");
+    let first = sha256_hex(b"first");
+    let second = sha256_hex(b"second");
+    let fork = sha256_hex(b"fork");
+    let guard = |submission: &str| JournalSecurityGuard::from_authorised_command(
+        &scope, &revision, &sha256_hex(envelope.as_bytes()), &sha256_hex(submission.as_bytes()),
+        now, expiry, submission,
+    ).unwrap();
+    let kind = RecordKind::new("SyncDevice", "OWNS_SYNC_DEVICE");
+    let devices = SharedRecords::new(store, kind);
+    let device = devices.create(&scope.book_id, &json!({
+        "id": "phone", "device_id": "phone", "member_user_id": scope.user_id,
+    })).unwrap();
+    let fence = JournalRecordFence::from_book(
+        kind, &scope.book_id, &device, &["member_user_id", "device_id", "active", "revoked_at"],
+    ).unwrap();
+    let stage = |sequence, digest: &str, previous, bound, sealed: &str| {
+        store.store_stage_offline_journal(&scope, OfflineStage {
+            lease: &lease, device: "phone", sequence, submission: digest, expected_head: previous,
+            clock_lower_bound: bound, device_fence: Some(&fence), sealed_record: sealed,
+        }, &guard(digest))
+    };
+    let initial = stage(1, &first, None, 100, "initial-sealed-ciphertext").unwrap();
+    assert!(!initial.replayed);
+    let retry = stage(1, &first, None, 101, "new-ciphertext-for-exact-retry").unwrap();
+    assert!(retry.replayed);
+    assert_eq!(retry.id, initial.id);
+    let pending = Records::new(store, OFFLINE_JOURNAL_PENDING);
+    assert_eq!(pending.get(&scope, &initial.id).unwrap()["sealed"], "initial-sealed-ciphertext");
+    assert!(matches!(stage(1, &fork, None, 101, "fork-ciphertext"), Err(StoreError::Conflict(_))));
+    assert!(matches!(stage(2, &second, Some((1, first.as_str())), 100, "candidate-ciphertext"), Err(StoreError::Conflict(_))));
+    assert_eq!(pending.list(&scope, 10).unwrap().len(), 1);
+    assert_eq!(Records::new(store, OFFLINE_JOURNAL_HEAD).list(&scope, 5).unwrap()[0]["sequence"], 1);
+    assert_eq!(Records::new(store, OFFLINE_JOURNAL_CLOCK).list(&scope, 5).unwrap()[0]["lower_bound"], 101);
+    assert!(stage(2, &second, Some((1, first.as_str())), 102, "candidate-ciphertext").is_ok());
+    let outbox = |lease_digest, bound| {
+        let query = OfflineOutbox { device: "phone", lease_digest, device_fence: &fence, clock_lower_bound: bound };
+        let command = sha256_hex(&query.command());
+        let security = JournalSecurityGuard::from_authorised_command(
+            &scope, &revision, &sha256_hex(envelope.as_bytes()), &command, now, expiry, "read outbox",
+        ).unwrap();
+        store.store_next_offline_submission(&scope, query, &security)
+    };
+    assert!(matches!(outbox(Some(lease.as_str()), 101), Err(StoreError::Conflict(_))));
+    assert_eq!(outbox(Some(lease.as_str()), 102).unwrap().unwrap()["id"], initial.id);
+    assert!(outbox(Some("another-stream"), 102).unwrap().is_none());
+    let received = sha256_hex(b"receipt payload");
+    let authoritative_id = vimbai_store::offline_confirmation::receipt_id(&scope, "phone", &lease, 1);
+    let sealed_digest = sha256_hex(b"initial-sealed-ciphertext");
+    let receipt_guard = guard(&received);
+    let apply = |submission: &str, bound| store.store_apply_offline_receipt(&scope, ReceiptApplication {
+        pending_id: &initial.id, lease_digest: &lease, sequence: 1, submission_digest: submission,
+        authority_receipt_id: &authoritative_id, journal_id: "confirmed-journal", journal_hash: "verified-hash",
+        sealed_digest: &sealed_digest, payload_digest: &received, clock_lower_bound: bound,
+        signed_receipt: "verified fixture receipt", device: &fence,
+    }, &receipt_guard);
+    assert!(matches!(apply(&fork, 103), Err(StoreError::Conflict(_))));
+    assert!(matches!(apply(&first, 101), Err(StoreError::Conflict(_))));
+    assert!(Records::new(store, OFFLINE_REPLICA_RECEIPT).list(&scope, 5).unwrap().is_empty());
+    assert_eq!(pending.get(&scope, &initial.id).unwrap()["status"], "provisional");
+    let applied = apply(&first, 103).unwrap();
+    assert!(!applied.replayed);
+    let replay = apply(&first, 103).unwrap();
+    assert!(replay.replayed);
+    assert_eq!(replay.id, applied.id);
+    assert_eq!(pending.get(&scope, &initial.id).unwrap()["status"], "confirmed");
+    assert_eq!(Records::new(store, OFFLINE_REPLICA_RECEIPT).list(&scope, 5).unwrap().len(), 1);
+    assert_eq!(outbox(Some(lease.as_str()), 103).unwrap().unwrap()["sequence"], 2);
+    devices.update(&scope.book_id, "phone", &json!({"active": false})).unwrap();
+    assert!(matches!(stage(3, &fork, Some((2, second.as_str())), 103, "revoked"),
+        Err(StoreError::Forbidden(_))));
+    assert_eq!(pending.list(&scope, 10).unwrap().len(), 2);
+    assert_eq!(store.store_journal_tip(&scope).unwrap(), GENESIS_HASH);
+}
+
+#[test]
+fn sqlite_offline_staging_retries_without_duplicate_records() {
+    check_offline_staging(&SqliteGraph::in_memory().unwrap());
+}
+
+#[test]
+fn postgres_offline_staging_retries_without_duplicate_records() {
+    let Some(database) = TestSchema::open("offline_staging_checkpoints") else {
+        eprintln!("postgres offline staging test skipped: VIMBAI_TEST_POSTGRES is not set");
+        return;
+    };
+    check_offline_staging(&PostgresGraph::connect(database.dsn(), 1).unwrap());
+}

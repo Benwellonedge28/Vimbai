@@ -10,4 +10,5 @@
 //! The service keeps its records on the store, scoped to the caller and the Book, and is safe Rust by construction.
 
 pub mod orchestration;
+pub mod protected_journal;
 pub mod workflow;

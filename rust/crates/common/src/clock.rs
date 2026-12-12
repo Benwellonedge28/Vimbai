@@ -6,6 +6,20 @@
 //! start - and leaving those null would lose the one fact they exist to carry. This is the single place that reading
 //! comes from, so a stamped moment is the same shape everywhere and the clock is only consulted when nobody said.
 
+/// Whole seconds since the epoch, absent when the system clock cannot supply them.
+pub fn unix_seconds() -> Option<u64> {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()
+        .map(|elapsed| elapsed.as_secs())
+}
+
+/// Exact microseconds since the epoch, absent on clock or range failure.
+pub fn unix_microseconds() -> Option<i64> {
+    let elapsed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?;
+    i64::try_from(elapsed.as_micros()).ok()
+}
+
 /// Seconds since the epoch, as the services stamped them.
 pub fn moment() -> f64 {
     std::time::SystemTime::now()

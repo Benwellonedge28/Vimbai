@@ -19,6 +19,8 @@
 //! way, and a pool that is exhausted blocks rather than failing, because "the database is busy" is not an answer a ledger
 //! may give to a person saving an entry.
 
+pub mod isolated_recovery;
+
 use std::sync::{Mutex, MutexGuard};
 
 use postgres::{Client, GenericClient, IsolationLevel, NoTls, Row, Transaction};
@@ -27,8 +29,11 @@ use serde_json::{json, Value};
 use crate::columns::{checked_property, id_of};
 use crate::migrations::{self, Step};
 use crate::{
-    accrual_changed, apply_prepayment_release, prepayment_release_changed, ACCRUAL, PREPAYMENT,
+    accrual_changed, apply_prepayment_release, prepayment_release_changed, BookTextQuery, ACCRUAL,
+    PREPAYMENT,
 };
+use crate::{check_revision_deadline, RevisionWrite};
+use crate::journal_security::{approval_already_used, verify_approval_consumption, evidence_already_used, evidence_changed, require_protected_path, security_authority_head_id, JournalSecurityGuard};
 use crate::{
     closes_month, draft_changed, journal_already_reversed, journal_month, journal_period_closed,
     journal_predecessor, journal_predecessor_consumed, journal_reference, journal_reference_taken,
@@ -97,6 +102,19 @@ pub const SCHEMA: &[Step] = &[
              ON store_records (book_id, (props ->> 'reverses_entry_id')) WHERE kind = 'JournalEntry';",
         down: "DROP INDEX IF EXISTS store_journal_reversal_original;
                DROP INDEX IF EXISTS store_journal_source_reference;",
+    },
+    Step {
+        name: "0005_offline_journal_outbox",
+        up: "CREATE INDEX IF NOT EXISTS store_offline_outbox_device
+            ON store_records (book_id, user_id, (props ->> 'device_id'), (props ->> 'lease_digest'),
+                length(props ->> 'sequence'), (props ->> 'sequence'), id)
+            WHERE kind = 'OfflineJournalPending' AND props ->> 'status' = 'provisional';",
+        down: "DROP INDEX IF EXISTS store_offline_outbox_device;",
+    },
+    Step {
+        name: "0006_protected_ledger_by_book",
+        up: "CREATE INDEX IF NOT EXISTS store_protected_ledger_by_book ON store_records (kind, book_id, id COLLATE \"C\");",
+        down: "DROP INDEX IF EXISTS store_protected_ledger_by_book;",
     },
 ];
 
@@ -571,13 +589,85 @@ fn consume_draft(
     Ok(())
 }
 
+fn journal_security_row(
+    transaction: &mut Transaction<'_>, kind: &str, book_id: Option<&str>, id: &str,
+) -> Result<Option<Value>, StoreError> {
+    transaction.query_opt(
+        "SELECT props FROM store_records WHERE kind = $1 AND id = $2
+         AND book_id IS NOT DISTINCT FROM $3::text FOR SHARE",
+        &[&kind, &id, &book_id],
+    ).map_err(fault)?
+        .map(|row| row.try_get::<_, Value>("props")).transpose().map_err(fault)
+}
+
+fn read_protected_report(
+    transaction: &mut Transaction<'_>, scope: &BookScope, read: crate::protected_reporting::ReportRead<'_>,
+) -> Result<Vec<(String, Value)>, StoreError> {
+    let (probe, bytes) = read.budget.probes()?;
+    let selection = read.selection()?;
+    let [first, second, third, fourth] = selection.kinds;
+    let limit = if selection.latest { 1 } else { probe };
+    let ordering = if selection.latest {
+        "ORDER BY props ->> 'statement_date' DESC NULLS LAST, props ->> 'created_at' DESC NULLS LAST, id COLLATE \"C\" DESC"
+    } else { "" };
+    let sql = format!("WITH bounded AS (
+            SELECT kind, props::text AS props FROM store_records
+            WHERE book_id = $1 AND kind IN ($2, $3, $4, $5)
+              AND ($6::text IS NULL OR props ->> 'bank_account_number' = $6)
+              AND ($7::text IS NULL OR props ->> 'statement_date' >= $7)
+              AND ($8::text IS NULL OR props ->> 'statement_date' <= $8)
+            {ordering} LIMIT $9
+         )
+         SELECT kind, CASE WHEN sum(octet_length(props)) OVER () <= $10
+            THEN props END FROM bounded");
+    let rows = transaction.query(
+        sql.as_str(),
+        &[&scope.book_id, &first, &second, &third, &fourth, &selection.account, &selection.from, &selection.until, &limit, &bytes],
+    ).map_err(fault)?.into_iter().map(|row| {
+        Ok((row.try_get::<_, String>(0).map_err(fault)?, row.try_get::<_, Option<String>>(1).map_err(fault)?))
+    }).collect::<Result<Vec<_>, StoreError>>()?;
+    read.budget.require_complete(&rows)?;
+    let rows = rows.into_iter().map(|(kind, props)| {
+        let props = props.ok_or_else(|| StoreError::Conflict("report snapshot is incomplete".into()))?;
+        let props = serde_json::from_str(&props)
+            .map_err(|_| StoreError::Conflict("report snapshot contains an invalid record".into()))?;
+        Ok((kind, props))
+    }).collect::<Result<Vec<_>, StoreError>>()?;
+    Ok(rows)
+}
+
+fn lock_journal_security(
+    transaction: &mut Transaction<'_>,
+    scope: &BookScope,
+    guard: Option<&JournalSecurityGuard>,
+) -> Result<(), StoreError> {
+    let id = security_authority_head_id(&scope.book_id);
+    let authority = transaction.query_opt(
+        "SELECT props FROM store_records WHERE kind = $1 AND book_id = $2 AND id = $3 FOR SHARE",
+        &[&crate::SECURITY_AUTHORITY.label, &scope.book_id, &id],
+    ).map_err(fault)?.map(|row| row.try_get::<_, Value>("props")).transpose().map_err(fault)?;
+    require_protected_path(scope, authority, guard)?;
+    if let Some(admission) = guard.and_then(JournalSecurityGuard::admission) {
+        for fence in admission.records() {
+            fence.require_current(journal_security_row(
+                transaction, fence.kind().label, fence.book_id(), fence.id(),
+            )?)?;
+        }
+    }
+    Ok(())
+}
+
 fn check_journal_identity(
     transaction: &mut Transaction<'_>,
     scope: &BookScope,
     props: &Value,
     children: &[Value],
     unique_reference: bool,
+    security: Option<&JournalSecurityGuard>,
 ) -> Result<(), StoreError> {
+    if let Some(guard) = security {
+        guard.require_journal_effect(props)?;
+    }
     if let Some((source, reference)) = journal_reference(props, unique_reference) {
         let taken: bool = transaction
             .query_one(
@@ -600,8 +690,10 @@ fn check_journal_identity(
             &scope.book_id,
             original_id,
         )?;
-        if !original.is_some_and(|entry| crate::read::field(&entry, "status") == "posted") {
-            return Err(journal_reversal_original_missing());
+        let original = original.filter(|entry| crate::read::field(entry, "status") == "posted")
+            .ok_or_else(journal_reversal_original_missing)?;
+        if let Some(guard) = security {
+            guard.require_reversal_original(&original)?;
         }
         let reversed: bool = transaction
             .query_one(
@@ -635,11 +727,18 @@ impl PostgresGraph {
             // one transaction: an entry without its lines, or lines that are not postings, is a state a ledger may not
             // exist in
             let predecessor = journal_predecessor(kind, &props);
-            let mut transaction = book_write(client, predecessor.is_some())?;
-            if let Some(predecessor) = predecessor {
+            let mut transaction = book_write(client, kind == JOURNAL_ENTRY)?;
+            if kind == JOURNAL_ENTRY {
                 lock_book_journal(&mut transaction, scope)?;
+                let guard = match write {
+                    FamilyWrite::Journal { security, .. } => security,
+                    FamilyWrite::Record => None,
+                };
+                lock_journal_security(&mut transaction, scope, guard)?;
+            }
+            if let Some(predecessor) = predecessor {
                 if let FamilyWrite::Journal {
-                    unique_reference, ..
+                    unique_reference, security, ..
                 } = write
                 {
                     if journal_tip(&mut transaction, scope)? != predecessor {
@@ -651,6 +750,7 @@ impl PostgresGraph {
                         &props,
                         &children,
                         unique_reference,
+                        security,
                     )?;
                 }
                 if let Some(month) = journal_month(&props) {
@@ -747,6 +847,52 @@ impl PostgresGraph {
                 transaction.commit().map_err(fault)?;
                 return Ok(saved);
             }
+            if let FamilyWrite::Journal { security: Some(security), .. } = write {
+                let reviewer_deadline = crate::journal_review::lock_hosted_review(scope, security, |kind, book, id| {
+                    journal_security_row(&mut transaction, kind, book, id)
+                })?;
+                if let Some(consumed) = security.approval_consumption(&props) {
+                    let id = id_of(&consumed)?;
+                    if owned(&mut transaction, crate::JOURNAL_APPROVAL_CONSUMPTION.label, &scope.book_id, id)?.is_some() {
+                        return Err(approval_already_used());
+                    }
+                    insert(&mut transaction, crate::JOURNAL_APPROVAL_CONSUMPTION.label, &consumed, false)?;
+                    link(&mut transaction, &scope.user_id, crate::JOURNAL_APPROVAL_CONSUMPTION.edge, id)?;
+                }
+                let evidence = security.evidence(&props)?;
+                if let Some(delegation) = security.delegation() {
+                    let delegated = delegation.plan(&props, &evidence, security.checked_now()?, |kind, id| {
+                        journal_security_row(&mut transaction, kind.label, Some(&scope.book_id), id)
+                    })?;
+                    for counter in delegated.counters {
+                        insert(&mut transaction, crate::DELEGATION_QUOTA_COUNTER.label, &counter, true)?;
+                    }
+                    insert(&mut transaction, crate::DELEGATION_USE_RECEIPT.label, &delegated.receipt, false)?;
+                    link(&mut transaction, &scope.user_id, crate::DELEGATION_USE_RECEIPT.edge, id_of(&delegated.receipt)?)?;
+                }
+                if let Some(confirmation) = security.offline_confirmation() {
+                    let (receipt, head) = confirmation.plan(scope, &props, &evidence, |kind, book, id| {
+                        journal_security_row(&mut transaction, kind, book, id)
+                    })?;
+                    insert(&mut transaction, crate::OFFLINE_CONFIRMATION.label, &receipt, false)?;
+                    link(&mut transaction, &scope.user_id, crate::OFFLINE_CONFIRMATION.edge, id_of(&receipt)?)?;
+                    insert(&mut transaction, crate::OFFLINE_CONFIRMATION_HEAD.label, &head, true)?;
+                    link(&mut transaction, &scope.user_id, crate::OFFLINE_CONFIRMATION_HEAD.edge, id_of(&head)?)?;
+                }
+                let evidence_id = id_of(&evidence)?;
+                let inserted = transaction.execute(
+                    "INSERT INTO store_records (kind, id, book_id, user_id, seq, props)
+                     VALUES ($1, $2, $3, $4, $5, $6::jsonb)
+                     ON CONFLICT (kind, id) DO NOTHING",
+                    &[&crate::JOURNAL_SECURITY_EVIDENCE.label, &evidence_id, &scope.book_id,
+                        &scope.user_id, &version(), &evidence],
+                ).map_err(fault)?;
+                if inserted != 1 {
+                    return Err(evidence_already_used());
+                }
+                link(&mut transaction, &scope.user_id, crate::JOURNAL_SECURITY_EVIDENCE.edge, evidence_id)?;
+                crate::journal_review::require_current_deadline(security, reviewer_deadline)?;
+            }
             transaction.commit().map_err(fault)?;
             let mut answer = props;
             answer["lines"] = Value::Array(children);
@@ -818,11 +964,23 @@ impl Graph for PostgresGraph {
         scope: &BookScope,
         props: Value,
     ) -> Result<Value, StoreError> {
+        crate::authority_records::reject_mutation(kind)?;
+        crate::protected_period::reject_evidence_mutation(kind)?;
+        crate::protected_reconciliation::reject_evidence_mutation(kind)?;
+        crate::device_quarantine::reject_mutation(kind)?;
+        crate::offline_journal::reject_mutation(kind)?;
+        crate::offline_confirmation::reject_mutation(kind)?;
+        crate::replica_receipt::reject_mutation(kind)?;
+        crate::delegation_usage::reject_mutation(kind)?;
         self.with(|client| {
             let close = closes_month(kind, &props);
-            let mut transaction = book_write(client, close.is_some())?;
-            if let Some(month) = close {
+            let guarded = matches!(kind, JOURNAL_ENTRY | CLOSED_PERIOD | crate::BANK_RECONCILIATION);
+            let mut transaction = book_write(client, guarded)?;
+            if guarded {
                 lock_book_journal(&mut transaction, scope)?;
+                lock_journal_security(&mut transaction, scope, None)?;
+            }
+            if let Some(month) = close {
                 if period_is_closed(&mut transaction, scope, month)? {
                     return Err(journal_period_closed(month));
                 }
@@ -842,6 +1000,16 @@ impl Graph for PostgresGraph {
         child: RecordKind,
         children: Vec<Value>,
     ) -> Result<Value, StoreError> {
+        for candidate in [kind, child] {
+            crate::authority_records::reject_mutation(candidate)?;
+            crate::protected_period::reject_family_write(candidate)?;
+            crate::protected_reconciliation::reject_family_write(candidate)?;
+            crate::device_quarantine::reject_mutation(candidate)?;
+            crate::offline_journal::reject_mutation(candidate)?;
+            crate::offline_confirmation::reject_mutation(candidate)?;
+            crate::replica_receipt::reject_mutation(candidate)?;
+            crate::delegation_usage::reject_mutation(candidate)?;
+        }
         self.create_family(kind, scope, props, child, children, FamilyWrite::Record)
     }
 
@@ -851,6 +1019,16 @@ impl Graph for PostgresGraph {
 
     fn supports_atomic_posting_receipts(&self) -> bool {
         true
+    }
+
+    fn store_journal_protection_exists(&self, book_id: &str) -> Result<bool, StoreError> {
+        let scope = crate::BookScope::new("", book_id);
+        let id = crate::journal_security::security_authority_head_id(book_id);
+        match self.store_get(crate::SECURITY_AUTHORITY, &scope, &id) {
+            Ok(_) => Ok(true),
+            Err(StoreError::NotFound) => Ok(false),
+            Err(error) => Err(error),
+        }
     }
 
     fn store_append_journal(
@@ -872,8 +1050,419 @@ impl Graph for PostgresGraph {
                 unique_reference,
                 draft,
                 receipt: receipt.as_ref(),
+                security: None,
             },
         )
+    }
+
+    fn store_save_protected_reconciliation(
+        &self, scope: &BookScope, write: crate::protected_reconciliation::ReconciliationWrite<'_>,
+        calculate: &mut crate::protected_reconciliation::CalculateReconciliation<'_>,
+    ) -> Result<Value, StoreError> {
+        write.require_command(scope)?;
+        self.with(|client| {
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            lock_journal_security(&mut transaction, scope, Some(write.security))?;
+            let kind = crate::BANK_RECONCILIATION;
+            let evidence_kind = crate::RECONCILIATION_SECURITY_EVIDENCE;
+            if let Some(evidence) = owned(&mut transaction, evidence_kind.label, &scope.book_id, write.security.evidence_id())? {
+                let record = owned(&mut transaction, kind.label, &scope.book_id, crate::read::field(&evidence, "reconciliation_id"))?
+                    .ok_or_else(crate::journal_security::evidence_changed)?;
+                return write.replay(scope, &evidence, record);
+            }
+            let rows = read_protected_report(&mut transaction, scope, write.snapshot)?;
+            let (record, evidence) = write.records(scope, calculate(rows)?)?;
+            insert(&mut transaction, kind.label, &record, false)?;
+            link(&mut transaction, &scope.user_id, kind.edge, id_of(&record)?)?;
+            insert(&mut transaction, evidence_kind.label, &evidence, false)?;
+            link(&mut transaction, &scope.user_id, evidence_kind.edge, id_of(&evidence)?)?;
+            write.security.checked_now()?;
+            transaction.commit().map_err(fault)?;
+            Ok(record)
+        })
+    }
+
+    fn store_protected_report(
+        &self, scope: &BookScope, read: crate::protected_reporting::ReportRead<'_>,
+        security: &JournalSecurityGuard,
+    ) -> Result<Vec<(String, Value)>, StoreError> {
+        security.require_disclosure(scope, &read.canonical())?;
+        self.with(|client| {
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            lock_journal_security(&mut transaction, scope, Some(security))?;
+            let rows = read_protected_report(&mut transaction, scope, read)?;
+            security.checked_now()?;
+            transaction.commit().map_err(fault)?;
+            Ok(rows)
+        })
+    }
+
+    fn store_read_protected_ledger(
+        &self, scope: &BookScope, read: crate::protected_ledger_read::LedgerRead<'_>, security: &JournalSecurityGuard,
+    ) -> Result<Vec<Value>, StoreError> {
+        security.require_disclosure(scope, &read.canonical())?;
+        let (row_probe, line_probe) = read.limits()?;
+        let kind = read.resource.kind().label;
+        let journal = read.resource == crate::protected_ledger_read::LedgerResource::Journal;
+        self.with(|client| {
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            lock_journal_security(&mut transaction, scope, Some(security))?;
+            let mut entries = transaction.query(
+                "SELECT props FROM store_records WHERE kind = $1 AND book_id = $2
+                   AND ($3::text IS NULL OR CASE WHEN $7::boolean THEN id ELSE props ->> 'account_number' END = $3)
+                   AND ($4::text IS NULL OR id COLLATE \"C\" > $4)
+                   AND ($5::text IS NULL OR props ->> 'entry_date' >= $5)
+                   AND ($6::text IS NULL OR props ->> 'entry_date' <= $6)
+                   AND (NOT $7::boolean OR props ->> 'status' = 'posted')
+                 ORDER BY id COLLATE \"C\" LIMIT $8",
+                &[&kind, &scope.book_id, &read.target, &read.after, &read.start_date, &read.end_date, &journal, &row_probe],
+            ).map_err(fault)?.into_iter().map(|row| row.try_get::<_, Value>("props").map_err(fault))
+                .collect::<Result<Vec<_>, StoreError>>()?;
+            if let (Some(limit), [entry]) = (line_probe, entries.as_mut_slice()) {
+                let rows = transaction.query(
+                    "SELECT line.props FROM store_edges JOIN store_records line ON line.id = store_edges.to_id AND line.kind = $1
+                     WHERE store_edges.from_id = $2 AND store_edges.label = $3 AND line.book_id = $4
+                     ORDER BY line.props -> 'line_no', line.id COLLATE \"C\" LIMIT $5",
+                    &[&JOURNAL_LINE.label, &id_of(entry)?, &JOURNAL_LINE.edge, &scope.book_id, &limit],
+                ).map_err(fault)?;
+                entry["lines"] = Value::Array(rows.into_iter().map(|row| row.try_get::<_, Value>("props").map_err(fault))
+                    .collect::<Result<Vec<_>, StoreError>>()?);
+            }
+            security.checked_now()?;
+            transaction.commit().map_err(fault)?;
+            Ok(entries)
+        })
+    }
+
+    fn store_next_offline_submission(
+        &self, scope: &BookScope, query: crate::offline_journal::OfflineOutbox<'_>, security: &JournalSecurityGuard,
+    ) -> Result<Option<Value>, StoreError> {
+        security.require_command(scope, &query.command())?;
+        self.with(|client| {
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            lock_journal_security(&mut transaction, scope, Some(security))?;
+            query.require_device(scope, |kind, book, id| journal_security_row(&mut transaction, kind, book, id))?;
+            let result = transaction.query_opt(
+                "SELECT props FROM store_records WHERE kind = 'OfflineJournalPending' AND book_id = $1 AND user_id = $2
+                    AND props ->> 'status' = 'provisional' AND props ->> 'device_id' = $3
+                    AND ($4::text IS NULL OR props ->> 'lease_digest' = $4)
+                 ORDER BY props ->> 'lease_digest', length(props ->> 'sequence'), props ->> 'sequence', id LIMIT 1",
+                &[&scope.book_id, &scope.user_id, &query.device, &query.lease_digest],
+            ).map_err(fault)?.map(|row| row.try_get::<_, Value>("props")).transpose().map_err(fault)?;
+            if result.is_some() {
+                query.require_clock(scope, |kind, book, id| journal_security_row(&mut transaction, kind, book, id))?;
+            }
+            security.checked_now()?;
+            transaction.commit().map_err(fault)?;
+            Ok(result)
+        })
+    }
+
+    fn store_apply_offline_receipt(
+        &self, scope: &BookScope, receipt: crate::replica_receipt::ReceiptApplication<'_>, security: &JournalSecurityGuard,
+    ) -> Result<crate::replica_receipt::AppliedReceipt, StoreError> {
+        use crate::{OFFLINE_JOURNAL_CLOCK, OFFLINE_JOURNAL_PENDING, OFFLINE_REPLICA_RECEIPT};
+        security.require_command(scope, receipt.payload_digest.as_bytes())?;
+        self.with(|client| {
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            lock_journal_security(&mut transaction, scope, Some(security))?;
+            receipt.require_device(scope, |kind, book, id| journal_security_row(&mut transaction, kind, book, id))?;
+            let pending = owned(&mut transaction, OFFLINE_JOURNAL_PENDING.label, &scope.book_id, receipt.pending_id)?
+                .ok_or(StoreError::NotFound)?;
+            let prior = owned(&mut transaction, OFFLINE_REPLICA_RECEIPT.label, &scope.book_id, &receipt.receipt_id())?;
+            let clock = owned(&mut transaction, OFFLINE_JOURNAL_CLOCK.label, &scope.book_id, &receipt.clock_id(scope))?
+                .ok_or_else(crate::journal_security::evidence_changed)?;
+            let clock = receipt.advance_clock(scope, clock)?;
+            let write = receipt.plan(scope, pending, prior)?;
+            if let Some((pending, proof)) = write.new_records {
+                insert(&mut transaction, OFFLINE_REPLICA_RECEIPT.label, &proof, false)?;
+                link(&mut transaction, &scope.user_id, OFFLINE_REPLICA_RECEIPT.edge, id_of(&proof)?)?;
+                insert(&mut transaction, OFFLINE_JOURNAL_PENDING.label, &pending, true)?;
+            }
+            insert(&mut transaction, OFFLINE_JOURNAL_CLOCK.label, &clock, true)?;
+            security.checked_now()?;
+            transaction.commit().map_err(fault)?;
+            Ok(write.result)
+        })
+    }
+
+    fn store_stage_offline_journal(
+        &self, scope: &BookScope, stage: crate::offline_journal::OfflineStage<'_>, security: &JournalSecurityGuard,
+    ) -> Result<crate::offline_journal::OfflineStageReceipt, StoreError> {
+        security.require_command(scope, stage.submission.as_bytes())?;
+        use crate::{OFFLINE_JOURNAL_CLOCK, OFFLINE_JOURNAL_HEAD, OFFLINE_JOURNAL_PENDING};
+        self.with(|client| {
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            lock_journal_security(&mut transaction, scope, Some(security))?;
+            stage.require_registered_device(scope, |kind, book, id| journal_security_row(&mut transaction, kind, book, id))?;
+            let head = owned(&mut transaction, OFFLINE_JOURNAL_HEAD.label, &scope.book_id, &stage.head_id(scope))?;
+            let retained_submission = head.as_ref().and_then(|head| head["sequence"].as_u64()).map(|sequence| {
+                owned(&mut transaction, OFFLINE_JOURNAL_PENDING.label, &scope.book_id, &stage.pending_id_for(scope, sequence))
+            }).transpose()?.flatten();
+            let write = stage.plan(
+                scope, head,
+                owned(&mut transaction, OFFLINE_JOURNAL_CLOCK.label, &scope.book_id, &stage.clock_id(scope))?,
+                owned(&mut transaction, OFFLINE_JOURNAL_PENDING.label, &scope.book_id, &stage.pending_id(scope))?,
+                retained_submission,
+            )?;
+            if let Some(pending) = write.pending {
+                insert(&mut transaction, OFFLINE_JOURNAL_PENDING.label, &pending, false)?;
+                link(&mut transaction, &scope.user_id, OFFLINE_JOURNAL_PENDING.edge, id_of(&pending)?)?;
+            }
+            for (kind, record) in [(OFFLINE_JOURNAL_HEAD, write.head), (OFFLINE_JOURNAL_CLOCK, write.clock)] {
+                insert(&mut transaction, kind.label, &record, true)?;
+                link(&mut transaction, &scope.user_id, kind.edge, id_of(&record)?)?;
+            }
+            security.checked_now()?;
+            transaction.commit().map_err(fault)?;
+            Ok(write.receipt)
+        })
+    }
+
+    fn store_invite_protected_member(
+        &self, scope: &BookScope, invitation: crate::protected_book_sharing::Invitation<'_>,
+    ) -> Result<Value, StoreError> {
+        use crate::protected_book_sharing::{AUDIT, MEMBERSHIP, METADATA};
+        invitation.require_command(scope)?;
+        self.with(|client| {
+            let mut tx = book_write(client, true)?;
+            lock_book_journal(&mut tx, scope)?;
+            lock_journal_security(&mut tx, scope, Some(invitation.security))?;
+            for fence in std::iter::once(invitation.recipient).chain(invitation.organisation_membership) {
+                fence.require_current(journal_security_row(&mut tx, fence.kind().label, fence.book_id(), fence.id())?)?;
+            }
+            if let Some(receipt) = owned(&mut tx, AUDIT.label, &scope.book_id, invitation.security.evidence_id())? {
+                return invitation.replay(scope, &receipt);
+            }
+            let mut matching = |kind: &str, field: &str, value: &str| -> Result<Option<Value>, StoreError> {
+                let rows = tx.query(
+                    "SELECT props FROM store_records WHERE kind = $1 AND book_id = $2
+                     AND props ->> ($3::text) = $4 LIMIT 2 FOR UPDATE",
+                    &[&kind, &scope.book_id, &field, &value],
+                ).map_err(fault)?;
+                if rows.len() > 1 {
+                    return Err(crate::journal_security::evidence_changed());
+                }
+                rows.first().map(|row| row.try_get("props").map_err(fault)).transpose()
+            };
+            let member = matching(MEMBERSHIP.label, "member_user_id", invitation.actor())?;
+            let key = matching(METADATA.label, "key", &invitation.metadata_key())?;
+            let effect = invitation.effect(scope, member.as_ref(), key.as_ref())?;
+            let mut save = |kind: RecordKind, row: &Value, replacing: bool| -> Result<(), StoreError> {
+                if replacing {
+                    tx.execute(
+                        "UPDATE store_records SET props = $1::jsonb WHERE kind = $2 AND book_id = $3 AND id = $4",
+                        &[&row, &kind.label, &scope.book_id, &id_of(row)?],
+                    ).map_err(fault)?;
+                } else {
+                    insert(&mut tx, kind.label, row, false)?;
+                    link(&mut tx, &scope.book_id, kind.edge, id_of(row)?)?;
+                }
+                Ok(())
+            };
+            if let Some(row) = effect.member {
+                save(MEMBERSHIP, &row, member.is_some())?;
+            }
+            save(METADATA, &effect.key, key.is_some())?;
+            save(AUDIT, &effect.receipt, false)?;
+            invitation.security.checked_now()?;
+            tx.commit().map_err(fault)?;
+            Ok(effect.answer)
+        })
+    }
+
+    fn store_quarantine_device(
+        &self, scope: &BookScope, command: crate::device_quarantine::DeviceQuarantine<'_>,
+    ) -> Result<Value, StoreError> {
+        command.require_command(scope)?;
+        self.with(|client| {
+            let mut tx = book_write(client, true)?;
+            lock_book_journal(&mut tx, scope)?;
+            lock_journal_security(&mut tx, scope, Some(command.security))?;
+            let kind = crate::SYNC_DEVICE;
+            let evidence_kind = crate::DEVICE_QUARANTINE_EVIDENCE;
+            let current = tx.query_opt(
+                "SELECT props FROM store_records WHERE kind = $1 AND book_id = $2 AND id = $3 FOR UPDATE",
+                &[&kind.label, &scope.book_id, &command.device_id],
+            ).map_err(fault)?.ok_or(StoreError::NotFound)?.try_get("props").map_err(fault)?;
+            if let Some(evidence) = owned(&mut tx, evidence_kind.label, &scope.book_id, command.security.evidence_id())? {
+                return command.replay(scope, &evidence, &current);
+            }
+            let replacement = command.replacement_device_id.map(|id| {
+                journal_security_row(&mut tx, kind.label, Some(&scope.book_id), id)
+            }).transpose()?.flatten();
+            let (updated, evidence, result) = command.write(scope, current, replacement)?;
+            tx.execute(
+                "UPDATE store_records SET props = $1::jsonb WHERE kind = $2 AND book_id = $3 AND id = $4",
+                &[&updated, &kind.label, &scope.book_id, &command.device_id],
+            ).map_err(fault)?;
+            insert(&mut tx, evidence_kind.label, &evidence, false)?;
+            link(&mut tx, &scope.user_id, evidence_kind.edge, id_of(&evidence)?)?;
+            command.security.checked_now()?;
+            tx.commit().map_err(fault)?;
+            Ok(result)
+        })
+    }
+
+    fn store_change_protected_period(
+        &self, scope: &BookScope, change: crate::protected_period::PeriodChange<'_>,
+    ) -> Result<Value, StoreError> {
+        change.require_command(scope)?;
+        let evidence_kind = crate::PERIOD_SECURITY_EVIDENCE;
+        self.with(|client| {
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            lock_journal_security(&mut transaction, scope, Some(change.security))?;
+            if let Some(receipt) = owned(
+                &mut transaction, evidence_kind.label, &scope.book_id, change.security.evidence_id(),
+            )? {
+                return change.replay(scope, &receipt);
+            }
+            let rows = transaction.query(
+                "SELECT props FROM store_records
+                 WHERE kind = $1 AND book_id = $2 AND props ->> 'period' = $3
+                   AND (COALESCE(props ->> 'reopened_on', '') = ''
+                        OR jsonb_typeof(props -> 'reopened_on') <> 'string') LIMIT 2 FOR UPDATE",
+                &[&CLOSED_PERIOD.label, &scope.book_id, &change.month()],
+            ).map_err(fault)?;
+            if rows.len() > 1 {
+                return Err(crate::journal_security::evidence_changed());
+            }
+            let active = rows.first().map(|row| row.try_get::<_, Value>("props")).transpose().map_err(fault)?;
+            let write = change.write(scope, active)?;
+            let record_id = id_of(&write.record)?;
+            if write.create {
+                insert(&mut transaction, CLOSED_PERIOD.label, &write.record, false)?;
+                link(&mut transaction, &scope.user_id, CLOSED_PERIOD.edge, record_id)?;
+            } else {
+                transaction.execute(
+                    "UPDATE store_records SET props = $1::jsonb WHERE kind = $2 AND book_id = $3 AND id = $4",
+                    &[&write.record, &CLOSED_PERIOD.label, &scope.book_id, &record_id],
+                ).map_err(fault)?;
+            }
+            insert(&mut transaction, evidence_kind.label, &write.evidence, false)?;
+            link(&mut transaction, &scope.user_id, evidence_kind.edge, id_of(&write.evidence)?)?;
+            change.security.checked_now()?;
+            transaction.commit().map_err(fault)?;
+            Ok(write.record)
+        })
+    }
+
+    fn store_append_protected_journal(
+        &self,
+        scope: &BookScope,
+        props: Value,
+        lines: Vec<Value>,
+        unique_reference: bool,
+        security: &JournalSecurityGuard,
+    ) -> Result<Value, StoreError> {
+        if journal_predecessor(JOURNAL_ENTRY, &props).is_none() {
+            return Err(crate::read::refused("a protected journal requires an integrity stamp"));
+        }
+        self.create_family(
+            JOURNAL_ENTRY, scope, props, JOURNAL_LINE, lines,
+            FamilyWrite::Journal {
+                unique_reference, draft: None, receipt: None, security: Some(security),
+            },
+        )
+    }
+
+    fn store_check_hosted_journal_review(
+        &self, scope: &BookScope, security: &JournalSecurityGuard,
+    ) -> Result<(), StoreError> {
+        self.with(|client| {
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            lock_journal_security(&mut transaction, scope, Some(security))?;
+            crate::journal_review::lock_hosted_review(scope, security, |kind, book, id| {
+                journal_security_row(&mut transaction, kind, book, id)
+            })?.ok_or_else(crate::journal_review::invalid_vote)?;
+            transaction.commit().map_err(fault)?;
+            Ok(())
+        })
+    }
+
+    fn store_recover_protected_journal(
+        &self,
+        scope: &BookScope,
+        security: &JournalSecurityGuard,
+    ) -> Result<Option<Value>, StoreError> {
+        self.with(|client| {
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            lock_journal_security(&mut transaction, scope, Some(security))?;
+            let Some(evidence) = owned(
+                &mut transaction, crate::JOURNAL_SECURITY_EVIDENCE.label, &scope.book_id, security.evidence_id(),
+            )? else {
+                return Ok(None);
+            };
+            let entry_id = security.require_replay(scope, &evidence)?;
+            security.check_delegation_replay(&evidence, |kind, id| {
+                journal_security_row(&mut transaction, kind.label, Some(&scope.book_id), id)
+            })?;
+            security.check_offline_replay(scope, &evidence, |kind, book, id| {
+                journal_security_row(&mut transaction, kind, book, id)
+            })?;
+            if let Some(id) = evidence.get("approval_consumption_id") {
+                let id = id.as_str().filter(|id| !id.is_empty()).ok_or_else(evidence_changed)?;
+                let consumed = owned(&mut transaction, crate::JOURNAL_APPROVAL_CONSUMPTION.label, &scope.book_id, id)?
+                    .ok_or_else(evidence_changed)?;
+                verify_approval_consumption(&evidence, &consumed)?;
+            } else if evidence.get("approval_envelope_sha256").is_some() {
+                return Err(evidence_changed());
+            }
+            let mut journal = owned(&mut transaction, JOURNAL_ENTRY.label, &scope.book_id, entry_id)?
+                .ok_or_else(evidence_changed)?;
+            let lines = children_of(&mut transaction, JOURNAL_LINE, entry_id)?;
+            security.verify_replayed_journal(&evidence, &journal, &lines)?;
+            journal["lines"] = Value::Array(lines);
+            transaction.commit().map_err(fault)?;
+            Ok(Some(journal))
+        })
+    }
+
+    fn store_create_protected_workflow(
+        &self, kind: RecordKind, scope: &BookScope, mut record: Value,
+        security: &JournalSecurityGuard,
+    ) -> Result<Value, StoreError> {
+        self.with(|client| {
+            crate::journal_security::require_protected_workflow_kind(kind)?;
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            lock_journal_security(&mut transaction, scope, Some(security))?;
+            crate::journal_review::attach_vote_admission(kind, &mut record, security)?;
+            let id = id_of(&record)?;
+            if owned(&mut transaction, kind.label, &scope.book_id, id)?.is_some() {
+                return Err(StoreError::Conflict("protected workflow record already exists".into()));
+            }
+            insert(&mut transaction, kind.label, &record, false)?;
+            link(&mut transaction, &scope.user_id, kind.edge, id)?;
+            security.checked_now()?;
+            transaction.commit().map_err(fault)?;
+            Ok(record)
+        })
+    }
+
+    fn store_get_protected_workflow(
+        &self, kind: RecordKind, scope: &BookScope, id: &str,
+        security: &JournalSecurityGuard,
+    ) -> Result<Value, StoreError> {
+        self.with(|client| {
+            crate::journal_security::require_protected_workflow_kind(kind)?;
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            lock_journal_security(&mut transaction, scope, Some(security))?;
+            let record = owned(&mut transaction, kind.label, &scope.book_id, id)?.ok_or(StoreError::NotFound)?;
+            security.checked_now()?;
+            transaction.commit().map_err(fault)?;
+            Ok(record)
+        })
     }
 
     fn store_get(
@@ -921,6 +1510,46 @@ impl Graph for PostgresGraph {
         self.with(|client| listed_after(client, kind.label, &scope.book_id, after, limit))
     }
 
+    fn store_list_by_text(
+        &self,
+        kind: RecordKind,
+        scope: &BookScope,
+        query: BookTextQuery<'_>,
+    ) -> Result<Vec<Value>, StoreError> {
+        let limit = query.validate()?;
+        let direction = query.direction();
+        let (property, value) = query
+            .equals
+            .map_or(("id", None), |(field, value)| (field, Some(value)));
+        self.with(|client| {
+            let rows = client
+                .query(
+                    &format!(
+                        "SELECT props FROM store_records
+                 WHERE kind = $1 AND book_id = $2
+                   AND ($3::text IS NULL OR (jsonb_typeof(props -> $4::text) = 'string' AND props ->> $4::text = $3))
+                   AND ($5::text IS NULL OR id COLLATE \"C\" > $5)
+                   AND ($8::text IS NULL OR props ->> $8::text IS NULL)
+                 ORDER BY CASE WHEN jsonb_typeof(props -> $6::text) = 'string' THEN props ->> $6::text ELSE '' END COLLATE \"C\" {direction},
+                          id COLLATE \"C\" {direction}
+                 LIMIT $7"
+                    ),
+                    &[
+                        &kind.label,
+                        &scope.book_id,
+                        &value,
+                        &property,
+                        &query.after_id,
+                        &query.order_by,
+                        &limit,
+                        &query.missing,
+                    ],
+                )
+                .map_err(fault)?;
+            rows_to_value(&rows, "props")
+        })
+    }
+
     fn store_list_with_children(
         &self,
         kind: RecordKind,
@@ -949,9 +1578,24 @@ impl Graph for PostgresGraph {
         id: &str,
         patch: Value,
     ) -> Result<Value, StoreError> {
+        crate::authority_records::reject_mutation(kind)?;
+        crate::access_attempt::reject_mutation(kind)?;
+        crate::sync_device::require_ordinary_patch(kind, &patch)?;
+        crate::protected_period::reject_evidence_mutation(kind)?;
+        crate::protected_reconciliation::reject_evidence_mutation(kind)?;
+        crate::device_quarantine::reject_mutation(kind)?;
+        crate::offline_journal::reject_mutation(kind)?;
+        crate::offline_confirmation::reject_mutation(kind)?;
+        crate::replica_receipt::reject_mutation(kind)?;
+        crate::delegation_usage::reject_mutation(kind)?;
         self.with(|client| {
+            let mut transaction = book_write(client, matches!(kind, CLOSED_PERIOD | JOURNAL_ENTRY | JOURNAL_LINE | crate::BANK_RECONCILIATION))?;
+            if matches!(kind, CLOSED_PERIOD | JOURNAL_ENTRY | JOURNAL_LINE | crate::BANK_RECONCILIATION) {
+                lock_book_journal(&mut transaction, scope)?;
+                lock_journal_security(&mut transaction, scope, None)?;
+            }
             let mut record =
-                owned(client, kind.label, &scope.book_id, id)?.ok_or(StoreError::NotFound)?;
+                owned(&mut transaction, kind.label, &scope.book_id, id)?.ok_or(StoreError::NotFound)?;
             if let (Some(held), Some(given)) = (record.as_object_mut(), patch.as_object()) {
                 for (name, value) in given {
                     held.insert(name.clone(), value.clone());
@@ -961,7 +1605,7 @@ impl Graph for PostgresGraph {
             let book = record.get("book_id").and_then(Value::as_str);
             let user = record.get("user_id").and_then(Value::as_str);
             let created = record.get("created_at").and_then(Value::as_str);
-            let updated = client
+            let updated = transaction
                 .execute(
                     "UPDATE store_records SET props = $1::jsonb, book_id = $2, user_id = $3, created_at = $4
                      WHERE kind = $5 AND id = $6",
@@ -971,7 +1615,75 @@ impl Graph for PostgresGraph {
             if updated == 0 {
                 return Err(StoreError::NotFound);
             }
+            transaction.commit().map_err(fault)?;
             Ok(record)
+        })
+    }
+
+    fn store_initialize_security_authority(
+        &self,
+        scope: &BookScope,
+        props: Value,
+        deadline: u64,
+    ) -> Result<Value, StoreError> {
+        self.with(|client| {
+            let mut transaction = book_write(client, true)?;
+            lock_book_journal(&mut transaction, scope)?;
+            check_revision_deadline(Some(deadline))?;
+            let id = id_of(&props)?;
+            let created_at = props.get("created_at").and_then(Value::as_str);
+            let inserted = transaction.execute(
+                "INSERT INTO store_records (kind, id, book_id, user_id, created_at, seq, props)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
+                 ON CONFLICT (kind, id) DO NOTHING",
+                &[&crate::SECURITY_AUTHORITY.label, &id, &scope.book_id, &scope.user_id,
+                    &created_at, &version(), &props],
+            ).map_err(fault)?;
+            if inserted != 1 {
+                return Err(StoreError::Conflict("security authority already exists".into()));
+            }
+            link(&mut transaction, &scope.user_id, crate::SECURITY_AUTHORITY.edge, id)?;
+            check_revision_deadline(Some(deadline))?;
+            transaction.commit().map_err(fault)?;
+            Ok(props)
+        })
+    }
+
+    fn store_archive_revision(
+        &self,
+        kind: RecordKind,
+        scope: &BookScope,
+        change: RevisionWrite<'_>,
+    ) -> Result<Value, StoreError> {
+        for candidate in [kind, change.archive_kind] {
+            crate::access_attempt::reject_mutation(candidate)?;
+            crate::protected_period::reject_family_write(candidate)?;
+            crate::protected_reconciliation::reject_family_write(candidate)?;
+            crate::device_quarantine::reject_mutation(candidate)?;
+            crate::offline_journal::reject_mutation(candidate)?;
+            crate::offline_confirmation::reject_mutation(candidate)?;
+            crate::replica_receipt::reject_mutation(candidate)?;
+            crate::delegation_usage::reject_mutation(candidate)?;
+        }
+        self.with(|client| {
+            let mut transaction = client.transaction().map_err(fault)?;
+            let row = transaction.query_opt(
+                "SELECT props FROM store_records WHERE kind = $1 AND book_id = $2 AND id = $3 FOR UPDATE",
+                &[&kind.label, &scope.book_id, &change.id],
+            ).map_err(fault)?.ok_or(StoreError::NotFound)?;
+            let mut current: Value = row.try_get("props").map_err(fault)?;
+            crate::authority_records::require_archive(kind, scope, &change, &current)?;
+            change.apply(&mut current)?;
+            insert(&mut transaction, change.archive_kind.label, &change.archive, false)?;
+            link(&mut transaction, &scope.user_id, change.archive_kind.edge, id_of(&change.archive)?)?;
+            let created_at = current.get("created_at").and_then(Value::as_str);
+            transaction.execute(
+                "UPDATE store_records SET props = $1::jsonb, created_at = $2 WHERE kind = $3 AND book_id = $4 AND id = $5",
+                &[&current, &created_at, &kind.label, &scope.book_id, &change.id],
+            ).map_err(fault)?;
+            check_revision_deadline(change.guard.expires_at_unix_seconds)?;
+            transaction.commit().map_err(fault)?;
+            Ok(current)
         })
     }
 
@@ -981,8 +1693,21 @@ impl Graph for PostgresGraph {
         scope: &BookScope,
         id: &str,
     ) -> Result<(), StoreError> {
+        crate::authority_records::reject_mutation(kind)?;
+        crate::access_attempt::reject_mutation(kind)?;
+        crate::protected_period::reject_evidence_mutation(kind)?;
+        crate::protected_reconciliation::reject_evidence_mutation(kind)?;
+        crate::device_quarantine::reject_mutation(kind)?;
+        crate::offline_journal::reject_mutation(kind)?;
+        crate::offline_confirmation::reject_mutation(kind)?;
+        crate::replica_receipt::reject_mutation(kind)?;
+        crate::delegation_usage::reject_mutation(kind)?;
         self.with(|client| {
-            let mut transaction = client.transaction().map_err(fault)?;
+            let mut transaction = book_write(client, matches!(kind, CLOSED_PERIOD | JOURNAL_ENTRY | JOURNAL_LINE | crate::BANK_RECONCILIATION))?;
+            if matches!(kind, CLOSED_PERIOD | JOURNAL_ENTRY | JOURNAL_LINE | crate::BANK_RECONCILIATION) {
+                lock_book_journal(&mut transaction, scope)?;
+                lock_journal_security(&mut transaction, scope, None)?;
+            }
             let removed = transaction
                 .execute(
                     "DELETE FROM store_records WHERE kind = $1 AND id = $2 AND book_id = $3",
@@ -1095,7 +1820,51 @@ impl Graph for PostgresGraph {
         self.with(|client| link(client, from, label, to))
     }
 
-    fn store_create_platform(&self, kind: RecordKind, props: Value) -> Result<Value, StoreError> {
+    fn store_create_totp_session(&self, write: crate::totp_session::TotpSessionWrite<'_>) -> Result<(), StoreError> {
+        self.with(|client| {
+            let mut transaction = client.transaction().map_err(fault)?;
+            let kind = crate::totp_session::ACCOUNT.label;
+            let row = transaction.query_opt(
+                "SELECT props FROM store_records WHERE kind = $1 AND id = $2 AND book_id IS NULL FOR UPDATE",
+                &[&kind, &write.account_id],
+            ).map_err(fault)?.ok_or(StoreError::NotFound)?;
+            let updated = write.update(row.try_get("props").map_err(fault)?)?;
+            insert(&mut transaction, crate::AUTHENTICATED_SESSION.label, write.session, false)?;
+            insert(&mut transaction, kind, &updated, true)?;
+            transaction.commit().map_err(fault)?;
+            Ok(())
+        })
+    }
+
+    fn store_create_platform(&self, kind: RecordKind, mut props: Value) -> Result<Value, StoreError> {
+        if kind == crate::SYNC_DEVICE {
+            crate::sync_device::restored(&mut props)?;
+        } else if matches!(kind, crate::DEVICE_QUARANTINE_EVIDENCE | crate::ACCESS_ATTEMPT)
+            || crate::authority_records::contains(kind)
+        {
+            if kind == crate::DEVICE_QUARANTINE_EVIDENCE {
+                crate::device_quarantine::require_restored(&props)?;
+            }
+            let require_match = if kind == crate::ACCESS_ATTEMPT {
+                crate::access_attempt::require_restore_match
+            } else if crate::authority_records::contains(kind) {
+                crate::authority_records::require_restore_match
+            } else {
+                crate::device_quarantine::require_restore_match
+            };
+            return self.with(|client| {
+                let mut tx = client.transaction().map_err(fault)?;
+                let existing = tx.query_opt(
+                    "SELECT props FROM store_records WHERE kind = $1 AND id = $2 FOR UPDATE",
+                    &[&kind.label, &id_of(&props)?],
+                ).map_err(fault)?.map(|row| row.try_get::<_, Value>("props")).transpose().map_err(fault)?;
+                if require_match(existing.as_ref(), &props)? {
+                    insert(&mut tx, kind.label, &props, false)?;
+                }
+                tx.commit().map_err(fault)?;
+                Ok(props)
+            });
+        }
         self.with(|client| {
             insert(client, kind.label, &props, true)?;
             Ok(props)
@@ -1166,6 +1935,10 @@ impl Graph for PostgresGraph {
     }
 
     fn store_remove_platform(&self, kind: RecordKind, id: &str) -> Result<bool, StoreError> {
+        crate::authority_records::reject_mutation(kind)?;
+        crate::access_attempt::reject_mutation(kind)?;
+        crate::protected_reconciliation::reject_evidence_mutation(kind)?;
+        crate::device_quarantine::reject_mutation(kind)?;
         self.with(|client| remove(client, kind.label, None, id))
     }
 
@@ -1175,10 +1948,16 @@ impl Graph for PostgresGraph {
         id: &str,
         patch: Value,
     ) -> Result<Option<Value>, StoreError> {
+        crate::authority_records::reject_mutation(kind)?;
+        crate::access_attempt::reject_mutation(kind)?;
+        crate::sync_device::require_ordinary_patch(kind, &patch)?;
+        crate::protected_reconciliation::reject_evidence_mutation(kind)?;
+        crate::device_quarantine::reject_mutation(kind)?;
         self.with(|client| {
-            let row = client
+            let mut transaction = client.transaction().map_err(fault)?;
+            let row = transaction
                 .query_opt(
-                    "SELECT props FROM store_records WHERE kind = $1 AND id = $2",
+                    "SELECT props FROM store_records WHERE kind = $1 AND id = $2 FOR UPDATE",
                     &[&kind.label, &id],
                 )
                 .map_err(fault)?;
@@ -1192,13 +1971,14 @@ impl Graph for PostgresGraph {
             let book = record.get("book_id").and_then(Value::as_str);
             let user = record.get("user_id").and_then(Value::as_str);
             let created = record.get("created_at").and_then(Value::as_str);
-            client
+            transaction
                 .execute(
                     "UPDATE store_records SET props = $1::jsonb, book_id = $2, user_id = $3, created_at = $4
                      WHERE kind = $5 AND id = $6",
                     &[&record, &book, &user, &created, &kind.label, &id],
                 )
                 .map_err(fault)?;
+            transaction.commit().map_err(fault)?;
             Ok(Some(record))
         })
     }
@@ -1209,8 +1989,25 @@ impl Graph for PostgresGraph {
         book_id: &str,
         props: Value,
     ) -> Result<Value, StoreError> {
+        crate::authority_records::reject_mutation(kind)?;
+        crate::access_attempt::reject_mutation(kind)?;
+        crate::protected_reconciliation::reject_family_write(kind)?;
+        crate::device_quarantine::reject_mutation(kind)?;
         let mut props = props;
         props["book_id"] = json!(book_id);
+        if kind.label == "SyncEntry" {
+            return self.with(|client| {
+                let mut tx = client.transaction().map_err(fault)?;
+                let device = crate::read::field(&props, "device_id");
+                let actor = crate::read::field(&props, "author_user_id");
+                let record = journal_security_row(&mut tx, crate::SYNC_DEVICE.label, Some(book_id), device)?
+                    .ok_or(StoreError::NotFound)?;
+                crate::sync_device::require_owner(book_id, actor, device, &record)?;
+                insert(&mut tx, kind.label, &props, false)?;
+                tx.commit().map_err(fault)?;
+                Ok(props)
+            });
+        }
         self.with(|client| {
             insert(client, kind.label, &props, false)?;
             Ok(props)
@@ -1291,9 +2088,18 @@ impl Graph for PostgresGraph {
         id: &str,
         patch: Value,
     ) -> Result<Value, StoreError> {
+        crate::authority_records::reject_mutation(kind)?;
+        crate::access_attempt::reject_mutation(kind)?;
+        crate::sync_device::require_ordinary_patch(kind, &patch)?;
+        crate::protected_reconciliation::reject_family_write(kind)?;
+        crate::device_quarantine::reject_mutation(kind)?;
         self.with(|client| {
-            let mut record =
-                owned(client, kind.label, book_id, id)?.ok_or(StoreError::NotFound)?;
+            let mut transaction = client.transaction().map_err(fault)?;
+            let row = transaction.query_opt(
+                "SELECT props FROM store_records WHERE kind = $1 AND book_id = $2 AND id = $3 FOR UPDATE",
+                &[&kind.label, &book_id, &id],
+            ).map_err(fault)?.ok_or(StoreError::NotFound)?;
+            let mut record: Value = row.try_get("props").map_err(fault)?;
             if let (Some(held), Some(given)) = (record.as_object_mut(), patch.as_object()) {
                 for (name, value) in given {
                     held.insert(name.clone(), value.clone());
@@ -1302,13 +2108,14 @@ impl Graph for PostgresGraph {
             let book = record.get("book_id").and_then(Value::as_str);
             let user = record.get("user_id").and_then(Value::as_str);
             let created = record.get("created_at").and_then(Value::as_str);
-            client
+            transaction
                 .execute(
                     "UPDATE store_records SET props = $1::jsonb, book_id = $2, user_id = $3, created_at = $4
                      WHERE kind = $5 AND id = $6",
                     &[&record, &book, &user, &created, &kind.label, &id],
                 )
                 .map_err(fault)?;
+            transaction.commit().map_err(fault)?;
             Ok(record)
         })
     }
@@ -1319,6 +2126,10 @@ impl Graph for PostgresGraph {
         book_id: &str,
         id: &str,
     ) -> Result<(), StoreError> {
+        crate::authority_records::reject_mutation(kind)?;
+        crate::access_attempt::reject_mutation(kind)?;
+        crate::protected_reconciliation::reject_family_write(kind)?;
+        crate::device_quarantine::reject_mutation(kind)?;
         self.with(|client| {
             if remove(client, kind.label, Some(book_id), id)? {
                 Ok(())
@@ -1459,7 +2270,7 @@ const _: [RecordKind; 2] = [JOURNAL_ENTRY, JOURNAL_LINE];
 fn version_of(client: &mut Client) -> Result<i64, StoreError> {
     let present: bool = client
         .query_one(
-            "SELECT count(*) > 0 FROM information_schema.tables WHERE table_name = 'schema_version'",
+            "SELECT count(*) > 0 FROM information_schema.tables WHERE table_name = 'schema_version' AND table_schema = current_schema()",
             &[],
         )
         .map(|row| row.get(0))
@@ -1473,18 +2284,27 @@ fn version_of(client: &mut Client) -> Result<i64, StoreError> {
     Ok(row.map(|row| row.get::<_, i64>(0)).unwrap_or(0))
 }
 
+fn initialize_schema_version(client: &mut impl GenericClient) -> Result<(), StoreError> {
+    client.batch_execute(
+        "CREATE TABLE IF NOT EXISTS schema_version (version bigint NOT NULL);
+         INSERT INTO schema_version (version)
+             SELECT 0 WHERE NOT EXISTS (SELECT 1 FROM schema_version);",
+    ).map_err(fault)
+}
+
+fn apply_schema_step(client: &mut impl GenericClient, version: usize, step: &Step) -> Result<(), StoreError> {
+    let version = i64::try_from(version).map_err(|_| StoreError::Graph("schema version exceeds provider capacity".into()))?;
+    client.batch_execute(step.up).map_err(fault)?;
+    client.execute("UPDATE schema_version SET version = $1", &[&version]).map_err(fault)?;
+    Ok(())
+}
+
 /// Bring the schema to the version this build knows, one step per transaction.
 ///
 /// A step that fails half way leaves the previous version recorded, not a half-built schema: the version row is written in
 /// the same transaction as the step, so the two cannot disagree.
 fn migrate(client: &mut Client) -> Result<(), StoreError> {
-    client
-        .batch_execute(
-            "CREATE TABLE IF NOT EXISTS schema_version (version bigint NOT NULL);
-             INSERT INTO schema_version (version)
-                 SELECT 0 WHERE NOT EXISTS (SELECT 1 FROM schema_version);",
-        )
-        .map_err(fault)?;
+    initialize_schema_version(client)?;
     let Some((from, to)) = migrations::decide(
         version_of(client)?,
         SCHEMA,
@@ -1496,13 +2316,7 @@ fn migrate(client: &mut Client) -> Result<(), StoreError> {
     };
     for (version, step) in SCHEMA.iter().enumerate().take(to).skip(from) {
         let mut transaction = client.transaction().map_err(fault)?;
-        transaction.batch_execute(step.up).map_err(fault)?;
-        transaction
-            .execute(
-                "UPDATE schema_version SET version = $1",
-                &[&((version + 1) as i64)],
-            )
-            .map_err(fault)?;
+        apply_schema_step(&mut transaction, version + 1, step)?;
         transaction.commit().map_err(fault)?;
     }
     Ok(())

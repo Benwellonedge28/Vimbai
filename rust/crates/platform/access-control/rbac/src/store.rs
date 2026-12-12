@@ -116,6 +116,34 @@ impl RbacStore {
         permission_text: &str,
         now_micros: i64,
     ) -> Decision {
+        let assignments =
+            self.assignments
+                .for_user(user_id, Some(organization_id), now_micros, false);
+        self.check_assignments(&assignments, permission_text)
+    }
+
+    /// Authoritative permission checks require a complete, same-organisation hierarchy.
+    pub fn check_scoped(
+        &self,
+        user_id: &str,
+        organization_id: &str,
+        permission_text: &str,
+        now_micros: i64,
+    ) -> Option<Decision> {
+        let mut assignments = self.assignments.for_user(
+            user_id, Some(organization_id), now_micros, false,
+        );
+        assignments.retain(|assignment| assignment.assigned_at_micros <= now_micros);
+        if !self.roles.has_scoped_hierarchy(
+            assignments.iter().map(|assignment| assignment.role_id.as_str()),
+            organization_id,
+        ) {
+            return None;
+        }
+        Some(self.check_assignments(&assignments, permission_text))
+    }
+
+    fn check_assignments(&self, assignments: &[Assignment], permission_text: &str) -> Decision {
         let Some(permission) = Permission::parse(permission_text) else {
             return Decision {
                 allowed: false,
@@ -124,9 +152,6 @@ impl RbacStore {
                 roles: Vec::new(),
             };
         };
-        let assignments =
-            self.assignments
-                .for_user(user_id, Some(organization_id), now_micros, false);
         if assignments.is_empty() {
             return Decision {
                 allowed: false,

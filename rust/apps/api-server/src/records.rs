@@ -151,6 +151,17 @@ pub(crate) fn user_scope_of(headers: &HeaderMap) -> Result<BookScope, Box<Respon
 }
 
 fn fail(error: StoreError) -> Response {
+    use security_services::obligations::audit::{warning_challenge, WARNING_CHALLENGE_CODE};
+
+    if let StoreError::Invalid(reason) = &error {
+        if let Some(challenge) = warning_challenge(reason) {
+            return (StatusCode::UNPROCESSABLE_ENTITY, Json(json!({
+                "error": "The active Book policy requires acknowledgement before posting.",
+                "code": WARNING_CHALLENGE_CODE,
+                "challenge": challenge,
+            }))).into_response();
+        }
+    }
     let status = match error {
         StoreError::NotFound => StatusCode::NOT_FOUND,
         StoreError::Forbidden(_) => StatusCode::FORBIDDEN,
@@ -9041,8 +9052,12 @@ async fn npo_scale_receipt_pdf(
 }
 
 pub fn router(graph: GraphHandle) -> Router {
+    router_without_book_security(graph.clone()).merge(book_security_router(graph, false))
+}
+
+pub(crate) fn router_without_book_security(graph: GraphHandle) -> Router {
     records_router(graph.clone())
-        .merge(service_root_router(graph.clone()))
+        .merge(service_root_without_book_security(graph.clone()))
         .merge(crate::accounting_standards::router(graph.clone()))
         // the one surface whose published paths the engine did not answer, because the bare paths it used were taken
         .merge(crate::service_bank_feed::router(graph.clone()))
@@ -11208,50 +11223,176 @@ async fn get_employee_leave(
 // /access-policies rather than /policies, which the zero-trust-data service's sibling register already holds.
 // ---------------------------------------------------------------------------
 
-async fn post_access_policy(
-    State(graph): GraphState,
-    headers: HeaderMap,
-    RawQuery(query): RawQuery,
-    payload: Option<Json<Value>>,
+/// Keep admission outside the replay cache on every production alias. The raw
+/// record router uses the same admission without adding the replay layer.
+pub(crate) fn book_security_router(graph: GraphHandle, replay: bool) -> Router {
+    let router = Router::new()
+        // zero trust: access policies, the decision taken against them, and the decisions on record
+        .route(
+            "/access-policies",
+            post(post_access_policy).get(get_access_policies),
+        )
+        .route(
+            "/access-policies/:policy_id",
+            put(put_access_policy).delete(delete_access_policy),
+        )
+        .route("/evaluate", post(post_access_evaluation))
+        .route("/attempts", get(get_access_attempts))
+        .route("/attempts/user/:user_id", get(get_subject_attempts))
+        // zero-trust-data-service published a policy as /policies/{policy_id}; the register of them lives at
+        // /access-policies because /policies already answers the provision policies
+        .route(
+            "/policies/:policy_id",
+            put(put_access_policy).delete(delete_access_policy),
+        )
+        .route("/zero-trust-data/evaluate", post(post_access_evaluation))
+        .route(
+            "/zero-trust-data/policies",
+            post(post_access_policy).get(get_access_policies),
+        )
+        .route(
+            "/zero-trust-data/policies/:policy_id",
+            put(put_access_policy).delete(delete_access_policy),
+        )
+        .route(
+            "/zero-trust-data/policies/:policy_id/revisions",
+            get(get_policy_history),
+        )
+        .route(
+            "/zero-trust-data/policies/:policy_id/proposals",
+            post(post_policy_proposal),
+        )
+        .route(
+            "/zero-trust-data/policies/:policy_id/proposals/:proposal_id",
+            get(get_policy_proposal),
+        )
+        .route(
+            "/zero-trust-data/policies/:policy_id/proposals/:proposal_id/approve",
+            post(post_policy_approval),
+        )
+        .route("/zero-trust-data/attempts", get(get_access_attempts))
+        .route("/zero-trust-data/attempts/:attempt_id/evidence", get(get_simulation_evidence))
+        .route(
+            "/zero-trust-data/attempts/user/:user_id",
+            get(get_subject_attempts),
+        )
+        .with_state(graph.clone());
+    let router = if replay {
+        crate::idempotency::guard_with_query(router, graph.clone())
+    } else {
+        router
+    };
+    router.route_layer(axum::middleware::from_fn(
+        move |request: axum::extract::Request, next: axum::middleware::Next| {
+            let graph = graph.clone();
+            async move { admit_book_security(graph, request, next).await }
+        },
+    ))
+}
+
+/// In-process admission marker. Only the route middleware constructs it.
+#[derive(Clone)]
+struct AdmittedBookSecurity(security_services::context::builder::SecurityContext);
+
+async fn admit_book_security(
+    graph: GraphHandle,
+    mut request: axum::extract::Request,
+    next: axum::middleware::Next,
 ) -> Response {
-    let scope = match scope_of(&headers) {
+    use security_services::{
+        context::{book::Book, builder::SecurityContext, organisation::Organisation},
+        diagnostics::reporting::public_diagnostic,
+        foundation::errors::SecurityError,
+    };
+
+    let authentication =
+        match crate::identity::verified_book_authentication(&graph, request.headers()) {
+            Ok(authentication) => authentication,
+            Err(response) => return *response,
+        };
+    let actor = authentication.actor().id();
+    let Ok(actor_header) = axum::http::HeaderValue::from_str(actor) else {
+        return StatusCode::UNAUTHORIZED.into_response();
+    };
+    request.headers_mut().insert("x-user-id", actor_header);
+    let scope = match scope_of(request.headers()) {
         Ok(scope) => scope,
         Err(response) => return *response,
     };
+    let forbidden = || {
+        fail(StoreError::Forbidden("Book security permission is required".into()))
+    };
+    let access = match tenancy::access::allows(graph.as_ref(), actor, &scope.book_id) {
+        Ok(access) if access.may_administer_security() => access,
+        Ok(_) | Err(StoreError::NotFound | StoreError::Forbidden(_)) => return forbidden(),
+        Err(error) => return fail(error),
+    };
+    let context = Organisation::from_tenancy(access.organisation_id)
+        .and_then(|organisation| Book::from_tenancy(scope, &access.book_id, organisation))
+        .and_then(|book| {
+            SecurityContext::from_admission(
+                authentication, book, None, None, chrono::Utc::now().timestamp(),
+            )
+        });
+    let context = match context {
+        Ok(context) => context,
+        Err(error @ SecurityError::AuthenticationExpired) => {
+            return (StatusCode::UNAUTHORIZED, Json(public_diagnostic(error))).into_response();
+        }
+        Err(_) => {
+            let diagnostic = public_diagnostic(SecurityError::ScopeMismatch);
+            return (StatusCode::FORBIDDEN, Json(diagnostic)).into_response();
+        }
+    };
+    request.extensions_mut().insert(AdmittedBookSecurity(context));
+    next.run(request).await
+}
+
+async fn post_access_policy(
+    State(graph): GraphState,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
+    RawQuery(query): RawQuery,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = admission.0.scope();
     let asked = merged_request(payload, query.as_deref());
     answer(security_services::zero_trust::set_access_policy(
         graph.as_ref(),
-        &scope,
+        scope,
         &asked,
     ))
 }
 
-async fn get_access_policies(State(graph): GraphState, headers: HeaderMap) -> Response {
-    let scope = match scope_of(&headers) {
-        Ok(scope) => scope,
-        Err(response) => return *response,
+async fn get_access_policies(
+    State(graph): GraphState,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = admission.0.scope();
+    let policies = if scope.after.is_some() {
+        security_services::zero_trust::access_policy_page(
+            graph.as_ref(),
+            scope,
+            security_page_size(&merged_request(None, query.as_deref())) + 1,
+        )
+    } else {
+        security_services::zero_trust::access_policies_held(graph.as_ref(), scope)
     };
-    answer(security_services::zero_trust::access_policies_held(
-        graph.as_ref(),
-        &scope,
-    ))
+    answer(policies)
 }
 
 async fn put_access_policy(
     State(graph): GraphState,
-    headers: HeaderMap,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
     Path(policy_id): Path<String>,
     RawQuery(query): RawQuery,
     payload: Option<Json<Value>>,
 ) -> Response {
-    let scope = match scope_of(&headers) {
-        Ok(scope) => scope,
-        Err(response) => return *response,
-    };
+    let scope = admission.0.scope();
     let asked = merged_request(payload, query.as_deref());
     answer(security_services::zero_trust::replace_policy(
         graph.as_ref(),
-        &scope,
+        scope,
         &policy_id,
         &asked,
     ))
@@ -11259,69 +11400,220 @@ async fn put_access_policy(
 
 async fn delete_access_policy(
     State(graph): GraphState,
-    headers: HeaderMap,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
     Path(policy_id): Path<String>,
+    RawQuery(query): RawQuery,
 ) -> Response {
-    let scope = match scope_of(&headers) {
-        Ok(scope) => scope,
-        Err(response) => return *response,
-    };
-    answer(security_services::zero_trust::delete_policy(
+    let scope = admission.0.scope();
+    answer(security_services::zero_trust::retire_policy(
         graph.as_ref(),
-        &scope,
+        scope,
         &policy_id,
+        &merged_request(None, query.as_deref()),
+    ))
+}
+
+async fn post_policy_proposal(
+    State(graph): GraphState,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
+    Path(policy_id): Path<String>,
+    Json(payload): Json<Value>,
+) -> Response {
+    let scope = admission.0.scope();
+    use security_services::zero_trust::approval::{
+        propose_with_lifetime, DEFAULT_LIFETIME_SECONDS,
+    };
+    let lifetime = match std::env::var("VIMBAI_POLICY_APPROVAL_TTL_SECONDS") {
+        Ok(value) => value.parse::<u64>().ok().filter(|value| *value > 0),
+        Err(std::env::VarError::NotPresent) => Some(DEFAULT_LIFETIME_SECONDS),
+        Err(_) => None,
+    };
+    let Some(lifetime) = lifetime else {
+        return fail(StoreError::Graph("invalid policy approval lifetime".into()));
+    };
+    answer(propose_with_lifetime(
+        graph.as_ref(),
+        scope,
+        &policy_id,
+        &payload,
+        lifetime,
+    ))
+}
+
+async fn get_policy_proposal(
+    State(graph): GraphState,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
+    Path((policy_id, proposal_id)): Path<(String, String)>,
+) -> Response {
+    let scope = admission.0.scope();
+    answer(security_services::zero_trust::approval::read_proposal(
+        graph.as_ref(),
+        scope,
+        &policy_id,
+        &proposal_id,
+    ))
+}
+
+async fn post_policy_approval(
+    State(graph): GraphState,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
+    Path((policy_id, proposal_id)): Path<(String, String)>,
+    Json(payload): Json<Value>,
+) -> Response {
+    let scope = admission.0.scope();
+    use security_services::zero_trust::receipt::{key_filename, ApprovalSigner};
+    let signer = std::env::var_os("VIMBAI_POLICY_SIGNING_KEY_DIRECTORY")
+        .filter(|directory| !directory.is_empty())
+        .and_then(|directory| {
+            let path = std::path::Path::new(&directory).join(key_filename(&scope.book_id));
+            ApprovalSigner::from_file(&path).ok()
+        });
+    let Some(signer) = signer else {
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({"error": "policy receipt signing key is unavailable"})),
+        )
+            .into_response();
+    };
+    answer(security_services::zero_trust::approval::approve(
+        graph.as_ref(),
+        scope,
+        &policy_id,
+        &proposal_id,
+        &payload,
+        &signer,
+    ))
+}
+
+async fn get_policy_history(
+    State(graph): GraphState,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
+    Path(policy_id): Path<String>,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = admission.0.scope();
+    let limit = security_page_size(&merged_request(None, query.as_deref()));
+    answer(security_services::zero_trust::policy_history(
+        graph.as_ref(),
+        scope,
+        &policy_id,
+        limit + usize::from(scope.after.is_some()),
     ))
 }
 
 async fn post_access_evaluation(
     State(graph): GraphState,
-    headers: HeaderMap,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
     RawQuery(query): RawQuery,
     payload: Option<Json<Value>>,
 ) -> Response {
-    let scope = match scope_of(&headers) {
-        Ok(scope) => scope,
-        Err(response) => return *response,
-    };
     let asked = merged_request(payload, query.as_deref());
-    answer(security_services::zero_trust::evaluate_access(
-        graph.as_ref(),
-        &scope,
-        &asked,
-    ))
+    use security_services::compatibility::version_negotiation::SimulationModel;
+
+    let budget = SimulationModel::from_request(&asked).and_then(|model| match model {
+        SimulationModel::HistoricalFirstMatch => Ok(None),
+        SimulationModel::AllApplicable => simulation_policy_budget().map(Some),
+    });
+    let evaluation = budget.and_then(|budget| {
+        security_services::evaluation::simulate_admitted(
+            graph.as_ref(), &admission.0, &asked, budget,
+        )
+    });
+    answer(evaluation)
+}
+
+fn simulation_policy_budget() -> Result<std::num::NonZeroUsize, StoreError> {
+    use std::env::VarError;
+    use std::num::NonZeroUsize;
+
+    match std::env::var("VIMBAI_SECURITY_SIMULATION_POLICY_BUDGET") {
+        Ok(value) => value
+            .parse()
+            .map_err(|_| StoreError::Graph("invalid policy simulation budget".into())),
+        Err(VarError::NotPresent) => Ok(NonZeroUsize::new(4096).expect("nonzero default")),
+        Err(VarError::NotUnicode(_)) => {
+            Err(StoreError::Graph("invalid policy simulation budget".into()))
+        }
+    }
+}
+
+fn security_page_size(query: &Value) -> usize {
+    let limit = store::query::query_page(
+        query,
+        crate::pagination::DEFAULT_PAGE as i64,
+        crate::pagination::MAX_PAGE as i64,
+    );
+    if limit == 0 {
+        crate::pagination::DEFAULT_PAGE
+    } else {
+        limit
+    }
+}
+
+fn simulation_history_query(query: Option<&str>, seek: bool) -> Value {
+    let mut asked = merged_request(None, query);
+    let limit = security_page_size(&asked);
+    // The paging layer needs one spare row to distinguish a full first page
+    // from an exhausted collection before it issues the first cursor.
+    asked["limit"] = json!(limit + usize::from(seek));
+    asked
 }
 
 async fn get_access_attempts(
     State(graph): GraphState,
-    headers: HeaderMap,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
     RawQuery(query): RawQuery,
 ) -> Response {
-    let scope = match scope_of(&headers) {
-        Ok(scope) => scope,
-        Err(response) => return *response,
-    };
-    let asked = merged_request(None, query.as_deref());
+    let scope = admission.0.scope();
+    let asked = simulation_history_query(query.as_deref(), scope.after.is_some());
     answer(security_services::zero_trust::list_attempts(
         graph.as_ref(),
-        &scope,
+        scope,
         &asked,
     ))
 }
 
+async fn get_simulation_evidence(
+    State(graph): GraphState,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
+    Path(attempt_id): Path<String>,
+    RawQuery(query): RawQuery,
+) -> Response {
+    use std::{env::VarError, num::NonZeroU64};
+
+    let ttl = match std::env::var("VIMBAI_SECURITY_EVIDENCE_MAX_AGE_SECONDS") {
+        Ok(value) => value.parse::<NonZeroU64>().map(Some).map_err(|_| {
+            StoreError::Graph("invalid security evidence disclosure window".into())
+        }),
+        Err(VarError::NotPresent) => Ok(None),
+        Err(_) => Err(StoreError::Graph("invalid security evidence disclosure window".into())),
+    };
+    let asked = merged_request(None, query.as_deref());
+    let mut response = answer(ttl.and_then(|ttl| {
+        let pin = asked.get("expected_sha256").map(|digest| {
+            digest.as_str().ok_or_else(|| store::read::refused("expected_sha256 must be a digest"))
+        }).transpose()?;
+        security_services::access_evidence::queries::attempt_evidence(
+            graph.as_ref(), &admission.0, &attempt_id, ttl, pin,
+        )
+    }));
+    response.headers_mut().insert(
+        axum::http::header::CACHE_CONTROL, axum::http::HeaderValue::from_static("no-store"),
+    );
+    response
+}
+
 async fn get_subject_attempts(
     State(graph): GraphState,
-    headers: HeaderMap,
+    axum::Extension(admission): axum::Extension<AdmittedBookSecurity>,
     Path(user_id): Path<String>,
     RawQuery(query): RawQuery,
 ) -> Response {
-    let scope = match scope_of(&headers) {
-        Ok(scope) => scope,
-        Err(response) => return *response,
-    };
-    let asked = merged_request(None, query.as_deref());
+    let scope = admission.0.scope();
+    let asked = simulation_history_query(query.as_deref(), scope.after.is_some());
     answer(security_services::zero_trust::attempts_for_user(
         graph.as_ref(),
-        &scope,
+        scope,
         &user_id,
         &asked,
     ))
@@ -14138,9 +14430,29 @@ async fn post_backup_restore(
     State(graph): GraphState,
     headers: HeaderMap,
     Path(backup_id): Path<String>,
+    mode: Option<axum::Extension<crate::journal_trust::JournalMode>>,
     RawQuery(query): RawQuery,
     payload: Option<Json<Value>>,
 ) -> Response {
+    use crate::journal_trust::{self, JournalMode};
+
+    let mode = mode.map(|axum::Extension(mode)| Ok(mode)).unwrap_or_else(|| {
+        journal_trust::requested_book(&headers).and_then(|book| journal_trust::mode(graph.as_ref(), book))
+    });
+    match mode {
+        Ok(JournalMode::Protected(_)) => {
+            let book = match journal_trust::requested_book(&headers) {
+                Ok(book) => book,
+                Err(error) => return answer(Err(error)),
+            };
+            if let Err(response) = crate::journal_workflow::trusted_book_disclosure(&graph, &headers, book) {
+                return *response;
+            }
+            return answer(Err(security_services::book_security::backup_requirements::metadata_restore_refusal()));
+        }
+        Ok(JournalMode::Legacy) => {}
+        Err(error) => return answer(Err(error)),
+    }
     let scope = match scope_of(&headers) {
         Ok(scope) => scope,
         Err(response) => return *response,
@@ -14752,16 +15064,20 @@ async fn post_book_member(
     RawQuery(query): RawQuery,
     payload: Option<Json<Value>>,
 ) -> Response {
-    let scope = match scope_of(&headers) {
-        Ok(scope) => scope,
-        Err(response) => return *response,
-    };
-    answer(book_sync::sync::invite_member(
-        graph.as_ref(),
-        &scope,
-        &book_id,
-        &merged_request(payload, query.as_deref()),
-    ))
+    let payload = merged_request(payload, query.as_deref());
+    match crate::journal_trust::mode(graph.as_ref(), &book_id) {
+        Ok(crate::journal_trust::JournalMode::Protected(trust)) => {
+            crate::protected_sharing::invite(&graph, &headers, &book_id, &payload, &trust)
+        }
+        Ok(crate::journal_trust::JournalMode::Legacy) => {
+            let scope = match scope_of(&headers) {
+                Ok(scope) => scope,
+                Err(response) => return *response,
+            };
+            answer(book_sync::sync::invite_member(graph.as_ref(), &scope, &book_id, &payload))
+        }
+        Err(error) => answer(Err(error)),
+    }
 }
 
 async fn get_book_members(
@@ -17569,6 +17885,10 @@ async fn get_expense_summary(
 }
 
 pub fn service_root_router(graph: GraphHandle) -> Router {
+    service_root_without_book_security(graph.clone()).merge(book_security_router(graph, false))
+}
+
+fn service_root_without_book_security(graph: GraphHandle) -> Router {
     Router::new()
         // document-service published its register under /document. The handlers already answer the same operations at
         // the engine's own addresses, so these name them where the service's clients call them - one implementation,
@@ -17697,25 +18017,6 @@ pub fn service_root_router(graph: GraphHandle) -> Router {
         )
         .route("/leave/accrue", post(post_leave_accrual))
         .route("/employee/:employee_id/leave", get(get_employee_leave))
-
-        // zero trust: access policies, the decision taken against them, and the decisions on record
-        .route(
-            "/access-policies",
-            post(post_access_policy).get(get_access_policies),
-        )
-        .route(
-            "/access-policies/:policy_id",
-            put(put_access_policy).delete(delete_access_policy),
-        )
-        .route("/evaluate", post(post_access_evaluation))
-        .route("/attempts", get(get_access_attempts))
-        .route("/attempts/user/:user_id", get(get_subject_attempts))
-        // zero-trust-data-service published a policy as /policies/{policy_id}; the register of them lives at
-        // /access-policies because /policies already answers the provision policies
-        .route(
-            "/policies/:policy_id",
-            put(put_access_policy).delete(delete_access_policy),
-        )
 
         // documents: filing, searching, the text taken off, and what each one is linked to. The register answers
         // under /files because /documents is the financial document state machine, whose records are a different thing.
@@ -19689,20 +19990,6 @@ fn published_prefix_aliases(graph: GraphHandle) -> Router {
         .route(
             "/regulatory-compliance/regulations/:reg_id/update",
             post(post_regulation_status),
-        )
-        .route("/zero-trust-data/evaluate", post(post_access_evaluation))
-        .route(
-            "/zero-trust-data/policies",
-            post(post_access_policy).get(get_access_policies),
-        )
-        .route(
-            "/zero-trust-data/policies/:policy_id",
-            put(put_access_policy).delete(delete_access_policy),
-        )
-        .route("/zero-trust-data/attempts", get(get_access_attempts))
-        .route(
-            "/zero-trust-data/attempts/user/:user_id",
-            get(get_subject_attempts),
         )
         .route(
             "/benefits-admin/plans",

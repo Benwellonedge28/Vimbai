@@ -2652,7 +2652,12 @@ services:
   - DELETE /zero-trust-data/policies/{}
   - GET /zero-trust-data/attempts
   - GET /zero-trust-data/attempts/user/{}
+  - GET /zero-trust-data/attempts/{}/evidence
   - GET /zero-trust-data/policies
+  - GET /zero-trust-data/policies/{}/proposals/{}
+  - GET /zero-trust-data/policies/{}/revisions
   - POST /zero-trust-data/evaluate
   - POST /zero-trust-data/policies
+  - POST /zero-trust-data/policies/{}/proposals
+  - POST /zero-trust-data/policies/{}/proposals/{}/approve
   - PUT /zero-trust-data/policies/{}

@@ -12,6 +12,7 @@
 //! round-tripped through a binary float.
 use std::cmp::Ordering;
 use std::fmt;
+use std::num::NonZeroUsize;
 use std::iter::Sum;
 use std::ops::{Add, Div, Mul, Neg, Sub};
 use std::str::FromStr;
@@ -30,6 +31,45 @@ impl fmt::Display for MoneyError {
 }
 
 impl std::error::Error for MoneyError {}
+
+/// The reason a bounded, plain decimal literal could not be admitted.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PlainDecimalError {
+    Invalid,
+    DigitBudget,
+}
+
+/// Check a plain decimal before allocating an arbitrary-precision number.
+/// Return the number of fractional places needed to represent its value exactly.
+pub fn measure_plain_decimal(text: &str, digit_budget: NonZeroUsize) -> Result<usize, PlainDecimalError> {
+    let unsigned = text.strip_prefix('-').or_else(|| text.strip_prefix('+')).unwrap_or(text);
+    let mut digits = 0;
+    let mut fractional_digits = 0;
+    let mut exact_scale = 0;
+    let mut after_point = false;
+    for byte in unsigned.bytes() {
+        match byte {
+            b'0'..=b'9' => {
+                if digits == digit_budget.get() {
+                    return Err(PlainDecimalError::DigitBudget);
+                }
+                digits += 1;
+                if after_point {
+                    fractional_digits += 1;
+                    if byte != b'0' {
+                        exact_scale = fractional_digits;
+                    }
+                }
+            }
+            b'.' if !after_point => after_point = true,
+            _ => return Err(PlainDecimalError::Invalid),
+        }
+    }
+    if digits == 0 {
+        return Err(PlainDecimalError::Invalid);
+    }
+    Ok(exact_scale)
+}
 
 /// An exact decimal amount with unbounded magnitude and precision.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
