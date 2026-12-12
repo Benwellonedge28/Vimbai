@@ -10,7 +10,8 @@ pub(crate) fn require_book(expected: &str, observed: &str) -> Result<(), Securit
 }
 
 pub(crate) fn require_scope(
-    expected: (&str, Option<&str>), observed: (&str, Option<&str>),
+    expected: (&str, Option<&str>),
+    observed: (&str, Option<&str>),
 ) -> Result<(), SecurityError> {
     require_book(expected.0, observed.0)?;
     if expected.1 != observed.1 {

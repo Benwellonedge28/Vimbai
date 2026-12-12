@@ -46,7 +46,10 @@ impl Framework {
 fn numeric_path(reference: &str, minimum: usize, maximum: usize) -> bool {
     let mut count = 0;
     for part in reference.split('.') {
-        if part.is_empty() || part.starts_with('0') || !part.bytes().all(|byte| byte.is_ascii_digit()) {
+        if part.is_empty()
+            || part.starts_with('0')
+            || !part.bytes().all(|byte| byte.is_ascii_digit())
+        {
             return false;
         }
         count += 1;

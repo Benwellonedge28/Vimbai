@@ -12,7 +12,10 @@ impl Resource {
     pub fn new(book_id: String, resource_id: String) -> Result<Self, SecurityError> {
         identifier(&book_id)?;
         identifier(&resource_id)?;
-        Ok(Self { book_id, resource_id })
+        Ok(Self {
+            book_id,
+            resource_id,
+        })
     }
 
     pub fn book_id(&self) -> &str {

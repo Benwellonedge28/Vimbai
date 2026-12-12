@@ -26,12 +26,18 @@ pub(super) fn allows(policy: &Value, source: &str, strict: bool) -> Result<bool,
         .map(|ip| ip.parse::<IpAddr>())
         .collect::<Result<Vec<_>, _>>()
         .map_err(|_| refused("invalid policy address restriction"))?;
-    Ok(addresses.is_empty() || source.parse::<IpAddr>().is_ok_and(|ip| addresses.contains(&ip)))
+    Ok(addresses.is_empty()
+        || source
+            .parse::<IpAddr>()
+            .is_ok_and(|ip| addresses.contains(&ip)))
 }
 
 pub(in crate::evaluation) fn allows_verified_address(
     listed: &std::collections::BTreeSet<IpAddr>,
     context: &crate::context::builder::SecurityContext,
 ) -> bool {
-    listed.is_empty() || context.network().is_some_and(|network| listed.contains(&network.address()))
+    listed.is_empty()
+        || context
+            .network()
+            .is_some_and(|network| listed.contains(&network.address()))
 }

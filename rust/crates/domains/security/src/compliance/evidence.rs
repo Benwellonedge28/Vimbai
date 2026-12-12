@@ -8,8 +8,7 @@ use vimbai_store::{read::refused, StoreError};
 use crate::{
     access_evidence::integrity::verification::verify_with_key,
     cryptographic_policy::domain_separation::DocumentPurpose,
-    policies::versioning::epoch::validate_revision,
-    resource_security::budgets::ByteBudget,
+    policies::versioning::epoch::validate_revision, resource_security::budgets::ByteBudget,
 };
 
 use super::{AssessmentPolicy, Control};
@@ -57,7 +56,10 @@ pub(crate) struct Observation {
 }
 
 pub(crate) fn decode<T: DeserializeOwned>(
-    bytes: &str, allowance: ByteBudget, key: &VerifyingKey, purpose: DocumentPurpose,
+    bytes: &str,
+    allowance: ByteBudget,
+    key: &VerifyingKey,
+    purpose: DocumentPurpose,
 ) -> Result<T, StoreError> {
     let invalid = || refused("security.compliance.invalid_signed_evidence");
     if !allowance.contains(bytes.len()) {

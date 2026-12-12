@@ -6,9 +6,13 @@ use vimbai_store::{journal_security::JournalSecurityGuard, BookScope, Graph, Sto
 use super::{conflict_evidence, verification};
 
 pub fn require_committed(
-    graph: &(impl Graph + ?Sized), scope: &BookScope, guard: &JournalSecurityGuard, reported: &Value,
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    guard: &JournalSecurityGuard,
+    reported: &Value,
 ) -> Result<(), StoreError> {
-    let observed = graph.store_recover_protected_journal(scope, guard)?
+    let observed = graph
+        .store_recover_protected_journal(scope, guard)?
         .ok_or_else(conflict_evidence::missing_commit)?;
     verification::same_effect(scope, reported, &observed)
 }

@@ -10,12 +10,17 @@ pub(super) mod temporal;
 use serde_json::Value;
 use vimbai_store::{read::text, StoreError};
 
-use crate::{
-    access_evidence::reason_codes::SimulationReason, policies::validation::{validate_flag, validate_words, words},
-};
 use super::request::SimulationFacts;
+use crate::{
+    access_evidence::reason_codes::SimulationReason,
+    policies::validation::{validate_flag, validate_words, words},
+};
 
-pub(super) fn refusals(facts: &SimulationFacts, policy: &Value, strict: bool) -> Result<Vec<SimulationReason>, StoreError> {
+pub(super) fn refusals(
+    facts: &SimulationFacts,
+    policy: &Value,
+    strict: bool,
+) -> Result<Vec<SimulationReason>, StoreError> {
     let required = words(policy, "required_roles");
     let floor = text(policy, "required_clearance");
     if strict {

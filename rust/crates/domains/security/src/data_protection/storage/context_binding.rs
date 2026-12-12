@@ -17,8 +17,16 @@ pub struct StorageBinding<'a> {
 impl StorageBinding<'_> {
     pub(super) fn encoded(&self, key: &str) -> Result<Vec<u8>, StoreError> {
         serde_json::to_vec(&json!([
-            "vimbai.offline-journal-record.v1", self.domain.book_id(), self.domain.organisation_id(),
-            self.actor, self.device, self.stream_digest, self.sequence, self.submission_digest, key,
-        ])).map_err(|_| refused("security record binding cannot be encoded"))
+            "vimbai.offline-journal-record.v1",
+            self.domain.book_id(),
+            self.domain.organisation_id(),
+            self.actor,
+            self.device,
+            self.stream_digest,
+            self.sequence,
+            self.submission_digest,
+            key,
+        ]))
+        .map_err(|_| refused("security record binding cannot be encoded"))
     }
 }

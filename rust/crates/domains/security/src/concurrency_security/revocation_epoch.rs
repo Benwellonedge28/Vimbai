@@ -9,7 +9,9 @@ pub(crate) fn required_admission(
 ) -> Result<Option<&JournalAdmissionFence>, StoreError> {
     let admission = context.journal_admission();
     if context.provenance() == Provenance::HostedAccessToken && admission.is_none() {
-        return Err(StoreError::Forbidden("hosted protected journals require durable admission".into()));
+        return Err(StoreError::Forbidden(
+            "hosted protected journals require durable admission".into(),
+        ));
     }
     Ok(admission)
 }

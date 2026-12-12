@@ -20,7 +20,10 @@ mod tests {
 
     #[test]
     fn executor_permission_cannot_expand_into_a_pattern() {
-        assert_eq!(exact_permission("journal", "post").unwrap().as_string(), "journal:post");
+        assert_eq!(
+            exact_permission("journal", "post").unwrap().as_string(),
+            "journal:post"
+        );
         assert!(exact_permission("journal", "*").is_err());
         assert!(exact_permission("journal:post", "read").is_err());
         assert!(exact_permission(" journal", "post").is_err());

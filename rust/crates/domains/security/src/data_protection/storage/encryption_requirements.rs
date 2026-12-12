@@ -12,14 +12,24 @@ pub struct BookStorageKey {
 }
 
 impl BookStorageKey {
-    pub fn from_provider(domain: KeyDomain, key_id: String, master: Zeroizing<[u8; 32]>) -> Result<Self, StoreError> {
+    pub fn from_provider(
+        domain: KeyDomain,
+        key_id: String,
+        master: Zeroizing<[u8; 32]>,
+    ) -> Result<Self, StoreError> {
         identifier(&key_id).map_err(|_| refused("invalid security storage key identity"))?;
-        Ok(Self { master, key_id, domain })
+        Ok(Self {
+            master,
+            key_id,
+            domain,
+        })
     }
 
     pub(super) fn require_domain(&self, domain: &KeyDomain) -> Result<(), StoreError> {
         if &self.domain != domain {
-            return Err(StoreError::Forbidden("security record key is outside the Book domain".into()));
+            return Err(StoreError::Forbidden(
+                "security record key is outside the Book domain".into(),
+            ));
         }
         Ok(())
     }

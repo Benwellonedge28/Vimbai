@@ -1,13 +1,16 @@
 //! Parse synthetic attributes for policy simulation.
 
 use serde_json::Value;
-use vimbai_store::{read::{flag, text}, StoreError};
+use vimbai_store::{
+    read::{flag, text},
+    StoreError,
+};
 
+use super::conditions::network_restrictions;
 use crate::{
     classification::registry::known_rank,
     policies::validation::{validate_flag, validate_words, words},
 };
-use super::conditions::network_restrictions;
 
 pub(super) struct SimulationFacts {
     pub(super) roles: Vec<String>,
@@ -36,8 +39,8 @@ impl SimulationFacts {
 }
 
 // The executor builds this from the canonical operation and authoritative attributes.
-use std::collections::BTreeSet;
 use serde_json::Map;
+use std::collections::BTreeSet;
 use vimbai_rbac::Permission;
 
 use crate::{
@@ -65,8 +68,12 @@ impl<'a> ProtectedRequest<'a> {
     ) -> Result<Self, SecurityError> {
         let permission = capabilities::exact_permission(resource_type, action.name())?;
         Ok(Self {
-            resource, action, permission,
-            canonical_command, attributes, decimal_fields,
+            resource,
+            action,
+            permission,
+            canonical_command,
+            attributes,
+            decimal_fields,
         })
     }
 }

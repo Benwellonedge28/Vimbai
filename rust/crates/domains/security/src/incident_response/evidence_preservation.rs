@@ -10,7 +10,10 @@ use vimbai_store::{read::refused, StoreError};
 
 use crate::{
     access_evidence::integrity::verification::verify_with_key,
-    cryptographic_policy::{domain_separation::DocumentPurpose, hashing_requirements::public_key_id, provider_requirements},
+    cryptographic_policy::{
+        domain_separation::DocumentPurpose, hashing_requirements::public_key_id,
+        provider_requirements,
+    },
     key_policy::security_domains::KeyDomain,
     policies::versioning::epoch::validate_revision,
     resource_security::budgets::ByteBudget,
@@ -93,7 +96,11 @@ pub(super) struct Verified {
 }
 
 impl EvidencePolicy {
-    pub fn new(domain: KeyDomain, trust: AttestationTrust<'_>, notice: NoticePolicy) -> Result<Self, StoreError> {
+    pub fn new(
+        domain: KeyDomain,
+        trust: AttestationTrust<'_>,
+        notice: NoticePolicy,
+    ) -> Result<Self, StoreError> {
         let responder = provider_requirements::verification_key(trust.responder_spki)?;
         let reviewer = provider_requirements::verification_key(trust.reviewer_spki)?;
         let responder_id = public_key_id(&responder);
@@ -101,23 +108,48 @@ impl EvidencePolicy {
         if responder_id == reviewer_id {
             return Err(refused("security.incident.independent_reviewer_required"));
         }
-        let digest = sha256_hex(json!([
-            "vimbai.incident-policy.v1", domain.book_id(), domain.organisation_id(),
-            responder_id, reviewer_id, trust.maximum_attestation_seconds, trust.maximum_document_bytes, notice,
-        ]).to_string().as_bytes());
+        let digest = sha256_hex(
+            json!([
+                "vimbai.incident-policy.v1",
+                domain.book_id(),
+                domain.organisation_id(),
+                responder_id,
+                reviewer_id,
+                trust.maximum_attestation_seconds,
+                trust.maximum_document_bytes,
+                notice,
+            ])
+            .to_string()
+            .as_bytes(),
+        );
         Ok(Self {
-            domain, responder, reviewer, notice, digest,
+            domain,
+            responder,
+            reviewer,
+            notice,
+            digest,
             document_bytes: ByteBudget::new(trust.maximum_document_bytes),
             maximum_attestation_seconds: trust.maximum_attestation_seconds,
         })
     }
 
-    pub fn digest(&self) -> &str { &self.digest }
-    pub fn domain(&self) -> &KeyDomain { &self.domain }
-    pub fn notice(&self) -> NoticePolicy { self.notice }
+    pub fn digest(&self) -> &str {
+        &self.digest
+    }
+    pub fn domain(&self) -> &KeyDomain {
+        &self.domain
+    }
+    pub fn notice(&self) -> NoticePolicy {
+        self.notice
+    }
 
     pub(super) fn verify(
-        &self, source: &str, incident: &str, previous: &str, phase: Phase, now: u64,
+        &self,
+        source: &str,
+        incident: &str,
+        previous: &str,
+        phase: Phase,
+        now: u64,
         checkpoint: Checkpoint,
     ) -> Result<Verified, StoreError> {
         let invalid = || refused("security.incident.invalid_attestation");
@@ -125,8 +157,13 @@ impl EvidencePolicy {
             return Err(invalid());
         }
         let envelope: Value = serde_json::from_str(source).map_err(|_| invalid())?;
-        let notice = matches!(checkpoint, Checkpoint::NoticeDispatched | Checkpoint::NoticeDecisionRecorded);
-        let key = if (phase == Phase::Remediated && !notice) || checkpoint == Checkpoint::ClosureReviewed {
+        let notice = matches!(
+            checkpoint,
+            Checkpoint::NoticeDispatched | Checkpoint::NoticeDecisionRecorded
+        );
+        let key = if (phase == Phase::Remediated && !notice)
+            || checkpoint == Checkpoint::ClosureReviewed
+        {
             &self.reviewer
         } else {
             &self.responder
@@ -135,16 +172,24 @@ impl EvidencePolicy {
         let document: Document = serde_json::from_value(payload).map_err(|_| invalid())?;
         if document.book_id != self.domain.book_id()
             || document.organisation_id.as_deref() != self.domain.organisation_id()
-            || document.incident_digest != incident || document.previous != previous
-            || document.phase != phase || document.checkpoint != checkpoint
-            || document.issued_at > now || document.expires_at <= now
-            || document.expires_at.saturating_sub(document.issued_at) > self.maximum_attestation_seconds.get()
+            || document.incident_digest != incident
+            || document.previous != previous
+            || document.phase != phase
+            || document.checkpoint != checkpoint
+            || document.issued_at > now
+            || document.expires_at <= now
+            || document.expires_at.saturating_sub(document.issued_at)
+                > self.maximum_attestation_seconds.get()
             || document.issued_at >= document.expires_at
         {
             return Err(invalid());
         }
         validate_revision(&document.artifact_sha256).map_err(|_| invalid())?;
         let signed = envelope["payload"].as_str().ok_or_else(invalid)?;
-        Ok(Verified { checkpoint, artifact: document.artifact_sha256, revision: sha256_hex(signed.as_bytes()) })
+        Ok(Verified {
+            checkpoint,
+            artifact: document.artifact_sha256,
+            revision: sha256_hex(signed.as_bytes()),
+        })
     }
 }

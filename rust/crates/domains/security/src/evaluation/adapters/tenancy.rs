@@ -19,7 +19,10 @@ pub(in crate::evaluation) fn require_authority(
 
 /// An independent Book has a private platform-store namespace. Its snapshot
 /// never shares the role or rule catalogue of an organisation.
-pub(crate) fn authority_namespace<'a>(book_id: &str, organisation: Option<&'a str>) -> Cow<'a, str> {
+pub(crate) fn authority_namespace<'a>(
+    book_id: &str,
+    organisation: Option<&'a str>,
+) -> Cow<'a, str> {
     match organisation {
         Some(organisation) => Cow::Borrowed(organisation),
         None => Cow::Owned(format!("vimbai.book:{book_id}")),

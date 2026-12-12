@@ -10,14 +10,24 @@ pub(crate) struct PolicyEpoch<'a> {
 }
 
 impl<'a> PolicyEpoch<'a> {
-    pub(crate) fn admit(context: &SecurityContext, authority: &'a StoredAuthority) -> Result<Self, StoreError> {
+    pub(crate) fn admit(
+        context: &SecurityContext,
+        authority: &'a StoredAuthority,
+    ) -> Result<Self, StoreError> {
         authority.require_scope(context)?;
-        Ok(Self { revision: authority.revision_digest(), envelope: authority.envelope_digest() })
+        Ok(Self {
+            revision: authority.revision_digest(),
+            envelope: authority.envelope_digest(),
+        })
     }
 
     pub(crate) fn require_unchanged(&self, observed: &StoredAuthority) -> Result<(), StoreError> {
-        if self.revision != observed.revision_digest() || self.envelope != observed.envelope_digest() {
-            return Err(StoreError::Conflict("security.policy.authority_epoch_changed".into()));
+        if self.revision != observed.revision_digest()
+            || self.envelope != observed.envelope_digest()
+        {
+            return Err(StoreError::Conflict(
+                "security.policy.authority_epoch_changed".into(),
+            ));
         }
         Ok(())
     }

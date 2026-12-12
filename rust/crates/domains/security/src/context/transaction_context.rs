@@ -5,9 +5,8 @@ use crate::transaction_security::replay::request_binding;
 use crate::foundation::errors::SecurityError;
 
 use super::{
-    action::Action, authentication_evidence::AuthenticationEvidence,
-    builder::SecurityContext, policy_snapshot::PolicySnapshot,
-    resource::Resource, subject::Subject,
+    action::Action, authentication_evidence::AuthenticationEvidence, builder::SecurityContext,
+    policy_snapshot::PolicySnapshot, resource::Resource, subject::Subject,
 };
 
 pub struct TransactionContext {

@@ -1,9 +1,6 @@
 //! Refuse to release a proof whose supporting reviewer admissions changed.
 
-use vimbai_store::{
-    journal_security::JournalSecurityGuard,
-    BookScope, Graph, StoreError,
-};
+use vimbai_store::{journal_security::JournalSecurityGuard, BookScope, Graph, StoreError};
 
 /// Native providers check the maker, authority and reviewers in one transaction.
 /// Posting repeats that check in its own transaction after the proof is returned.

@@ -12,7 +12,8 @@ use vimbai_store::{read::refused, StoreError};
 use crate::{
     cryptographic_policy::{
         encryption_requirements::{require_storage_suite, STORAGE_SUITE},
-        key_derivation_requirements::record_key, randomness_requirements::record_salt,
+        key_derivation_requirements::record_key,
+        randomness_requirements::record_salt,
     },
     foundation::validation::identifier,
 };
@@ -30,11 +31,22 @@ struct Envelope {
 
 fn binding(key: &BookBackupKey, archive: &str) -> Result<Vec<u8>, StoreError> {
     identifier(archive).map_err(|error| refused(error.code()))?;
-    Ok(json!([ARCHIVE_KIND, key.domain.book_id(), key.domain.organisation_id(), &key.id, archive]).to_string().into_bytes())
+    Ok(json!([
+        ARCHIVE_KIND,
+        key.domain.book_id(),
+        key.domain.organisation_id(),
+        &key.id,
+        archive
+    ])
+    .to_string()
+    .into_bytes())
 }
 
 pub(super) fn seal(
-    key: &BookBackupKey, archive: &str, mut data: Zeroizing<Vec<u8>>, budget: NonZeroUsize,
+    key: &BookBackupKey,
+    archive: &str,
+    mut data: Zeroizing<Vec<u8>>,
+    budget: NonZeroUsize,
 ) -> Result<String, StoreError> {
     let invalid = || refused("ledger archive exceeds its byte budget");
     if data.len() > budget.get() {
@@ -43,11 +55,20 @@ pub(super) fn seal(
     let context = binding(key, archive)?;
     let salt = record_salt()?;
     let derived = record_key(&key.material, &salt, &context)?;
-    derived.seal_in_place_append_tag(Nonce::assume_unique_for_key([0; 12]), Aad::from(&context), &mut *data)
+    derived
+        .seal_in_place_append_tag(
+            Nonce::assume_unique_for_key([0; 12]),
+            Aad::from(&context),
+            &mut *data,
+        )
         .map_err(|_| StoreError::Graph("ledger recovery archive could not be sealed".into()))?;
     let encoded = serde_json::to_string(&Envelope {
-        suite: STORAGE_SUITE.to_owned(), key_id: key.id.clone(), salt, ciphertext: URL_SAFE_NO_PAD.encode(&*data),
-    }).map_err(|_| StoreError::Graph("ledger recovery archive could not be encoded".into()))?;
+        suite: STORAGE_SUITE.to_owned(),
+        key_id: key.id.clone(),
+        salt,
+        ciphertext: URL_SAFE_NO_PAD.encode(&*data),
+    })
+    .map_err(|_| StoreError::Graph("ledger recovery archive could not be encoded".into()))?;
     if encoded.len() > budget.get() {
         return Err(invalid());
     }
@@ -55,7 +76,10 @@ pub(super) fn seal(
 }
 
 pub(super) fn open(
-    key: &BookBackupKey, archive: &str, encoded: &str, budget: NonZeroUsize,
+    key: &BookBackupKey,
+    archive: &str,
+    encoded: &str,
+    budget: NonZeroUsize,
 ) -> Result<Zeroizing<Vec<u8>>, StoreError> {
     if encoded.len() > budget.get() {
         return Err(refused("ledger archive exceeds its byte budget"));
@@ -68,9 +92,19 @@ pub(super) fn open(
     }
     let context = binding(key, archive)?;
     let derived = record_key(&key.material, &envelope.salt, &context)?;
-    let mut payload = Zeroizing::new(URL_SAFE_NO_PAD.decode(envelope.ciphertext).map_err(|_| invalid())?);
-    let size = derived.open_in_place(Nonce::assume_unique_for_key([0; 12]), Aad::from(&context), &mut *payload)
-        .map_err(|_| invalid())?.len();
+    let mut payload = Zeroizing::new(
+        URL_SAFE_NO_PAD
+            .decode(envelope.ciphertext)
+            .map_err(|_| invalid())?,
+    );
+    let size = derived
+        .open_in_place(
+            Nonce::assume_unique_for_key([0; 12]),
+            Aad::from(&context),
+            &mut payload,
+        )
+        .map_err(|_| invalid())?
+        .len();
     payload.truncate(size);
     Ok(payload)
 }

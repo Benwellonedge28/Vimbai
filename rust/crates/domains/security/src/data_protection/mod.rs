@@ -1,6 +1,5 @@
 //! Data protection policies and authenticated storage for security records.
 
-pub mod storage;
 pub mod backup;
 mod classification_policy;
 mod disclosure_policy;
@@ -11,4 +10,5 @@ mod minimisation;
 mod redaction;
 mod residency_policy;
 pub mod retention_policy;
+pub mod storage;
 pub mod trust_model;

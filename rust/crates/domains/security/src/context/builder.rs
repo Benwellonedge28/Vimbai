@@ -6,8 +6,8 @@ use crate::foundation::errors::SecurityError;
 
 use super::{
     actor::Actor, authentication_evidence::AuthenticationEvidence, book::Book,
-    device_evidence::DeviceEvidence, network_evidence::NetworkEvidence,
-    organisation::Organisation, provenance::Provenance, validation,
+    device_evidence::DeviceEvidence, network_evidence::NetworkEvidence, organisation::Organisation,
+    provenance::Provenance, validation,
 };
 
 #[derive(Clone)]
@@ -29,11 +29,20 @@ impl SecurityContext {
         now: i64,
     ) -> Result<Self, SecurityError> {
         validation::require_actor_scope(&authentication, &book, now)?;
-        Ok(Self { authentication, book, device, network, journal_admission: None })
+        Ok(Self {
+            authentication,
+            book,
+            device,
+            network,
+            journal_admission: None,
+        })
     }
 
     /// Attach the evidence captured by the verified hosted identity and tenancy authorities.
-    pub fn with_journal_admission(mut self, admission: JournalAdmissionFence) -> Result<Self, StoreError> {
+    pub fn with_journal_admission(
+        mut self,
+        admission: JournalAdmissionFence,
+    ) -> Result<Self, StoreError> {
         admission.require_scope(self.scope())?;
         self.journal_admission = Some(admission);
         Ok(self)

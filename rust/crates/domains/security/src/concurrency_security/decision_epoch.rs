@@ -13,10 +13,15 @@ pub(crate) struct DecisionEpoch {
 
 impl DecisionEpoch {
     pub(crate) fn capture(
-        context: &SecurityContext, authority: &StoredAuthority, checked_at: i64,
+        context: &SecurityContext,
+        authority: &StoredAuthority,
+        checked_at: i64,
     ) -> Result<Self, StoreError> {
         stale_decision::require_current(context, authority, checked_at)?;
         let deadline = commit_preconditions::journal_deadline(context, authority, checked_at)?;
-        Ok(Self { checked_at, deadline })
+        Ok(Self {
+            checked_at,
+            deadline,
+        })
     }
 }

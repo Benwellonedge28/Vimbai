@@ -4,7 +4,9 @@ use serde::Deserialize;
 use serde_json::Value;
 use vimbai_store::StoreError;
 
-use crate::{key_policy::security_domains::KeyDomain, recovery::degraded_operation::RecoveryOperation};
+use crate::{
+    key_policy::security_domains::KeyDomain, recovery::degraded_operation::RecoveryOperation,
+};
 
 use super::{
     classification_policy::{self, RecoveryOutput},
@@ -28,21 +30,39 @@ pub struct RecoveryProtection {
 }
 
 impl RecoveryProtection {
-    pub fn require_processing(&self, domain: &KeyDomain, operation: RecoveryOperation) -> Result<(), StoreError> {
-        if self.book_id != domain.book_id() || self.organisation_id.as_deref() != domain.organisation_id() {
-            return Err(StoreError::Forbidden("security.recovery.protection_scope_mismatch".into()));
+    pub fn require_processing(
+        &self,
+        domain: &KeyDomain,
+        operation: RecoveryOperation,
+    ) -> Result<(), StoreError> {
+        if self.book_id != domain.book_id()
+            || self.organisation_id.as_deref() != domain.organisation_id()
+        {
+            return Err(StoreError::Forbidden(
+                "security.recovery.protection_scope_mismatch".into(),
+            ));
         }
         trust_model::require_decryption(self.trust_model, self.endpoint)?;
         self.residency.validate()?;
-        if matches!(classification_policy::for_operation(operation), RecoveryOutput::ApprovalCandidate) {
+        if matches!(
+            classification_policy::for_operation(operation),
+            RecoveryOutput::ApprovalCandidate
+        ) {
             self.evidence.require_candidate()?;
         }
         Ok(())
     }
 
-    pub fn require_destination(&self, operation: RecoveryOperation, digest: &str) -> Result<(), StoreError> {
+    pub fn require_destination(
+        &self,
+        operation: RecoveryOperation,
+        digest: &str,
+    ) -> Result<(), StoreError> {
         let protection = self.residency.protection(digest)?;
-        encryption_policy::require_protection(classification_policy::for_operation(operation), protection)
+        encryption_policy::require_protection(
+            classification_policy::for_operation(operation),
+            protection,
+        )
     }
 
     pub fn require_archive_age(&self, sealed_at: Option<u64>, now: u64) -> Result<(), StoreError> {

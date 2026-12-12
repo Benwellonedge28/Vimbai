@@ -10,8 +10,11 @@ use crate::{
 use super::{contract, preconditions};
 
 pub(crate) fn require_permit(
-    decision: &ProtectedDecision, context: &SecurityContext, request: &ProtectedRequest<'_>,
-    revision: &PolicySnapshot, now_micros: i64,
+    decision: &ProtectedDecision,
+    context: &SecurityContext,
+    request: &ProtectedRequest<'_>,
+    revision: &PolicySnapshot,
+    now_micros: i64,
 ) -> Result<(), StoreError> {
     contract::require_disclosure(decision)?;
     preconditions::require_bound_decision(decision, context, request, revision, now_micros)

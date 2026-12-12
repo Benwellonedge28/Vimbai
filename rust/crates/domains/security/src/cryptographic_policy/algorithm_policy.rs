@@ -19,8 +19,6 @@ pub const fn required_signature(purpose: DocumentPurpose) -> SignatureAlgorithm 
         | DocumentPurpose::LedgerCheckpoint
         | DocumentPurpose::LedgerRecoveryApproval
         | DocumentPurpose::BackupKeyCustodyGrant
-        | DocumentPurpose::BookAuthorityCheckpoint => {
-            SignatureAlgorithm::Es256V1
-        }
+        | DocumentPurpose::BookAuthorityCheckpoint => SignatureAlgorithm::Es256V1,
     }
 }

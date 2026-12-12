@@ -32,7 +32,11 @@ impl KeyDomain {
 
     pub fn require_context(&self, context: &SecurityContext) -> Result<(), StoreError> {
         invariants::require_scope(
-            (&self.book, self.organisation.as_deref()), (&context.scope().book_id, context.organisation().id()),
-        ).map_err(|_| StoreError::Forbidden("verification key is outside the admitted security domain".into()))
+            (&self.book, self.organisation.as_deref()),
+            (&context.scope().book_id, context.organisation().id()),
+        )
+        .map_err(|_| {
+            StoreError::Forbidden("verification key is outside the admitted security domain".into())
+        })
     }
 }

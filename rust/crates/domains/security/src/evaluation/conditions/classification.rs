@@ -2,7 +2,10 @@
 
 use vimbai_store::StoreError;
 
-use crate::{classification::dominance::builtin_dominates, compatibility::clearance_mapping::legacy_meets_floor};
+use crate::{
+    classification::dominance::builtin_dominates,
+    compatibility::clearance_mapping::legacy_meets_floor,
+};
 
 pub(super) fn meets_floor(held: &str, floor: &str, strict: bool) -> Result<bool, StoreError> {
     if strict {

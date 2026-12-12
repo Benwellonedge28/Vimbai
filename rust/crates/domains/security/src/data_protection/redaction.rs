@@ -5,7 +5,10 @@ use vimbai_store::StoreError;
 
 use super::{disclosure_policy::EvidenceDisclosure, minimisation};
 
-pub(super) fn recovery_evidence(evidence: Value, disclosure: EvidenceDisclosure) -> Result<Value, StoreError> {
+pub(super) fn recovery_evidence(
+    evidence: Value,
+    disclosure: EvidenceDisclosure,
+) -> Result<Value, StoreError> {
     match disclosure {
         EvidenceDisclosure::Summary => minimisation::evidence_summary(&evidence),
         EvidenceDisclosure::ScopedEvidence => Ok(evidence),

@@ -40,10 +40,18 @@ impl ResidencyPolicy {
         Ok(())
     }
 
-    pub(super) fn protection(&self, exact_destination: &str) -> Result<DestinationProtection, StoreError> {
-        self.placements.get(exact_destination)
+    pub(super) fn protection(
+        &self,
+        exact_destination: &str,
+    ) -> Result<DestinationProtection, StoreError> {
+        self.placements
+            .get(exact_destination)
             .filter(|placement| self.allowed_regions.contains(&placement.region))
             .map(|placement| placement.protection)
-            .ok_or_else(|| StoreError::Forbidden("security.recovery.destination_outside_declared_residency".into()))
+            .ok_or_else(|| {
+                StoreError::Forbidden(
+                    "security.recovery.destination_outside_declared_residency".into(),
+                )
+            })
     }
 }

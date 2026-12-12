@@ -39,7 +39,9 @@ use vimbai_abac::AbacStore;
 use vimbai_rbac::RbacStore;
 
 use crate::{
-    classification::{assignments::Assignment, model::Classification, registry::ClassificationRegistry},
+    classification::{
+        assignments::Assignment, model::Classification, registry::ClassificationRegistry,
+    },
     context::policy_snapshot::PolicySnapshot,
     policies::inheritance::RuleLayer,
 };

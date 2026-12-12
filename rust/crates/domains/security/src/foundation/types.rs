@@ -10,7 +10,10 @@ pub(crate) struct CredentialValidity {
 
 impl CredentialValidity {
     pub(crate) fn new(observed_at: i64, expires_at: i64) -> Result<Self, SecurityError> {
-        let validity = Self { observed_at, expires_at };
+        let validity = Self {
+            observed_at,
+            expires_at,
+        };
         validity.require_current(observed_at)?;
         Ok(validity)
     }

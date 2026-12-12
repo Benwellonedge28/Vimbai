@@ -13,7 +13,10 @@ pub fn read_exact_key(mut input: impl Read) -> io::Result<Zeroizing<[u8; 32]>> {
     match input.read_exact(&mut probe[..]) {
         Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => Ok(key),
         Err(error) => Err(error),
-        Ok(()) => Err(io::Error::new(io::ErrorKind::InvalidData, "incorrect recovery key length")),
+        Ok(()) => Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "incorrect recovery key length",
+        )),
     }
 }
 

@@ -4,7 +4,9 @@ use std::collections::BTreeSet;
 
 use vimbai_store::StoreError;
 
-use crate::{key_policy::security_domains::KeyDomain, policies::versioning::epoch::validate_revision};
+use crate::{
+    key_policy::security_domains::KeyDomain, policies::versioning::epoch::validate_revision,
+};
 
 pub struct DelegationRevocations {
     domain: KeyDomain,
@@ -15,20 +17,37 @@ pub struct DelegationRevocations {
 
 impl DelegationRevocations {
     pub fn from_authority(
-        domain: KeyDomain, epoch: String, grants: BTreeSet<String>, keys: BTreeSet<String>,
+        domain: KeyDomain,
+        epoch: String,
+        grants: BTreeSet<String>,
+        keys: BTreeSet<String>,
     ) -> Result<Self, StoreError> {
         validate_revision(&epoch)?;
         for digest in grants.iter().chain(&keys) {
             validate_revision(digest)?;
         }
-        Ok(Self { domain, epoch, grants, keys })
+        Ok(Self {
+            domain,
+            epoch,
+            grants,
+            keys,
+        })
     }
 
     pub(crate) fn require_current(
-        &self, domain: &KeyDomain, epoch: &str, issuer: &str, delegate: &str, grant: &str,
+        &self,
+        domain: &KeyDomain,
+        epoch: &str,
+        issuer: &str,
+        delegate: &str,
+        grant: &str,
     ) -> Result<(), StoreError> {
         require_epoch(epoch, &self.epoch)?;
-        if domain != &self.domain || self.grants.contains(grant) || self.keys.contains(issuer) || self.keys.contains(delegate) {
+        if domain != &self.domain
+            || self.grants.contains(grant)
+            || self.keys.contains(issuer)
+            || self.keys.contains(delegate)
+        {
             return Err(revoked());
         }
         Ok(())

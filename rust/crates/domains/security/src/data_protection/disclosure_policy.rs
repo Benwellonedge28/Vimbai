@@ -13,7 +13,9 @@ pub enum EvidenceDisclosure {
 impl EvidenceDisclosure {
     pub(super) fn require_candidate(self) -> Result<(), StoreError> {
         if matches!(self, Self::Summary) {
-            return Err(StoreError::Forbidden("security.recovery.approval_candidate_disclosure_forbidden".into()));
+            return Err(StoreError::Forbidden(
+                "security.recovery.approval_candidate_disclosure_forbidden".into(),
+            ));
         }
         Ok(())
     }

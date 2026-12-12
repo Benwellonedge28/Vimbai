@@ -11,10 +11,15 @@ pub(crate) fn journal_deadline(
     authority: &StoredAuthority,
     now_micros: i64,
 ) -> Result<i64, StoreError> {
-    let credential = from_seconds(context.expires_at()).ok_or_else(|| refused("invalid journal credential deadline"))?;
-    let policy = i64::try_from(authority.expires_at).ok().and_then(from_seconds).unwrap_or(i64::MAX);
+    let credential = from_seconds(context.expires_at())
+        .ok_or_else(|| refused("invalid journal credential deadline"))?;
+    let policy = i64::try_from(authority.expires_at)
+        .ok()
+        .and_then(from_seconds)
+        .unwrap_or(i64::MAX);
     // A future deny can begin while the request is waiting on the database.
-    let deadline = concurrent_policy_change::limit(context, authority, now_micros, credential.min(policy));
+    let deadline =
+        concurrent_policy_change::limit(context, authority, now_micros, credential.min(policy));
     if deadline <= now_micros {
         return Err(refused("journal authorisation is already expired"));
     }

@@ -3,14 +3,17 @@
 use std::num::NonZeroUsize;
 
 use serde_json::{json, Value};
-use vimbai_store::{read::{field, refused, text}, BookScope, Graph, StoreError};
+use vimbai_store::{
+    read::{field, refused, text},
+    BookScope, Graph, StoreError,
+};
 
+use super::{applicable_policies, combining, request::SimulationFacts};
 use crate::{
     access_evidence::{persistence, subject},
     context::{actor::Actor, builder::SecurityContext},
     policies::versioning::revision::policy_revision,
 };
-use super::{applicable_policies, combining, request::SimulationFacts};
 
 /// Simulate every applicable policy with strict facts and classifications.
 /// The caller sets a work budget. Exceeding it returns a refusal before recording a result.
@@ -33,9 +36,18 @@ pub fn simulate_admitted(
 ) -> Result<Value, StoreError> {
     let now = vimbai_common::clock::unix_seconds()
         .ok_or_else(|| StoreError::Graph("security evidence clock unavailable".into()))?;
-    let at = i64::try_from(now).map_err(|_| StoreError::Graph("security evidence clock unavailable".into()))?;
-    context.require_current(at).map_err(|error| StoreError::Forbidden(error.code().into()))?;
-    simulate(graph, context.scope(), payload, policy_budget, Some((context.actor(), now, context.organisation().id())))
+    let at = i64::try_from(now)
+        .map_err(|_| StoreError::Graph("security evidence clock unavailable".into()))?;
+    context
+        .require_current(at)
+        .map_err(|error| StoreError::Forbidden(error.code().into()))?;
+    simulate(
+        graph,
+        context.scope(),
+        payload,
+        policy_budget,
+        Some((context.actor(), now, context.organisation().id())),
+    )
 }
 
 pub(crate) fn simulate(
@@ -82,7 +94,6 @@ pub(crate) fn simulate(
     persistence::record_simulation(graph, scope, fields, None)
 }
 
-
 use vimbai_abac::EvaluationContext;
 
 use crate::{context::transaction_context::TransactionContext, foundation::errors::SecurityError};
@@ -106,14 +117,19 @@ pub fn evaluate_protected(
 ) -> Result<ProtectedDecision, SecurityError> {
     let now_seconds = identity::require_current(context, now_micros)?;
     tenancy::require_authority(context, authority.organisation, authority.revision)?;
-    if authority.valid_until_unix_seconds.is_some_and(|expiry| {
-        u64::try_from(now_seconds).map_or(true, |now| now >= expiry)
-    }) {
+    if authority
+        .valid_until_unix_seconds
+        .is_some_and(|expiry| u64::try_from(now_seconds).map_or(true, |now| now >= expiry))
+    {
         return Err(SecurityError::PolicySnapshotChanged);
     }
     let binding = TransactionContext::for_actor(
-        context, request.resource.clone(), request.action.clone(),
-        authority.revision.clone(), request.canonical_command, now_seconds,
+        context,
+        request.resource.clone(),
+        request.action.clone(),
+        authority.revision.clone(),
+        request.canonical_command,
+        now_seconds,
     )?;
     let composition = compose(context, request, authority, budget, now_micros, now_seconds);
     Ok(ProtectedDecision {
@@ -136,12 +152,18 @@ fn compose(
     // Reserve the Book scan before evaluating the ABAC rules. The rule input
     // consists of the complete snapshot for this Book.
     let Some(remaining) = budget.rules.get().checked_sub(authority.book_rules.len()) else {
-        return Composition::stop(Verdict::Indeterminate, DecisionReason::EvaluationBudgetExhausted);
+        return Composition::stop(
+            Verdict::Indeterminate,
+            DecisionReason::EvaluationBudgetExhausted,
+        );
     };
     let namespace = tenancy::authority_namespace(&context.scope().book_id, authority.organisation);
     let Some(role) = rbac::baseline(
-        authority.rbac, context.actor().id(), namespace.as_ref(),
-        &request.permission.as_string(), now_micros,
+        authority.rbac,
+        context.actor().id(),
+        namespace.as_ref(),
+        &request.permission.as_string(),
+        now_micros,
     ) else {
         return Composition::stop(Verdict::Indeterminate, DecisionReason::InvalidEvidence);
     };
@@ -155,14 +177,24 @@ fn compose(
     let scope = EvaluationContext::new(namespace.as_ref(), &request.permission.resource)
         .with_subject(context.actor().id())
         .with_action(request.action.name());
-    if !matches!(authority.abac.default_effect, vimbai_abac::Effect::Allow | vimbai_abac::Effect::Deny) {
+    if !matches!(
+        authority.abac.default_effect,
+        vimbai_abac::Effect::Allow | vimbai_abac::Effect::Deny
+    ) {
         return Composition::stop(Verdict::Indeterminate, DecisionReason::InvalidEvidence);
     }
     let Some(attributes) = abac::restrictions(
-        authority.abac, scope, request.attributes, request.decimal_fields,
-        budget.decimal_digits, remaining,
+        authority.abac,
+        scope,
+        request.attributes,
+        request.decimal_fields,
+        budget.decimal_digits,
+        remaining,
     ) else {
-        return Composition::stop(Verdict::Indeterminate, DecisionReason::EvaluationBudgetExhausted);
+        return Composition::stop(
+            Verdict::Indeterminate,
+            DecisionReason::EvaluationBudgetExhausted,
+        );
     };
     combining::finish(&attributes, authority.abac.default_effect, step_up)
 }

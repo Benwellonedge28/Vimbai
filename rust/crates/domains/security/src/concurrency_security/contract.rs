@@ -13,10 +13,15 @@ pub(crate) enum AdmissionRequirement {
 }
 
 impl AdmissionRequirement {
-    pub(crate) fn evidence(self, context: &SecurityContext) -> Result<Option<&JournalAdmissionFence>, StoreError> {
+    pub(crate) fn evidence(
+        self,
+        context: &SecurityContext,
+    ) -> Result<Option<&JournalAdmissionFence>, StoreError> {
         let admission = revocation_epoch::required_admission(context)?;
         if matches!(self, Self::RequireDurable) && admission.is_none() {
-            return Err(StoreError::Forbidden("security.commit.durable_admission_required".into()));
+            return Err(StoreError::Forbidden(
+                "security.commit.durable_admission_required".into(),
+            ));
         }
         Ok(admission)
     }
@@ -34,15 +39,27 @@ mod tests {
     #[test]
     fn standalone_provenance_cannot_bypass_the_shared_replica_fence() {
         let authentication = AuthenticationEvidence::from_verified_identity(
-            Actor::from_identity("actor".into()).unwrap(), Provenance::LocalAuthentication, 10, 30,
-        ).unwrap();
+            Actor::from_identity("actor".into()).unwrap(),
+            Provenance::LocalAuthentication,
+            10,
+            30,
+        )
+        .unwrap();
         let book = Book::from_tenancy(
-            BookScope::new("actor", "book"), "book", Organisation::from_tenancy(None).unwrap(),
-        ).unwrap();
-        let context = SecurityContext::from_admission(authentication, book, None, None, 20).unwrap();
-        assert!(AdmissionRequirement::UseAvailable.evidence(&context).unwrap().is_none());
+            BookScope::new("actor", "book"),
+            "book",
+            Organisation::from_tenancy(None).unwrap(),
+        )
+        .unwrap();
+        let context =
+            SecurityContext::from_admission(authentication, book, None, None, 20).unwrap();
+        assert!(AdmissionRequirement::UseAvailable
+            .evidence(&context)
+            .unwrap()
+            .is_none());
         assert!(matches!(
-            AdmissionRequirement::RequireDurable.evidence(&context), Err(StoreError::Forbidden(_))
+            AdmissionRequirement::RequireDurable.evidence(&context),
+            Err(StoreError::Forbidden(_))
         ));
     }
 }

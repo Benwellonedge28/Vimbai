@@ -7,7 +7,10 @@ use crate::context::builder::SecurityContext;
 
 pub(crate) fn disclosure_time(context: &SecurityContext) -> Result<i64, StoreError> {
     if context.journal_admission().is_none() {
-        return Err(StoreError::Forbidden("protected ledger reads require durable admission".into()));
+        return Err(StoreError::Forbidden(
+            "protected ledger reads require durable admission".into(),
+        ));
     }
-    unix_microseconds().ok_or_else(|| StoreError::Graph("ledger disclosure clock unavailable".into()))
+    unix_microseconds()
+        .ok_or_else(|| StoreError::Graph("ledger disclosure clock unavailable".into()))
 }

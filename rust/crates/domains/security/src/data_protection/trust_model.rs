@@ -21,12 +21,19 @@ pub enum ProcessingEndpoint {
     ManagedProcessor,
 }
 
-pub(super) fn require_decryption(model: TrustModel, endpoint: ProcessingEndpoint) -> Result<(), StoreError> {
+pub(super) fn require_decryption(
+    model: TrustModel,
+    endpoint: ProcessingEndpoint,
+) -> Result<(), StoreError> {
     use ProcessingEndpoint::*;
     use TrustModel::*;
     match (model, endpoint) {
-        (LocalOnly, LocalDevice) | (CustomerControlledEndToEnd, LocalDevice | CustomerEndpoint)
-        | (SelfHosted, CustomerInfrastructure) | (Managed, ManagedProcessor) => Ok(()),
-        _ => Err(StoreError::Forbidden("security.recovery.endpoint_may_not_decrypt".into())),
+        (LocalOnly, LocalDevice)
+        | (CustomerControlledEndToEnd, LocalDevice | CustomerEndpoint)
+        | (SelfHosted, CustomerInfrastructure)
+        | (Managed, ManagedProcessor) => Ok(()),
+        _ => Err(StoreError::Forbidden(
+            "security.recovery.endpoint_may_not_decrypt".into(),
+        )),
     }
 }

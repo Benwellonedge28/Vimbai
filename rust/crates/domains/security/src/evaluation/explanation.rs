@@ -6,6 +6,11 @@ pub(super) fn render(reasons: &[SimulationReason]) -> String {
     if reasons.is_empty() {
         "Access granted".to_owned()
     } else {
-        reasons.iter().copied().map(SimulationReason::message).collect::<Vec<_>>().join("; ")
+        reasons
+            .iter()
+            .copied()
+            .map(SimulationReason::message)
+            .collect::<Vec<_>>()
+            .join("; ")
     }
 }

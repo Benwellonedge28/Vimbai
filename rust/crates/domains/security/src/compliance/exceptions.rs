@@ -26,12 +26,18 @@ pub(crate) struct Exception {
 
 impl Exception {
     pub(crate) fn applies(
-        &self, requirement: &Requirement, failed_artifact: &str, observed_at: u64, now: u64,
+        &self,
+        requirement: &Requirement,
+        failed_artifact: &str,
+        observed_at: u64,
+        now: u64,
     ) -> Result<bool, StoreError> {
         let invalid = || refused("security.compliance.invalid_exception");
         validate_revision(&self.justification_sha256).map_err(|_| invalid())?;
         validate_revision(&self.compensating_evidence_sha256).map_err(|_| invalid())?;
-        let Some(duration) = requirement.maximum_exception_duration else { return Err(invalid()) };
+        let Some(duration) = requirement.maximum_exception_duration else {
+            return Err(invalid());
+        };
         if self.scope.artifact_sha256 != failed_artifact
             || self.compensating_evidence_sha256 == failed_artifact
             || self.issued_at < observed_at

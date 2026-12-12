@@ -10,7 +10,11 @@ pub(crate) fn require_scoped(scope: &BookScope, row: &Value) -> Result<(), Store
     Ok(())
 }
 
-pub(crate) fn journal_line(scope: &BookScope, journal: &str, line: &Value) -> Result<(), StoreError> {
+pub(crate) fn journal_line(
+    scope: &BookScope,
+    journal: &str,
+    line: &Value,
+) -> Result<(), StoreError> {
     require_scoped(scope, line)?;
     if field(line, "entry_id") != journal {
         return Err(invalid());

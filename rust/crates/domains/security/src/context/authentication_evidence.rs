@@ -22,7 +22,12 @@ impl AuthenticationEvidence {
         expires_at: i64,
     ) -> Result<Self, SecurityError> {
         let validity = CredentialValidity::new(checked_at, expires_at)?;
-        Ok(Self { actor, provenance, validity, mfa_verified: false })
+        Ok(Self {
+            actor,
+            provenance,
+            validity,
+            mfa_verified: false,
+        })
     }
 
     /// Only the authentication authority may use this constructor after verifying the

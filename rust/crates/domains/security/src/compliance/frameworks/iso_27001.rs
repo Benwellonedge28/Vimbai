@@ -7,6 +7,8 @@ pub(super) fn admits(reference: &str, _surface: Surface) -> bool {
         let chapter = annex.split('.').next();
         return matches!(chapter, Some("5" | "6" | "7" | "8")) && numeric_path(annex, 2, 2);
     }
-    matches!(reference.split('.').next(), Some("4" | "5" | "6" | "7" | "8" | "9" | "10"))
-        && numeric_path(reference, 1, 4)
+    matches!(
+        reference.split('.').next(),
+        Some("4" | "5" | "6" | "7" | "8" | "9" | "10")
+    ) && numeric_path(reference, 1, 4)
 }

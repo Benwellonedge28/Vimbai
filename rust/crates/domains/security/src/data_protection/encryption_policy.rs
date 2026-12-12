@@ -12,11 +12,17 @@ pub enum DestinationProtection {
     EncryptedStorage,
 }
 
-pub(super) fn require_protection(output: RecoveryOutput, destination: DestinationProtection) -> Result<(), StoreError> {
+pub(super) fn require_protection(
+    output: RecoveryOutput,
+    destination: DestinationProtection,
+) -> Result<(), StoreError> {
     use DestinationProtection::*;
     use RecoveryOutput::*;
     match (output, destination) {
-        (SealedArchive, AuthenticatedArchive) | (LedgerRecords | ApprovalCandidate, EncryptedStorage) => Ok(()),
-        _ => Err(StoreError::Forbidden("security.recovery.destination_protection_mismatch".into())),
+        (SealedArchive, AuthenticatedArchive)
+        | (LedgerRecords | ApprovalCandidate, EncryptedStorage) => Ok(()),
+        _ => Err(StoreError::Forbidden(
+            "security.recovery.destination_protection_mismatch".into(),
+        )),
     }
 }

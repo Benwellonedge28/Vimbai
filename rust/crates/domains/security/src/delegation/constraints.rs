@@ -20,9 +20,17 @@ impl DelegationConstraints {
             && self.remaining_hops < parent.remaining_hops
     }
 
-    pub fn require_budget(self, maximum_duration: u64, maximum_operations: u64) -> Result<(), StoreError> {
-        if self.window.duration() > maximum_duration || self.maximum_operations.get() > maximum_operations {
-            return Err(refused("delegation exceeds the trusted duration or operation budget"));
+    pub fn require_budget(
+        self,
+        maximum_duration: u64,
+        maximum_operations: u64,
+    ) -> Result<(), StoreError> {
+        if self.window.duration() > maximum_duration
+            || self.maximum_operations.get() > maximum_operations
+        {
+            return Err(refused(
+                "delegation exceeds the trusted duration or operation budget",
+            ));
         }
         Ok(())
     }

@@ -16,6 +16,10 @@ impl From<&ProtectedDecision> for DecisionOutcome {
         let mut obligations = decision.obligations().to_vec();
         obligations.sort_unstable();
         obligations.dedup();
-        Self { verdict: decision.verdict(), reason: decision.reason(), obligations }
+        Self {
+            verdict: decision.verdict(),
+            reason: decision.reason(),
+            obligations,
+        }
     }
 }

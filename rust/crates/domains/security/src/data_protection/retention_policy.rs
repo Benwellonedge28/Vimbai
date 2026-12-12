@@ -17,7 +17,11 @@ impl ArchiveRetention {
         let invalid = || refused("security.recovery.archive_outside_retention");
         let sealed_at = sealed_at.filter(|time| *time > 0).ok_or_else(invalid)?;
         let age = now.checked_sub(sealed_at).ok_or_else(invalid)?;
-        if age > self.maximum_age_seconds.get() || self.earliest_seal.is_some_and(|minimum| sealed_at < minimum) {
+        if age > self.maximum_age_seconds.get()
+            || self
+                .earliest_seal
+                .is_some_and(|minimum| sealed_at < minimum)
+        {
             return Err(invalid());
         }
         Ok(())

@@ -3,5 +3,8 @@
 use vimbai_abac::RuleOutcome;
 
 pub(super) fn invalid_comparison(outcome: &RuleOutcome) -> bool {
-    !matches!(outcome.reason, "matched" | "no_match" | "action_scope" | "disabled")
+    !matches!(
+        outcome.reason,
+        "matched" | "no_match" | "action_scope" | "disabled"
+    )
 }

@@ -23,7 +23,10 @@ impl Book {
         if scope.book_id != resolved_book {
             return Err(SecurityError::ScopeMismatch);
         }
-        Ok(Self { scope, organisation })
+        Ok(Self {
+            scope,
+            organisation,
+        })
     }
 
     pub fn scope(&self) -> &BookScope {

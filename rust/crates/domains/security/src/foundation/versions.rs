@@ -8,7 +8,9 @@ pub(crate) struct RevisionId<'a>(&'a str);
 impl<'a> RevisionId<'a> {
     pub(crate) fn parse(value: &'a str) -> Result<Self, StoreError> {
         if value.len() != 64
-            || !value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            || !value
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
         {
             return Err(refused("invalid authority revision digest"));
         }

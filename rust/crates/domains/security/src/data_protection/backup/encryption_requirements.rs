@@ -17,11 +17,22 @@ pub struct BookBackupKey {
 }
 
 impl BookBackupKey {
-    pub fn from_provider(domain: KeyDomain, id: String, reader: impl Read) -> Result<Self, StoreError> {
+    pub fn from_provider(
+        domain: KeyDomain,
+        id: String,
+        reader: impl Read,
+    ) -> Result<Self, StoreError> {
         identifier(&id).map_err(|error| refused(error.code()))?;
-        let material = read_exact_key(reader).map_err(|_| refused("invalid Book backup key material"))?;
-        Ok(Self { domain, id, material })
+        let material =
+            read_exact_key(reader).map_err(|_| refused("invalid Book backup key material"))?;
+        Ok(Self {
+            domain,
+            id,
+            material,
+        })
     }
 
-    pub fn domain(&self) -> &KeyDomain { &self.domain }
+    pub fn domain(&self) -> &KeyDomain {
+        &self.domain
+    }
 }

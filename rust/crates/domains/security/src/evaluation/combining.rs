@@ -6,7 +6,9 @@ use vimbai_store::StoreError;
 use super::{conditions, decision::SimulationDecision, default_deny, request::SimulationFacts};
 
 pub(super) fn decide(
-    policies: &[Value], facts: &SimulationFacts, strict: bool,
+    policies: &[Value],
+    facts: &SimulationFacts,
+    strict: bool,
 ) -> Result<SimulationDecision, StoreError> {
     let mut reasons = Vec::new();
     for policy in policies {
@@ -26,15 +28,19 @@ use vimbai_abac::{Decision, Effect};
 use vimbai_rbac::Decision as RoleDecision;
 
 use crate::{
-    context::builder::SecurityContext, policies::inheritance::{conflicts::Restrictions, restrictions},
+    context::builder::SecurityContext,
+    policies::inheritance::{conflicts::Restrictions, restrictions},
 };
 
 use super::{
     applicable_policies::AuthoritySnapshot,
-    conditions::{authentication_assurance, classification, device_assurance, network_restrictions,
-        resource_scope, temporal},
+    conditions::{
+        authentication_assurance, classification, device_assurance, network_restrictions,
+        resource_scope, temporal,
+    },
     decision::{DecisionReason, Verdict},
-    indeterminate, obligations::{self, Obligation},
+    indeterminate,
+    obligations::{self, Obligation},
     request::ProtectedRequest,
 };
 
@@ -46,7 +52,11 @@ pub(super) struct Composition {
 
 impl Composition {
     pub(super) fn stop(verdict: Verdict, reason: DecisionReason) -> Self {
-        Self { verdict, reason: Some(reason), obligations: Vec::new() }
+        Self {
+            verdict,
+            reason: Some(reason),
+            obligations: Vec::new(),
+        }
     }
 }
 
@@ -60,7 +70,10 @@ pub(super) fn book_rules(
     let mut outcome = Restrictions::default();
     for rule in authority.book_rules {
         if !resource_scope::applies(
-            rule, &request.permission.resource, request.resource.id(), request.action.name(),
+            rule,
+            &request.permission.resource,
+            request.resource.id(),
+            request.action.name(),
         ) {
             continue;
         }
@@ -72,10 +85,18 @@ pub(super) fn book_rules(
                 continue;
             }
         }
-        outcome.deny_if(restrictions::denies(rule, role)
-            || !device_assurance::satisfies(rule.require_device, context)
-            || !network_restrictions::allows_verified_address(&rule.verified_addresses, context));
-        outcome.needs_step_up_if(!authentication_assurance::has_required_factor(rule.require_mfa, context));
+        outcome.deny_if(
+            restrictions::denies(rule, role)
+                || !device_assurance::satisfies(rule.require_device, context)
+                || !network_restrictions::allows_verified_address(
+                    &rule.verified_addresses,
+                    context,
+                ),
+        );
+        outcome.needs_step_up_if(!authentication_assurance::has_required_factor(
+            rule.require_mfa,
+            context,
+        ));
 
         if let Some(required) = &rule.minimum_classification {
             let evidence = authority.classification.map(|(registry, assignment)| {
@@ -88,19 +109,30 @@ pub(super) fn book_rules(
             }
         }
     }
-    outcome.resolve().map_err(|(verdict, reason)| Composition::stop(verdict, reason))
+    outcome
+        .resolve()
+        .map_err(|(verdict, reason)| Composition::stop(verdict, reason))
 }
 
 pub(super) fn finish(abac: &Decision, default: Effect, step_up: bool) -> Composition {
-    if abac.evaluations.iter().any(|outcome| outcome.triggered && outcome.effect == Effect::Deny) {
+    if abac
+        .evaluations
+        .iter()
+        .any(|outcome| outcome.triggered && outcome.effect == Effect::Deny)
+    {
         return Composition::stop(Verdict::Deny, DecisionReason::AttributeDeny);
     }
-    if abac.evaluations.iter().any(indeterminate::invalid_comparison) {
+    if abac
+        .evaluations
+        .iter()
+        .any(indeterminate::invalid_comparison)
+    {
         return Composition::stop(Verdict::Indeterminate, DecisionReason::InvalidEvidence);
     }
-    let explicit_allow = abac.evaluations.iter().any(|outcome| {
-        outcome.effect == Effect::Allow && outcome.triggered
-    });
+    let explicit_allow = abac
+        .evaluations
+        .iter()
+        .any(|outcome| outcome.effect == Effect::Allow && outcome.triggered);
     if default != Effect::Allow && !explicit_allow {
         return Composition::stop(Verdict::Deny, DecisionReason::AttributeGrantMissing);
     }
@@ -114,5 +146,9 @@ pub(super) fn finish(abac: &Decision, default: Effect, step_up: bool) -> Composi
     } else {
         Verdict::Permit
     };
-    Composition { verdict, reason: None, obligations }
+    Composition {
+        verdict,
+        reason: None,
+        obligations,
+    }
 }
