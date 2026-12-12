@@ -11,7 +11,8 @@ pub fn migrate_label(
     approved_mapping: &BTreeMap<String, String>,
     registry: &ClassificationRegistry,
 ) -> Result<Classification, StoreError> {
-    let mapped = approved_mapping.get(label)
+    let mapped = approved_mapping
+        .get(label)
         .ok_or_else(|| refused("legacy classification needs an approved mapping"))?;
     let classification = Classification {
         registry_version: registry.version().to_owned(),

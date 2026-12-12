@@ -119,19 +119,26 @@ class ApiClient {
     }
     final abort = Completer<void>();
     return _guard(() async {
-      final request = http.AbortableRequest('POST', url, abortTrigger: abort.future)
-        ..followRedirects = false
-        ..headers.addAll(headers)
-        ..body = body;
+      final request =
+          http.AbortableRequest('POST', url, abortTrigger: abort.future)
+            ..followRedirects = false
+            ..headers.addAll(headers)
+            ..body = body;
       final response = await transport.send(request);
       final bytes = <int>[];
       await for (final chunk in response.stream) {
         if (chunk.length > maximumResponseBytes - bytes.length) {
-          throw const FormatException('Offline sync response exceeds its size budget');
+          throw const FormatException(
+            'Offline sync response exceeds its size budget',
+          );
         }
         bytes.addAll(chunk);
       }
-      return http.Response.bytes(bytes, response.statusCode, headers: response.headers);
+      return http.Response.bytes(
+        bytes,
+        response.statusCode,
+        headers: response.headers,
+      );
     }).whenComplete(() {
       abort.complete();
     });

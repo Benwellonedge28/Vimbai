@@ -4,8 +4,9 @@ use serde_json::{json, Value};
 use vimbai_common::hash::sha256_hex;
 
 use crate::{
-    read::{field, refused}, BookScope, RecordKind, StoreError,
-    OFFLINE_JOURNAL_CLOCK, OFFLINE_JOURNAL_HEAD, OFFLINE_JOURNAL_PENDING,
+    read::{field, refused},
+    BookScope, RecordKind, StoreError, OFFLINE_JOURNAL_CLOCK, OFFLINE_JOURNAL_HEAD,
+    OFFLINE_JOURNAL_PENDING,
 };
 
 pub struct OfflineStage<'a> {
@@ -20,17 +21,32 @@ pub struct OfflineStage<'a> {
 }
 
 pub fn head_id(scope: &BookScope, device: &str, lease: &str) -> String {
-    let key = json!(["vimbai.offline-head.v1", scope.book_id, scope.user_id, device, lease]);
+    let key = json!([
+        "vimbai.offline-head.v1",
+        scope.book_id,
+        scope.user_id,
+        device,
+        lease
+    ]);
     sha256_hex(key.to_string().as_bytes())
 }
 
 pub(crate) fn clock_id(scope: &BookScope, device: &str) -> String {
-    let key = json!(["vimbai.offline-clock.v1", scope.book_id, scope.user_id, device]);
+    let key = json!([
+        "vimbai.offline-clock.v1",
+        scope.book_id,
+        scope.user_id,
+        device
+    ]);
     sha256_hex(key.to_string().as_bytes())
 }
 
 pub fn pending_id(scope: &BookScope, device: &str, lease: &str, sequence: u64) -> String {
-    let key = json!(["vimbai.offline-pending.v1", head_id(scope, device, lease), sequence]);
+    let key = json!([
+        "vimbai.offline-pending.v1",
+        head_id(scope, device, lease),
+        sequence
+    ]);
     sha256_hex(key.to_string().as_bytes())
 }
 
@@ -58,28 +74,45 @@ pub struct OfflineOutbox<'a> {
 
 impl OfflineOutbox<'_> {
     pub fn command(&self) -> Vec<u8> {
-        json!(["vimbai.offline-outbox.v1", self.device, self.lease_digest, self.clock_lower_bound]).to_string().into_bytes()
+        json!([
+            "vimbai.offline-outbox.v1",
+            self.device,
+            self.lease_digest,
+            self.clock_lower_bound
+        ])
+        .to_string()
+        .into_bytes()
     }
 
     pub(crate) fn require_clock(
-        &self, scope: &BookScope,
+        &self,
+        scope: &BookScope,
         read: impl FnOnce(&str, Option<&str>, &str) -> Result<Option<Value>, StoreError>,
     ) -> Result<(), StoreError> {
         let id = clock_id(scope, self.device);
-        let clock = read(OFFLINE_JOURNAL_CLOCK.label, Some(&scope.book_id), &id)?
-            .ok_or_else(|| StoreError::Conflict("offline outbox clock checkpoint is missing".into()))?;
-        if clock.get("restored").is_some() || field(&clock, "id") != id
-            || field(&clock, "book_id") != scope.book_id || field(&clock, "user_id") != scope.user_id
+        let clock =
+            read(OFFLINE_JOURNAL_CLOCK.label, Some(&scope.book_id), &id)?.ok_or_else(|| {
+                StoreError::Conflict("offline outbox clock checkpoint is missing".into())
+            })?;
+        if clock.get("restored").is_some()
+            || field(&clock, "id") != id
+            || field(&clock, "book_id") != scope.book_id
+            || field(&clock, "user_id") != scope.user_id
             || field(&clock, "device_id") != self.device
-            || clock["lower_bound"].as_u64().is_none_or(|lower| self.clock_lower_bound < lower)
+            || clock["lower_bound"]
+                .as_u64()
+                .is_none_or(|lower| self.clock_lower_bound < lower)
         {
-            return Err(StoreError::Conflict("offline outbox clock checkpoint failed validation".into()));
+            return Err(StoreError::Conflict(
+                "offline outbox clock checkpoint failed validation".into(),
+            ));
         }
         Ok(())
     }
 
     pub(crate) fn require_device(
-        &self, scope: &BookScope,
+        &self,
+        scope: &BookScope,
         read: impl FnOnce(&str, Option<&str>, &str) -> Result<Option<Value>, StoreError>,
     ) -> Result<(), StoreError> {
         require_device_fence(scope, self.device, self.device_fence, read)
@@ -87,7 +120,9 @@ impl OfflineOutbox<'_> {
 }
 
 fn require_device_fence(
-    scope: &BookScope, device: &str, fence: &crate::journal_admission::JournalRecordFence,
+    scope: &BookScope,
+    device: &str,
+    fence: &crate::journal_admission::JournalRecordFence,
     read: impl FnOnce(&str, Option<&str>, &str) -> Result<Option<Value>, StoreError>,
 ) -> Result<(), StoreError> {
     let row = read(fence.kind().label, fence.book_id(), fence.id())?;
@@ -96,7 +131,8 @@ fn require_device_fence(
 
 impl OfflineStage<'_> {
     pub(crate) fn require_registered_device(
-        &self, scope: &BookScope,
+        &self,
+        scope: &BookScope,
         read: impl FnOnce(&str, Option<&str>, &str) -> Result<Option<Value>, StoreError>,
     ) -> Result<(), StoreError> {
         if let Some(fence) = self.device_fence {
@@ -122,20 +158,38 @@ impl OfflineStage<'_> {
     }
 
     pub(crate) fn plan(
-        &self, scope: &BookScope, held: Option<Value>, clock: Option<Value>,
-        pending: Option<Value>, retained_submission: Option<Value>,
+        &self,
+        scope: &BookScope,
+        held: Option<Value>,
+        clock: Option<Value>,
+        pending: Option<Value>,
+        retained_submission: Option<Value>,
     ) -> Result<OfflineWrite, StoreError> {
-        let conflict = || StoreError::Conflict("offline submission diverges from the retained checkpoint".into());
-        if self.device.is_empty() || self.sequence == 0 || self.sealed_record.is_empty()
+        let conflict = || {
+            StoreError::Conflict("offline submission diverges from the retained checkpoint".into())
+        };
+        if self.device.is_empty()
+            || self.sequence == 0
+            || self.sealed_record.is_empty()
             || ![self.lease, self.submission].iter().all(|digest| {
-                digest.len() == 64 && digest.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+                digest.len() == 64
+                    && digest
+                        .bytes()
+                        .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
             })
         {
             return Err(refused("invalid protected offline staging input"));
         }
-        for record in held.iter().chain(clock.iter()).chain(pending.iter()).chain(retained_submission.iter()) {
-            if field(record, "book_id") != scope.book_id || field(record, "user_id") != scope.user_id
-                || field(record, "device_id") != self.device || record.get("restored").is_some()
+        for record in held
+            .iter()
+            .chain(clock.iter())
+            .chain(pending.iter())
+            .chain(retained_submission.iter())
+        {
+            if field(record, "book_id") != scope.book_id
+                || field(record, "user_id") != scope.user_id
+                || field(record, "device_id") != self.device
+                || record.get("restored").is_some()
             {
                 return Err(conflict());
             }
@@ -144,19 +198,28 @@ impl OfflineStage<'_> {
             return Err(conflict());
         }
         if let Some(clock) = &clock {
-            if clock["lower_bound"].as_u64().is_none_or(|prior| self.clock_lower_bound < prior) {
+            if clock["lower_bound"]
+                .as_u64()
+                .is_none_or(|prior| self.clock_lower_bound < prior)
+            {
                 return Err(conflict());
             }
         }
         let head_id = self.head_id(scope);
         let pending_id = self.pending_id(scope);
-        let prior = held.as_ref().map(|head| {
-            if field(head, "lease_digest") != self.lease {
-                return Err(conflict());
-            }
-            let seq = head["sequence"].as_u64().filter(|seq| *seq > 0).ok_or_else(conflict)?;
-            Ok((seq, field(head, "submission_digest")))
-        }).transpose()?;
+        let prior = held
+            .as_ref()
+            .map(|head| {
+                if field(head, "lease_digest") != self.lease {
+                    return Err(conflict());
+                }
+                let seq = head["sequence"]
+                    .as_u64()
+                    .filter(|seq| *seq > 0)
+                    .ok_or_else(conflict)?;
+                Ok((seq, field(head, "submission_digest")))
+            })
+            .transpose()?;
 
         if let Some((sequence, digest)) = prior {
             let retained_submission = retained_submission.ok_or_else(conflict)?;
@@ -196,14 +259,26 @@ impl OfflineStage<'_> {
                 "id": self.clock_id(scope), "book_id": scope.book_id, "user_id": scope.user_id,
                 "device_id": self.device, "lower_bound": self.clock_lower_bound,
             }),
-            receipt: OfflineStageReceipt { id: pending_id, sequence: self.sequence, replayed },
+            receipt: OfflineStageReceipt {
+                id: pending_id,
+                sequence: self.sequence,
+                replayed,
+            },
         })
     }
 }
 
 pub(crate) fn reject_mutation(kind: RecordKind) -> Result<(), StoreError> {
-    if [OFFLINE_JOURNAL_HEAD, OFFLINE_JOURNAL_CLOCK, OFFLINE_JOURNAL_PENDING].contains(&kind) {
-        return Err(StoreError::Forbidden("offline records require the protected staging path".into()));
+    if [
+        OFFLINE_JOURNAL_HEAD,
+        OFFLINE_JOURNAL_CLOCK,
+        OFFLINE_JOURNAL_PENDING,
+    ]
+    .contains(&kind)
+    {
+        return Err(StoreError::Forbidden(
+            "offline records require the protected staging path".into(),
+        ));
     }
     Ok(())
 }

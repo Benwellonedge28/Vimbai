@@ -12,8 +12,8 @@
 //! round-tripped through a binary float.
 use std::cmp::Ordering;
 use std::fmt;
-use std::num::NonZeroUsize;
 use std::iter::Sum;
+use std::num::NonZeroUsize;
 use std::ops::{Add, Div, Mul, Neg, Sub};
 use std::str::FromStr;
 
@@ -41,8 +41,14 @@ pub enum PlainDecimalError {
 
 /// Check a plain decimal before allocating an arbitrary-precision number.
 /// Return the number of fractional places needed to represent its value exactly.
-pub fn measure_plain_decimal(text: &str, digit_budget: NonZeroUsize) -> Result<usize, PlainDecimalError> {
-    let unsigned = text.strip_prefix('-').or_else(|| text.strip_prefix('+')).unwrap_or(text);
+pub fn measure_plain_decimal(
+    text: &str,
+    digit_budget: NonZeroUsize,
+) -> Result<usize, PlainDecimalError> {
+    let unsigned = text
+        .strip_prefix('-')
+        .or_else(|| text.strip_prefix('+'))
+        .unwrap_or(text);
     let mut digits = 0;
     let mut fractional_digits = 0;
     let mut exact_scale = 0;

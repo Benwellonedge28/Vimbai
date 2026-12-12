@@ -16,7 +16,9 @@ pub fn unix_seconds() -> Option<u64> {
 
 /// Exact microseconds since the epoch, absent on clock or range failure.
 pub fn unix_microseconds() -> Option<i64> {
-    let elapsed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?;
+    let elapsed = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?;
     i64::try_from(elapsed.as_micros()).ok()
 }
 

@@ -8,9 +8,10 @@ use super::{model::Classification, registry::ClassificationRegistry};
 pub struct Clearance(Classification);
 
 impl Clearance {
-    pub fn new(registry: &ClassificationRegistry, classification: Classification)
-        -> Result<Self, StoreError>
-    {
+    pub fn new(
+        registry: &ClassificationRegistry,
+        classification: Classification,
+    ) -> Result<Self, StoreError> {
         registry.validate(&classification)?;
         Ok(Self(classification))
     }

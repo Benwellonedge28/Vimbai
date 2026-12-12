@@ -11,8 +11,11 @@ pub struct ApprovalScope<'a> {
 
 impl ApprovalScope<'_> {
     pub(crate) fn require_signed_scope(&self, document: &Value) -> Result<(), StoreError> {
-        for (field, expected) in [("book_id", self.book_id), ("policy_id", self.policy_id),
-            ("archive_id", self.archive_id)] {
+        for (field, expected) in [
+            ("book_id", self.book_id),
+            ("policy_id", self.policy_id),
+            ("archive_id", self.archive_id),
+        ] {
             if expected.is_empty() || document[field].as_str() != Some(expected) {
                 return Err(refused("approval evidence is outside the expected scope"));
             }

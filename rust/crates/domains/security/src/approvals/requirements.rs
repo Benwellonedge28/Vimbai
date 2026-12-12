@@ -1,19 +1,22 @@
 //! Validate the requested policy operation and return its normalized patch.
 
-use serde_json::{json, Value};
-use vimbai_store::{read::{field, flag, refused}, StoreError};
+use super::quorum_policy::quorum;
 use crate::compatibility::legacy_policy::policy_fields;
 use crate::{
     classification::registry::known_rank,
-    policies::{
-        validation::{validate_flag, validate_words, words},
-    },
+    policies::validation::{validate_flag, validate_words, words},
 };
-use super::quorum_policy::quorum;
+use serde_json::{json, Value};
+use vimbai_store::{
+    read::{field, flag, refused},
+    StoreError,
+};
 
-pub(super) fn proposed_patch(head: &Value, policy_id: &str, payload: &Value)
-    -> Result<(usize, Value), StoreError>
-{
+pub(super) fn proposed_patch(
+    head: &Value,
+    policy_id: &str,
+    payload: &Value,
+) -> Result<(usize, Value), StoreError> {
     let operation = field(payload, "operation");
     let protected = flag(head, "approval_required");
     let quorum_at_proposal = if protected {

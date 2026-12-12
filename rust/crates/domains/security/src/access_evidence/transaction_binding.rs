@@ -3,7 +3,10 @@
 use std::collections::BTreeSet;
 
 use serde_json::Value;
-use vimbai_store::{read::{field, refused}, StoreError};
+use vimbai_store::{
+    read::{field, refused},
+    StoreError,
+};
 
 use crate::policies::versioning::epoch::validate_revision;
 
@@ -15,9 +18,13 @@ pub(crate) fn require_bound_approval(archived: &Value, document: &Value) -> Resu
     let proposal = field(document, "proposal_id");
     let digest = field(document, "proposal_digest");
     let signed_reviewers = document["reviewers"].as_array().ok_or_else(invalid)?;
-    let quorum = document["quorum"].as_u64().filter(|quorum| *quorum > 0)
+    let quorum = document["quorum"]
+        .as_u64()
+        .filter(|quorum| *quorum > 0)
         .ok_or_else(invalid)?;
-    if proposer.is_empty() || actor.is_empty() || proposal.is_empty()
+    if proposer.is_empty()
+        || actor.is_empty()
+        || proposal.is_empty()
         || field(archived, "archived_by") != actor
         || field(archived, "archived_at").is_empty()
         || archived["archived_at"] != document["recorded_at"]

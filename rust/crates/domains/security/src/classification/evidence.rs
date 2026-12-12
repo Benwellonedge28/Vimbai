@@ -4,9 +4,7 @@ use serde_json::{json, Value};
 use vimbai_store::StoreError;
 
 use super::{
-    assignments::Assignment,
-    dominance::dominates,
-    model::Classification,
+    assignments::Assignment, dominance::dominates, model::Classification,
     registry::ClassificationRegistry,
 };
 

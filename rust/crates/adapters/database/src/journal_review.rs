@@ -34,10 +34,16 @@ pub(crate) fn lock_hosted_review(
     guard: &JournalSecurityGuard,
     mut read: impl FnMut(&str, Option<&str>, &str) -> Result<Option<Value>, StoreError>,
 ) -> Result<Option<i64>, StoreError> {
-    let Some(approval) = guard.hosted_approval() else { return Ok(None) };
+    let Some(approval) = guard.hosted_approval() else {
+        return Ok(None);
+    };
     let book = &scope.book_id;
-    let review = read(PROTECTED_WORKFLOW_INSTANCE.label, Some(book), &approval.review_id)?
-        .ok_or_else(invalid_vote)?;
+    let review = read(
+        PROTECTED_WORKFLOW_INSTANCE.label,
+        Some(book),
+        &approval.review_id,
+    )?
+    .ok_or_else(invalid_vote)?;
     if review.get("restored").is_some()
         || field(&review, "id") != approval.review_id
         || field(&review, "book_id") != approval.book_id
@@ -50,14 +56,17 @@ pub(crate) fn lock_hosted_review(
         return Err(invalid_vote());
     }
 
-    let tasks = review["tasks"].as_array()
+    let tasks = review["tasks"]
+        .as_array()
         .filter(|tasks| !tasks.is_empty() && tasks.len() == approval.reviewers.len())
         .ok_or_else(invalid_vote)?;
     let mut assignments = BTreeMap::new();
     for task in tasks {
         let reviewer = field(task, "assigned_to_user_id");
         let task_id = field(task, "task_id");
-        if reviewer.is_empty() || reviewer == approval.maker_id || task_id.is_empty()
+        if reviewer.is_empty()
+            || reviewer == approval.maker_id
+            || task_id.is_empty()
             || assignments.insert(reviewer, task_id).is_some()
         {
             return Err(invalid_vote());
@@ -72,8 +81,8 @@ pub(crate) fn lock_hosted_review(
     let mut deadline = i64::MAX;
     for (reviewer, task_id) in assignments {
         let vote_id = protected_review_vote_id(&approval.review_id, task_id);
-        let record = read(PROTECTED_WORKFLOW_VOTE.label, Some(book), &vote_id)?
-            .ok_or_else(invalid_vote)?;
+        let record =
+            read(PROTECTED_WORKFLOW_VOTE.label, Some(book), &vote_id)?.ok_or_else(invalid_vote)?;
         let time = record["approved_at"].as_u64().ok_or_else(invalid_vote)?;
         if record.get("restored").is_some()
             || field(&record, "review_id") != approval.review_id
@@ -86,7 +95,10 @@ pub(crate) fn lock_hosted_review(
         }
         latest = latest.max(time);
         deadline = deadline.min(verify_review_vote(
-            &record[VOTE_ADMISSION_FIELD], reviewer, book, &mut read,
+            &record[VOTE_ADMISSION_FIELD],
+            reviewer,
+            book,
+            &mut read,
         )?);
     }
     if latest != approval.approved_at {

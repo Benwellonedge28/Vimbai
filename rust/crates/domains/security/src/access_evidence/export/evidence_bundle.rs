@@ -5,11 +5,13 @@ use std::num::NonZeroUsize;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use vimbai_common::clock::unix_seconds;
-use vimbai_store::{read::{field, refused}, Graph, Records, StoreError};
+use vimbai_store::{
+    read::{field, refused},
+    Graph, Records, StoreError,
+};
 
 use crate::{
-    context::builder::SecurityContext,
-    policies::versioning::snapshot::project_revision,
+    context::builder::SecurityContext, policies::versioning::snapshot::project_revision,
     zero_trust::POLICY_ARCHIVE,
 };
 
@@ -35,9 +37,12 @@ pub fn export_approval(
     policy_id: &str,
     archive_id: &str,
 ) -> Result<ApprovalEvidenceBundle, StoreError> {
-    let now = unix_seconds().and_then(|now| i64::try_from(now).ok())
+    let now = unix_seconds()
+        .and_then(|now| i64::try_from(now).ok())
         .ok_or_else(|| StoreError::Graph("trusted clock unavailable for evidence export".into()))?;
-    context.require_current(now).map_err(|_| refused("evidence disclosure authentication expired"))?;
+    context
+        .require_current(now)
+        .map_err(|_| refused("evidence disclosure authentication expired"))?;
     let row = Records::new(graph, POLICY_ARCHIVE).get(context.scope(), archive_id)?;
     if field(&row, "policy_id") != policy_id {
         return Err(StoreError::NotFound);

@@ -33,7 +33,9 @@ class OfflineJournalDelivery {
       throw ArgumentError('Offline journal delivery budgets must be positive');
     }
     if (_replica.origin == _authority.origin) {
-      throw ArgumentError('Offline journal replica and authority must be separate origins');
+      throw ArgumentError(
+        'Offline journal replica and authority must be separate origins',
+      );
     }
   }
 
@@ -47,13 +49,16 @@ class OfflineJournalDelivery {
   final Map<(String, String), Future<int>> _inFlight = {};
 
   static Uri _validatedOrigin(Uri value, {required bool local}) {
-    final validScheme = value.scheme == 'https' ||
-        (local && value.scheme == 'http');
+    final validScheme =
+        value.scheme == 'https' || (local && value.scheme == 'http');
     final validHost = local
         ? value.host == '127.0.0.1' || value.host == '::1'
         : value.host.isNotEmpty;
-    if (!validScheme || !validHost || value.userInfo.isNotEmpty ||
-        value.hasQuery || value.hasFragment ||
+    if (!validScheme ||
+        !validHost ||
+        value.userInfo.isNotEmpty ||
+        value.hasQuery ||
+        value.hasFragment ||
         (value.path.isNotEmpty && value.path != '/')) {
       throw ArgumentError('Invalid offline journal service origin');
     }
@@ -69,61 +74,92 @@ class OfflineJournalDelivery {
     final stream = (bookId, deviceId);
     if (_inFlight.containsKey(stream)) {
       // A second cycle must wait, then inspect its own requested lease.
-      return _inFlight[stream]!.then((_) => deliver(
-        bookId: bookId, deviceId: deviceId, leaseDigest: leaseDigest,
-      ));
+      return _inFlight[stream]!.then(
+        (_) => deliver(
+          bookId: bookId,
+          deviceId: deviceId,
+          leaseDigest: leaseDigest,
+        ),
+      );
     }
-    final delivery = _deliver(bookId, deviceId, leaseDigest)
-        .whenComplete(() {
+    final delivery = _deliver(bookId, deviceId, leaseDigest).whenComplete(() {
       _inFlight.remove(stream);
     });
     _inFlight[stream] = delivery;
     return delivery;
   }
 
-  Future<int> _deliver(String bookId, String deviceId, String? leaseDigest) async {
+  Future<int> _deliver(
+    String bookId,
+    String deviceId,
+    String? leaseDigest,
+  ) async {
     var confirmed = 0;
     while (confirmed < maximumPerCycle) {
-      final queued = await _post(_replica, 'outbox', bookId, replicaCredential, {
-        'device_id': deviceId,
-        if (leaseDigest != null) 'lease_digest': leaseDigest,
-      });
+      final queued = await _post(
+        _replica,
+        'outbox',
+        bookId,
+        replicaCredential,
+        {
+          'device_id': deviceId,
+          if (leaseDigest != null) 'lease_digest': leaseDigest,
+        },
+      );
       if (queued.statusCode == 204) {
         return confirmed;
       }
       final submission = _object(queued, 'outbox');
       final lease = submission['lease'];
       final envelope = submission['submission'];
-      if (lease is! String || lease.isEmpty ||
-          envelope is! String || envelope.isEmpty) {
-        throw const FormatException('Offline journal outbox response is incomplete');
+      if (lease is! String ||
+          lease.isEmpty ||
+          envelope is! String ||
+          envelope.isEmpty) {
+        throw const FormatException(
+          'Offline journal outbox response is incomplete',
+        );
       }
       final authorityReply = await _post(
-        _authority, 'confirmations', bookId, authorityCredential, {
-          'device_id': deviceId,
-          'lease': lease,
-          'submission': envelope,
-        },
+        _authority,
+        'confirmations',
+        bookId,
+        authorityCredential,
+        {'device_id': deviceId, 'lease': lease, 'submission': envelope},
       );
       final effect = _object(authorityReply, 'confirmation');
       final signedReceipt = effect['signed_receipt'];
-      if (effect['status'] != 'confirmed' || signedReceipt is! Map<String, dynamic>) {
-        throw const FormatException('Authority did not return a signed journal receipt');
+      if (effect['status'] != 'confirmed' ||
+          signedReceipt is! Map<String, dynamic>) {
+        throw const FormatException(
+          'Authority did not return a signed journal receipt',
+        );
       }
-      final replicaReply = await _post(_replica, 'receipts', bookId, replicaCredential, {
-        'device_id': deviceId,
-        'receipt': signedReceipt,
-      });
-      if (_object(replicaReply, 'receipt application')['status'] != 'confirmed') {
-        throw const FormatException('Replica did not confirm receipt application');
+      final replicaReply = await _post(
+        _replica,
+        'receipts',
+        bookId,
+        replicaCredential,
+        {'device_id': deviceId, 'receipt': signedReceipt},
+      );
+      if (_object(replicaReply, 'receipt application')['status'] !=
+          'confirmed') {
+        throw const FormatException(
+          'Replica did not confirm receipt application',
+        );
       }
       confirmed++;
     }
     return confirmed;
   }
 
-  Future<http.Response> _post(Uri origin, String operation, String bookId,
-      JournalCredential credential, Map<String, dynamic> body) async {
+  Future<http.Response> _post(
+    Uri origin,
+    String operation,
+    String bookId,
+    JournalCredential credential,
+    Map<String, dynamic> body,
+  ) async {
     final token = await credential();
     if (token == null || token.isEmpty || RegExp(r'\s').hasMatch(token)) {
       throw OfflineJournalDeliveryException(operation, 401);
@@ -141,7 +177,10 @@ class OfflineJournalDelivery {
     );
   }
 
-  static Map<String, dynamic> _object(http.Response response, String operation) {
+  static Map<String, dynamic> _object(
+    http.Response response,
+    String operation,
+  ) {
     if (response.statusCode != 200) {
       throw OfflineJournalDeliveryException(operation, response.statusCode);
     }

@@ -81,11 +81,11 @@ class BookSyncService {
   Database? _metaDb; // book registry + keys
   final Map<String, Database> _bookDbs = {};
 
-  final Map<String, ({
-    OfflineJournalDelivery delivery,
-    String deviceId,
-    String? leaseDigest,
-  })> _journalDeliveries = {};
+  final Map<
+    String,
+    ({OfflineJournalDelivery delivery, String deviceId, String? leaseDigest})
+  >
+  _journalDeliveries = {};
 
   /// Bind a provisioned shared Book to its replica and authority sessions.
   void configureOfflineJournalDelivery({
@@ -95,7 +95,9 @@ class BookSyncService {
     String? leaseDigest,
   }) {
     _journalDeliveries[bookId] = (
-      delivery: delivery, deviceId: deviceId, leaseDigest: leaseDigest,
+      delivery: delivery,
+      deviceId: deviceId,
+      leaseDigest: leaseDigest,
     );
   }
 
@@ -956,7 +958,9 @@ class BookSyncService {
     if (journal != null) {
       try {
         final confirmed = await journal.delivery.deliver(
-          bookId: bookId, deviceId: journal.deviceId, leaseDigest: journal.leaseDigest,
+          bookId: bookId,
+          deviceId: journal.deviceId,
+          leaseDigest: journal.leaseDigest,
         );
         delivery = {'offline_confirmed': confirmed};
       } on OfflineJournalDeliveryException {

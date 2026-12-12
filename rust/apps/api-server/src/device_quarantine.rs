@@ -25,7 +25,8 @@ pub(crate) async fn quarantine(
         Ok(book) => book,
         Err(error) => return answer(Err(error)),
     };
-    let mode = mode.map(|Extension(mode)| Ok(mode))
+    let mode = mode
+        .map(|Extension(mode)| Ok(mode))
         .unwrap_or_else(|| journal_trust::mode(graph.as_ref(), book));
     let trust = match mode {
         Ok(JournalMode::Protected(trust)) => trust,
@@ -43,9 +44,16 @@ pub(crate) async fn quarantine(
     let mut response = answer((|| {
         let authority = trust.load(graph.as_ref(), &context)?;
         security_services::quarantine::devices::quarantine(
-            graph.as_ref(), &context, &authority, &payload, trust.evaluation_budget, key,
+            graph.as_ref(),
+            &context,
+            &authority,
+            &payload,
+            trust.evaluation_budget,
+            key,
         )
     })());
-    response.headers_mut().insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    response
+        .headers_mut()
+        .insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
     response
 }

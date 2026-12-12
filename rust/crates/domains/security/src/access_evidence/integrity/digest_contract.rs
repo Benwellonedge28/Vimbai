@@ -7,5 +7,7 @@ use crate::cryptographic_policy::hashing_requirements;
 use super::canonical_record;
 
 pub(crate) fn previous_policy_digest(published_policy: &Value) -> String {
-    hashing_requirements::signed_payload_revision(&canonical_record::approval_policy_payload(published_policy))
+    hashing_requirements::signed_payload_revision(&canonical_record::approval_policy_payload(
+        published_policy,
+    ))
 }

@@ -155,11 +155,15 @@ fn fail(error: StoreError) -> Response {
 
     if let StoreError::Invalid(reason) = &error {
         if let Some(challenge) = warning_challenge(reason) {
-            return (StatusCode::UNPROCESSABLE_ENTITY, Json(json!({
-                "error": "The active Book policy requires acknowledgement before posting.",
-                "code": WARNING_CHALLENGE_CODE,
-                "challenge": challenge,
-            }))).into_response();
+            return (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                Json(json!({
+                    "error": "The active Book policy requires acknowledgement before posting.",
+                    "code": WARNING_CHALLENGE_CODE,
+                    "challenge": challenge,
+                })),
+            )
+                .into_response();
         }
     }
     let status = match error {
@@ -11271,7 +11275,10 @@ pub(crate) fn book_security_router(graph: GraphHandle, replay: bool) -> Router {
             post(post_policy_approval),
         )
         .route("/zero-trust-data/attempts", get(get_access_attempts))
-        .route("/zero-trust-data/attempts/:attempt_id/evidence", get(get_simulation_evidence))
+        .route(
+            "/zero-trust-data/attempts/:attempt_id/evidence",
+            get(get_simulation_evidence),
+        )
         .route(
             "/zero-trust-data/attempts/user/:user_id",
             get(get_subject_attempts),
@@ -11320,7 +11327,9 @@ async fn admit_book_security(
         Err(response) => return *response,
     };
     let forbidden = || {
-        fail(StoreError::Forbidden("Book security permission is required".into()))
+        fail(StoreError::Forbidden(
+            "Book security permission is required".into(),
+        ))
     };
     let access = match tenancy::access::allows(graph.as_ref(), actor, &scope.book_id) {
         Ok(access) if access.may_administer_security() => access,
@@ -11331,7 +11340,11 @@ async fn admit_book_security(
         .and_then(|organisation| Book::from_tenancy(scope, &access.book_id, organisation))
         .and_then(|book| {
             SecurityContext::from_admission(
-                authentication, book, None, None, chrono::Utc::now().timestamp(),
+                authentication,
+                book,
+                None,
+                None,
+                chrono::Utc::now().timestamp(),
             )
         });
     let context = match context {
@@ -11344,7 +11357,9 @@ async fn admit_book_security(
             return (StatusCode::FORBIDDEN, Json(diagnostic)).into_response();
         }
     };
-    request.extensions_mut().insert(AdmittedBookSecurity(context));
+    request
+        .extensions_mut()
+        .insert(AdmittedBookSecurity(context));
     next.run(request).await
 }
 
@@ -11516,7 +11531,10 @@ async fn post_access_evaluation(
     });
     let evaluation = budget.and_then(|budget| {
         security_services::evaluation::simulate_admitted(
-            graph.as_ref(), &admission.0, &asked, budget,
+            graph.as_ref(),
+            &admission.0,
+            &asked,
+            budget,
         )
     });
     answer(evaluation)
@@ -11582,23 +11600,36 @@ async fn get_simulation_evidence(
     use std::{env::VarError, num::NonZeroU64};
 
     let ttl = match std::env::var("VIMBAI_SECURITY_EVIDENCE_MAX_AGE_SECONDS") {
-        Ok(value) => value.parse::<NonZeroU64>().map(Some).map_err(|_| {
-            StoreError::Graph("invalid security evidence disclosure window".into())
-        }),
+        Ok(value) => value
+            .parse::<NonZeroU64>()
+            .map(Some)
+            .map_err(|_| StoreError::Graph("invalid security evidence disclosure window".into())),
         Err(VarError::NotPresent) => Ok(None),
-        Err(_) => Err(StoreError::Graph("invalid security evidence disclosure window".into())),
+        Err(_) => Err(StoreError::Graph(
+            "invalid security evidence disclosure window".into(),
+        )),
     };
     let asked = merged_request(None, query.as_deref());
     let mut response = answer(ttl.and_then(|ttl| {
-        let pin = asked.get("expected_sha256").map(|digest| {
-            digest.as_str().ok_or_else(|| store::read::refused("expected_sha256 must be a digest"))
-        }).transpose()?;
+        let pin = asked
+            .get("expected_sha256")
+            .map(|digest| {
+                digest
+                    .as_str()
+                    .ok_or_else(|| store::read::refused("expected_sha256 must be a digest"))
+            })
+            .transpose()?;
         security_services::access_evidence::queries::attempt_evidence(
-            graph.as_ref(), &admission.0, &attempt_id, ttl, pin,
+            graph.as_ref(),
+            &admission.0,
+            &attempt_id,
+            ttl,
+            pin,
         )
     }));
     response.headers_mut().insert(
-        axum::http::header::CACHE_CONTROL, axum::http::HeaderValue::from_static("no-store"),
+        axum::http::header::CACHE_CONTROL,
+        axum::http::HeaderValue::from_static("no-store"),
     );
     response
 }
@@ -14436,19 +14467,26 @@ async fn post_backup_restore(
 ) -> Response {
     use crate::journal_trust::{self, JournalMode};
 
-    let mode = mode.map(|axum::Extension(mode)| Ok(mode)).unwrap_or_else(|| {
-        journal_trust::requested_book(&headers).and_then(|book| journal_trust::mode(graph.as_ref(), book))
-    });
+    let mode = mode
+        .map(|axum::Extension(mode)| Ok(mode))
+        .unwrap_or_else(|| {
+            journal_trust::requested_book(&headers)
+                .and_then(|book| journal_trust::mode(graph.as_ref(), book))
+        });
     match mode {
         Ok(JournalMode::Protected(_)) => {
             let book = match journal_trust::requested_book(&headers) {
                 Ok(book) => book,
                 Err(error) => return answer(Err(error)),
             };
-            if let Err(response) = crate::journal_workflow::trusted_book_disclosure(&graph, &headers, book) {
+            if let Err(response) =
+                crate::journal_workflow::trusted_book_disclosure(&graph, &headers, book)
+            {
                 return *response;
             }
-            return answer(Err(security_services::book_security::backup_requirements::metadata_restore_refusal()));
+            return answer(Err(
+                security_services::book_security::backup_requirements::metadata_restore_refusal(),
+            ));
         }
         Ok(JournalMode::Legacy) => {}
         Err(error) => return answer(Err(error)),
@@ -15074,7 +15112,12 @@ async fn post_book_member(
                 Ok(scope) => scope,
                 Err(response) => return *response,
             };
-            answer(book_sync::sync::invite_member(graph.as_ref(), &scope, &book_id, &payload))
+            answer(book_sync::sync::invite_member(
+                graph.as_ref(),
+                &scope,
+                &book_id,
+                &payload,
+            ))
         }
         Err(error) => answer(Err(error)),
     }

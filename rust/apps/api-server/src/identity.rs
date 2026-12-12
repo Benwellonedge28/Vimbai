@@ -28,17 +28,23 @@ use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use chrono::{DateTime, Duration, Utc};
 use mfa::accounts::{
-    self, default_roles, hash_password, issue_session_access_token, issue_bound_mfa_token, permissions_for,
-    sign_in, AccountError, MfaMethod, Role, SignIn, User, UserStatus, CAPABILITIES,
+    self, default_roles, hash_password, issue_bound_mfa_token, issue_session_access_token,
+    permissions_for, sign_in, AccountError, MfaMethod, Role, SignIn, User, UserStatus,
+    CAPABILITIES,
 };
-use mfa::durable_session::{generate_id as generate_session_id, recent_totp_expiry, DurableSessions, NewSession};
+use mfa::durable_session::{
+    generate_id as generate_session_id, recent_totp_expiry, DurableSessions, NewSession,
+};
 use mfa::password;
 use mfa::recovery;
 use mfa::totp;
-use security_services::context::provenance::Provenance;
 use security_services::context::authentication_evidence::AuthenticationEvidence;
+use security_services::context::provenance::Provenance;
 use serde_json::{json, Value};
-use store::{journal_admission::JournalRecordFence, PlatformRecords, RecordKind, StoreError, AUTHENTICATED_SESSION};
+use store::{
+    journal_admission::JournalRecordFence, PlatformRecords, RecordKind, StoreError,
+    AUTHENTICATED_SESSION,
+};
 
 use tenancy::organisation;
 
@@ -250,11 +256,14 @@ fn accounts_of(graph: &GraphHandle) -> PlatformRecords<'_, dyn store::Graph + Se
 }
 
 pub(crate) fn invitation_recipient(
-    graph: &GraphHandle, actor: &str,
+    graph: &GraphHandle,
+    actor: &str,
 ) -> Result<JournalRecordFence, StoreError> {
     let denied = || StoreError::Forbidden("Book invitation recipient is unavailable".into());
     let account = accounts_of(graph).get(actor)?.ok_or_else(denied)?;
-    if account["id"].as_str() != Some(actor) || account["status"].as_str() != Some(UserStatus::Active.as_str()) {
+    if account["id"].as_str() != Some(actor)
+        || account["status"].as_str() != Some(UserStatus::Active.as_str())
+    {
         return Err(denied());
     }
     JournalRecordFence::from_platform(ACCOUNT, &account, &["status"])
@@ -524,7 +533,8 @@ pub(crate) fn verified_book_authentication(
     graph: &GraphHandle,
     headers: &HeaderMap,
 ) -> Result<AuthenticationEvidence, Box<Response>> {
-    protected_authentication(graph, headers, Provenance::HostedAccessToken).map(|(authentication, _)| authentication)
+    protected_authentication(graph, headers, Provenance::HostedAccessToken)
+        .map(|(authentication, _)| authentication)
 }
 
 /// Protected journal requests require a durable, revocable hosted session.
@@ -537,22 +547,43 @@ pub(crate) fn verified_journal_authentication(
 
 /// Used only by routes mounted in the on-device process.
 pub(crate) fn verified_local_journal_authentication(
-    graph: &GraphHandle, headers: &HeaderMap,
+    graph: &GraphHandle,
+    headers: &HeaderMap,
 ) -> Result<(AuthenticationEvidence, [JournalRecordFence; 2]), Box<Response>> {
     journal_authentication(graph, headers, Provenance::LocalAuthentication)
 }
 
 fn journal_authentication(
-    graph: &GraphHandle, headers: &HeaderMap, provenance: Provenance,
+    graph: &GraphHandle,
+    headers: &HeaderMap,
+    provenance: Provenance,
 ) -> Result<(AuthenticationEvidence, [JournalRecordFence; 2]), Box<Response>> {
     let (authentication, admitted) = protected_authentication(graph, headers, provenance)?;
-    let session = admitted.session
-        .ok_or_else(|| Box::new(error(401, "Sign in again to open a protected journal session")))?;
-    let account = JournalRecordFence::from_platform(ACCOUNT, &admitted.account, &["status", "session_epoch", "mfa_epoch"])
-        .map_err(|_| Box::new(error(401, "Account authority is unavailable")))?;
-    let session = JournalRecordFence::from_platform(AUTHENTICATED_SESSION, &session,
-        &["active", "actor_id", "credential_epoch", "expires_at", "mfa_verified_at", "mfa_factor_binding"],
-    ).map_err(|_| Box::new(error(401, "Session authority is unavailable")))?;
+    let session = admitted.session.ok_or_else(|| {
+        Box::new(error(
+            401,
+            "Sign in again to open a protected journal session",
+        ))
+    })?;
+    let account = JournalRecordFence::from_platform(
+        ACCOUNT,
+        &admitted.account,
+        &["status", "session_epoch", "mfa_epoch"],
+    )
+    .map_err(|_| Box::new(error(401, "Account authority is unavailable")))?;
+    let session = JournalRecordFence::from_platform(
+        AUTHENTICATED_SESSION,
+        &session,
+        &[
+            "active",
+            "actor_id",
+            "credential_epoch",
+            "expires_at",
+            "mfa_verified_at",
+            "mfa_factor_binding",
+        ],
+    )
+    .map_err(|_| Box::new(error(401, "Session authority is unavailable")))?;
     Ok((authentication, [account, session]))
 }
 
@@ -579,14 +610,28 @@ fn protected_authentication(
     let actor = Actor::from_identity(admitted.user.id.clone())
         .map_err(|_| Box::new(error(401, "Invalid actor identity")))?;
     let assurance = admitted.session.as_ref().and_then(|session| {
-        recent_totp_expiry(session, &admitted.account, checked_at_seconds, accounts::ACCESS_TOKEN_SECONDS)
+        recent_totp_expiry(
+            session,
+            &admitted.account,
+            checked_at_seconds,
+            accounts::ACCESS_TOKEN_SECONDS,
+        )
     });
     let authentication = match assurance {
         Some(mfa_expires) => AuthenticationEvidence::from_verified_mfa(
-            actor, provenance, checked_at_seconds, admitted.expires_at.min(mfa_expires),
+            actor,
+            provenance,
+            checked_at_seconds,
+            admitted.expires_at.min(mfa_expires),
         ),
-        None => AuthenticationEvidence::from_verified_identity(actor, provenance, checked_at_seconds, admitted.expires_at),
-    }.map_err(|_| Box::new(error(401, "Invalid or expired token")))?;
+        None => AuthenticationEvidence::from_verified_identity(
+            actor,
+            provenance,
+            checked_at_seconds,
+            admitted.expires_at,
+        ),
+    }
+    .map_err(|_| Box::new(error(401, "Invalid or expired token")))?;
     Ok((authentication, admitted))
 }
 
@@ -613,7 +658,8 @@ fn caller_with_secret(
         // a challenge token is not a session, and must not be spent as one
         return Err(Box::new(error(401, "Invalid or expired token")));
     }
-    let account = accounts_of(graph).get(&claims.subject)
+    let account = accounts_of(graph)
+        .get(&claims.subject)
         .map_err(|_| Box::new(error(503, "Account authority unavailable")))?
         .ok_or_else(|| Box::new(error(401, "Unknown user")))?;
     let user = user_from(&account).ok_or_else(|| Box::new(error(401, "Unknown user")))?;
@@ -623,17 +669,30 @@ fn caller_with_secret(
     let mut expires_at = claims.expires_at;
     let session = match claims.session_id {
         Some(id) => {
-            let session = DurableSessions::new(graph.as_ref()).active(
-                &id, &user.id, account["session_epoch"].as_str(), checked_at_seconds,
-            ).map_err(|_| Box::new(error(503, "Session authority unavailable")))?
+            let session = DurableSessions::new(graph.as_ref())
+                .active(
+                    &id,
+                    &user.id,
+                    account["session_epoch"].as_str(),
+                    checked_at_seconds,
+                )
+                .map_err(|_| Box::new(error(503, "Session authority unavailable")))?
                 .ok_or_else(|| Box::new(error(401, "Session is no longer active")))?;
-            expires_at = expires_at.min(session["expires_at"].as_i64()
-                .ok_or_else(|| Box::new(error(401, "Invalid session expiry")))?);
+            expires_at = expires_at.min(
+                session["expires_at"]
+                    .as_i64()
+                    .ok_or_else(|| Box::new(error(401, "Invalid session expiry")))?,
+            );
             Some(session)
         }
         None => None,
     };
-    Ok(AdmittedIdentity { user, expires_at, account, session })
+    Ok(AdmittedIdentity {
+        user,
+        expires_at,
+        account,
+        session,
+    })
 }
 
 /// Reading or changing someone else needs the capability that says so; every other handler is about yourself.
@@ -680,10 +739,19 @@ struct VerifiedTotp<'a> {
     challenge_expires_at: i64,
 }
 
-fn sign_in_answer(graph: &GraphHandle, user: &User, ip: Option<String>, totp: Option<VerifiedTotp<'_>>) -> Response {
+fn sign_in_answer(
+    graph: &GraphHandle,
+    user: &User,
+    ip: Option<String>,
+    totp: Option<VerifiedTotp<'_>>,
+) -> Response {
     let account = match accounts_of(graph).get(&user.id) {
-        Ok(Some(account)) if account["password_hash"].as_str() == Some(user.password_hash.as_str())
-            && account["status"].as_str() == Some(UserStatus::Active.as_str()) => account,
+        Ok(Some(account))
+            if account["password_hash"].as_str() == Some(user.password_hash.as_str())
+                && account["status"].as_str() == Some(UserStatus::Active.as_str()) =>
+        {
+            account
+        }
         Ok(_) => return error(401, "Account authority has changed"),
         Err(error) => return stored(error),
     };
@@ -695,13 +763,19 @@ fn sign_in_answer(graph: &GraphHandle, user: &User, ip: Option<String>, totp: Op
     let expires_at = (issued_at + Duration::days(REFRESH_TOKEN_DAYS)).timestamp();
     let timestamp = iso(issued_at);
     let session = NewSession {
-        id: &session_id, actor: &user.id, now: issued_at.timestamp(), expires_at,
-        timestamp: &timestamp, credential_epoch: account["session_epoch"].as_str(),
+        id: &session_id,
+        actor: &user.id,
+        now: issued_at.timestamp(),
+        expires_at,
+        timestamp: &timestamp,
+        credential_epoch: account["session_epoch"].as_str(),
         ip_address: ip.as_deref(),
     };
     let sessions = DurableSessions::new(graph.as_ref());
     let committed = match totp {
-        Some(totp) => sessions.create_with_totp(session, totp.binding, totp.step, totp.challenge_expires_at),
+        Some(totp) => {
+            sessions.create_with_totp(session, totp.binding, totp.step, totp.challenge_expires_at)
+        }
         None => sessions.create(session),
     };
     if let Err(failure) = committed {
@@ -711,11 +785,21 @@ fn sign_in_answer(graph: &GraphHandle, user: &User, ip: Option<String>, totp: Op
         };
     }
     let roles = known_roles(graph);
-    let token = issue_session_access_token(user, &roles, &secret(), issued_at, None, Some(&session_id));
+    let token =
+        issue_session_access_token(user, &roles, &secret(), issued_at, None, Some(&session_id));
     let refresh = random_token();
-    live().lock().expect("the identity state is never poisoned").refresh.insert(
-        refresh.clone(), RefreshGrant { user_id: user.id.clone(), session_id, expires_at },
-    );
+    live()
+        .lock()
+        .expect("the identity state is never poisoned")
+        .refresh
+        .insert(
+            refresh.clone(),
+            RefreshGrant {
+                user_id: user.id.clone(),
+                session_id,
+                expires_at,
+            },
+        );
 
     let _ = accounts_of(graph).update(
         &user.id,
@@ -1075,17 +1159,27 @@ async fn login(
         }
         Ok(SignIn::SecondFactor { user }) => {
             let account = match accounts_of(&graph).get(&user.id) {
-                Ok(Some(account)) if account["password_hash"].as_str() == Some(user.password_hash.as_str())
-                    && account["mfa_enabled"].as_bool() == Some(true)
-                    && account["mfa_secret"].as_str() == user.mfa_secret.as_deref() => account,
+                Ok(Some(account))
+                    if account["password_hash"].as_str() == Some(user.password_hash.as_str())
+                        && account["mfa_enabled"].as_bool() == Some(true)
+                        && account["mfa_secret"].as_str() == user.mfa_secret.as_deref() =>
+                {
+                    account
+                }
                 Ok(_) => return error(401, "Account authority has changed"),
                 Err(failure) => return stored(failure),
             };
             if user.mfa_secret.is_none() {
                 raise_code(&user.id);
             }
-            audit(&graph, &user.id, "mfa.challenge", "User", &user.id,
-                json!({ "method": user.mfa_method.as_str() }));
+            audit(
+                &graph,
+                &user.id,
+                "mfa.challenge",
+                "User",
+                &user.id,
+                json!({ "method": user.mfa_method.as_str() }),
+            );
             let binding = store::totp_session::factor_binding(&account);
             let temp = issue_bound_mfa_token(&user, &secret(), now(), &binding);
             (
@@ -1141,7 +1235,9 @@ async fn verify_mfa_login(
         Ok(None) => return error(404, "User not found"),
         Err(failure) => return stored(failure),
     };
-    let Some(user) = user_from(&account).filter(|user| user.mfa_enabled && user.status.may_sign_in()) else {
+    let Some(user) =
+        user_from(&account).filter(|user| user.mfa_enabled && user.status.may_sign_in())
+    else {
         return error(401, "Invalid MFA code");
     };
     let binding = store::totp_session::factor_binding(&account);
@@ -1151,9 +1247,14 @@ async fn verify_mfa_login(
     let totp = user.mfa_secret.as_deref().and_then(|secret| {
         let at = u64::try_from(now().timestamp()).ok()?;
         let step = totp::verify_at(secret, &code, at, totp::DRIFT_STEPS)?;
-        Some(VerifiedTotp { binding: &binding, step, challenge_expires_at: claims.expires_at })
+        Some(VerifiedTotp {
+            binding: &binding,
+            step,
+            challenge_expires_at: claims.expires_at,
+        })
     });
-    if totp.is_none() && !(user.mfa_secret.is_none() && spend_code(&code, &user.id))
+    if totp.is_none()
+        && !(user.mfa_secret.is_none() && spend_code(&code, &user.id))
         && !spend_recovery(&graph, &user, &code)
     {
         return error(401, "Invalid MFA code");
@@ -2077,8 +2178,14 @@ async fn refresh_token(
     let sent = fields(query.as_deref(), body.as_deref());
     let token = sent.get("refresh_token").cloned().unwrap_or_default();
     // The claim is consumed while holding the lock so concurrent refreshes cannot both succeed.
-    let held = live().lock().expect("the identity state is never poisoned").refresh.remove(&token);
-    let Some(grant) = held else { return error(401, "Invalid refresh token") };
+    let held = live()
+        .lock()
+        .expect("the identity state is never poisoned")
+        .refresh
+        .remove(&token);
+    let Some(grant) = held else {
+        return error(401, "Invalid refresh token");
+    };
     let issued_at = now();
     if issued_at.timestamp() >= grant.expires_at {
         return error(401, "Refresh token expired");
@@ -2092,7 +2199,10 @@ async fn refresh_token(
         return error(401, "User not active");
     };
     match DurableSessions::new(graph.as_ref()).active(
-        &grant.session_id, &user.id, account["session_epoch"].as_str(), issued_at.timestamp(),
+        &grant.session_id,
+        &user.id,
+        account["session_epoch"].as_str(),
+        issued_at.timestamp(),
     ) {
         Ok(Some(_)) => {}
         Ok(None) => return error(401, "Session is no longer active"),
@@ -2101,10 +2211,19 @@ async fn refresh_token(
     let roles = known_roles(&graph);
     let lifetime = accounts::ACCESS_TOKEN_SECONDS.min(grant.expires_at - issued_at.timestamp());
     let access = issue_session_access_token(
-        &user, &roles, &secret(), issued_at, Some(lifetime), Some(&grant.session_id),
+        &user,
+        &roles,
+        &secret(),
+        issued_at,
+        Some(lifetime),
+        Some(&grant.session_id),
     );
     let refresh = random_token();
-    live().lock().expect("the identity state is never poisoned").refresh.insert(refresh.clone(), grant);
+    live()
+        .lock()
+        .expect("the identity state is never poisoned")
+        .refresh
+        .insert(refresh.clone(), grant);
     (
         StatusCode::OK,
         Json(json!({
@@ -2118,11 +2237,17 @@ async fn refresh_token(
 }
 
 async fn revoke_token(
-    State(graph): State<GraphHandle>, RawQuery(query): RawQuery, body: Option<axum::body::Bytes>,
+    State(graph): State<GraphHandle>,
+    RawQuery(query): RawQuery,
+    body: Option<axum::body::Bytes>,
 ) -> Response {
     let sent = fields(query.as_deref(), body.as_deref());
     let token = sent.get("refresh_token").cloned().unwrap_or_default();
-    let grant = live().lock().expect("the identity state is never poisoned").refresh.remove(&token);
+    let grant = live()
+        .lock()
+        .expect("the identity state is never poisoned")
+        .refresh
+        .remove(&token);
     if let Some(grant) = grant {
         if let Err(error) = DurableSessions::new(graph.as_ref()).revoke(&grant.session_id) {
             return stored(error);
@@ -2303,9 +2428,14 @@ async fn list_sessions(State(graph): State<GraphHandle>, headers: HeaderMap) -> 
     };
     let limit = crate::pagination::MAX_PAGE;
     match DurableSessions::new(graph.as_ref()).listed(
-        &admitted.user.id, admitted.account["session_epoch"].as_str(), now().timestamp(), limit,
+        &admitted.user.id,
+        admitted.account["session_epoch"].as_str(),
+        now().timestamp(),
+        limit,
     ) {
-        Ok(sessions) => Json(json!({ "total": sessions.len(), "sessions": sessions })).into_response(),
+        Ok(sessions) => {
+            Json(json!({ "total": sessions.len(), "sessions": sessions })).into_response()
+        }
         Err(error) => stored(error),
     }
 }
@@ -2321,20 +2451,22 @@ async fn revoke_session(
     };
     let roles = known_roles(&graph);
     let is_admin = permissions_for(&caller.role_ids, &roles)
-        .iter().any(|held| held == "user:manage");
+        .iter()
+        .any(|held| held == "user:manage");
     let sessions = DurableSessions::new(graph.as_ref());
     match sessions.owner(&session_id) {
-        Ok(Some(owner)) if owner == caller.id || is_admin => {
-            match sessions.revoke(&session_id) {
-                Ok(true) => {
-                    live().lock().expect("the identity state is never poisoned")
-                        .refresh.retain(|_, grant| grant.session_id != session_id);
-                    Json(json!({ "ok": true })).into_response()
-                }
-                Ok(false) => error(404, "Session not found"),
-                Err(error) => stored(error),
+        Ok(Some(owner)) if owner == caller.id || is_admin => match sessions.revoke(&session_id) {
+            Ok(true) => {
+                live()
+                    .lock()
+                    .expect("the identity state is never poisoned")
+                    .refresh
+                    .retain(|_, grant| grant.session_id != session_id);
+                Json(json!({ "ok": true })).into_response()
             }
-        }
+            Ok(false) => error(404, "Session not found"),
+            Err(error) => stored(error),
+        },
         Ok(_) => error(404, "Session not found"),
         Err(error) => stored(error),
     }

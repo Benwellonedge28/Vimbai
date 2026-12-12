@@ -20,7 +20,9 @@ pub const CLEARANCE_LEVELS: [(&str, u32); 4] = [
 ];
 
 pub(crate) fn builtin_rank(label: &str) -> Option<u32> {
-    CLEARANCE_LEVELS.iter().find_map(|(name, rank)| (*name == label).then_some(*rank))
+    CLEARANCE_LEVELS
+        .iter()
+        .find_map(|(name, rank)| (*name == label).then_some(*rank))
 }
 
 pub(crate) fn known_rank(label: &str) -> Result<u32, StoreError> {

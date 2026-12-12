@@ -13,4 +13,3 @@ pub fn evaluate_access(
 ) -> Result<Value, StoreError> {
     simulate(graph, scope, payload, None, None)
 }
-

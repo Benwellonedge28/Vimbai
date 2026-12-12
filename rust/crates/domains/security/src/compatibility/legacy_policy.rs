@@ -22,4 +22,3 @@ pub(crate) fn policy_fields(payload: &Value, id: &str) -> Value {
         "created_at": text(payload, "created_at"),
     })
 }
-

@@ -3,7 +3,11 @@
 use serde_json::{json, Value};
 use vimbai_common::{clock::unix_microseconds, hash::sha256_hex};
 
-use crate::{delegation_usage::DelegationUse, journal_admission::JournalAdmissionFence, journal_reversal::JournalReversalTarget, offline_confirmation::OfflineConfirmation, read::field, BookScope, StoreError};
+use crate::{
+    delegation_usage::DelegationUse, journal_admission::JournalAdmissionFence,
+    journal_reversal::JournalReversalTarget, offline_confirmation::OfflineConfirmation,
+    read::field, BookScope, StoreError,
+};
 
 /// An application-issued precondition. The adapter verifies it inside the write transaction.
 pub struct JournalSecurityGuard {
@@ -35,13 +39,21 @@ impl JournalSecurityGuard {
         expires_at_micros: i64,
         idempotency_key: &str,
     ) -> Result<Self, StoreError> {
-        if idempotency_key.trim().is_empty() || idempotency_key.chars().any(char::is_control)
+        if idempotency_key.trim().is_empty()
+            || idempotency_key.chars().any(char::is_control)
             || expires_at_micros <= checked_at_micros
-            || ![authority_revision, envelope_sha256, command_sha256].iter().all(|digest| {
-                digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-            })
+            || ![authority_revision, envelope_sha256, command_sha256]
+                .iter()
+                .all(|digest| {
+                    digest.len() == 64
+                        && digest
+                            .bytes()
+                            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                })
         {
-            return Err(StoreError::Invalid("invalid journal security precondition".into()));
+            return Err(StoreError::Invalid(
+                "invalid journal security precondition".into(),
+            ));
         }
         let address = json!(["vimbai.journal-security.v1", scope.book_id, idempotency_key]);
         Ok(Self {
@@ -65,21 +77,30 @@ impl JournalSecurityGuard {
 
     /// Carry an acknowledgement validated by the trusted manual journal security boundary.
     pub fn with_acknowledged_warning(
-        mut self, scope: &BookScope, canonical_command: &[u8], commitment: &str,
+        mut self,
+        scope: &BookScope,
+        canonical_command: &[u8],
+        commitment: &str,
     ) -> Result<Self, StoreError> {
         self.require_command(scope, canonical_command)?;
         if commitment.len() != 64
-            || !commitment.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            || !commitment
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
             || self.warning_acknowledgement_digest.is_some()
         {
-            return Err(StoreError::Invalid("invalid protected journal warning commitment".into()));
+            return Err(StoreError::Invalid(
+                "invalid protected journal warning commitment".into(),
+            ));
         }
         self.warning_acknowledgement_digest = Some(commitment.to_owned());
         Ok(self)
     }
 
     pub fn with_admission(
-        mut self, scope: &BookScope, admission: &JournalAdmissionFence,
+        mut self,
+        scope: &BookScope,
+        admission: &JournalAdmissionFence,
     ) -> Result<Self, StoreError> {
         self.require_scope(scope)?;
         admission.require_scope(scope)?;
@@ -88,10 +109,15 @@ impl JournalSecurityGuard {
     }
 
     pub fn with_reversal(
-        mut self, scope: &BookScope, target: JournalReversalTarget, posting: &Value,
+        mut self,
+        scope: &BookScope,
+        target: JournalReversalTarget,
+        posting: &Value,
     ) -> Result<Self, StoreError> {
         if self.delegation.is_some() {
-            return Err(StoreError::Forbidden("delegation is scoped to manual journal posting".into()));
+            return Err(StoreError::Forbidden(
+                "delegation is scoped to manual journal posting".into(),
+            ));
         }
         self.require_command(scope, &target.canonical(posting)?)?;
         self.reversal = Some(target);
@@ -99,9 +125,14 @@ impl JournalSecurityGuard {
     }
 
     pub(crate) fn require_journal_effect(&self, entry: &Value) -> Result<(), StoreError> {
-        let expected = self.reversal.as_ref().map_or("", JournalReversalTarget::entry_id);
+        let expected = self
+            .reversal
+            .as_ref()
+            .map_or("", JournalReversalTarget::entry_id);
         if field(entry, "reverses_entry_id") != expected {
-            return Err(StoreError::Forbidden("journal reversal target differs from authorisation".into()));
+            return Err(StoreError::Forbidden(
+                "journal reversal target differs from authorisation".into(),
+            ));
         }
         Ok(())
     }
@@ -111,19 +142,29 @@ impl JournalSecurityGuard {
             if field(original, "id") != target.entry_id()
                 || field(original, "entry_hash") != target.expected_hash()
             {
-                return Err(StoreError::Conflict("original journal changed after reversal authorisation".into()));
+                return Err(StoreError::Conflict(
+                    "original journal changed after reversal authorisation".into(),
+                ));
             }
         }
         Ok(())
     }
 
-    pub fn with_workflow_approval(mut self, approval: JournalApprovalGuard) -> Result<Self, StoreError> {
-        if self.delegation.is_some() || self.offline_confirmation.is_some() || approval.book_id != self.book_id || approval.maker_id != self.actor_id
+    pub fn with_workflow_approval(
+        mut self,
+        approval: JournalApprovalGuard,
+    ) -> Result<Self, StoreError> {
+        if self.delegation.is_some()
+            || self.offline_confirmation.is_some()
+            || approval.book_id != self.book_id
+            || approval.maker_id != self.actor_id
             || approval.authority_revision != self.authority_revision
             || approval.command_sha256 != self.command_sha256
             || approval.operation_key_sha256 != self.operation_key_sha256
         {
-            return Err(StoreError::Forbidden("approval does not match the journal operation".into()));
+            return Err(StoreError::Forbidden(
+                "approval does not match the journal operation".into(),
+            ));
         }
         self.expires_at_micros = self.expires_at_micros.min(approval.deadline);
         self.checked_now()?;
@@ -132,16 +173,25 @@ impl JournalSecurityGuard {
     }
 
     pub fn with_delegation(
-        mut self, scope: &BookScope, delegation: DelegationUse,
+        mut self,
+        scope: &BookScope,
+        delegation: DelegationUse,
     ) -> Result<Self, StoreError> {
         self.require_scope(scope)?;
         delegation.require_binding(scope, &self.authority_revision, &self.command_sha256)?;
-        if self.admission.is_none() || self.offline_confirmation.is_some()
-            || self.approval.is_some() || self.reversal.is_some() || self.delegation.is_some()
+        if self.admission.is_none()
+            || self.offline_confirmation.is_some()
+            || self.approval.is_some()
+            || self.reversal.is_some()
+            || self.delegation.is_some()
         {
-            return Err(StoreError::Forbidden("delegation requires a live protected manual journal decision".into()));
+            return Err(StoreError::Forbidden(
+                "delegation requires a live protected manual journal decision".into(),
+            ));
         }
-        self.evidence_id = sha256_hex(format!("vimbai.delegated-journal-effect.v1.{}", self.evidence_id).as_bytes());
+        self.evidence_id = sha256_hex(
+            format!("vimbai.delegated-journal-effect.v1.{}", self.evidence_id).as_bytes(),
+        );
         self.delegation = Some(delegation);
         Ok(self)
     }
@@ -151,12 +201,15 @@ impl JournalSecurityGuard {
     }
 
     pub(crate) fn check_delegation_replay(
-        &self, evidence: &Value, mut read: impl FnMut(crate::RecordKind, &str) -> Result<Option<Value>, StoreError>,
+        &self,
+        evidence: &Value,
+        mut read: impl FnMut(crate::RecordKind, &str) -> Result<Option<Value>, StoreError>,
     ) -> Result<(), StoreError> {
         match &self.delegation {
             Some(delegation) => {
                 delegation.require_issued(self.checked_now()?, &mut read)?;
-                let receipt = read(crate::DELEGATION_USE_RECEIPT, &delegation.receipt_id())?.ok_or_else(evidence_changed)?;
+                let receipt = read(crate::DELEGATION_USE_RECEIPT, &delegation.receipt_id())?
+                    .ok_or_else(evidence_changed)?;
                 delegation.verify_replay(evidence, &receipt)
             }
             None if evidence.get("delegation_use_id").is_some() => Err(evidence_changed()),
@@ -165,11 +218,19 @@ impl JournalSecurityGuard {
     }
 
     pub fn with_offline_confirmation(
-        mut self, scope: &BookScope, confirmation: OfflineConfirmation,
+        mut self,
+        scope: &BookScope,
+        confirmation: OfflineConfirmation,
     ) -> Result<Self, StoreError> {
         self.require_scope(scope)?;
-        if self.admission.is_none() || self.reversal.is_some() || self.approval.is_some() || self.delegation.is_some() {
-            return Err(StoreError::Forbidden("offline confirmation requires a live manual posting admission".into()));
+        if self.admission.is_none()
+            || self.reversal.is_some()
+            || self.approval.is_some()
+            || self.delegation.is_some()
+        {
+            return Err(StoreError::Forbidden(
+                "offline confirmation requires a live manual posting admission".into(),
+            ));
         }
         let id = confirmation.receipt_id(scope);
         self.evidence_id = sha256_hex(format!("vimbai.offline-journal-effect.v1.{id}").as_bytes());
@@ -182,7 +243,9 @@ impl JournalSecurityGuard {
     }
 
     pub(crate) fn check_offline_replay(
-        &self, scope: &BookScope, evidence: &Value,
+        &self,
+        scope: &BookScope,
+        evidence: &Value,
         read: impl FnMut(&str, Option<&str>, &str) -> Result<Option<Value>, StoreError>,
     ) -> Result<(), StoreError> {
         match &self.offline_confirmation {
@@ -198,20 +261,24 @@ impl JournalSecurityGuard {
     }
 
     pub(crate) fn approval_consumption(&self, journal: &Value) -> Option<Value> {
-        self.approval.as_ref().map(|approval| json!({
-            "id": approval.consumption_id,
-            "book_id": approval.book_id,
-            "user_id": approval.maker_id,
-            "journal_id": field(journal, "id"),
-            "security_evidence_id": self.evidence_id,
-            "authority_revision": approval.authority_revision,
-            "command_sha256": approval.command_sha256,
-            "envelope": approval.envelope,
-        }))
+        self.approval.as_ref().map(|approval| {
+            json!({
+                "id": approval.consumption_id,
+                "book_id": approval.book_id,
+                "user_id": approval.maker_id,
+                "journal_id": field(journal, "id"),
+                "security_evidence_id": self.evidence_id,
+                "authority_revision": approval.authority_revision,
+                "command_sha256": approval.command_sha256,
+                "envelope": approval.envelope,
+            })
+        })
     }
 
     pub fn before_unix_seconds(mut self, expires_at: u64) -> Result<Self, StoreError> {
-        let micros = i64::try_from(expires_at).ok().and_then(|value| value.checked_mul(1_000_000))
+        let micros = i64::try_from(expires_at)
+            .ok()
+            .and_then(|value| value.checked_mul(1_000_000))
             .ok_or_else(|| StoreError::Invalid("invalid protected workflow deadline".into()))?;
         self.expires_at_micros = self.expires_at_micros.min(micros);
         self.checked_now()?;
@@ -222,9 +289,15 @@ impl JournalSecurityGuard {
         self.admission.as_ref()
     }
 
-    pub(crate) fn require_disclosure(&self, scope: &BookScope, canonical: &[u8]) -> Result<(), StoreError> {
+    pub(crate) fn require_disclosure(
+        &self,
+        scope: &BookScope,
+        canonical: &[u8],
+    ) -> Result<(), StoreError> {
         if self.admission().is_none() {
-            return Err(StoreError::Forbidden("protected disclosure requires durable admission".into()));
+            return Err(StoreError::Forbidden(
+                "protected disclosure requires durable admission".into(),
+            ));
         }
         self.require_command(scope, canonical)
     }
@@ -232,7 +305,9 @@ impl JournalSecurityGuard {
     pub fn require_command(&self, scope: &BookScope, canonical: &[u8]) -> Result<(), StoreError> {
         self.require_scope(scope)?;
         if sha256_hex(canonical) != self.command_sha256 {
-            return Err(StoreError::Forbidden("journal command changed after authorisation".into()));
+            return Err(StoreError::Forbidden(
+                "journal command changed after authorisation".into(),
+            ));
         }
         Ok(())
     }
@@ -249,14 +324,18 @@ impl JournalSecurityGuard {
             || command_sha256 != self.command_sha256
             || operation_key_sha256 != self.operation_key_sha256
         {
-            return Err(StoreError::Forbidden("journal review changed after authorisation".into()));
+            return Err(StoreError::Forbidden(
+                "journal review changed after authorisation".into(),
+            ));
         }
         Ok(())
     }
 
     fn require_scope(&self, scope: &BookScope) -> Result<(), StoreError> {
         if self.book_id != scope.book_id || self.actor_id != scope.user_id {
-            return Err(StoreError::Forbidden("journal authorisation is outside the requested scope".into()));
+            return Err(StoreError::Forbidden(
+                "journal authorisation is outside the requested scope".into(),
+            ));
         }
         Ok(())
     }
@@ -268,8 +347,13 @@ impl JournalSecurityGuard {
     ) -> Result<(), StoreError> {
         self.require_scope(scope)?;
         self.checked_now()?;
-        if record.get("suspended").is_some_and(|flag| flag.as_bool() != Some(false)) {
-            return Err(StoreError::Forbidden("security.policy.authority_suspended".into()));
+        if record
+            .get("suspended")
+            .is_some_and(|flag| flag.as_bool() != Some(false))
+        {
+            return Err(StoreError::Forbidden(
+                "security.policy.authority_suspended".into(),
+            ));
         }
         if field(record, "revision") != self.authority_revision
             || sha256_hex(field(record, "envelope").as_bytes()) != self.envelope_sha256
@@ -284,25 +368,37 @@ impl JournalSecurityGuard {
     }
 
     pub(crate) fn require_operation_replay(
-        &self, scope: &BookScope, evidence: &Value,
+        &self,
+        scope: &BookScope,
+        evidence: &Value,
     ) -> Result<(), StoreError> {
         self.require_scope(scope)?;
-        if field(evidence, "id") != self.evidence_id || field(evidence, "book_id") != self.book_id
+        if field(evidence, "id") != self.evidence_id
+            || field(evidence, "book_id") != self.book_id
             || field(evidence, "user_id") != self.actor_id
         {
-            return Err(StoreError::Forbidden("journal operation belongs to a different scope".into()));
+            return Err(StoreError::Forbidden(
+                "journal operation belongs to a different scope".into(),
+            ));
         }
         if field(evidence, "command_sha256") != self.command_sha256 {
-            return Err(StoreError::Invalid("journal operation key was used for different input".into()));
+            return Err(StoreError::Invalid(
+                "journal operation key was used for different input".into(),
+            ));
         }
         Ok(())
     }
 
     pub(crate) fn require_replay<'a>(
-        &self, scope: &BookScope, evidence: &'a Value,
+        &self,
+        scope: &BookScope,
+        evidence: &'a Value,
     ) -> Result<&'a str, StoreError> {
         self.require_operation_replay(scope, evidence)?;
-        match (&self.warning_acknowledgement_digest, evidence.get("warning_acknowledgement_sha256")) {
+        match (
+            &self.warning_acknowledgement_digest,
+            evidence.get("warning_acknowledgement_sha256"),
+        ) {
             (Some(expected), Some(stored)) if stored.as_str() == Some(expected.as_str()) => {}
             (None, None) => {}
             _ => return Err(evidence_changed()),
@@ -315,14 +411,20 @@ impl JournalSecurityGuard {
     }
 
     pub(crate) fn verify_replayed_journal(
-        &self, evidence: &Value, journal: &Value, lines: &[Value],
+        &self,
+        evidence: &Value,
+        journal: &Value,
+        lines: &[Value],
     ) -> Result<(), StoreError> {
         let id = field(journal, "id");
         let hash = field(journal, "entry_hash");
-        if id != field(evidence, "journal_id") || field(journal, "book_id") != self.book_id
-            || hash.is_empty() || hash != field(evidence, "journal_hash")
-            || lines.iter().any(|line| field(line, "book_id") != self.book_id
-                || field(line, "entry_id") != id)
+        if id != field(evidence, "journal_id")
+            || field(journal, "book_id") != self.book_id
+            || hash.is_empty()
+            || hash != field(evidence, "journal_hash")
+            || lines
+                .iter()
+                .any(|line| field(line, "book_id") != self.book_id || field(line, "entry_id") != id)
         {
             return Err(evidence_changed());
         }
@@ -378,9 +480,12 @@ impl JournalSecurityGuard {
 
     // The clock can advance or move backwards between authorisation and commit.
     pub(crate) fn checked_now(&self) -> Result<i64, StoreError> {
-        let now = unix_microseconds().ok_or_else(|| StoreError::Graph("journal security clock unavailable".into()))?;
+        let now = unix_microseconds()
+            .ok_or_else(|| StoreError::Graph("journal security clock unavailable".into()))?;
         if now < self.checked_at_micros || now >= self.expires_at_micros {
-            return Err(StoreError::Conflict("journal security authorisation is no longer current".into()));
+            return Err(StoreError::Conflict(
+                "journal security authorisation is no longer current".into(),
+            ));
         }
         Ok(now)
     }
@@ -420,12 +525,18 @@ impl JournalApprovalGuard {
         envelope: String,
         review: VerifiedReview,
     ) -> Result<Self, StoreError> {
-        if review.id.is_empty() || review.id.trim() != review.id
-            || review.id.chars().any(char::is_control) || envelope.is_empty()
+        if review.id.is_empty()
+            || review.id.trim() != review.id
+            || review.id.chars().any(char::is_control)
+            || envelope.is_empty()
         {
             return Err(StoreError::Invalid("invalid approval identity".into()));
         }
-        let address = json!(["vimbai.journal-approval-consumption.v1", scope.book_id, review.id]);
+        let address = json!([
+            "vimbai.journal-approval-consumption.v1",
+            scope.book_id,
+            review.id
+        ]);
         Ok(Self {
             book_id: scope.book_id.clone(),
             maker_id: scope.user_id.clone(),
@@ -443,11 +554,18 @@ impl JournalApprovalGuard {
     }
 }
 
-pub(crate) fn verify_approval_consumption(evidence: &Value, consumption: &Value) -> Result<(), StoreError> {
+pub(crate) fn verify_approval_consumption(
+    evidence: &Value,
+    consumption: &Value,
+) -> Result<(), StoreError> {
     for (source, target) in [
-        ("approval_consumption_id", "id"), ("book_id", "book_id"), ("user_id", "user_id"),
-        ("journal_id", "journal_id"), ("id", "security_evidence_id"),
-        ("authority_revision", "authority_revision"), ("command_sha256", "command_sha256"),
+        ("approval_consumption_id", "id"),
+        ("book_id", "book_id"),
+        ("user_id", "user_id"),
+        ("journal_id", "journal_id"),
+        ("id", "security_evidence_id"),
+        ("authority_revision", "authority_revision"),
+        ("command_sha256", "command_sha256"),
     ] {
         let expected = field(evidence, source);
         if expected.is_empty() || expected != field(consumption, target) {
@@ -455,7 +573,9 @@ pub(crate) fn verify_approval_consumption(evidence: &Value, consumption: &Value)
         }
     }
     let envelope = field(consumption, "envelope");
-    if envelope.is_empty() || sha256_hex(envelope.as_bytes()) != field(evidence, "approval_envelope_sha256") {
+    if envelope.is_empty()
+        || sha256_hex(envelope.as_bytes()) != field(evidence, "approval_envelope_sha256")
+    {
         return Err(evidence_changed());
     }
     Ok(())
@@ -472,7 +592,9 @@ pub(crate) fn require_protected_path(
 ) -> Result<(), StoreError> {
     match (authority, guard) {
         (Some(authority), Some(guard)) => guard.require_authority(scope, &authority),
-        (Some(_), None) => Err(StoreError::Forbidden("Book requires protected journal authorisation".into())),
+        (Some(_), None) => Err(StoreError::Forbidden(
+            "Book requires protected journal authorisation".into(),
+        )),
         (None, Some(_)) => Err(authority_changed()),
         (None, None) => Ok(()),
     }
@@ -501,8 +623,16 @@ pub(crate) fn evidence_changed() -> StoreError {
 
 /// Keep guarded access limited to explicitly registered append-only workflow and challenge records.
 pub(crate) fn require_protected_workflow_kind(kind: crate::RecordKind) -> Result<(), StoreError> {
-    if [crate::PROTECTED_WORKFLOW_INSTANCE, crate::PROTECTED_WORKFLOW_VOTE, crate::DELEGATION_JOURNAL_CHALLENGE].contains(&kind) {
+    if [
+        crate::PROTECTED_WORKFLOW_INSTANCE,
+        crate::PROTECTED_WORKFLOW_VOTE,
+        crate::DELEGATION_JOURNAL_CHALLENGE,
+    ]
+    .contains(&kind)
+    {
         return Ok(());
     }
-    Err(StoreError::Invalid("invalid protected workflow record kind".into()))
+    Err(StoreError::Invalid(
+        "invalid protected workflow record kind".into(),
+    ))
 }

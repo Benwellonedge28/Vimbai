@@ -4,7 +4,10 @@ use std::num::NonZeroUsize;
 
 use serde_json::{json, Value};
 
-use crate::{read::refused, StoreError, BANK_RECONCILIATION, CASH_BANK_ACCOUNT, JOURNAL_ENTRY, JOURNAL_LINE, LEDGER_ACCOUNT};
+use crate::{
+    read::refused, StoreError, BANK_RECONCILIATION, CASH_BANK_ACCOUNT, JOURNAL_ENTRY, JOURNAL_LINE,
+    LEDGER_ACCOUNT,
+};
 
 #[derive(Clone, Copy)]
 pub struct ReportBudget {
@@ -24,12 +27,20 @@ impl ReportBudget {
     pub(crate) fn probes(self) -> Result<(i64, i64), StoreError> {
         let invalid = || refused("report snapshot budget exceeds provider capacity");
         let records = self.records.get().checked_add(1).ok_or_else(invalid)?;
-        Ok((i64::try_from(records).map_err(|_| invalid())?, i64::try_from(self.bytes.get()).map_err(|_| invalid())?))
+        Ok((
+            i64::try_from(records).map_err(|_| invalid())?,
+            i64::try_from(self.bytes.get()).map_err(|_| invalid())?,
+        ))
     }
 
-    pub(crate) fn require_complete(self, rows: &[(String, Option<String>)]) -> Result<(), StoreError> {
+    pub(crate) fn require_complete(
+        self,
+        rows: &[(String, Option<String>)],
+    ) -> Result<(), StoreError> {
         if rows.len() > self.records.get() || rows.iter().any(|(_, props)| props.is_none()) {
-            return Err(StoreError::Conflict("report snapshot exceeds the configured budget".into()));
+            return Err(StoreError::Conflict(
+                "report snapshot exceeds the configured budget".into(),
+            ));
         }
         Ok(())
     }
@@ -64,27 +75,56 @@ pub(crate) struct ReportSelection<'a> {
 impl<'a> ReportRead<'a> {
     pub(crate) fn selection(self) -> Result<ReportSelection<'a>, StoreError> {
         let field = |name| match self.parameters.get(name) {
-            Some(value) => value.as_str().map(Some).ok_or_else(|| refused("invalid report selector")),
+            Some(value) => value
+                .as_str()
+                .map(Some)
+                .ok_or_else(|| refused("invalid report selector")),
             None => Ok(None),
         };
         let mut selection = ReportSelection {
-            kinds: [Some(LEDGER_ACCOUNT.label), Some(JOURNAL_ENTRY.label), Some(JOURNAL_LINE.label), None],
-            account: None, from: None, until: None, latest: false,
+            kinds: [
+                Some(LEDGER_ACCOUNT.label),
+                Some(JOURNAL_ENTRY.label),
+                Some(JOURNAL_LINE.label),
+                None,
+            ],
+            account: None,
+            from: None,
+            until: None,
+            latest: false,
         };
         match self.operation {
-            "general-ledger" | "trial-balance" | "income-statement" | "balance-sheet"
-            | ACCOUNT_LEDGER | ACCOUNT_PERIOD_ACTIVITY | ACCOUNT_POSTINGS
+            "general-ledger"
+            | "trial-balance"
+            | "income-statement"
+            | "balance-sheet"
+            | ACCOUNT_LEDGER
+            | ACCOUNT_PERIOD_ACTIVITY
+            | ACCOUNT_POSTINGS
             | crate::protected_reconciliation::CREATE_RECONCILIATION => {}
-            LEDGER_INTEGRITY | LEDGER_CHECKPOINT_CANDIDATE | LEDGER_RECOVERY_READINESS => selection.kinds = [Some(JOURNAL_ENTRY.label), Some(JOURNAL_LINE.label), None, None],
+            LEDGER_INTEGRITY | LEDGER_CHECKPOINT_CANDIDATE | LEDGER_RECOVERY_READINESS => {
+                selection.kinds = [
+                    Some(JOURNAL_ENTRY.label),
+                    Some(JOURNAL_LINE.label),
+                    None,
+                    None,
+                ]
+            }
             CASH_FLOW => selection.kinds[3] = Some(CASH_BANK_ACCOUNT.label),
-            CLOSED_PERIODS => selection.kinds = [Some(crate::CLOSED_PERIOD.label), None, None, None],
+            CLOSED_PERIODS => {
+                selection.kinds = [Some(crate::CLOSED_PERIOD.label), None, None, None]
+            }
             RECONCILIATION_LIST | RECONCILIATION_LATEST => {
                 selection.kinds = [Some(BANK_RECONCILIATION.label), None, None, None];
                 selection.account = field("bank_account")?;
                 selection.from = field("start_date")?;
                 selection.until = field("end_date")?;
                 selection.latest = self.operation == RECONCILIATION_LATEST;
-                if selection.latest && (selection.account.map_or(true, str::is_empty) || selection.from.is_some() || selection.until.is_some()) {
+                if selection.latest
+                    && (selection.account.is_none_or(str::is_empty)
+                        || selection.from.is_some()
+                        || selection.until.is_some())
+                {
                     return Err(refused("latest reconciliation requires one bank account"));
                 }
             }
@@ -94,13 +134,23 @@ impl<'a> ReportRead<'a> {
     }
 
     pub fn accepts_kind(self, kind: &str) -> Result<bool, StoreError> {
-        Ok(self.selection()?.kinds.into_iter().flatten().any(|allowed| allowed == kind))
+        Ok(self
+            .selection()?
+            .kinds
+            .into_iter()
+            .flatten()
+            .any(|allowed| allowed == kind))
     }
 
     pub fn canonical(self) -> Vec<u8> {
         json!([
-            "vimbai.protected-report.v1", self.operation, self.parameters,
-            self.budget.records.get(), self.budget.bytes.get(),
-        ]).to_string().into_bytes()
+            "vimbai.protected-report.v1",
+            self.operation,
+            self.parameters,
+            self.budget.records.get(),
+            self.budget.bytes.get(),
+        ])
+        .to_string()
+        .into_bytes()
     }
 }

@@ -181,7 +181,11 @@ async fn window(request: Request, next: Next) -> Response {
         .map(|accept| accept.to_ascii_lowercase().contains("ndjson"))
         .unwrap_or(false);
     let response = next.run(request).await;
-    if response.extensions().get::<crate::journal_read::NativeLedgerPage>().is_some() {
+    if response
+        .extensions()
+        .get::<crate::journal_read::NativeLedgerPage>()
+        .is_some()
+    {
         return response;
     }
     let status = response.status();

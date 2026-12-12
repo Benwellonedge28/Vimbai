@@ -45,7 +45,9 @@ use vimbai_store::{
 };
 
 use crate::ledger_book;
-use vimbai_store::read::{field, journal_amount, money, money_or_nothing, optional, or_default, refused, text};
+use vimbai_store::read::{
+    field, journal_amount, money, money_or_nothing, optional, or_default, refused, text,
+};
 use vimbai_store::write::remember;
 
 fn rows(payload: &Value, key: &str) -> Vec<Value> {
@@ -222,20 +224,33 @@ pub fn create_bank_reconciliation(
 ) -> Result<Value, StoreError> {
     let parsed = parse_reconciliation(payload)?;
     let journal = Records::new(graph, vimbai_store::JOURNAL_ENTRY).list(scope, 4000)?;
-    remember(graph, scope, BANK_RECONCILIATION, reconciliation_from(&journal, parsed, text(payload, "created_at"))?)
+    remember(
+        graph,
+        scope,
+        BANK_RECONCILIATION,
+        reconciliation_from(&journal, parsed, text(payload, "created_at"))?,
+    )
 }
 
 /// Calculate from a fenced snapshot of the authoritative chart and posted journals.
 pub fn protected_bank_reconciliation(
-    chart: &[Value], journals: &[Value], command: &Value,
+    chart: &[Value],
+    journals: &[Value],
+    command: &Value,
 ) -> Result<Value, StoreError> {
     let parsed = parse_reconciliation(command)?;
-    if !chart.iter().any(|row| field(row, "account_number") == parsed.0.as_str()) {
+    if !chart
+        .iter()
+        .any(|row| field(row, "account_number") == parsed.0.as_str())
+    {
         return Err(StoreError::NotFound);
     }
     for journal in journals {
-        ledger_book::protected_journal_amount(journal)
-            .map_err(|_| StoreError::Conflict("reconciliation snapshot contains an invalid posted journal".into()))?;
+        ledger_book::protected_journal_amount(journal).map_err(|_| {
+            StoreError::Conflict(
+                "reconciliation snapshot contains an invalid posted journal".into(),
+            )
+        })?;
     }
     reconciliation_from(journals, parsed, String::new())
 }
@@ -252,7 +267,9 @@ fn parse_reconciliation(payload: &Value) -> Result<(String, String, Money), Stor
 }
 
 fn reconciliation_from(
-    journal: &[Value], (account_number, statement_date, statement_balance): (String, String, Money), created_at: String,
+    journal: &[Value],
+    (account_number, statement_date, statement_balance): (String, String, Money),
+    created_at: String,
 ) -> Result<Value, StoreError> {
     let mut book_balance = Money::zero();
     let mut lines = Vec::new();

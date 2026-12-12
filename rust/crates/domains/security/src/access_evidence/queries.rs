@@ -12,13 +12,19 @@ use super::{context_digest, model::attempt_answer, pagination::limit_of, redacti
 /// Inspect one sealed simulation through the host's authorised Book history boundary.
 /// A separately retained expected digest detects a replacement of the entire record.
 pub fn attempt_evidence(
-    graph: &(impl Graph + ?Sized), context: &SecurityContext, attempt_id: &str,
-    maximum_age: Option<NonZeroU64>, expected_sha256: Option<&str>,
+    graph: &(impl Graph + ?Sized),
+    context: &SecurityContext,
+    attempt_id: &str,
+    maximum_age: Option<NonZeroU64>,
+    expected_sha256: Option<&str>,
 ) -> Result<Value, StoreError> {
     let now = vimbai_common::clock::unix_seconds()
         .ok_or_else(|| StoreError::Graph("security evidence clock unavailable".into()))?;
-    let at = i64::try_from(now).map_err(|_| StoreError::Graph("security evidence clock unavailable".into()))?;
-    context.require_current(at).map_err(|error| StoreError::Forbidden(error.code().into()))?;
+    let at = i64::try_from(now)
+        .map_err(|_| StoreError::Graph("security evidence clock unavailable".into()))?;
+    context
+        .require_current(at)
+        .map_err(|error| StoreError::Forbidden(error.code().into()))?;
     let scope = context.scope();
     let row = Records::new(graph, ACCESS_ATTEMPT).get(scope, attempt_id)?;
     if row["book_id"] != scope.book_id || row["user_id"] != scope.user_id {
@@ -31,7 +37,6 @@ pub fn attempt_evidence(
     }
     redaction::summary(&row, digest, recorded_at)
 }
-
 
 /// List recent simulation attempts, oldest first. Cursor requests walk by ascending id instead.
 pub fn list_attempts(
@@ -75,4 +80,3 @@ fn attempt_history(
     }
     Ok(Value::Array(held.iter().map(attempt_answer).collect()))
 }
-

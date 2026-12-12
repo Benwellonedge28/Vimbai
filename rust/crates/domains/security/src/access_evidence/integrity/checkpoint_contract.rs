@@ -88,14 +88,21 @@ pub fn verify_checkpoint(
         return Err(refused("authority checkpoint exceeds its byte budget"));
     }
     let invalid = || refused("invalid signed authority checkpoint");
-    context.require_current(i64::try_from(now).map_err(|_| invalid())?)
+    context
+        .require_current(i64::try_from(now).map_err(|_| invalid())?)
         .map_err(|_| invalid())?;
     let envelope: Value = serde_json::from_str(envelope).map_err(|_| invalid())?;
-    verify_document(trusted_public_key, &envelope, DocumentPurpose::BookAuthorityCheckpoint)?;
+    verify_document(
+        trusted_public_key,
+        &envelope,
+        DocumentPurpose::BookAuthorityCheckpoint,
+    )?;
     let payload = envelope["payload"].as_str().ok_or_else(invalid)?;
     let document: Document = serde_json::from_str(payload).map_err(|_| invalid())?;
-    if document.kind != CHECKPOINT_KIND || document.sequence == 0
-        || document.issued_at > now || document.expires_at <= now
+    if document.kind != CHECKPOINT_KIND
+        || document.sequence == 0
+        || document.issued_at > now
+        || document.expires_at <= now
         || document.issued_at >= document.expires_at
         || document.book_id != context.scope().book_id
         || document.organisation_id.as_deref() != context.organisation().id()
@@ -113,11 +120,15 @@ pub fn verify_checkpoint(
     let consistent = match prior {
         None => document.sequence == 1 && document.previous_checkpoint.is_none(),
         Some(prior) if prior == &anchor => true,
-        Some(prior) => prior.sequence.checked_add(1) == Some(document.sequence)
-            && document.previous_checkpoint.as_deref() == Some(prior.digest.as_str()),
+        Some(prior) => {
+            prior.sequence.checked_add(1) == Some(document.sequence)
+                && document.previous_checkpoint.as_deref() == Some(prior.digest.as_str())
+        }
     };
     if !consistent {
-        return Err(StoreError::Conflict("authority checkpoint does not follow the retained anchor".into()));
+        return Err(StoreError::Conflict(
+            "authority checkpoint does not follow the retained anchor".into(),
+        ));
     }
     Ok(VerifiedCheckpoint {
         anchor,

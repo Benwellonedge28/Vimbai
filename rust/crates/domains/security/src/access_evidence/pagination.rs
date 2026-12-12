@@ -11,4 +11,3 @@ pub(super) fn limit_of(payload: &Value) -> usize {
         asked
     }
 }
-

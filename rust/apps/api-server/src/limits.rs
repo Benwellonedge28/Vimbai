@@ -22,10 +22,10 @@ use axum::http::StatusCode;
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::{Json, Router};
-use serde_json::json;
 use security_services::resource_security::{
     fairness::AdmissionGate, policy::AdmissionPolicy, rate_requirements::StartRate,
 };
+use serde_json::json;
 use tokio::{sync::Semaphore, time::Instant};
 
 /// How many requests may run at once, and how long each may take.
@@ -85,14 +85,18 @@ pub(crate) fn govern_deployed(router: Router, limits: Limits) -> Router {
 }
 
 fn govern_with_limits(
-    router: Router, limits: Limits, waiting: usize, rate: Option<NonZeroUsize>,
+    router: Router,
+    limits: Limits,
+    waiting: usize,
+    rate: Option<NonZeroUsize>,
 ) -> Router {
     // Match the executor's physical semaphore limit.
     let active = NonZeroUsize::new(limits.in_flight.clamp(1, Semaphore::MAX_PERMITS))
         .unwrap_or(NonZeroUsize::MIN);
     let waiting = waiting.min(usize::MAX - active.get());
     let duration = limits.timeout.max(Duration::from_nanos(1));
-    let policy = AdmissionPolicy::new(active, waiting, duration).expect("normalized admission limits");
+    let policy =
+        AdmissionPolicy::new(active, waiting, duration).expect("normalized admission limits");
     let state = Governed {
         permits: Arc::new(Semaphore::new(policy.active().get())),
         queue: AdmissionGate::new(policy),
@@ -120,7 +124,10 @@ fn too_slow(limit: Duration) -> Response {
 
 async fn admit(State(state): State<Governed>, request: Request, next: Next) -> Response {
     let Some(deadline) = Instant::now().checked_add(state.timeout) else {
-        return full("capacity_deadline_invalid", "the request deadline is unavailable");
+        return full(
+            "capacity_deadline_invalid",
+            "the request deadline is unavailable",
+        );
     };
     let Some(_reservation) = state.queue.reserve() else {
         return full("capacity_queue_full", "the waiting queue is full");
@@ -129,13 +136,25 @@ async fn admit(State(state): State<Governed>, request: Request, next: Next) -> R
     let _permit = match tokio::time::timeout_at(deadline, state.permits.acquire()).await {
         Ok(Ok(permit)) => permit,
         Ok(Err(_)) => return full("capacity_closed", "the door is closed"),
-        Err(_) => return full("capacity_wait_timeout", "no slot came free within the deadline"),
+        Err(_) => {
+            return full(
+                "capacity_wait_timeout",
+                "no slot came free within the deadline",
+            )
+        }
     };
     let now = Instant::now();
     if now >= deadline {
-        return full("capacity_wait_timeout", "no slot came free within the deadline");
+        return full(
+            "capacity_wait_timeout",
+            "no slot came free within the deadline",
+        );
     }
-    if state.rate.as_ref().is_some_and(|rate| !rate.try_start(now.into_std())) {
+    if state
+        .rate
+        .as_ref()
+        .is_some_and(|rate| !rate.try_start(now.into_std()))
+    {
         return (
             StatusCode::TOO_MANY_REQUESTS,
             Json(json!({ "code": "capacity_start_rate", "error": "the request start rate is exhausted" })),
@@ -168,10 +187,15 @@ mod tests {
         use tower::ServiceExt;
 
         fn request() -> Request {
-            axum::http::Request::builder().uri("/").body(Body::empty()).unwrap()
+            axum::http::Request::builder()
+                .uri("/")
+                .body(Body::empty())
+                .unwrap()
         }
         async fn bounded<T>(future: impl Future<Output = T>) -> T {
-            tokio::time::timeout(Duration::from_secs(2), future).await.unwrap()
+            tokio::time::timeout(Duration::from_secs(2), future)
+                .await
+                .unwrap()
         }
 
         let started = Arc::new(Notify::new());
@@ -189,23 +213,35 @@ mod tests {
         };
         let router = govern_with_limits(
             Router::new().route("/", route),
-            Limits { in_flight: 1, timeout: Duration::from_secs(10) }, 0, None,
+            Limits {
+                in_flight: 1,
+                timeout: Duration::from_secs(10),
+            },
+            0,
+            None,
         );
         let running = tokio::spawn(router.clone().oneshot(request()));
         bounded(started.notified()).await;
 
         let refused = bounded(router.clone().oneshot(request())).await.unwrap();
         assert_eq!(refused.status(), StatusCode::SERVICE_UNAVAILABLE);
-        let bytes = axum::body::to_bytes(refused.into_body(), 4096).await.unwrap();
+        let bytes = axum::body::to_bytes(refused.into_body(), 4096)
+            .await
+            .unwrap();
         let body: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(body["code"], "capacity_queue_full");
 
         finish.notify_one();
-        assert_eq!(bounded(running).await.unwrap().unwrap().status(), StatusCode::OK);
+        assert_eq!(
+            bounded(running).await.unwrap().unwrap().status(),
+            StatusCode::OK
+        );
         let running = tokio::spawn(router.oneshot(request()));
         bounded(started.notified()).await;
         finish.notify_one();
-        assert_eq!(bounded(running).await.unwrap().unwrap().status(), StatusCode::OK);
+        assert_eq!(
+            bounded(running).await.unwrap().unwrap().status(),
+            StatusCode::OK
+        );
     }
-
 }

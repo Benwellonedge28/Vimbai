@@ -68,7 +68,12 @@ async fn list_accounts(
     mode: LedgerReadMode,
 ) -> Response {
     if let Some(response) = crate::journal_read::protected_response(
-        &graph, &headers, mode, LedgerResource::Account, None, query.as_deref(),
+        &graph,
+        &headers,
+        mode,
+        LedgerResource::Account,
+        None,
+        query.as_deref(),
     ) {
         return response;
     }
@@ -86,7 +91,12 @@ async fn get_account(
     mode: LedgerReadMode,
 ) -> Response {
     if let Some(response) = crate::journal_read::protected_response(
-        &graph, &headers, mode, LedgerResource::Account, Some(&account_number), None,
+        &graph,
+        &headers,
+        mode,
+        LedgerResource::Account,
+        Some(&account_number),
+        None,
     ) {
         return response;
     }
@@ -139,7 +149,12 @@ async fn period_activity(
     mode: LedgerReadMode,
 ) -> Response {
     if let Some(response) = crate::journal_read::account_report_response(
-        &graph, &headers, mode, book::SnapshotReport::AccountPeriodActivity, &account_number, query.as_deref(),
+        &graph,
+        &headers,
+        mode,
+        book::SnapshotReport::AccountPeriodActivity,
+        &account_number,
+        query.as_deref(),
     ) {
         return response;
     }
@@ -165,7 +180,15 @@ pub fn post_protected_journal(
     idempotency_key: &str,
     budget: security_services::evaluation::EvaluationBudget,
 ) -> Result<Value, store::StoreError> {
-    post_protected_journal_with_limits(graph, context, authority, payload, idempotency_key, budget, None)
+    post_protected_journal_with_limits(
+        graph,
+        context,
+        authority,
+        payload,
+        idempotency_key,
+        budget,
+        None,
+    )
 }
 
 fn post_protected_journal_with_limits(
@@ -177,12 +200,25 @@ fn post_protected_journal_with_limits(
     budget: security_services::evaluation::EvaluationBudget,
     limits: Option<security_services::monetary_security::resources::JournalAmountLimits>,
 ) -> Result<Value, store::StoreError> {
-    with_journal_request(context, payload, budget, limits, "post", |posting, request, approval| {
-        let guard = security_services::ledger_security::contract::authorise_reviewed_manual_journal(
-            context, request, authority, budget, idempotency_key, approval,
-        )?;
-        book::create_protected_entry(graph, context.scope(), posting, &guard)
-    })
+    with_journal_request(
+        context,
+        payload,
+        budget,
+        limits,
+        "post",
+        |posting, request, approval| {
+            let guard =
+                security_services::ledger_security::contract::authorise_reviewed_manual_journal(
+                    context,
+                    request,
+                    authority,
+                    budget,
+                    idempotency_key,
+                    approval,
+                )?;
+            book::create_protected_entry(graph, context.scope(), posting, &guard)
+        },
+    )
 }
 
 pub(crate) fn with_journal_request<T>(
@@ -191,37 +227,56 @@ pub(crate) fn with_journal_request<T>(
     budget: security_services::evaluation::EvaluationBudget,
     limits: Option<security_services::monetary_security::resources::JournalAmountLimits>,
     action: &str,
-    use_request: impl FnOnce(&Value, &security_services::evaluation::ProtectedRequest<'_>, Option<&str>)
-        -> Result<T, store::StoreError>,
+    use_request: impl FnOnce(
+        &Value,
+        &security_services::evaluation::ProtectedRequest<'_>,
+        Option<&str>,
+    ) -> Result<T, store::StoreError>,
 ) -> Result<T, store::StoreError> {
-    use std::collections::BTreeSet;
     use security_services::{
         context::{action::Action, resource::Resource},
         evaluation::ProtectedRequest,
         monetary_security::{contract::journal_policy_total, validation::check_manual_journal},
     };
+    use std::collections::BTreeSet;
 
     check_manual_journal(payload, budget.decimal_digits, limits)?;
     let mut posting = payload.clone();
-    let fields = posting.as_object_mut()
+    let fields = posting
+        .as_object_mut()
         .ok_or_else(|| store::read::refused("protected journal command must be an object"))?;
     for (name, expected) in [("status", "posted"), ("source_module", "Manual")] {
-        if fields.get(name).is_some_and(|provided| provided.as_str() != Some(expected)) {
-            return Err(store::read::refused("protected manual journal has incompatible posting metadata"));
+        if fields
+            .get(name)
+            .is_some_and(|provided| provided.as_str() != Some(expected))
+        {
+            return Err(store::read::refused(
+                "protected manual journal has incompatible posting metadata",
+            ));
         }
         fields.insert(name.to_owned(), json!(expected));
     }
     let approval = match fields.remove("security_approval") {
         None => None,
         Some(Value::String(value)) if !value.is_empty() => Some(value),
-        Some(_) => return Err(store::read::refused("journal security approval must be an encoded signed envelope")),
+        Some(_) => {
+            return Err(store::read::refused(
+                "journal security approval must be an encoded signed envelope",
+            ))
+        }
     };
     let amount = book::protected_journal_amount(&posting)?;
     let canonical = serde_json::to_vec(&posting)
         .map_err(|_| store::read::refused("protected journal command cannot be encoded"))?;
     let attributes = serde_json::Map::from_iter([
-        ("amount".to_owned(), json!(journal_policy_total(&amount, budget.decimal_digits)?)),
-        ("entry_date".to_owned(), json!(store::read::field(&posting, "entry_date"))),
+        (
+            "amount".to_owned(),
+            json!(journal_policy_total(&amount, budget.decimal_digits)?),
+        ),
+        (
+            "entry_date".to_owned(),
+            json!(store::read::field(&posting, "entry_date")),
+        ),
         ("source_module".to_owned(), json!("Manual")),
     ]);
     let decimals = BTreeSet::from(["amount".to_owned()]);
@@ -229,8 +284,14 @@ pub(crate) fn with_journal_request<T>(
         .map_err(|error| store::read::refused(error.code()))?;
     let action = Action::new(action.into()).map_err(|error| store::read::refused(error.code()))?;
     let request = ProtectedRequest::from_executor(
-        "journal", &resource, &action, &canonical, &attributes, &decimals,
-    ).map_err(|error| store::read::refused(error.code()))?;
+        "journal",
+        &resource,
+        &action,
+        &canonical,
+        &attributes,
+        &decimals,
+    )
+    .map_err(|error| store::read::refused(error.code()))?;
     use_request(&posting, &request, approval.as_deref())
 }
 
@@ -256,7 +317,11 @@ async fn create_entry(
                 Ok(scope) => scope,
                 Err(response) => return *response,
             };
-            answer(book::create_entry(graph.as_ref(), &scope, &body_of(payload)))
+            answer(book::create_entry(
+                graph.as_ref(),
+                &scope,
+                &body_of(payload),
+            ))
         }
         Ok(JournalMode::Protected(trust)) => {
             post_with_trusted_authority(&graph, &headers, book_id, &body_of(payload), &trust)
@@ -272,12 +337,15 @@ fn post_with_trusted_authority(
     payload: &Value,
     trust: &crate::journal_trust::JournalTrust,
 ) -> Response {
-    let (context, key) = match crate::journal_workflow::trusted_journal_admission(graph, headers, book_id) {
-        Ok(admission) => admission,
-        Err(response) => return *response,
-    };
+    let (context, key) =
+        match crate::journal_workflow::trusted_journal_admission(graph, headers, book_id) {
+            Ok(admission) => admission,
+            Err(response) => return *response,
+        };
     if store::read::field(payload, "status") != "posted" {
-        return answer(Err(store::read::refused("protected manual journal requires explicit posted status")));
+        return answer(Err(store::read::refused(
+            "protected manual journal requires explicit posted status",
+        )));
     }
     let authority = match trust.load(graph.as_ref(), &context) {
         Ok(authority) => authority,
@@ -285,7 +353,13 @@ fn post_with_trusted_authority(
         Err(_) => return answer(Err(crate::journal_trust::unavailable())),
     };
     answer(post_protected_journal_with_limits(
-        graph.as_ref(), &context, &authority, payload, key, trust.evaluation_budget, Some(trust.journal_amount_limits),
+        graph.as_ref(),
+        &context,
+        &authority,
+        payload,
+        key,
+        trust.evaluation_budget,
+        Some(trust.journal_amount_limits),
     ))
 }
 
@@ -296,7 +370,12 @@ async fn list_entries(
     mode: LedgerReadMode,
 ) -> Response {
     if let Some(response) = crate::journal_read::protected_response(
-        &graph, &headers, mode, LedgerResource::Journal, None, query.as_deref(),
+        &graph,
+        &headers,
+        mode,
+        LedgerResource::Journal,
+        None,
+        query.as_deref(),
     ) {
         return response;
     }
@@ -318,7 +397,12 @@ async fn get_entry(
     mode: LedgerReadMode,
 ) -> Response {
     if let Some(response) = crate::journal_read::protected_response(
-        &graph, &headers, mode, LedgerResource::Journal, Some(&entry_id), None,
+        &graph,
+        &headers,
+        mode,
+        LedgerResource::Journal,
+        Some(&entry_id),
+        None,
     ) {
         return response;
     }
@@ -388,7 +472,8 @@ async fn reverse_entry(
         Ok(book_id) => book_id,
         Err(error) => return answer(Err(error)),
     };
-    let mode = mode.map(|axum::Extension(mode)| Ok(mode))
+    let mode = mode
+        .map(|axum::Extension(mode)| Ok(mode))
         .unwrap_or_else(|| journal_trust::mode(graph.as_ref(), book_id));
     match mode {
         Ok(JournalMode::Legacy) => {
@@ -396,32 +481,63 @@ async fn reverse_entry(
                 Ok(scope) => scope,
                 Err(response) => return *response,
             };
-            let corrected = payload.as_ref().and_then(|Json(body)| body.get("entry_date")).and_then(Value::as_str);
-            answer(book::reverse_entry(graph.as_ref(), &scope, &entry_id, corrected))
+            let corrected = payload
+                .as_ref()
+                .and_then(|Json(body)| body.get("entry_date"))
+                .and_then(Value::as_str);
+            answer(book::reverse_entry(
+                graph.as_ref(),
+                &scope,
+                &entry_id,
+                corrected,
+            ))
         }
         Ok(JournalMode::Protected(trust)) => {
-            let (context, key) = match crate::journal_workflow::trusted_journal_admission(&graph, &headers, book_id) {
-                Ok(admission) => admission,
-                Err(response) => return *response,
-            };
+            let (context, key) =
+                match crate::journal_workflow::trusted_journal_admission(&graph, &headers, book_id)
+                {
+                    Ok(admission) => admission,
+                    Err(response) => return *response,
+                };
             answer((|| {
                 let authority = trust.load(graph.as_ref(), &context)?;
                 let payload = body_of(payload);
-                let fields = payload.as_object()
+                let fields = payload
+                    .as_object()
                     .filter(|fields| fields.keys().all(|key| key == "entry_date"))
-                    .ok_or_else(|| store::read::refused("journal reversal only accepts an optional entry_date"))?;
-                let corrected = fields.get("entry_date").map(|date| {
-                    date.as_str().map(str::trim).filter(|date| !date.is_empty())
-                        .ok_or_else(|| store::read::refused("journal reversal entry_date must be a date"))
-                }).transpose()?;
-                security_services::ledger_security::verification::require_reversal_lookup(&context, &authority)?;
+                    .ok_or_else(|| {
+                        store::read::refused("journal reversal only accepts an optional entry_date")
+                    })?;
+                let corrected = fields
+                    .get("entry_date")
+                    .map(|date| {
+                        date.as_str()
+                            .map(str::trim)
+                            .filter(|date| !date.is_empty())
+                            .ok_or_else(|| {
+                                store::read::refused("journal reversal entry_date must be a date")
+                            })
+                    })
+                    .transpose()?;
+                security_services::ledger_security::verification::require_reversal_lookup(
+                    &context, &authority,
+                )?;
                 let reversal = book::prepare_protected_reversal(
-                    graph.as_ref(), context.scope(), &entry_id, corrected,
+                    graph.as_ref(),
+                    context.scope(),
+                    &entry_id,
+                    corrected,
                 )?;
-                let guard = security_services::ledger_security::reversal_requirements::authorise_reversal(
-                    &context, &authority, reversal.target(), reversal.posting(), reversal.debit_total(),
-                    trust.evaluation_budget, key,
-                )?;
+                let guard =
+                    security_services::ledger_security::reversal_requirements::authorise_reversal(
+                        &context,
+                        &authority,
+                        reversal.target(),
+                        reversal.posting(),
+                        reversal.debit_total(),
+                        trust.evaluation_budget,
+                        key,
+                    )?;
                 book::commit_protected_reversal(graph.as_ref(), context.scope(), &reversal, &guard)
             })())
         }
@@ -430,9 +546,14 @@ async fn reverse_entry(
 }
 
 async fn integrity(
-    State(graph): GraphState, headers: HeaderMap, mode: LedgerReadMode, RawQuery(query): RawQuery,
+    State(graph): GraphState,
+    headers: HeaderMap,
+    mode: LedgerReadMode,
+    RawQuery(query): RawQuery,
 ) -> Response {
-    if let Some(response) = crate::journal_read::integrity_response(&graph, &headers, mode, query.as_deref()) {
+    if let Some(response) =
+        crate::journal_read::integrity_response(&graph, &headers, mode, query.as_deref())
+    {
         return response;
     }
     let scope = match scope_of(&headers) {
@@ -443,13 +564,19 @@ async fn integrity(
 }
 
 async fn checkpoint_candidate(
-    State(graph): GraphState, headers: HeaderMap, mode: LedgerReadMode, RawQuery(query): RawQuery,
+    State(graph): GraphState,
+    headers: HeaderMap,
+    mode: LedgerReadMode,
+    RawQuery(query): RawQuery,
 ) -> Response {
     crate::journal_read::checkpoint_candidate_response(&graph, &headers, mode, query.as_deref())
 }
 
 async fn recovery_readiness(
-    State(graph): GraphState, headers: HeaderMap, mode: LedgerReadMode, RawQuery(query): RawQuery,
+    State(graph): GraphState,
+    headers: HeaderMap,
+    mode: LedgerReadMode,
+    RawQuery(query): RawQuery,
 ) -> Response {
     crate::journal_read::recovery_readiness_response(&graph, &headers, mode, query.as_deref())
 }
@@ -706,7 +833,13 @@ async fn close_period(
     headers: HeaderMap,
     Json(payload): Json<Value>,
 ) -> Response {
-    change_period(graph, mode, headers, payload, store::protected_period::PeriodOperation::Close)
+    change_period(
+        graph,
+        mode,
+        headers,
+        payload,
+        store::protected_period::PeriodOperation::Close,
+    )
 }
 
 fn change_period(
@@ -723,7 +856,8 @@ fn change_period(
         Ok(book_id) => book_id,
         Err(error) => return answer(Err(error)),
     };
-    let mode = mode.map(|axum::Extension(mode)| Ok(mode))
+    let mode = mode
+        .map(|axum::Extension(mode)| Ok(mode))
         .unwrap_or_else(|| journal_trust::mode(graph.as_ref(), book_id));
     match mode {
         Ok(JournalMode::Legacy) => {
@@ -737,15 +871,23 @@ fn change_period(
             })
         }
         Ok(JournalMode::Protected(trust)) => {
-            let (context, key) = match crate::journal_workflow::trusted_journal_admission(&graph, &headers, book_id) {
-                Ok(admission) => admission,
-                Err(response) => return *response,
-            };
+            let (context, key) =
+                match crate::journal_workflow::trusted_journal_admission(&graph, &headers, book_id)
+                {
+                    Ok(admission) => admission,
+                    Err(response) => return *response,
+                };
             answer((|| {
                 let authority = trust.load(graph.as_ref(), &context)?;
                 let fields = periods::prepare_protected_change(operation, &payload)?;
                 security_services::enforcement::integration::ledger::execute_period_change(
-                    graph.as_ref(), &context, &authority, operation, &fields, trust.evaluation_budget, key,
+                    graph.as_ref(),
+                    &context,
+                    &authority,
+                    operation,
+                    &fields,
+                    trust.evaluation_budget,
+                    key,
                 )
             })())
         }
@@ -896,14 +1038,25 @@ async fn reopen_period(
     headers: HeaderMap,
     Json(payload): Json<Value>,
 ) -> Response {
-    change_period(graph, mode, headers, payload, store::protected_period::PeriodOperation::Reopen)
+    change_period(
+        graph,
+        mode,
+        headers,
+        payload,
+        store::protected_period::PeriodOperation::Reopen,
+    )
 }
 
 /// `GET /accounting/closed-periods/`: the months closed, and the day the open books begin.
 async fn closed_periods(
-    State(graph): GraphState, headers: HeaderMap, mode: LedgerReadMode, RawQuery(query): RawQuery,
+    State(graph): GraphState,
+    headers: HeaderMap,
+    mode: LedgerReadMode,
+    RawQuery(query): RawQuery,
 ) -> Response {
-    if let Some(response) = crate::journal_read::closed_period_response(&graph, &headers, mode, query.as_deref()) {
+    if let Some(response) =
+        crate::journal_read::closed_period_response(&graph, &headers, mode, query.as_deref())
+    {
         return response;
     }
     let scope = match scope_of(&headers) {
@@ -921,7 +1074,12 @@ async fn ledger(
     mode: LedgerReadMode,
 ) -> Response {
     if let Some(response) = crate::journal_read::account_report_response(
-        &graph, &headers, mode, book::SnapshotReport::AccountLedger, &account_number, query.as_deref(),
+        &graph,
+        &headers,
+        mode,
+        book::SnapshotReport::AccountLedger,
+        &account_number,
+        query.as_deref(),
     ) {
         return response;
     }
@@ -949,7 +1107,12 @@ async fn account_postings(
     mode: LedgerReadMode,
 ) -> Response {
     if let Some(response) = crate::journal_read::account_report_response(
-        &graph, &headers, mode, book::SnapshotReport::AccountPostings, &account_number, query.as_deref(),
+        &graph,
+        &headers,
+        mode,
+        book::SnapshotReport::AccountPostings,
+        &account_number,
+        query.as_deref(),
     ) {
         return response;
     }
@@ -976,7 +1139,11 @@ async fn general_ledger(
     mode: LedgerReadMode,
 ) -> Response {
     if let Some(response) = crate::journal_read::report_response(
-        &graph, &headers, mode, book::SnapshotReport::GeneralLedger, query.as_deref(),
+        &graph,
+        &headers,
+        mode,
+        book::SnapshotReport::GeneralLedger,
+        query.as_deref(),
     ) {
         return response;
     }
@@ -998,7 +1165,11 @@ async fn trial_balance(
     mode: LedgerReadMode,
 ) -> Response {
     if let Some(response) = crate::journal_read::report_response(
-        &graph, &headers, mode, book::SnapshotReport::TrialBalance, query.as_deref(),
+        &graph,
+        &headers,
+        mode,
+        book::SnapshotReport::TrialBalance,
+        query.as_deref(),
     ) {
         return response;
     }
@@ -1020,7 +1191,11 @@ async fn income_statement(
     mode: LedgerReadMode,
 ) -> Response {
     if let Some(response) = crate::journal_read::report_response(
-        &graph, &headers, mode, book::SnapshotReport::IncomeStatement, query.as_deref(),
+        &graph,
+        &headers,
+        mode,
+        book::SnapshotReport::IncomeStatement,
+        query.as_deref(),
     ) {
         return response;
     }
@@ -1041,7 +1216,13 @@ async fn cash_flow(
     RawQuery(query): RawQuery,
     mode: LedgerReadMode,
 ) -> Response {
-    if let Some(response) = crate::journal_read::report_response(&graph, &headers, mode, book::SnapshotReport::CashFlow, query.as_deref()) {
+    if let Some(response) = crate::journal_read::report_response(
+        &graph,
+        &headers,
+        mode,
+        book::SnapshotReport::CashFlow,
+        query.as_deref(),
+    ) {
         return response;
     }
     let scope = match scope_of(&headers) {
@@ -1062,7 +1243,11 @@ async fn balance_sheet(
     mode: LedgerReadMode,
 ) -> Response {
     if let Some(response) = crate::journal_read::report_response(
-        &graph, &headers, mode, book::SnapshotReport::BalanceSheet, query.as_deref(),
+        &graph,
+        &headers,
+        mode,
+        book::SnapshotReport::BalanceSheet,
+        query.as_deref(),
     ) {
         return response;
     }
@@ -1811,24 +1996,34 @@ async fn create_reconciliation(
         Ok(book) => book,
         Err(error) => return answer(Err(error)),
     };
-    let mode = mode.map(|axum::Extension(mode)| Ok(mode))
+    let mode = mode
+        .map(|axum::Extension(mode)| Ok(mode))
         .unwrap_or_else(|| journal_trust::mode(graph.as_ref(), book));
     let payload = body_of(payload);
     match mode {
         Ok(JournalMode::Protected(trust)) => {
-            let (context, key) = match crate::journal_workflow::trusted_journal_admission(&graph, &headers, book) {
-                Ok(admission) => admission,
-                Err(response) => return *response,
-            };
+            let (context, key) =
+                match crate::journal_workflow::trusted_journal_admission(&graph, &headers, book) {
+                    Ok(admission) => admission,
+                    Err(response) => return *response,
+                };
             let mut response = answer((|| {
                 let authority = trust.load(graph.as_ref(), &context)?;
                 security_services::enforcement::integration::application::save_bank_reconciliation(
-                    graph.as_ref(), &context, &authority, &payload, key, trust.ledger_report_budget,
-                    trust.evaluation_budget, trust.ledger_report_work_limit, papers::protected_bank_reconciliation,
+                    graph.as_ref(),
+                    &context,
+                    &authority,
+                    &payload,
+                    key,
+                    trust.ledger_report_budget,
+                    trust.evaluation_budget,
+                    trust.ledger_report_work_limit,
+                    papers::protected_bank_reconciliation,
                 )
             })());
             response.headers_mut().insert(
-                axum::http::header::CACHE_CONTROL, axum::http::HeaderValue::from_static("no-store"),
+                axum::http::header::CACHE_CONTROL,
+                axum::http::HeaderValue::from_static("no-store"),
             );
             response
         }
@@ -1837,7 +2032,11 @@ async fn create_reconciliation(
                 Ok(scope) => scope,
                 Err(response) => return *response,
             };
-            answer(papers::create_bank_reconciliation(graph.as_ref(), &scope, &payload))
+            answer(papers::create_bank_reconciliation(
+                graph.as_ref(),
+                &scope,
+                &payload,
+            ))
         }
         Err(error) => answer(Err(error)),
     }
@@ -1849,7 +2048,9 @@ async fn list_reconciliations(
     RawQuery(query): RawQuery,
     mode: LedgerReadMode,
 ) -> Response {
-    if let Some(response) = crate::journal_read::reconciliation_response(&graph, &headers, mode, None, query.as_deref()) {
+    if let Some(response) =
+        crate::journal_read::reconciliation_response(&graph, &headers, mode, None, query.as_deref())
+    {
         return response;
     }
     let scope = match scope_of(&headers) {
@@ -1870,7 +2071,13 @@ async fn latest_reconciliation(
     mode: LedgerReadMode,
     RawQuery(query): RawQuery,
 ) -> Response {
-    if let Some(response) = crate::journal_read::reconciliation_response(&graph, &headers, mode, Some(&bank_account), query.as_deref()) {
+    if let Some(response) = crate::journal_read::reconciliation_response(
+        &graph,
+        &headers,
+        mode,
+        Some(&bank_account),
+        query.as_deref(),
+    ) {
         return response;
     }
     let scope = match scope_of(&headers) {
@@ -2132,8 +2339,14 @@ pub fn router(graph: GraphHandle) -> Router {
                 post(reverse_entry),
             )
             .route(&format!("{prefix}/ledger/integrity"), get(integrity))
-            .route(&format!("{prefix}/ledger/checkpoint-candidate"), get(checkpoint_candidate))
-            .route(&format!("{prefix}/ledger/recovery-readiness"), get(recovery_readiness))
+            .route(
+                &format!("{prefix}/ledger/checkpoint-candidate"),
+                get(checkpoint_candidate),
+            )
+            .route(
+                &format!("{prefix}/ledger/recovery-readiness"),
+                get(recovery_readiness),
+            )
             // what the tax posted over a period adds up to, and whether the Book holds a tax account at all
             .route(&format!("{prefix}/tax"), get(tax_due))
             // each tax's own account: what it was owed, what it charged and took back, and what was paid over

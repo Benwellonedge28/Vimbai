@@ -5,10 +5,7 @@ use std::{fs::File, io::Read, path::Path};
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use p256::{
-    ecdsa::{
-        signature::Signer,
-        Signature, SigningKey, VerifyingKey,
-    },
+    ecdsa::{signature::Signer, Signature, SigningKey, VerifyingKey},
     elliptic_curve::zeroize::Zeroizing,
     pkcs8::DecodePrivateKey,
 };
@@ -36,7 +33,9 @@ impl ApprovalSigner {
 
     pub(crate) fn from_reader(input: impl Read) -> Result<Self, StoreError> {
         let mut bytes = Zeroizing::new(Vec::new());
-        input.take(MAX_KEY_BYTES + 1).read_to_end(&mut bytes)
+        input
+            .take(MAX_KEY_BYTES + 1)
+            .read_to_end(&mut bytes)
             .map_err(|_| signer_unavailable())?;
         if bytes.len() as u64 > MAX_KEY_BYTES {
             return Err(signer_unavailable());
@@ -48,7 +47,11 @@ impl ApprovalSigner {
 
     /// Bind the exact document bytes to the Book key.
     pub(crate) fn sign(&self, document: &Value) -> Result<Value, StoreError> {
-        self.sign_for(self.0.verifying_key(), DocumentPurpose::ApprovalReceipt, document)
+        self.sign_for(
+            self.0.verifying_key(),
+            DocumentPurpose::ApprovalReceipt,
+            document,
+        )
     }
 
     pub(crate) fn matches_key(&self, expected: &VerifyingKey) -> bool {
@@ -56,11 +59,12 @@ impl ApprovalSigner {
     }
 
     pub(crate) fn sign_for(
-        &self, expected: &VerifyingKey, purpose: DocumentPurpose, document: &Value,
+        &self,
+        expected: &VerifyingKey,
+        purpose: DocumentPurpose,
+        document: &Value,
     ) -> Result<Value, StoreError> {
-        if !self.matches_key(expected)
-            || document["kind"].as_str() != Some(purpose.kind())
-        {
+        if !self.matches_key(expected) || document["kind"].as_str() != Some(purpose.kind()) {
             return Err(signer_unavailable());
         }
         let algorithm = algorithm_policy::required_signature(purpose).wire_name();

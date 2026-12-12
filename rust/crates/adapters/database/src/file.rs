@@ -124,12 +124,19 @@ impl Graph for FileGraph {
         Ok(rows)
     }
 
-    fn store_create_totp_session(&self, write: crate::totp_session::TotpSessionWrite<'_>) -> Result<(), StoreError> {
-        let _writer = self.writing.lock().expect("the write lock is never poisoned");
+    fn store_create_totp_session(
+        &self,
+        write: crate::totp_session::TotpSessionWrite<'_>,
+    ) -> Result<(), StoreError> {
+        let _writer = self
+            .writing
+            .lock()
+            .expect("the write lock is never poisoned");
         let staged = MemoryGraph::new();
         staged.restore(&self.held.snapshot());
-        let deadline = u64::try_from(write.challenge_expires_at)
-            .map_err(|_| StoreError::Forbidden("TOTP authentication challenge is no longer valid".into()))?;
+        let deadline = u64::try_from(write.challenge_expires_at).map_err(|_| {
+            StoreError::Forbidden("TOTP authentication challenge is no longer valid".into())
+        })?;
         staged.store_create_totp_session(write)?;
         let snapshot = staged.snapshot();
         self.write_out(&snapshot, Some(deadline))?;

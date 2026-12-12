@@ -103,7 +103,12 @@ fn fingerprint(method: &Method, path: &str, body: &[u8]) -> String {
     )
 }
 
-async fn relevant(graph: GraphHandle, mut request: Request, next: Next, bind_query: bool) -> Response {
+async fn relevant(
+    graph: GraphHandle,
+    mut request: Request,
+    next: Next,
+    bind_query: bool,
+) -> Response {
     use crate::journal_trust::{self, JournalMode};
     if let Some(book) = crate::protected_sharing::invitation_book(&request) {
         // Route extraction resolves encoded IDs. Leave those to the handler's authority check.

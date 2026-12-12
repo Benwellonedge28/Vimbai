@@ -12,9 +12,12 @@ use crate::cryptographic_policy::{
 /// Verify an approval receipt against an independently supplied P-256 SPKI DER public key.
 /// The returned payload is the signed document. Callers can match its Book, policy and revision.
 pub fn verify_receipt(trusted_public_key: &[u8], receipt: &Value) -> Result<Value, StoreError> {
-    verify_document(trusted_public_key, receipt, DocumentPurpose::ApprovalReceipt).map_err(|_| {
-        StoreError::Invalid("policy approval receipt could not be verified".into())
-    })
+    verify_document(
+        trusted_public_key,
+        receipt,
+        DocumentPurpose::ApprovalReceipt,
+    )
+    .map_err(|_| StoreError::Invalid("policy approval receipt could not be verified".into()))
 }
 
 pub(crate) fn verify_document(
@@ -39,7 +42,8 @@ pub(crate) fn verify_with_key(
     let payload = envelope["payload"].as_str().ok_or_else(invalid)?;
     let encoded = envelope["signature"].as_str().ok_or_else(invalid)?;
     let signature = signature_requirements::decode_es256(encoded)?;
-    key.verify(payload.as_bytes(), &signature).map_err(|_| invalid())?;
+    key.verify(payload.as_bytes(), &signature)
+        .map_err(|_| invalid())?;
     let document: Value = serde_json::from_str(payload).map_err(|_| invalid())?;
     if document["kind"] != purpose.kind() {
         return Err(invalid());

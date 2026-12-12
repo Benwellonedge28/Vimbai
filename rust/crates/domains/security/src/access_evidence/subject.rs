@@ -1,7 +1,10 @@
 //! Keep the evaluated synthetic subject separate from the authenticated actor.
 
 use serde_json::Value;
-use vimbai_store::{read::{refused, text}, StoreError};
+use vimbai_store::{
+    read::{refused, text},
+    StoreError,
+};
 
 pub(crate) fn simulated_user(request: &Value) -> Result<String, StoreError> {
     let subject = text(request, "user_id");

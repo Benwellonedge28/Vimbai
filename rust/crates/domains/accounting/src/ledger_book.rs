@@ -52,8 +52,10 @@ use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
 use vimbai_store::read::{field, flag, optional, or_default, refused, text};
 use vimbai_store::read::{journal_amount, money_or_nothing};
 use vimbai_store::{
-    created_record, journal_reversal::JournalReversalTarget, journal_security::JournalSecurityGuard, BookScope, Graph, Records, StoreError, CASH_BANK_ACCOUNT, JOURNAL_DRAFT,
-    JOURNAL_DRAFT_LINE, JOURNAL_ENTRY, JOURNAL_LINE, LEDGER_ACCOUNT,
+    created_record, journal_reversal::JournalReversalTarget,
+    journal_security::JournalSecurityGuard, BookScope, Graph, Records, StoreError,
+    CASH_BANK_ACCOUNT, JOURNAL_DRAFT, JOURNAL_DRAFT_LINE, JOURNAL_ENTRY, JOURNAL_LINE,
+    LEDGER_ACCOUNT,
 };
 
 /// The source modules whose reference numbers the service keeps unique.
@@ -431,7 +433,11 @@ fn activity_bounds(query: &Value) -> Result<(String, String), StoreError> {
     Ok((from, until))
 }
 
-fn period_activity_from(account: &Value, journals: &[Value], query: &Value) -> Result<Value, StoreError> {
+fn period_activity_from(
+    account: &Value,
+    journals: &[Value],
+    query: &Value,
+) -> Result<Value, StoreError> {
     let (from, until) = activity_bounds(query)?;
     let rows = movements(
         journals,
@@ -692,7 +698,10 @@ pub fn create_entry<G: Graph + ?Sized>(
 
 /// Derive the debit total from the same exact validation used when writing the journal.
 pub fn protected_journal_amount(payload: &Value) -> Result<Money, StoreError> {
-    validated_lines(payload)?.iter().map(|line| journal_amount(line, "debit")).sum()
+    validated_lines(payload)?
+        .iter()
+        .map(|line| journal_amount(line, "debit"))
+        .sum()
 }
 
 /// Commit a manual journal after matching the guarded command.
@@ -702,10 +711,15 @@ pub fn create_protected_entry<G: Graph + ?Sized>(
     payload: &Value,
     security: &JournalSecurityGuard,
 ) -> Result<Value, StoreError> {
-    if field(payload, "status") != "posted" || field(payload, "source_module") != "Manual"
-        || payload.get("reverses_entry_id").is_some_and(|value| !value.is_null())
+    if field(payload, "status") != "posted"
+        || field(payload, "source_module") != "Manual"
+        || payload
+            .get("reverses_entry_id")
+            .is_some_and(|value| !value.is_null())
     {
-        return Err(refused("protected manual journals require a posted, non-reversal command"));
+        return Err(refused(
+            "protected manual journals require a posted, non-reversal command",
+        ));
     }
     let command = serde_json::to_vec(payload)
         .map_err(|_| refused("protected journal command cannot be encoded"))?;
@@ -735,17 +749,24 @@ fn recover_protected_entry(
     entry["lines"] = json!(lines);
     let id = field(&entry, "id");
     let stamp = compute_entry_hash(field(&entry, "prev_hash"), &entry_payload(id, &entry))
-        .map_err(|_| StoreError::Conflict("protected journal has an invalid integrity stamp".into()))?;
+        .map_err(|_| {
+            StoreError::Conflict("protected journal has an invalid integrity stamp".into())
+        })?;
     if stamp != field(&entry, "entry_hash") {
-        return Err(StoreError::Conflict("protected journal contents changed after posting".into()));
+        return Err(StoreError::Conflict(
+            "protected journal contents changed after posting".into(),
+        ));
     }
-    entry["lines"] = json!(lines.iter().map(|line| json!({
-        "account_number": field(line, "account_number"),
-        "debit": field(line, "debit"),
-        "credit": field(line, "credit"),
-        "description": field(line, "description"),
-        "side": field(line, "side"),
-    })).collect::<Vec<_>>());
+    entry["lines"] = json!(lines
+        .iter()
+        .map(|line| json!({
+            "account_number": field(line, "account_number"),
+            "debit": field(line, "debit"),
+            "credit": field(line, "credit"),
+            "description": field(line, "description"),
+            "side": field(line, "side"),
+        }))
+        .collect::<Vec<_>>());
     Ok(Some(entry))
 }
 
@@ -886,7 +907,13 @@ fn write_posting<G: Graph + ?Sized>(
         };
     }
     let saved = if let Some(security) = security {
-        journal.append_protected_journal(scope, &body_without_lines, &held, unique_reference, security)?
+        journal.append_protected_journal(
+            scope,
+            &body_without_lines,
+            &held,
+            unique_reference,
+            security,
+        )?
     } else if let Some(draft) = draft {
         journal.promote_journal_draft(scope, draft, &body_without_lines, &held, unique_reference)?
     } else {
@@ -1093,21 +1120,39 @@ pub fn account_postings<G: Graph + ?Sized>(
 }
 
 /// Produce one account's bounded page from the already scoped posted journal snapshot.
-fn account_posting_page(journals: &[Value], account: &str, query: &Value) -> Result<Value, StoreError> {
-    let limit = query["limit"].as_u64().and_then(|limit| usize::try_from(limit).ok())
-        .filter(|limit| *limit > 0).ok_or_else(|| refused("account posting limit is required"))?;
+fn account_posting_page(
+    journals: &[Value],
+    account: &str,
+    query: &Value,
+) -> Result<Value, StoreError> {
+    let limit = query["limit"]
+        .as_u64()
+        .and_then(|limit| usize::try_from(limit).ok())
+        .filter(|limit| *limit > 0)
+        .ok_or_else(|| refused("account posting limit is required"))?;
     let mut rows = Vec::new();
     for entry in journals {
-        let lines = entry["lines"].as_array().ok_or_else(|| refused("account posting snapshot is incomplete"))?;
-        rows.extend(lines.iter().filter(|line| field(line, "account_number") == account).map(|line| (entry, line)));
+        let lines = entry["lines"]
+            .as_array()
+            .ok_or_else(|| refused("account posting snapshot is incomplete"))?;
+        rows.extend(
+            lines
+                .iter()
+                .filter(|line| field(line, "account_number") == account)
+                .map(|line| (entry, line)),
+        );
     }
     rows.sort_by(|(entry_a, line_a), (entry_b, line_b)| {
-        field(entry_b, "entry_date").cmp(field(entry_a, "entry_date"))
+        field(entry_b, "entry_date")
+            .cmp(field(entry_a, "entry_date"))
             .then(field(line_b, "id").cmp(field(line_a, "id")))
     });
     let start = match optional(query, "after_id") {
-        Some(cursor) => rows.iter().position(|(_, line)| field(line, "id") == cursor)
-            .map(|position| position + 1).ok_or_else(|| refused("account posting cursor is outside the snapshot"))?,
+        Some(cursor) => rows
+            .iter()
+            .position(|(_, line)| field(line, "id") == cursor)
+            .map(|position| position + 1)
+            .ok_or_else(|| refused("account posting cursor is outside the snapshot"))?,
         None => 0,
     };
     let remaining = &rows[start..];
@@ -1126,7 +1171,10 @@ fn account_posting_page(journals: &[Value], account: &str, query: &Value) -> Res
             "debit": wire(&debit), "credit": wire(&credit),
         }));
     }
-    let next = postings.last().filter(|_| has_more).map(|last| field(last, "id"));
+    let next = postings
+        .last()
+        .filter(|_| has_more)
+        .map(|last| field(last, "id"));
     Ok(json!({
         "account_number": account, "postings": postings, "total_debit": wire(&debit_total),
         "total_credit": wire(&credit_total), "has_more": has_more, "next_after_id": next,
@@ -1274,7 +1322,15 @@ pub(crate) fn write_reversal<G: Graph + ?Sized>(
     receipt: Option<vimbai_store::PostingReceipt>,
 ) -> Result<Value, StoreError> {
     let posting = reversal_posting(original, corrected)?;
-    write_posting(graph, scope, &posting, None, Some(field(original, "id")), receipt, None)
+    write_posting(
+        graph,
+        scope,
+        &posting,
+        None,
+        Some(field(original, "id")),
+        receipt,
+        None,
+    )
 }
 
 /// Exact, verified original and complete inverse posting prepared by accounting.
@@ -1299,33 +1355,55 @@ impl PreparedReversal {
 }
 
 pub fn prepare_protected_reversal<G: Graph + ?Sized>(
-    graph: &G, scope: &BookScope, entry_id: &str, corrected: Option<&str>,
+    graph: &G,
+    scope: &BookScope,
+    entry_id: &str,
+    corrected: Option<&str>,
 ) -> Result<PreparedReversal, StoreError> {
-    let mut original = Records::new(graph, JOURNAL_ENTRY)
-        .get_with_children(scope, entry_id, JOURNAL_LINE)?;
+    let mut original =
+        Records::new(graph, JOURNAL_ENTRY).get_with_children(scope, entry_id, JOURNAL_LINE)?;
     let mut lines = entry_lines(&original);
-    if lines.iter().any(|line| !line["debit"].is_string() || !line["credit"].is_string()) {
-        return Err(StoreError::Conflict("original journal requires exact amount verification".into()));
+    if lines
+        .iter()
+        .any(|line| !line["debit"].is_string() || !line["credit"].is_string())
+    {
+        return Err(StoreError::Conflict(
+            "original journal requires exact amount verification".into(),
+        ));
     }
     lines.sort_by_key(|line| line["line_no"].as_u64());
     original["lines"] = json!(lines);
-    let stamp = compute_entry_hash(field(&original, "prev_hash"), &entry_payload(entry_id, &original))
-        .map_err(|_| StoreError::Conflict("original journal cannot be verified for reversal".into()))?;
+    let stamp = compute_entry_hash(
+        field(&original, "prev_hash"),
+        &entry_payload(entry_id, &original),
+    )
+    .map_err(|_| StoreError::Conflict("original journal cannot be verified for reversal".into()))?;
     if stamp != field(&original, "entry_hash") {
-        return Err(StoreError::Conflict("original journal cannot be verified for reversal".into()));
+        return Err(StoreError::Conflict(
+            "original journal cannot be verified for reversal".into(),
+        ));
     }
 
     let target = JournalReversalTarget::from_verified_entry(&original)?;
     let posting = reversal_posting(&original, corrected)?;
     if super::periods::month_of(field(&posting, "entry_date")).is_none() {
-        return Err(refused("a protected reversal requires a valid accounting date"));
+        return Err(refused(
+            "a protected reversal requires a valid accounting date",
+        ));
     }
     let debit_total = protected_journal_amount(&posting)?;
-    Ok(PreparedReversal { target, posting, debit_total })
+    Ok(PreparedReversal {
+        target,
+        posting,
+        debit_total,
+    })
 }
 
 pub fn commit_protected_reversal<G: Graph + ?Sized>(
-    graph: &G, scope: &BookScope, reversal: &PreparedReversal, security: &JournalSecurityGuard,
+    graph: &G,
+    scope: &BookScope,
+    reversal: &PreparedReversal,
+    security: &JournalSecurityGuard,
 ) -> Result<Value, StoreError> {
     let posting = reversal.posting();
     let target = reversal.target();
@@ -1333,8 +1411,19 @@ pub fn commit_protected_reversal<G: Graph + ?Sized>(
     if let Some(previous) = recover_protected_entry(graph, scope, security)? {
         return Ok(previous);
     }
-    let result = write_posting(graph, scope, posting, None, Some(target.entry_id()), None, Some(security));
-    if matches!(&result, Err(StoreError::Conflict(_) | StoreError::Invalid(_))) {
+    let result = write_posting(
+        graph,
+        scope,
+        posting,
+        None,
+        Some(target.entry_id()),
+        None,
+        Some(security),
+    );
+    if matches!(
+        &result,
+        Err(StoreError::Conflict(_) | StoreError::Invalid(_))
+    ) {
         // A concurrent identical request can consume the original reference before this write starts.
         if let Some(previous) = recover_protected_entry(graph, scope, security)? {
             return Ok(previous);
@@ -1446,7 +1535,10 @@ pub fn verify_journal_snapshot(entries: Vec<Value>) -> Value {
 }
 
 /// Return a prefix head only if the complete journal passes the existing chain verifier.
-pub fn verify_journal_snapshot_at(entries: Vec<Value>, prefix_count: Option<usize>) -> (Value, Option<String>) {
+pub fn verify_journal_snapshot_at(
+    entries: Vec<Value>,
+    prefix_count: Option<usize>,
+) -> (Value, Option<String>) {
     let chain = in_chain_order(entries);
     let mut digests = Vec::new();
     let mut legacy_stamped = Vec::new();
@@ -1493,20 +1585,25 @@ pub fn verify_journal_snapshot_at(entries: Vec<Value>, prefix_count: Option<usiz
             if count == 0 {
                 Some(GENESIS_HASH.to_owned())
             } else {
-                chain.get(count - 1).map(|entry| field(entry, "entry_hash").to_owned())
+                chain
+                    .get(count - 1)
+                    .map(|entry| field(entry, "entry_hash").to_owned())
             }
         })
     } else {
         None
     };
-    (json!({
-        "valid": report.valid,
-        "entries_checked": report.entries_checked,
-        "head_hash": report.head_hash,
-        "errors": report.errors,
-        // entries intact but stamped under the older rendering; they verify, they are just older
-        "legacy_stamped": legacy_stamped,
-    }), prefix_head)
+    (
+        json!({
+            "valid": report.valid,
+            "entries_checked": report.entries_checked,
+            "head_hash": report.head_hash,
+            "errors": report.errors,
+            // entries intact but stamped under the older rendering; they verify, they are just older
+            "legacy_stamped": legacy_stamped,
+        }),
+        prefix_head,
+    )
 }
 
 // --- reports over the journal ---
@@ -1550,7 +1647,9 @@ impl SnapshotReport {
     pub fn operation(self) -> &'static str {
         match self {
             Self::AccountLedger => vimbai_store::protected_reporting::ACCOUNT_LEDGER,
-            Self::AccountPeriodActivity => vimbai_store::protected_reporting::ACCOUNT_PERIOD_ACTIVITY,
+            Self::AccountPeriodActivity => {
+                vimbai_store::protected_reporting::ACCOUNT_PERIOD_ACTIVITY
+            }
             Self::AccountPostings => vimbai_store::protected_reporting::ACCOUNT_POSTINGS,
             Self::GeneralLedger => "general-ledger",
             Self::TrialBalance => "trial-balance",
@@ -1560,25 +1659,43 @@ impl SnapshotReport {
         }
     }
 
-    pub fn calculate(self, chart: &[Value], journals: &[Value], cash_accounts: &[Value], query: &Value) -> Result<Value, StoreError> {
+    pub fn calculate(
+        self,
+        chart: &[Value],
+        journals: &[Value],
+        cash_accounts: &[Value],
+        query: &Value,
+    ) -> Result<Value, StoreError> {
         for journal in journals {
-            validated_lines(journal)
-                .map_err(|_| StoreError::Conflict("report snapshot contains an invalid posted journal".into()))?;
+            validated_lines(journal).map_err(|_| {
+                StoreError::Conflict("report snapshot contains an invalid posted journal".into())
+            })?;
         }
         match self {
             Self::AccountLedger => account_ledger(
-                snapshot_account(chart, query)?, journals,
-                optional(query, "start_date").as_deref(), optional(query, "end_date").as_deref(),
-            ).map(|report| report.0),
-            Self::AccountPeriodActivity => period_activity_from(snapshot_account(chart, query)?, journals, query),
+                snapshot_account(chart, query)?,
+                journals,
+                optional(query, "start_date").as_deref(),
+                optional(query, "end_date").as_deref(),
+            )
+            .map(|report| report.0),
+            Self::AccountPeriodActivity => {
+                period_activity_from(snapshot_account(chart, query)?, journals, query)
+            }
             Self::AccountPostings => account_posting_page(
-                journals, field(snapshot_account(chart, query)?, "account_number"), query,
+                journals,
+                field(snapshot_account(chart, query)?, "account_number"),
+                query,
             ),
             Self::GeneralLedger => {
                 let number = optional(query, "account_number");
                 let chart = match number {
-                    Some(number) => std::slice::from_ref(chart.iter()
-                        .find(|account| field(account, "account_number") == number).ok_or(StoreError::NotFound)?),
+                    Some(number) => std::slice::from_ref(
+                        chart
+                            .iter()
+                            .find(|account| field(account, "account_number") == number)
+                            .ok_or(StoreError::NotFound)?,
+                    ),
                     None => chart,
                 };
                 general_ledger_from(chart, journals, query)
@@ -1593,7 +1710,10 @@ impl SnapshotReport {
 
 fn snapshot_account<'a>(chart: &'a [Value], query: &Value) -> Result<&'a Value, StoreError> {
     let number = field(query, "account_number");
-    chart.iter().find(|row| field(row, "account_number") == number).ok_or(StoreError::NotFound)
+    chart
+        .iter()
+        .find(|row| field(row, "account_number") == number)
+        .ok_or(StoreError::NotFound)
 }
 
 /// `GET /general-ledger/` answers them all. The two totals come back beside the report so a caller summing the Book does
@@ -1848,7 +1968,11 @@ pub fn income_statement<G: Graph + ?Sized>(
     income_statement_from(&accounts(graph, scope)?, &all, query)
 }
 
-fn income_statement_from(chart: &[Value], all: &[Value], query: &Value) -> Result<Value, StoreError> {
+fn income_statement_from(
+    chart: &[Value],
+    all: &[Value],
+    query: &Value,
+) -> Result<Value, StoreError> {
     let from = optional(query, "start_date").ok_or_else(|| refused("start_date is required"))?;
     let until = optional(query, "end_date").ok_or_else(|| refused("end_date is required"))?;
 
@@ -2021,12 +2145,18 @@ fn no_cash_account() -> StoreError {
     refused("no cash or bank account is recorded, so there is no cash movement to report")
 }
 
-fn cash_flow_from(chart: &[Value], all: &[Value], cash_rows: &[Value], query: &Value) -> Result<Value, StoreError> {
+fn cash_flow_from(
+    chart: &[Value],
+    all: &[Value],
+    cash_rows: &[Value],
+    query: &Value,
+) -> Result<Value, StoreError> {
     let from = optional(query, "start_date").ok_or_else(|| refused("start_date is required"))?;
     let until = optional(query, "end_date").ok_or_else(|| refused("end_date is required"))?;
 
     // which chart accounts are cash: the cash book's own answer, not a guess at the numbering
-    let cash_accounts: Vec<(String, String)> = cash_rows.iter()
+    let cash_accounts: Vec<(String, String)> = cash_rows
+        .iter()
         .filter(|row| flag(row, "is_active"))
         .map(|row| {
             (
@@ -2145,7 +2275,8 @@ fn cash_flow_from(chart: &[Value], all: &[Value], cash_rows: &[Value], query: &V
     }
 
     let cash_book_total = Money::sum(
-        cash_rows.iter()
+        cash_rows
+            .iter()
             .filter(|row| flag(row, "is_active"))
             .map(|row| money_or_nothing(row, "current_balance"))
             .collect::<Result<Vec<_>, StoreError>>()?

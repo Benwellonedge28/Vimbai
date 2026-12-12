@@ -17,7 +17,9 @@
 
 use serde_json::{json, Value};
 use vimbai_store::read::{field, refused, text};
-use vimbai_store::{protected_period::PeriodOperation, BookScope, Graph, Records, StoreError, CLOSED_PERIOD};
+use vimbai_store::{
+    protected_period::PeriodOperation, BookScope, Graph, Records, StoreError, CLOSED_PERIOD,
+};
 
 pub use vimbai_common::dates::month_of;
 
@@ -69,7 +71,8 @@ pub fn closed_months<G: Graph + ?Sized>(
 }
 
 fn active_months(rows: &[Value]) -> Vec<String> {
-    let mut months: Vec<String> = rows.iter()
+    let mut months: Vec<String> = rows
+        .iter()
         // a month that has been reopened is open again: the close record stays as the record of both acts, and the
         // reopening it carries is what says the month is no longer locked
         .filter(|record| field(record, "reopened_on").is_empty())
@@ -141,7 +144,8 @@ pub fn protected_period_listing(rows: &[Value]) -> Value {
 
 fn period_listing(rows: &[Value], include_actor_and_notes: bool) -> Value {
     let months = active_months(rows);
-    let closed: Vec<Value> = rows.iter()
+    let closed: Vec<Value> = rows
+        .iter()
         .filter(|record| !field(record, "period").is_empty())
         .map(|record| {
             let mut projected = json!({
@@ -229,7 +233,10 @@ fn prepare_reopen(payload: &Value) -> Result<Value, StoreError> {
 }
 
 /// Derive the exact authorised financial command using the established period validation.
-pub fn prepare_protected_change(operation: PeriodOperation, payload: &Value) -> Result<Value, StoreError> {
+pub fn prepare_protected_change(
+    operation: PeriodOperation,
+    payload: &Value,
+) -> Result<Value, StoreError> {
     if !payload.is_object() {
         return Err(refused("a period change must be an object"));
     }

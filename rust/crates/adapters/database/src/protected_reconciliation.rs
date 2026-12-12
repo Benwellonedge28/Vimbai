@@ -6,12 +6,15 @@ use vimbai_common::hash::sha256_hex;
 use crate::{
     journal_security::{evidence_changed, JournalSecurityGuard},
     protected_reporting::ReportRead,
-    read::field, stamped, BookScope, RecordKind, StoreError,
+    read::field,
+    stamped, BookScope, RecordKind, StoreError,
 };
 
 pub const CREATE_RECONCILIATION: &str = "bank-reconciliation-create";
 pub fn canonical(parameters: &Value) -> Vec<u8> {
-    json!(["vimbai.protected-reconciliation.v1", parameters]).to_string().into_bytes()
+    json!(["vimbai.protected-reconciliation.v1", parameters])
+        .to_string()
+        .into_bytes()
 }
 
 pub type CalculateReconciliation<'a> =
@@ -27,11 +30,18 @@ impl ReconciliationWrite<'_> {
         if self.snapshot.operation != CREATE_RECONCILIATION {
             return Err(evidence_changed());
         }
-        self.security.require_disclosure(scope, &canonical(self.snapshot.parameters))
+        self.security
+            .require_disclosure(scope, &canonical(self.snapshot.parameters))
     }
 
     fn record_id(&self) -> String {
-        sha256_hex(format!("vimbai.reconciliation-record.v1.{}", self.security.evidence_id()).as_bytes())
+        sha256_hex(
+            format!(
+                "vimbai.reconciliation-record.v1.{}",
+                self.security.evidence_id()
+            )
+            .as_bytes(),
+        )
     }
 
     fn require_binding(&self, record: &Value) -> Result<(), StoreError> {
@@ -50,12 +60,18 @@ impl ReconciliationWrite<'_> {
         canonical.sort_all_objects();
         let bytes = serde_json::to_vec(&canonical).map_err(|_| evidence_changed())?;
         if bytes.len() > self.snapshot.budget.byte_limit().get() {
-            return Err(StoreError::Conflict("protected reconciliation exceeds its byte budget".into()));
+            return Err(StoreError::Conflict(
+                "protected reconciliation exceeds its byte budget".into(),
+            ));
         }
         Ok(sha256_hex(&bytes))
     }
 
-    pub(crate) fn records(&self, scope: &BookScope, mut record: Value) -> Result<(Value, Value), StoreError> {
+    pub(crate) fn records(
+        &self,
+        scope: &BookScope,
+        mut record: Value,
+    ) -> Result<(Value, Value), StoreError> {
         self.require_binding(&record)?;
         let fields = record.as_object_mut().ok_or_else(evidence_changed)?;
         fields.insert("id".into(), json!(self.record_id()));
@@ -68,7 +84,12 @@ impl ReconciliationWrite<'_> {
         Ok((record, evidence))
     }
 
-    pub(crate) fn replay(&self, scope: &BookScope, evidence: &Value, record: Value) -> Result<Value, StoreError> {
+    pub(crate) fn replay(
+        &self,
+        scope: &BookScope,
+        evidence: &Value,
+        record: Value,
+    ) -> Result<Value, StoreError> {
         self.security.require_operation_replay(scope, evidence)?;
         let id = self.record_id();
         if evidence.get("restored").is_some()
@@ -88,14 +109,18 @@ impl ReconciliationWrite<'_> {
 
 pub(crate) fn reject_evidence_mutation(kind: RecordKind) -> Result<(), StoreError> {
     if kind == crate::RECONCILIATION_SECURITY_EVIDENCE {
-        return Err(StoreError::Forbidden("reconciliation security evidence is append-only".into()));
+        return Err(StoreError::Forbidden(
+            "reconciliation security evidence is append-only".into(),
+        ));
     }
     Ok(())
 }
 
 pub(crate) fn reject_family_write(kind: RecordKind) -> Result<(), StoreError> {
     if kind == crate::BANK_RECONCILIATION {
-        return Err(StoreError::Forbidden("reconciliation requires its dedicated write path".into()));
+        return Err(StoreError::Forbidden(
+            "reconciliation requires its dedicated write path".into(),
+        ));
     }
     reject_evidence_mutation(kind)
 }

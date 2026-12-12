@@ -362,18 +362,30 @@ impl Dump {
                 if *kind == SYNC_DEVICE {
                     crate::sync_device::restored(&mut record)?;
                 } else if *kind == AUTHENTICATED_SESSION {
-                    let fields = record.as_object_mut()
+                    let fields = record
+                        .as_object_mut()
                         .ok_or_else(|| StoreError::Invalid("invalid session record".into()))?;
                     fields.insert("active".into(), json!(false));
                 } else if [
-                    PROTECTED_WORKFLOW_INSTANCE, PROTECTED_WORKFLOW_VOTE,
-                    OFFLINE_JOURNAL_PENDING, OFFLINE_JOURNAL_HEAD, OFFLINE_JOURNAL_CLOCK,
-                    OFFLINE_CONFIRMATION, OFFLINE_CONFIRMATION_HEAD, OFFLINE_REPLICA_RECEIPT,
-                    DELEGATION_JOURNAL_CHALLENGE, DELEGATION_QUOTA_COUNTER, DELEGATION_USE_RECEIPT,
-                    RECONCILIATION_SECURITY_EVIDENCE, DEVICE_QUARANTINE_EVIDENCE,
-                ].contains(kind) {
-                    let fields = record.as_object_mut()
-                        .ok_or_else(|| StoreError::Invalid("invalid protected workflow record".into()))?;
+                    PROTECTED_WORKFLOW_INSTANCE,
+                    PROTECTED_WORKFLOW_VOTE,
+                    OFFLINE_JOURNAL_PENDING,
+                    OFFLINE_JOURNAL_HEAD,
+                    OFFLINE_JOURNAL_CLOCK,
+                    OFFLINE_CONFIRMATION,
+                    OFFLINE_CONFIRMATION_HEAD,
+                    OFFLINE_REPLICA_RECEIPT,
+                    DELEGATION_JOURNAL_CHALLENGE,
+                    DELEGATION_QUOTA_COUNTER,
+                    DELEGATION_USE_RECEIPT,
+                    RECONCILIATION_SECURITY_EVIDENCE,
+                    DEVICE_QUARANTINE_EVIDENCE,
+                ]
+                .contains(kind)
+                {
+                    let fields = record.as_object_mut().ok_or_else(|| {
+                        StoreError::Invalid("invalid protected workflow record".into())
+                    })?;
                     fields.remove(crate::journal_review::VOTE_ADMISSION_FIELD);
                     fields.insert("restored".into(), json!(true));
                 }
@@ -473,20 +485,32 @@ impl Dump {
                 PlatformRecords::new(graph, *kind).reinstate(&device)?;
             } else if *kind == AUTHENTICATED_SESSION {
                 let mut inactive = entry.record.clone();
-                let fields = inactive.as_object_mut()
+                let fields = inactive
+                    .as_object_mut()
                     .ok_or_else(|| StoreError::Invalid("invalid restored session record".into()))?;
                 fields.insert("active".into(), json!(false));
                 PlatformRecords::new(graph, *kind).reinstate(&inactive)?;
             } else if [
-                    PROTECTED_WORKFLOW_INSTANCE, PROTECTED_WORKFLOW_VOTE,
-                    OFFLINE_JOURNAL_PENDING, OFFLINE_JOURNAL_HEAD, OFFLINE_JOURNAL_CLOCK,
-                    OFFLINE_CONFIRMATION, OFFLINE_CONFIRMATION_HEAD, OFFLINE_REPLICA_RECEIPT,
-                    DELEGATION_JOURNAL_CHALLENGE, DELEGATION_QUOTA_COUNTER, DELEGATION_USE_RECEIPT,
-                    RECONCILIATION_SECURITY_EVIDENCE, DEVICE_QUARANTINE_EVIDENCE,
-                ].contains(kind) {
+                PROTECTED_WORKFLOW_INSTANCE,
+                PROTECTED_WORKFLOW_VOTE,
+                OFFLINE_JOURNAL_PENDING,
+                OFFLINE_JOURNAL_HEAD,
+                OFFLINE_JOURNAL_CLOCK,
+                OFFLINE_CONFIRMATION,
+                OFFLINE_CONFIRMATION_HEAD,
+                OFFLINE_REPLICA_RECEIPT,
+                DELEGATION_JOURNAL_CHALLENGE,
+                DELEGATION_QUOTA_COUNTER,
+                DELEGATION_USE_RECEIPT,
+                RECONCILIATION_SECURITY_EVIDENCE,
+                DEVICE_QUARANTINE_EVIDENCE,
+            ]
+            .contains(kind)
+            {
                 let mut record = entry.record.clone();
-                let fields = record.as_object_mut()
-                    .ok_or_else(|| StoreError::Invalid("invalid restored workflow record".into()))?;
+                let fields = record.as_object_mut().ok_or_else(|| {
+                    StoreError::Invalid("invalid restored workflow record".into())
+                })?;
                 fields.remove(crate::journal_review::VOTE_ADMISSION_FIELD);
                 fields.insert("restored".into(), json!(true));
                 PlatformRecords::new(graph, *kind).reinstate(&record)?;

@@ -1,11 +1,13 @@
 //! Validate and extend a review roster without double counting.
 
-use std::collections::BTreeSet;
 use serde_json::Value;
+use std::collections::BTreeSet;
 use vimbai_store::{read::field, BookScope, StoreError};
 
 pub(super) fn review_roster(
-    scope: &BookScope, proposal: &Value, required: usize,
+    scope: &BookScope,
+    proposal: &Value,
+    required: usize,
 ) -> Result<(Vec<String>, bool), StoreError> {
     let mut reviewers: Vec<String> = serde_json::from_value(proposal["reviewers"].clone())
         .map_err(|_| StoreError::Graph("stored proposal reviewers are unreadable".into()))?;
@@ -28,7 +30,6 @@ pub(super) fn review_roster(
             "proposal already has its required reviewers".into(),
         ));
     }
-
 
     reviewers.push(scope.user_id.clone());
     Ok((reviewers, true))

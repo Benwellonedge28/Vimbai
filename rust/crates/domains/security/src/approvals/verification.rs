@@ -1,8 +1,8 @@
 //! Verify stored proposal integrity and match the reviewer's submitted digest.
 
+use super::transaction_binding::digest;
 use serde_json::Value;
 use vimbai_store::{read::field, BookScope, StoreError};
-use super::transaction_binding::digest;
 
 pub(super) fn proposal_change(scope: &BookScope, proposal: &Value) -> Result<Value, StoreError> {
     if digest(scope, proposal) != field(proposal, "digest") {
@@ -16,7 +16,9 @@ pub(super) fn proposal_change(scope: &BookScope, proposal: &Value) -> Result<Val
 
 pub(super) fn require_review_digest(proposal: &Value, request: &Value) -> Result<(), StoreError> {
     if field(request, "digest") != field(proposal, "digest") {
-        return Err(StoreError::Conflict("policy proposal digest did not match".into()));
+        return Err(StoreError::Conflict(
+            "policy proposal digest did not match".into(),
+        ));
     }
     Ok(())
 }

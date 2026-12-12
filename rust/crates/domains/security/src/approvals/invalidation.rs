@@ -1,8 +1,8 @@
 //! Reject proposals whose policy has been superseded or retired.
 
+use crate::policies::versioning::revision::policy_revision;
 use serde_json::Value;
 use vimbai_store::{read::flag, StoreError};
-use crate::policies::versioning::revision::policy_revision;
 
 pub(super) fn require_current(current: &Value, expected: &str) -> Result<(), StoreError> {
     if policy_revision(current) != expected || flag(current, "retired") {

@@ -184,8 +184,10 @@ async fn a_policy_is_set_and_a_decision_is_taken_against_it() {
     assert_eq!(status, StatusCode::OK, "{repeated}");
     assert_eq!(repeated, evidence);
     let wrong = "f".repeat(64);
-    assert_eq!(book.get(&format!("{path}?expected_sha256={wrong}")).await.0, StatusCode::CONFLICT);
-
+    assert_eq!(
+        book.get(&format!("{path}?expected_sha256={wrong}")).await.0,
+        StatusCode::CONFLICT
+    );
 
     let (status, refused_decision) = book
         .call(

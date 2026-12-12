@@ -3,10 +3,15 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value;
-use vimbai_store::{read::{field, refused, text}, StoreError};
+use vimbai_store::{
+    read::{field, refused, text},
+    StoreError,
+};
 
 use crate::{
-    classification::{migration::migrate_label, model::Classification, registry::ClassificationRegistry},
+    classification::{
+        migration::migrate_label, model::Classification, registry::ClassificationRegistry,
+    },
     policies::versioning::revision::policy_revision,
 };
 

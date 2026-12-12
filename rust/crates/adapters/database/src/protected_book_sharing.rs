@@ -5,7 +5,8 @@ use serde_json::{json, Value};
 use crate::{
     journal_admission::JournalRecordFence,
     journal_security::{evidence_changed, JournalSecurityGuard},
-    read::field, BookScope, RecordKind, StoreError,
+    read::field,
+    BookScope, RecordKind, StoreError,
 };
 
 pub const MEMBERSHIP: RecordKind = RecordKind::new("SyncMembership", "OWNS_SYNC_MEMBERSHIP");
@@ -42,7 +43,8 @@ impl Invitation<'_> {
     }
 
     pub(crate) fn require_command(&self, scope: &BookScope) -> Result<(), StoreError> {
-        self.security.require_disclosure(scope, &canonical_invitation(self.payload))?;
+        self.security
+            .require_disclosure(scope, &canonical_invitation(self.payload))?;
         if self.security.admission().is_none()
             || self.actor().is_empty()
             || self.actor() == scope.user_id
@@ -59,7 +61,9 @@ impl Invitation<'_> {
 
     pub(crate) fn replay(&self, scope: &BookScope, receipt: &Value) -> Result<Value, StoreError> {
         self.security.require_operation_replay(scope, receipt)?;
-        if field(receipt, "action") != "member.invited" || field(receipt, "recipient") != self.actor() {
+        if field(receipt, "action") != "member.invited"
+            || field(receipt, "recipient") != self.actor()
+        {
             return Err(evidence_changed());
         }
         self.security.checked_now()?;
@@ -70,27 +74,34 @@ impl Invitation<'_> {
     }
 
     pub(crate) fn effect(
-        &self, scope: &BookScope, current: Option<&Value>, key: Option<&Value>,
+        &self,
+        scope: &BookScope,
+        current: Option<&Value>,
+        key: Option<&Value>,
     ) -> Result<InvitationEffect, StoreError> {
         let role = field(self.payload, "role");
         let status = current.map_or("invited", |row| field(row, "status"));
         if !matches!(status, "active" | "invited")
             || (status == "active" && current.is_some_and(|row| field(row, "role") != role))
         {
-            return Err(StoreError::Conflict("protected invitation cannot change an active role or reinstate a removed member".into()));
+            return Err(StoreError::Conflict(
+                "protected invitation cannot change an active role or reinstate a removed member"
+                    .into(),
+            ));
         }
         let mut receipt = self.security.operation_evidence()?;
         let recorded_at = self.security.checked_now()?.div_euclid(1_000_000);
-        let member = (status == "invited").then(|| {
-            let mut row = current.cloned().unwrap_or_else(|| json!({
+        let member =
+            (status == "invited").then(|| {
+                let mut row = current.cloned().unwrap_or_else(|| json!({
                 "id": vimbai_common::ids::service_id(), "book_id": scope.book_id,
                 "member_user_id": self.actor(), "status": "invited", "created_at": recorded_at,
             }));
-            row["role"] = json!(role);
-            row["display_name"] = json!(field(self.payload, "display_name"));
-            row["invited_by"] = json!(scope.user_id);
-            row
-        });
+                row["role"] = json!(role);
+                row["display_name"] = json!(field(self.payload, "display_name"));
+                row["invited_by"] = json!(scope.user_id);
+                row
+            });
         let mut key = key.cloned().unwrap_or_else(|| json!({
             "id": vimbai_common::ids::service_id(), "book_id": scope.book_id, "key": self.metadata_key(),
         }));
@@ -106,6 +117,11 @@ impl Invitation<'_> {
         receipt["invitation_status"] = json!(status);
         receipt["invitation_role"] = json!(role);
         let answer = self.replay(scope, &receipt)?;
-        Ok(InvitationEffect { member, key, receipt, answer })
+        Ok(InvitationEffect {
+            member,
+            key,
+            receipt,
+            answer,
+        })
     }
 }

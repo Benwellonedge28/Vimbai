@@ -17,24 +17,24 @@ pub(crate) use evidence::ApprovalEvidence;
 pub use expiration::DEFAULT_LIFETIME_SECONDS;
 pub(crate) use quorum_policy::quorum;
 
-use serde_json::{json, Value};
-use vimbai_common::ids::service_id;
-use vimbai_store::{
-    read::{field, flag, refused}, BookScope, Graph, Records, RevisionGuard, StoreError,
-    ACCESS_POLICY_APPROVAL_VOTE, ACCESS_POLICY_PROPOSAL,
-};
 use crate::{
     access_evidence::integrity::signature_contract::ApprovalSigner,
     policies::{
-        lifecycle::activation::revise_policy,
-        model::policy_answer,
+        lifecycle::activation::revise_policy, model::policy_answer,
         versioning::revision::policy_revision,
     },
     zero_trust::POLICY,
 };
 use policy_binding::scoped_proposal;
+use serde_json::{json, Value};
 use transaction_binding::digest;
 use verification::proposal_change;
+use vimbai_common::ids::service_id;
+use vimbai_store::{
+    read::{field, flag, refused},
+    BookScope, Graph, Records, RevisionGuard, StoreError, ACCESS_POLICY_APPROVAL_VOTE,
+    ACCESS_POLICY_PROPOSAL,
+};
 
 /// Store a proposal tied to the supplied policy revision. The active policy is untouched.
 pub fn propose(
@@ -188,8 +188,11 @@ pub fn approve(
 }
 
 fn record_vote(
-    graph: &(impl Graph + ?Sized), scope: &BookScope, proposal: &Value,
-    reviewers: &[String], expires_at: u64,
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    proposal: &Value,
+    reviewers: &[String],
+    expires_at: u64,
 ) -> Result<(), StoreError> {
     let proposal_id = field(proposal, "id");
     let expected_roster = field(proposal, "revision");
@@ -216,10 +219,10 @@ fn record_vote(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vimbai_common::clock::unix_seconds;
     use crate::zero_trust::{
         access_policies_held, delete_policy, policy_history, set_access_policy,
     };
+    use vimbai_common::clock::unix_seconds;
     use vimbai_store::{dump::Dump, sqlite::SqliteGraph};
 
     #[test]
@@ -293,32 +296,47 @@ mod tests {
         let revisions = policy_history(&target, &maker, "policy", 5).unwrap();
         assert_eq!(revisions.as_array().unwrap().len(), 2);
 
-        use p256::{ecdsa::SigningKey, pkcs8::EncodePublicKey};
-        use std::num::NonZeroUsize;
         use crate::{
             access_evidence::{
-                export::{evidence_bundle::{export_approval, ApprovalEvidenceBundle}, verification::verify_bundle},
+                export::{
+                    evidence_bundle::{export_approval, ApprovalEvidenceBundle},
+                    verification::verify_bundle,
+                },
                 identifiers::ApprovalScope,
             },
-            context::{actor::Actor, authentication_evidence::AuthenticationEvidence,
-                book::Book, builder::SecurityContext, organisation::Organisation,
-                provenance::Provenance},
+            context::{
+                actor::Actor, authentication_evidence::AuthenticationEvidence, book::Book,
+                builder::SecurityContext, organisation::Organisation, provenance::Provenance,
+            },
         };
+        use p256::{ecdsa::SigningKey, pkcs8::EncodePublicKey};
+        use std::num::NonZeroUsize;
 
         let now = unix_seconds().unwrap() as i64;
         let authentication = AuthenticationEvidence::from_verified_identity(
             Actor::from_identity(checker.user_id.clone()).unwrap(),
-            Provenance::HostedAccessToken, now, now + 60,
-        ).unwrap();
+            Provenance::HostedAccessToken,
+            now,
+            now + 60,
+        )
+        .unwrap();
         let book = Book::from_tenancy(
-            checker.clone(), &checker.book_id, Organisation::from_tenancy(None).unwrap(),
-        ).unwrap();
-        let context = SecurityContext::from_admission(authentication, book, None, None, now).unwrap();
+            checker.clone(),
+            &checker.book_id,
+            Organisation::from_tenancy(None).unwrap(),
+        )
+        .unwrap();
+        let context =
+            SecurityContext::from_admission(authentication, book, None, None, now).unwrap();
         let archive_id = field(&revisions[0], "id");
         let bundle = export_approval(&target, &context, "policy", archive_id).unwrap();
         let fixture = SigningKey::from_slice(&[42; 32]).unwrap();
         let public = fixture.verifying_key().to_public_key_der().unwrap();
-        let expected = || ApprovalScope { book_id: &checker.book_id, policy_id: "policy", archive_id };
+        let expected = || ApprovalScope {
+            book_id: &checker.book_id,
+            policy_id: "policy",
+            archive_id,
+        };
         let verified = verify_bundle(&bundle, expected(), public.as_bytes()).unwrap();
         assert_eq!(verified.summary()["archive_id"], archive_id);
         assert!(verified.summary().get("reviewers").is_none());
@@ -326,8 +344,10 @@ mod tests {
         let mut tampered = serde_json::to_value(&bundle).unwrap();
         tampered["archived_revision"]["policy"]["resource"] = json!("different-resource");
         let tampered = ApprovalEvidenceBundle::from_json(
-            &tampered.to_string(), NonZeroUsize::new(50_000).unwrap(),
-        ).unwrap();
+            &tampered.to_string(),
+            NonZeroUsize::new(50_000).unwrap(),
+        )
+        .unwrap();
         assert!(verify_bundle(&tampered, expected(), public.as_bytes()).is_err());
         assert!(revisions
             .as_array()

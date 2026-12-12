@@ -35,10 +35,15 @@ pub(crate) struct ReceiptWrite {
 
 impl ReceiptApplication<'_> {
     pub(crate) fn require_device(
-        &self, scope: &BookScope,
+        &self,
+        scope: &BookScope,
         read: impl FnOnce(&str, Option<&str>, &str) -> Result<Option<Value>, StoreError>,
     ) -> Result<(), StoreError> {
-        let row = read(self.device.kind().label, self.device.book_id(), self.device.id())?;
+        let row = read(
+            self.device.kind().label,
+            self.device.book_id(),
+            self.device.id(),
+        )?;
         crate::sync_device::require_current(scope, self.device.id(), self.device, row)
     }
 
@@ -46,11 +51,19 @@ impl ReceiptApplication<'_> {
         crate::offline_journal::clock_id(scope, self.device.id())
     }
 
-    pub(crate) fn advance_clock(&self, scope: &BookScope, mut clock: Value) -> Result<Value, StoreError> {
-        if field(&clock, "id") != self.clock_id(scope) || field(&clock, "book_id") != scope.book_id
-            || field(&clock, "user_id") != scope.user_id || field(&clock, "device_id") != self.device.id()
+    pub(crate) fn advance_clock(
+        &self,
+        scope: &BookScope,
+        mut clock: Value,
+    ) -> Result<Value, StoreError> {
+        if field(&clock, "id") != self.clock_id(scope)
+            || field(&clock, "book_id") != scope.book_id
+            || field(&clock, "user_id") != scope.user_id
+            || field(&clock, "device_id") != self.device.id()
             || clock.get("restored").is_some()
-            || clock["lower_bound"].as_u64().is_none_or(|lower| self.clock_lower_bound < lower)
+            || clock["lower_bound"]
+                .as_u64()
+                .is_none_or(|lower| self.clock_lower_bound < lower)
         {
             return Err(conflict());
         }
@@ -62,33 +75,63 @@ impl ReceiptApplication<'_> {
         sha256_hex(format!("vimbai.replica-applied-receipt.v1.{}", self.pending_id).as_bytes())
     }
 
-    pub(crate) fn plan(&self, scope: &BookScope, mut pending: Value, prior: Option<Value>) -> Result<ReceiptWrite, StoreError> {
+    pub(crate) fn plan(
+        &self,
+        scope: &BookScope,
+        mut pending: Value,
+        prior: Option<Value>,
+    ) -> Result<ReceiptWrite, StoreError> {
         let id = self.receipt_id();
-        let scope_matches = |record: &Value| field(record, "book_id") == scope.book_id
-            && field(record, "user_id") == scope.user_id && field(record, "device_id") == self.device.id();
-        if !scope_matches(&pending) || pending.get("restored").is_some()
-            || field(&pending, "id") != self.pending_id || field(&pending, "lease_digest") != self.lease_digest
+        let scope_matches = |record: &Value| {
+            field(record, "book_id") == scope.book_id
+                && field(record, "user_id") == scope.user_id
+                && field(record, "device_id") == self.device.id()
+        };
+        if !scope_matches(&pending)
+            || pending.get("restored").is_some()
+            || field(&pending, "id") != self.pending_id
+            || field(&pending, "lease_digest") != self.lease_digest
             || pending["sequence"].as_u64() != Some(self.sequence)
             || field(&pending, "submission_digest") != self.submission_digest
             || field(&pending, "sealed_digest") != self.sealed_digest
             || sha256_hex(field(&pending, "sealed").as_bytes()) != self.sealed_digest
-            || self.pending_id != crate::offline_journal::pending_id(scope, self.device.id(), self.lease_digest, self.sequence)
-            || self.authority_receipt_id != crate::offline_confirmation::receipt_id(scope, self.device.id(), self.lease_digest, self.sequence)
+            || self.pending_id
+                != crate::offline_journal::pending_id(
+                    scope,
+                    self.device.id(),
+                    self.lease_digest,
+                    self.sequence,
+                )
+            || self.authority_receipt_id
+                != crate::offline_confirmation::receipt_id(
+                    scope,
+                    self.device.id(),
+                    self.lease_digest,
+                    self.sequence,
+                )
         {
             return Err(conflict());
         }
         if let Some(prior) = prior {
-            if !scope_matches(&prior) || prior.get("restored").is_some()
-                || field(&pending, "status") != "confirmed" || field(&pending, "receipt_id") != id
-                || field(&prior, "id") != id || field(&prior, "pending_id") != self.pending_id
+            if !scope_matches(&prior)
+                || prior.get("restored").is_some()
+                || field(&pending, "status") != "confirmed"
+                || field(&pending, "receipt_id") != id
+                || field(&prior, "id") != id
+                || field(&prior, "pending_id") != self.pending_id
                 || field(&prior, "payload_digest") != self.payload_digest
                 || field(&prior, "authority_receipt_id") != self.authority_receipt_id
-                || field(&prior, "journal_id") != self.journal_id || field(&prior, "journal_hash") != self.journal_hash
-                || field(&prior, "envelope_sha256") != sha256_hex(field(&prior, "receipt").as_bytes())
+                || field(&prior, "journal_id") != self.journal_id
+                || field(&prior, "journal_hash") != self.journal_hash
+                || field(&prior, "envelope_sha256")
+                    != sha256_hex(field(&prior, "receipt").as_bytes())
             {
                 return Err(conflict());
             }
-            return Ok(ReceiptWrite { new_records: None, result: AppliedReceipt { id, replayed: true } });
+            return Ok(ReceiptWrite {
+                new_records: None,
+                result: AppliedReceipt { id, replayed: true },
+            });
         }
         if field(&pending, "status") != "provisional" || pending.get("receipt_id").is_some() {
             return Err(conflict());
@@ -101,17 +144,27 @@ impl ReceiptApplication<'_> {
             "journal_id": self.journal_id, "journal_hash": self.journal_hash, "payload_digest": self.payload_digest,
             "receipt": self.signed_receipt, "envelope_sha256": sha256_hex(self.signed_receipt.as_bytes()),
         });
-        Ok(ReceiptWrite { new_records: Some((pending, receipt)), result: AppliedReceipt { id, replayed: false } })
+        Ok(ReceiptWrite {
+            new_records: Some((pending, receipt)),
+            result: AppliedReceipt {
+                id,
+                replayed: false,
+            },
+        })
     }
 }
 
 fn conflict() -> StoreError {
-    StoreError::Conflict("offline receipt does not match the retained provisional submission".into())
+    StoreError::Conflict(
+        "offline receipt does not match the retained provisional submission".into(),
+    )
 }
 
 pub(crate) fn reject_mutation(kind: RecordKind) -> Result<(), StoreError> {
     if kind == OFFLINE_REPLICA_RECEIPT {
-        return Err(StoreError::Forbidden("replica receipts require verified application".into()));
+        return Err(StoreError::Forbidden(
+            "replica receipts require verified application".into(),
+        ));
     }
     Ok(())
 }

@@ -5,14 +5,23 @@ use vimbai_store::{read::field, StoreError};
 
 use crate::{
     context::builder::SecurityContext,
-    verification::{evidence_verification::LEDGER_CHECKPOINT_KIND, invariants, transaction_verification::LedgerPrefix},
+    verification::{
+        evidence_verification::LEDGER_CHECKPOINT_KIND, invariants,
+        transaction_verification::LedgerPrefix,
+    },
 };
 
 pub fn checkpoint_candidate(
-    context: &SecurityContext, report: &Value, entries_captured: usize,
+    context: &SecurityContext,
+    report: &Value,
+    entries_captured: usize,
 ) -> Result<Value, StoreError> {
-    if !invariants::verification_complete(report, entries_captured)? || report["valid"].as_bool() != Some(true) {
-        return Err(StoreError::Conflict("ledger checkpoint requires a complete valid journal walk".into()));
+    if !invariants::verification_complete(report, entries_captured)?
+        || report["valid"].as_bool() != Some(true)
+    {
+        return Err(StoreError::Conflict(
+            "ledger checkpoint requires a complete valid journal walk".into(),
+        ));
     }
     let entries = u64::try_from(entries_captured)
         .map_err(|_| StoreError::Conflict("journal snapshot count cannot be encoded".into()))?;

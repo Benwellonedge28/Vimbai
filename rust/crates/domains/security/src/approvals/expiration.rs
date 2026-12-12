@@ -1,8 +1,8 @@
 //! Server-calculated approval windows and expiry checks.
 
+use serde_json::Value;
 use vimbai_common::clock::unix_seconds;
 use vimbai_store::{check_revision_deadline, StoreError};
-use serde_json::Value;
 
 /// Repository default for a proposal window. Deployments may configure a different duration.
 pub const DEFAULT_LIFETIME_SECONDS: u64 = 3600;

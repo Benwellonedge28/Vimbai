@@ -24,8 +24,12 @@ impl PeriodOperation {
     }
 
     pub fn canonical(self, fields: &Value) -> Result<Vec<u8>, StoreError> {
-        serde_json::to_vec(&json!(["vimbai.protected-period.v1", self.action(), fields]))
-            .map_err(|_| refused("period command cannot be encoded"))
+        serde_json::to_vec(&json!([
+            "vimbai.protected-period.v1",
+            self.action(),
+            fields
+        ]))
+        .map_err(|_| refused("period command cannot be encoded"))
     }
 }
 
@@ -43,7 +47,8 @@ pub(crate) struct PeriodWrite {
 
 impl PeriodChange<'_> {
     pub(crate) fn require_command(&self, scope: &BookScope) -> Result<(), StoreError> {
-        self.security.require_command(scope, &self.operation.canonical(self.fields)?)
+        self.security
+            .require_command(scope, &self.operation.canonical(self.fields)?)
     }
 
     pub(crate) fn month(&self) -> &str {
@@ -59,7 +64,8 @@ impl PeriodChange<'_> {
             return Err(evidence_changed());
         }
         let record = serde_json::from_str(snapshot).map_err(|_| evidence_changed())?;
-        if field(&record, "id").is_empty() || field(&record, "book_id") != scope.book_id
+        if field(&record, "id").is_empty()
+            || field(&record, "book_id") != scope.book_id
             || field(&record, "period") != self.month()
         {
             return Err(evidence_changed());
@@ -68,7 +74,11 @@ impl PeriodChange<'_> {
         Ok(record)
     }
 
-    pub(crate) fn write(&self, scope: &BookScope, active: Option<Value>) -> Result<PeriodWrite, StoreError> {
+    pub(crate) fn write(
+        &self,
+        scope: &BookScope,
+        active: Option<Value>,
+    ) -> Result<PeriodWrite, StoreError> {
         let month = self.month();
         if month.len() != 7 || month_of(&format!("{month}-01")).as_deref() != Some(month) {
             return Err(refused("invalid period command"));
@@ -79,15 +89,21 @@ impl PeriodChange<'_> {
                     return Err(crate::journal_period_closed(month));
                 }
                 let date = field(self.fields, "closes_on");
-                if month_of(date).filter(|day_month| day_month.as_str() >= month).is_none() {
+                if month_of(date)
+                    .filter(|day_month| day_month.as_str() >= month)
+                    .is_none()
+                {
                     return Err(refused("invalid period closing date"));
                 }
-                (json!({
-                    "id": sha256_hex(format!("vimbai.period-record.v1.{}", self.security.evidence_id()).as_bytes()),
-                    "book_id": scope.book_id,
-                    "user_id": scope.user_id, "period": month, "closes_on": date,
-                    "closed_by": scope.user_id, "note": field(self.fields, "note"),
-                }), true)
+                (
+                    json!({
+                        "id": sha256_hex(format!("vimbai.period-record.v1.{}", self.security.evidence_id()).as_bytes()),
+                        "book_id": scope.book_id,
+                        "user_id": scope.user_id, "period": month, "closes_on": date,
+                        "closed_by": scope.user_id, "note": field(self.fields, "note"),
+                    }),
+                    true,
+                )
             }
             PeriodOperation::Reopen => {
                 let date = field(self.fields, "reopened_on");
@@ -95,7 +111,8 @@ impl PeriodChange<'_> {
                 if month_of(date).is_none() || reason.trim().is_empty() {
                     return Err(refused("invalid period reopening date or reason"));
                 }
-                let mut record = active.ok_or_else(|| StoreError::Conflict("period is already open".into()))?;
+                let mut record =
+                    active.ok_or_else(|| StoreError::Conflict("period is already open".into()))?;
                 if date < field(&record, "closes_on") {
                     return Err(refused("period cannot reopen before its closing date"));
                 }
@@ -113,20 +130,28 @@ impl PeriodChange<'_> {
         evidence["operation"] = json!(self.operation.action());
         evidence["result_sha256"] = json!(sha256_hex(snapshot.as_bytes()));
         evidence["result"] = json!(snapshot);
-        Ok(PeriodWrite { record, evidence, create })
+        Ok(PeriodWrite {
+            record,
+            evidence,
+            create,
+        })
     }
 }
 
 pub(crate) fn reject_evidence_mutation(kind: crate::RecordKind) -> Result<(), StoreError> {
     if kind == crate::PERIOD_SECURITY_EVIDENCE {
-        return Err(StoreError::Forbidden("period security evidence is append-only".into()));
+        return Err(StoreError::Forbidden(
+            "period security evidence is append-only".into(),
+        ));
     }
     Ok(())
 }
 
 pub(crate) fn reject_family_write(kind: crate::RecordKind) -> Result<(), StoreError> {
     if kind == crate::CLOSED_PERIOD {
-        return Err(StoreError::Forbidden("period records require the period write path".into()));
+        return Err(StoreError::Forbidden(
+            "period records require the period write path".into(),
+        ));
     }
     reject_evidence_mutation(kind)
 }

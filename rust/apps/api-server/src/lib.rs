@@ -21,14 +21,14 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 pub mod accounting_book;
-mod offline_staging;
-mod device_quarantine;
-mod protected_sharing;
-mod journal_trust;
-mod journal_read;
-mod journal_delegation;
-mod journal_workflow;
 pub mod accounting_standards;
+mod device_quarantine;
+mod journal_delegation;
+mod journal_read;
+mod journal_trust;
+mod journal_workflow;
+mod offline_staging;
+mod protected_sharing;
 
 pub mod idempotency;
 pub mod identity;
@@ -971,7 +971,9 @@ pub fn authoritative_router(loopback: bool) -> Result<Router, store::StoreError>
     let configuration = offline_staging::StagingHost::confirmation_from_environment(loopback)?;
     let graph = records::from_env();
     let extra = match (graph.as_ref(), configuration) {
-        (Some(graph), Some(host)) => Some(offline_staging::confirmation_router(graph.clone(), host)),
+        (Some(graph), Some(host)) => {
+            Some(offline_staging::confirmation_router(graph.clone(), host))
+        }
         _ => None,
     };
     start_broker(graph.clone());

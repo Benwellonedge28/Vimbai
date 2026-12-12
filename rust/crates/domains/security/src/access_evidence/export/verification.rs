@@ -5,7 +5,8 @@ use serde_json::Value;
 use vimbai_store::{read::refused, StoreError};
 
 use crate::access_evidence::{
-    identifiers::ApprovalScope, integrity::verification::verify_receipt, policy_revision, transaction_binding,
+    identifiers::ApprovalScope, integrity::verification::verify_receipt, policy_revision,
+    transaction_binding,
 };
 
 use super::evidence_bundle::ApprovalEvidenceBundle;

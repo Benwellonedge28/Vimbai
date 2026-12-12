@@ -250,19 +250,36 @@ impl Graph for MemoryGraph {
             transactions: false,
         }
     }
-    fn store_create_totp_session(&self, write: crate::totp_session::TotpSessionWrite<'_>) -> Result<(), StoreError> {
+    fn store_create_totp_session(
+        &self,
+        write: crate::totp_session::TotpSessionWrite<'_>,
+    ) -> Result<(), StoreError> {
         use crate::read::field;
-        let mut nodes = self.nodes.lock().expect("the memory graph is never poisoned");
+        let mut nodes = self
+            .nodes
+            .lock()
+            .expect("the memory graph is never poisoned");
         let session_kind = crate::AUTHENTICATED_SESSION.label;
-        if nodes.iter().any(|node| node.label == session_kind && field(&node.props, "id") == field(write.session, "id")) {
-            return Err(StoreError::Conflict("identity session identifier is already in use".into()));
+        if nodes.iter().any(|node| {
+            node.label == session_kind && field(&node.props, "id") == field(write.session, "id")
+        }) {
+            return Err(StoreError::Conflict(
+                "identity session identifier is already in use".into(),
+            ));
         }
-        let account = nodes.iter_mut().find(|node| {
-            node.label == crate::totp_session::ACCOUNT.label && field(&node.props, "id") == write.account_id
-                && node.props.get("book_id").is_none_or(Value::is_null)
-        }).ok_or(StoreError::NotFound)?;
+        let account = nodes
+            .iter_mut()
+            .find(|node| {
+                node.label == crate::totp_session::ACCOUNT.label
+                    && field(&node.props, "id") == write.account_id
+                    && node.props.get("book_id").is_none_or(Value::is_null)
+            })
+            .ok_or(StoreError::NotFound)?;
         account.props = write.update(account.props.clone())?;
-        nodes.push(Node { label: session_kind.to_owned(), props: write.session.clone() });
+        nodes.push(Node {
+            label: session_kind.to_owned(),
+            props: write.session.clone(),
+        });
         Ok(())
     }
 

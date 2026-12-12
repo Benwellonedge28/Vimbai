@@ -6,9 +6,9 @@ use vimbai_store::{read::refused, StoreError};
 
 use super::{model::Definition, validation::identifier};
 
-pub(super) fn ordered(definitions: impl IntoIterator<Item = Definition>)
-    -> Result<BTreeMap<String, u32>, StoreError>
-{
+pub(super) fn ordered(
+    definitions: impl IntoIterator<Item = Definition>,
+) -> Result<BTreeMap<String, u32>, StoreError> {
     let mut levels = BTreeMap::new();
     for definition in definitions {
         identifier(&definition.label)?;
