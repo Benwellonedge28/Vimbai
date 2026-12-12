@@ -1,5 +1,8 @@
 #![forbid(unsafe_code)]
-//! zero-trust-data-service: the access policies a Book sets, and every decision taken against them.
+//! Book access policies and recorded simulations of those policies.
+//!
+//! Caller-supplied facts are synthetic. Neither a simulation response nor its
+//! stored attempt confers authority or proves a real access decision.
 //!
 //! Behaviours kept as shipped, each pinned by a test:
 //!
@@ -14,265 +17,37 @@
 //! * every decision is recorded - granted or refused, with the reasons joined - and the subject of the decision is
 //!   not the caller, so it is stored under its own name and presented as the user it was taken about.
 
-use serde_json::{json, Value};
+pub use crate::access_evidence::{
+    integrity::signature_contract as receipt,
+    queries::{attempts_for_user, list_attempts},
+};
+pub use crate::approvals as approval;
 
-use vimbai_store::read::{field, flag, optional, or_default, refused, text};
-use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
+#[cfg(test)]
+use std::num::NonZeroUsize;
 
-/// An access policy.
-pub const POLICY: RecordKind = RecordKind::new("AccessPolicy", "OWNS_ACCESS_POLICY");
+#[cfg(test)]
+use {
+    serde_json::{json, Value},
+    vimbai_store::{read::field, BookScope, Records},
+};
 
-/// A decision taken against a policy.
-pub const ATTEMPT: RecordKind = RecordKind::new("AccessAttempt", "OWNS_ACCESS_ATTEMPT");
+pub use vimbai_store::{
+    ACCESS_ATTEMPT as ATTEMPT, ACCESS_POLICY as POLICY, ACCESS_POLICY_REVISION as POLICY_ARCHIVE,
+};
 
-/// The clearance scale, lowest first. A name it does not know is the lowest level.
-pub const CLEARANCE_LEVELS: [(&str, u32); 4] = [
-    ("public", 0),
-    ("internal", 1),
-    ("confidential", 2),
-    ("restricted", 3),
-];
+pub use crate::classification::CLEARANCE_LEVELS;
 
-fn level(name: &str) -> u32 {
-    CLEARANCE_LEVELS
-        .iter()
-        .find(|(known, _)| *known == name)
-        .map(|(_, rank)| *rank)
-        .unwrap_or(0)
-}
-
-/// A list of words, given as a list or left empty.
-fn words(payload: &Value, key: &str) -> Vec<String> {
-    match payload.get(key) {
-        Some(Value::Array(items)) => items
-            .iter()
-            .filter_map(Value::as_str)
-            .map(str::to_string)
-            .collect(),
-        Some(Value::String(one)) if !one.is_empty() => vec![one.clone()],
-        _ => Vec::new(),
-    }
-}
-
-fn policy_answer(record: &Value) -> Value {
-    json!({
-        "id": field(record, "id"),
-        "resource": field(record, "resource"),
-        "required_roles": words(record, "required_roles"),
-        "required_clearance": text(record, "required_clearance"),
-        "mfa_required": flag(record, "mfa_required"),
-        "ip_whitelist": words(record, "ip_whitelist"),
-        "created_at": field(record, "created_at"),
-    })
-}
-
-fn attempt_answer(record: &Value) -> Value {
-    json!({
-        "id": field(record, "id"),
-        "user_id": field(record, "subject_user_id"),
-        "resource": field(record, "resource"),
-        "policy_id": field(record, "policy_id"),
-        "user_roles": words(record, "user_roles"),
-        "user_clearance": text(record, "user_clearance"),
-        "mfa_verified": flag(record, "mfa_verified"),
-        "source_ip": field(record, "source_ip"),
-        "granted": flag(record, "granted"),
-        "timestamp": field(record, "timestamp"),
-        "reason": field(record, "reason"),
-    })
-}
-
-/// A policy as it is stored, from whatever the caller sent.
-fn policy_fields(payload: &Value, id: &str) -> Value {
-    let clearance = or_default(payload, "required_clearance", "standard");
-    let mfa_required = match payload.get("mfa_required") {
-        None | Some(Value::Null) => true,
-        Some(_) => flag(payload, "mfa_required"),
-    };
-    json!({
-        "id": id,
-        "resource": text(payload, "resource"),
-        "required_roles": words(payload, "required_roles"),
-        "required_clearance": clearance,
-        "mfa_required": mfa_required,
-        "ip_whitelist": words(payload, "ip_whitelist"),
-        "created_at": text(payload, "created_at"),
-    })
-}
-
-/// `POST /policies`: set an access policy.
-pub fn set_access_policy(
-    graph: &(impl Graph + ?Sized),
-    scope: &BookScope,
-    payload: &Value,
-) -> Result<Value, StoreError> {
-    if text(payload, "resource").is_empty() {
-        return Err(refused("resource is required"));
-    }
-    let id = optional(payload, "id").unwrap_or_else(vimbai_common::ids::service_id);
-    let created = Records::new(graph, POLICY).create(scope, &policy_fields(payload, &id))?;
-    Ok(policy_answer(&created))
-}
-
-/// `GET /policies`: the caller's policies.
-pub fn access_policies_held(
-    graph: &(impl Graph + ?Sized),
-    scope: &BookScope,
-) -> Result<Value, StoreError> {
-    let held = Records::new(graph, POLICY).list(scope, 1000)?;
-    Ok(Value::Array(held.iter().map(policy_answer).collect()))
-}
-
-/// `PUT /policies/{id}`: replace a policy whole. The id asked for wins over any id sent with it.
-pub fn replace_policy(
-    graph: &(impl Graph + ?Sized),
-    scope: &BookScope,
-    policy_id: &str,
-    payload: &Value,
-) -> Result<Value, StoreError> {
-    let records = Records::new(graph, POLICY);
-    // another Book's policy, or one that was never set, simply answers as missing
-    records.get(scope, policy_id)?;
-    let replaced = records.update(scope, policy_id, &policy_fields(payload, policy_id))?;
-    Ok(policy_answer(&replaced))
-}
-
-/// `DELETE /policies/{id}`.
-pub fn delete_policy(
-    graph: &(impl Graph + ?Sized),
-    scope: &BookScope,
-    policy_id: &str,
-) -> Result<Value, StoreError> {
-    Records::new(graph, POLICY).delete(scope, policy_id)?;
-    Ok(json!({ "deleted": true, "policy_id": policy_id }))
-}
-
-/// `POST /evaluate`: decide an access request and keep the decision.
-pub fn evaluate_access(
-    graph: &(impl Graph + ?Sized),
-    scope: &BookScope,
-    payload: &Value,
-) -> Result<Value, StoreError> {
-    let subject = text(payload, "user_id");
-    if subject.is_empty() {
-        return Err(refused("user_id is required"));
-    }
-    let resource = text(payload, "resource");
-    let roles = words(payload, "user_roles");
-    let clearance = text(payload, "user_clearance");
-    let mfa = flag(payload, "mfa_verified");
-    let source_ip = text(payload, "source_ip");
-
-    let held = Records::new(graph, POLICY).list(scope, 1000)?;
-    // the OLDEST policy naming the resource is the one that answers: the shipped service took the first of a list it
-    // scanned in order, and a stable rule is better than whatever order the graph happened to hand back. A second
-    // policy for the same resource is therefore unreachable until the first is deleted, as it was before.
-    let mut matching: Vec<&Value> = held
-        .iter()
-        .filter(|policy| field(policy, "resource") == resource)
-        .collect();
-    matching.sort_by_key(|policy| field(policy, "created_at").to_string());
-    let policy = matching.first().copied();
-
-    let (policy_id, granted, reason) = match policy {
-        None => (
-            String::new(),
-            false,
-            "No policy found for resource".to_string(),
-        ),
-        Some(policy) => {
-            let required = words(policy, "required_roles");
-            let has_role = required.is_empty() || required.iter().any(|role| roles.contains(role));
-            // a floor, not a match: a name the scale does not know is the lowest level
-            let has_clearance = level(&clearance) >= level(&text(policy, "required_clearance"));
-            let mfa_ok = !flag(policy, "mfa_required") || mfa;
-            let listed = words(policy, "ip_whitelist");
-            let ip_ok = listed.is_empty() || listed.contains(&source_ip);
-
-            let mut reasons: Vec<String> = Vec::new();
-            if !has_role {
-                reasons.push("Missing required role".to_string());
-            }
-            if !has_clearance {
-                reasons.push("Insufficient clearance".to_string());
-            }
-            if !mfa_ok {
-                reasons.push("MFA required but not verified".to_string());
-            }
-            if !ip_ok {
-                reasons.push("IP not in whitelist".to_string());
-            }
-            let granted = reasons.is_empty();
-            let reason = if granted {
-                "Access granted".to_string()
-            } else {
-                reasons.join("; ")
-            };
-            (field(policy, "id").to_string(), granted, reason)
-        }
-    };
-
-    let fields = json!({
-        "id": vimbai_common::ids::service_id(),
-        "subject_user_id": subject,
-        "resource": resource,
-        "policy_id": policy_id,
-        "user_roles": roles,
-        "user_clearance": clearance,
-        "mfa_verified": mfa,
-        "source_ip": source_ip,
-        "granted": granted,
-        "timestamp": text(payload, "timestamp"),
-        "reason": reason,
-    });
-    let created = Records::new(graph, ATTEMPT).create(scope, &fields)?;
-    Ok(attempt_answer(&created))
-}
-
-/// `GET /attempts`: the caller's recent decisions, oldest first, the last `limit` of them.
-pub fn list_attempts(
-    graph: &(impl Graph + ?Sized),
-    scope: &BookScope,
-    payload: &Value,
-) -> Result<Value, StoreError> {
-    let limit = limit_of(payload);
-    let mut held = Records::new(graph, ATTEMPT).list(scope, 1000)?;
-    held.sort_by_key(|attempt| field(attempt, "timestamp").to_string());
-    if held.len() > limit {
-        held.drain(0..held.len() - limit);
-    }
-    Ok(Value::Array(held.iter().map(attempt_answer).collect()))
-}
-
-/// `GET /attempts/user/{id}`: the caller's decisions about one subject.
-pub fn attempts_for_user(
-    graph: &(impl Graph + ?Sized),
-    scope: &BookScope,
-    subject: &str,
-    payload: &Value,
-) -> Result<Value, StoreError> {
-    let limit = limit_of(payload);
-    let mut held: Vec<Value> = Records::new(graph, ATTEMPT)
-        .list(scope, 1000)?
-        .into_iter()
-        .filter(|attempt| field(attempt, "subject_user_id") == subject)
-        .collect();
-    held.sort_by_key(|attempt| field(attempt, "timestamp").to_string());
-    if held.len() > limit {
-        held.drain(0..held.len() - limit);
-    }
-    Ok(Value::Array(held.iter().map(attempt_answer).collect()))
-}
-
-/// The tail asked for: fifty when nothing was said, and never nothing at all.
-fn limit_of(payload: &Value) -> usize {
-    let asked = vimbai_store::read::whole(payload, "limit") as usize;
-    if asked == 0 {
-        50
-    } else {
-        asked
-    }
-}
+pub use crate::evaluation::{evaluate_access, simulate_all_applicable};
+pub use crate::policies::{
+    lifecycle::{
+        creation::set_access_policy,
+        retirement::{delete_policy, retire_policy},
+        revision::replace_policy,
+    },
+    queries::{access_policies_held, access_policy_page},
+    versioning::snapshot::policy_history,
+};
 
 #[cfg(test)]
 mod tests {
@@ -497,5 +272,157 @@ mod tests {
         let theirs =
             attempts_for_user(&graph, &scope(), "person-1", &json!({})).expect("a listing");
         assert_eq!(theirs.as_array().map(|held| held.len()), Some(1));
+    }
+    #[test]
+    fn sqlite_selects_the_matching_policy_and_subject_outside_the_old_window() {
+        let graph = vimbai_store::sqlite::SqliteGraph::in_memory().expect("sqlite");
+        let book = scope();
+        set_access_policy(
+            &graph,
+            &book,
+            &json!({
+                "id": "target", "resource": "payroll", "created_at": "2026-01-01",
+                "required_clearance": "public", "mfa_required": false
+            }),
+        )
+        .unwrap();
+        Records::new(&graph, ATTEMPT)
+            .create(
+                &book,
+                &json!({
+                    "id": "target-attempt", "subject_user_id": "target", "timestamp": "2026-01-01"
+                }),
+            )
+            .unwrap();
+        for index in 0..1001 {
+            set_access_policy(&graph, &book, &json!({
+                "id": format!("policy-{index:04}"), "resource": "other", "created_at": "2026-02-01"
+            })).unwrap();
+            Records::new(&graph, ATTEMPT)
+                .create(
+                    &book,
+                    &json!({
+                        "id": format!("attempt-{index:04}"),
+                        "subject_user_id": "other",
+                        "timestamp": "2026-02-01"
+                    }),
+                )
+                .unwrap();
+        }
+        let other_book = BookScope::new("user-2", "book-2");
+        set_access_policy(
+            &graph,
+            &other_book,
+            &json!({
+                "id": "foreign", "resource": "payroll", "created_at": "2025-01-01"
+            }),
+        )
+        .unwrap();
+        let result = evaluate_access(
+            &graph,
+            &book.after("zzz"),
+            &json!({
+                "user_id": "simulated", "resource": "payroll"
+            }),
+        )
+        .unwrap();
+        assert_eq!(result["policy_id"], "target");
+        assert_eq!(result["granted"], true);
+        assert_eq!(result["authoritative"], false);
+        let attempts = attempts_for_user(&graph, &scope(), "target", &json!({"limit": 1})).unwrap();
+        assert_eq!(attempts[0]["id"], "target-attempt");
+        assert_eq!(attempts[0]["evaluation_mode"], "simulation");
+        assert_eq!(attempts[0]["policy_model"], "legacy");
+        let paged =
+            list_attempts(&graph, &scope().after("attempt-0999"), &json!({"limit": 1})).unwrap();
+        assert_eq!(paged[0]["id"], "attempt-1000");
+    }
+
+    #[test]
+    fn strict_simulation_refuses_incomplete_reads_and_unknown_policy_classification() {
+        let graph = MemoryGraph::new();
+        for id in ["a", "b"] {
+            a_policy(
+                &graph,
+                json!({
+                    "id": id, "resource": "ledger", "required_clearance": "public", "mfa_required": false
+                }),
+            );
+        }
+        let payload = json!({
+            "user_id": "subject", "resource": "ledger", "user_clearance": "public"
+        });
+        let simulation = |limit| {
+            simulate_all_applicable(
+                &graph,
+                &scope(),
+                &payload,
+                NonZeroUsize::new(limit).unwrap(),
+            )
+        };
+        let error = simulation(1).unwrap_err();
+        assert!(error.to_string().contains("budget exhausted"), "{error}");
+        assert!(graph.held("book-1", ATTEMPT.label).is_empty());
+
+        let complete = simulation(2).unwrap();
+        assert_eq!(complete["granted"], true);
+        assert_eq!(complete["authoritative"], false);
+        let counts = graph.held("book-1", ATTEMPT.label).len();
+        a_policy(
+            &graph,
+            json!({
+                "id": "unknown", "resource": "ledger", "required_clearance": "typo"
+            }),
+        );
+        let error = simulation(3).unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("unknown security classification"),
+            "{error}"
+        );
+        assert_eq!(graph.held("book-1", ATTEMPT.label).len(), counts);
+    }
+
+    #[test]
+    fn transfer_preserves_a_legacy_revision_and_its_newer_simulation() {
+        let source = vimbai_store::sqlite::SqliteGraph::in_memory().unwrap();
+        let scope = scope();
+        Records::new(&source, POLICY)
+            .create(
+                &scope,
+                &json!({
+                    "id": "policy", "resource": "original", "mfa_required": false
+                }),
+            )
+            .unwrap();
+        let active = replace_policy(
+            &source,
+            &scope,
+            "policy",
+            &json!({
+                "expected_revision": "legacy", "resource": "ledger", "mfa_required": false,
+            }),
+        )
+        .unwrap();
+        evaluate_access(
+            &source,
+            &scope,
+            &json!({"user_id": "subject", "resource": "ledger"}),
+        )
+        .unwrap();
+        let dump = vimbai_store::dump::Dump::take(&source, 10).unwrap();
+        let restored = vimbai_store::sqlite::SqliteGraph::in_memory().unwrap();
+        dump.restore(&restored).unwrap();
+        assert_eq!(
+            access_policies_held(&restored, &scope).unwrap()[0]["revision"],
+            active["revision"]
+        );
+        let history = policy_history(&restored, &scope, "policy", 10).unwrap();
+        assert_eq!(history[0]["revision"], "legacy");
+        assert_eq!(history[0]["policy"]["resource"], "original");
+        assert_eq!(history[0]["successor"], active["revision"]);
+        let attempts = list_attempts(&restored, &scope, &json!({})).unwrap();
+        assert_eq!(attempts[0]["policy_revisions"], json!([active["revision"]]));
     }
 }
