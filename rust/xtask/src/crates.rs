@@ -16,36 +16,7 @@ use crate::catalog::{self, Row};
 
 /// The store's own work: the record shapes, the Book scoping, the driver and the helpers their tests use. Nothing here
 /// computes a business figure.
-const STORE_MODULES: [&str; 15] = [
-    "amounts.rs",
-    // which store a deployment opens, decided once so the engine and the worker cannot each read the environment their own
-    // way - machinery about where records live, which is the store's business
-    "choose.rs",
-    // the columns every backend indexes a record by, shared so two of them cannot disagree
-    "columns.rs",
-    // moving records between stores: machinery about where a record lives, which is the store's business and not a
-    // service's. It knows a record's kind and properties and nothing about what either means.
-    "dump.rs",
-    "fake.rs",
-    "file.rs",
-    "lib.rs",
-    // the schema steps every backend applies, and the one decision about which of them to run - machinery about how the
-    // tables are shaped, and what a step means is the store's business rather than a service's
-    "migrations.rs",
-    "neo4j_client.rs",
-    // the deployment backend, for the same reason as sqlite.rs: a database is machinery
-    "postgres.rs",
-    "query.rs",
-    "read.rs",
-    "shared.rs",
-    // a backend, like file.rs and neo4j_client.rs: it knows where a record lives and nothing about what it means, and it
-    // answers the same doors the others do. A device store is machinery, not a service.
-    "sqlite.rs",
-    "write.rs",
-];
-
-/// The modules the store's `lib.rs` may declare: the same machinery under its module names.
-const STORE_DECLARATIONS: [&str; 14] = [
+const STORE_DECLARATIONS: &[&str] = &[
     "amounts",
     "choose",
     "columns",
@@ -60,7 +31,35 @@ const STORE_DECLARATIONS: [&str; 14] = [
     "shared",
     "sqlite",
     "write",
+    // Native provider commands for atomic writes, replay and snapshot reads.
+    // Domain services still own policy decisions and financial calculations.
+    "delegation_usage",
+    "device_quarantine",
+    "journal_admission",
+    "journal_reversal",
+    "journal_security",
+    "offline_confirmation",
+    "offline_journal",
+    "protected_book_sharing",
+    "protected_ledger_read",
+    "protected_period",
+    "protected_reconciliation",
+    "protected_reporting",
+    "replica_receipt",
+    "sync_device",
+    "totp_session",
 ];
+
+/// Internal guards for append-only evidence, authority records and durable votes.
+/// These files may exist but must never be public store modules.
+const STORE_PRIVATE: &[&str] = &["access_attempt", "authority_records", "journal_review"];
+
+fn store_file_allowed(name: &str) -> bool {
+    name == "lib.rs"
+        || name.strip_suffix(".rs").is_some_and(|module| {
+            STORE_DECLARATIONS.contains(&module) || STORE_PRIVATE.contains(&module)
+        })
+}
 
 fn store(root: &Path) -> std::path::PathBuf {
     root.join("rust/crates/adapters/database/src")
@@ -91,7 +90,7 @@ pub fn store_service_modules(root: &Path) -> Vec<String> {
     present.sort();
     present
         .into_iter()
-        .filter(|name| !STORE_MODULES.contains(&name.as_str()))
+        .filter(|name| !store_file_allowed(name))
         .collect()
 }
 
@@ -338,4 +337,19 @@ pub fn tests_without_the_safety_attribute(root: &Path) -> Vec<String> {
     }
     gaps.sort();
     gaps
+}
+
+#[cfg(test)]
+mod store_boundary_tests {
+    use super::*;
+
+    #[test]
+    fn private_guards_are_files_only_and_new_services_are_rejected() {
+        for module in STORE_PRIVATE {
+            assert!(store_file_allowed(&format!("{module}.rs")));
+            assert!(!STORE_DECLARATIONS.contains(module));
+        }
+        assert!(!store_file_allowed("tax_calculator.rs"));
+        assert!(!STORE_DECLARATIONS.contains(&"tax_calculator"));
+    }
 }

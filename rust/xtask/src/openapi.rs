@@ -279,9 +279,32 @@ fn specification(domain: &str, routes: &BTreeSet<Route>) -> String {
             {
                 out.push_str("      description: Record a prepayment or restore only its missing register with reconciliation=restore_register and the restore_token from a reviewed preview.\n");
             }
-            out.push_str(
-                "      responses: { \"200\": { $ref: \"#/components/responses/Answered\" }, \"401\": { $ref: \"#/components/responses/Unauthorized\" }, \"403\": { $ref: \"#/components/responses/Forbidden\" }, \"404\": { $ref: \"#/components/responses/NotFound\" }, \"422\": { $ref: \"#/components/responses/Refused\" } }\n",
-            );
+            // Both journal routes have the same protected-Book acknowledgement protocol.
+            if method == "post"
+                && matches!(
+                    path.as_str(),
+                    "/accounting/journal-entries" | "/records/accounting/journal-entries"
+                )
+            {
+                out.push_str(r#"      description: >-
+        A protected Book can require explicit acknowledgement of a policy warning.
+        The service responds with HTTP 422, code security.journal.warning_acknowledgement_required,
+        and an opaque challenge. After acknowledgement, retry the same journal and idempotency key,
+        adding that challenge as security_warning_acknowledgement. Required workflow approval still applies.
+"#);
+            }
+            let conflict = if method == "get" && path == "/zero-trust-data/attempts/{}/evidence" {
+                out.push_str(r#"      description: Verify one scoped simulation attempt and return a redacted summary. The optional expected_sha256 query parameter checks an independently retained digest.
+      parameters:
+        - { name: expected_sha256, in: query, schema: { type: string } }
+"#);
+                r#""409": { description: Evidence is unsealed or did not match. }, "#
+            } else {
+                ""
+            };
+            out.push_str(&format!(
+                "      responses: {{ \"200\": {{ $ref: \"#/components/responses/Answered\" }}, \"401\": {{ $ref: \"#/components/responses/Unauthorized\" }}, \"403\": {{ $ref: \"#/components/responses/Forbidden\" }}, \"404\": {{ $ref: \"#/components/responses/NotFound\" }}, {conflict}\"422\": {{ $ref: \"#/components/responses/Refused\" }} }}\n",
+            ));
         }
     }
     out
