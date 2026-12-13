@@ -1,0 +1,10 @@
+# Batch 231 — CVP persistence and exact field migration
+Pinned commit 20489782b237c1f0b01303cb5a7a3be3f03eb7d7.
+## Evidence
+absorption.rs blob aaca6adc4b80c3ff6e5c3beaebc91ddeadaffa1c remainder from offset 8501 complete. Tests cover book scope, latest cost, stock multiplication and filtering; not executed. cvp.rs blob 4ec2fcdf8eb12efc8beaae4df8b6f2faed45ddf1 offsets 8501–18500 inspected; final test tail pending.
+## Findings and proposed obligations
+create_analysis stores undefined operating leverage and break-even/target results as zero strings; quick_analysis and multi_product return null for unavailable break-even. Preserve state through storage and retrieval; do not infer historical zero provenance. target_profit gates desired_return_on_sales with as_f64 before exact decoding, silently ignoring decimal strings. Decode first, validate positivity and distinguish missing from malformed. Contribution ratios default undefined to zero; preserve explicit policy rather than changing all callers indiscriminately. Multi-product weighting lacks explicit sum/sign validation; require domain-approved normalization or rejection, and reconcile rounded shares. analyses and analysis use a 500-record list; qualify pagination and scoped direct lookup under Costing, not Common.
+## Acceptance specifications (not executed)
+Equivalent decimal-string and numeric ROS inputs within legacy precision; malformed and nonpositive ROS handled explicitly; null versus genuine zero round trip; signed leverage; mix weights invalid or incomplete; rounded shares reconcile under approved policy; historical ambiguous zeros flagged, not rewritten; book-scoped retrieval beyond 500 records. Preserve existing six-place wire representation for valid amounts and version any state/schema change.
+## Boundary and admission
+WP01/WP02/WP09 candidate obligations only. Preserve 487 contracts and 126 routes, no new edges or source edits. Accounting and Ledger Core untouched. G1–G7 open. Remaining CVP tests and four other division candidate files pending; workspace search incomplete. No Rust execution.
