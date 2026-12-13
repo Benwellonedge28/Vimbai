@@ -1,0 +1,21 @@
+{
+  "id": "fixture-only",
+  "revision": 1,
+  "status": "approved",
+  "source_refs": [],
+  "entity_ref": "synthetic-entity",
+  "jurisdiction_refs": [],
+  "recorded_at": "2026-12-11T00:00:00Z",
+  "effective_from": null,
+  "effective_until": null,
+  "evidence_refs": [],
+  "approval_ref": null,
+  "activity_refs": [
+    "synthetic-capability"
+  ],
+  "deployment_refs": [],
+  "customer_class_refs": [],
+  "distribution_refs": [],
+  "dependency_refs": [],
+  "determination": "indeterminate"
+}
