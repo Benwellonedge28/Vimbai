@@ -1,0 +1,10 @@
+# Batch 232 — Cost calculations and overhead absorption
+Pinned commit 20489782b237c1f0b01303cb5a7a3be3f03eb7d7.
+## Evidence
+cost_calculations.rs blob a5f3f26a3b9ce5b6521ca3d2b40e28177a67a6ad and overhead_absorption.rs blob ea00bf4ad2a0d917eee7743a112839040d45dbbc, first 9000 characters each. Both tails pending.
+## Findings and proposed obligations
+create_calculation coerces missing, fractional, malformed and nonpositive quantities to one via as_i64/default/max. Require domain-approved quantity policy and exact decoding; distinguish absent from invalid. Components default classification to direct; stored malformed component collections become empty. Preserve evidence and validate classifications. Independent six-place rounding of components and total can diverge: specify reconciliation without changing authoritative Money. Empty summary returns numeric zero instead of decimal strings. Company list is limited to 500; scoped pagination and direct lookup belong to Costing/adapter. Overhead rate and percentage guard positive bases but return zero otherwise; preserve undefined state. base_rate stores budgeted overhead as overhead_absorbed even for zero base; distinguish budget from actual and qualify legacy records without inventing provenance. Preserve dimensional meaning of per-unit versus percentage rates across six routes.
+## Acceptance specifications (not executed)
+Zero, negative, missing, fractional and malformed quantities; explicit approved defaults; component totals reconcile after wire rounding; malformed stored collections flagged; empty summary wire consistency; zero and negative absorption bases; genuine zero overhead with positive base; budget versus actual distinction; percentage versus unit rate; book-scoped pagination beyond 500. Historical ambiguous records retained and flagged, version any incompatible change.
+## Boundary
+Candidate WP01/WP02/WP09 obligations only; no new edges, no source edits, Accounting and Ledger Core unchanged. All 487 contracts and 126 routes retained. G1–G7 open. Both source tails, CVP test tail, price_reduction and statement pending. Workspace search incomplete. No Rust execution.
