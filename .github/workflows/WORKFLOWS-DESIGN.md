@@ -1,12 +1,43 @@
-Worked for 1m 28s
-
 ### Vimbai — GitHub Workflows Comprehensive System Design Document
 
 Proposed document: `Vimbai/.github/workflows/WORKFLOWS-DESIGN.md` Architecture: Repository-wide continuous integration, continuous delivery, security, verification and release orchestration Implementation strategy: Expand and strengthen existing workflows Design readiness target: D4 Scope: Entire Vimbai repository, including Rust, Flutter, infrastructure, contracts, documentation and distribution.
 
+### 0. Readiness for implementation
+
+Status at 2026-12-13: *not ready to implement as a single document*. It is ready to be cut into work packages once four reconciliations are done. This section is the governance reconciliation Part XXXI asked for and supersedes any earlier statement that the reconciliation is outstanding.
+
+Verified against the repository and the live repository settings at main `19cc93c5`:
+
+| Item | Verified |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| Baseline commit | `d7ec3da7` (2026-12-08) is on main and 38 commits behind it |
+| Workflow files | 13 workflow YAML files, `README.md` and this document; no nested directories |
+| Ruleset | "main keeps its gates" (id 28050434), active, branch target |
+| Environments | `production` only; no `staging` environment exists |
+| Existing gates | `scripts/preflight.sh` runs fmt, clippy with `-D warnings`, workspace tests, the native wheel rebuild and seam parity |
+
+Four reconciliations before implementation:
+
+1. Re-pin the baseline to `19cc93c5` and re-inspect the 13 workflows against the ruleset and the single environment that actually exist.
+2. Reconcile every gate proposed here with what `scripts/preflight.sh` and `xtask` already run, so CI calls the existing gates instead of describing new ones.
+3. Fold sections 4.1 and 17 into Codex pull request #95 (production deployment credentials) rather than duplicating it, and leave anything claimed by #96 alone. Two agents must never work the same task.
+4. Cut the document into one work package per pull request, each with its own done criteria:
+
+| Package | Scope | Done when |
+| ------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| W1 | Immutable images: publish by digest, never a mutable tag | staging and production reference digests, and rollback was proven against a previous digest |
+| W2 | Verified rollback: restore a named digest and prove health | a staging rollback run ends healthy and records the digest it restored |
+| W3 | One image build, one publish; duplicates removed | `docker-publish.yml` is the only builder and other workflows consume its artifact |
+| W4 | Reusable contracts under `.github/actions` and `.github/ci` | two workflows share one composite action with no copied steps |
+| W5 | Supply chain: signed artifacts and provenance | a released image verifies against its attestation |
+
+A `staging` environment must be created before the W1 and W2 gates mean anything.
+
+Out of scope for every package: financial logic, ledger-core posting, anything business-specific, and any task Codex has claimed.
+
 ### PART I — REPOSITORY INSPECTION
 
-### 1\. Verified repository baseline
+### 1. Verified repository baseline
 
 I accessed the actual Vimbai repository through the Repository Manager and retrieved the complete recursive inventory of `.github/workflows/`.
 
@@ -24,7 +55,7 @@ Technically, `.github/workflows/` is not a Rust crate. It is Vimbai's GitHub Act
 
 It shall coordinate the building, testing, verification, packaging and deployment of Vimbai without implementing financial logic or duplicating other crates, including `ledger_core`.
 
-### 2\. Actual existing directory structure
+### 2. Actual existing directory structure
 
 The following structure exists at the inspected commit:
 
@@ -50,7 +81,7 @@ Vimbai already has a foundation for CI/CD, infrastructure validation, container 
 
 The correct strategy is to expand these workflows, reconcile their responsibilities and eliminate unsafe or duplicated automation rather than replace everything with an unrelated CI/CD system.
 
-### 3\. Existing workflow implementation findings
+### 3. Existing workflow implementation findings
 
 I inspected the actual workflow YAML definitions, the workflow README, the existing deployment script and the opening governance requirements in the root `AGENTS.md`.
 
@@ -162,7 +193,7 @@ This is the correct foundation for container publication and should become the c
 
 Currently, the workflow builds for `linux/amd64`. Additional architectures must be introduced through verified compatibility requirements.
 
-### 4\. Critical existing deployment inconsistencies
+### 4. Critical existing deployment inconsistencies
 
 ### 4.1 Production deployment credential handling
 
@@ -240,7 +271,7 @@ Production environment protection, approval requirements and secret restrictions
 
 Actual GitHub environment settings have not yet been inspected.
 
-### 5\. Existing security and governance findings
+### 5. Existing security and governance findings
 
 | Finding                                                         | Required correction                                      |
 | --------------------------------------------------------------- | -------------------------------------------------------- |
@@ -256,7 +287,7 @@ Actual GitHub environment settings have not yet been inspected.
 | PR title validation is advisory                                 | Clearly distinguish advisory and mandatory checks        |
 | Several jobs skip when prerequisites are missing                | Introduce explicit skipped, failed and verified outcomes |
 
-### 6\. Existing documentation inconsistencies
+### 6. Existing documentation inconsistencies
 
 The workflow README states that fourteen workflows exist. The verified directory contains thirteen YAML workflows.
 
@@ -282,7 +313,7 @@ The expanded architecture shall preserve and strengthen that existing verificati
 
 ### PART II — FUNDAMENTAL ARCHITECTURE
 
-### 7\. Purpose of `.github/workflows/`
+### 7. Purpose of `.github/workflows/`
 
 The workflow directory shall become Vimbai's repository-wide automated engineering assurance and delivery boundary.
 
@@ -310,7 +341,7 @@ It shall ensure that every applicable change is:
 
 A successful workflow shall represent evidence of completed verification, not merely the absence of reported errors.
 
-### 8\. Master CI/CD architecture
+### 8. Master CI/CD architecture
 
 ### Repository changes
 
@@ -354,7 +385,7 @@ Integration, migration, resilience and deployment testing
 
 Health, integrity, monitoring and recovery evidence
 
-### 9\. Architectural principles
+### 9. Architectural principles
 
 | Principle             | Requirement                                                                  |
 | --------------------- | ---------------------------------------------------------------------------- |
@@ -375,7 +406,7 @@ Health, integrity, monitoring and recovery evidence
 
 ### PART III — RESPONSIBILITY BOUNDARIES
 
-### 10\. Non-duplication matrix
+### 10. Non-duplication matrix
 
 | Existing component         | Authoritative responsibility              | Workflow responsibility                          |
 | -------------------------- | ----------------------------------------- | ------------------------------------------------ |
@@ -404,7 +435,7 @@ The workflows shall not contain independent implementations of financial algorit
 
 ### PART IV — COMPLETE EXPANDED DIRECTORY STRUCTURE
 
-### 11\. Important GitHub Actions directory restriction
+### 11. Important GitHub Actions directory restriction
 
 GitHub Actions discovers workflow YAML files directly inside `.github/workflows/`.
 
@@ -426,7 +457,7 @@ Therefore, Vimbai shall use:
 
 This preserves maintainability without creating nested workflows that GitHub cannot discover.
 
-### 12\. Proposed complete workflow directory
+### 12. Proposed complete workflow directory
 
 The thirteen existing YAML files are retained and expanded.
 
@@ -554,7 +585,7 @@ No empty or placeholder workflows shall be created.
 
 ### PART V — EXISTING WORKFLOW EXPANSION
 
-### 13\. `library-ci.yml`
+### 13. `library-ci.yml`
 
 Purpose: Authoritative Rust workspace CI entry point.
 
@@ -593,7 +624,7 @@ cargo test --locked --workspace
 
 Feature combinations shall be selected according to actual crate compatibility. The workflow must not assume that every feature can safely be enabled simultaneously.
 
-### 14\. `ci-main.yml`
+### 14. `ci-main.yml`
 
 Purpose: Preserve Go and Flutter verification while establishing reliable change planning.
 
@@ -613,7 +644,7 @@ Required improvements include accurate PR comparison, dependency-aware impact de
 
 The existing Go and Flutter required-check names shall be preserved until ruleset migration is coordinated.
 
-### 15\. `docker-publish.yml`
+### 15. `docker-publish.yml`
 
 Purpose: Unified container build and publication entry point.
 
@@ -639,7 +670,7 @@ Image selection shall eventually consume one authoritative deployment inventory 
 
 Mutable convenience tags may exist, but deployment shall use immutable digests.
 
-### 16\. `cd-staging.yml`
+### 16. `cd-staging.yml`
 
 ```text
 cd-staging.yml
@@ -660,7 +691,7 @@ Staging shall deploy the release candidate rather than rebuild unrelated images.
 
 A staging deployment shall be considered verified only after the intended artifacts and required integration checks are confirmed.
 
-### 17\. `cd-production.yml`
+### 17. `cd-production.yml`
 
 ```text
 cd-production.yml
@@ -686,7 +717,7 @@ Manual dispatch shall not bypass release eligibility or production approval.
 
 Missing deployment credentials shall prevent an attempted production deployment from being reported as successful.
 
-### 18\. `cd-rollback.yml`
+### 18. `cd-rollback.yml`
 
 ```text
 cd-rollback.yml
@@ -716,7 +747,7 @@ It shall never independently:
 
 * Execute destructive schema downgrades without an approved recovery procedure.
 
-### 19\. `documentation-import.yml`
+### 19. `documentation-import.yml`
 
 ```text
 documentation-import.yml
@@ -739,7 +770,7 @@ Importing Markdown documents shall not permit arbitrary source-code changes, wor
 
 Large documentation packages should use an approved artifact-based import mechanism rather than attempting to place an entire archive inside a workflow-dispatch text field.
 
-### 20\. `iac-validate.yml`
+### 20. `iac-validate.yml`
 
 ```text
 iac-validate.yml
@@ -759,7 +790,7 @@ The existing Kustomize and Compose architecture shall remain authoritative.
 
 No competing Helm or Terraform deployment system shall be introduced without an approved architectural decision.
 
-### 21\. `observability.yml`
+### 21. `observability.yml`
 
 ```text
 observability.yml
@@ -778,7 +809,7 @@ Syntax parsing shall be supplemented by semantic validation using the relevant m
 
 Missing expected configuration files must not silently produce successful validation.
 
-### 22\. `registry-cleanup.yml`
+### 22. `registry-cleanup.yml`
 
 ```text
 registry-cleanup.yml
@@ -798,7 +829,7 @@ Retention shall protect artifacts required by active deployments, supported rele
 
 The existing `keep_last` setting may remain a configurable retention preference, but shall not override protected artifact references.
 
-### 23\. `release-automation.yml`
+### 23. `release-automation.yml`
 
 ```text
 release-automation.yml
@@ -817,7 +848,7 @@ release-automation.yml
 
 A Git tag alone shall not constitute proof that a release is ready.
 
-### 24\. `repo-management.yml`
+### 24. `repo-management.yml`
 
 ```text
 repo-management.yml
@@ -831,7 +862,7 @@ repo-management.yml
 
 Stale-issue automation shall not automatically close protected security incidents, architectural decisions, active engineering assignments or other explicitly exempt work.
 
-### 25\. `security-scan.yml`
+### 25. `security-scan.yml`
 
 ```text
 security-scan.yml
@@ -853,7 +884,7 @@ Security coverage shall expand according to actual language support and reposito
 
 ### PART VI — REUSABLE WORKFLOW ARCHITECTURE
 
-### 26\. Reusable workflow contracts
+### 26. Reusable workflow contracts
 
 Reusable workflows shall use `workflow_call` and declare typed inputs, explicit outputs and narrowly scoped secrets.
 
@@ -874,7 +905,7 @@ Reusable workflows shall use `workflow_call` and declare typed inputs, explicit 
 
 A reusable workflow shall not receive every repository secret by default.
 
-### 27\. Dependency flow
+### 27. Dependency flow
 
 ### Entry-point workflows
 
@@ -898,7 +929,7 @@ Business logic shall remain in the appropriate authoritative implementation.
 
 ### PART VII — SUPPORTING COMPOSITE ACTIONS
 
-### 28\. Proposed `.github/actions/` integration
+### 28. Proposed `.github/actions/` integration
 
 Composite actions are a sibling of the workflow directory, not executable workflows themselves.
 
@@ -949,7 +980,7 @@ These actions shall consolidate repeated GitHub-specific steps, not duplicate ex
 
 ### PART VIII — CI CONFIGURATION AND POLICIES
 
-### 29\. Proposed `.github/ci/` integration
+### 29. Proposed `.github/ci/` integration
 
 ```text
 .github/ci/
@@ -996,7 +1027,7 @@ They shall not become a second registry of crates, services, financial standards
 
 ### PART IX — GOVERNANCE AND CHANGE PLANNING
 
-### 30\. `ci-governance.yml`
+### 30. `ci-governance.yml`
 
 This workflow shall verify applicable repository governance.
 
@@ -1017,7 +1048,7 @@ Required checks include:
 
 The workflow shall invoke existing repository verification mechanisms where available.
 
-### 31\. Change-impact planning
+### 31. Change-impact planning
 
 ```text
 Repository change
@@ -1045,7 +1076,7 @@ A new Flutter feature should automatically participate in application analysis a
 
 A new deployment component should automatically participate in applicable infrastructure and image verification after being registered in the authoritative deployment inventory.
 
-### 32\. Verification outcomes
+### 32. Verification outcomes
 
 Verified
 
@@ -1075,7 +1106,7 @@ Mandatory blocked or indeterminate checks shall prevent release promotion.
 
 ### PART X — FINANCIAL CONFORMANCE
 
-### 33\. `ci-financial-conformance.yml`
+### 33. `ci-financial-conformance.yml`
 
 This workflow shall coordinate existing authoritative financial verification.
 
@@ -1094,7 +1125,7 @@ It shall not implement financial calculations inside YAML, shell scripts or comp
 | Recoverability           | Interrupted operations can be resolved                                    |
 | Independent verification | Financial integrity can be independently examined                         |
 
-### 34\. Financial domain verification matrix
+### 34. Financial domain verification matrix
 
 | Domain                   | Applicable verification                                |
 | ------------------------ | ------------------------------------------------------ |
@@ -1117,7 +1148,7 @@ It shall not implement financial calculations inside YAML, shell scripts or comp
 
 This is a target verification matrix, not a claim that all listed domain implementations currently exist or pass.
 
-### 35\. Continuous accounting verification
+### 35. Continuous accounting verification
 
 Submit synthetic financial transaction
 
@@ -1139,7 +1170,7 @@ The workflow shall test existing authoritative accounting and reporting behaviou
 
 ### PART XI — DATABASE CONFORMANCE
 
-### 36\. `ci-database-conformance.yml`
+### 36. `ci-database-conformance.yml`
 
 The existing PostgreSQL integration service shall be preserved and expanded into provider-aware verification.
 
@@ -1153,7 +1184,7 @@ The workflow shall discover supported providers from actual database adapter man
 
 Required test categories include transaction isolation, concurrent writes, crash recovery, schema migration, storage exhaustion, backup restoration, exact monetary persistence and cross-provider consistency.
 
-### 37\. Database test environment
+### 37. Database test environment
 
 ```text
 Resolve supported database provider
@@ -1177,7 +1208,7 @@ Production financial databases shall never be used as routine CI test environmen
 
 ### PART XII — RUNTIME, CONCURRENCY AND DISTRIBUTED VERIFICATION
 
-### 38\. `ci-runtime-conformance.yml`
+### 38. `ci-runtime-conformance.yml`
 
 This workflow shall exercise applicable runtime guarantees.
 
@@ -1194,7 +1225,7 @@ This workflow shall exercise applicable runtime guarantees.
 | Backpressure          | Controlled workload admission              |
 | Shutdown              | Safe lifecycle behaviour                   |
 
-### 39\. `ci-resilience.yml`
+### 39. `ci-resilience.yml`
 
 Required failure scenarios shall include:
 
@@ -1224,13 +1255,13 @@ The workflow shall invoke existing fault-injection and resilience tests.
 
 It shall not create competing runtime recovery mechanisms.
 
-### 40\. `ci-offline-conformance.yml`
+### 40. `ci-offline-conformance.yml`
 
 Offline verification shall establish applicable behaviour for authorised local startup, transaction recording, report access, authentication recovery, local storage and subsequent synchronisation.
 
 Internet availability shall not be assumed for ordinary supported offline financial operations.
 
-### 41\. `ci-synchronisation.yml`
+### 41. `ci-synchronisation.yml`
 
 This workflow shall exercise authoritative synchronisation tests covering duplicate delivery, delayed delivery, interrupted replication, replay, conflict handling, sequence gaps and applicable distributed reconciliation.
 
@@ -1238,7 +1269,7 @@ Last-write-wins behaviour shall not be used as an independent mechanism for reso
 
 ### PART XIII — CONTRACTS AND INTEROPERABILITY
 
-### 42\. `ci-contracts.yml`
+### 42. `ci-contracts.yml`
 
 The workflow shall verify the existing authoritative contracts directory and generation mechanisms.
 
@@ -1256,13 +1287,13 @@ Required verification includes:
 | Versioning             | Breaking changes detected                     |
 | Generated files        | Generation reproducible                       |
 
-### 43\. `ci-catalogue.yml`
+### 43. `ci-catalogue.yml`
 
 The workflow shall verify service registration and catalogue consistency using the existing authoritative catalogue and XTASK mechanisms.
 
 It shall not maintain a second independent service catalogue.
 
-### 44\. `ci-interoperability.yml`
+### 44. `ci-interoperability.yml`
 
 ```text
 ci-interoperability.yml
@@ -1280,7 +1311,7 @@ The native ABI and WebAssembly jobs shall be activated only against verified app
 
 ### PART XIV — CROSS-PLATFORM BUILD ARCHITECTURE
 
-### 45\. Flutter platform build workflows
+### 45. Flutter platform build workflows
 
 The current Android debug APK build is a useful foundation, but Vimbai's six-platform application architecture requires wider verification.
 
@@ -1295,7 +1326,7 @@ The current Android debug APK build is a useful foundation, but Vimbai's six-pla
 
 The exact packaging formats and target architectures shall follow the existing platform design documents.
 
-### 46\. Proposed platform matrix
+### 46. Proposed platform matrix
 
 | Platform | Primary build environment       | Architecture candidates                        |
 | -------- | ------------------------------- | ---------------------------------------------- |
@@ -1308,7 +1339,7 @@ The exact packaging formats and target architectures shall follow the existing p
 
 Platform support shall be established through successful builds and compatibility evidence, not merely by including an architecture in a matrix.
 
-### 47\. Shared platform build lifecycle
+### 47. Shared platform build lifecycle
 
 ```text
 Resolve platform toolchain
@@ -1336,7 +1367,7 @@ The platform workflows shall reuse the shared Flutter verification foundation.
 
 ### PART XV — SECURITY ARCHITECTURE
 
-### 48\. Workflow trust boundaries
+### 48. Workflow trust boundaries
 
 ### Untrusted contributions
 
@@ -1358,7 +1389,7 @@ Approval, scoped credentials and verified artifacts
 
 Untrusted pull-request code must never execute in an environment containing production credentials.
 
-### 49\. Workflow permissions
+### 49. Workflow permissions
 
 | Workflow category           | Required permission model         |
 | --------------------------- | --------------------------------- |
@@ -1377,7 +1408,7 @@ Untrusted pull-request code must never execute in an environment containing prod
 
 Global write permissions shall not be used where job-specific permissions are sufficient.
 
-### 50\. Third-party action security
+### 50. Third-party action security
 
 Every external action shall:
 
@@ -1397,7 +1428,7 @@ Pinning an action does not automatically pin every tool, package or container do
 
 Toolchain and runtime dependencies require their own integrity controls.
 
-### 51\. Shell and input security
+### 51. Shell and input security
 
 Workflow inputs shall be passed through validated environment variables or structured input mechanisms.
 
@@ -1407,7 +1438,7 @@ Input validation shall reject unsupported identifiers and ambiguous paths.
 
 Privileged workflows shall avoid checking out or executing untrusted pull-request code.
 
-### 52\. Secret management
+### 52. Secret management
 
 Secrets shall remain outside repository source, generated manifests, logs, caches and uploaded artifacts.
 
@@ -1415,7 +1446,7 @@ Where supported, short-lived workload identity credentials shall be preferred ov
 
 The production Kubernetes credential shall be scoped to the approved deployment target and required operations.
 
-### 53\. Security gate architecture
+### 53. Security gate architecture
 
 | Gate                         | PR               | Release          |
 | ---------------------------- | ---------------- | ---------------- |
@@ -1433,7 +1464,7 @@ Security exceptions shall be documented, scoped, approved, time-limited where ap
 
 ### PART XVI — SOFTWARE SUPPLY CHAIN
 
-### 54\. Dependency integrity
+### 54. Dependency integrity
 
 The workflows shall verify applicable dependency declarations and lockfiles.
 
@@ -1447,7 +1478,7 @@ The workflows shall verify applicable dependency declarations and lockfiles.
 | Containers      | Base image digest and provenance       |
 | GitHub Actions  | Full commit SHA references             |
 
-### 55\. Artifact provenance
+### 55. Artifact provenance
 
 Each release artifact shall be associated with:
 
@@ -1473,7 +1504,7 @@ Signatures and provenance shall establish the additional authenticity and origin
 
 ### PART XVII — RELEASE ENGINEERING
 
-### 56\. Build-once promotion architecture
+### 56. Build-once promotion architecture
 
 ### Approved source commit
 
@@ -1499,7 +1530,7 @@ Environment-specific configuration may differ, but the promoted artifact identit
 
 Platform-specific signing or store processing that changes an artifact shall produce a separately identified and verified distribution artifact.
 
-### 57\. Release workflow responsibilities
+### 57. Release workflow responsibilities
 
 | Workflow                 | Responsibility                                  |
 | ------------------------ | ----------------------------------------------- |
@@ -1511,7 +1542,7 @@ Platform-specific signing or store processing that changes an artifact shall pro
 | release-distribution.yml | Distribute approved platform packages           |
 | release-self-hosted.yml  | Construct independently deployable distribution |
 
-### 58\. Proposed release package structure
+### 58. Proposed release package structure
 
 Where a consolidated ZIP is required, the distribution workflow shall produce one consistent release package.
 
@@ -1555,7 +1586,7 @@ Its external checksum and signature shall be published separately to avoid self-
 
 ### PART XVIII — DEPLOYMENT ARCHITECTURE
 
-### 59\. Deployment environments
+### 59. Deployment environments
 
 | Environment       | Purpose                                     |
 | ----------------- | ------------------------------------------- |
@@ -1570,7 +1601,7 @@ Its external checksum and signature shall be published separately to avoid self-
 
 The actual environment inventory shall remain configurable.
 
-### 60\. Deployment preflight
+### 60. Deployment preflight
 
 Before an applicable deployment, the workflow shall verify:
 
@@ -1587,7 +1618,7 @@ Before an applicable deployment, the workflow shall verify:
 | Approval             | Required environment approval                  |
 | Existing state       | Current deployed release identity              |
 
-### 61\. Deployment health verification
+### 61. Deployment health verification
 
 A successful Kubernetes rollout alone is insufficient.
 
@@ -1597,7 +1628,7 @@ Synthetic financial checks must use isolated test contexts, not ordinary product
 
 ### PART XIX — MIGRATIONS AND RECOVERY
 
-### 62\. `ci-migrations.yml`
+### 62. `ci-migrations.yml`
 
 ```text
 ci-migrations.yml
@@ -1614,7 +1645,7 @@ ci-migrations.yml
 
 Database migration implementations remain in their authoritative storage and infrastructure components.
 
-### 63\. Software rollback decision model
+### 63. Software rollback decision model
 
 Deployment failure detected
 
@@ -1630,7 +1661,7 @@ Stop and invoke approved recovery procedure
 
 Software rollback shall not be confused with financial rollback.
 
-### 64\. Disaster recovery verification
+### 64. Disaster recovery verification
 
 `cd-disaster-recovery-test.yml` shall exercise approved recovery procedures in isolated environments.
 
@@ -1640,7 +1671,7 @@ A successful backup creation is not sufficient evidence of recoverability. Resto
 
 ### PART XX — RUNNERS AND EXECUTION ENVIRONMENTS
 
-### 65\. Runner architecture
+### 65. Runner architecture
 
 ```text
 Runner profiles
@@ -1662,7 +1693,7 @@ Runner profiles
 
 These are proposed runner profiles, not verified currently registered runners.
 
-### 66\. Runner security
+### 66. Runner security
 
 Self-hosted runners shall be isolated according to workload trust.
 
@@ -1672,7 +1703,7 @@ Untrusted PR workloads should use disposable or equivalently isolated environmen
 
 Protected deployment runners shall not execute arbitrary contributor code.
 
-### 67\. Resource adaptation
+### 67. Resource adaptation
 
 The workflow architecture shall support configurable execution profiles.
 
@@ -1689,7 +1720,7 @@ Resource constraints may influence scheduling and parallelism, but shall not wai
 
 ### PART XXI — CONCURRENCY AND SCALABILITY
 
-### 68\. Workflow concurrency policy
+### 68. Workflow concurrency policy
 
 | Workload                    | Required behaviour                         |
 | --------------------------- | ------------------------------------------ |
@@ -1707,7 +1738,7 @@ Production deployment shall not be interrupted automatically merely because a ne
 
 GitHub concurrency controls shall be supplemented by authoritative deployment coordination where multiple systems can deploy to the same environment.
 
-### 69\. Dynamic verification matrices
+### 69. Dynamic verification matrices
 
 The system shall not hardcode a universal maximum number of crates, services, Books, organisations or supported deployment environments.
 
@@ -1717,7 +1748,7 @@ Platform constraints must not become financial architecture constraints.
 
 ### PART XXII — PERFORMANCE VERIFICATION
 
-### 70\. `ci-performance.yml`
+### 70. `ci-performance.yml`
 
 Performance workflows shall execute existing component benchmarks and collect comparable evidence.
 
@@ -1739,7 +1770,7 @@ No fabricated throughput or scalability target shall be presented as a measured 
 
 ### PART XXIII — EVIDENCE AND AUDITABILITY
 
-### 71\. Workflow evidence contract
+### 71. Workflow evidence contract
 
 Every applicable verification run shall produce structured evidence.
 
@@ -1764,7 +1795,7 @@ Example proposed representation:
 
 This is an illustrative schema, not an existing repository contract.
 
-### 72\. Evidence categories
+### 72. Evidence categories
 
 ```text
 Workflow evidence
@@ -1791,7 +1822,7 @@ A rerun shall not silently replace previous failed evidence.
 
 ### PART XXIV — MAINTENANCE AUTOMATION
 
-### 73\. Maintenance workflow responsibilities
+### 73. Maintenance workflow responsibilities
 
 | Workflow                     | Responsibility                                   |
 | ---------------------------- | ------------------------------------------------ |
@@ -1809,7 +1840,7 @@ Dependency updates shall pass applicable verification before merging.
 
 ### PART XXV — SELF-HOSTING AND TECHNOLOGICAL INDEPENDENCE
 
-### 74\. GitHub independence
+### 74. GitHub independence
 
 Vimbai shall not require GitHub Actions to perform ordinary financial operations or run independently controlled deployments.
 
@@ -1831,7 +1862,7 @@ Self-hosted distributions shall include sufficient manifests, compatibility info
 
 ### PART XXVI — WORKFLOW DOCUMENTATION
 
-### 75\. Expanded nested documentation structure
+### 75. Expanded nested documentation structure
 
 ```text
 .github/workflows/docs/
@@ -1913,7 +1944,7 @@ These nested documents shall provide workflow-specific implementation guidance a
 
 ### PART XXVII — MANDATORY ARCHITECTURAL INVARIANTS
 
-### 76\. Governance and correctness
+### 76. Governance and correctness
 
 | ID      | Requirement                                      |
 | ------- | ------------------------------------------------ |
@@ -1933,7 +1964,7 @@ These nested documents shall provide workflow-specific implementation guidance a
 | WFL-014 | Require dependency-aware verification            |
 | WFL-015 | Reject invalid workflow dependency graphs        |
 
-### 77\. Security
+### 77. Security
 
 | ID      | Requirement                                     |
 | ------- | ----------------------------------------------- |
@@ -1953,7 +1984,7 @@ These nested documents shall provide workflow-specific implementation guidance a
 | WFL-029 | Prevent sensitive diagnostic disclosure         |
 | WFL-030 | Never grant unnecessary repository write access |
 
-### 78\. Release and deployment
+### 78. Release and deployment
 
 | ID      | Requirement                                              |
 | ------- | -------------------------------------------------------- |
@@ -1973,7 +2004,7 @@ These nested documents shall provide workflow-specific implementation guidance a
 | WFL-044 | Require compatible recovery procedures                   |
 | WFL-045 | Never report skipped deployment as successful deployment |
 
-### 79\. Scalability and maintainability
+### 79. Scalability and maintainability
 
 | ID      | Requirement                                         |
 | ------- | --------------------------------------------------- |
@@ -1995,7 +2026,7 @@ These nested documents shall provide workflow-specific implementation guidance a
 
 ### PART XXVIII — IMPLEMENTATION ROADMAP
 
-### 80\. Ordered implementation programme
+### 80. Ordered implementation programme
 
 | Stage | Required work                                   |
 | ----- | ----------------------------------------------- |
@@ -2057,7 +2088,7 @@ These nested documents shall provide workflow-specific implementation guidance a
 
 ### PART XXIX — D4 READINESS
 
-### 81\. Proposed verification checklist
+### 81. Proposed verification checklist
 
 Proposed workflow readiness assessment
 
@@ -2151,7 +2182,7 @@ This is a proposed verification instrument, not a measured readiness score or fo
 
 ### PART XXX — IMMEDIATE PRIORITIES
 
-### 82\. Critical corrections before architectural expansion
+### 82. Critical corrections before architectural expansion
 
 1
 
@@ -2195,20 +2226,20 @@ Expanding an inconsistent release pipeline without correcting its foundations wo
 
 ### PART XXXI — INSPECTION STATUS AND LIMITATIONS
 
-### 83\. Actual repository verification status
+### 83. Actual repository verification status
 
 | Item                                   | Status                                |
 | -------------------------------------- | ------------------------------------- |
 | Repository access                      | Successful                            |
-| Pinned source commit                   | Recorded                              |
+| Pinned source commit                   | Recorded, 38 commits behind main      |
 | Complete target directory inventory    | Retrieved                             |
 | Existing workflow README               | Inspected                             |
 | Existing thirteen workflow definitions | Retrieved and inspected               |
 | Existing deployment script             | Fully read                            |
 | Root AGENTS.md                         | Opening governance sections inspected |
 | Complete root governance document      | Further inspection required           |
-| Actual GitHub rulesets                 | Not independently inspected           |
-| Actual environment protection settings | Not inspected                         |
+| Actual GitHub rulesets                 | Inspected 2026-12-13: one active branch ruleset, "main keeps its gates" |
+| Actual environment protection settings | Inspected 2026-12-13: production only, no staging |
 | Existing XTASK implementation          | Further inspection required           |
 | Complete infrastructure reconciliation | Pending                               |
 | Recent workflow execution logs         | Not inspected                         |
@@ -2217,7 +2248,7 @@ Expanding an inconsistent release pipeline without correcting its foundations wo
 | Repository modifications               | None                                  |
 | Formal D4 certification                | Not established                       |
 
-### 84\. Decisions and limitations
+### 84. Decisions and limitations
 
 The proposed reusable workflow architecture, composite action hierarchy, immutable artifact promotion, structured evidence contracts and additional verification workflows are design recommendations.
 
@@ -2225,13 +2256,13 @@ They are not claims that these components already exist.
 
 The root governance document requires broader repository discovery, including applicable architecture decisions, roadmap, open pull requests, branches and work claims. That discovery has not been completed in this inspection.
 
-Consequently, this document is a repository-grounded architectural proposal requiring final governance reconciliation before normative adoption or implementation.
+Consequently, this document is a repository-grounded architectural proposal. Its governance reconciliation is now recorded in section 0, and the four reconciliations listed there are what stand between it and implementation.
 
 The proposed workflow names and supporting directory structures may also need adjustment to reuse existing repository tooling that was outside the inspected directory.
 
 ### PART XXXII — PERMANENT ARCHITECTURAL PRINCIPLE
 
-### 85\. Final system responsibility
+### 85. Final system responsibility
 
 ### Repository governance
 
