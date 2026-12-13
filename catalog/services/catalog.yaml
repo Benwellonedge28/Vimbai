@@ -195,7 +195,9 @@ services:
   - GET /accounting/income-statement
   - GET /accounting/journal-entries
   - GET /accounting/journal-entries/{}
+  - GET /accounting/ledger/checkpoint-candidate
   - GET /accounting/ledger/integrity
+  - GET /accounting/ledger/recovery-readiness
   - GET /accounting/ledgers/{}
   - GET /accounting/measures
   - GET /accounting/opening-balances
@@ -235,6 +237,7 @@ services:
   - POST /accounting/closed-periods
   - POST /accounting/closed-periods/reopen
   - POST /accounting/control-accounts
+  - POST /accounting/delegated-journals
   - POST /accounting/depreciation
   - POST /accounting/depreciation/one
   - POST /accounting/doubtful-debts
@@ -243,11 +246,19 @@ services:
   - POST /accounting/fx-difference
   - POST /accounting/fx-revaluation
   - POST /accounting/fx-settlement
+  - POST /accounting/journal-delegation-challenges
   - POST /accounting/journal-entries
   - POST /accounting/journal-entries/{}/post
   - POST /accounting/journal-entries/{}/reverse
+  - POST /accounting/journal-reviews
+  - POST /accounting/journal-reviews/{}/{}
   - POST /accounting/measures
   - POST /accounting/measures/standard
+  - POST /accounting/offline-device-quarantines
+  - POST /accounting/offline-journal-confirmations
+  - POST /accounting/offline-journal-outbox
+  - POST /accounting/offline-journal-receipts
+  - POST /accounting/offline-journal-submissions
   - POST /accounting/opening-balances
   - POST /accounting/payroll
   - POST /accounting/petty-cash-entries
@@ -2652,7 +2663,12 @@ services:
   - DELETE /zero-trust-data/policies/{}
   - GET /zero-trust-data/attempts
   - GET /zero-trust-data/attempts/user/{}
+  - GET /zero-trust-data/attempts/{}/evidence
   - GET /zero-trust-data/policies
+  - GET /zero-trust-data/policies/{}/proposals/{}
+  - GET /zero-trust-data/policies/{}/revisions
   - POST /zero-trust-data/evaluate
   - POST /zero-trust-data/policies
+  - POST /zero-trust-data/policies/{}/proposals
+  - POST /zero-trust-data/policies/{}/proposals/{}/approve
   - PUT /zero-trust-data/policies/{}

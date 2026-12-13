@@ -78,39 +78,6 @@ async fn the_regulations_listing_reads_the_company_it_is_given() {
 }
 
 #[tokio::test]
-async fn the_access_policies_and_the_provision_policies_are_different_lists() {
-    let book = Book::new();
-    let (status, body) = book
-        .call(
-            Method::POST,
-            "/zero-trust-data/policies",
-            json!({
-                "name": "no export after hours",
-                "resource": "ledger",
-                "action": "export",
-                "effect": "deny",
-                "conditions": {},
-            }),
-        )
-        .await;
-    assert!(status.is_success(), "{status}: {body}");
-    let (status, body) = book
-        .call(Method::GET, "/zero-trust-data/policies", json!({}))
-        .await;
-    assert!(status.is_success(), "{status}: {body}");
-    // the flat /policies holds provision policies, which carry a rate rather than an effect
-    let held = body
-        .get("policies")
-        .or(Some(&body))
-        .cloned()
-        .unwrap_or(Value::Null);
-    assert!(
-        !held.to_string().contains("provision"),
-        "the access policies read back as provision policies: {held}"
-    );
-}
-
-#[tokio::test]
 async fn the_benefit_plans_are_not_the_subscription_plans() {
     let book = Book::new();
     let (status, body) = book

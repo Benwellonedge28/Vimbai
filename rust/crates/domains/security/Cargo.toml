@@ -9,4 +9,10 @@ description = "Security services: zero-trust access policies and the decisions t
 [dependencies]
 vimbai_common = { path = "../../common" }
 vimbai_store = { path = "../../adapters/database" }
+serde = { workspace = true }
 serde_json = { workspace = true }
+base64 = "0.22"
+p256 = { version = "0.13", features = ["ecdsa"] }
+ring = "0.17"
+vimbai_abac = { path = "../../platform/access-control/abac" }
+vimbai_rbac = { path = "../../platform/access-control/rbac" }

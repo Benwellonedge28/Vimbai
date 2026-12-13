@@ -148,14 +148,26 @@ fn python_in_the_repository_is_reported_and_absent_from_this_one() {
     let scratch = scratch("python");
     write(&scratch, "catalog/build.py", "print('hi')\n");
     write(&scratch, "requirements-test.txt", "pytest\n");
+    write(&scratch, "requirements.py", "import os\n");
+    write(
+        &scratch,
+        "rust/apps/x/src/requirements.rs",
+        "pub struct Requirement;\n",
+    );
     write(
         &scratch,
         "rust/apps/x/src/lib.rs",
         "#![forbid(unsafe_code)]\n",
     );
     let found = safety::python_files(&scratch);
-    assert_eq!(found.len(), 2, "two Python files were written: {found:?}");
+    assert_eq!(found.len(), 3, "three Python files were written: {found:?}");
     assert!(found.iter().any(|problem| problem.contains("build.py")));
+    assert!(found
+        .iter()
+        .any(|problem| problem.contains("requirements.py")));
+    assert!(!found
+        .iter()
+        .any(|problem| problem.contains("requirements.rs")));
     assert!(found
         .iter()
         .any(|problem| problem.contains("requirements-test.txt")));

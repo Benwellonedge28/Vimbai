@@ -101,6 +101,16 @@ impl Graph for Neo4jGraph {
             transactions: false,
         }
     }
+    fn store_journal_protection_exists(&self, book_id: &str) -> Result<bool, StoreError> {
+        let scope = crate::BookScope::new("", book_id);
+        let id = crate::journal_security::security_authority_head_id(book_id);
+        match self.store_get(crate::SECURITY_AUTHORITY, &scope, &id) {
+            Ok(_) => Ok(true),
+            Err(StoreError::NotFound) => Ok(false),
+            Err(error) => Err(error),
+        }
+    }
+
     fn run(&self, statement: crate::Statement<'_>) -> Result<Vec<Value>, StoreError> {
         let (cypher, params) = statement.into_parts();
         let result = self

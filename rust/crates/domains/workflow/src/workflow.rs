@@ -181,7 +181,7 @@ pub fn delete_definition(
 }
 
 /// A task raised from a step: pending, with the step's role, person and configuration.
-fn task_from(step: &Value, when: &str) -> Value {
+pub(crate) fn task_from(step: &Value, when: &str) -> Value {
     json!({
         "task_id": vimbai_common::ids::service_id(),
         "step_id": text(step, "step_id"),
