@@ -100,3 +100,32 @@ fn the_hand_written_contracts_kept_their_detail() {
         );
     }
 }
+
+#[test]
+fn generated_contracts_retain_journal_warnings_and_evidence_conflicts() {
+    let specifications = openapi::expected(&repo_root());
+    let accounting = &specifications["accounting.yaml"];
+    for operation in [
+        "postAccountingJournalEntries",
+        "postRecordsAccountingJournalEntries",
+    ] {
+        let body = accounting
+            .split_once(&format!("operationId: {operation}\n"))
+            .unwrap()
+            .1
+            .split_once("      responses:")
+            .unwrap()
+            .0;
+        assert!(body.contains("security_warning_acknowledgement"));
+    }
+    let security = &specifications["security.yaml"];
+    let evidence = security
+        .split_once("operationId: getZeroTrustDataAttemptsEvidence\n")
+        .unwrap()
+        .1
+        .split("\n  /")
+        .next()
+        .unwrap();
+    assert!(evidence.contains("name: expected_sha256"));
+    assert!(evidence.contains("\"409\""));
+}

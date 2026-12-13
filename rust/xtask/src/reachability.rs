@@ -183,7 +183,47 @@ fn module_path(file: &Path, directory: &Path) -> Vec<String> {
     if relative == "lib" {
         return Vec::new();
     }
-    relative.split('/').map(str::to_string).collect()
+    // A directory module and a sibling file module have the same Rust path.
+    relative
+        .strip_suffix("/mod")
+        .unwrap_or(&relative)
+        .split('/')
+        .map(str::to_string)
+        .collect()
+}
+
+/// Resolve nested local use trees before following module edges. A rename
+/// changes the local binding only, never the module that provides it.
+fn local_use(tree: &syn::UseTree, node: &Node, mut path: Vec<String>, edges: &mut BTreeSet<Node>) {
+    use syn::UseTree;
+    match tree {
+        UseTree::Group(group) => {
+            for child in &group.items {
+                local_use(child, node, path.clone(), edges);
+            }
+            return;
+        }
+        UseTree::Path(part) => {
+            match part.ident.to_string().as_str() {
+                "crate" => path.clear(),
+                "super" => {
+                    if path.pop().is_none() {
+                        return;
+                    }
+                }
+                "self" => {}
+                name => path.push(name.to_owned()),
+            }
+            local_use(&part.tree, node, path, edges);
+            return;
+        }
+        UseTree::Name(item) if item.ident != "self" => path.push(item.ident.to_string()),
+        UseTree::Rename(item) if item.ident != "self" => path.push(item.ident.to_string()),
+        _ => {}
+    }
+    if !path.is_empty() {
+        edges.insert((node.0.clone(), path));
+    }
 }
 
 fn build(root: &Path) -> Graph {
@@ -270,6 +310,27 @@ fn build(root: &Path) -> Graph {
                 edges.insert((node.0.clone(), path));
             }
         }
+        // Parse just the imports, including multiline brace groups.
+        for (at, _) in source.match_indices("use ") {
+            let line = source[..at]
+                .rsplit_once('\n')
+                .map_or(&source[..at], |(_, line)| line);
+            if !matches!(line.trim(), "" | "pub" | "pub(crate)") {
+                continue;
+            }
+            let Some((statement, _)) = source[at..].split_once(';') else {
+                continue;
+            };
+            if !["use crate::", "use super::", "use self::"]
+                .iter()
+                .any(|prefix| statement.starts_with(prefix))
+            {
+                continue;
+            }
+            if let Ok(import) = syn::parse_str::<syn::ItemUse>(&format!("{statement};")) {
+                local_use(&import.tree, &node, node.1.clone(), &mut edges);
+            }
+        }
         for at in find_all(&source, "super::") {
             let mut parent = node.1.clone();
             parent.pop();
@@ -346,9 +407,6 @@ fn leading_module_path(text: &str) -> Vec<String> {
             break;
         }
         segments.push(next);
-        if segments.len() > 8 {
-            break;
-        }
     }
     segments
 }
@@ -541,4 +599,26 @@ pub fn unreachable_modules(root: &Path) -> Vec<String> {
         dead.insert(format!("{}::{module}", package.replace("vimbai_", "")));
     }
     dead.into_iter().collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn directory_modules_and_grouped_sibling_imports_resolve_to_source_names() {
+        let module = module_path(Path::new("sample/src/a/b/mod.rs"), Path::new("sample"));
+        assert_eq!(module, ["a", "b"]);
+        let node = ("sample".to_string(), module);
+        let tree: syn::ItemUse = syn::parse_quote!(
+            use super::{
+                c::{d as renamed, e},
+                f,
+            };
+        );
+        let mut edges = BTreeSet::new();
+        local_use(&tree.tree, &node, node.1.clone(), &mut edges);
+        let paths: Vec<_> = edges.iter().map(|(_, path)| path.join("::")).collect();
+        assert_eq!(paths, ["a::c::d", "a::c::e", "a::f"]);
+    }
 }

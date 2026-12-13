@@ -88,6 +88,8 @@ paths:
     get:
       operationId: getZeroTrustDataAttemptsEvidence
       description: Verify one scoped simulation attempt and return a redacted summary. The optional expected_sha256 query parameter checks an independently retained digest.
+      parameters:
+        - { name: expected_sha256, in: query, schema: { type: string } }
       responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "409": { description: Evidence is unsealed or did not match. }, "422": { $ref: "#/components/responses/Refused" } }
   /zero-trust-data/evaluate:
     parameters:
