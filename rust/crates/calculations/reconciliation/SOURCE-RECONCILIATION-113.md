@@ -1,0 +1,13 @@
+# Source reconciliation 113 — Advisory continuation
+
+Pinned commit `77fab4aae4704665ce848f2b9cacdaf500b8b285`; context `26e0d0ee-68b1-4ba3-b5a1-3e4b5e685e7f`. Read from offset 7237. Evidence and proposed gates (not executed):
+
+| File | Blob SHA | Next offset | Findings and acceptance gates |
+|---|---|---|---|
+| audit.rs | 8364e0472195716af85d98aa84aa1b0e763818f7 | 10437 | Equal revenue labelled decreasing; equal profit declining; missing deficiency defaults none; unknown severity none but ineffective; reliance inferred from count of unexpected variances. Equal values must be unchanged; missing evidence indeterminate; Audit owns conclusions. |
+| lib.rs | 6192ece76391ebc782a0b61367f5e98a0a8517bd | 10437 | Legacy tests assert fixed covenant count, risk labels, pooling warnings. Preserve fixtures as historical compatibility evidence, not correctness proof. |
+| portfolios.rs | e6e592f532f631a68beda82e4fb7b395f3fa4a36 | 10437 | NII impact cumulative gap times shock; economic value assets times shock times .5; earnings at risk liabilities times shock times .1; duration gap 1.5; sensitivity divides by total assets; fixed risk bands. Treasury FX gap composition, Financial Math duration, Valuation economic value, Risk policy. Example gap 40 times .01 = .4 under explicit simplified assumptions; missing duration/model must not fabricate result; zero assets undefined. |
+| studies.rs | 5821f72150445daa70784d4ab2c2343f8e651837 | 10437 | Related party totals f64; unmatched parties omitted; relationship substring used to infer revenue/expenses; fixed significance 1m; completeness constant Complete; subsequent event absolute impact and fixed 5m threshold. Accounting owns classification/materiality; exact signed and absolute totals distinct; unmatched records explicitly reported; no automatic completeness. |
+| treasury.rs | 4327f792573bbe241e407941d6f99882761a58d9 | EOF | Fixed covenant count and recommendations; director remuneration f64, highest initialized zero, CEO ratio highest/average, disclosure compares list length to source length. Payroll supplies remuneration, Accounting/Reporting disclosure, Contracts covenant terms. CEO 80 and other director 120: CEO/mean = .8 not 1.2; empty population undefined; independent completeness evidence. |
+
+Three files through EOF (contracts, substantive_testing, treasury); four partial. Resume four at 10437. Preserve existing interfaces and capabilities pending canonical API verification, consumer migration and independent tests. No source modifications, no tests executed, no findings closed. Common, Domains and Ledger Core unchanged.
