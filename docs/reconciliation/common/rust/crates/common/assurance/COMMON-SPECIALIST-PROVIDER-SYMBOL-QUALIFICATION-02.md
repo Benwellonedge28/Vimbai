@@ -1,0 +1,21 @@
+# Batch 223 — Specialist provider symbol qualification, tranche 2
+
+Pinned baseline: `20489782b237c1f0b01303cb5a7a3be3f03eb7d7`. Three complete source files read. Existing FC-440–487, 126 prerequisite routes and 487 canonical contracts remain controlling. No new contract IDs or dependency edges. Common architecture frozen; Accounting independent; Ledger Core unchanged.
+
+## Source evidence and admission conditions
+
+| Source / blob SHA | Observed public symbols | Qualification and acceptance |
+|---|---|---|
+| `src/normal.rs` / `659c69aa78b9b26481d995fbf38203db360ca914` | `erf`, `norm_cdf`, `norm_pdf` | Maclaurin series below 3, asymptotic complement below 40, saturation thereafter; NaN propagates. CDF subtraction can lose negative-tail precision. Qualify against independent reference vectors around branch boundaries, extreme tails, symmetry, monotonicity and nonfinite values; declare absolute and relative error budgets and distinguish representational underflow. Existing iteration guard is a numerical convergence safeguard, not an operational record limit. |
+| Same | `d1_d2`, `black_scholes_call`, `black_scholes_put` | No explicit input validation; zero maturity or volatility can divide by zero; nonpositive spot/strike can invalidate logarithm. Preserve legacy signatures until consumer migration; qualify typed domain errors, expiry payoff and zero-volatility limit, negative rates, finite outputs, parity and bounds. No-dividend European model only; no claim of general instrument valuation. Approximate results must cross an explicit exact Money conversion boundary before recognition. |
+| Same | `payload_text` | Missing or non-string values collapse to empty string. Preserve legacy display compatibility, but authoritative contracts distinguish absent, malformed and empty values. Test all three and valid Unicode. No storage dependency. |
+| `src/hash.rs` / `d594ca880ce8314235789b428afc40426067b420` | `sha256_hex` | Handwritten SHA-256, full input copy and padding; bit length multiplication unchecked. Existing vectors present but not executed. Qualify against independent SHA-256 vectors, padding boundaries 55/56/63/64/65 bytes, incremental equivalence and resource exhaustion; preserve historical lowercase digest bytes. Hashing alone is not authentication, signing or canonical serialization. Security and Ledger Core retain protocol and commitment ownership. Any implementation replacement requires compatibility and dependency approval. |
+| `src/ledger.rs` / `59a910da33250918945d6c4d50e9ce5c8f9facb4` | `replayed_balances` | Caller supplies movement sign; missing party becomes empty; invalid amount becomes zero; JSON numeric amount passes through f64; repeated linear search can be quadratic in distinct parties. Preserve first-seen output order and caller-owned direction rules. Qualify typed malformed evidence, unknown movement policy, exact decimal ingestion, scoped party identity, negative/zero movement and large distinct-party workloads. Proposed indexed accumulation must preserve ordering and exact totals. No journal commitment, posting, storage or recognition authority in Common. |
+
+## Reuse and migration constraints
+
+Statistics, actuarial, financial mathematics and valuation may reuse qualified numerical primitives; instrument-specific policy remains with its approved owner. Hash consumers must retain versioned payload semantics; Common supplies digest only. Legacy party replay is a projection helper, not a second ledger. Receivables/payables are candidate consumers based on source comments, not verified call sites. No automatic migration or deletion of public symbols; first inventory actual callers and establish golden compatibility fixtures. Existing tests in all three files are source evidence only.
+
+## Admission status
+
+Nine public symbols qualified for design obligations (seven in normal, one in hash, one in ledger). Seven complete provider files inspected across tranches 1–2. Remaining deeper provider qualification: currencies, iso_currencies, dates, fx, money and lib exports; actual consumer call sites remain open. No Rust tests executed, no source or dependency changes, no gate closure or D4 certification. Reuse existing assurance obligations rather than invent new canonical contracts.

@@ -1,0 +1,17 @@
+# B257 — Currency original specialist recovery (part 1)
+
+Source: rust/crates/common/currency/CURRENCY-DESIGN.md at 20489782b237c1f0b01303cb5a7a3be3f03eb7d7; blob 5182f7e3b4c568b4928582775f023bce7c8ae712. Inspected characters 1–15000 of 63400; next offset 15001. Original historical baseline 83571470d7c9b6cfa8e92be95afe937887e904f0. This is a semantic digest, not verbatim recovery.
+
+## Requirements and dispositions
+- Preserve currencies.rs, iso_currencies.rs, money.rs, fx.rs and document_money.rs compatibility. Original static catalogue, linear lookup, static lifetimes, JSON output, code equality and unknown precision default 2 require migration; strict APIs distinguish unknown currency and unknown precision. Do not change legacy behavior silently.
+- Stable namespaced currency identity distinct from definition ID, alphabetic/numeric codes and external aliases. Resolve against explicit effective date and snapshot; detect collisions. Preserve active, withdrawn, historical, non-ISO, digital, community and organization-defined units; recognition independent of subscription or consumer.
+- One canonical definition model: version, effective period, completeness, extensions and provenance. Data-only authenticated updates, immutable history, offline snapshots, sovereign registries, deterministic resolution, explicit resource budgets, no personal data required. Failed updates preserve prior snapshot.
+- ISO 4217 source, amendments, parser and conformance; non-ISO registration validation; legacy/external mappings. Completeness against pinned source, not arbitrary count. Typed catalogue and compatibility adapter.
+- Registry reader/builder/lookup/query/pagination; indexes by identity, alphabetic/numeric code, namespace, temporal, jurisdiction and classification; snapshot ID/manifest/version/comparison/retention; federation namespace authority/conflict/reconciliation; local and organizational overlays with explicit resolution. These are logical responsibilities, not approved files or package edges. Currency-specific classification delegates generic taxonomy mechanisms; no duplicate classification authority.
+- Root Common owns Money and rounding execution; Market Data owns observations; FX conversion physical ownership pending ADR-012 reconciliation. Currency owns denomination, lifecycle and redenomination metadata, not accounting recognition, ledger posting, trading, wallets, payment execution, taxation or organizational administration. Storage, networking, trust policy and subscriptions external; accept supplied evidence through generic interfaces.
+- Original independent vimbai_currency package proposal remains unapproved under ADR-003/R1; retain root package default pending owner decision. No consumer imports, registration or hardcoded consumer policies. No new graph edges or implementation admission.
+
+## Proposed acceptance cases
+Unknown code does not default to two decimals in strict API; ambiguous alias returns explicit ambiguity; same identity across definition revisions; historical snapshot remains reproducible after update; failed validation preserves previous snapshot; local overlay cannot silently overwrite unrelated namespace; exact Money remains single authority; offline lookup works without network. Design cases only, not executed Rust tests.
+
+Preserve OVL-001–300, CO-01–20, DA-01–36, FC-001–487 and 126 G3 routes. All seven implementation gates remain open. Full specialist recovery and physical ownership/signatures/precedence pending.
