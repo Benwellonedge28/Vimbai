@@ -1,0 +1,26 @@
+# Batch 066 regression specifications (unexecuted)
+
+- 066-01 (F): Two expense accounts match fuel → Return both authorised candidates; no posting.
+- 066-02 (F): No matching account → Explicit unresolved outcome; no posting.
+- 066-03 (F): Two money accounts and none selected → Require selection.
+- 066-04 (F): No registered cash account for cash command → Refuse without mutation.
+- 066-05 (F): Rehearse rent 40 → Preview Dr expense 40 Cr cash 40; ledger unchanged.
+- 066-06 (F): Policy revision changes after preview → Revalidate or reject stale preview.
+- 066-07 (F): Borrow 500 with verified loan evidence → Dr cash 500 Cr liability 500 under applicable policy.
+- 066-08 (F): Receive 400 against recognised receivable 400 → No duplicate revenue; receivable clears.
+- 066-09 (F): Zero cash command versus zero-effect assessment → Reject former; allow latter with evidence.
+- 066-10 (F): Unknown future event schema → Explicit unsupported outcome until treatment admitted.
+- 066-11 (C): USD 1020.55 and GBP 340 → Separate currency totals.
+- 066-12 (C): Two bank accounts USD and GBP → No unconverted bank total.
+- 066-13 (C): Opening 1000 and net movement 300 then 100 → Actual balances 1300 then 1400; cumulative movements 300 then 400.
+- 066-14 (C): Pending receipt 900 → Exclude from committed history.
+- 066-15 (C): Actual 80 expected 100 → Actual-minus-expected variance -20; not net cash movement.
+- 066-16 (C): String limit 1 and reconciled true → Preserve filter and page size with continuation.
+- 066-17 (C): Snapshot changes between pages → Reject mixed snapshot or restart explicitly.
+- 066-18 (P): Close November then reopen with reason then reclose → Retain all three decisions.
+- 066-19 (P): Reopen without reason → Reject without mutation.
+- 066-20 (P): Reopen before close timestamp → Reject without mutation.
+- 066-21 (P): Retry identical reopen operation → Return original receipt; no extra transition.
+- 066-22 (P): Different reopen request against stale revision → Conflict; no mutation.
+- 066-23 (P): Concurrent close and posting → Commit only according to authoritative ordering and preconditions.
+- 066-24 (P): Query statements during open period → Return consistent snapshot without forced close.

@@ -1,0 +1,10 @@
+# Source-level reconciliation 059
+
+Baseline: 2d52888d0b9532e0b9586e251aad44dc9bfca575. Read-only Accounting inspection.
+
+- suspense.rs, blob ef766f769d4ace2c3a6f911a79f99992d46dc68f, characters 19001–26094 (EOF): tests preserve both clearing directions, exact large amounts, explicit missing fields, closed-period rejection and distinct clearings. Fixtures seed a chart but do not establish outstanding suspense items. Replace date/account/amount uniqueness with item and allocation identity, authoritative remaining position and atomic revision precondition. Preserve human reference as metadata.
+- bad_debts.rs, blob 6869405c70bf1771731079bb436f81eea6e2c6ec, characters 12001–12701 (EOF): newest-first listing and case-insensitive debtor and month filters are tested. Preserve compatibility; introduce stable debtor/claim identifiers, explicit interval, stable tie-break and complete snapshot pagination.
+- doubtful_debts.rs, blob 61092bbbf86621edebf48b774bf6c572edd73ea6, characters 12001–16414 (EOF): tests preserve signed reduction and allowance history but explicitly reject zero target, unchanged target and second same-day adjustment. Replace those restrictions with nonnegative targets, no-change outcomes and revision-checked distinct assessments. Current standing is not historical standing. Filter by allowance identity as well as interval; expose effective and recording time.
+
+## Target contract
+Accounting selects impairment and correction treatment using verified exposure, policy version, evidence, effective time and expected position revision. Common provides exact monetary primitives and declared valuation contracts; no upstream implementation inspected or changed. Ledger Services supplies authoritative snapshot evidence; Ledger Core validates financial effects; established execution adapter atomically commits journal and receipt. Unknown outcomes remain unknown until resolved. No consumer-specific dispatch. Existing APIs remain until compatibility migration is verified. No tests executed; EOF does not certify full source audit or adapter atomicity.

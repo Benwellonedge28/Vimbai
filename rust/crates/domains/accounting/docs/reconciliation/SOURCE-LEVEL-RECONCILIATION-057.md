@@ -1,0 +1,10 @@
+# Batch 057 — suspense and recognition integrity
+Pinned commit: 2d52888d0b9532e0b9586e251aad44dc9bfca575.
+Evidence: accruals.rs 73001–77463 (7ab40d83ff61a2f4c4705271742092f341391c69); opening_balances.rs 19001–22890 (14bc686177f32611d599052182b4cf9d92708632); suspense.rs 5001–12000 (ef766f769d4ace2c3a6f911a79f99992d46dc68f). First two reach EOF; excerpts do not certify complete audit.
+## Preserve
+Opening validation rejects unknown accounts, duplicate accounts, both-sided or empty lines. Prepayment release tests preserve exact 1200 less 100 = 1100, February expense recognition, coverage bounds and listing. Suspense resolves account purpose, requires positive amount and explicit side, rejects self-clearing and invokes established posting path.
+## Correct
+Legacy duplicate opening/release tests expect rejection; equivalent retry must instead return original verified receipt, with no extra effects. Distinct operation identities cannot bypass economic uniqueness. Opening migration may carry multiple dimensions per account; aggregate only with provenance and explicit policy. Empty opening result is not certified zero.
+Suspense default reference uses date, destination and amount, omitting item identity and side. The visible clearing function does not establish an outstanding item or remaining balance. Require book-scoped unresolved item identity, evidence, expected revision, amount/currency/direction, allocation destination and treatment policy. Partial clearing conserves remaining amount; competing allocations must be atomically checked by established execution path. Do not invent a second ledger or reconciliation engine. Accounting decides treatment; Ledger Services provides evidence, Core validates effects, adapter commits. Missing evidence or ambiguous item yields review. No money transfer. Preserve legacy interface through explicit evidence resolution; never silently choose an item. Common and Calculations design contracts only; no upstream implementation inspection or changes.
+## Acceptance
+Execute companion fixtures against actual adapters and concurrent execution before certification. No Rust changes or tests executed in this batch.

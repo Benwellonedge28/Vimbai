@@ -1,0 +1,15 @@
+# Batch 049 — recognition, accrual and expense reconciliation
+
+Pinned repository commit: `2d52888d0b9532e0b9586e251aad44dc9bfca575`. Source offsets 17001–24000, three Accounting files only. No upstream Rust inspected.
+
+## Accruals (`7ab40d83ff61a2f4c4705271742092f341391c69`)
+Atomic reversal first resolves existing receipt, verifies origin, checks open period and delegates write_reversal with AccrualReversal receipt. On error it refreshes the accrual and verifies unchanged origin before replay. Preserve this ordering and evidence. Legacy path reverses then updates separately: prohibit unsafe fallback for new commitments; reconcile existing partial outcomes without rewriting history. Listing caps at 5000 before filtering and performs per-row verification; use complete snapshot pagination and batched evidence. Conflict becomes needs_review, not verified. cover_months constructs Gregorian months locally; delegate calendar operations to declared Common contract. share_out delegates Money.allocate but fixes scale 2; select explicit precision policy. Request hash removes timestamps; separate operation identity from canonical request fingerprint, including book and economic event. Creation evidence distinguishes verified, verified_legacy and needs_review; preserve distinctions.
+
+## Revenue (`a32435b6e21d9f6351c3a9052b122ceaac45dd79`)
+Tests preserve relative allocation, partial recognition, large exact values and unknown obligation refusal. Zero request recognises full obligation: replace with explicit full-recognition command and evidence. Repeated 500 requests on 1200 obligation post twice despite test name; distinct event IDs permit genuine instalments, equivalent retry returns original receipt. Cap alone is not idempotency. Remaining transaction price is not automatically a recognised contract liability: distinguish unperformed consideration, contract asset, receivable and liability by evidence. Posting delta must bind to obligation revision and authoritative commitment; concurrent updates cannot silently overwrite. Preserve closed-period refusal under applicable policy.
+
+## Expenses (`d46245b83ebf2a4e02fbe2fba8c5577abea58852`)
+Tests cover unpaid 1500 liability, paid 300 reducing cashbook 5000 to 4700, tax split 1150 into 1000 and 150, foreign 100 USD at 25.5 giving 2550 base, and missing/zero inputs. Preserve exact original and functional currency evidence, validate account currency and rate provenance. Recoverable tax only when authoritative tax evidence supports recovery; otherwise select expense or asset cost treatment. Cashbook projection and ledger effects must bind to one durable receipt, not independent authoritative balances. No payment initiation. Missing account must fail before commitment.
+
+## Boundaries
+Accounting selects treatment and recognition; Common owns date and Money primitives; Ledger Core validates effects; Ledger Services supplies verified evidence; adapter commits atomically; Taxation supplies tax facts. No consumer allowlist, no new transaction engine. These are design requirements, not implemented or executed tests.

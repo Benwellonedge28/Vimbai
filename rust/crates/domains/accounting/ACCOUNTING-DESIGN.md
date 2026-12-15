@@ -1,3 +1,97 @@
+# Accounting — consolidated master design (revision 101)
+
+Status: proposed normative consolidation, not D4 certification. Baseline commit `2d52888d0b9532e0b9586e251aad44dc9bfca575`; original master blob `45404e67b84fb97a78f2ea72f032278400e48935`. This is a synthesis, not a byte-for-byte copy of the original. The original section crosswalks 098–100 and all earlier design evidence remain required inputs. No source changes are authorised by this document alone.
+
+## 1. Mandate and precedence
+One safe Rust accounting engine for any authorised consumer, independent of consumer identity, deployment, industry, book type and framework. Continuous accounting without mandatory period closure. Preserve original capabilities unless explicitly corrected or migrated with evidence. This master controls conflicting earlier proposals; upstream authoritative contracts control their own boundaries. Unresolved conflicts block the affected capability.
+
+## 2. Authority and dependencies
+Accounting owns recognition, derecognition, classification, measurement policy, financial treatment, accounting schedules, posting intent, statement semantics, consolidation, correction decisions and accounting compliance evaluation. Common owns shared primitives, canonical facts, calendar, currency, valuation and reusable numerical methods. Calculations may supply only admitted unique pure cross-domain compositions after equivalence review. No blanket dependency or copied algorithm. Regulatory supplies applicable requirements; domain owners supply operational facts. Ledger Core validates exact effects, invariants and commitments; Ledger Services resolves accounts, retrieves snapshots, matches and orchestrates evidence. Established execution path submits validated operations; adapters atomically commit and supply durable evidence. Security and access control enforce authorisation; Runtime owns execution and resource coordination; Reporting owns delivery and presentation. No reverse consumer dependency, second ledger, payment execution, independent operational register or duplicate matching engine. Missing upstream capability is a blocker, not permission to duplicate. Common and Calculations design documents only are used in this reconciliation.
+
+## 3. Neutral contracts and lifecycle
+Use existing canonical fact references, scope, effective and knowledge times, typed quantities, evidence and policy revisions. Validate authenticity, completeness, applicability and authorisation. Unknown schemas and missing evidence produce explicit unsupported, pending or indeterminate outcomes. Stable recognition identity distinguishes an economic occurrence from a retry, correction or alternative framework. Equivalent retries resolve the original outcome before reevaluation; conflicting reuse fails. Evaluate, prepare, authorise, submit through established execution, resolve receipt, report. Only verified durable receipt bound to intent establishes posted status. Timeout is unknown, not failure; no new identity to retry uncertain commitment. Corrections link original effects and preserve history. Provisional and simulated effects never masquerade as committed.
+
+## 4. Principles, policies and frameworks
+Executable recognition criteria, faithful representation, relevance, materiality, prudence, substance, comparability, going concern, accrual/cash/modified bases, measurement basis, offsetting, disclosures and estimates. Versioned effective-dated policies, applicability, precedence, inheritance, exceptions, approval, transition and historical replay. Frameworks include IFRS, IFRS for SMEs, IPSAS, national and special-purpose requirements; use licensed authoritative references, no unsupported compliance claims. Parallel frameworks isolate scope and policy and prevent double counting. Compliance outcomes distinguish satisfied, failed, not applicable, not evaluated, insufficient evidence and judgement required.
+
+## 5. Financial treatment coverage
+- Chart policy: effective account roles, hierarchies, templates, mappings, lifecycle and historical protection; delegate ledger identity and posting eligibility. No arbitrary depth, cycle-safe traversal.
+- Bookkeeping: compound and noncash facts, cash receipts/payments/transfers, adjustments, opening balances, suspense and correction intents. Subsidiary journals are classifications/views, not independent truth.
+- Accruals, prepayments, deferred income: effective schedules, allocation, reversals, catch-up and interim adjustments explicitly separated from posted results.
+- Revenue: contract combination/modification, obligations, variable consideration, allocation policy, point-in-time/over-time, principal-agent, refunds, warranties, contract assets/liabilities and receivables. Atomic recognition identity and ledger outcome.
+- Receivables/payables: recognised obligations, settlements, advances, credits, ageing, impairment, allowances, write-offs and recoveries. Authoritative obligation identity, currency and evidence; no payment execution.
+- Cash: cash/equivalents classification, petty cash, transfers, reconciliation correction treatment. Ledger Services matches; no direct posted edits.
+- Assets: capitalisation, components, useful life/residual value policy, depreciation/amortisation, impairment, revaluation and derecognition; delegate algorithms and operational register. Fully depreciated is not disposed.
+- Inventory: acquisition/conversion cost recognition, cost assignment policy, net realisable value, write-downs/reversals, cost of sales, losses and returns; consume physical facts and costing results.
+- Expenses/cost: capital versus revenue, reimbursement, recognised allocation, dimensions, cost/profit centres and variance interpretation; operational costing remains external.
+- FX: transaction, functional and presentation currencies; applicable rate evidence, monetary/nonmonetary treatment, revaluation, settlement, translation, realised/unrealised and OCI/P&L policy. No default rate or universal precision.
+- Tax/payroll: consume authoritative statutory determinations and payroll results; recognise recoverability, current/deferred tax, deductions, contributions, benefits, obligations and settlement; no statutory rate engine or employee administration.
+- Equity: contributions, drawings, issuance, premium, repurchase, distributions, reserves, retained earnings; ownership registry external.
+- Fund/public sector: restrictions, endowments, grants, appropriations, commitments, encumbrances, nonexchange revenue and transfers; not general budgeting.
+- Consolidation: control assessment, scope, ownership interests, policy/date alignment, reciprocal eliminations, unrealised profit, acquisition accounting, goodwill, NCI, equity method, foreign operations and control changes. Never modify independent books to consolidate.
+- Specialised: leases, financial instruments, provisions, borrowing costs, employee benefits, agriculture, hyperinflation, insurance, pensions, extractive activities, environmental obligations, digital assets, joint arrangements and Islamic finance. Accounting owns treatment, not valuation/actuarial algorithms or operational facts. Unsupported treatment is explicit.
+- Project/product/contract/programme/fund/grant/service/department/branch/segment/responsibility/intercompany/joint venture/activity/lifecycle/portfolio/value chain/environmental/social/management perspectives use shared recognition and dimensions; no industry-specific engine.
+
+## 6. Continuous, temporal and distributed accounting
+Separate economic, recognition, effective, recording, knowledge and reporting times. Point-in-time positions and interval flows; historical as-known and corrected views. Formal close protects approved results, not a prerequisite for reporting. Configurable fiscal intervals, adjustments, reopening, closing intents and carry-forward. Report from one authoritative snapshot or explicitly disclose older/partial data; never mix revisions silently. Interim schedules and forecasts are labelled. Offline local provisional status is not global finality. Federation and sovereignty use authorised scope and evidence; delegate replication, consensus and transport. Recovery resolves original operation identity; no independent infrastructure recovery engine.
+
+## 7. Statements and measures
+Financial position, profit/loss, comprehensive income, direct/indirect cash flow, equity movements, trading account, trial balance views, disclosures and comparatives. Reconcile to authoritative ledger evidence; distinguish accounting semantics from rendering. Measures use versioned typed definitions and stable dependencies, arbitrary acyclic depth, deterministic evaluation, explicit undefined/missing/partial states and historical retirement. Search and progress use authorised paginated views; draft counts distinct from posted results. No silent zero, fabricated completeness, mixed currency totals or fixed universal precision.
+
+## 8. Governance, extensibility and resources
+Accounting defines business approval requirements, materiality controls and evidence requirements; authoritative security enforces access. All producers follow identical integrity gates. Validated extensions for treatments, policies, statements and frameworks cannot bypass mandatory controls. New consumer needs no engine change. Explicit resource budgets, pagination, streaming, cancellation, resumability, bounded memory, deterministic parallelism, isolation and rebuildable derived state; no arbitrary business ceilings. Standard assets respect licensing and provenance. Reuse upstream schemas; only accounting-specific contracts are defined here.
+
+## 9. Implementation architecture and migration
+The proposed architecture and file contracts in docs/reconciliation are controlling candidates, not existing APIs. Retain all 44 existing source paths until function-level disposition, caller migration and regression evidence. Original detailed directory proposals are capability inventory, not automatic file creation. One owner per capability. See TARGET-IMPLEMENTATION-ARCHITECTURE.md, FEATURE-PRESERVATION-MIGRATION-MATRIX.md, FILE-CONTRACTS-* and crosswalks 098–100. Additional treatment files require unique accounting responsibility and individual contracts before approval. No file deletion or compatibility break based on filename alone.
+
+## 10. Acceptance and sequencing
+First verify contiguous source coverage, callers and declared dependency contracts; resolve defects and freeze neutral interfaces; implement shared recognition/policy/execution, then continuous reporting and specialised treatments; migrate incrementally with rollback and historical evidence. Verify exact money, atomicity, consistency, isolation, durability, immutability, determinism, idempotency, traceability, recovery, security, offline and distributed conformance. Unit, integration, property, concurrency, failure injection, performance and cross-backend tests must execute. Every file contract specifies ownership, exclusions, inputs/outputs, dependencies, invariants, errors, security, resource and recovery behaviour, compatibility, tests and freeze criteria. D4 remains blocked by incomplete function/caller mapping, upstream contract verification, final file allocation and unexecuted tests. No production readiness claim.
+
+
+## Batch 102
+Subordinate profile calculation ownership, illustrative profile status and stable recognition identity reconciled. See docs/reconciliation/SUBORDINATE-CONTRACT-RECONCILIATION-102.md and FILE-ALLOCATION-GATES-102.md. Remaining clause and caller verification open.
+
+
+Revision 103: 31 project, product and distributed design contracts receive controlling scope-specific reconciliation. See PERSPECTIVE-CONTRACT-RECONCILIATION-103.md and PERSPECTIVE-REGRESSION-FIXTURES-103.md. Twelve additional unexecuted scenarios. No upstream changes.
+
+## Batch 105
+Six operational contracts refined; see docs/reconciliation/OPERATIONAL-CONTRACT-RECONCILIATION-105.md and OPERATIONAL-REGRESSION-FIXTURES-105.md under the accounting crate. Twelve unexecuted scenarios added. Proposed allocations require caller and upstream interface verification.
+
+
+Revision 106: security, recovery, scalability, automation, incremental accounting and efficiency contracts strengthened. See docs/reconciliation/RESILIENCE-CONTRACT-RECONCILIATION-106.md and RESILIENCE-REGRESSION-FIXTURES-106.md. Six paired acceptance scenarios; execution pending.
+
+
+Batch 107: proposed 18 specialised treatment files and one export-only module under src/treatments/. See docs/reconciliation/SPECIALISED-TREATMENT-FILE-CONTRACTS-107.md and TREATMENT-MIGRATION-GATES-107.md. Existing legacy paths retained pending function and caller verification.
+
+## Batch 108
+Fifteen proposed statement, policy, perspective and execution file contracts and fifteen unexecuted migration scenarios added. See docs/reconciliation/STATEMENT-POLICY-EXECUTION-FILE-CONTRACTS-108.md and STATEMENT-POLICY-MIGRATION-GATES-108.md. Existing shared authorities remain controlling; no upstream changes or new Rust implementation.
+
+## Batch 109 lifecycle and correction allocations
+
+- `src/engine/lifecycle.rs`: Decision transition eligibility.
+- `src/engine/correction_decision.rs`: Error versus estimate versus policy change classification.
+- `src/temporal/restatement.rs`: Historical comparative restatement semantics.
+- `src/policy/subsequent_events.rs`: Adjusting versus non-adjusting event decision.
+- `src/policy/going_concern.rs`: Accounting basis selection.
+- `src/compatibility/cutover.rs`: Accounting migration eligibility.
+
+See LIFECYCLE-CORRECTION-FILE-CONTRACTS-109.md and IMPLEMENTATION-ASSETS-CUTOVER-109.md for proposed assets, tests and cutover gates.
+
+
+## Batch 110 — consolidated allocation and sequencing
+See `CONSOLIDATED-FILE-INVENTORY-110.md` and `IMPLEMENTATION-DEPENDENCY-ORDER-110.md` in reconciliation documentation. Policy revision is decision evidence, not a discriminator for initial recognition uniqueness. Existing source paths remain until caller and cutover gates pass.
+
+
+## Revision 142 — implementation handoff
+See `docs/reconciliation/FINAL-IMPLEMENTATION-HANDOFF-142.md` and `docs/reconciliation/UNIVERSAL-INTERFACE-ACCEPTANCE-142.md` under the Accounting crate. Staged implementation planning may proceed; outstanding evidence gates remain mandatory. No D4 certification.
+
+
+---
+
+## Original repository design - preserved source appendix
+
+The following original design is retained byte-for-byte for feature preservation and traceability. The reconciled master above and revision 142 handoff control conflicts; no original feature is silently removed. Historical statements remain evidence, not current implementation claims.
+
 Worked for 25s
 
 ### Vimbai Accounting — Comprehensive System Design

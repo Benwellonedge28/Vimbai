@@ -1,0 +1,9 @@
+# Source reconciliation 070
+
+Baseline: 2d52888d0b9532e0b9586e251aad44dc9bfca575. Read-only inspection.
+
+- company_accounting.rs, blob f56f0f93defb59bef11e718227414676a5c76279, characters 18001–24500: declaration persists before holder entitlement validation; fixed 10% withholding conflicts with independently supplied aggregate tax. Company lookup errors suppressed. Payment marks dividend paid and up to 1000 payment records processed before returning a proposed journal. Require authoritative record-date ownership, tax determinations, legal authorisation, exact gross/net/tax reconciliation, partial settlement and durable receipt. Never initiate money transfer. Distinguish declaration, liability recognition, payment observation and tax remittance. Resolve retries before re-evaluation.
+- departments.rs, blob 2a63eb1888a7938d9a2ace7de585a711fdcc91dc, characters 18001–24500: allocation creates rows then lists and deletes matching pool rows, potentially including newly created rows; closes pool and returns proposed journals. Preserve run versions, immutable evidence, exact conservation, scoped identities and atomic publication. Internal bill approval precedes department resolution; missing departments yield null journal. Account direction must follow service substance, not guessed codes. Same-entity transfers are dimensional reallocations, not external income. Costing owns operational allocation; Accounting owns financial treatment.
+- intercompany.rs, blob e5a940b09b6e7def22565f1cef7a34a643f8a1a7, characters 11501–11950, EOF: preserve combined from-entity/status filtering with complete scoped pagination. No new elimination engine outside Accounting; use Ledger Services evidence and Core integrity.
+
+Common and Calculations design contracts only; no upstream Rust inspected. Adapter atomicity and caller compatibility remain unverified. Next offsets: company_accounting and departments 24501. Intercompany EOF milestone is not a full audit.

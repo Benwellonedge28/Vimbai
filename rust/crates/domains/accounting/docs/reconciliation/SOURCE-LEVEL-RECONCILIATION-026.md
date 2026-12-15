@@ -1,0 +1,11 @@
+# Source-level reconciliation 026
+Pinned commit: `2d52888d0b9532e0b9586e251aad44dc9bfca575`. First 5000 characters of each Accounting source inspected; findings are not full function or caller audits.
+
+| Source / blob | Observed | Required disposition |
+|---|---|---|
+| revenue_recognition.rs / a32435b6e21d9f6351c3a9052b122ceaac45dd79 | allocate_price allocates entire total to positive standalone prices while retaining other prices; recognise treats nonpositive request as full price | Require complete approved allocation basis, exact conservation, explicit full-recognition command; distinguish zero, negative correction and absent input. Preserve historical allocations with versioned correction. |
+| accruals.rs / 7ab40d83ff61a2f4c4705271742092f341391c69 | month_of requires monthly period and last day; comments specify exact residual allocation, reversal and atomic cash recording | Preserve exact conservation and reversal; support arbitrary effective intervals using Common calendar contracts; verify atomicity and retry behaviour before claiming guarantees. Tax treatment requires authoritative Taxation evidence, not universal exclusion. |
+| depreciation.rs / 8ec58c8f229b71fc9bf9186a4fcfa673663b2f91 | consumes Assets charge rather than recalculating; asset_names lists 1000; distinct expense and accumulated accounts checked | Preserve delegation, validate schedule identity/version and policy compatibility; complete scoped pagination; distinguish capitalisation versus expense and applicable measurement framework. |
+| bad_debts.rs / 6869405c70bf1771731079bb436f81eea6e2c6ec | write_off uses debtor/day reference, positive amount, expense/receivable posting then remember | Use obligation and decision identity; validate outstanding amount and existing allowance; support multiple distinct obligations on same day; verify atomic receipt/evidence linkage and uncertain outcomes. |
+
+Accounting owns recognition, measurement policy and posting intent. Contracts, Assets and Receivables supply authoritative evidence; Common supplies generic arithmetic and dates; Ledger Core validates financial invariants, execution adapter commits, Ledger Services resolves receipts. No upstream implementation inspection or changes. No new hardcoded consumers. Existing APIs remain compatibility candidates pending caller review.

@@ -1,0 +1,7 @@
+# Tax and reporting boundary — batch 012
+
+Pinned commit `2d52888d0b9532e0b9586e251aad44dc9bfca575`. Design excerpts (first 4500 characters): calculations/reporting/REPORTING-CALCULATIONS-DESIGN.md blob `b2b38800cf8b18d6a3330b224649360386982df9`; calculations/tax/TAX-CALCULATIONS-DESIGN.md blob `b4d953fd6cbbeb075c802eda4759ff1ff474c87e`. Revision 8 and 6 control. No Rust implementation files read in Common or Calculations.
+
+Accounting owns tax recognition, deferred/current tax accounting, presentation semantics and posting intent; Taxation owns statutory obligations, rules application and filings; Regulatory supplies applicable requirements. Missing authoritative tax result blocks definitive treatment rather than permitting default rates. Reporting owns composition and delivery; Documents owns rendering; Accounting owns statement definitions, financial classification and disclosure semantics. Generic aggregation and arithmetic delegate to Common. Project accounting semantics remain in Accounting, not Reporting Calculations. XBRL transport and taxonomy responsibilities require further owner-contract verification.
+
+Acceptance: test effective-dated tax changes, missing jurisdiction, reconciliation of tax evidence to recognised amounts, report totals tied to snapshot, incomplete evidence, project dimensions and unchanged financial meaning across renderers. Preserve existing public features until destination and parity are verified. Candidate package paths are not implementation approvals. No upstream changes authorized.

@@ -1,0 +1,7 @@
+# Regulatory and access authority
+Baseline `2d52888d0b9532e0b9586e251aad44dc9bfca575`.
+Evidence: `regulatory/IMPLEMENTATION-HANDOFF.md` blob `9067d2db62a7f7c472c56f04c94c7e8fb4a75f28`, characters 1–5000 of 5572; `rust/crates/platform/access-control/ACCESS-CONTROL-DESIGN.md` blob `b372bb02a59ce47b1427037ed10359e1b687ebf5`, characters 1–4500 of 60821. Root regulatory design exceeds retrieval budget (1 MB); no full review claimed.
+
+Regulatory owns declarative requirements; reference-data owns verified activation; capabilities resolves activity scope; access-control resolves permissions; Security resolves protective conditions. Accounting owns financial recognition and treatment. No regulatory record mutates a journal. Missing scope, stale required evidence or unresolved conflict cannot imply permission. Preserve separate lawful historical record access. A paid entitlement cannot override a prohibition. Accounting consumes trusted decision references, policy revisions, scope and evidence; never evaluates RBAC or legal licences independently.
+
+Acceptance: unknown jurisdiction is indeterminate; revoked activity cannot proceed; permitted recognition alone cannot commit; denied posting preserves historical records; stale offline evidence cannot authorise a freshness-dependent action; no reverse dependency. Verify actual upstream interfaces before implementation. Security contract availability remains unverified.
