@@ -1,0 +1,8 @@
+# Batch 095 — measure lifecycle and public interface
+
+Pinned commit: `2d52888d0b9532e0b9586e251aad44dc9bfca575`.
+
+- `src/measures.rs`, blob `dc3b7145293f51943be5b280100db4183e46ec63`, characters 25001–30000; next 30001. Creation clones payload after limited validation; deletion finds first matching name within 5000 rows and physically deletes. Require typed canonical definitions, atomic scoped identity, immutable revisions, dependency impact checks, retirement and historical replay. Preserve idempotent installation of nine legacy defaults, but do not resurrect intentionally retired definitions. Tests expect gross revenue 1150 and tax expense 150; retain historical fixture, correct agency treatment where applicable. Outstanding 1150 and 460 are distinct from recognised revenue and expense.
+- `src/lib.rs`, blob `9ced1b51e9b70aa22997e1c3e1d716e12a691cce`, characters 5001–6576, EOF. Preserve exports for fund totals, IFRS reports and notes, intercompany matching and eliminations, account/journal CRUD, ledger queries and verification, revenue recognition and allocation, standards, mappings, policies and compliance. Compatibility adapters must not bypass trusted context, ledger validation or durable commitment. Accounting owns financial treatment; Common owns generic arithmetic; Ledger Services owns retrieval/evidence; Core owns financial integrity; adapter owns atomic persistence. Regulatory owns applicable requirements. No upstream implementation inspected or modified.
+
+Acceptance remains blocked on caller inventory, contract verification, implementation and executed tests. EOF is a retrieval milestone, not proof of contiguous full inspection.
