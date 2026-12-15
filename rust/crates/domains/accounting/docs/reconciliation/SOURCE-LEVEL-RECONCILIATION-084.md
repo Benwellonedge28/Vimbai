@@ -1,0 +1,11 @@
+# Detailed reconciliation 084
+
+Baseline: `2d52888d0b9532e0b9586e251aad44dc9bfca575`. Accounting source only; Common and Calculations design boundaries unchanged.
+
+## Evidence and decisions
+- tax_ledger.rs (`6dd7bab7151b1687656b7060d1582df4a88effe6`), characters 20001–25000, next 25001, total 31215. Existing tests establish charge 150, reclaim 60, closing 90; window opening 150 but no running balance assertion. Payment 90 extinguishes liability. Retry currently fails on zero owed; resolve original operation before balance validation. Preserve original receipt and reject conflicting payload. Excess payment needs evidence-based advance treatment, not silent rejection of an observed event.
+- taxes.rs (`d3f16760b78d8f5818cd7df7d0d7e31c1afd9f1d`), characters 20001–25000, next 25001, total 50731. Seed catalogue embeds Zimbabwe rates and dates, uses substring account discovery, withholding fallback to VAT, suppresses expense account provisioning failure, creates records directly. Preserve optional onboarding and existing configurations; replace statutory defaults with verified Taxation/Regulatory references. Zero-rated and exempt remain distinct even at equal numerical rates. No rate in this document is certified current. Require explicit applicability, effective revision, stable tax identity and authorised account role binding; seed must be resumable and idempotent.
+- bookkeeping.rs (`983a9285e96cae8dc042f0d7b786034143fca058`), characters 10001–15000, next 15001, total 45983. Reconciliation marks every journal movement matched despite empty bank entries; missing adjustments become zero and equality alone sets reconciled. Preserve exact signed ledger totals and historical cutoff, but use Ledger Services matching evidence and complete snapshot; missing evidence is unknown. Stable ordering must include authoritative sequence and line identity. Latest reconciliation requires complete scoped revision retrieval. Accounting owns adjustment treatment, not matching engine or storage.
+
+## Acceptance and migration
+Retain existing interfaces via compatibility adapters; expose explicit completeness and evidence status. Historical reports bind policy and snapshot revisions. No automatic posting or money movement from reconciliation. No upstream implementation changes. Tests specified, not executed.

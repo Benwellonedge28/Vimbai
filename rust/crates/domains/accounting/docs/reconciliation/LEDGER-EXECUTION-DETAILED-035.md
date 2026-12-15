@@ -1,0 +1,12 @@
+# Detailed ledger execution reconciliation — 035
+
+Baseline: 2d52888d0b9532e0b9586e251aad44dc9bfca575. Read-only Accounting source offsets 5001–15000, ledger_book.rs blob b731637df0705af6ef46e90deb17a36e310a53f0; subsidiary_journals.rs blob 2ec9182d9e74ad57acaba8532a9bb11b6a430ba0. Earlier excerpts retained. Full-file scan attempted but exceeded tool-call budget; no complete audit claimed.
+
+## Account lifecycle
+Observed accounts() lists 2000, create_account checks then creates, update_account deletes then creates, delete_account checks 2000 journal entries. Update validates against 28 ROLES and one holder per role, whereas create path shown does not share this validation. Require stable identity, versioned purpose/classification, consistent validation, atomic uniqueness and reference checks across all history. Retire referenced accounts rather than erase them. Do not infer adapter transaction guarantees from these excerpts. Ledger Services resolves accounts; Accounting owns semantic purposes; adapter enforces persistence preconditions. Missing upstream API is a blocker, not permission to duplicate.
+
+## Posting
+Observed post/post_lines call ledger_book::create_entry and extract id; payload helpers set status posted, accept source_module and caller timestamps. Existing uniqueness explicitly depends on REFERENCE_CHECKED. Preserve two-line and multi-line convenience and exact Money. Replace source allowlist with scoped operation identity, canonical intent binding, expected revisions and trusted context. Distinct economic decisions can have identical amounts; equivalent retry resolves original receipt, conflict refuses. A returned id alone is not proof of durable commitment. Core validates, established execution path commits, Services verifies receipt; Accounting owns intent and treatment. Unknown outcomes remain unresolved until authoritative lookup. Period checks must be bound to commit preconditions, not merely a preflight. Full create_entry body still requires inspection.
+
+## Tax and retrieval
+Observed tax_account checks named account existence or name matching; check_tax_fits imposes tax <= net. Require approved Taxation evidence, account classification and explicit tax base semantics; no universal tax ceiling without policy. Preserve ambiguity refusals. Journal reads list 4000; require stable snapshot, continuation, completeness and explicit partial results. No Common or Calculations Rust read; no upstream modifications.

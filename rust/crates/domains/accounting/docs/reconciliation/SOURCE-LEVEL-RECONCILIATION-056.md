@@ -1,0 +1,11 @@
+# Source-level reconciliation 056
+
+Pinned commit: `2d52888d0b9532e0b9586e251aad44dc9bfca575`.
+
+## Evidence
+- accruals.rs, blob 7ab40d83ff61a2f4c4705271742092f341391c69, characters 66001–73000: tests preserve exact 480 expense/liability and mirrored reversal on next month start; duplicate month/account refusal is too coarse for distinct obligations. Zero and missing period rejected. Prepayment 1200 is asset against cash, and 1000 across twelve months conserves total with first share 83.34. Creation response omits still_to_use; distinguish absent projection from zero.
+- opening_balances.rs, blob 14bc686177f32611d599052182b4cf9d92708632, characters 12001–19000: exact debit/credit comparison, atomic OpeningBalance receipt, error replay, legacy sequential write. Query list(1) masks conflicts and returns empty fields and zero when absent. Test 20000 each side and 1000 imbalance refusal. Preserve diagnostics; Core remains final invariant authority.
+- bank_reconciliation.rs, blob eb83d71b98381be1e63e58aeea4a8fe6acb7a002, characters 19001–22954 (EOF): case-insensitive reference preference, negative amount and unknown side rejection, missing date/account/lines refusal, unexplained 850, empty statement with outstanding 75. Arithmetic agreement does not certify evidence completeness.
+
+## Target contracts
+Accounting selects treatment and interval; canonical Common Money/calendar and allocation are reused. Stable recognition identity binds obligation, component, book, framework and interval, not consumer or account name. Equivalent retry resolves receipt; distinct obligations coexist. Reversal preserves origin and requires authorised effective date. Opening query returns explicit absent, verified, incomplete, conflicting or indeterminate state; no first-row selection. Migration evidence binds source snapshot, mapping and approved treatment; no balancing plug. Atomic adapter commitment and Core validation remain mandatory; legacy sequential paths are migration risks, not production guarantees. Ledger Services owns matching/evidence orchestration; Accounting owns adjustment decisions. Reconciliation binds complete snapshot, currency, interval and evidence revision; empty statement is distinct from missing statement. No upstream implementation inspection or changes. Tests below are specifications, not executed results.

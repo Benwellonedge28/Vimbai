@@ -1,0 +1,12 @@
+# Parallel source reconciliation 048
+
+Baseline: 2d52888d0b9532e0b9586e251aad44dc9bfca575. Accounting source character offsets 10001–17000; next offset 17001 in all three files. No upstream implementation inspected.
+
+## Accruals (7ab40d83ff61a2f4c4705271742092f341391c69)
+Preserve protected Accrual receipt creation and recovery, origin stamp verification, unique linked reversal lookup, refresh after concurrent commitment, exact mirror verification and legacy evidence label. Distinguish absent outcome from unavailable evidence. Conflicting reversal dates must fail. Delegate integrity verification to established ledger interfaces; accounting selects reversal treatment and fiscal date. Replace month-only default with approved fiscal interval. Legacy sequential creation must not be certified atomic. Verify receipt binding and request equivalence, not just receipt existence.
+
+## Expenses (d46245b83ebf2a4e02fbe2fba8c5577abea58852)
+Preserve ExpensePosting receipt with optional cash effect, fingerprint and replay, exact foreign amount/rate wire checks, cash-to-expense reconciliation and unpaid payable treatment. Fixed two-place foreign rounding requires explicit currency/policy authority. Legacy journal then cash then receipt writes can fail between steps: require atomic capability or explicitly recoverable pending state with durable identity; never report completion early. List filters currently follow a 1000-row retrieval: move filters into authoritative snapshot query and paginate. Preserve public receipt shape via compatibility adapter.
+
+## Revenue (a32435b6e21d9f6351c3a9052b122ceaac45dd79)
+Posting precedes contract update; concurrent recognition or interrupted update needs revision-bound intent and durable outcome recovery. Cumulative recognised amount in reference is not stable operation identity. Preserve relative standalone allocation for complete evidence; partial standalone test explicitly expects 300 allocated for 200 contract. Replace with conservation invariant and approved missing-price estimation or unresolved decision. Recognition may affect contract asset/liability rather than unconditional receivable; determine from evidence. Company-filtered list and summary currently retrieve only 1000 before filtering. Use neutral scope/dimensions and complete snapshots. Common owns arithmetic, ledger owns commitment integrity; Accounting owns policy and treatment. No new transaction engine.
