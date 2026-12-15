@@ -1,0 +1,5 @@
+# Measurement evidence boundary
+
+Accounting owns the choice of recognition and measurement basis, not the valuation, actuarial or statistical engine. A measurement request must carry policy version, subject reference, effective time, measurement basis, explicit assumptions and required precision. Resolve instrument, contract, unit, currency and market observation references using their authoritative owners. Results retain model/version, input evidence, units, currency, uncertainty, rounding and limitations. This is a logical contract, not a new shared type or confirmed Rust API. Reuse upstream contracts when available.
+
+Missing or conflicting evidence produces an unresolved decision, not a fabricated value. Authorised estimates remain distinguishable from observed and committed figures. Revisions preserve prior evidence and use authorised accounting corrections. Tests must cover missing market data, incompatible units, changed assumptions, historical replay, locale invariance and consumer-neutral submission. No generic algorithms or registries may be created in accounting.

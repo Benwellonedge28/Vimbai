@@ -1,0 +1,15 @@
+# Source-level reconciliation 028
+
+Baseline: 2d52888d0b9532e0b9586e251aad44dc9bfca575. First 5,000 characters of each Accounting file only. No upstream Rust inspected. Proposed corrections, not implemented.
+
+## Fund accounting
+`fund_accounting.rs` blob afdd0ac5ca8f77311c256ca206e3696d047d07b0 (10,733 characters). Preserve exact Money totals, fund creation, restrictions, transaction history and company views. Existing balance remains unchanged while net assets change; distinguish opening balance, cash position and net assets. Both fund and transaction retrieval use 1,000 limits before filtering. Missing is_income defaults false; require explicit treatment. Initial income/expenses must be reconciled to opening evidence before replacing totals. Use authoritative ledger snapshot and fund dimensions; do not duplicate NPO restrictions administration. Atomic outcome or explicit pending status; verify remaining code before migration.
+
+## Tax ledger
+`tax_ledger.rs` blob 6dd7bab7151b1687656b7060d1582df4a88effe6 (31,215 characters). Preserve opening balance, movement history and tax payment accounting. REACH=4000; source_module == TaxLedger determines paid/returned versus taken_back/charged. Replace module-name dispatch with typed economic treatment and evidence, independent of consumer. Distinguish refunds, reversals, recoverable tax, settlement and assessments. Use Ledger Services complete snapshot queries; Taxation owns tax determinations. No money transfer. Verify payment evidence and durable receipt.
+
+## FX balances
+`fx_balances.rs` blob f9ec91124a9f9b964202d11c5eba707de0c0cf45 (17,354 characters). Preserve currency grouping, document references, proportional carrying allocation and unmatched settlement disclosure. outstanding_after rounds partial carrying amount to 2 decimals; delegate precision and rounding to declared Common contracts. Negative settlement is ignored and excess settlement clears document; require explicit correction or excess allocation evidence. Maintain original currency, functional currency, carrying revisions and settlement identities; never silently combine currencies. Reconcile carrying amount after revaluation rather than relying solely on original document amount. Missing upstream API is a blocker, not permission to duplicate.
+
+## FX revaluation
+`fx_revaluation.rs` blob 52a5324e518c0c23271a96daf960485a351a7658 (11,374 characters). Preserve positive-rate validation, separate gains/losses and Common fx::difference delegation. Balance lacks explicit currency and side in inspected type; request uses a single rate and caller-stated balances. Require currency pair, signed exposure or explicit asset/liability semantics, rate provenance, valuation timestamp, snapshot and policy version. Verify monetary eligibility, prior revaluations and correction treatment. Distinguish effective and recording time; period restrictions do not require closure to report. No duplicated valuation or ledger engine. Remaining bodies and callers unverified.
