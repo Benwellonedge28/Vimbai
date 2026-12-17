@@ -2847,3 +2847,10 @@ See `reconciliation/FINDINGS-241-270.md` for 30 individual dispositions and acce
 
 ## Revision 105 — final individual findings batch
 OVL-271–300 individually reviewed in reconciliation/FINDINGS-271-300.md. All 300 design reviews now recorded across ten batches; zero formally closed. Preserve complete numerical populations, typed errors, immutable inputs, explicit resource budgets and feature-preserving migration. No database, security, tenancy or runtime authority enters Calculations. Final master conflict review and implementation readiness assessment remain pending.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve prior finding identifiers and dispositions. Proposed conformance cases are not closure; reconcile each against exact source blob and independently executed numerical evidence.
+
+See [repository adoption and verification](../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.

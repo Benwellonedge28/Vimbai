@@ -4065,3 +4065,16 @@ Vimbai's infrastructure boundaries should remain:
 The Go Gateway must be powerful enough to serve global financial infrastructure while remaining incapable of independently altering authoritative financial truth.
 
 It shall scale from small self-hosted installations to distributed international infrastructure without requiring duplication of Vimbai's financial, security or business engines.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 044 implementation handoff reconciliation.** Isolate profile and verify observed aliases and prefix rewrite, current protected scope, exact carrier and upstream status. Publication of a route is not posting authority or permission to broaden its owners. See [operation contracts](../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** During candidate comparison, characterize each supported alias, method, path rewrite and version independently with echo fixture and protected-owner view. Preserve omitted versus explicit strip behavior as held by the qualified generation. Readiness and proxy success do not authorize or prove downstream effects. [Implementation gates](../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 109 reconciliation.** Extend to each exact gateway file; scope routing, authorization, retries, advisory events and durable owner outcomes independently. See [depth review](../../review/BATCH-109-GATEWAY-ENGINE-PACKET.md).

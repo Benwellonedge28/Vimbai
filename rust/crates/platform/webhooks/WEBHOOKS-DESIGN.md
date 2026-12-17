@@ -2860,3 +2860,12 @@ Vimbai Webhooks shall become a reliable, secure, resource-aware and independentl
 Repository verification disclosure: The complete webhook source was read during the preceding assessment, and its commit and file hashes were rechecked for this design. Relevant portions of the neighbouring events implementation were also inspected. The complete events design document, all downstream consumers, current governance requirements and locally implemented security interfaces still require reconciliation before D4 freeze.
 
 The expanded directories, contracts and documentation are proposed specifications, not claims of existing implementation. No repository files have been modified.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 043 compatibility and cutover reconciliation.** Preserve original envelope lineage, committed fact, destination identity, scope, attempt and independent receipt class. An old delivery-only ACK is not new receiver proof. No post-revocation replay or migration to a broader projection under an original key. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.

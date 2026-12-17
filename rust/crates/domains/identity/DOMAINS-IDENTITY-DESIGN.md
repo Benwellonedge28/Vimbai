@@ -2718,3 +2718,8 @@ It shall coexist with platform identity without duplicating authentication, secu
 Domain identity establishes who participates in economic activities, what is known about them, what evidence supports that knowledge and how reliably their identity has been established.
 
 It shall remain a specialised identity domain rather than become another general-purpose Vimbai platform.
+
+
+## TRUST design upgrade: expanded master preservation
+
+Keep the expanded Domain Identity specification and the older Identity design as separate sources. Before schema or behavior replacement, require a clause-level owner map, scoped aliases and equal-timestamp legacy tie evidence. Do not treat Identity evidence as authentication, membership or posting authority. See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md).

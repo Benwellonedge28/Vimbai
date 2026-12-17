@@ -549,3 +549,10 @@ See `reconciliation/MASTER-ARCHITECTURE-CONSOLIDATION.md` (relative to Calculati
 
 ## Revision 107 readiness decision
 See reconciliation/IMPLEMENTATION-READINESS-ASSESSMENT.md (relative to Calculations root). Design assessment complete; implementation and release gates remain blocked pending source, canonical API, numerical tests, consumer and rollback evidence. All 300 findings remain open. No retirement authorised.
+
+
+## TRUST design upgrade: implementation handoff
+
+Vimbai Common owns exact value and unit semantics. Calculations remains consumer-independent and pure; no calculation result establishes ledger posting, payment or policy approval.
+
+See [repository adoption and verification](../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.

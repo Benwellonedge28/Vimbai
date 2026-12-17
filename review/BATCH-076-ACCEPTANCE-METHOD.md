@@ -1,0 +1,5 @@
+# Scoped Book portability acceptance
+
+168 authored contracts and 1,512 derived synthetic variants; all NotRun. Use B1/R1/R2/A3 from the [handoff](BATCH-076-SCOPED-BOOK-PORTABILITY-HANDOFF.md). Capture hash of actual archive and payload bytes, known approved entry set, immutable snapshot cut, purpose, grant epoch, current scoped principal, output reason, and before/after source and target owner state with absence of outbound effects. Do not publish hidden attachment filenames, digests, sizes, locators or revealing statistics in fixture outputs. Reviewed NotApplicable does not count as Pass; skipped is NotRun, missing proof is Blocked, observed mismatch Fail, observed qualifying evidence Pass.
+
+Test strict approved subset, forbidden attachment transitively linked, private metadata leakage, permission revocation during packing, auth loss at read time, archive byte mismatch, supported offline read and stale proof, same-name target and read-only undo absence. Query and inspection must not change source/target records or background queues. ZIP integrity and documentation checks do not execute the scenarios.

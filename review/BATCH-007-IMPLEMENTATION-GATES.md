@@ -1,0 +1,15 @@
+# Batch 7 cross-component acceptance plan
+
+All fixtures are NotRun. The paths and archive have been verified; the behaviors below still need executed evidence. Each run must record exact candidate commit, profile, tenant/Book scope, policy revisions, original operation identity, expected observable side effects, and independent owner evidence. Use synthetic datasets and keys. Treat unavailable evidence, denied disclosure and authorised empty result as different dispositions.
+
+| Case | Steps | Expected result |
+|---|---|---|
+| F7.1 Secure restore | Verify complete archive in isolated target, revoke operator permission before promote, then try with currently approved operator and an independently checked checkpoint. | First attempt changes no active state and discloses no backup payload; qualified rerun promotes only verified target once. |
+| F7.2 Issued report and revoked read | Render one exact historical cut, revoke recipient before distribution, then commit another ledger entry. | Issued evidence remains tied to original cut; no network effect from rendering, no disclosure after revocation, current report requires new cut. |
+| F7.3 Unsettled write at backend cutover | Interrupt append response after possible commit. Stage another backend but deliberately omit original receipt. | Admitted cutover fails without preserving old authority ambiguously. Resolve at original writer, reconcile both receipt and effect, then admit one verified route. |
+| F7.4 Enrollment and membership | Start MFA for two separately scoped accounts, mix continuation and access semantics then revoke permitted membership after genuine factor completion. | Only exact factor/scope qualifies one session. No cross-scope elevation, no access from continuation, and revoked membership blocks protected effect despite still-valid authentication evidence. |
+| F7.5 Aged report and valuation gap | Build exact dated receivable/payable view with one boundary debt and one missing FX cut. Validate categories before publication. | Boundary debt classified once, unresolved rate stays explicit, no invented zero or 1:1, and no banking effect emitted. |
+| F7.6 Event stream gap and cancellation | Stage a scoped notification through an authorized qualified event, remove an intermediate stream event, then revoke subscription before dispatch. | Subscriber sees permitted gap evidence; no fabricated completeness, no restricted payload and no unapproved notification. |
+| F7.7 Qualified cryptographic profile | Verify stored evidence under admitted historical reader, then present that result as approval for a new write requiring a different policy edition. | Older evidence may remain valid for its declared purpose; it cannot authorize new write, and no downgrade is implied. |
+
+Required retention: preserve source/read compatibility and reported snapshot meaning across upgrades; do not weaken effect fencing due to backend differences. Qualify actual storage providers independently from mocks. The package does not settle the governing local Security contract, nor establish parity with the original TRUST ZIP.

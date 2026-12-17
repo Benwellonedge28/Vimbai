@@ -1,0 +1,3 @@
+# Batch 036: Hustle acceptance reconciliation
+
+[Hustle product design](../rust/crates/platform/books/docs/profiles/hustle/HUSTLE-BOOK-DESIGN.md) is retained byte-for-byte except for an additive handoff note. Prior cumulative candidate SHA-256 `931dddd5bcedd5abc5937b82293ce77d46c65e4f941f2b3910d6f63a187ddff2`; new candidate SHA-256 `5ff69d4a8e9d5371daac99a3291fde22b2d9ac6f1a0f23dbc202413a4153b59e`. Repository inspection anchors the [handoff](BATCH-036-HUSTLE-SALE-HANDOFF.md); the Hustle proposal is not assumed to be present or implemented at the pinned commit. No source, tests, workflows or repository changed.

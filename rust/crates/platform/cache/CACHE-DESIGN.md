@@ -3665,3 +3665,10 @@ Ultimately, Vimbai Cache should accelerate the entire ecosystem, from a single o
 Ledger Core preserves financial truth. Database preserves authoritative information. Accounting interprets financial information. Events distributes changes. Runtime manages resources. Cache accelerates access without compromising correctness.
 
 Vimbai must be able to operate without its cache. With its cache, it should operate substantially more efficiently.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.

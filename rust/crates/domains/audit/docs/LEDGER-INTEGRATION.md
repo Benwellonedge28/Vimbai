@@ -1,0 +1,12 @@
+# Audit–Ledger integration
+
+**Proposed design; NotRun.** Named by [Audit master §110](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/audit/AUDIT-DESIGN.md#L4133-L4144). See the [existing Accounting–Ledger authority reconciliation](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/docs/reconciliation/LEDGER-AUTHORITY-RECONCILIATION.md) and the [Ledger Services design](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/kernel/ledger-services/LEDGER-SERVICES-DESIGN.md).
+
+Audit reads approved journal facts and references. Ledger Services owns any published protected snapshot/query coordination; Ledger Core owns posting integrity, canonical proofs and reversal rules; qualified storage owns durable recording. Accounting owns recognition and whether a finding warrants a proposed correction. Audit's conclusions enter the evidence trail, not the ledger as another journal command. No new direct dependencies or mutation methods are approved.
+
+- Request an authorized Book, audience, known effective/recording-time scope and expected cutoff. Hold all pages and verification evidence to one eligible pinned cut. Record completeness separately from whether some entries are available.
+- Verify journal state, proof version and receipt through owner interfaces. Do not infer committed status from draft workflow, validation pass, network response or a hash of an unproven row.
+- Reconcile exact values and distributions based on the authoritative representation and applicable currency and policy. Missing figures or inaccessible facts are unavailable, not zero. Distinguish recorded facts from any report grouping or audit assumption.
+- Document a finding with source authority, snapshot/cut, tested assertion, exceptions, and reviewer disposition. Proposed remediation leaves committed facts unchanged until independently approved through Accounting/Ledger procedures. Never reuse approval for a changed effect.
+
+**Acceptance:** a later legitimate reversal must not alter a previous audit snapshot; explain what changed with a later cut. A gap mid-pagination blocks claims of a complete population. An unknown protected effect is reported unresolved and the original attempt is preserved for owner resolution. A balanced preview never becomes a posted effect in the audit report. All target evidence remains unrun.

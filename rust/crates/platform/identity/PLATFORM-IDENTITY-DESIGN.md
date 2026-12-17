@@ -3273,3 +3273,12 @@ rust/crates/
 Platform identity proves who or what is operating Vimbai. Domain identity establishes who participates economically. Access-control determines permissions. Security determines protective conditions. Ledger-core guarantees financial correctness.
 
 Each component shall remain authoritative within its own responsibility, allowing Vimbai to scale from a single offline individual to independent governments, enterprises and international organisations without duplicating its fundamental infrastructure.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 042 reconciliation.** Added 68 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Platform Identity proves principal/admission evidence, not legal party, tenant membership, grant or financial entitlement. Maintain legacy capability boundaries until a versioned migration qualifies. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.

@@ -1,0 +1,51 @@
+# Protect live AR
+
+**Design contract, synthetic, NotRun.** [Handoff](../../BATCH-073-RECEIVABLES-LOSS-RECOVERY-HANDOFF.md) · [Source trace](../../BATCH-073-SOURCE-TRACE.md).
+
+**Scope and design owners:** [RECEIVABLES-DESIGN.md](../../../rust/crates/domains/receivables/RECEIVABLES-DESIGN.md) · [aged_receivables.rs.md](../../../rust/crates/domains/accounting/src/aged_receivables.rs.md) · [doubtful.rs.md](../../../rust/crates/domains/receivables/src/doubtful.rs.md)
+
+**Typed input / prestate:** Recovery5, PriorLossSlice, OpenAR70
+
+**Decision / exact output:** Gross70 under fixture
+
+**Qualification and no-effect condition:** No reopening or reversing loss automatically
+
+**Legacy compatibility:** Original invoice unchanged
+
+## Acceptance cases
+
+### B073-ar-protect-live-ar-01: control
+
+Run exact scoped contract and compare gross AR, posted allowance, authorized write-off and recovery separately.
+
+### B073-ar-protect-live-ar-02: scope
+
+Substitute a different Book, debtor, invoice, allowance pool, recovery account or period. No mixed scope or private existence leak.
+
+### B073-ar-protect-live-ar-03: weak-proof
+
+Substitute aging label, reserve proposal, Bank notice, posted-like DTO or collection status for required authoritative proof.
+
+### B073-ar-protect-live-ar-04: boundary
+
+Use exact cap and one minor unit beyond, absent due date or zero-movement allowance as applicable. No implicit clipping, default or double charge.
+
+### B073-ar-protect-live-ar-05: replay
+
+Replay unchanged scoped command, then altered digest. No duplicate use of allowance, balance or recovery credit.
+
+### B073-ar-protect-live-ar-06: interleaving
+
+Race write-off with active collection, competing allowance or later cash recovery and check durable order and old-cut invariants.
+
+### B073-ar-protect-live-ar-07: interruption
+
+Interrupt before/after possible commit; use exact original identity to resolve outcome rather than fresh command or inferred reversal.
+
+### B073-ar-protect-live-ar-08: legacy
+
+Preserve existing age fallback, recovery rules and direct write-off path only as compatibility; not automatic pilot authority.
+
+### B073-ar-protect-live-ar-09: economic-isolation
+
+No automatic forgiveness, outreach, cash movement, AR reopening, revenue or posting from risk label, write-off or recovery observation.

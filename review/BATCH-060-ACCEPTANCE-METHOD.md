@@ -1,0 +1,5 @@
+# Book subscription entitlement acceptance
+
+168 authored operation contracts yield 1,512 synthetic acceptance variants, none executed. Start with B0–B5 in the [handoff](BATCH-060-BOOK-ENTITLEMENTS-HANDOFF.md). Record source and build digest, Book profile, capability, member/device scope, catalog/term versions, trusted cut, result reason, exact pre/post state, and negative effects. Use Blocked when required evidence was unavailable, Fail for mismatch, Pass only with observed evidence, and reviewed NotApplicable if a variant does not apply. NotApplicable and skipped jobs are not Pass.
+
+Verify retries preserve original effect once, prior issued bytes remain unchanged, and a commercial or access state cannot advance an unrelated owner. Do not substitute live providers, actual charges, data deletion or real customer information. Exact-boundary tests use the documented exclusive end and controlled synthetic clock. Do not infer present commercial availability from historical prices, labels or a generated offer preview. ZIP and link validation are not runtime qualification.

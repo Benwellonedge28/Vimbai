@@ -1,0 +1,23 @@
+# npo.rs design contract
+
+**Batch 065 implementation handoff reconciliation.** Preserve existing fundraising and contribution routes and response statuses; legacy labels are not independently reconciled bank, Accounting or restriction evidence. See [operation contracts](../../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Contract:** TRUST9-061 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
+
+**Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/npo/src/npo.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.
+
+## Owned behavior
+
+Bind program, funding restriction and applicable revision to authoritative organisation and exact financial references.
+
+## Boundary and compatibility
+
+The named service owns its own evidence and orchestration only; no new payment custody, permission, or ledger authority. Preserve existing exported meaning and accepted data during implementation. Check pinned behavior and consumer fixtures before altering any compatibility interface. Proposed outcome names are semantic labels, not new public Rust or wire types. Implement in Safe Rust with qualified dependency contracts; no claim about the current transitive dependency closure.
+
+## Failure and recovery
+
+NpoFundRestrictionMissing never defaults to unrestricted. Distinguish operation failure from unknown effect after handoff; when relevant, resolve exact original scoped intent and durable receipt without reissuing under a new identity.
+
+## Acceptance fixture TRUST9-061-A1
+
+Restricted donation remains restricted through migration absent superseding proof. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.

@@ -3848,3 +3848,10 @@ The complete implementations of neighbouring crates, API consumers, database tra
 Ultimately, Vimbai Notifications should support communication from a single offline personal Book to billions of communication operations across independently operated organisations worldwide, subject to verified infrastructure capacity.
 
 Ledger Core preserves financial truth. Events distributes changes. Alerts determines what requires attention. Intelligence provides insight. Notifications communicates authorised information. Workflow coordinates business processes. Each component remains independently responsible for its own authoritative functions.
+
+
+## TRUST design upgrade: implementation handoff
+
+Bind notification dispatch, transport acceptance and recipient delivery independently. A retry uses the original occurrence and cannot mint a new financial effect or imply durable application.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.

@@ -3673,3 +3673,18 @@ rust/crates/domains/payroll/PAYROLL-DESIGN.md
 ```
 
 Final target: A secure, sovereign, scalable, exact, continuous, resilient, offline-first and independently verifiable Payroll domain that integrates with Human Resources and Vimbai's financial infrastructure without duplicating their responsibilities.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 079 implementation handoff reconciliation.** Employee status is not authority to route reimbursement through payroll. See [operation contracts](../../../../review/BATCH-079-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-079-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 069 implementation handoff reconciliation.** Approved job time and cost-rate inputs are not Payroll liability or payment; Payroll remains independently authoritative. See [operation contracts](../../../../review/BATCH-069-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-069-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 058 implementation handoff reconciliation.** Keep sealed run and correction separately addressable; approved payroll carries exact configured components, not posting or settlement evidence. See [operation contracts](../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 115 reconciliation.** Distinguish benefits and leave facts, computations, approved runs, posted liabilities and verified payment application without moving money. See [depth review](../../../../review/BATCH-115-PAYROLL-REIMBURSEMENT-PACKET.md).

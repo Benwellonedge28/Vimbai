@@ -3827,3 +3827,18 @@ The fundamental separation shall be:
 | Audit          | Independent examination of evidence                  |
 
 Vimbai Budgeting shall become a universal, continuous financial planning and resource-control infrastructure, scalable from a single individual using an offline mobile device to sovereign governments and international organisations, without duplicating Ledger Core or other authoritative Vimbai crates.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 096 reconciliation.** A model projection, financed amount or fixed master-budget placeholder does not establish posted balance or authority to spend. See [xtask companion coverage](../../../../review/BATCH-096-CALCULATIONS-COVERAGE.md).
+
+**Batch 078 implementation handoff reconciliation.** Budgeting owns immutable proposed cash input revisions; existing mutable rolling forecast remains separate. See [operation contracts](../../../../review/BATCH-078-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-078-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 065 implementation handoff reconciliation.** Restricted capacity, reservations, budget approval and qualified incurred use remain separate, even when numerical totals agree. See [operation contracts](../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 056 implementation handoff reconciliation.** Separate the existing appropriation compatibility surface from a gated project encumbrance profile; advisory check is not serialized budget admission. See [operation contracts](../../../../review/BATCH-056-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-056-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.

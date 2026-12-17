@@ -1,0 +1,28 @@
+# Per-file implementation readiness profiles
+
+This is the policy companion for the Batch 106 file register. A profile is an applicable **design requirement**, not an observation that the pinned file already behaves this way. Baseline companions are generated from exact path, Git blob and a matched role. Selected files also have separately read and reconciled source details. Every acceptance instruction below is **NotRun**.
+
+| Profile | Preserve | Implementation and acceptance boundary |
+|---|---|---|
+| Mobile entry/config | Existing application entry choices, profile configuration and environment separation | Test default and selected profile initialization without leaking tokens or running finance effects; unknown/unsupported configuration reports a typed failure rather than silently routing to another environment. |
+| Flutter client transport | Existing request/response and error shapes on compatibility paths | Use scope-specific typed results; test offline before admission versus unknown after possible commit, read versus mutation behavior, and no success inferred from HTTP/connection alone. |
+| Flutter data/service | Existing domain shapes and owner boundaries | Bind scoped IDs and exact inputs; check legacy successful output plus typed failure on missing dependencies; verify snapshot or receipt independently for protected effects. |
+| Flutter local state | Original device/Book provenance, offline custody and eligible reads | Test fresh, upgraded and cold restarted state, stale membership/current admission separately, and no protected read from inferred Book or identity. |
+| Flutter model | Existing field keys, type distinctions and wire aliases | Add versioned fields compatibly; require round trip of ID, exact amount, absent/null/zero and unsupported variants where applicable, not a floating conversion as numerical proof. |
+| Flutter generated | Source-model and toolchain relationship | Edit canonical source, regenerate under pinned tool state, and verify stable serialized compatibility; do not hand-edit generated outputs to redefine an interface. |
+| Flutter presentation | Existing navigation, labels and display semantics for supported modes | Expose separate loading, empty, stale/offline, failure and qualified states; test representative normal and refused outcomes without implying authorization or posting from presentation. |
+| Flutter tests | Durable value of existing assertions and their execution scope | Preserve positive and negative oracles. Add checks for relevant effect and prior scope; record exact runner and fixture. Treat skipped/unsupported as not verified rather than pass. |
+| Native/package Flutter | Existing platform identity and route/release configuration | Compile/render on actual platform; compare authorized build inputs and application identifiers, and ensure debug-only services stay outside production. No public deployment from documentation. |
+| Rust manifest | Package identity and default build capability | Check pinned metadata, canonical package graph, feature combinations and layering; preserve safe Rust and freeze existing entry point behavior. |
+| Lockfile | Dependency resolution and feature-review scope | Re-resolve only under authorized versioned manifest changes, diff artifact inputs and verify locked execution of corresponding candidate. |
+| Rust parity fixture | Exact baseline request and result, including observed compatibility quirks | Execute on scoped pinned API artifact; compare declared fields plus independently observe any actually required effect. A matching legacy fixture does not qualify a new protected behavior. |
+| Rust policy fixture | Original policy decision case and version | Verify scoped expected decision independently of JSON parse; a synthetic policy fixture is not active authorization. |
+| Rust registry/configuration | Original record keys, IDs and interpreted values | Identify the reader before editing; preserve explicit missing/invalid values, verify versioned parsing and exactly scoped consumers, and do not treat configured metadata as a current external rule or grant. |
+| CI/workflow | Exact pinned triggers, job identity and expected status semantics | Validate syntax/static policy independently of executed qualified outcome, and preserve per-job provenance. Unsupported/absent run means NotRun, not green. |
+| Deployment/build | Immutable artifact identity, environment bindings and compatibility evidence | Stage/render before apply, verify exact candidate digest, actual workloads and both success/failure leg; no effect on active environment without activation authority. |
+| Monitoring | Metric freshness, alert ownership and evidence classification | Verify selected target and query in nonproduction; missing/scrape-invalid is NoData or Error, never a measured zero or evidence of service success. |
+| Operator script | Existing capability, scope, input and exit-mode behavior | Test safe isolated targets with dry-run separated from mutation; capture independently verified effect and distinguish failed receipt from a proved absence of writes. |
+
+## How to hand off a file
+
+The register gives stable canonical path and Git blob. Read that exact source and its companion before editing. Use the higher-authority design to resolve cross-component disputes; do not implement a profile assumption as an existing feature. Add or refine source observation, exact interfaces, owner evidence, compatibility and actual executed cases before marking the file implementation-ready. Existing Rust sidecars remain intact; this pass does not retrospectively certify semantic depth. Carry annotations forward only after matching source blobs and validating changed paths.

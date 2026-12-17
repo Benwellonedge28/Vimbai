@@ -4603,3 +4603,46 @@ This design incorporates the previously discussed comprehensive document archite
 Repository inspection was targeted at commit `334d4cda4484029fcb7ffbea7570813c8f456b80`. The proposed package name, new subsystem boundaries and migration strategy are architectural decisions requiring final reconciliation. No repository files have been modified, and the individual supporting documents listed above have not yet been separately authored.
 
 Vimbai Inventory should enable a household managing a few groceries and a multinational organisation managing millions of stock items to use the same underlying architecture without compromising quantity correctness, financial integrity, security or sovereignty.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 090 implementation handoff reconciliation.** Distinguish physical returned custody, quarantine, saleable stock restoration and original issue correction. See [operation contracts](../../../../review/BATCH-090-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-090-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 089 implementation handoff reconciliation.** Only one authorized atomic Inventory issue consumes qualified stock after separate fulfilment. See [operation contracts](../../../../review/BATCH-089-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-089-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 071 implementation handoff reconciliation.** Physical custody and beneficial ownership are independently qualified; owned asset valuation must exclude stock solely in custody. See [operation contracts](../../../../review/BATCH-071-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-071-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 069 implementation handoff reconciliation.** Keep material reservation, physical issue, received finished goods and WIP allocation equivalents distinct. See [operation contracts](../../../../review/BATCH-069-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-069-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 064 implementation handoff reconciliation.** Keep physical quantities and valuation revisions independent; model receipt-to-issue lineage rather than reassigning units by current stock count. See [operation contracts](../../../../review/BATCH-064-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-064-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 061 implementation handoff reconciliation.** Late receipt or stock facts remain independent of Accounting period assignment, and closed fiscal periods do not rewrite effective stock observations. See [operation contracts](../../../../review/BATCH-061-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-061-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** No quantity restoration or physical return may be inferred from chargeback, dispute outcome or customer refund evidence. See [operation contracts](../../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Hold reduces available stock without changing physical. Issue atomically consumes held and physical; cancellation releases only unissued held quantity. See [operation contracts](../../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Authorize relocation within an existing Book and move source-to-transit and transit-to-destination under the same Inventory authority. Source reservations do not lower physical stock and carrier tracking does not consume custody. See [operation contracts](../../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Freeze comparable expected coverage, isolate quarantine and apply an approved relative variance to the revalidated live balance. Do not overwrite later legitimate movements with historic absolute count. See [operation contracts](../../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Count physical and inspected quantities independently; quarantine never becomes saleable or match-eligible from receipt alone. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Separate physical intake, quarantine, saleable restock, scrap and supplier dispatch; a note or refund cannot imply stock movement. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** Retain independently accepted historical movements and exact layer IDs. Restore never replays a sale to reconstruct stock; missing history remains an explicit gap. See [operation contracts](../../../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Operational close reads qualified exact stock movements by cutoff. Counts, adjustments, saleable returns, quarantines and spoilage are separately evidenced; no adjustment or posting from a discrepancy alone. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** Enable stock adoption only once one qualified scope/writer and exact allocation proof exist. The pinned target Inventory is not a registered standalone crate; no second stock writer. Separate exact draft quantities from owner results and financial recognition. See [operation contracts](../../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** Retain serial, lot, physical count, ownership and custody plus original receipt history through any approved successor-store cut. No candidate may become a second writer. The target Inventory design does not imply a registered standalone implementation at the pin. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 113 reconciliation.** Distinguish receipt-qualified stock, returned custody, restock and cost recovery; POS reconciliation compatibility is not stock verification. See [depth review](../../../../review/BATCH-113-SALE-STOCK-RECEIVABLES-PACKET.md).
+
+**Batch 114 reconciliation.** Quarantined/unverified acquisition is not a sellable lot, qualified cost basis or title proof. See [depth review](../../../../review/BATCH-114-PURCHASE-PAYABLES-PACKET.md).

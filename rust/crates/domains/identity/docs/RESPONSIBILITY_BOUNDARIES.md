@@ -1,0 +1,7 @@
+# Domain Identity responsibility boundaries
+
+Proposed design, master §§56–57. Domain Identity owns scoped business-party subjects, profiles, evidence references and assessments; a customer need not have an account. Platform Identity owns authenticated account and service actor context. Tenancy owns Book membership; Access Control and Security own authorization inputs/decisions within their respective contracts. A profile, party relationship or paid entitlement is not an access grant. Documents owns revisions and protected document bytes; approved external evidence authorities and Compliance own issuer and jurisdictional decisions. Accounting and Ledger Core own recognition and posting; Domain Identity results cannot change historical journal facts.
+
+Bind actor, subject, Book, purpose and action independently. Obtain current authority for the requested effect, then release only approved fields. If an authority is missing or conflicts, stop without reinterpreting positive assessment as permission or regulatory clearance. Use one non-disclosing public shape for absent and non-disclosable records where existence is protected.
+
+Acceptance, NotRun: an authorized actor can record an assessment of a non-account customer. Withdrawal of that actor's membership blocks the same request but does not change customer records, delete history or create a financial effect. Keep redacted owner-decision references and the independently verified state.

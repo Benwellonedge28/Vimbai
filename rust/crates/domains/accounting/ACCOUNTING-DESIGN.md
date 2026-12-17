@@ -1906,3 +1906,112 @@ I verified the actual accounting directory and its existing files, but I have no
 The proposed new directories and files are architectural decisions, not claims about existing repository functionality. No repository files were modified.
 
 The central design requirement remains that Vimbai should perform accounting continuously, correctly, securely and independently of reporting-period closure, while retaining ledger-core as the authoritative financial integrity kernel.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 097 reconciliation.** Qualified posting must verify balance and authority independently of group divestiture suggestions, IFRS-labelled models or consolidation output. See [xtask companion coverage](../../../../review/BATCH-097-CALCULATIONS-COVERAGE.md).
+
+**Batch 093 implementation handoff reconciliation.** New Company Book does not recognize legacy debt, assets or opening balances without separate qualified owner effects. See [operation contracts](../../../../review/BATCH-093-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-093-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 092 implementation handoff reconciliation.** Credit sale recognition does not imply cash, and repayments do not re-recognize revenue. See [operation contracts](../../../../review/BATCH-092-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-092-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 091 implementation handoff reconciliation.** Use independent approved payer branch and prevent duplicate cash credits. See [operation contracts](../../../../review/BATCH-091-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-091-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 090 implementation handoff reconciliation.** Keep revenue credit, cost recovery and external refund application independently qualified and independently posted. See [operation contracts](../../../../review/BATCH-090-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-090-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 089 implementation handoff reconciliation.** Revenue and COGS need independent approved classification and durable proof, with no repeated fulfilment. See [operation contracts](../../../../review/BATCH-089-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-089-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 086 implementation handoff reconciliation.** Separate tender evidence, accounting mapping and independent posting command from accepted drafts. See [operation contracts](../../../../review/BATCH-086-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-086-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 083 implementation handoff reconciliation.** Accounting treatment and durable ledger proof do not follow from maintenance completion or rollup. See [operation contracts](../../../../review/BATCH-083-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-083-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 082 implementation handoff reconciliation.** No Household general-ledger or personal account effect in the initial management-only profile. See [operation contracts](../../../../review/BATCH-082-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-082-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 081 implementation handoff reconciliation.** Bind prepaid schedule to an independently qualified funding journal; do not credit cash again. See [operation contracts](../../../../review/BATCH-081-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-081-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 080 implementation handoff reconciliation.** Bind cutoff and estimate precision to approved service coverage, period and same-cut evidence; preserve original estimate and existing prepayment paths. See [operation contracts](../../../../review/BATCH-080-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-080-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 079 implementation handoff reconciliation.** Expense eligibility and durable payable evidence remain independent of settlement. See [operation contracts](../../../../review/BATCH-079-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-079-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 078 implementation handoff reconciliation.** Cash movements contribute only on qualified committed evidence; planned amounts never post. See [operation contracts](../../../../review/BATCH-078-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-078-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 075 implementation handoff reconciliation.** Physical acceptance, commercially eligible amounts, recognized income/receivables and posting remain independently qualified. See [operation contracts](../../../../review/BATCH-075-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-075-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 074 implementation handoff reconciliation.** Keep contractual principal and interest schedule separate from carrying basis; avoid duplicate interest where already accrued. See [operation contracts](../../../../review/BATCH-074-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-074-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 073 implementation handoff reconciliation.** Qualified billed amount, approved allowance, partial write-off and separate recovery plan require their own periods, basis and Ledger receipts. See [operation contracts](../../../../review/BATCH-073-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-073-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 072 implementation handoff reconciliation.** Statement import is observational; adjustment and posting are separate governed effects in an eligible period. See [operation contracts](../../../../review/BATCH-072-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-072-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 071 implementation handoff reconciliation.** For separately qualified agency treatment, distinguish gross customer amount, qualified owner obligation and earned commission; no inferred gross merchant revenue. See [operation contracts](../../../../review/BATCH-071-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-071-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 070 implementation handoff reconciliation.** Classify supported principal, carrying basis, clearing and explicit fee under eligible fiscal scope; no revenue or automatic posting. See [operation contracts](../../../../review/BATCH-070-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-070-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 069 implementation handoff reconciliation.** Use qualified WIP carrying basis and independently authorized balanced reclassification; no costing calculation writes a journal. See [operation contracts](../../../../review/BATCH-069-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-069-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 068 implementation handoff reconciliation.** Scheduled draft, explicit invoice issue, earned revenue and local journal are independently qualified; no closed period bypass. See [operation contracts](../../../../review/BATCH-068-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-068-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 067 implementation handoff reconciliation.** Advance receipt, liability release, revenue recognition and completion of a refund each have their own exact journal evidence and fiscal cut. See [operation contracts](../../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 066 implementation handoff reconciliation.** Independently qualify A and B recognition, settlement and fiscal cuts. Group-only elimination must not reopen period or mirror local journals. See [operation contracts](../../../../review/BATCH-066-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-066-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 065 implementation handoff reconciliation.** No automatic receivable, contribution recognition or reclassification from pledge labels, bank match or restriction expiry. See [operation contracts](../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 064 implementation handoff reconciliation.** An eligible five-dollar adjustment can split between COGS and carrying value; recognized liability/clearing, fiscal cut and posting remain separate. See [operation contracts](../../../../review/BATCH-064-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-064-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 063 implementation handoff reconciliation.** Do not auto-create missing equity or suspense; reconcile opening sources, exact functional balances and eligible balance-sheet chart accounts. See [operation contracts](../../../../review/BATCH-063-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-063-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 062 implementation handoff reconciliation.** Reviewed lines do not establish Accounting classification, Ledger posting, tax treatment or reimbursement; fiscal cut remains authoritative. See [operation contracts](../../../../review/BATCH-062-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-062-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 061 implementation handoff reconciliation.** Add exact close-cut readiness, period epoch and late-fact targets without replacing calendar validation or historical reopen fields. See [operation contracts](../../../../review/BATCH-061-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-061-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 059 implementation handoff reconciliation.** Use one qualified basis cut and evidence for each adjusted component; consideration, disposal expense and bank proceeds are separate. See [operation contracts](../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 058 implementation handoff reconciliation.** Qualify original and delta proposal separately; typed deductions and net payable retain separate balances without changing closed periods. See [operation contracts](../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 057 implementation handoff reconciliation.** FX settlement compares the qualified applied share with corresponding historical carrying basis; unapplied residual is excluded and zero-delta has no exchange line. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 056 implementation handoff reconciliation.** Budget actual and budget close do not determine journal recognition or fiscal close; export basis and authoritative journal links separately. See [operation contracts](../../../../review/BATCH-056-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-056-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** A later dispute principal and separately itemized fee do not rewrite the original sale, tender, period or initial merchant fee. Treat accounting interpretation and original posting independently. See [operation contracts](../../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Maintain distinct gross sale, drawer, gross mobile, itemized provider fee and net bank credit. No automatic fee classification from a numerical residual. See [operation contracts](../../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Distinguish vendor advance from time-based prepaid expense or receipt accrual. Later linking to an admitted bill cannot duplicate recognition or cash posting; use independent Accounting interpretation. See [operation contracts](../../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Order, hold, issue, document and payment evidence are independent. No automatic recognition, reversal or period action from a partial fulfillment or cancellation. See [operation contracts](../../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Relocation and quarantine do not by themselves recognize turnover, COGS or write-off. Any justified valuation or reclassification requires separate approved policy and owner evidence. See [operation contracts](../../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Preserve pinned monetary stock-adjustment profile including stated amount and calendar date. The new physical count and qualified inventory value paths are separate, not retroactive substitutes. See [operation contracts](../../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Received-not-invoiced, approved bill, disputed item, AP balance, allowed disbursement and Ledger posting are separately determined. Match evidence is not an accounting recognition rule. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Recognize credit notes, external cash and cost dispositions separately. Never recognize both credit and its subsequent refund as two decreases in sales. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** Import exact historical periods, effective and recorded facts, allocation lineage and references. Older records retain source meaning; no postings or fiscal synchronization from import itself. See [operation contracts](../../../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** Keep the existing exact one-to-one posted Cashbook reconciliation profile separately from proposed split matching. Operating month review is neither a journal nor a fiscal-period lock, reopen or filing. See [operation contracts](../../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Hustle day close is not fiscal-period close. A drawer difference, count correction, expense submission or cash observation does not create financial recognition until separately admitted exact source facts and owning Ledger evidence support it. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** Preserve original effective/recorded dates, source scopes, exact account identities, approved policy versions and recognition receipts. Migration imports qualified history; it must not post it again. Financial recognition keeps its distinct owner stages. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 101 reconciliation.** New protected flows explicitly bind Book, exact amount, period fence, migration mode and authoritative effect receipt. See [depth review](../../../../review/BATCH-101-READINESS-DEPTH.md).
+
+**Batch 103 reconciliation.** Use independently qualified numerical evidence with original rates and cuts; never infer accounting policy, completeness, or posting from numerical agreement. See [depth review](../../../../review/BATCH-103-NUMERICAL-EVIDENCE-PACKET.md).
+
+**Batch 104 reconciliation.** Use one generation and ledger cut at the protected close fence, with an immutable approval bound to one report revision. See [depth review](../../../../review/BATCH-104-REPORT-PUBLICATION-PERIOD-CLOSE.md).
+
+**Batch 105 reconciliation.** Compare exact historical postings, period decisions, pending balances and independent match lineage without compacting or replaying owner effects. See [depth review](../../../../review/BATCH-105-MIGRATION-ACTIVATION-PACKET.md).
+
+**Batch 107 reconciliation.** Typed Flutter read models reflect independently scoped evidence; explicit zero, missing and unavailable stay distinct, and post intent is not a ledger receipt. See [depth review](../../../../review/BATCH-107-MOBILE-IMPLEMENTATION-PACKET.md).
+
+**Batch 114 reconciliation.** Do not double-charge accrual and bill; use current period and operation fence and retain independent cash and application evidence. See [depth review](../../../../review/BATCH-114-PURCHASE-PAYABLES-PACKET.md).
+
+**Batch 115 reconciliation.** Post stated payroll or reimbursement only at the authorized period boundary; preserve original and independent correction/settlement history. See [depth review](../../../../review/BATCH-115-PAYROLL-REIMBURSEMENT-PACKET.md).

@@ -1,0 +1,62 @@
+# Batch 103 explicitly specified readiness cases
+
+56 concrete cases newly specified; all NotRun. These scenarios are not runtime results. Runtime receipts must identify candidate digest, method/policy revision, exact inputs, fixture and observed effects.
+
+| Case | Contract | Expected evidence |
+|---|---|---|
+| B103-01-A | [No exactness by float re-encoding](../rust/crates/common/src/money.rs.md) | Decimal string 9007199254740993.01 parses unchanged with sufficient budget; unquoted input of same digits is refused in this profile. |
+| B103-01-B | [No exactness by float re-encoding](../rust/crates/common/src/money.rs.md) | Null is MissingAmount rather than 0; text 0 is accepted, and USD 0.001 is rejected for exact scale 2. |
+| B103-02-A | [Validate before using currency scale](../rust/crates/common/src/currencies.rs.md) | Pinned JPY target scale 0 rounds exact conversion 2.5 to 2 and 3.5 to 4. |
+| B103-02-B | [Validate before using currency scale](../rust/crates/common/src/currencies.rs.md) | Unknown ZZZ is rejected before display-scale default can take effect; no qualified result. |
+| B103-03-A | [Document rate provenance and typed absence](../rust/crates/common/src/document_money.rs.md) | A stated text quote USD→EUR of 0.825 converts an exact USD 2.00 to EUR 1.65 under the declared policy. |
+| B103-03-B | [Document rate provenance and typed absence](../rust/crates/common/src/document_money.rs.md) | A numeric 0.825 and an object are InvalidTransport; a missing foreign quote is MissingRate rather than identity conversion. |
+| B103-04-A | [Effective time and recorded rate tie](../rust/crates/common/src/fx.rs.md) | Two eligible USD→EUR quotes on same day at 0.82 and 0.84 with same precedence produce Conflict regardless of order. |
+| B103-04-B | [Effective time and recorded rate tie](../rust/crates/common/src/fx.rs.md) | The 0.80 Monday quote known at the cut is retained if Tuesday 0.81 is recorded after the cut, assuming both satisfy max age. |
+| B103-05-A | [Replay scale under catalog revision](../rust/crates/common/src/iso_currencies.rs.md) | A stored JPY quantity 123 at scale 0 remains 123 after a new catalog build. |
+| B103-05-B | [Replay scale under catalog revision](../rust/crates/common/src/iso_currencies.rs.md) | An archived amount marked USD but lacking original revision and scale is unqualified until mapped with evidence, not guessed. |
+| B103-06-A | [Legacy float rounding isolation](../rust/crates/common/src/numbers.rs.md) | Exact 2.675 at scale 2 HalfEven produces 2.68 from text evidence regardless of host float behavior. |
+| B103-06-B | [Legacy float rounding isolation](../rust/crates/common/src/numbers.rs.md) | A legacy float containing 2.675 remains a compatibility value and cannot be promoted by formatting as text. |
+| B103-07-A | [Replay completeness and original ordering](../rust/crates/common/src/ledger.rs.md) | Invoice 40 and applicable receipt 15 from same complete cut yield 25 under the supplied movement version. |
+| B103-07-B | [Replay completeness and original ordering](../rust/crates/common/src/ledger.rs.md) | Malformed applied receipt or missing party prevents certification; unrelated Book rows are not folded in; no extra posting. |
+| B103-08-A | [Disclosed rate selection and rounding](../rust/crates/calculations/treasury_fx/src/fx_rates.rs.md) | Exact 1 × 1.005 at scale 2 returns 1.00 HalfEven and 1.01 HalfAwayFromZero under respective qualified methods. |
+| B103-08-B | [Disclosed rate selection and rounding](../rust/crates/calculations/treasury_fx/src/fx_rates.rs.md) | Legacy choice field with a half-even label but half-up execution cannot be certified under HalfEven. |
+| B103-09-A | [Differentiate line sum from converted aggregate](../rust/crates/calculations/treasury_fx/src/fx_translation.rs.md) | Two raw outputs of 0.005 at scale 2 HalfEven produce rounded lines 0.00 + 0.00, aggregate 0.01, signed delta −0.01. |
+| B103-09-B | [Differentiate line sum from converted aggregate](../rust/crates/calculations/treasury_fx/src/fx_translation.rs.md) | A report that claims line sum 0.01 for those rounded lines fails acceptance even though aggregate is 0.01. |
+| B103-10-A | [Separate illustrative table from qualified quotes](../rust/crates/calculations/performance_measures/src/fx.rs.md) | Two dates queried against unchanged pinned static RATES do not certify either date; preserve legacy output surface. |
+| B103-10-B | [Separate illustrative table from qualified quotes](../rust/crates/calculations/performance_measures/src/fx.rs.md) | A qualified EUR result for USD 10.00 with authorized directed rate 0.82 is exactly EUR 8.20, without a posting or settlement receipt. |
+| B103-11-A | [Require observed paired periods](../rust/crates/calculations/ratios_statements/src/comparative.rs.md) | Current USD 500 versus prior 400 gives delta 100 and exact ratio 1/4. |
+| B103-11-B | [Require observed paired periods](../rust/crates/calculations/ratios_statements/src/comparative.rs.md) | Prior 0 and current 10 yields delta 10 and undefined change; legacy synthetic base does not qualify. |
+| B103-12-A | [Bind ownership and currency to group cut](../rust/crates/calculations/ratios_statements/src/consolidation.rs.md) | Ownership update after cut leaves previous fraction on the frozen result. |
+| B103-12-B | [Bind ownership and currency to group cut](../rust/crates/calculations/ratios_statements/src/consolidation.rs.md) | Parent USD and subsidiary EUR with the same nominal number still fail if FX evidence is missing. |
+| B103-13-A | [Preserve EPS and margin dimensions](../rust/crates/calculations/ratios_statements/src/income_statement.rs.md) | Income USD1 on three matching shares yields exact 1/3 USD/share and display 0.33. |
+| B103-13-B | [Preserve EPS and margin dimensions](../rust/crates/calculations/ratios_statements/src/income_statement.rs.md) | Zero supplied shares is UndefinedZeroShares; omitted shares is NotSupplied. |
+| B103-14-A | [Verify period completeness before YTD](../rust/crates/calculations/ratios_statements/src/interim_reporting.rs.md) | Jan and Mar cannot qualify Jan–Mar YTD without Feb; input permutation does not change result for complete months. |
+| B103-14-B | [Verify period completeness before YTD](../rust/crates/calculations/ratios_statements/src/interim_reporting.rs.md) | Pretax 100 tax 20 with no benchmark returns 1/5 and variance NotAvailable. |
+| B103-15-A | [Version day-count and comparisons](../rust/crates/calculations/ratios_statements/src/investor_metrics.rs.md) | NetCreditSales 3600 and AverageReceivables 100 give 10 days on 360-day basis versus 365/36 on 365. |
+| B103-15-B | [Version day-count and comparisons](../rust/crates/calculations/ratios_statements/src/investor_metrics.rs.md) | Exact 0.12001 exceeds an applicable strict 0.12 threshold even if both display 12.00%. |
+| B103-16-A | [Do not infer covenant certification](../rust/crates/calculations/ratios_statements/src/ledger_controls.rs.md) | Exact TIE 2.499 displays 2.50 but fails inclusive threshold 2.50; exact 2.50 passes. |
+| B103-16-B | [Do not infer covenant certification](../rust/crates/calculations/ratios_statements/src/ledger_controls.rs.md) | EBIT 8 principal 4 interest 0 gives undefined TIE and exact DSR 2 under principal-plus-interest variant. |
+| B103-17-A | [Separate qualified facade and legacy shims](../rust/crates/calculations/ratios_statements/src/lib.rs.md) | Exact decimal 9007199254740993 survives the typed facade. |
+| B103-17-B | [Separate qualified facade and legacy shims](../rust/crates/calculations/ratios_statements/src/lib.rs.md) | NaN or Infinity compatibility value fails qualification without evaluating an operation. |
+| B103-18-A | [Do not fill omitted liabilities](../rust/crates/calculations/ratios_statements/src/management_accounts.rs.md) | Assets 200 plus explicit liabilities zero yields working capital 200; absent liabilities does not. |
+| B103-18-B | [Do not fill omitted liabilities](../rust/crates/calculations/ratios_statements/src/management_accounts.rs.md) | Two unique mapped COGS records sum, but duplicate source ID fails prior to aggregation. |
+| B103-19-A | [Qualify WACC without formatted-percent inference](../rust/crates/calculations/capital_valuation/src/capital_returns.rs.md) | Debt 40, equity 60, rates .05/.10 and tax .25 give exact .075. |
+| B103-19-B | [Qualify WACC without formatted-percent inference](../rust/crates/calculations/capital_valuation/src/capital_returns.rs.md) | Debt 0 and equity 0 gives UndefinedZeroBase; genuine 0 rate with positive capital remains Defined. |
+| B103-20-A | [Pin discount timing and fraction convention](../rust/crates/calculations/capital_valuation/src/dcf.rs.md) | Outlay 100, year-one 110 and r=.10 returns NPV 0 exactly. |
+| B103-20-B | [Pin discount timing and fraction convention](../rust/crates/calculations/capital_valuation/src/dcf.rs.md) | Residual 10 at year one with zero net flow and r=.25 returns 8 before outlay; never add it at t=0. |
+| B103-21-A | [Return certified interval rather than false exact root](../rust/crates/calculations/capital_valuation/src/irr.rs.md) | Flows −100 and +110 bracket .05–.15 has exact midpoint .10 and NPV zero. |
+| B103-21-B | [Return certified interval rather than false exact root](../rust/crates/calculations/capital_valuation/src/irr.rs.md) | Flows −100, +230, −132 are out of v1 domain even if compatibility solver supplies a rate. |
+| B103-22-A | [Unrecovered is not zero duration](../rust/crates/calculations/capital_valuation/src/payback.rs.md) | 100 outlay then 40 and 80 yields exact payback 1.75 periods. |
+| B103-22-B | [Unrecovered is not zero duration](../rust/crates/calculations/capital_valuation/src/payback.rs.md) | 100 then flows 30 and 50 is UnrecoveredAtHorizon(2), never zero periods. |
+| B103-23-A | [Require explicit compounding and cash timing](../rust/crates/calculations/capital_valuation/src/time_value.rs.md) | 100 at 10% nominal compounded twice in one year yields 110.25. |
+| B103-23-B | [Require explicit compounding and cash timing](../rust/crates/calculations/capital_valuation/src/time_value.rs.md) | Explicit r=g=.04 produces UndefinedPerpetuity, not 0 or infinity. |
+| B103-24-A | [Separate undefined ratios and target advice](../rust/crates/calculations/capital_valuation/src/growth.rs.md) | Income 16 on equity 100 with dividends 4.8 gives exact ROE .16 and retention .70. |
+| B103-24-B | [Separate undefined ratios and target advice](../rust/crates/calculations/capital_valuation/src/growth.rs.md) | Equity zero yields undefined ROE; do not label as measured 0% or approve a trade. |
+| B103-25-A | [Approximate IRR cannot drive a qualified rank](../rust/crates/calculations/capital_valuation/src/capital_budgeting.rs.md) | Exact NPVs 9.999 and 10.001 both display 10.00 yet second ranks first. |
+| B103-25-B | [Approximate IRR cannot drive a qualified rank](../rust/crates/calculations/capital_valuation/src/capital_budgeting.rs.md) | Positive legacy IRR proxy with absent qualified evidence remains NotSupplied and cannot change NPV ranking. |
+| B103-26-A | [Distinguish portfolio variance from placeholder frontier](../rust/crates/calculations/capital_valuation/src/risk_return.rs.md) | Equal weights on aligned opposite series (.1,−.1) and (−.1,.1) yield exactly zero portfolio variance. |
+| B103-26-B | [Distinguish portfolio variance from placeholder frontier](../rust/crates/calculations/capital_valuation/src/risk_return.rs.md) | One date swapped for a different date rejects even if each vector has two entries. |
+| B103-27-A | [Label merger methods for what they calculate](../rust/crates/calculations/capital_valuation/src/merger.rs.md) | Exact target-equity proxy 400 × 1.1 returns 440 labelled EquityMultipleProxy. |
+| B103-27-B | [Label merger methods for what they calculate](../rust/crates/calculations/capital_valuation/src/merger.rs.md) | Missing dated cash flow schedule blocks DCF qualification even though legacy 440 exists. |
+| B103-28-A | [Separate tranche percentages and basis](../rust/crates/calculations/capital_valuation/src/acquisition_financing.rs.md) | Deal 10m split debt 4m and equity 6m yields 40% and 60% on deal basis. |
+| B103-28-B | [Separate tranche percentages and basis](../rust/crates/calculations/capital_valuation/src/acquisition_financing.rs.md) | An equity row labeled 15% on deal basis but amount 6m is rejected for mismatch before producing advice. |

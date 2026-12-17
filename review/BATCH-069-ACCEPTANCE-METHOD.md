@@ -1,0 +1,5 @@
+# Manufacturing job costing acceptance
+
+168 authored operations and 1,512 derived synthetic variants; all NotRun. Use the notebook-stand fixture in the [handoff](BATCH-069-MANUFACTURING-JOB-COSTING-HANDOFF.md). Record physical and accounting unit roles, normalized amount and currency, input ownership and cut vectors, operation identity, before/after witnesses and negative effects. Pass needs observed proof; skipped = NotRun, owner unavailable = Blocked, mismatch = Fail. Review genuinely inapplicable scenarios separately without counting them as Pass.
+
+Check exactly USD35 component cost and USD24.50 finished, USD7 scrap and USD3.50 WIP under the explicit illustrative policy. Prove that seven inspected units are not increased by cost-only effects, and that a WIP equivalent does not become a physical unit. Simulate an unrelated or stale lot, ambiguous scrap, deficient labor proof, partial acceptance, replay and interrupted commit. No real factory or finance changes. ZIP validation does not run these cases.

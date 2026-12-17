@@ -3532,3 +3532,32 @@ Offline Sync synchronises authoritative records.
 Integrations connects Vimbai to the external world without compromising the independence, correctness or authority of any of those components.
 
 The existing `platform/integrations/` crate shall be strengthened and expanded. A separate Integrations V2 is unnecessary.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 067 implementation handoff reconciliation.** Provider callbacks do not establish Bank credit, debit or receipt allocation; preserve exact deduplication and provenance. See [operation contracts](../../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 058 implementation handoff reconciliation.** Preserve native payment evidence IDs and digest revisions; never generate payout, remittance or notification from a correction. See [operation contracts](../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 057 implementation handoff reconciliation.** Imported quotes and payment messages retain independent digests, occurrence and recording cuts and source identities; no source event equals FX execution. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** Preserve immutable scoped case and event revisions; repeated poll and callback are separate transport evidence, not independently spendable principal. See [operation contracts](../../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Provider and bank adapters preserve stable scoped row/revision IDs, signed components and original bytes. Poll/callback acknowledgment is not financial evidence. See [operation contracts](../../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Qualify adapter provenance and typed signs; exact external row IDs, content and authorization bind observations. Changing source bytes triggers review, not overwrite. See [operation contracts](../../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Carrier adapters record source milestones and revisions. Internal provider updates neither confer custody authority nor authorize forwarding protected content. See [operation contracts](../../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** Stage original statement bytes before independent parsing and normalize under a pinned adapter mapping. Connector success is delivery evidence only. See [operation contracts](../../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** The non-custodial pilot records cash observation and never invokes a payment rail. Treat provider import, approval, external disclosure and business effect authority separately. See [operation contracts](../../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** During transport or provider migration, bind data types/qualifiers and consent to exact source and destination generations. Do not treat shipped GraphQL representative sample data as authoritative provider facts. Preserve original pending receipt resolvers; never reroute unknown effects to a newly approved destination. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 112 reconciliation.** Treat GraphQL samples as samples and certify provider capabilities and imported observation coverage independently. See [depth review](../../../../review/BATCH-112-IMPORT-CAPTURE-EXPORT-PACKET.md).

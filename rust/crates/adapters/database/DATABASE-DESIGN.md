@@ -4516,3 +4516,54 @@ The most important architectural distinction is:
 Database shall preserve authoritative truth without attempting to become the authority for every domain's truth.
 
 This approach strengthens the existing `vimbai_store` crate while supporting the comprehensive Inventory, Catalogue, Transport, Documents, Books, Security, Accounting, Ledger and other Vimbai architectures previously discussed.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 089 implementation handoff reconciliation.** Use native atomic layer and receipt persistence; competitor and unknown outcomes preserve original identities. See [operation contracts](../../../../review/BATCH-089-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-089-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 087 implementation handoff reconciliation.** Keep migration expansion explicit, compatibility evidenced, and managed application Verify-only. See [operation contracts](../../../../review/BATCH-087-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-087-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 086 implementation handoff reconciliation.** Guard unique inert admission and compatible rollback without conflating storage ACK with owner posting. See [operation contracts](../../../../review/BATCH-086-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-086-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 085 implementation handoff reconciliation.** Verify atomic capture and outbox custody and crash recovery without conflating schema migration with a successful journal. See [operation contracts](../../../../review/BATCH-085-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-085-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** Preserve exact original-event and predecessor identities for later corrections. Allocate expected and observed capacities atomically at the matching owner without restoring invalid source lots. See [operation contracts](../../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Exact matching stages reserve independently evidenced source/target scope under one owner, with stable operation ID, expected revision and immutable original receipt. See [operation contracts](../../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Atomically consume exact source/target capacities with expected revisions, stable scoped operation ID and independent readback. Restore consumed history without reapplying. See [operation contracts](../../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Use owner-verified availability and compare-and-swap for disjoint slices. Recover timeouts by exact original owner identity, not repeated stock changes. See [operation contracts](../../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Each custody transition conserves source/transit/destination in an authorized atomic mutation with stable identity; otherwise block or use only independently qualified staging with no partial stock visibility. See [operation contracts](../../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Enforce durable expected versions and operation identities for scope-specific movements; retain original as-known cuts and distinguish late-effective facts. See [operation contracts](../../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Protect remaining quantity and source consumption with authoritative atomic writes; preserve separate per-owner outcome IDs across retries. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** The pinned graph dump faithfully carries stored records and edges, not regenerated relationships. Preserve the legacy JSON Lines interface. A portable envelope and independently evidenced restore are separate qualification layers. See [operation contracts](../../../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** Reconstruct coverage from independent owner watermarks, preserve immutable original outcomes and stage read-only until verified ownership transition. See [operation contracts](../../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Day closure needs immutable admitted state by exact source cut; check independent readback of every required extent and preserve terminal original outcomes across restart. Late or corrected facts do not rewrite earlier history or silently reactivate previous writer. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** Verify old and new provider-specific reader/writer contracts independently. Adopt original intent or exact owner receipt, fence any competing writer and retain history; do not substitute metadata or same-value projection for independent database proof. See [operation contracts](../../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** Switch providers only after old and new identity maps, journal grouping, ordered cursors, archived receipt resolution and final caught-up frontier are witnessed. A database that supports reads is not by that fact a qualified writer; provider-specific skipped tests stay NotRun. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 102 reconciliation.** Use explicit verify-only mode and scope-qualified migration/rollback proof; never undo committed business effects through deployment actions. See [depth review](../../../../review/BATCH-102-RELEASE-RECOVERY-PACKET.md).
+
+**Batch 104 reconciliation.** Adapters must prove cut fencing, atomic scoped receipts and immutable publication effects, or declare unsupported for the protected profile. See [depth review](../../../../review/BATCH-104-REPORT-PUBLICATION-PERIOD-CLOSE.md).
+
+**Batch 105 reconciliation.** Keep legacy capabilities but distinguish bounded dump parity from proof of one complete cut, durable route activation and safe restore. See [depth review](../../../../review/BATCH-105-MIGRATION-ACTIVATION-PACKET.md).
+
+**Batch 108 reconciliation.** Readiness and compatible rollback require actual exercised backend and independently observed durable effects; isolated restore needs proven archive bytes and matching scope. See [depth review](../../../../review/BATCH-108-BUILD-DEPLOYMENT-PACKET.md).
+
+**Batch 110 reconciliation.** Verify exact backend and destination, private publication, durability prerequisites and matching restored semantics before activation. See [depth review](../../../../review/BATCH-110-BACKUP-RECOVERY-PACKET.md).
+
+**Batch 111 reconciliation.** Check lease and current membership at the authoritative effect boundary; advance durable replica state only on matching owner receipt. See [depth review](../../../../review/BATCH-111-WORKER-EVENT-SYNC-PACKET.md).

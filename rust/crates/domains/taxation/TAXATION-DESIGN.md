@@ -3859,3 +3859,30 @@ The resulting Taxation crate should be capable of handling any legally expressib
 I inspected the actual repository at commit `8d6cfb61a03f4d4ede7b90690a7bc2bd6150063d`. Retrieval limits prevented complete inspection of several larger files, and I have not exhaustively reconciled every consumer, database schema, calculation module or repository governance document. The proposed directory structure is therefore a comprehensive target architecture, not yet a frozen D4 implementation contract.
 
 The fundamental objective is that whenever an economic transaction enters Vimbai, its applicable tax consequences can be determined, explained, accounted for, reconciled and made available immediately, without inventing statutory rules or compromising the integrity of the financial ledger.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 099 reconciliation.** Separate fixed legacy rates, filing sentinels, VAT classification and limited XBRL completeness from verified policy and filing evidence. See [xtask companion coverage](../../../../review/BATCH-099-CALCULATIONS-COVERAGE.md).
+
+**Batch 091 implementation handoff reconciliation.** Retain exact evidence but do not infer tax qualification or jurisdictional treatment from the product profile. See [operation contracts](../../../../review/BATCH-091-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-091-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 080 implementation handoff reconciliation.** Do not infer document tax eligibility from accrual estimate; the synthetic same-currency initial example is tax-free. See [operation contracts](../../../../review/BATCH-080-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-080-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 058 implementation handoff reconciliation.** Configured synthetic deduction is not a statutory amount, filing availability, remittance instruction or confirmation. See [operation contracts](../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** A debit or separately itemized provider fee does not establish statutory tax treatment or determine whether original fiscal documents should be corrected. See [operation contracts](../../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Even itemized provider charge amounts do not establish tax treatment, recoverability or tax withholding. Qualify original evidence and governing policy separately. See [operation contracts](../../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Do not infer tax legitimacy from timing of advance, bank evidence or equal-sized supplier credit. Preserve independently authorized document treatment and original components. See [operation contracts](../../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Exact bill components and approved effective policy drive tax handling. Synthetic zero extras do not establish policy or tax rules. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Bind tax treatment to original exact components and authorized policy. Synthetic zero does not establish exemption or jurisdictional applicability. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 042 reconciliation.** Added 19 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Tax decisions consume supplied approved policies; planning, filing evidence, settlement and posting are separate outcome classes. This is not a tax ruling or filing authorization. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.

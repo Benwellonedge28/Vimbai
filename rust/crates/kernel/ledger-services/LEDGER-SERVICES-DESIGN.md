@@ -12143,3 +12143,98 @@ All newly listed directories, files, interfaces and invariant identifiers are pr
 The complete ADR contents, affected callers, existing design work packages and repository work claims still require reconciliation before this design can be certified at D4. I have not modified the repository or created a pull request.
 
 Current status: comprehensive repository-grounded crate design draft, with D4 as the target—not yet a frozen implementation specification.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 092 implementation handoff reconciliation.** Guard payment allocation and receipt against duplicate cash and competing capacity. See [operation contracts](../../../../review/BATCH-092-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-092-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 091 implementation handoff reconciliation.** Post one exact balanced owner journal only after scope and period qualify, and resolve unknown original effects. See [operation contracts](../../../../review/BATCH-091-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-091-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 090 implementation handoff reconciliation.** Replay each independently authorized journal under its original operation and period fence. See [operation contracts](../../../../review/BATCH-090-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-090-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 089 implementation handoff reconciliation.** Ledger receipt reflects approved exact intent and cannot repeat inventory consumption. See [operation contracts](../../../../review/BATCH-089-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-089-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 088 reconciliation.** A future posting receipt has a separate original ID and authority from inert draft admission. See [state model and fault oracle](../../../../review/BATCH-088-HUSTLE-STATE-AND-FAULT-ORACLE.md).
+
+**Batch 087 implementation handoff reconciliation.** Independent posting evidence remains separate from admission or restore; never rewind history. See [operation contracts](../../../../review/BATCH-087-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-087-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 086 implementation handoff reconciliation.** Require exact durable journal receipt under the posting operation only, not a transport receipt. See [operation contracts](../../../../review/BATCH-086-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-086-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 085 implementation handoff reconciliation.** W2 cannot mark a sale Posted; a qualified future receipt requires independent ledger authority. See [operation contracts](../../../../review/BATCH-085-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-085-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 081 implementation handoff reconciliation.** Qualify release once per slice and resolve unknown outcomes by original operation identity. See [operation contracts](../../../../review/BATCH-081-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-081-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 080 implementation handoff reconciliation.** Bind exact contra to original journal evidence and reconcile original operation on unknown result. See [operation contracts](../../../../review/BATCH-080-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-080-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 079 implementation handoff reconciliation.** Only durable posting or original-operation resolution qualifies a balance. See [operation contracts](../../../../review/BATCH-079-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-079-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 078 implementation handoff reconciliation.** The actuals cut requires full cash leg coverage at a pinned watermark. See [operation contracts](../../../../review/BATCH-078-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-078-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 075 implementation handoff reconciliation.** Invoice draft, delivery proof and candidate amount are not durable posting or payment; protect fiscal scope and original outcome. See [operation contracts](../../../../review/BATCH-075-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-075-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 074 implementation handoff reconciliation.** Only owner-confirmed journal effect can certify carrying value; schedule or bank debit is not a durable Ledger receipt. See [operation contracts](../../../../review/BATCH-074-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-074-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 073 implementation handoff reconciliation.** A proposed reserve, approved write-off and independent recovery are not Ledger results; do not post twice through legacy fallback. See [operation contracts](../../../../review/BATCH-073-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-073-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 072 implementation handoff reconciliation.** Bank lines, clearing labels and statement agreements are not Ledger effects; durable owner receipt remains required. See [operation contracts](../../../../review/BATCH-072-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-072-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 071 implementation handoff reconciliation.** Ledger result independently qualifies posting; sale, custody and outside remittance are insufficient to infer that result. See [operation contracts](../../../../review/BATCH-071-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-071-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 070 implementation handoff reconciliation.** A qualified bank match does not establish posting; require versioned owner receipt, separate stages and no duplicate composite journal. See [operation contracts](../../../../review/BATCH-070-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-070-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 069 implementation handoff reconciliation.** Only Ledger Services outcome proves posting; manufacturing release, inspection and cost sums are independent evidence. See [operation contracts](../../../../review/BATCH-069-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-069-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 067 implementation handoff reconciliation.** Independent scoped posting results, period protection and original-id replay remain required; no posting proof from cash, invoice state or UI result. See [operation contracts](../../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 066 implementation handoff reconciliation.** Local ledger admission and durable outcome remain scoped; a counterparty journal, allocation or group overlay never proves local posting. See [operation contracts](../../../../review/BATCH-066-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-066-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 065 implementation handoff reconciliation.** Ledger owns durable posting proof; contribution acknowledgment, bank observation and restricted-use eligibility do not establish posting. See [operation contracts](../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 064 implementation handoff reconciliation.** Ledger receipt is separate from cost, invoice or inventory evidence; use qualified processing identity under current journal fence. See [operation contracts](../../../../review/BATCH-064-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-064-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 063 implementation handoff reconciliation.** Require owner-confirmed durable opening result, valid period and idempotency; no second journal from subledger backfill or migration replay. See [operation contracts](../../../../review/BATCH-063-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-063-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 062 implementation handoff reconciliation.** Ledger posts only the authorized intent with qualified owner receipt; a parsed purchase document or approved expense cannot prove posting. See [operation contracts](../../../../review/BATCH-062-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-062-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 061 implementation handoff reconciliation.** Require current durable write fence and exact owner result for both normal P2 correction and separately qualified P1 amendment. See [operation contracts](../../../../review/BATCH-061-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-061-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 059 implementation handoff reconciliation.** Use owner-authorized posting identity; retirement state and journal-shaped asset responses cannot prove a committed journal. See [operation contracts](../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 058 implementation handoff reconciliation.** Require durable, replayable owner evidence for payroll journal outcome; approval or payslip is not posting. See [operation contracts](../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 057 implementation handoff reconciliation.** Durable posting proof comes from Ledger Services; an Accounting preview, AR allocation or bank match cannot assert posting. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 056 implementation handoff reconciliation.** Authority remains consumer independent; project hold, receipt and release are not Ledger instructions or durable posting proofs. See [operation contracts](../../../../review/BATCH-056-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-056-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** Any separately authorized financial correction posts using stable original scoped intent and durable owner result. Do not automatically reverse or duplicate original journal. No Ledger Core edits. See [operation contracts](../../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** No capture, provider settlement, bank credit or batch match constitutes a durable journal. Resolve separately authorized posting by original scoped owner receipt. See [operation contracts](../../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Only exact original owner receipts certify durable journal effects. Reapplying a source to AP does not repost the original observed bank debit. Ledger Core unchanged. See [operation contracts](../../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Movement completion and cost allocation are not durable financial posting. Resolve any separately approved journal by original identity; no Ledger Core changes. See [operation contracts](../../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Only owning Ledger receipt certifies durable stock journal, scoped to exact posting intent and period. Keep stock owner outcomes separate and Ledger Core unchanged. See [operation contracts](../../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Only owning durable Ledger receipt qualifies posting. Preserve receipt accrual-to-bill lineage to avoid double recognition. No Ledger Core change. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Resolve original posting outcomes with independently qualified owner receipts. No return facade certifies posting. Ledger Core unchanged. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** Restore existing ledger records and independently verify original posting outcomes; never repeat posting to repair a missing read model or reconstruct a receipt. No Ledger Core change. See [operation contracts](../../../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** A matched statement item or approved operating review cannot substitute durable qualified posting evidence. Resolve lost results by original scoped operation; no Ledger Core changes. See [operation contracts](../../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Resolve original immutable posting/correction by scoped identity after lost response; a daily summary or successor report cannot certify an irreversible accounting effect or offset. Ledger Core remains untouched. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** The pilot does not imply Ledger posting; a permitted future posting needs its own exact operation, decision and durable owner receipt. Timeout after possible commit resolves original identity; never submit the sale as a new posting. See [operation contracts](../../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** A staged ledger generation must preserve original intent/resolver identities and authoritative receipts, reversal links and all post-cut acknowledged operations. Neither diagnostic tolerance nor aggregate equality certifies compatibility or original commitment. Do not change Ledger Core for this documentation work. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 104 reconciliation.** Close and posting share a durable commit fence; legacy paths are not proof of protected serialization or replay outcomes. See [depth review](../../../../review/BATCH-104-REPORT-PUBLICATION-PERIOD-CLOSE.md).
+
+**Batch 110 reconciliation.** Preserve historical exact owner and evidence; separate control-report legacy tolerances from exact posting and recovery checks. See [depth review](../../../../review/BATCH-110-BACKUP-RECOVERY-PACKET.md).

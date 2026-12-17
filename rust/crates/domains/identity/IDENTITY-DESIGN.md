@@ -2324,3 +2324,10 @@ This separation allows Vimbai to serve an individual using an offline smartphone
 
 Vimbai Identity should establish trust through verifiable evidence, not through compulsory central registration.
 
+
+
+## TRUST design upgrade: implementation handoff
+
+Keep the expanded Domain Identity master authoritative for its own requirements and reconcile both document lineages before consolidation. Preserve original and eligible aliases without broadening access.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.

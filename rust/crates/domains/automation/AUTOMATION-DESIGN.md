@@ -3370,3 +3370,22 @@ Together, these components shall enable Vimbai to progress from conventional acc
 The highest-priority implementation work is correcting execution identity, introducing durable intent before side effects, enforcing conditions and concurrency, implementing authoritative action receipts and establishing recovery without duplicate financial postings.
 
 Automation must make Vimbai more autonomous without making its financial operations less trustworthy.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 083 implementation handoff reconciliation.** Scheduler intent has no automatic equipment, asset, inventory or accounting effects. See [operation contracts](../../../../review/BATCH-083-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-083-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 081 implementation handoff reconciliation.** Scheduling and stopping proposals do not recognize expense, refunds or losses. See [operation contracts](../../../../review/BATCH-081-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-081-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 080 implementation handoff reconciliation.** A scheduled reversal is an intent only, never evidence of posted financial effects. See [operation contracts](../../../../review/BATCH-080-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-080-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 068 implementation handoff reconciliation.** Add versioned recurring invoice draft action without changing existing scheduled effects; due event never implies issuing, accounting recognition or external delivery. See [operation contracts](../../../../review/BATCH-068-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-068-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Schedule day-close/report intent by policy version, exact occurrence and original identity; scheduler acceptance is not a durable close. Missing provider or hold means explicit pending or refusal, not fake completion. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 042 reconciliation.** Added 4 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Automation sequences work, Runtime owns admission/leases, and effect owners testify to accepted outcomes. Historical queued/completed display cannot replace owning receipt. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.

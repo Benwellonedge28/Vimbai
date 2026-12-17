@@ -1,0 +1,5 @@
+# Restricted contributions acceptance
+
+168 authored operation contracts, 1,512 derived synthetic variants, all NotRun. Start with C0–C3 in the [handoff](BATCH-065-RESTRICTED-CONTRIBUTIONS-HANDOFF.md). Capture original Book/fund/purpose identifiers, actor scope, typed exact values, effective and observed cuts, evidence owner and source digest, result and forbidden effects. Pass needs observed evidence, Fail is a mismatch, unavailable evidence is Blocked, skipped is NotRun. Reviewed NotApplicable variants do not count as Pass.
+
+Check USD100 pledged, USD70 independently received and attributed, USD30 unmet, USD25 qualified use and USD45 restricted remaining; separate that from availability under a held amount. Deliberately exercise same-amount foreign donor receipt, changed restriction, unknown commit, expired scope, partial reversal causing shortfall and no leakage through an acknowledgment preview. Compare issued bytes only on a named artifact with exact digest. Do not use real donor information or move money. ZIP checks are not runtime tests.

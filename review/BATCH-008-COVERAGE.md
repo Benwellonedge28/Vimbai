@@ -1,0 +1,69 @@
+## Pinned crate Rust path audit
+
+425 of 1023 exact Rust paths under rust/crates have an adjacent source companion. This checks 1:1 path coverage only, not semantic or implementation readiness. Outside-crate app source is checked separately where named, not included in these totals. No Common or Calculations source is changed or asserted complete. Includes explicitly indexed crates with zero covered paths where Rust subjects were detected; packages with no Rust sources are not counted as implemented.
+
+| Lane | Pinned Rust files | Adjacent companions in this ZIP or pinned tree | Remaining |
+|---|---:|---:|---:|
+| rust/crates/adapters/database | 42 | 42 | 0 |
+| rust/crates/adapters/gateway | 3 | 1 | 2 |
+| rust/crates/adapters/wire | 3 | 3 | 0 |
+| rust/crates/application | 2 | 2 | 0 |
+| rust/crates/application/automation-hands | 2 | 0 | 2 |
+| rust/crates/calculations/advisory | 7 | 0 | 7 |
+| rust/crates/calculations/assurance | 5 | 0 | 5 |
+| rust/crates/calculations/budgeting | 8 | 0 | 8 |
+| rust/crates/calculations/capital_valuation | 16 | 0 | 16 |
+| rust/crates/calculations/cost_accounting | 28 | 0 | 28 |
+| rust/crates/calculations/equity_payroll | 10 | 0 | 10 |
+| rust/crates/calculations/group_accounting | 11 | 0 | 11 |
+| rust/crates/calculations/ifrs | 9 | 0 | 9 |
+| rust/crates/calculations/market_risk | 9 | 0 | 9 |
+| rust/crates/calculations/performance_measures | 8 | 0 | 8 |
+| rust/crates/calculations/ratios_statements | 16 | 0 | 16 |
+| rust/crates/calculations/reporting | 10 | 0 | 10 |
+| rust/crates/calculations/tax | 11 | 0 | 11 |
+| rust/crates/calculations/tax_reporting | 9 | 0 | 9 |
+| rust/crates/calculations/treasury_fx | 18 | 0 | 18 |
+| rust/crates/calculations/variance | 4 | 0 | 4 |
+| rust/crates/common | 14 | 0 | 14 |
+| rust/crates/domains/accounting | 44 | 44 | 0 |
+| rust/crates/domains/analytics | 2 | 0 | 2 |
+| rust/crates/domains/assets | 16 | 16 | 0 |
+| rust/crates/domains/audit | 4 | 4 | 0 |
+| rust/crates/domains/automation | 9 | 9 | 0 |
+| rust/crates/domains/banking | 6 | 0 | 6 |
+| rust/crates/domains/budgeting | 13 | 13 | 0 |
+| rust/crates/domains/compliance | 5 | 0 | 5 |
+| rust/crates/domains/costing | 9 | 9 | 0 |
+| rust/crates/domains/data | 4 | 0 | 4 |
+| rust/crates/domains/equity | 14 | 14 | 0 |
+| rust/crates/domains/finance | 12 | 0 | 12 |
+| rust/crates/domains/identity | 2 | 2 | 0 |
+| rust/crates/domains/invoicing | 4 | 4 | 0 |
+| rust/crates/domains/multimodal | 2 | 0 | 2 |
+| rust/crates/domains/npo | 3 | 0 | 3 |
+| rust/crates/domains/partnerships | 7 | 0 | 7 |
+| rust/crates/domains/payables | 3 | 3 | 0 |
+| rust/crates/domains/payments | 2 | 2 | 0 |
+| rust/crates/domains/payroll | 2 | 2 | 0 |
+| rust/crates/domains/receivables | 6 | 6 | 0 |
+| rust/crates/domains/reporting | 5 | 5 | 0 |
+| rust/crates/domains/security | 511 | 165 | 346 |
+| rust/crates/domains/taxation | 5 | 5 | 0 |
+| rust/crates/domains/treasury | 14 | 0 | 14 |
+| rust/crates/domains/workflow | 4 | 4 | 0 |
+| rust/crates/kernel/ledger-core | 5 | 5 | 0 |
+| rust/crates/kernel/ledger-services | 6 | 6 | 0 |
+| rust/crates/platform/access-control/abac | 7 | 7 | 0 |
+| rust/crates/platform/access-control/rbac | 6 | 6 | 0 |
+| rust/crates/platform/admin | 2 | 2 | 0 |
+| rust/crates/platform/alerts | 2 | 2 | 0 |
+| rust/crates/platform/cache | 2 | 2 | 0 |
+| rust/crates/platform/documents | 2 | 2 | 0 |
+| rust/crates/platform/events | 5 | 5 | 0 |
+| rust/crates/platform/identity | 21 | 21 | 0 |
+| rust/crates/platform/integrations | 2 | 2 | 0 |
+| rust/crates/platform/notifications | 2 | 2 | 0 |
+| rust/crates/platform/offline-sync | 3 | 3 | 0 |
+| rust/crates/platform/tenancy | 3 | 3 | 0 |
+| rust/crates/platform/webhooks | 2 | 2 | 0 |

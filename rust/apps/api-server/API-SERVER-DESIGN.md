@@ -5643,3 +5643,48 @@ Whether a transaction originates from an Android phone, a desktop application, a
 That architecture allows Vimbai to expand across financial and operational capabilities without rewriting the API server whenever a new Book, document, service or domain is introduced.
 
 Most importantly, it preserves a single authoritative implementation of Accounting, Ledger Core, Security and every other business responsibility.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 095 reconciliation.** Address shape agreement and generated OpenAPI explain declared coverage, not live authorization or actual HTTP effects. See [xtask companion coverage](../../../review/BATCH-095-XTASK-COVERAGE.md).
+
+**Batch 087 implementation handoff reconciliation.** Hold new writers and restore only proven compatible routes while preserving durable effects. See [operation contracts](../../../review/BATCH-087-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-087-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 086 implementation handoff reconciliation.** Mount explicit opted-in draft-only route and keep all documented legacy journal aliases separate. See [operation contracts](../../../review/BATCH-086-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-086-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 085 implementation handoff reconciliation.** No new mounted route is claimed for this local wave; leave older endpoint responses unchanged. See [operation contracts](../../../review/BATCH-085-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-085-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** Keep provider lifecycle, bank matching and Accounting effects separate in API responses. Compare canonical operation digests and maintain authoritative resolution of uncertain replies. See [operation contracts](../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Model trusted external observations as separate typed actions, not provider instructions. Keep reply loss, duplicate identity, pending state and existing owner results distinct. See [operation contracts](../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Use stable scoped identities, exact Money and typed substage responses. Transport status alone cannot prove original AP allocation or posting. See [operation contracts](../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Separate stage identity and accepted stock outcomes from draft, cancellation attempts and carrier milestones. Stable digest and expected revision for every protected write. See [operation contracts](../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Proposed dispatch and destination receipt require different owner actions and exact stage scopes. A generic status response cannot prove cross-state atomicity or receipt. See [operation contracts](../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Separate scopes for observation, independent recount, review and adjustment. Redact expected/prior counts to blind actors regardless of transport projection. See [operation contracts](../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Explicitly type duplicate conflicts, revised source intent, exact allocation and current approval; capture or OCR confidence does not create accepted supplier bill evidence. See [operation contracts](../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Original duplicate status is not a durable equivalence proof. Expose separate exact owner and stage outcomes in the proposed profile. See [operation contracts](../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** Require distinct scopes and proofs for export, staged import, retained state readback, enrollment and activation. Never qualify these solely by transport status. See [operation contracts](../../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** Expose pending result, matched, approved review, posted and artifact custody as separate stages where applicable. Retain legacy response compatibility explicitly. See [operation contracts](../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Close, reconcile, approve, publish, inspect, initiate delivery and resolve original outcome are separately typed scopes and stages. Preserve characterized legacy responses without representing accepted request as proof of financial or report effects. See [operation contracts](../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** Wire acceptance, sync forwarding, original owner disposition, payment observation and financial recognition are independent. Preserve mounted legacy routes and scope before any proposed API change. No compatibility promise for invented endpoints. See [operation contracts](../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** Alias/method inventory establishes an observable surface, not equivalence or protected admission. Prove old and target response shape, qualified exact amount, refusal and ownership separately per observed route. A successful legacy response must not cause recognition or posting to be inferred. [Implementation gates](../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 109 reconciliation.** Maintain cursor/array and prefix compatibility while qualifying current scope, cancellation, effect receipts, and partial reporting explicitly. See [depth review](../../../review/BATCH-109-GATEWAY-ENGINE-PACKET.md).
+
+**Batch 110 reconciliation.** Verification cannot authorize publishing or routing. Resolve lost response by original scope and exact destination. See [depth review](../../../review/BATCH-110-BACKUP-RECOVERY-PACKET.md).

@@ -1,0 +1,5 @@
+# Consignment stock acceptance
+
+168 authored operations with 1,512 derived synthetic variants, all NotRun. Use C0–C3 from the [handoff](BATCH-071-CONSIGNMENT-STOCK-HANDOFF.md). Capture exact Book/title/owner/lot, permitted sale, original quantity and movements, gross evidence and exact currencies, native bank source identities, own Accounting and Ledger proofs, and independent before/after states. Fail mismatches; Block missing capability/evidence; NotRun skipped; Pass only with observations. Reviewed inapplicable scenarios are not Pass.
+
+Check ten consigned units received without creating owned inventory, three sold and seven held, exact USD15 gross with independently qualified USD12 owner amount and USD3 illustrative commission, and a separate optional USD12 observed remittance. Test same SKU owned stock, wrong owner rights, stale agreement, rejected return, ambiguous bank evidence and interrupted issue before/after commit. No actual payment, tax claim, or external action. ZIP verification is not runtime testing.

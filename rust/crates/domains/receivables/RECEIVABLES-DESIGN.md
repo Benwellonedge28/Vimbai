@@ -3730,3 +3730,50 @@ I inspected the actual repository at commit `b0653bb767105c98ad543110ab81a63cb74
 The proposed architecture therefore represents a comprehensive crate-level design targeting D4, not a completed D4 freeze. No repository files have been modified.
 
 Once implemented and independently verified, Vimbai Receivables should support everything from a single personal debt recorded offline to globally distributed receivable portfolios, without duplicating Ledger Core or compromising Vimbai's financial integrity, sovereignty and non-custodial principles.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 092 implementation handoff reconciliation.** Model USD40, USD25 and zero on separate durable recognition and application receipts. See [operation contracts](../../../../review/BATCH-092-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-092-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 090 implementation handoff reconciliation.** Do not repurpose the legacy debtor refund movement to settle a cash-sale refund payable. See [operation contracts](../../../../review/BATCH-090-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-090-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 073 implementation handoff reconciliation.** Distinguish overdue, allowance estimate, posted allowance, authorized write-off and realized cash recovery; neither aging nor provision changes gross AR. See [operation contracts](../../../../review/BATCH-073-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-073-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 068 implementation handoff reconciliation.** Due schedule or generated draft does not create an open item; only qualified issue and owner admission can affect scoped AR. See [operation contracts](../../../../review/BATCH-068-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-068-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 067 implementation handoff reconciliation.** Keep pre-invoice customer deposits as independently evidenced scoped lots, distinct from credit notes and earned revenue. See [operation contracts](../../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 066 implementation handoff reconciliation.** Company A open item remains authoritative in its own Book with scoped revisions and receipt allocation; group match is not a write. See [operation contracts](../../../../review/BATCH-066-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-066-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 063 implementation handoff reconciliation.** Carry qualified open items with stable predecessor IDs and values; opening control and subsidiary representations must not post twice. See [operation contracts](../../../../review/BATCH-063-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-063-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 061 implementation handoff reconciliation.** Require scoped aged and open-item reconciliation at the fiscal cutoff, preserving foreign-currency face and carrying values separately. See [operation contracts](../../../../review/BATCH-061-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-061-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 059 implementation handoff reconciliation.** Recognized buyer receivable and allocation are independently qualified; use explicit scope, caps and lineage. See [operation contracts](../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 057 implementation handoff reconciliation.** Version and atomically consume receipt valuation capacity and open invoice amount; exact remainder is unapplied valuation, not vendor fee or gain. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** Provider dispute or bank debit does not by itself open customer AR. Qualified commercial case and owner receipt are independently required. See [operation contracts](../../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Tender observation advances receivable allocation only through qualified owner action; bank settlement evidence cannot consume the same customer tender twice. See [operation contracts](../../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Keep AR and supplier AP separately keyed, including same display counterparty. Neither a customer receipt nor common party alone authorizes cross-role netting. See [operation contracts](../../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** An approved reservation or shipment cannot establish customer debt, allocation or payment. Only separately qualified AR action affects balance. See [operation contracts](../../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Qualified customer credit, allocation to open AR and cash refund discharge are independent owner facts and cannot consume the same capacity twice. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** Transfer original receivable, allocation and remaining lineage without double subtraction or recognition. Read overlays may label incomplete provenance without altering owner state. See [operation contracts](../../../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** Reduce an outstanding receivable only by a qualified owner allocation or separately typed applicable credit/write-off. A provider credit and an outstanding amount are independent facts. See [operation contracts](../../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Show confirmed customer credit, unresolved pending amounts and their dates/cuts distinctly. Daily close does not settle debts, post receipts, or silently offset unrelated account balances. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 042 reconciliation.** Added 23 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). AR manages scoped obligations and applications, not financial settlement authority or outbound transfer. Preserve debtor/source identity, due terms, residual and acknowledged operations. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
+
+**Batch 113 reconciliation.** Keep credit, refund, payment observation, application and liability effect distinct; preserve original posted and historical classifications. See [depth review](../../../../review/BATCH-113-SALE-STOCK-RECEIVABLES-PACKET.md).

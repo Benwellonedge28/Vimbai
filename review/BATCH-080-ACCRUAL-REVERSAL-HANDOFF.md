@@ -1,0 +1,21 @@
+# Batch 080: month-end service accrual, exact reversal, and supplier bill
+
+Design only; runtime NotRun. First profile: single Book, USD, full matching service coverage, tax-free supplier bill in the illustrative fixture. Vimbai records evidence and journals; it does not move money. A prepayment is a distinct transaction and not part of this handoff.
+
+## Example and intermediate states
+
+P1: electricity-like service was accepted but not invoiced; estimate E1 is USD90. Receipt A1 binds Dr Expense90 / Cr Accrued Liability90. Record immutable period close C1 after qualified completeness. P2 reversal receipt R1 binds Dr Accrued Liability90 / Cr Expense90, as an exact inverse using original chart IDs, dimensions, currency and functional values. Separately P2 accepted bill B1 posts Dr Expense100 / Cr Supplier AP100, under independent authorization and immutable invoice revision. When both receipts qualify, P1 expense90; P2 net expense10; expense across both periods100; accrued liability0; supplier AP100; cash unchanged. The USD10 analytical estimate difference and P2 net expense are different metrics with different evidence requirements even when equal.
+
+If only R1 qualifies, P2 ledger movement is −90, accrual liability0 and supplier AP0 for this fixture; the underlying service remains unresolved and requires a fresh close review if still unbilled. If only B1 qualifies, P2 movement +100, accrual liability90 and AP100 are the actual intermediate posted state. Report it as pending accrual resolution, not as final expense or a second amount to pay. Pending approvals, drafts and missing owner receipts are not added to posted figures. A closed P1 must never be silently edited.
+
+## Authority and implementation order
+
+1. Accounting binds estimate to service coverage and chart/period policy; Payables owns supplier bill identity with source evidence. Ledger Services owns committed journals and operation receipts. Reporting owns derived read snapshots only. A bank or payment observation cannot qualify recognition, reverse an accrual, or pay AP.
+2. Identity of economic coverage includes Book, service obligation, interval and cost component. Identity of a bill includes Book, supplier and external invoice ID plus immutable approved revision. They are not interchangeable. For the first profile, fractional overlap is manual review. Reverse only complete independently scoped accrual slices. An authorized invoice correction references its original receipt and revised document, not the estimate identity.
+3. On new versioned routes write journal and receipt atomically or block this profile. A replay resolves the original operation through authoritative storage. Legacy two-step reversal updates remain in their compatibility route and are subject to explicit journal-before-marker recovery. Never infer an abort from a missing marker. Ambiguous or repeated journal lineage goes to exception review.
+4. Freeze and verify exact source revision, clearances, current period fence and uniqueness before effect; re-read under the commit authority. Preserve original P1 archive, source estimate, reversal, supplier bill and all independent references. Render decisions and amounts from a pinned cut; never replace a posted response with an inferred target.
+5. Keep Safe Rust only and require per-changed-Rust-file Markdown contracts. Implement after existing legacy parity tests; proceed with cutoff and accrual first, then reversal recovery, supplier linkage, and report and migration gates. No runtime certification or jurisdiction-specific tax advice is implied.
+
+## Pinned repository observations
+
+The Accounting accrual module already separates the estimate from subsequent bill and documents no tax on the estimate. It exposes record/reverse and committed-result checks. Its atomic branch verifies original journal evidence and writes a receipt; the fallback calls reversal and then updates the accrual marker separately. Its list is not a substitute for verified receipts. The period module stores actual close decisions and recognizes reopened markers. Legacy creditor control recalculates from typed transaction movements; do not infer payout or durable posting solely from a creditor balance. Preserve existing accrual and prepayment pathways and compatibility formats.

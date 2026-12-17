@@ -2383,3 +2383,56 @@ Long-term maintainable
 It shall allow Vimbai to evolve from an offline personal financial system into independently deployable global financial infrastructure without replacing or duplicating its authoritative financial engines.
 
 Repository verification limitation: I freshly inspected the repository through the Repository Manager, confirmed the absence of the proposed crate, examined relevant source excerpts and reused the earlier local-runtime inspection at the same commit. However, I have not exhaustively read every dependency, all 66,436 characters of `AGENTS.md`, every applicable ADR, open pull request, branch or CI workflow. Therefore, this is a consolidated architectural design, not a frozen D4 specification. No repository files have been modified.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 087 implementation handoff reconciliation.** Order writer fencing and original-ID resolution before fallback or roll-forward. See [operation contracts](../../../review/BATCH-087-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-087-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 077 implementation handoff reconciliation.** Separate read-only hold, exact compatible binary rollback and qualified roll-forward; always fence stale writers and job replay. See [operation contracts](../../../review/BATCH-077-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-077-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 076 implementation handoff reconciliation.** Require durable publish/revoke fences for duplicate or interrupted requests; preserve original lookup without widening scope. See [operation contracts](../../../review/BATCH-076-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-076-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 075 implementation handoff reconciliation.** Use native Safe Rust and durable per-slice version fences to serialize return, acceptance and retries. See [operation contracts](../../../review/BATCH-075-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-075-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 074 implementation handoff reconciliation.** Require native Safe Rust and durable scoped schedule/bank-allocation fences, with original identity under retry. See [operation contracts](../../../review/BATCH-074-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-074-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 073 implementation handoff reconciliation.** Require native Safe Rust and durable version fences across eligible receivable/allowance/recovery capacities, with original-id result preservation. See [operation contracts](../../../review/BATCH-073-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-073-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 072 implementation handoff reconciliation.** Require native Safe Rust and durable scoped row/revision fences across workers rather than read-then-write deduplication assumptions. See [operation contracts](../../../review/BATCH-072-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-072-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 071 implementation handoff reconciliation.** Native Safe Rust and durable lot fences prevent double issue, holds, and duplicate entitlement from competing workers. See [operation contracts](../../../review/BATCH-071-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-071-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 070 implementation handoff reconciliation.** Use native Safe Rust and durable scoped allocation fences; prevent races assigning the same source or destination line twice. See [operation contracts](../../../review/BATCH-070-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-070-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 069 implementation handoff reconciliation.** Use native Safe Rust and durable per-owner version fences; replay can resolve original operation rather than repeating stock movement or cost. See [operation contracts](../../../review/BATCH-069-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-069-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 068 implementation handoff reconciliation.** Native Safe Rust and durable per-slot version fences; restart, failover and worker redelivery are not new invoicing intents. See [operation contracts](../../../review/BATCH-068-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-068-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 067 implementation handoff reconciliation.** Use native Safe Rust plus durable caps and compare-and-set for concurrent use or refund, and preserve original outcome on replay. See [operation contracts](../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 066 implementation handoff reconciliation.** Native Safe Rust and durable scoped version fences prevent double settlement allocation and double consolidation overlays. See [operation contracts](../../../review/BATCH-066-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-066-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 065 implementation handoff reconciliation.** Native Safe Rust and durable owner-version fences prevent duplicate allocation or restricted-use admission across concurrent consumers. See [operation contracts](../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 064 implementation handoff reconciliation.** Require native Safe Rust concurrency with durable per-lot version fences; supplier replay or worker ordering alone cannot serialize valuation. See [operation contracts](../../../review/BATCH-064-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-064-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 063 implementation handoff reconciliation.** Native Safe Rust concurrency and generation fences across workers are required for cutover; projection visibility alone is not authority. See [operation contracts](../../../review/BATCH-063-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-063-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 061 implementation handoff reconciliation.** Native Safe Rust with backend serialization and version fences; queue ordering is not period admission proof. See [operation contracts](../../../review/BATCH-061-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-061-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 060 implementation handoff reconciliation.** Use native Safe Rust and authoritative version fences; cached readiness is not consent or server-side admission. See [operation contracts](../../../review/BATCH-060-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-060-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 059 implementation handoff reconciliation.** Use native Safe Rust concurrency and durable per-component admission fences for disposal changes and replay. See [operation contracts](../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 058 implementation handoff reconciliation.** Use Safe Rust native concurrency plus durable version fencing for payroll corrections and redelivery. See [operation contracts](../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 057 implementation handoff reconciliation.** Safe Rust concurrency and durable version checks prevent double consumption; redelivery is not another operation. See [operation contracts](../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 056 implementation handoff reconciliation.** Use native Safe Rust concurrency and durable version fences; scheduler ordering and in-process mutexes do not establish cross-node exclusivity. See [operation contracts](../../../review/BATCH-056-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-056-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 111 reconciliation.** Use durable occurrence identity and independent owner receipt for worker claims and ambiguous outcomes. See [depth review](../../../review/BATCH-111-WORKER-EVENT-SYNC-PACKET.md).

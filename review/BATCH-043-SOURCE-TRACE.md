@@ -1,0 +1,20 @@
+# Batch 043 source trace
+
+The local copies of these pinned repository baselines were verified by Git object hash. They identify existing behavior or conditions that must be characterized. Tests in this archive are proposed and not executed; no source behavior is inferred merely from a file title.
+
+| Verification area | Pinned source | Git blob identity |
+|---|---|---|
+| Database and Data | [rust/crates/adapters/database/src/journal_admission.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/journal_admission.rs) | 55cef9dfd2b23203a041e7370e107d1e6f88bc9f |
+| Database and Data | [rust/crates/adapters/database/src/replica_receipt.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/replica_receipt.rs) | 2697d66a3330c00bbe31d38e7dbc404c3421443e |
+| Release engineering and Gateway | [.github/workflows/cd-production.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-production.yml) | 2cc32c419b14c332994d193ca188509a45883159 |
+| Release engineering and Gateway | [.github/workflows/cd-rollback.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-rollback.yml) | 74a3edd261f762ca6cef1e497818355f885df08f |
+| Flutter, Android and Books | [apps/flutter/lib/core/api/amount.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/core/api/amount.dart) | a923b849dc3a0eda132b72eaf01c600593eecaf8 |
+| Flutter, Android and Books | [apps/flutter/test/features/books/book_sync_offline_test.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/test/features/books/book_sync_offline_test.dart) | de3078b80f244742506f79722141207205ebb860 |
+| Catalogue, Inventory and Costing | [rust/crates/adapters/database/src/read.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/read.rs) | 61bd5cec5ca0764d827818e956d5c4b5fbe44e42 |
+| Catalogue, Inventory and Costing | [rust/crates/adapters/database/src/offline_journal.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/offline_journal.rs) | 77653b59d00c62b012d368e0f429e4ee0d049b00 |
+| Integrations, Webhooks and Events | [rust/crates/platform/events/src/events.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/events/src/events.rs) | 9f92a84ea3cb587419b38efb4333b9f07f62b102 |
+| Integrations, Webhooks and Events | [rust/crates/platform/integrations/src/graphql.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/integrations/src/graphql.rs) | 576487b840a52e5916ffa0bc81c1fade6450eb32 |
+| API and wire compatibility | [rust/apps/api-server/src/records.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/api-server/src/records.rs) | f52bb25cf1e97594c0075e41950c32098ef6230b |
+| API and wire compatibility | [rust/apps/api-server/src/accounting_standards.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/api-server/src/accounting_standards.rs) | d379d5262f9d856c6fda639988fd1aef531585df |
+| Accounting and Ledger Services | [rust/crates/kernel/ledger-services/src/state_machine.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/kernel/ledger-services/src/state_machine.rs) | d190edff79aeff396e4b1fb5537d848d532a2e98 |
+| Accounting and Ledger Services | [rust/crates/adapters/database/src/journal_reversal.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/journal_reversal.rs) | f8788b5a1f2f4662cbc352bc40776b456e0f3059 |

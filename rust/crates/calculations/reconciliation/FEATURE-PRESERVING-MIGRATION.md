@@ -429,3 +429,10 @@ See `reconciliation/MASTER-ARCHITECTURE-CONSOLIDATION.md` (relative to Calculati
 
 ## Revision 107 readiness decision
 See reconciliation/IMPLEMENTATION-READINESS-ASSESSMENT.md (relative to Calculations root). Design assessment complete; implementation and release gates remain blocked pending source, canonical API, numerical tests, consumer and rollback evidence. All 300 findings remain open. No retirement authorised.
+
+
+## TRUST design upgrade: implementation handoff
+
+Prove exact input/output agreement, rounding context and lineage across a versioned cutover; keep the previous behavior available until compatibility is demonstrated.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.

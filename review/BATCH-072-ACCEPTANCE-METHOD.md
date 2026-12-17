@@ -1,0 +1,5 @@
+# Bank statement import acceptance
+
+168 authored operations and 1,512 derived synthetic variants, all NotRun. Start with the [handoff](BATCH-072-BANK-STATEMENT-IMPORTS-HANDOFF.md): F1 closes at USD118, F2 introduces only USD8 of new debit, merged closes at USD110. Capture exact raw file and row digests, proof of each boundary and identity scope, parser profile, owner before/after state, result and forbidden effects. Missing authoritative input is Blocked; mismatch Fail; skipped NotRun; Pass only with observed evidence. Reviewer-verified NotApplicable does not count as Pass.
+
+Run an actual duplicate across both artifacts, genuine distinct same-amount row, missing activity proof, corrected same-ID conflict, valid correction successor, stale or inaccessible account, printed balance agreeing despite hole, and 110 versus 108 separately posted balances. Test restart before/after commit with original identity and no rerun/financial effect from isolated archive recovery. Do not use real account or provider data. Packaging verification does not execute these cases.

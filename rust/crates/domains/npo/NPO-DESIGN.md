@@ -2848,3 +2848,12 @@ Its defining responsibilities shall be:
 
 NPO owns charitable purpose, restricted-resource accountability, donor stewardship and mission outcomes. Accounting owns financial recognition. Ledger Core owns financial transaction integrity.
 
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 065 implementation handoff reconciliation.** Separate pledge, source credit, attributed contribution and acknowledgment; use the domain without inferring the Community Book's legal status. See [operation contracts](../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.

@@ -1,0 +1,39 @@
+# lib.rs design contract
+
+**Contract:** TRUST10-025 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
+
+**Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/worker/src/lib.rs). Pinned source sampled (0ce8eaa8524155aef84503e240e861fd8ccb0247). Pinned opening lines sampled for path verification; no executed behavior claimed.
+
+## Owned behavior
+
+Expose scoped job orchestration only with explicit admission and original terminal lookup; never start a worker on import.
+
+## Boundary and compatibility
+
+The named service owns its own evidence and orchestration only; no new payment custody, permission, or ledger authority. Preserve existing exported meaning and accepted data during implementation. Check pinned behavior and consumer fixtures before altering any compatibility interface. Proposed outcome names are semantic labels, not new public Rust or wire types. Implement in Safe Rust with qualified dependency contracts; no claim about the current transitive dependency closure.
+
+## Failure and recovery
+
+WorkerOutcomeUncertain resolves original attempt. Distinguish operation failure from unknown effect after handoff; when relevant, resolve exact original scoped intent and durable receipt without reissuing under a new identity.
+
+## Acceptance fixture TRUST10-025-A1
+
+Interrupt after possible owner acceptance and observe no duplicate mutation. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Batch 111 readiness rider: Fence stable scheduled occurrence across replacement
+
+[Review scope](../../../../review/BATCH-111-WORKER-EVENT-SYNC-PACKET.md). Existing design and scoped repository observations reconciled in this worker, event and sync packet. The following is proposed protected-profile behavior, not confirmation that all named fields, guarantees or latest routes already exist. Pinned source blob: `0ce8eaa8524155aef84503e240e861fd8ccb0247`. Retain prior compatibility semantics and deliberately version any functional change.
+
+**Owner and boundary:** Worker claiming plus authoritative store
+
+**Typed input and preconditions:** Rule ID, BookScope, exact due instant, rule revision, run identity and lease generation; pinned deterministic due keys and Resumed/AlreadyDone branching..
+
+**Required result:** Qualify one current owner generation, binding owner operation and successor schedule change. Completed occurrence stays stable.
+
+**Failure/no-effect boundary:** A Resumed label or lease expiry does not authorize duplicate downstream effect.
+
+**Acceptance cases (NotRun):**
+
+- B111-19-A: Concurrent claimants yield one current generation commits.
+- B111-19-B: Replacement after downstream post before finish resolves original effect and advances schedule once.

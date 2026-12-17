@@ -2059,3 +2059,14 @@ Long-term maintainable
 
 Final architectural direction: Vimbai Equity shall become the authoritative domain for issuer-side ownership, capital structure, ownership instruments, equity movements and corporate actions, while relying on the existing ledger, accounting, calculation, taxation, security, runtime and storage components for their respective responsibilities.
 
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 091 implementation handoff reconciliation.** Owner contribution and owner draw require explicitly qualified entity, owner and policy; no default mapping. See [operation contracts](../../../../review/BATCH-091-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-091-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 042 reconciliation.** Added 7 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Equity holdings and capital lifecycle evidence are not posted accounting. Preserve share rules, exact units, effective/recorded dates and history. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.

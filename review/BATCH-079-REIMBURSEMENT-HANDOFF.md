@@ -1,0 +1,19 @@
+# Batch 079: employee reimbursement and independently posted settlement
+
+Design only, NotRun. Signed-off product behavior still requires implementation and isolated runtime evidence. Scope: one paying Book, one employee's personally funded eligible expense, same-currency USD fixture; this is not payroll, supplier invoice settlement, corporate card settlement, or payment initiation.
+
+## Normative worked fixture
+
+Claim C1: two exact USD lines, L1 45 and L2 15, each with its own provenance. Keep submitted total60 and the original revision. Independent approval A1 accepts L1 and refuses L2 with reason. No balance exists from approval alone. Ledger Services durable P1 for authorized Accounting command Dr Expense45 / Cr Employee Payable45 establishes liability45. Outside outgoing payment observation O1 for USD30 is initially only evidence; payable remains45. A separately authorized reconciliation and posted application S1 allocates30 and leaves posted payable15. If cash movement has already been journaled Dr scoped reimbursement clearing30 / Cr cash30, application is Dr employee payable30 / Cr that same scoped clearing30. If it has not already been posted, the authorized single application may Dr payable30 / Cr cash30 only after bank evidence and a transactional authoritative uniqueness reservation. Do not choose between branches from client flags or amount similarity. If existing posting debited payable directly with complete correlation, register/resolve the original application without another posting. A verified correction restores a balance only through owner-approved compensating journals; a reversed bank label never edits accounting history.
+
+## Boundaries and implementation order
+
+1. Payables owns claims, revisions, line workflow and allocation intent. Documents owns immutable receipt bytes and cleared derivatives. Access Control and Security supply scoped authority; a supplied approver display name is not an approval grant.
+2. Accounting owns account mapping, effective date, period rules, and debit/credit interpretation. Ledger Services owns durable journal effects. Ledger Core validates exact balance and signs. Replay key is Book + command kind + operation ID, digest binds typed input, authority context and explicit expected state. Unknown effects resolve only through the original ID.
+3. Banking/Payments supply independently observed outside movement and scoped posting provenance. Neither Payables nor this design holds funds, pays, initiates transfer, or invokes a payment connector. Payroll is not implied by employee status.
+4. Expose submitted, accepted, refused, posted liability, external observed, posted applied and open balances as separate typed values with receipts and cut. No cross-currency or company-paid automation for the first profile. Unknown/rejected outcomes never render as zero.
+5. Build the design companion per touched Rust file, Safe Rust only. Use an opt-in versioned route and separately indexed state; preserve existing endpoints and historical claim bodies. Release order: legacy fixtures first, immutable claim and evidence validation, protected posting, independent settlement, reporting and cutover. Keep previous read route until archived IDs/digests and owner proof are reconciled.
+
+## Observed legacy boundaries
+
+Pinned payables expense source initializes pending and resets caller approval/rejection fields; it supplies USD when currency is omitted, validates known categories and keeps narrow approval and rejection response shapes. Summary uses the claim listing page and folds stored amounts, so it must not be interpreted as a complete multicurrency certified expense total. Preserve these observable behaviors and do not use legacy status as evidence of a journal, approved amount, or external payment. This review checks static source, not runtime execution or routes outside the audited files.

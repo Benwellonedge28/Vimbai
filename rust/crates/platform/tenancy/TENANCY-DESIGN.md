@@ -2236,3 +2236,18 @@ Neither shall duplicate the other.
 
 This design incorporates the documentation standards and component boundaries we discussed. The existing tenancy source was inspected rather than guessed. The expanded directory structure is proposed, and the exact dependency graph, current governance requirements, downstream consumers and locally implemented security interfaces must still be reconciled before the design can be frozen at D4.
 
+
+
+## TRUST design upgrade: implementation handoff
+
+For protected Books, reject detach through direct, batch, offline replay and migration entry points before modifying association, membership, indexes or durable success receipts; preserve historical detachment facts. A successor has a distinct Book identity and authorized lineage, not inherited grants.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 093 implementation handoff reconciliation.** Same verified owning subject and Book required for profile-only change; directory association is not entity ownership. See [operation contracts](../../../../review/BATCH-093-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-093-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** Book association, identities and membership are read under current generation on reconnect. Enrolled-at-capture is not authorization to publish after revocation, nor grant of cross-Book or financial scope. See [operation contracts](../../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 042 reconciliation.** Added 23 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Membership and exact Book association establish scoped tenant context only. Access Control and Security own permission and protection decisions. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
+
+**Batch 105 reconciliation.** Preserve IDs and membership edges without interpreting duplicate labels or restored credentials as authority. See [depth review](../../../../review/BATCH-105-MIGRATION-ACTIVATION-PACKET.md).

@@ -2511,3 +2511,18 @@ Vimbai Finance shall become the domain that answers six fundamental financial qu
 
 Accounting records and explains recognised financial activity. The ledger preserves authoritative financial transactions. Finance uses that information to support informed financial decisions about the future.
 
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 078 implementation handoff reconciliation.** Later observation can inform comparison or a future revision only; Finance is advisory. See [operation contracts](../../../../review/BATCH-078-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-078-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 070 implementation handoff reconciliation.** Separate net functional cash movement from earned revenue, gain/loss or fee recognition; forecasts cannot change bank evidence. See [operation contracts](../../../../review/BATCH-070-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-070-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 057 implementation handoff reconciliation.** Advisory quote or preview does not change invoice debt, cash balances or accounting; distinguish original and functional amounts. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 042 reconciliation.** Added 8 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Finance owns advisory plans and projections, not rule-making, settlement or Ledger. Preserve exact base facts, assumptions, qualified computed results and scenario labels. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.

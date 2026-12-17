@@ -3889,3 +3889,52 @@ An individual should be able to record an expense in seconds. An accountant shou
 All shall use the same authoritative financial architecture.
 
 Six platforms. Extensible Books. Reusable features. One Flutter application. One authoritative Rust financial engine. One financial truth.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 095 reconciliation.** Static Dart import/schema/preflight checks are distinct from executing Flutter app restart and persistence tests. See [xtask companion coverage](../../review/BATCH-095-XTASK-COVERAGE.md).
+
+**Batch 093 implementation handoff reconciliation.** Present profile change separately from directory moves, Company creation and independently authorized archive reads. See [operation contracts](../../review/BATCH-093-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-093-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 088 reconciliation.** Display authorized local, inert sync and separately posted states independently. See [state model and fault oracle](../../review/BATCH-088-HUSTLE-STATE-AND-FAULT-ORACLE.md).
+
+**Batch 087 implementation handoff reconciliation.** Preserve exact local operation identities and frozen drafts across local schema upgrades and device restart. See [operation contracts](../../review/BATCH-087-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-087-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 086 implementation handoff reconciliation.** Pin exact framed wire format to frozen origin bytes and do not regenerate a pending sale from the view. See [operation contracts](../../review/BATCH-086-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-086-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 085 implementation handoff reconciliation.** Use strict exact sale money, admitted Book context and provisional local acknowledgement only. See [operation contracts](../../review/BATCH-085-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-085-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** Show opening claim, provider disposition, expected debit, confirmed bank debit, separately confirmed recovery and posted journal as distinct visible stages with exact Money. See [operation contracts](../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Show exact Money, pending versus confirmed tender, expected versus received bank net, and unknown posting independently. Never float-collapse legacy and new amounts. See [operation contracts](../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Separate observed paid, qualified advance, applied amount, open liability and posting with exact Money. Offline drafts never show authoritative applied status. See [operation contracts](../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Show exact physical, held and available independently, and visibly distinguish customer delivery, invoice, cash observation and posting. See [operation contracts](../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Show reserved, dispatched, in transit, received, saleable and held independently, with exact quantities and narrow read authority. See [operation contracts](../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Keep captured observations blind under least privilege across UI, caching, analytics and export. Hide neither approved partials nor unknown states from authorized reviewers. See [operation contracts](../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Show delivered, accepted, held, matched, owed, observed paid and posted independently. A USD25 document with USD22.50 eligible is not an approved USD22.50 debt by default. See [operation contracts](../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Show exact monetary and physical evidence without conflating pending, unknown, accepted, issued, observed or posted stages. See [operation contracts](../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** Route portable inspection into a scoped staging UI, not into Book creation or automatic submission. Report independently whether accepted data, local drafts and write access recovered. See [operation contracts](../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** Show exact amount and uncertainty consistently across screen, accessibility and exports. Track enrolled local draft separately from accepted month review. See [operation contracts](../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Separate provisional, partial, inaccessible, inactive and finalized close views. A zero amount requires complete covered evidence. Screen, accessibility and localized monetary views do not assert durable effect. See [operation contracts](../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** Current remote-only createBook must continue surfacing engine unavailability. New local pending-sale support must recover the same key and digest after restart and must distinguish pending, rejected, unknown and accepted. See [operation contracts](../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** The remote-only Book profile must retain engine-unavailable behavior. A qualified local profile may persist provisional records without asserting shared-state acceptance. Candidate migrations preserve exact wire semantics, read old archives under permission and do not silently enable a second writer. [Implementation gates](../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 106 reconciliation.** The scoped Flutter file register extends the design to exact Dart and native/build files, including separately reviewed Books offline, signed receipt and exact amount boundaries. [Coverage and scope](../../review/BATCH-106-PATH-COVERAGE.md).
+
+**Batch 107 reconciliation.** Separate scoped navigation and runtime discovery, durable local custody, owner outcome and actual replica application. See [depth review](../../review/BATCH-107-MOBILE-IMPLEMENTATION-PACKET.md).

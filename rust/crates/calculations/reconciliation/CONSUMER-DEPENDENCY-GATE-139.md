@@ -11,3 +11,10 @@ For each of the 16 packages record manifest aliases, feature flags, workspace me
 
 ## Status
 All 179 Rust source files previously retrieved; 16 manifests previously reviewed. External consumer inventory incomplete; 300 findings remain open. No Rust tests executed. Next: continue cursor 10 and targeted manifest/import searches; inspect skipped files; build per-package consumer register. No repository mutation.
+
+
+## TRUST design upgrade: implementation handoff
+
+Vimbai Common owns exact value and unit semantics. Calculations remains consumer-independent and pure; no calculation result establishes ledger posting, payment or policy approval.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.

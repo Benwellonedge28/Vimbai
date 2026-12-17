@@ -1,0 +1,25 @@
+# Batch 061 source trace
+
+These named source blobs were verified at the same pinned repository baseline used by Batch 060. This is not a claim about current production behavior.
+
+[Pinned commit](https://github.com/Benwellonedge28/Vimbai/commit/ddae2b599eecf9032955ce2d6fa2698e358ccd1d).
+
+| Area | Source file at pin | Git blob |
+|---|---|---|
+| Period lifecycle and journal fence | [rust/crates/adapters/database/src/protected_period.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/protected_period.rs) | b4b5ac7f2c41b29e3ce72880fc5b771a7c618f6a |
+| Period lifecycle and journal fence | [rust/crates/domains/security/src/ledger_security/period_access.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/security/src/ledger_security/period_access.rs) | 8487c7777dafd24e31993c09570cd85362f92d06 |
+| Period lifecycle and journal fence | [rust/crates/domains/accounting/src/periods.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/periods.rs) | 2d2afa96bc81e0bc0dd7dd28d484d383a4c75fe3 |
+| Period lifecycle and journal fence | [rust/crates/kernel/ledger-services/src/state_machine.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/kernel/ledger-services/src/state_machine.rs) | d190edff79aeff396e4b1fb5537d848d532a2e98 |
+| Subledger and trial balance readiness | [rust/crates/domains/accounting/src/aged_receivables.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/aged_receivables.rs) | 481609d9dd466a7333b7026d89965cd94612cc61 |
+| Subledger and trial balance readiness | [rust/crates/domains/accounting/src/aged_payables.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/aged_payables.rs) | 3fef8e2e869429c3f90879d161bd04042d398a0d |
+| Subledger and trial balance readiness | [rust/crates/domains/accounting/src/bank_reconciliation.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/bank_reconciliation.rs) | eb83d71b98381be1e63e58aeea4a8fe6acb7a002 |
+| Subledger and trial balance readiness | [rust/crates/domains/accounting/src/stock_adjustments.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/stock_adjustments.rs) | fa4a512e67644b91d6e5783b4fa53255cbba3dcf |
+| Issued and restated financial reports | [rust/crates/domains/reporting/src/reports.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/reporting/src/reports.rs) | 15ad171a4c4b1b28b2b6eff6e0dcb8dbc22833f1 |
+| Issued and restated financial reports | [rust/crates/platform/documents/src/documents.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/documents/src/documents.rs) | 8e0e4e1da24fc29f0ba169a6d399ed9d833cd81b |
+| Late facts and Accounting corrections | [rust/crates/domains/accounting/src/periods.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/periods.rs) | 2d2afa96bc81e0bc0dd7dd28d484d383a4c75fe3 |
+| Late facts and Accounting corrections | [rust/crates/domains/accounting/src/accruals.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/accruals.rs) | 7ab40d83ff61a2f4c4705271742092f341391c69 |
+| Offline, recovery, and controlled release | [rust/crates/domains/data/src/backup.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/data/src/backup.rs) | 6881bcf863681d3e32d998e9c5644c944bbe2523 |
+| Offline, recovery, and controlled release | [rust/crates/adapters/database/tests/journal_append.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/tests/journal_append.rs) | 8505d33493d792c28b91b4f8ce68ad5e57e1e4c5 |
+| Offline, recovery, and controlled release | [.github/workflows/ci-main.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/ci-main.yml) | 2eb54441c96cbe2806419e20522654f15f862eb8 |
+| Cross-owner close controls | [rust/crates/domains/accounting/src/periods.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/periods.rs) | 2d2afa96bc81e0bc0dd7dd28d484d383a4c75fe3 |
+| Cross-owner close controls | [rust/crates/domains/reporting/src/reports.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/reporting/src/reports.rs) | 15ad171a4c4b1b28b2b6eff6e0dcb8dbc22833f1 |

@@ -3672,3 +3672,30 @@ Therefore, this document specifies the comprehensive target architecture, but it
 The ultimate objective is that Vimbai Workflow becomes the universal business process coordination layer of Vimbai — capable of coordinating anything from a household purchase approval to a multinational, multi-organisation financial process — without duplicating Automation, Runtime, Security, Accounting or Ledger Core.
 
 Workflow coordinates the work. The authoritative domains perform the work. Ledger Core preserves financial truth.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 059 implementation handoff reconciliation.** Approval applies to an exact evidence snapshot; neither approval nor task completion proves handover. See [operation contracts](../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 056 implementation handoff reconciliation.** An approval is an immutable fact scoped to action, exact revision and amount; only the responsible owner can admit the effect. See [operation contracts](../../../../review/BATCH-056-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-056-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Tie approvals and disputed-source reassignments to exact document versions, original source and capacity. Elapsed time or provider reversal does not implicitly authorize reallocating. See [operation contracts](../../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Authorize partial fulfillment, expiry, amendments and cancellation as exact scoped actions. No cancellation of a committed issue through hold release. See [operation contracts](../../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Bind dispatch, exceptional reroute and reverse custody to exact intent, expected revision and independent authorization. Cancellation affects undispatched reserves, not earlier qualified movements. See [operation contracts](../../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Require independent recount and approval where the versioned count profile specifies it; bind adjustment approval to exact current scope and revision. See [operation contracts](../../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Bind purchase authorization and exception disposition to exact source digest and revision. An amendment is not approval to reprice historical receipts. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** Bind approvals to exact Book, source generation, target device binding and artifact/delta scope. Cancellation after durable fencing does not revive the predecessor. See [operation contracts](../../../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** Bind month signoff or allowed review-with-exceptions to the exact scope, source vector and exception digest. A later revision cannot borrow signoff. See [operation contracts](../../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Bind approvals to the frozen close digest, exact action and current reviewer scope. A changed count/cut requires separate qualification; work assignment, acknowledgment and cancellation are distinct from owner outcomes. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
