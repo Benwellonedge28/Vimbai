@@ -1151,13 +1151,13 @@ Pinned baseline `ddae2b599eecf9032955ce2d6fa2698e358ccd1d`; all active workflows
 | [review/BATCH-117-CUTOVER-FIXTURES.md](../review/BATCH-117-CUTOVER-FIXTURES.md) | Add Markdown | Absent at pin | `51c6b395a676ce69d0362b263b4c5963e82f8500f2ddfca7ed735dbff96c3e48` |
 | [review/BATCH-117-IMPLEMENTATION-HANDOFF.md](../review/BATCH-117-IMPLEMENTATION-HANDOFF.md) | Add Markdown | Absent at pin | `f8729e9bf6398b8999194ddfd400426660ddb1e4f82c757ca3d676a2e0175d42` |
 | [review/BATCH-117-REV003-PRESERVATION.md](../review/BATCH-117-REV003-PRESERVATION.md) | Add Markdown | Absent at pin | `8de5ad1491a21e53d1704ee1588bab469531d1d4a9681809175c336c2901ef7a` |
-| [review/BATCH-118-REPOSITORY-ADOPTION.md](../review/BATCH-118-REPOSITORY-ADOPTION.md) | Add Markdown | Absent at pin | `ceb226e013ae21a480987044340358b2754beb788b9593792a3f9a9332334fc3` |
+| [review/BATCH-118-REPOSITORY-ADOPTION.md](../review/BATCH-118-REPOSITORY-ADOPTION.md) | Add Markdown | Absent at pin | `67a6dd411eac3201214a67c1da9f5e4da541be45c624e2ef0ddde504ce5e21ba` |
 | [review/BOOKS-PROVENANCE.md](../review/BOOKS-PROVENANCE.md) | Add Markdown | Absent at pin | `5e4f20b2bf0662917baa4df395161d8013196ec17b733a2d024711033922b28f` |
 | [review/IDENTITY-PROVENANCE.md](../review/IDENTITY-PROVENANCE.md) | Add Markdown | Absent at pin | `8d5f87f310d76839d1b375e601acedffec382371882ca28023f8bbeb960698f6` |
 | [review/MASTER-DOCUMENT-INVENTORY.md](../review/MASTER-DOCUMENT-INVENTORY.md) | Add Markdown | Absent at pin | `4fc5037f1e6bf9c080f873963c68cf1aa4c25f7f1716d99b269df70463833a87` |
 | [review/PLATFORM-ID-PROVENANCE.md](../review/PLATFORM-ID-PROVENANCE.md) | Add Markdown | Absent at pin | `3ed822da8236d116d22ce460476cf09f0fa643464a6fbcba6a524de820804301` |
 | [review/ROOT-PROVENANCE.md](../review/ROOT-PROVENANCE.md) | Add Markdown | Absent at pin | `0f505d6b347baa961c18f9d48790e27b2a249f90ce94880ab6fb67b991df3756` |
-| [review/SECURITY-PROVENANCE.md](../review/SECURITY-PROVENANCE.md) | Add Markdown | Absent at pin | `804948ef3655e789d435f1575dbd5a57a5730e796bd17462d3c04364dbf91301` |
+| [review/SECURITY-PROVENANCE.md](../review/SECURITY-PROVENANCE.md) | Add Markdown | Absent at pin | `38859ed95de220d65da9bd984355695e2f8f803e52d396d94d5c81f7132ab1ab` |
 | [review/TENANCY-SYNC-PROVENANCE.md](../review/TENANCY-SYNC-PROVENANCE.md) | Add Markdown | Absent at pin | `902868851da5627d9a7ce7349aa1ed78333b72818b94922209600efc3eca1a26` |
 | [review/batch-013-contracts/ACT-BENEFITS-HANDOFF.md](../review/batch-013-contracts/ACT-BENEFITS-HANDOFF.md) | Add Markdown | Absent at pin | `81765b03a446cfbd455639e10569e36ac6cfb7f9b646e2644542d7862a27a1f9` |
 | [review/batch-013-contracts/ACT-CASHFLOW-HANDOFF.md](../review/batch-013-contracts/ACT-CASHFLOW-HANDOFF.md) | Add Markdown | Absent at pin | `5e54d22e9668d144fe1a220e5465c0bd1ddcb580ee180fddd71212b47e4a57a9` |
@@ -13901,7 +13901,7 @@ Pinned baseline `ddae2b599eecf9032955ce2d6fa2698e358ccd1d`; all active workflows
 | [rust/crates/domains/finance/src/personal_money.rs.md](../rust/crates/domains/finance/src/personal_money.rs.md) | Add Markdown | Absent at pin | `65a9bf16c31fb5e16d7fabd687890210eacd323c115a82b6329d850e10c91334` |
 | [rust/crates/domains/finance/src/trade_finance.rs.md](../rust/crates/domains/finance/src/trade_finance.rs.md) | Add Markdown | Absent at pin | `7db2b1c6d22894d83954aa57dd4ebca9711b739d8d7afe5c768699e5cbc4a6fd` |
 | [rust/crates/domains/identity/Cargo.toml.md](../rust/crates/domains/identity/Cargo.toml.md) | Add Markdown | Absent at pin | `17e61ceb0567fc5506137dd4ee35b9090f7c95404bf74a1aa7d0f27c1fa0ffa4` |
-| [rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md](../rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md) | Append only | `ee149516b3091354a6e1e7cd445423fc10194231` | `346a8b16b312cef6f80e85f4a7df12509fda64a6395d4feb32e663208833031a` |
+| [rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md](../rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md) | Append only | `ee149516b3091354a6e1e7cd445423fc10194231` | `2359bcc144ffb9ff4c59e98a6b97f0df35a7b1beb21595266e5035233a58188e` |
 | [rust/crates/domains/identity/IDENTITY-CONTRACT.md](../rust/crates/domains/identity/IDENTITY-CONTRACT.md) | Add Markdown | Absent at pin | `70c2ae23feaecb80829314d1b6a947f5519cf2bd107dd1e20e691f485c93ed76` |
 | [rust/crates/domains/identity/IDENTITY-DESIGN.md](../rust/crates/domains/identity/IDENTITY-DESIGN.md) | Append only | `a8d55b181137302136129ebacc821d58b6ba09bf` | `86a9c725f8f8045eca02d2dbb9618e5138025d8b4839ec462b4f0cca2411b3d7` |
 | [rust/crates/domains/identity/README.md](../rust/crates/domains/identity/README.md) | Add Markdown | Absent at pin | `8c06125f86392880449ef1de194b5e1371df1c98a29560ca208324ae98d515a3` |
@@ -14262,7 +14262,7 @@ Pinned baseline `ddae2b599eecf9032955ce2d6fa2698e358ccd1d`; all active workflows
 | [rust/crates/domains/reporting/src/reports.rs.md](../rust/crates/domains/reporting/src/reports.rs.md) | Add Markdown | Absent at pin | `d5fc9c5b7bedcff43a761ee31cf413b21a459f2f356de542e1c7443e04236089` |
 | [rust/crates/domains/security/Cargo.toml.md](../rust/crates/domains/security/Cargo.toml.md) | Add Markdown | Absent at pin | `fb0ad8b9e634155e019cc0a2f339a0a302c26e955ec20f7731b9eef6dc236fba` |
 | [rust/crates/domains/security/SECURITY-DESIGN.md](../rust/crates/domains/security/SECURITY-DESIGN.md) | Append only | `9d5cbaf60eda9334757db5b6a38a152f83d24528` | `a271e792c7f24aa630fb14cf4505ce5d2c3ae98c8976938f5a4dfb78360345ff` |
-| [rust/crates/domains/security/SECURITY_CONTRACT.md](../rust/crates/domains/security/SECURITY_CONTRACT.md) | Add Markdown | Absent at pin | `b14e54062a6408f269479e5a5bde09908c35a35246b0cfae2788cfd0a64e8740` |
+| [rust/crates/domains/security/SECURITY_CONTRACT.md](../rust/crates/domains/security/SECURITY_CONTRACT.md) | Add Markdown | Absent at pin | `01be82116794515130c9ad574750a1023b50f83badc0b843421b8010cab3f4a7` |
 | [rust/crates/domains/security/src/access_evidence/actor.rs.md](../rust/crates/domains/security/src/access_evidence/actor.rs.md) | Add Markdown | Absent at pin | `a4f6a80c643c86a26be6eed24297f7f4bb0e3bcfdfb05201ff7ca5d930717906` |
 | [rust/crates/domains/security/src/access_evidence/context_digest.rs.md](../rust/crates/domains/security/src/access_evidence/context_digest.rs.md) | Add Markdown | Absent at pin | `fb630d034f73160e7f84e7acaf4917fd0940c786d060ff599104ed439fec49de` |
 | [rust/crates/domains/security/src/access_evidence/decision.rs.md](../rust/crates/domains/security/src/access_evidence/decision.rs.md) | Add Markdown | Absent at pin | `8aa93682c6440dd4028717e89a113233bf45f5596fb6d3c2849f02c63154453d` |
@@ -15848,3 +15848,5 @@ Pinned baseline `ddae2b599eecf9032955ce2d6fa2698e358ccd1d`; all active workflows
 | [scripts/make_offline_bundle.sh.md](../scripts/make_offline_bundle.sh.md) | Add Markdown | Absent at pin | `bcb765b343a0f3a0b7f24ef4c4ebff4c5e7db278d7ecfb1eca3664dd483a32f0` |
 | [scripts/preflight.sh.md](../scripts/preflight.sh.md) | Add Markdown | Absent at pin | `a9cf834dfeb7d93e6bbc1ff053eab287e3b216b4662d0f8d4ffc8893348ceb97` |
 | [scripts/restore_neo4j.sh.md](../scripts/restore_neo4j.sh.md) | Add Markdown | Absent at pin | `b155c62a5d7aa460c8c1d625e5faec00ac3570f15f502ea8d6bc7a053cbdc448` |
+| [review/BATCH-118-REV211-RECONCILIATION.md](../review/BATCH-118-REV211-RECONCILIATION.md) | Add Markdown | Absent at pin | `587e292ddafc93e68c78c4217514bd3187dc8c0b005d054e11833b9c00f9301d` |
+| [review/BATCH-118-PROTECTED-ROUTE-QUALIFICATION.md](../review/BATCH-118-PROTECTED-ROUTE-QUALIFICATION.md) | Add Markdown | Absent at pin | `be37f0dde7ad962984e4846f8ec72947bb6300f052629a94c882aa87debed58a` |

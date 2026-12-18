@@ -14,3 +14,8 @@ Pinned masters read in full: Security Design blob `9d5cbaf60eda9334757db5b6a38a1
 **Observed:** current Security and RBAC/ABAC modules, existing owner package seams, legacy and current evaluator branches and bounded ABAC in specific pinned source. **Not observed:** production reachability or ingress/TLS configuration, authoritative route/alias inventory, factor assurance end to end, runtime policy revisions, release features, and actual durability/revocation barrier. Required deployment conditions are release gates, not claims that these paths are live, secure or complete. Tests and evidence fixtures are Not Run. No repo, code, YAML, or deployments were changed.
 
 **Still unstarted in this lane:** the master lists further named docs under the currently absent access-control `docs/` hierarchy, including `SECURITY_INTEGRATION.md` (§67, pinned exact path returned 404), architecture/integration/model, migration, verification and readiness. This batch does not create a conditional `authorization/` crate or its contract. Remaining named files must be inventoried in the next design batches, reconciling overlap with the four owners above.
+
+
+## Revision 211 source and approval update
+
+The sources that were unavailable in Batch 001 have now been verified. The owner confirmed that no separately verified approved standalone Security contract is available. See [the source and ownership reconciliation](BATCH-118-REV211-RECONCILIATION.md). Historical source observations above remain unchanged.

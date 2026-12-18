@@ -14,3 +14,8 @@ This is a full Batch 117-derived design upgrade candidate, not the prior two-fil
 ## Protected workflow directory
 
 The CI design and per-workflow Markdown companions are in `docs/trust-ci/`. The existing workflow design at `.github/workflows/WORKFLOWS-DESIGN.md` is not modified. Active definitions and actions are unchanged. This folder relocation is required by Repository Manager scope enforcement.
+
+
+## Revision 211 source and approval update
+
+The four supplied parts have now been verified. See [preservation evidence and remaining decisions](BATCH-118-REV211-RECONCILIATION.md). No approved standalone Security contract is available; the candidate consolidates the named archive sources and still requires approval. Neither the source archive nor existing repository text is retired.
