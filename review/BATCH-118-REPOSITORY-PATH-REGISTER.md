@@ -419,6 +419,7 @@ Pinned baseline `ddae2b599eecf9032955ce2d6fa2698e358ccd1d`; all active workflows
 | [apps/flutter/windows/runner/utils.h.md](../apps/flutter/windows/runner/utils.h.md) | Add Markdown | Absent at pin | `9da42ac8c6c060a549a1b13f641efa38db6c43ce991b5c7a2b0cfe1e465f7fdc` |
 | [apps/flutter/windows/runner/win32_window.cpp.md](../apps/flutter/windows/runner/win32_window.cpp.md) | Add Markdown | Absent at pin | `eedb2b5664b33cfbfe67b2cd4bc1e2d25defb21fc01ad961511361840e7f8410` |
 | [apps/flutter/windows/runner/win32_window.h.md](../apps/flutter/windows/runner/win32_window.h.md) | Add Markdown | Absent at pin | `11ae74212a5164fcfc8e6c61502376f9b6348065367ab509c321bc92e0a430e2` |
+| [docs/README.md](../docs/README.md) | Append only | `a57a1963a9d1c4a11a1abdb31f35afef649f942b` | `e47e78161658c01412eac8d5ccde66a54b0963d3b653550b06fe82bb48644445` |
 | [docs/trust-ci/dependabot.yml.md](../docs/trust-ci/dependabot.yml.md) | Add Markdown | Absent at pin | `a1224d28f46dd9fb4a29daa6e786139579dd19def4b03da731d00d5bb8d4d567` |
 | [docs/trust-ci/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Add Markdown | Absent at pin | `0d255b2566b89a507f907469b4f1f0c9bd4dd5bed4965bbe0e49f12fb0b013ea` |
 | [docs/trust-ci/workflows/cd-production.yml.md](../docs/trust-ci/workflows/cd-production.yml.md) | Add Markdown | Absent at pin | `5199a63ca04102ff9dc9abdae671214bbcc20848019d8b0fee80ab7b328c1787` |
@@ -708,9 +709,9 @@ Pinned baseline `ddae2b599eecf9032955ce2d6fa2698e358ccd1d`; all active workflows
 | [infrastructure/compose/compose.observability.yaml.md](../infrastructure/compose/compose.observability.yaml.md) | Add Markdown | Absent at pin | `5a81222097fae455857c40614bb87bce559d3ef39d852982cdd265b62a805377` |
 | [infrastructure/compose/compose.test.yaml.md](../infrastructure/compose/compose.test.yaml.md) | Add Markdown | Absent at pin | `7f4f7c7b949e7dd2f67a731d62409e6506800d1add5abe6f4640bb7a415c2da3` |
 | [infrastructure/compose/compose.yaml.md](../infrastructure/compose/compose.yaml.md) | Add Markdown | Absent at pin | `af44a84dc426d836eedc96b045d9bd7fde39428f92b2297f5720175be34dda5d` |
-| [infrastructure/docker/Dockerfile.flutter-web.md](../infrastructure/docker/Dockerfile.flutter-web.md) | Add Markdown | Absent at pin | `c7178ebdb45372fa1c209590aa52210b0b9fcfe1e328e20c6ada6966cb4db3e2` |
-| [infrastructure/docker/Dockerfile.gateway.md](../infrastructure/docker/Dockerfile.gateway.md) | Add Markdown | Absent at pin | `d6da8893e937b3a74b522e628487413be0f6f39ab0a8b63eb03b5acd15ab3956` |
-| [infrastructure/docker/Dockerfile.rust.md](../infrastructure/docker/Dockerfile.rust.md) | Add Markdown | Absent at pin | `73656b5cd1d7a1fc1dc6f783797eefa6f189a9077f9c9e6c2900a2c66fcb3dfc` |
+| [infrastructure/docker/contract-Dockerfile.flutter-web.md](../infrastructure/docker/contract-Dockerfile.flutter-web.md) | Add Markdown | Absent at pin | `c7178ebdb45372fa1c209590aa52210b0b9fcfe1e328e20c6ada6966cb4db3e2` |
+| [infrastructure/docker/contract-Dockerfile.gateway.md](../infrastructure/docker/contract-Dockerfile.gateway.md) | Add Markdown | Absent at pin | `d6da8893e937b3a74b522e628487413be0f6f39ab0a8b63eb03b5acd15ab3956` |
+| [infrastructure/docker/contract-Dockerfile.rust.md](../infrastructure/docker/contract-Dockerfile.rust.md) | Add Markdown | Absent at pin | `73656b5cd1d7a1fc1dc6f783797eefa6f189a9077f9c9e6c2900a2c66fcb3dfc` |
 | [infrastructure/kubernetes/base/api-gateway.yaml.md](../infrastructure/kubernetes/base/api-gateway.yaml.md) | Add Markdown | Absent at pin | `fb9f358ddf93e2460ae2a0b1e3cdd5364c98aa83c94528dd789795391428e45e` |
 | [infrastructure/kubernetes/base/calculation-api.yaml.md](../infrastructure/kubernetes/base/calculation-api.yaml.md) | Add Markdown | Absent at pin | `be43d151c4a71a782c446756b27bcbaf7d1e073d748aaf12b32e5c7afac4e80a` |
 | [infrastructure/kubernetes/base/ingress.yaml.md](../infrastructure/kubernetes/base/ingress.yaml.md) | Add Markdown | Absent at pin | `e5546621487214e8508444499edcc358b2390a4f8ef6fbc6228ea768e404b2b0` |
@@ -1124,11 +1125,11 @@ Pinned baseline `ddae2b599eecf9032955ce2d6fa2698e358ccd1d`; all active workflows
 | [review/BATCH-105-MIGRATION-ACTIVATION-PACKET.md](../review/BATCH-105-MIGRATION-ACTIVATION-PACKET.md) | Add Markdown | Absent at pin | `fc13234eb4bd79f4c827bd9cea6cb3315afe8c2987ac99622f53a827df96d092` |
 | [review/BATCH-106-PATH-COVERAGE.md](../review/BATCH-106-PATH-COVERAGE.md) | Add Markdown | Absent at pin | `5c9a3af6173dbe16032b8cc61860a716506d97d21624d92e4b2514746dc7478b` |
 | [review/BATCH-106-PATH-READINESS-PROFILES.md](../review/BATCH-106-PATH-READINESS-PROFILES.md) | Add Markdown | Absent at pin | `93426216e6cd38cd69861f9c71ffb7de8c71cc58d241abffcc0c26abc154ba94` |
-| [review/BATCH-106-VERIFIED-PATH-REGISTER.md](../review/BATCH-106-VERIFIED-PATH-REGISTER.md) | Add Markdown | Absent at pin | `1a359bd7d2d9210f80f44ad2ef5d7dca2c4a8f8e25bfe33b6059ccfa5985a12f` |
+| [review/BATCH-106-VERIFIED-PATH-REGISTER.md](../review/BATCH-106-VERIFIED-PATH-REGISTER.md) | Add Markdown | Absent at pin | `d7fa783a36455549d9250572a8602666d1078e14f3354f5eed9fc16fd7509b7e` |
 | [review/BATCH-107-EXPLICIT-FIXTURES.md](../review/BATCH-107-EXPLICIT-FIXTURES.md) | Add Markdown | Absent at pin | `420689e3214ac302aa06e1a4d0203effecfe38f8232e1676583d077ae52c74ea` |
 | [review/BATCH-107-MOBILE-IMPLEMENTATION-PACKET.md](../review/BATCH-107-MOBILE-IMPLEMENTATION-PACKET.md) | Add Markdown | Absent at pin | `9f98fbfa6abdf33ce483e941e45e2a5c9de444a6e543b0bfd17fc5b6707e9281` |
 | [review/BATCH-108-BUILD-DEPLOYMENT-PACKET.md](../review/BATCH-108-BUILD-DEPLOYMENT-PACKET.md) | Add Markdown | Absent at pin | `b6cae28c3bdf2f7a606d4b651988b78a380de88d891ea186f06dee1deccc0b7f` |
-| [review/BATCH-108-EXPLICIT-FIXTURES.md](../review/BATCH-108-EXPLICIT-FIXTURES.md) | Add Markdown | Absent at pin | `f578d66b7e613a968c6d39b8b1b02987d7de8a8cd199077fdd04210d22e7be25` |
+| [review/BATCH-108-EXPLICIT-FIXTURES.md](../review/BATCH-108-EXPLICIT-FIXTURES.md) | Add Markdown | Absent at pin | `6fe66ddb77e1416f8b47ea5dd8e0af8c89b98b8fce52ff9744febf02daed5dac` |
 | [review/BATCH-109-EXPLICIT-FIXTURES.md](../review/BATCH-109-EXPLICIT-FIXTURES.md) | Add Markdown | Absent at pin | `ca46663ab1ceb09d0da0127a9de5364e8e67aa0d7354b1acd81d56eafb584d7c` |
 | [review/BATCH-109-GATEWAY-ENGINE-PACKET.md](../review/BATCH-109-GATEWAY-ENGINE-PACKET.md) | Add Markdown | Absent at pin | `c100526b39034ab8379e6e103f8810dc0ddeb6b33d767eb3ebc464b9c288987e` |
 | [review/BATCH-110-BACKUP-RECOVERY-PACKET.md](../review/BATCH-110-BACKUP-RECOVERY-PACKET.md) | Add Markdown | Absent at pin | `7ca5df5401ba04ae42d4fbc8a5f395b935b327477f54a8530a9660d89865d84b` |
@@ -1144,7 +1145,7 @@ Pinned baseline `ddae2b599eecf9032955ce2d6fa2698e358ccd1d`; all active workflows
 | [review/BATCH-115-EXPLICIT-FIXTURES.md](../review/BATCH-115-EXPLICIT-FIXTURES.md) | Add Markdown | Absent at pin | `9cc1d111855a89a0a08e7cbf24ce4ac875f676b244b565eddf27e9ed62ad64ea` |
 | [review/BATCH-115-PAYROLL-REIMBURSEMENT-PACKET.md](../review/BATCH-115-PAYROLL-REIMBURSEMENT-PACKET.md) | Add Markdown | Absent at pin | `2847df5ca3fc89f81cdace21fcd19d0750472a3928635240ee98df798cde84f3` |
 | [review/BATCH-116-CUTOVER-GATES.md](../review/BATCH-116-CUTOVER-GATES.md) | Add Markdown | Absent at pin | `9e6646dcba44a2ede6de3397e231693c79ddfb57c4c41898c1b2955140056a87` |
-| [review/BATCH-116-FILE-EVIDENCE-REGISTER.md](../review/BATCH-116-FILE-EVIDENCE-REGISTER.md) | Add Markdown | Absent at pin | `2ab3b8c7ff2c7151d16ed2bb439957353501ad0b94aa2190c18845986731d6a1` |
+| [review/BATCH-116-FILE-EVIDENCE-REGISTER.md](../review/BATCH-116-FILE-EVIDENCE-REGISTER.md) | Add Markdown | Absent at pin | `b1fb7c2020b5c457dd8a2892600d231a662a33b090f758b178496ebf42ad6a12` |
 | [review/BATCH-116-PRESERVATION-AUDIT.md](../review/BATCH-116-PRESERVATION-AUDIT.md) | Add Markdown | Absent at pin | `15c8e75d9adcc886f6d0710c72b33b98802fe0acca2c57467a012ada54ebb633` |
 | [review/BATCH-117-CI-EVIDENCE.md](../review/BATCH-117-CI-EVIDENCE.md) | Add Markdown | Absent at pin | `c9c8658bd8b1ce13c218992fd1b16124c0ac1021fe2dd4fccee91bce01d0c153` |
 | [review/BATCH-117-CUTOVER-FIXTURES.md](../review/BATCH-117-CUTOVER-FIXTURES.md) | Add Markdown | Absent at pin | `51c6b395a676ce69d0362b263b4c5963e82f8500f2ddfca7ed735dbff96c3e48` |

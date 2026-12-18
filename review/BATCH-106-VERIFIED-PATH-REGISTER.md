@@ -398,9 +398,9 @@ Counts unique repository paths with existing companions or new file baselines. T
 | [infrastructure/compose/compose.observability.yaml](../infrastructure/compose/compose.observability.yaml.md) | `7a492bfe005ced8100cd4f2bf33bfaa980f17ac8` | Tree verified; profile baseline | Deployment/build |
 | [infrastructure/compose/compose.test.yaml](../infrastructure/compose/compose.test.yaml.md) | `e785d2c7689755688f5be0e733dc0a875548f9e7` | Tree verified; profile baseline | Deployment/build |
 | [infrastructure/compose/compose.yaml](../infrastructure/compose/compose.yaml.md) | `e59065ccc3fca44156cbeab43f2bceb701d0c78f` | Tree verified; profile baseline | Deployment/build |
-| [infrastructure/docker/Dockerfile.flutter-web](../infrastructure/docker/Dockerfile.flutter-web.md) | `eb9b861dfe6dc48f3b4cb0c146928bfd7d2aaa51` | Tree verified; profile baseline | Deployment/build |
-| [infrastructure/docker/Dockerfile.gateway](../infrastructure/docker/Dockerfile.gateway.md) | `691165cadcd1cb087df68df9d0edfbb3dfdd8691` | Tree verified; profile baseline | Deployment/build |
-| [infrastructure/docker/Dockerfile.rust](../infrastructure/docker/Dockerfile.rust.md) | `1ecd8a76cf8360be0b9486fe54afca73aa18c285` | Tree verified; profile baseline | Deployment/build |
+| [infrastructure/docker/Dockerfile.flutter-web](../infrastructure/docker/contract-Dockerfile.flutter-web.md) | `eb9b861dfe6dc48f3b4cb0c146928bfd7d2aaa51` | Tree verified; profile baseline | Deployment/build |
+| [infrastructure/docker/Dockerfile.gateway](../infrastructure/docker/contract-Dockerfile.gateway.md) | `691165cadcd1cb087df68df9d0edfbb3dfdd8691` | Tree verified; profile baseline | Deployment/build |
+| [infrastructure/docker/Dockerfile.rust](../infrastructure/docker/contract-Dockerfile.rust.md) | `1ecd8a76cf8360be0b9486fe54afca73aa18c285` | Tree verified; profile baseline | Deployment/build |
 | [infrastructure/kubernetes/base/api-gateway.yaml](../infrastructure/kubernetes/base/api-gateway.yaml.md) | `3f4e66f33a75e6836d69917bb05215c6a3e41861` | Tree verified; profile baseline | Deployment/build |
 | [infrastructure/kubernetes/base/calculation-api.yaml](../infrastructure/kubernetes/base/calculation-api.yaml.md) | `a17a9d90f587be75434115002b1151a4a8f67321` | Tree verified; profile baseline | Deployment/build |
 | [infrastructure/kubernetes/base/ingress.yaml](../infrastructure/kubernetes/base/ingress.yaml.md) | `5c874c6ab93033144df1c4d4c6559d81b5a934c7` | Tree verified; profile baseline | Deployment/build |

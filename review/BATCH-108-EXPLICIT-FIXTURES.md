@@ -4,12 +4,12 @@
 
 | Case | Contract | Expected evidence |
 |---|---|---|
-| B108-01-A | [Qualify exact package and runtime binary](../infrastructure/docker/Dockerfile.rust.md) | Sync candidate must bind exact route-catalog digest in its build evidence. |
-| B108-01-B | [Qualify exact package and runtime binary](../infrastructure/docker/Dockerfile.rust.md) | Worker without HTTP listener remains qualified only if synthetic worker execution succeeds independently. |
-| B108-02-A | [Bind routing catalog to packaged gateway](../infrastructure/docker/Dockerfile.gateway.md) | Same version label rebuilt with differing catalog yields different candidate evidence. |
-| B108-02-B | [Bind routing catalog to packaged gateway](../infrastructure/docker/Dockerfile.gateway.md) | Expected non-root gateway and exact catalog qualify in isolated test; healthy mismatched catalog does not. |
-| B108-03-A | [Test SPA artifact separately from web health](../infrastructure/docker/Dockerfile.flutter-web.md) | Deep link loads correct shell and every referenced asset from candidate digest. |
-| B108-03-B | [Test SPA artifact separately from web health](../infrastructure/docker/Dockerfile.flutter-web.md) | Health 200 but missing referenced application asset prevents web readiness. |
+| B108-01-A | [Qualify exact package and runtime binary](../infrastructure/docker/contract-Dockerfile.rust.md) | Sync candidate must bind exact route-catalog digest in its build evidence. |
+| B108-01-B | [Qualify exact package and runtime binary](../infrastructure/docker/contract-Dockerfile.rust.md) | Worker without HTTP listener remains qualified only if synthetic worker execution succeeds independently. |
+| B108-02-A | [Bind routing catalog to packaged gateway](../infrastructure/docker/contract-Dockerfile.gateway.md) | Same version label rebuilt with differing catalog yields different candidate evidence. |
+| B108-02-B | [Bind routing catalog to packaged gateway](../infrastructure/docker/contract-Dockerfile.gateway.md) | Expected non-root gateway and exact catalog qualify in isolated test; healthy mismatched catalog does not. |
+| B108-03-A | [Test SPA artifact separately from web health](../infrastructure/docker/contract-Dockerfile.flutter-web.md) | Deep link loads correct shell and every referenced asset from candidate digest. |
+| B108-03-B | [Test SPA artifact separately from web health](../infrastructure/docker/contract-Dockerfile.flutter-web.md) | Health 200 but missing referenced application asset prevents web readiness. |
 | B108-04-A | [Record composed runtime and actual storage provider](../infrastructure/compose/compose.yaml.md) | Engine health stays up with unavailable provider: storage verification reports failure independently. |
 | B108-04-B | [Record composed runtime and actual storage provider](../infrastructure/compose/compose.yaml.md) | Matching launched four app roles with one unready dependency remains partial and not qualified. |
 | B108-05-A | [Verify per-service mounted data and local exposure](../infrastructure/compose/compose.dev.yaml.md) | Write an admitted synthetic fixture in engine, cold restart and verify engine data. |
