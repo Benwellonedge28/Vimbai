@@ -2514,3 +2514,16 @@ Its ultimate purpose is to enable every individual, household, community, organi
 
 The architecture above is a proposed expansion grounded in the actual Treasury directory inventory and inspected source introductions. I have not completed the full source audit, read the entire Actuarial design or repository constitution, verified every adjacent crate contract, executed tests or modified repository files.
 
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 099 reconciliation.** Fixed rate tables, model outputs, forecasts and placeholder compliance figures may not authorize settlement, trades or postings. See [xtask companion coverage](../../../../review/BATCH-099-CALCULATIONS-COVERAGE.md).
+
+**Batch 078 implementation handoff reconciliation.** Keep Treasury positions, independently posted actuals and scenario cash distinct. See [operation contracts](../../../../review/BATCH-078-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-078-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 057 implementation handoff reconciliation.** Historical and static quotes are not qualified receipt valuation evidence; immutable quotes need explicit scope, direction, validity and authority. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.

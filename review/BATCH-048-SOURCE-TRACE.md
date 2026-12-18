@@ -1,0 +1,27 @@
+# Batch 048 source trace
+
+These named source blobs were verified at the same pinned repository baseline used by Batch 047. This is not a claim about current production behavior.
+
+[Pinned commit](https://github.com/Benwellonedge28/Vimbai/commit/ddae2b599eecf9032955ce2d6fa2698e358ccd1d).
+
+| Area | Source file at pin | Git blob |
+|---|---|---|
+| External observations and posting evidence | [rust/crates/domains/payments/src/pos.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/payments/src/pos.rs) | 52535a2b70d4059bdc9a0938462cbfff880f1788 |
+| External observations and posting evidence | [rust/crates/domains/banking/src/reconciliation.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/banking/src/reconciliation.rs) | 6aa6fca88271b16542739d3ea534923577620daa |
+| External observations and posting evidence | [rust/crates/kernel/ledger-services/src/state_machine.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/kernel/ledger-services/src/state_machine.rs) | d190edff79aeff396e4b1fb5537d848d532a2e98 |
+| Inventory and original cost | [rust/crates/domains/accounting/src/stock_adjustments.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/stock_adjustments.rs) | fa4a512e67644b91d6e5783b4fa53255cbba3dcf |
+| Inventory and original cost | [rust/crates/domains/costing/src/job_costing.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/costing/src/job_costing.rs) | 0627d423e83108d82f08dce8eb109f2b9109c6af |
+| Inventory and original cost | [rust/crates/domains/payments/src/pos.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/payments/src/pos.rs) | 52535a2b70d4059bdc9a0938462cbfff880f1788 |
+| Credit notes and AR/AP adjustments | [rust/crates/domains/invoicing/src/invoices.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/invoicing/src/invoices.rs) | 335e05b4be96c757ee25c456bca5050f47399593 |
+| Credit notes and AR/AP adjustments | [rust/crates/domains/payables/src/purchases_ledger.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/payables/src/purchases_ledger.rs) | 09370238ad9837788e6b59136d6009787599f39f |
+| Credit notes and AR/AP adjustments | [rust/crates/domains/receivables/src/sales_ledger.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/receivables/src/sales_ledger.rs) | e08addd3177de0591d7ebdab9902380b06384c83 |
+| Credit notes and AR/AP adjustments | [rust/crates/domains/taxation/src/rates.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/taxation/src/rates.rs) | e2312166f5f632813cfb632680fbef19cf6a16b9 |
+| POS, API and offline return UX | [rust/crates/domains/payments/src/pos.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/payments/src/pos.rs) | 52535a2b70d4059bdc9a0938462cbfff880f1788 |
+| POS, API and offline return UX | [apps/flutter/lib/core/api/amount.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/core/api/amount.dart) | a923b849dc3a0eda132b72eaf01c600593eecaf8 |
+| POS, API and offline return UX | [apps/flutter/test/features/books/offline_journal_delivery_test.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/test/features/books/offline_journal_delivery_test.dart) | 3ddb7f8207466f079a7d3a4a134689a6e8fced61 |
+| Release and independent owner qualification | [.github/workflows/ci-main.yml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/ci-main.yml) | 2eb54441c96cbe2806419e20522654f15f862eb8 |
+| Release and independent owner qualification | [rust/crates/adapters/database/tests/postgres_store.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/tests/postgres_store.rs) | 5a34b5158e04a62dd675b11dfde7d759894f8bb2 |
+| Release and independent owner qualification | [rust/crates/adapters/database/src/offline_confirmation.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/offline_confirmation.rs) | 6870869779b4b7f26956bbc4cadf5359cf2fb003 |
+| End-to-end return composition | [rust/crates/domains/reporting/src/reports.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/reporting/src/reports.rs) | 15ad171a4c4b1b28b2b6eff6e0dcb8dbc22833f1 |
+| End-to-end return composition | [rust/crates/domains/accounting/src/revenue_recognition.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/revenue_recognition.rs) | a32435b6e21d9f6351c3a9052b122ceaac45dd79 |
+| End-to-end return composition | [rust/crates/adapters/database/src/replica_receipt.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/replica_receipt.rs) | 2697d66a3330c00bbe31d38e7dbc404c3421443e |

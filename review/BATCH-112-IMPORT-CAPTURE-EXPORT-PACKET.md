@@ -1,0 +1,13 @@
+# Batch 112: import, capture and evidence export
+
+Design only at [pinned Vimbai source](https://github.com/Benwellonedge28/Vimbai/commit/ddae2b599eecf9032955ce2d6fa2698e358ccd1d). The [file-level fixture register](BATCH-112-EXPLICIT-FIXTURES.md) specifies tests; none was run. The 1,767-source-file register is unchanged.
+
+## Implementation handoff
+
+1. **Admit and preserve the original.** Capture current authorized Book, source/provider revision, original request and bytes digest, scope, declared schema/media, maximum bytes, decoded resources and bounded parser profile. Read source in quarantine or staging until type, scope, integrity and consent have been checked. Names, MIME declarations and file extensions are not independent verification.
+2. **Normalize as a new revision, not substitute history.** Keep source identity stable, bind exact decimal text and currency without silent coercion, retain absent/invalid/zero states, each duplicate decision and directory-limited stage scope. A broken record or incomplete statement produces explicit failure/partial status, not empty authoritative activity. Repeat same identity and digest resolves original admitted operation; changes preserve attribution and create independently reviewed revisions.
+3. **Separate artifact, extraction, review and posting.** An inspected attachment requires its own owner receipt. An extraction or suggested interpretation has independent method and field revision; confirmed correction references original evidence as a new event. Classification, attachment, review, settlement and posting are separate capabilities. Noncustodial: no transfer, settlement or financial post is authorized by capture or import.
+4. **Separate preparation from disclosure.** Assemble exact archived revision and independently verify signature/scope against trusted evidence, then evaluate current permitted recipient, approved placement, retention and least disclosure for this operation. Reject scope mismatch, stale approval, unreadable bytes or incompatible output protection before artifact is exposed. Publication never follows merely from a correctly shaped export, and no external send is authorized.
+5. **Observe complete evidence in test.** Use benign synthetic media, connection identities and authorized local fixtures. Assert contents and IDs at independently observed receipts for the owner involved; prior compatibility statuses and sample JSON stay supported and labeled. Mark provider checks, runtime behavior and delivery NotRun until actually exercised.
+
+The packet reconciles Banking observation semantics, connector capability claims, Document/Multimodal ownership and the Security evidence-export boundary without replacing previously preserved behavior.

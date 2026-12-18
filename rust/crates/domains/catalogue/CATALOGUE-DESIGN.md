@@ -3840,3 +3840,30 @@ The proposed package name, new directories, contracts, standards support and sca
 This response contains the master design, proposed normative requirements and the required documentation inventory. It does not yet constitute every independent design document in that inventory. No repository files have been modified, and no compilation or testing has been performed.
 
 Final architectural rule: Vimbai Catalogue shall define virtually any commercial product, service or economic offering without duplicating the operational, security, accounting or ledger infrastructure that gives those offerings their authoritative meaning.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 090 implementation handoff reconciliation.** Preserve original unit allocation and prohibit replacing original credited consideration with current price. See [operation contracts](../../../../review/BATCH-090-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-090-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 089 implementation handoff reconciliation.** Pin sale offer/item/unit revisions; catalogue amount does not prove layer cost or quantity. See [operation contracts](../../../../review/BATCH-089-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-089-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Use pinned item/unit revisions for reservation and scans; latest price does not change accepted source terms. See [operation contracts](../../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Pin unit and item identifiers and conversion revisions throughout relocation. Matching names do not qualify item, site, lot or serial substitution. See [operation contracts](../../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Resolve count item and units under pinned catalogue aliases, independent of display labels or latest pack sizes. See [operation contracts](../../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Version catalog identity and unit aliases; measure exact order and receipt quantities against original unit/price revisions, not display or current values. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Catalogue identity and unit revisions support eligibility; no current price or cost may replace historical issued values. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** Pin item, offer, quantity unit and pack revision at sale capture. Historical display changes or new offer rules do not mutate a prepared/accepted legacy sale or cost result. See [operation contracts](../../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** Stable product, variant and pack revision stay discoverable through historical lookup even if labels and later pack factors change. A present-day Catalogue value cannot reprice old Invoice, alter Inventory identity or originate a cost-layer mutation. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 113 reconciliation.** Catalogue stays a proposed domain here; retain historical line identity and product/price revision without reinterpreting through current aliases. See [depth review](../../../../review/BATCH-113-SALE-STOCK-RECEIVABLES-PACKET.md).

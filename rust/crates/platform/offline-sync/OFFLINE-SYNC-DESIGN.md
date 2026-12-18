@@ -3783,3 +3783,98 @@ The complete downstream consumer audit, database transaction verification, remai
 The expanded directory structure, protocol choices, contracts and documentation are proposed designs. The individual supporting documents have been specified here, not separately created in the repository. No source files were modified and no tests were executed.
 
 The immediate priority should be correcting the verified existing synchronisation defects before expanding into advanced distributed replication.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 093 implementation handoff reconciliation.** Resolve pending original operations under their own Book/profile evidence, never retag them onto a Company Book. See [operation contracts](../../../../review/BATCH-093-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-093-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 092 implementation handoff reconciliation.** Offline terms or payment hints remain provisional and cannot establish debt or apply funds. See [operation contracts](../../../../review/BATCH-092-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-092-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 088 reconciliation.** Persist original local and wire digests before offering, and preserve both across migration. See [state model and fault oracle](../../../../review/BATCH-088-HUSTLE-STATE-AND-FAULT-ORACLE.md).
+
+**Batch 087 implementation handoff reconciliation.** Preserve immutable admission receipt lineage and original scope through restore and resume. See [operation contracts](../../../../review/BATCH-087-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-087-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 086 implementation handoff reconciliation.** Commit draft and receipt atomically and resolve uncertain outcomes via original identity. See [operation contracts](../../../../review/BATCH-086-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-086-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 085 implementation handoff reconciliation.** Use explicitly negotiated inert draft capability and current authorization; unsupported peers remain queued. See [operation contracts](../../../../review/BATCH-085-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-085-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 082 implementation handoff reconciliation.** Draft copies and transport acknowledgement do not authorize immutable allocation. See [operation contracts](../../../../review/BATCH-082-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-082-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 081 implementation handoff reconciliation.** Offline schedule intentions remain provisional and must revalidate evidence and open period online. See [operation contracts](../../../../review/BATCH-081-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-081-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 080 implementation handoff reconciliation.** An offline accrual or reversal intent is not authorization or durable financial state. See [operation contracts](../../../../review/BATCH-080-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-080-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 078 implementation handoff reconciliation.** Offline forecast drafts cannot overwrite or become authoritative by sync acknowledgement. See [operation contracts](../../../../review/BATCH-078-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-078-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 074 implementation handoff reconciliation.** Offline lease evidence remains provisional; on reconnect recheck scope, eligible period and original result identity. See [operation contracts](../../../../review/BATCH-074-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-074-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 073 implementation handoff reconciliation.** Offline allowance or write-off proposals remain provisional; reconnect requalifies permissions, evidence cut and original operation. See [operation contracts](../../../../review/BATCH-073-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-073-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 072 implementation handoff reconciliation.** Offline import stages immutable drafts; use stable identity with reauthorization on reconnect and prohibit duplicate Ledger impact. See [operation contracts](../../../../review/BATCH-072-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-072-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 071 implementation handoff reconciliation.** Allow eligible local draft, but no shared custody issue or remittance proof from an offline acknowledgement. See [operation contracts](../../../../review/BATCH-071-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-071-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 070 implementation handoff reconciliation.** Offline proposals and old rates are provisional; resolve source-independent original identities after fresh access and evidence checks. See [operation contracts](../../../../review/BATCH-070-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-070-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 069 implementation handoff reconciliation.** Offline work drafts and observed progress remain provisional; reconnect checks current scope and stable operation identities before effect. See [operation contracts](../../../../review/BATCH-069-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-069-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 068 implementation handoff reconciliation.** Offline proposals cannot authoritatively drive due slots; use original scoped key plus fresh authority on reconnection. See [operation contracts](../../../../review/BATCH-068-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-068-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 067 implementation handoff reconciliation.** Offline proposal and bank/provider events remain provisional until authoritative original-id admission and revalidation. See [operation contracts](../../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 066 implementation handoff reconciliation.** Queue proposals only while offline and requalify each Book separately; replay original scoped outcomes, not opposite-side substitutes. See [operation contracts](../../../../review/BATCH-066-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-066-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 065 implementation handoff reconciliation.** Offline donor intents remain provisional; resolve original scoped identity with fresh permissions and restriction versions on reconnect. See [operation contracts](../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 064 implementation handoff reconciliation.** Capture provisional amendment evidence offline with stable operation identity; reconnect rechecks scope and exact cut before mutation. See [operation contracts](../../../../review/BATCH-064-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-064-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 062 implementation handoff reconciliation.** Retry item or draft identity exactly under current scope; durable local capture never means uploaded, reviewed, paid or posted. See [operation contracts](../../../../review/BATCH-062-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-062-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 061 implementation handoff reconciliation.** Offline drafts cannot close or reopen a fiscal period; stale queued write must not be admitted after reconnection solely on old evidence. See [operation contracts](../../../../review/BATCH-061-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-061-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 060 implementation handoff reconciliation.** Distinguish existing local records from new managed sync; expiry or uncertain commercial state does not delete or truncate authorized local data. See [operation contracts](../../../../review/BATCH-060-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-060-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 059 implementation handoff reconciliation.** Offline disposal can draft but not retire, post or allocate from stale authority; reconnect checks original IDs and cut. See [operation contracts](../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 058 implementation handoff reconciliation.** Offline recording stays provisional; authenticate current access and resolve outcome by original scope, identity and digest. See [operation contracts](../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 057 implementation handoff reconciliation.** Keep receipt drafts provisional; reconnect uses exact operation identity, fresh permission and eligible quote/cut checks. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 056 implementation handoff reconciliation.** Allow offline drafts but do not reserve shared capacity from stale state; after uncertain outcome retry via exact operation lookup. See [operation contracts](../../../../review/BATCH-056-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-056-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** Offline evidence draft is not provider action or approved correction. Validate current scope and original owner result before any replay. See [operation contracts](../../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Local tender intent is provisional. Reconnect with current authority and exact original intent; never automatically initiate mobile payment or reapply accepted cash. See [operation contracts](../../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Resolve pending intent at current authority on reconnect; original IDs/digests survive restart. Never restore an already consumed advance as fresh capacity. See [operation contracts](../../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Offline fulfillment capture is provisional, needs current scope/epoch, and resolves original owner results before eligible retry. See [operation contracts](../../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Preserve original stage identities and immutable manifests across reconnect and failover; delayed current-authority checks never reactivate retired writers. See [operation contracts](../../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Freeze and preserve original observation identity, site and cut across reconnect; stale or unresolved live admission cannot be bypassed by reissuing. See [operation contracts](../../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Retain per-owner original identity for offline receipt/inspection intents and require live authority at admission. No automatic approval or journal from transport. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Recover encrypted drafts using original intent and current scope/generation. An accepted transport message cannot imply a returned unit or an issued note. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** Carry accepted snapshot and later authorized recovery delta separately. Successor device activation requires authoritative source-generation fence; preserve the original pending intent and resolve it before an eligible replay. See [operation contracts](../../../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** Restored drafts remain provisional and require a current owner fence and resolution by original scoped operation identity. Restoring is not promotion. See [operation contracts](../../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Carry exact day/context, original intent and current device authority across restart and reconnect. Local review and forwarding are separate from immutable accepted close. No generic success or conflict may license a resubmission. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** Stable origin, Book, device generation, receipt and current scope survive restart and reconnect. Generic conflict, transport success or old cached membership cannot certify application. See [operation contracts](../../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 101 reconciliation.** Keep scoped local draft, transport, and verified Ledger effects independent through retries and revocation. See [depth review](../../../../review/BATCH-101-READINESS-DEPTH.md).
+
+**Batch 105 reconciliation.** Requalify current enrollment, appropriate grants and versioned conflict policies independently of imported delivery records. See [depth review](../../../../review/BATCH-105-MIGRATION-ACTIVATION-PACKET.md).
+
+**Batch 107 reconciliation.** Protected callbacks and queued operations retain original scope, are fenced after session/Book changes, and never claim posting from generic sync. See [depth review](../../../../review/BATCH-107-MOBILE-IMPLEMENTATION-PACKET.md).
+
+**Batch 111 reconciliation.** Require original staged identity, current authority, durable confirmation and separately qualified replica apply. See [depth review](../../../../review/BATCH-111-WORKER-EVENT-SYNC-PACKET.md).

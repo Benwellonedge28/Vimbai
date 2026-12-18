@@ -1,0 +1,57 @@
+# year_end_close.rs design contract
+
+**Contract:** TRUST6-039 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
+
+**Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/year_end_close.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.
+
+## Owned behavior
+
+Pin Book, policy, reporting cut, period generation and effect receipts before transitioning close status.
+
+## Boundary and compatibility
+
+Accounting owns interpretation and posting proposals. Reuse Common Money and Calculations contracts; no duplicate posting authority. Preserve existing exported meaning and accepted data during implementation. Check pinned behavior and consumer fixtures before altering any compatibility interface. Proposed outcome names are semantic labels, not new public Rust or wire types. Implement in Safe Rust with qualified dependency contracts; no claim about the current transitive dependency closure.
+
+## Failure and recovery
+
+CloseOutcomeUnresolved requires original posting lookup. Distinguish operation failure from unknown effect after handoff; when relevant, resolve exact original scoped intent and durable receipt without reissuing under a new identity.
+
+## Acceptance fixture TRUST6-039-A1
+
+Crash after closing journals commit and before response: no duplicate and no premature close. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Batch 104 readiness rider: Close one verified fiscal cut
+
+[Review scope](../../../../../review/BATCH-104-REPORT-PUBLICATION-PERIOD-CLOSE.md). Existing design and scoped repository observations reconciled in this reporting and period-close packet. The following is proposed protected-profile behavior, not confirmation that all named fields, guarantees or latest routes already exist. Pinned source blob: `647de253e1163580812aed6d39754cbb8cb97703`. Retain prior compatibility semantics and deliberately version any functional change.
+
+**Owner and boundary:** Accounting qualifies year-end decision; Ledger Services commits validated effects.
+
+**Typed input and preconditions:** FiscalYearId, fiscal calendar, MonthFenceVector, LedgerCut, ChartRevision, retained-earnings account, target posting date and OpId.
+
+**Required result:** Commit one closure at the declared aligned month vector; verify freshness in commit. Historical original remains traceable if authorities later mark it NeedsReview.
+
+**Failure/no-effect boundary:** Unknown classification, stale month vector or closed target posting period leaves no partial new result. Pinned monthly validation does not prove one consistent cut.
+
+**Acceptance cases (NotRun):**
+
+- B104-10-A: Reopen one month after planning invalidates prior candidate at commit.
+- B104-10-B: Reopening after year close yields a historical receipt and review requirement, not automatic repost or erasure.
+
+
+## Batch 105 readiness rider: Retain actual journal date and transfer basis
+
+[Review scope](../../../../../review/BATCH-105-MIGRATION-ACTIVATION-PACKET.md). Existing design and scoped repository observations reconciled in this migration and activation packet. The following is proposed protected-profile behavior, not confirmation that all named fields, guarantees or latest routes already exist. Pinned source blob: `647de253e1163580812aed6d39754cbb8cb97703`. Retain prior compatibility semantics and deliberately version any functional change.
+
+**Owner and boundary:** Accounting owns annual close; Ledger Services owns posting evidence.
+
+**Typed input and preconditions:** FiscalYear, original closed-month vector, prior cut, closed journal/digest, accounting date and retained earnings mapping..
+
+**Required result:** Verify source transfer and cutoff inclusivity, preserving the journal at its real effective date. Keep provisionals out of posted close evidence.
+
+**Failure/no-effect boundary:** Do not rewrite January effective posting into December or replay end-of-year transfer as migration.
+
+**Acceptance cases (NotRun):**
+
+- B105-13-A: December31 snapshot remains distinct from a January1 effective close journal.
+- B105-13-B: A pre-migration close certificate and same net profit cannot hide lost retained-earnings legs.

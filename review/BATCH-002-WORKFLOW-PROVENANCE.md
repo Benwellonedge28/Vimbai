@@ -1,0 +1,3 @@
+# Workflow Batch 2 provenance
+
+[Workflow master §83](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/workflow/WORKFLOW-DESIGN.md#L3225-L3250) explicitly names these five documentation leaves under docs/architecture: process-token-model, task-lifecycle, durable-coordination, compensation-model, and offline-workflows. Batch 1 approval, financial integration and recovery companion files are separate and unchanged. These proposals preserve current record and approval ownership, introduce no executable or persistent format, and leave runtime results NotRun.

@@ -1,0 +1,33 @@
+# Inventory cost corrections after sale
+
+Design only, all acceptance NotRun. [Operations](BATCH-064-OPERATION-INDEX.md) · [Source trace](BATCH-064-SOURCE-TRACE.md) · [Design reconciliations](BATCH-064-RECONCILIATION.md) · [Acceptance method](BATCH-064-ACCEPTANCE-METHOD.md).
+
+## Compatibility and boundaries
+
+The pinned Inventory master maps existing valuation functionality to Assets and warns against a second independent valuation engine. Pinned Assets inventory valuation uses f64 DTOs and a pure FIFO/LIFO/weighted-average calculation returning cost and ending balances; preserve its compatibility shape and behavior, not its numeric representation as evidence for a durable exact new cost layer. Current Costing cost calculations sum components using Common Money and derive unit figures; a component response doesn't certify physical movement or a supplier's obligation. Accounting stock adjustments are physical count discrepancy journals using caller-stated Money and item/day identity, not a path for financial-only cost corrections. Retain these routes and legacy responses. Pilot exact admission must not call stock count, silently substitute a new valuation method or claim that the new receipt-to-issue correction exists. The Inventory master is a design source, not an implementation claim.
+
+## Typed core and lifecycle
+
+Inventory controls accepted physical receipt quantities and issue, return and transfer lineage. Costing calculates exact candidates under a named policy; the scoped valuation owner stores valuation layers, issue allocations and correction history. Payables independently qualifies invoice/credit terms and amendment obligations. Accounting selects accounts and period, Ledger Services certifies journal outcome, Banking identifies actual payment. At no point can equal numbers substitute for an owner receipt.
+
+A LotKey is tenant, Book, canonical item/unit and ReceiptLineId plus separate location/transfer lineage. Record exact physical quantities, current revision, cost method, original receipt unit basis, scoped cost-source identities and cuts for effective and observed events. A correction references supplier document revision and exact monetary delta, amount currency, source and lot proof, authorized unit conversions where needed, and immutable computation policy. Do not infer currency from a symbol, stable ItemId by label, or cost from sales price. Only this FIFO selective layer pilot is admitted; unsupported alternate methods and cross-currency corrections need explicit contracts, not fallback. FIFO consumes the oldest qualified eligible layer by admitted receipt sequence and stable lot tie-breaker, not timestamp guessed from import order. Preserve original consumption even if later evidence alters the basis. Validate the sum of issued, retained and any separately evidenced dispositions against eligible receipt units. Reject overlapping or missing lineage. A later return or transfer requires its own effective and observed cut; do not count one slice twice in source/destination or sold/returned.
+
+Possible states: Observed price evidence, Qualified delta candidate, Applied valuation with owner receipt, pending Accounting plan, Posted by Ledger, separately settled by Banking. A failed evaluation may retain original source evidence while refusing mutation. Versioned command includes scoped OperationId, semantic digest, expected lot and correction revisions, exact allocation edges, policy version and source cut. Use native Safe Rust and a durable version fence over affected layers/result/outbox; current inventory projection is not the fence. Replay same source correction through a stable economic identity, not by filename or new command ID. After a possible commit, only original scoped outcome lookup may resolve it; no second correction. Distinct accounting or payable authorities consume their own receipts and never execute authorization implicitly.
+
+## Exact synthetic oracle
+
+| Cut | Quantity of original lot remaining | Historical issued basis USD | Retained carrying basis USD | Total basis of original lot USD |
+|---|---:|---:|---:|---:|
+| C0 qualified receipt: 10 × 2.50 | 10 | 0 | 25 | 25 |
+| C1 qualified issue: 4 × 2.50 | 6 | 10 | 15 | 25 |
+| C2 qualified late amendment: +0.50 per original unit | 6 | 12 adjusted at this cut | 18 adjusted at this cut | 30 |
+
+The exact USD5 amendment: USD2 assigned to four already-issued units, USD3 to six retained. C1 still reads 10 and15. Qty6 remains unchanged through C2. A subsequent qualified issue of one uses USD3 if this adjusted eligible layer qualifies; the *issue* changes physical stock, not the amendment. A matched independent invoice correction can qualify USD5 additional AP; if approved and posted under this fixture, candidate debit COGS USD2, debit Inventory USD3 and credit AP USD5. If a separately verified clearing policy applies choose its proven balancing basis instead of AP, never both. Missing material evidence leaves it unposted; no bank movement. A closed original fiscal period stays intact; approve an eligible period or separate authorized restatement, never a hidden backdate. Keep precise remainders if quantization is needed and route under an explicit deterministic rule; a USD4.99 supplier delta cannot silently become USD5.
+
+## Implementation tickets and gates
+
+1. **Record baseline:** capture legacy valuation DTOs, Costing pure computations, physical stock adjustment protection and existing routes, and preserve old IDs and reports. No dual economic mutation across legacy and pilot.
+2. **Implement traceable layers and exact valuation:** decide stable owner interfaces and amount/units; own physical facts independently, compute components and conserved correction in reviewed slices, and require a Markdown companion for each new Rust source.
+3. **Qualify supplier amendment and posting:** compare stable invoice and receipt lineage, caps, amendment evidence, policy and authorized fiscal cut; verify posted, pending and failed separately. Test concurrent sale, transfer or return with a correction and ensure revision ordering, not timing guesses.
+4. **Add UI, offline and recovery:** allow offline draft with retention and no approved status; reload original identity and current access on reconnect. Restore actual archive bytes and explicit lineage in isolation; preserve both old and revised cuts and their issued report sources.
+5. **Release:** require exact source and artifact digests, synthetic proof by backend, original/new compatibility, no implicit financial or physical effects and rollback preserving authorized historical reads. Skipped runtime tests remain NotRun.

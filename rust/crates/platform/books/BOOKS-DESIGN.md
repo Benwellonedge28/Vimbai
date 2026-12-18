@@ -2128,3 +2128,80 @@ Vimbai Books should allow a person or institution to preserve its entire financi
 Users should be able to carry their Books anywhere, store them anywhere, recover them offline and migrate between environments without surrendering ownership of their information.
 
 Vimbai owns the technology and format specification. Users own their Books, their information and their encryption keys.
+
+
+## TRUST design upgrade: implementation handoff
+
+All 31 explicitly named companion documents are covered. Open component-directory families require exact inventories. Preserve the existing 0/20 runtime acceptance state; Book profile, offline operation admission and durable effects require independent evidence.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 093 implementation handoff reconciliation.** Separate effective profile revision for the same verified subject and new Company Book onboarding for a distinct subject. See [operation contracts](../../../../review/BATCH-093-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-093-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 091 implementation handoff reconciliation.** No automatic movement between Personal and Hustle Book history, data or authority. See [operation contracts](../../../../review/BATCH-091-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-091-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 087 implementation handoff reconciliation.** Restore data inert until current custody and separately authorized activation qualify. See [operation contracts](../../../../review/BATCH-087-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-087-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 085 implementation handoff reconciliation.** Use one approved Book storage and writer; no null-scope fallback or unauthenticated reopen. See [operation contracts](../../../../review/BATCH-085-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-085-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 082 implementation handoff reconciliation.** Household profile scopes a consented shared-cost register without changing general Book or ledger authorities. See [operation contracts](../../../../review/BATCH-082-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-082-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 080 implementation handoff reconciliation.** Attribute accrual receipts, service coverage, supplier and legacy mapping to same paying Book without rewriting archive. See [operation contracts](../../../../review/BATCH-080-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-080-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 079 implementation handoff reconciliation.** Scope employee reimbursement to the paying Book and qualified owner. See [operation contracts](../../../../review/BATCH-079-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-079-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 078 implementation handoff reconciliation.** Apply Book scope on every read, comparison or export; forecasting does not alter the ledger. See [operation contracts](../../../../review/BATCH-078-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-078-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 076 implementation handoff reconciliation.** Authorized projection never changes the original Book; full backups, subsets and target import are first-class separate modes. See [operation contracts](../../../../review/BATCH-076-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-076-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 074 implementation handoff reconciliation.** Use an explicit authorized lease profile and independent entity mapping; role or Book label does not enroll or pay a lease. See [operation contracts](../../../../review/BATCH-074-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-074-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 071 implementation handoff reconciliation.** Consignment remains an optional authorized Book capability; profile status or matching SKU is not owner authority or custody class. See [operation contracts](../../../../review/BATCH-071-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-071-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 068 implementation handoff reconciliation.** Scheduling is an explicit Book capability, not an implicit entitlement or permission inherited from a profile or member label. See [operation contracts](../../../../review/BATCH-068-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-068-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 067 implementation handoff reconciliation.** Enable deposit capability by policy without giving Vimbai custody or auto-collection authority; keep model consumer independent. See [operation contracts](../../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 066 implementation handoff reconciliation.** Company Books keep separate entity identities and independent scopes; shared organization structure does not mirror journals. See [operation contracts](../../../../review/BATCH-066-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-066-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 065 implementation handoff reconciliation.** Community Books can enable restricted contributions independently of legal form; the feature records activity without custody or forced upgrade. See [operation contracts](../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 062 implementation handoff reconciliation.** Capture and expense authority remain consumer independent; prior enrolled offline Books use supported local capture only under an explicit capability. See [operation contracts](../../../../review/BATCH-062-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-062-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 061 implementation handoff reconciliation.** Book data scope and Accounting fiscal authority stay distinct; personal/Hustle day close and Community budget close do not lock the journal. See [operation contracts](../../../../review/BATCH-061-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-061-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 060 implementation handoff reconciliation.** Offer discovery is Book-profile scoped; Personal Basic excludes paid budgeting, analysis and managed cloud, while Hustle commercial terms remain unapproved. See [operation contracts](../../../../review/BATCH-060-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-060-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 058 implementation handoff reconciliation.** Payroll capability is explicit per authorized Book and employer scope; an enabled Book label does not grant payroll or access to employees. See [operation contracts](../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 057 implementation handoff reconciliation.** Distinguish functional, invoice, receipt and display currency; new receipt capability never coerces historic Books or documents. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 056 implementation handoff reconciliation.** Expose the Community project pilot by explicit capability, not organizational label or legal classification; no automatic migration of existing Books. See [operation contracts](../../../../review/BATCH-056-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-056-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** Keep chargeback review within the Book and authorized merchant scope. Do not infer ownership, cross-Book setoff or send outreach from a review action. See [operation contracts](../../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Keep Book sale, drawer cash, mobile provider capture, batch settlement, bank match and posting separate. See [operation contracts](../../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Same-Book supplier advancement does not imply supplier contact, cash custody or debt before owner qualification. Currency, tenant and ownership boundaries survive the entire sequence. See [operation contracts](../../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Distinguish order terms, hold, pick, issue, delivery, invoice, observed payment and posted journal. Order acceptance does not reserve stock. See [operation contracts](../../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** This same-Book transfer profile cannot settle inter-entity movements or change ownership. Keep draft, reservation, custody, receipt and inspection statuses independent. See [operation contracts](../../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Stock count, custody, valuation and journal states must be independently shown per Book and site. A count alone has no stock or financial mutation. See [operation contracts](../../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Purchasing views share existing owners. Order, delivery, acceptance, invoice, AP and payment statuses cannot imply one another. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Hustle return profiles orchestrate existing owners; local drafts have no remote stock, credit, payment or posting effects. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** Personal, Household, Hustle, Community, Sole Trader and Company share the portable format without conflating audience, obligations or ownership. Profile transition or connection to another legal entity is not a same-Book restore. See [operation contracts](../../../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** Month review reads a pre-enrolled Book and never creates a Book. Keep statement, Book, reconciliation and Ledger statuses distinct; support only qualified native-currency projections. See [operation contracts](../../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Report day/shift summaries against explicit scoped cuts. Enrolled local capability can keep pending review offline, but receipt and authorized current ownership are essential before finalization. This is not remote Book creation. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** First Hustle profile assumes an already admitted Book and device; sale capture offline is distinct from offline Book creation. Maintain Book identity, scope, profile and qualified proof as separate requirements. See [operation contracts](../../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** Keep Book identity, profile, security scope, original operation references and historical data independent through move, export, restore or profile change. A profile migration is not a new legal entity or new Book writer by implication; only qualified profile-specific proofs enable write. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 107 reconciliation.** Use explicit source and membership evidence for selection, invitations, creation and organizational placement; legacy fallback is presentation only. See [depth review](../../../../review/BATCH-107-MOBILE-IMPLEMENTATION-PACKET.md).

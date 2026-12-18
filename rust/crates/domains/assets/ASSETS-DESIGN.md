@@ -1403,3 +1403,18 @@ One asset identity. Multiple measurement bases. One authoritative financial ledg
 The proposed expansion is substantial, but it strengthens the existing `vimbai_assets` crate rather than replacing it with a separate engine.
 
 The repository directory, manifest and selected source portions were inspected at the pinned commit. A complete source audit, cross-crate reconciliation and verification of repository documentation rules remain necessary before this design can be declared D4-ready or used as a frozen implementation specification. No repository files were modified.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 083 implementation handoff reconciliation.** Salvage or depreciation state cannot determine physical availability or retirement. See [operation contracts](../../../../review/BATCH-083-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-083-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 074 implementation handoff reconciliation.** Right-of-use asset adjustments and physical disposition must be qualified independently of liability amortization or modified lease terms. See [operation contracts](../../../../review/BATCH-074-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-074-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 059 implementation handoff reconciliation.** Retain legacy salvage status in the compatibility view; new physical disposition requires independent evidence. See [operation contracts](../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 114 reconciliation.** Keep procurement evidence, physical receipt, custody and commissioning separate from model calculations and posting. See [depth review](../../../../review/BATCH-114-PURCHASE-PAYABLES-PACKET.md).

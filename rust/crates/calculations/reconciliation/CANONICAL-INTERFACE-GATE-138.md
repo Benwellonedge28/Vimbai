@@ -14,3 +14,10 @@ Financial Math, Valuation, Statistics, Actuarial, Calendar, Market Data and Unit
 | Market observations/units | design only | Blocked |
 
 Retain all existing implementations and interfaces until replacement is verified. No Common changes, no local duplicate fallback, no retirement. Verify current same-commit inventory, public exports, feature flags, error/precision contracts, independent fixtures and consumer graph before migration. All 300 findings remain open. No tests run.
+
+
+## TRUST design upgrade: implementation handoff
+
+Vimbai Common owns exact value and unit semantics. Calculations remains consumer-independent and pure; no calculation result establishes ledger posting, payment or policy approval.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.

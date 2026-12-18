@@ -1,0 +1,5 @@
+# Fiscal close acceptance method
+
+168 authored operation contracts, 1,512 derived synthetic variants, all NotRun. Start with the C1–C4 fixture in the [handoff](BATCH-061-FISCAL-CLOSE-HANDOFF.md). For each case record backend/version, source and artifact digests, policy and scopes, exact cuts, initial and final data, evidence IDs, failure class and negative effects. Document qualification is not app/runtime testing. A skipped check is NotRun, an unavailable owner is Blocked, a mismatch is Fail, and Pass requires observation. Use NotApplicable only with reviewed rationale, never as Pass.
+
+Check a numerical tie with missing lineage, one mandatory owner absent, and signed no-activity as distinct cases. Run both orderings of simultaneous close and append using synthetic evidence, then lose the result reply without changing its identity. For report edition tests recompute exact bytes digest, compare metadata separately, and prove that current R2 pointer does not alter R1 bytes. Operate only on fixtures; no real books closed, filed or distributed.

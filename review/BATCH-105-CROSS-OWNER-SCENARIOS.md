@@ -1,0 +1,10 @@
+# Cross-owner cutover acceptance
+
+The six cases below are specified, **NotRun**. Check durable state on independent read connections, and assert exact no-effect boundaries.
+
+1. **Fail before manifest close.** Export complete lines for two records but withhold the end-of-kind marker for the final required family. Attempt verification. Both target route and authoritative writes remain disabled; retrying same cut may complete only once the evidence covers all expected families.
+2. **Unknown chunk commit.** Stage chunk C with two ordered rows under move M, then interrupt its acknowledgment after store commit. Resume M/C with the same digest and query its stored outcome; no third row or replacement chunk is written. Reuse the same chunk with a changed row and assert conflict.
+3. **Migrated cash book parity with distinct bases.** A book holds posted USD100 and pending USD20. Verify posted-only report is USD100 and stored view USD120 on both sides when that is the source model. Delete only pending evidence in the staging copy; compare fails even though posted totals remain equal.
+4. **Protection survives restore.** Target has a copied user reference, expired hosted session, consumed recovery record and staged operation from a formerly enrolled device. Verify restore leaves session inactive, consumption retained and old device denied without disclosing earlier protected outcome. Independently authorize current reauthentication and admission; no migrated grant or posting implied.
+5. **Final cut advances.** Verified scope has final observed cut 100. Commit a source effect at 101 before compare-and-swap. Activation fails; route remains source and target never admits traffic under receipt 100. Cover 101 or take a new authorized quiescent cut before trying again.
+6. **No destructive rewind.** Activation fences old authority and new target admits a journal at 102. Simulate operational degradation. Recovery must hold or roll forward with 102 retained, not route to an old-source copy ending at 101. Independent read verifies balances and 102 receipt before resuming writes.

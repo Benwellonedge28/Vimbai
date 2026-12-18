@@ -1799,3 +1799,30 @@ Preserve percentage versus decimal rate semantics, route names, JSON contracts, 
 - rust/crates/adapters/gateway/Cargo.toml
 
 These are candidates only; inspect dependency declarations, aliases, features and actual call sites before assigning consumer edges. Continue inventory from saved context, then inspect dispatch and lockfile. No retirement authorised, no code changes, no tests executed, 0/300 findings closed. All existing interfaces remain protected.
+
+
+## TRUST design upgrade: implementation handoff
+
+Vimbai Common owns exact value and unit semantics. Calculations remains consumer-independent and pure; no calculation result establishes ledger posting, payment or policy approval.
+
+See [repository adoption and verification](../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 100 reconciliation.** Keep existing response shapes and scalar semantics until versioned replacement qualifies independently. Placeholder forecasts or fixed FX are not authoritative evidence. See [xtask companion coverage](../../../review/BATCH-100-CALCULATIONS-COVERAGE.md).
+
+**Batch 099 reconciliation.** Keep existing response shapes and scalar semantics until versioned replacement qualifies independently. Placeholder forecasts or fixed FX are not authoritative evidence. See [xtask companion coverage](../../../review/BATCH-099-CALCULATIONS-COVERAGE.md).
+
+**Batch 098 reconciliation.** Keep existing response shapes and scalar semantics until versioned replacement qualifies independently. Placeholder forecasts or fixed FX are not authoritative evidence. See [xtask companion coverage](../../../review/BATCH-098-CALCULATIONS-COVERAGE.md).
+
+**Batch 097 reconciliation.** Keep existing response shapes and scalar semantics until versioned replacement qualifies independently. Placeholder forecasts or fixed FX are not authoritative evidence. See [xtask companion coverage](../../../review/BATCH-097-CALCULATIONS-COVERAGE.md).
+
+**Batch 096 reconciliation.** Keep existing response shapes and scalar semantics until versioned replacement qualifies independently. Placeholder forecasts or fixed FX are not authoritative evidence. See [xtask companion coverage](../../../review/BATCH-096-CALCULATIONS-COVERAGE.md).
+
+**Batch 082 implementation handoff reconciliation.** Exact frozen shares sum to recognized merchant cost; payer self-share does not create a settlement. See [operation contracts](../../../review/BATCH-082-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-082-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 081 implementation handoff reconciliation.** Allocate exact minor units with pinned deterministic earliest-period remainder in the synthetic USD profile. See [operation contracts](../../../review/BATCH-081-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-081-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 078 implementation handoff reconciliation.** Reduce immutable exact inputs only; blocked currency conversion does not erase native balances. See [operation contracts](../../../review/BATCH-078-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-078-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 103 reconciliation.** Preserve legacy float and synthetic results; require scoped exact input, budget, method revision and explicit rounding for qualified calculations. See [depth review](../../../review/BATCH-103-NUMERICAL-EVIDENCE-PACKET.md).
+
+**Batch 115 reconciliation.** Separate illustrative payroll, pension and tax defaults from explicitly scoped qualified policy and pure exact candidate evidence. See [depth review](../../../review/BATCH-115-PAYROLL-REIMBURSEMENT-PACKET.md).

@@ -1,0 +1,5 @@
+# Own-account transfer acceptance
+
+168 authored operations and 1,512 derived synthetic variants, all NotRun. Use C0–C2 in the [handoff](BATCH-070-OWN-ACCOUNT-FX-TRANSFERS-HANDOFF.md). Capture exact evidence scope, both account/currency roles, statement line identities, sign, observed and value times, rate version, fee proof and fiscal cut, original operation results, and independent forbidden-effect evidence. Blocked means required evidence missing, Fail an observed mismatch, Pass requires observation and skipped remains NotRun. Review any inapplicable variants without counting them as Pass.
+
+Test actual USD122 out with EUR100 in measured USD120 at qualified rate, only USD2 separately evidenced fee and no second debit. Also run missing fee, stale rate, another Book, source-only, destination-first, partial destination, duplicate imported credit, interrupted pairing, and known posted clearing versus unqualified provider receipt. Do not move money or post a live entry. ZIP validation does not execute these cases.

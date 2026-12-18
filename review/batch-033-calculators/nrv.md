@@ -1,0 +1,15 @@
+# nrv: calculation API compatibility
+
+**Area:** Asset calculations. **Status:** Proposed / NotRun.  
+**Pinned registry:** [key and binding](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/api-server/src/lib.rs#L562), Git blob `e654ed22a77406518cdd6a31a0729fa9aa99561d`. Registry uses an adapter expression. Consult the registered adapter for the admitted data representation.
+
+## Declared surface
+
+Generic: `POST /calc/nrv`; discovery: `GET /calculators`. Compatibility aliases: None in the checked literal published-route inventory.  
+The API shapes inputs according to the [observed merger](../batch-033-transport/BODY-OBJECT-PRECEDENCE.md). The HTTP boundary and implementation of the calculator are separate sources; this contract documents the former only.
+
+## Acceptance and authority
+
+Use exact owned quantity/value, explicit useful-life/valuation method and cost cut. Finance estimates do not change physical state or commit journals. Prove equivalent JSON decoding and result/error classification across the existing serialization seam.
+
+Compare a qualified synthetic case and expected refusal with the registered delegate under the same normalized input, named policy/version, numeric carrier and effective date. Verify exact error class and no inferred external, ledger, policy or custody effect. For each registered alias compare equivalent authorized input on the assembled API; different method names are not silently assumed interchangeable. Safe Rust only. No exact generic-route fixture was identified in the selected source files; design a scoped synthetic comparison.

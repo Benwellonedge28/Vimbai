@@ -88,3 +88,9 @@ Modified Business Source License 1.1 (BSL 1.1, no conversion period)
 ## Contact
 
 For questions or support, please contact Samuel Mukandara.
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.

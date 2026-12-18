@@ -1,0 +1,77 @@
+# liquidity-shortfall
+
+**Authored operation contract; synthetic; NotRun.** Mode: read. [Acceptance method](../../BATCH-044-ACCEPTANCE-METHOD.md) · [Pinned source proof](../../BATCH-044-SOURCE-TRACE.md).
+
+**Design owners:** [CATALOGUE-DESIGN.md](../../../rust/crates/domains/catalogue/CATALOGUE-DESIGN.md) · [INVENTORY-DESIGN.md](../../../rust/crates/domains/inventory/INVENTORY-DESIGN.md) · [COSTING-DESIGN.md](../../../rust/crates/domains/costing/COSTING-DESIGN.md). **Current source reference:** [invoices.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/invoicing/src/invoices.rs) · [pos.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/payments/src/pos.rs).
+
+## Control fixture
+
+**Prestate, input and action:** Settled available ZWG 7, pending ZWG 8, planned supplier expense 9
+
+**Qualified owner output or exact delta:** Advisory gap 2 under settled-only policy; 8 remains pending
+
+**Independent witness and forbidden effect:** Proof at common cut; no inferred financing or payout.
+
+## Cases
+
+Each named control is evaluated against this operation, not copied as an executed result. Use one fresh fixture per variant and preserve this operation’s independent witness.
+
+### B044-stock-liquidity-shortfall-01 · baseline
+
+**Fixture variation:** Run the exact given seed through the selected admitted profile. No second fault is applied.
+
+**Required distinction:** Observe the seed qualified outcome and exact owner delta (or explicit refusal). The independent witness must agree and the stated forbidden effect must not occur.
+
+### B044-stock-liquidity-shortfall-02 · scope
+
+**Fixture variation:** Change only the requested target to a structurally similar identifier in a different unauthorized scope; keep the original actor and purpose.
+
+**Required distinction:** Before protected lookup or handoff, refuse safely. Leave the original scope state untouched, reveal no foreign object existence or metadata, and show no downstream protected call.
+
+### B044-stock-liquidity-shortfall-03 · current-authority
+
+**Fixture variation:** Let the otherwise admitted grant or deployment approval become stale after preparation and before the next admission/publication boundary; the input body is intact.
+
+**Required distinction:** Prove the current authority fence stops that new action or publication. Existing authorized immutable history is unchanged; success of an older preparation is not new approval.
+
+### B044-stock-liquidity-shortfall-04 · contract-version
+
+**Fixture variation:** Keep right scope and context but use an unsupported required semantic version or incompatible expected generation at the operation boundary.
+
+**Required distinction:** Explicitly refuse unsupported new action with no coerced meaning. Preserve documented old read-only compatibility where separately qualified; do not adopt candidate state or expose protected values.
+
+### B044-stock-liquidity-shortfall-05 · same-read-pinned
+
+**Fixture variation:** Repeat the same admitted scoped query at the same snapshot, then record a permissible later source event separately. Keep the original source cut.
+
+**Required distinction:** Repeat yields the same qualified old-cut meaning and scope, excluding the later fact. No protected business write or reservation from either read.
+
+### B044-stock-liquidity-shortfall-06 · changed-query
+
+**Fixture variation:** Change a query-affecting bound, object, requested field set, or order while presenting any prior retained cursor, cache entry or source witness.
+
+**Required distinction:** Require fresh authorized query context, not former proof misapplied to changed semantics. Refuse a stale cursor where applicable; do not widen disclosure or change owner state.
+
+### B044-stock-liquidity-shortfall-07 · interrupt
+
+**Fixture variation:** Stop the read or stream after qualified start but before terminal projection/coverage evidence, then resume in a fresh client at the same admitted cut if supported.
+
+**Required distinction:** No complete marker is emitted for partial output. Resume uses the verified exact cut when declared; otherwise unavailable. No business write or hidden alternate-scope retry.
+
+### B044-stock-liquidity-shortfall-08 · missing-proof
+
+**Fixture variation:** Withhold required original source extent, freshness proof, current protected scope or independent authority readback used by the seed, holding presentation data constant.
+
+**Required distinction:** Only report proven subset with explicit coverage or refuse. Never substitute zero, default authority, false negative or complete status; no effectful lookup.
+
+### B044-stock-liquidity-shortfall-09 · carrier-roundtrip
+
+**Fixture variation:** Represent the same seed operation across each declared compatible old/new carrier; retain exact roles and typed fields, distinguishing absent, null, zero or unknown where admitted.
+
+**Required distinction:** Preserve rights, typed meaning, stable IDs, roles and exact values or refuse unsupported required fields. Compare independent owner interpretation, not just pretty JSON, UI format, status or byte size.
+
+### B044-stock-liquidity-shortfall-10 · safe-observation
+
+**Fixture variation:** Collect standard diagnosis and user-visible result under approved audience, including a synthetic sensitive marker in the restricted input and an unqualified prior-generation observation.
+
+**Required distinction:** Retain safe correlation and separate provenance without revealing restricted input or foreign scope. Unqualified observation does not change authority, count as an independent witness, or turn NotRun into a pass.

@@ -2584,3 +2584,32 @@ Its fundamental responsibilities must remain distinct:
 
 Invoicing owns commercial billing obligations. Accounting owns financial recognition. Ledger Core owns financial transaction integrity.
 
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 092 implementation handoff reconciliation.** Preserve legacy paid response while distinguishing it from a verified durable receivable application. See [operation contracts](../../../../review/BATCH-092-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-092-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 075 implementation handoff reconciliation.** Generate only scoped USD14 draft basis for seven qualified units at approved terms; no invoice issue from proof alone. See [operation contracts](../../../../review/BATCH-075-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-075-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 068 implementation handoff reconciliation.** Recurring generation creates one immutable basis per draft slot, while issue and assigned invoice number require separate owner admission. See [operation contracts](../../../../review/BATCH-068-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-068-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 067 implementation handoff reconciliation.** The original issued face amount is immutable; apply a verified advance to a separately eligible AR item without reducing invoice face or issuing another payment. See [operation contracts](../../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 060 implementation handoff reconciliation.** Keep pinned subscription billing DTOs and previews as compatibility surfaces; a locally stored active label is not evidence of provider payment or managed feature grant. See [operation contracts](../../../../review/BATCH-060-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-060-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 057 implementation handoff reconciliation.** Keep the issued invoice currency, amount and version immutable; qualifying application is a separately traceable AR event. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Tender coverage alone does not issue a document or qualify collection/receivable change. Preserve original sale/invoice gross independently from fee. See [operation contracts](../../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Distinguish issued source quantity and eligible invoice draft. Proposed immutable issuance with exact scope does not alter independently characterized legacy document statuses. See [operation contracts](../../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** When representing supplier bill evidence, retain original issuer/scope/number and revisions without remapping acceptance to customer invoice issuance. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Retain pinned legacy void and status interfaces. Proposed immutable issued notes are independently authorized and source-linked, not cash settlement. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 113 reconciliation.** Issuance, exact revised discounts, receipt application and customer obligation proof are separate and versioned. See [depth review](../../../../review/BATCH-113-SALE-STOCK-RECEIVABLES-PACKET.md).

@@ -1,0 +1,7 @@
+# Qualification order (all NotRun)
+
+1. **Owner and API:** Match both source baselines with the exact candidate profile, then record the qualified callable interface, feature, authoritative producer and expected/unsupported contract. Missing or design-only owner interfaces block forwarding.
+2. **Independent parity:** Freeze known legacy behavior and independent expected verified behavior separately. Reconcile exact inputs, exceptions, representation, rounding and numerical bounds. An intended correction needs approval and historical replay evidence, not a synthetic parity pass.
+3. **Route and consumer transition:** Qualify every in-scope direct and transitive consumer for the exact feature/target and scoped effect boundary. Keep trigger and dispatch separate from disclosure and durable outcome. Nominate one authority without a weaker fallback.
+4. **Protected writer qualification:** Observe admitted/denied ingress, exact backend profile, atomic before/after state, and original receipt recovery after uncertain acknowledgment. Confirm no extra accepted effect from retry.
+5. **Migration and retirement:** Compare complete scoped identities (not only counts), independent recovery checkpoint and rollback compatibility before cutover. Preserve the legacy source/read path until accountable owner review independently verifies all transitions. Original TRUST ZIP and governing Security contract remain unresolved prerequisites.

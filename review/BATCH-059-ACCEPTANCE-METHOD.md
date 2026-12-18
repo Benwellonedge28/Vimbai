@@ -1,0 +1,5 @@
+# Fixed-asset disposal acceptance method
+
+This package registers 168 authored operations and 1,512 derived synthetic variants; all are NotRun. Use exact A0–A3 examples and alternative branches in the [handoff](BATCH-059-FIXED-ASSET-DISPOSAL-HANDOFF.md). Record input revision vector, source/build digest, actor scope, operation and captured evidence receipts, final state, forbidden effects and fixtures. A policy-blocked, skipped or unmatched branch is not Pass. Review NotApplicable separately. Queries use fixed cuts and assert no writes; amount-free conditions use missing or mismatched required references rather than new money. A verified archive and internal links do not certify application execution.
+
+Run legacy and pilot side by side with inert fixture data. In particular: test legacy disposed at salvage and pilot physical status unchanged; prove a nested journal with posted label does not substitute for the Ledger result; place the same USD380 against a foreign case; observe a real synthetic credit after a qualified sale cut, not before; exercise same-op replay and closed-period denial. No actual trade, cash transfer or external communication.

@@ -1,0 +1,16 @@
+# Batch 084: implementation order and evidence handoff
+
+This is a design-only portfolio audit, not a runtime or full feature-parity certification. Start with one vertical Hustle slice, not parallel modifications to every master. The [portfolio register](BATCH-084-PORTFOLIO-INDEX.md) maps archived Markdown by batch and the [gate register](BATCH-084-GATE-CONTRACTS.md) distinguishes implementation tasks from acceptance evidence.
+
+| Wave | Responsible owners | Implementation deliverable | Exit proof |
+|---|---|---|---|
+| W0 | Platform build and domain reviewers | Pin Git commit and exact ZIP; build the changed-path/companion map; record existing API response fixtures and any missing source paths | Full commit and artifact identities; explicit affected paths; observed/proposed flags verified |
+| W1 | Books, Tenancy, Access Control, Documents | Establish one Book scope and authorization, durable local provisional record and restricted receipt evidence | Existing Book behaviors preserved; deny/no-leak checks; scoped fixture passes |
+| W2 | Client runtime and Offline Sync | Restart an isolated synthetic offline Hustle sale, retain USD12.34 exactly and original durable operation ID; synchronize under current authority | Cold restart, disconnected behavior, sync replay and changed-digest conflict receipts from the exact candidate |
+| W3 | Accounting, Ledger Services, Ledger Core | Add protected independently approved posting; preserve distinction between outside tender, transport ACK and posted outcome | Known success, unknown-after-commit resolution, exact-cent and same-scope/no-transfer proofs |
+| W4 | Data and Release | Run legacy/new dual readers, schema fencing and isolated restore; pin tested artifact and hold until independently observed proof arrives | API parity, retained IDs/history, restore integrity and migration-safe rollback or roll-forward |
+| W5 | Domain owners | Tackle dependent slices using the same proof pattern: reporting/export, accrual, prepaid schedules, reimbursement, Household and Maintenance | Scenario-specific mandatory tests, owner evidence, no generic reuse of W2/W3 results |
+
+Start W1/W2 from [Hustle offline handoff](BATCH-044-HUSTLE-FIRST-HANDOFF.md), W3 from its own posting dependencies and the same fixture, and W4 from [release qualification](BATCH-077-RELEASE-QUALIFICATION-HANDOFF.md). For higher-risk or separate effects, use [accrual and reversal](BATCH-080-ACCRUAL-REVERSAL-HANDOFF.md), [prepaid service](BATCH-081-PREPAID-SERVICE-HANDOFF.md) and [portable Book](BATCH-047-PORTABLE-BOOK-HANDOFF.md). These are design sources; no evidence that their targets ran. If an exact file or dependency is not yet established, list it as proposed or blocked rather than letting an implementer guess it.
+
+For each candidate package record: repository/base commit, exact changed paths and per-file contracts, scope and capability flags, baseline behavior fixture IDs, prerequisite and owning component, typed inputs and outcomes, explicit forbidden effects, migration and rollback decision, test IDs and artifact digests, current evidence status. Safe Rust is mandatory in all first-party Rust compilation units. Do not publish a global readiness claim from one scoped successful route.

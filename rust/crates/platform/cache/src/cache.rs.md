@@ -1,0 +1,21 @@
+# cache.rs design contract
+
+**Contract:** TRUST8-129 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
+
+**Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/cache/src/cache.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.
+
+## Owned behavior
+
+Key authorized projections by exact scope and source/policy revision; cache never authorizes.
+
+## Boundary and compatibility
+
+The named service owns its own evidence and orchestration only; no new payment custody, permission, or ledger authority. Preserve existing exported meaning and accepted data during implementation. Check pinned behavior and consumer fixtures before altering any compatibility interface. Proposed outcome names are semantic labels, not new public Rust or wire types. Implement in Safe Rust with qualified dependency contracts; no claim about the current transitive dependency closure.
+
+## Failure and recovery
+
+CacheScopeOrRevisionMismatch gives no qualified hit. Distinguish operation failure from unknown effect after handoff; when relevant, resolve exact original scoped intent and durable receipt without reissuing under a new identity.
+
+## Acceptance fixture TRUST8-129-A1
+
+Change policy revision while key display same and no prior projection leaks. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.

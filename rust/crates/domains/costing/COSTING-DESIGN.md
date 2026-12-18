@@ -4204,3 +4204,40 @@ Strengthen their separation.
 | Intelligence                 | How can costs and resource efficiency be improved?         |
 
 Vimbai Costing shall become universal, continuous, exact, historically reproducible and independently verifiable cost management infrastructure, capable of costing anything that consumes economic resources, from an individual household activity to the operations of an entire sovereign government, without duplicating Accounting, Ledger Core, Cost Accounting calculations or any other authoritative Vimbai crate.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 098 reconciliation.** Keep independent cost evidence and verified accounting effects separate from float estimates, costing recommendations and calculation compatibility defaults. See [xtask companion coverage](../../../../review/BATCH-098-CALCULATIONS-COVERAGE.md).
+
+**Batch 090 implementation handoff reconciliation.** Use verified original allocation for eligible recovery; do not assume all returned units are saleable. See [operation contracts](../../../../review/BATCH-090-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-090-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 089 implementation handoff reconciliation.** Qualify USD5.75 from independent source layer evidence; pricing alone cannot establish cost. See [operation contracts](../../../../review/BATCH-089-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-089-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 083 implementation handoff reconciliation.** Qualify parts and labor independently; the maintenance order does not become another costing job. See [operation contracts](../../../../review/BATCH-083-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-083-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 069 implementation handoff reconciliation.** Delegate exact numerical treatment under explicit synthetic allocation policy; keep immutable inputs, direct and overhead components, and independent approval stages. See [operation contracts](../../../../review/BATCH-069-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-069-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 064 implementation handoff reconciliation.** Reuse exact component and apportionment contracts without making Costing authoritative for physical movements or financial posting. See [operation contracts](../../../../review/BATCH-064-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-064-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Confirm original stock issue layer provenance and exact eligible costs separately from selling price, invoice and recognized COGS. See [operation contracts](../../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Same-Book relocation preserves original source cost layer and native currency when proven. Lost evidence does not justify new valuation or use of average or latest replacement price. See [operation contracts](../../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Qualify distinct original cost evidence before using exact USD5 in the fixture. Stock adjustment amount is not derived from latest selling price or inferred from quantity. See [operation contracts](../../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Split valuation by independently qualified receipt lots, exact basis, versioned freight and discounts. Unknown components never default to zero. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Qualified cost recovery references exact original issue layer; missing original cost stays incomplete. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Daily margin uses separately approved compatible sales and cost source coverage; gross and separately adjusted measures cannot be conflated. Missing layer cost, incomplete shipment and unknown exchange rate do not become zero. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** Preserve cost-layer source, exact accepted quantities, effective basis and partial coverage. A sale price, supplier proposal or physical quantity alone is not a qualified cost or Ledger posting. See [operation contracts](../../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** Require exact source layer, amounts, currencies and residual assignment before cost migration. Quantity parity without historical cost receipt or qualified policy is only quantity evidence. Changed costing method cannot rewrite old posted results. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 113 reconciliation.** Qualify COGS and stock valuation by exact admitted owner cut and original layer evidence, not prices or takings alone. See [depth review](../../../../review/BATCH-113-SALE-STOCK-RECEIVABLES-PACKET.md).

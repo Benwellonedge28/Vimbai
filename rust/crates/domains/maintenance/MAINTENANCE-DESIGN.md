@@ -4148,3 +4148,16 @@ The proposed independent Maintenance crate is architecturally justified because 
 However, the complete neighbouring design documents and existing consumers must still be audited before approving implementation. The directory structure, package name, interfaces and event definitions above are proposed additions, not existing repository features.
 
 The intended result is one universal Maintenance and Reliability Management infrastructure capable of maintaining anything from a household solar installation to an international industrial network, with continuous financial integration, offline operation, concurrency, resilience, independent verification and no duplication of existing financial authorities.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 083 implementation handoff reconciliation.** Verified exact usage across meter epochs gates one due cycle; unqualified evidence is Unknown. See [operation contracts](../../../../review/BATCH-083-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-083-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 069 implementation handoff reconciliation.** Maintenance retains equipment/work order authority; completing service does not certify production yield or approved job costs. See [operation contracts](../../../../review/BATCH-069-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-069-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 059 implementation handoff reconciliation.** A work order closure, last maintenance date or inspection alone does not retire the asset or change carrying value. See [operation contracts](../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.

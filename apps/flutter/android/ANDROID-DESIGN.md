@@ -2588,3 +2588,38 @@ The proposed Kotlin modules, native integration boundaries, Gradle conventions a
 Before implementation, the existing Flutter plugins, Rust runtime, FFI interfaces, database adapters and repository governance must be reconciled with this design.
 
 The immediate priority is to secure the existing Android release configuration, establish the authoritative Rust integration boundary, and verify offline financial operation before expanding optional native capabilities.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 085 implementation handoff reconciliation.** Separate Flutter custody and cold restart verification from Android host assumptions; preserve cents and IDs. See [operation contracts](../../../review/BATCH-085-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-085-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** Restart may recover scoped evidence drafts without submitting disputes, moving money, creating Books or resolving missing owner proof. See [operation contracts](../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Restart preserves scoped pending states without asserting capture, settlement or Ledger effects; no offline Book creation. See [operation contracts](../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Restart can recover encrypted provisional application only; require original owner readback before any replay and do not create Books offline. See [operation contracts](../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Recover the encrypted pending intent and original outcome across process restart. Do not repeat stock issue or create a Book offline. See [operation contracts](../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Reopened staged dispatch or receipt is still pending until original owner outcome resolves; no stock authority from device cache restoration. See [operation contracts](../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Resume blind count intents across process death without exposing prior totals or replaying committed adjustments. See [operation contracts](../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Resume pending evidence after process restart without re-admitting a consumed receipt or inferring that an external payment occurred. See [operation contracts](../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Kill/relaunch recovers enrolled pending intent without repeating accepted work, creating Books offline, or assuming receipt. See [operation contracts](../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** Exercise kill/relaunch at every durable handoff boundary. Staged inspection cannot restore device authorization or imply offline creation works. See [operation contracts](../../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** Restart and managed restore may recover an enrolled draft; they cannot assert settlement, signoff or current authorization. See [operation contracts](../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Kill/reopen recovery may restore a pending encrypted draft only after verified custody and stable scope. It must not create a second approved day-close or make a partial accepted state appear complete. See [operation contracts](../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** Verify durable encrypted staging before reopening a claim after process death. A restart, unlocked UI or verified key handle does not imply server acceptance; preserve scoped custody and avoid a second Book writer. See [operation contracts](../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** Verify stored encrypted artifact scope and readable format separately from owner approval for active writing. Device restart or process kill does not finish partial stages or change an original intent identity. Old readers and old writers have independent qualification gates. [Implementation gates](../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.

@@ -1,0 +1,3 @@
+# Batch 047 acceptance method
+
+Each authored operation has one control outcome plus eight independent perturbation checks. For a read, verify zero writes; for a mutation, compare actual durable state and phase. Scope each variation to that contract's decisive proof or input rather than introducing unrelated fields. Inactive target, rejected import, unavailable source, absent pending payload and unresolved owner try are separate states. Witness artifacts must use synthetic data without real Book credentials, balances or customer material. All cases NotRun. Use Blocked for a missing required owner or environment, Failed for observed mismatch, Pass only on independent runtime evidence. Case counts are derived coverage, not separately authored contracts.

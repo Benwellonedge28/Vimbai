@@ -3505,3 +3505,70 @@ The proposed directory structure and additional protocol integrations are archit
 Ultimately, Vimbai Events should become the communication backbone of Vimbai, supporting everything from a single transaction on an offline mobile device to billions of financial and operational events across independent distributed organisations.
 
 Ledger Core preserves financial truth. Events distributes that truth. Workflow coordinates the response. Automation determines when work should begin. Runtime provides the infrastructure that keeps everything operating.
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 076 implementation handoff reconciliation.** Export ready, privately available, downloaded and read-only opened are different states; none implies external sharing, merge or sync. See [operation contracts](../../../../review/BATCH-076-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-076-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 075 implementation handoff reconciliation.** Physical proof and communication delivery are distinct; only authorized owner commits emit immutable event IDs and no redelivery repeats effects. See [operation contracts](../../../../review/BATCH-075-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-075-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 074 implementation handoff reconciliation.** Contract schedules, payments, amendments and posted carrying changes are separate owner events; retries are not new payments. See [operation contracts](../../../../review/BATCH-074-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-074-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 073 implementation handoff reconciliation.** Separate estimate, qualified Accounting and Ledger decisions, owner application, and bank recovery observations in versioned events. See [operation contracts](../../../../review/BATCH-073-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-073-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 072 implementation handoff reconciliation.** Import, observed bank state and reconciliation have separate event semantics; repeated delivery cannot create another transaction or journal. See [operation contracts](../../../../review/BATCH-072-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-072-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 071 implementation handoff reconciliation.** Publish custody, sale, amount qualification and remittance as separate immutable owner events; replay does not move stock or money. See [operation contracts](../../../../review/BATCH-071-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-071-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 070 implementation handoff reconciliation.** Publication of a transfer pair, fee classification or posted result uses distinct owner events and cannot initiate an exchange or cash transfer. See [operation contracts](../../../../review/BATCH-070-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-070-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 069 implementation handoff reconciliation.** Release, issue, inspection, costing and posting are distinct event families; redelivery does not create another owner effect. See [operation contracts](../../../../review/BATCH-069-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-069-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 068 implementation handoff reconciliation.** Keep delivery ACK, occurrence resolution, draft creation, invoice issuance and externally confirmed effects distinct. See [operation contracts](../../../../review/BATCH-068-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-068-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 067 implementation handoff reconciliation.** Advance admission, application, refund observation and Ledger result are distinct durable owner events; redelivery does not trigger cash. See [operation contracts](../../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 066 implementation handoff reconciliation.** Book-owner facts and group projection are different event families; no remote posting or duplicate effects on redelivery. See [operation contracts](../../../../review/BATCH-066-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-066-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 065 implementation handoff reconciliation.** Pledge, receipt match, eligible use and acknowledgment are distinct owner events. Redelivery does not imply settlement, release or send. See [operation contracts](../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 064 implementation handoff reconciliation.** Price amendments and valuation applications are not stock movements or paid invoices; publish each owner effect once after admission. See [operation contracts](../../../../review/BATCH-064-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-064-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 063 implementation handoff reconciliation.** Distinguish migration backfill and actual forward source activity; do not trigger normal payment or invoice side effects during replay. See [operation contracts](../../../../review/BATCH-063-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-063-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 061 implementation handoff reconciliation.** Publish close, adjustment and issue as different owner facts with stable event identities; transport receipt does not establish financial commit. See [operation contracts](../../../../review/BATCH-061-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-061-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 059 implementation handoff reconciliation.** Publish only after owning commits with distinct operation IDs, so retirement, posting and payment consumers remain independent. See [operation contracts](../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 058 implementation handoff reconciliation.** Publish minimal references after eligible owner commits and deduplicate original and corrective operation IDs. See [operation contracts](../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 057 implementation handoff reconciliation.** Receipt, valuation, open-item application and posting each have an owner identity and immutable allowed transitions. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 056 implementation handoff reconciliation.** Budget owner outbox publishes only applied revisions. Duplicate delivery must not consume a second hold or claim durable settlement. See [operation contracts](../../../../review/BATCH-056-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-056-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 055 implementation handoff reconciliation.** Maintain provider event ordering versus arrival separately. Historic events cannot downgrade a qualified outcome or authorize cash, stock or journal effects. See [operation contracts](../../../../review/BATCH-055-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-055-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 054 implementation handoff reconciliation.** Messages and callbacks are separately retained transport provenance; consumer dedup and qualified owner proof govern actual state changes. See [operation contracts](../../../../review/BATCH-054-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-054-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 052 implementation handoff reconciliation.** Keep pickup/dispatch/delivery observations separate from admitted Inventory issues and invoices. Events cannot advance source state without owner qualification. See [operation contracts](../../../../review/BATCH-052-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-052-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 051 implementation handoff reconciliation.** Carrier milestones and UI notifications are observations, not Inventory receipts. Resumes and replay do not duplicate admitted movement. See [operation contracts](../../../../review/BATCH-051-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-051-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** Stock-related events may carry qualified observation references, never replace movement or Ledger receipt. Restore does not automatically redispatch. See [operation contracts](../../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 047 implementation handoff reconciliation.** Retain qualified historic event lineage without replaying external deliveries or applying current authority from archived event notifications. See [operation contracts](../../../../review/BATCH-047-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-047-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 045 implementation handoff reconciliation.** Publish close fact only from independently approved authoritative receipt. Observed deliveries and checkpoints do not certify closure, disclosure or Ledger posting. Corrections link without rewriting history. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 044 implementation handoff reconciliation.** A committed producer event and scoped delivery/checkpoint are distinct. Replay cannot re-execute the sale, make a provisional result posted or authorize broader projection. See [operation contracts](../../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 043 compatibility and cutover reconciliation.** Event schema and delivery profile can migrate independently; maintain original receipt/sequence and separate authorised projections. Missing row behind bounded legacy reads is not absence. No implicit advancement of owner frontier from transport completion. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+**Batch 042 reconciliation.** Added 31 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Distinguish delivery or list observations from committed business facts. Preserve legacy response shape and coverage limits without overstating completeness. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
+
+**Batch 111 reconciliation.** Keep persisted event, attempt, observed transport and acknowledged consumer effect distinct; advisory realtime hints cannot post. See [depth review](../../../../review/BATCH-111-WORKER-EVENT-SYNC-PACKET.md).

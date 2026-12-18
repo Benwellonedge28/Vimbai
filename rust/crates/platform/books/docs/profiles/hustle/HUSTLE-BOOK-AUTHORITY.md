@@ -1,0 +1,28 @@
+# Hustle Book authority and repository fit
+
+Pinned workspace: [Vimbai ddae2b599eecf9032955ce2d6fa2698e358ccd1d](https://github.com/Benwellonedge28/Vimbai/tree/ddae2b599eecf9032955ce2d6fa2698e358ccd1d). This design is an addendum, not an implementation. At this pin, Books, Catalogue and Monetization have design material, but no corresponding Rust workspace member manifests were found. The existence of another crate manifest is not evidence its proposed Hustle interfaces already work.
+
+## One declarative profile
+
+Add a planned `hustle` descriptor in the Books type catalog, with versioned definition, capability intent, configuration schema, lifecycle/navigation and compatibility rules. Proposed additions follow [Books design §11](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/books/BOOKS-DESIGN.md#L444-L505); no JSON files or extra crates are created by this ZIP. A profile provides product defaults, navigation and capability requests, not an authorization to post or expose data. Keep capability resolution declarative and separate from subscription entitlements and security. No foundational crate branches on the Hustle Book by name.
+
+| Concern | Own it here | Do not do in Hustle |
+|---|---|---|
+| Profile activation, Book identity, portability and scope | Books descriptor and lifecycle; Tenancy and approved Book authority enforce current scope | Mint a new ledger/economic identity because the user picked “Hustle”; infer membership from offline data or imported backup. |
+| Exact amounts and computational rules | Common owns exact money/currency; Calculations owns pure reusable pricing/break-even and FX math; use named rounding and explicit rate authority | Use floats, fake rate 1, or embed a second formula/rounding engine in the app. |
+| Recognition, stock expense and profit | Accounting owns consistent treatment; Costing proposes inventory/cost evidence interfaces; Catalogue describes items/services, not recognized cost or stock balances | Treat a purchase as immediately expensed on every basis, use retail price as cost, or manufacture a stock ledger when an owning provider is unavailable. |
+| Stock ownership decision | Bind quantity, movement, lot/cost and adjustments to the approved inventory/asset/costing authority appropriate to the object | Claim the design-only Catalogue is an inventory runtime, or infer that an existing Assets/Costing manifest settles all inventory interfaces. Block verified stock claims until the owner is agreed and tested. |
+| Posting, reversal, proof and durable receipt | Ledger Services coordinates admitted operation; Ledger Core owns invariant checks; store adapter owns qualified atomic persistence and recovery | Post directly from UI, permissions, previews, documents, payments observation or metric projection. Do not label a command as posted without its authoritative durable outcome. |
+| Debts and payments | Receivables/Payables maintain scoped claims and apply allocations; Payments records external observations. Vimbai is non-custodial | Treat a provider event as a second cash receipt, originate transfer of users’ funds, collect credentials, or settle from an unverified observation. |
+| Charts, exports and pricing | Reporting/Analytics consume exact authorized snapshots; pricing advice from calculation owner, product label from Catalogue when available | Add journal effects from charts; conflate cash with income or earnings with account balances. |
+| Tax and licensing | Taxation/Regulatory consume verified versioned activity/jurisdiction and publish scoped guidance/status | Infer legality from selecting the Book, publish automatic advice without verified sources, or bypass prohibition because of tier. |
+| Permissions, audit, receipts and offline | Identity authenticates actor, RBAC/ABAC and Security cover action/scope, Documents owns lawful receipts, Offline Sync handles authorized transport; audit consumes evidence | Send a receipt automatically, give stock editors access to all parties, allow stale policy to approve protected actions, or substitute sync for commit. |
+| Entitlements | Proposed Monetization capability contract; apply only to the selected Book and edition | Refuse local data access or valid export due to plan expiry, or hardcode per-Book price inside ledger/runtime. |
+
+## Multi-hustle and growth behavior
+
+Offer either (a) a label/dimension for activities under one qualified business/Book scope, or (b) separate Books when the real owners or privacy boundaries differ. Do not silently combine balances, net debts or share customer data across Books. An optional Personal-to-Hustle onboarding can start with a new scoped activity or authorized read-only import plan, without copying unrelated personal records. A new label alone cannot make an existing person or company a new financial party.
+
+Where the same entity changes its operating profile, use an authorized capability migration at a recorded cut and retain Book/event IDs, source provenance and historical presentation. When a separate legal entity is established, provision a distinct Book; use an explicitly reviewed transfer/opening-balance workflow where authorized and preserve linkage to old history. Never overwrite the owner on historical ledger entries or promise that an export/import is itself a legal transfer. No forced upgrade based on turnover.
+
+Safe Rust, current-scope policy, bounded resource usage, prior backup/restore rehearsal, and versioned interfaces are prerequisites when actual implementation is authorized. Deployment, payments and regulatory claims remain separately governed.

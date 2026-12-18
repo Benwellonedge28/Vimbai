@@ -3344,3 +3344,46 @@ These are target characteristics, not verified capabilities of the current imple
 
 Payables owns the obligation lifecycle. Accounting owns financial recognition. Treasury owns liquidity and settlement evidence. Ledger Core owns financial transaction integrity.
 
+
+
+## TRUST design upgrade: implementation handoff
+
+Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+**Batch 091 implementation handoff reconciliation.** Preserve employee claim workflow and keep owner funding and mixed-use receipt classification distinct. See [operation contracts](../../../../review/BATCH-091-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-091-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 081 implementation handoff reconciliation.** Contract termination or vendor promise alone does not create a journal or settlement. See [operation contracts](../../../../review/BATCH-081-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-081-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 080 implementation handoff reconciliation.** Retain supplier bill identity and qualify matching service coverage independently of estimation. See [operation contracts](../../../../review/BATCH-080-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-080-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 079 implementation handoff reconciliation.** Version the partial approval lifecycle separately from legacy status updates and summaries. See [operation contracts](../../../../review/BATCH-079-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-079-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 074 implementation handoff reconciliation.** An installment cannot create and settle a duplicate ordinary vendor liability when the approved lease owner supplies the existing obligation. See [operation contracts](../../../../review/BATCH-074-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-074-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 071 implementation handoff reconciliation.** A consigned receipt is not a purchase or automatic vendor payable; owner obligation needs independently approved terms and eligible sale evidence. See [operation contracts](../../../../review/BATCH-071-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-071-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 066 implementation handoff reconciliation.** Company B liability and permitted offsets require their own owner evidence; neither customer invoice nor group pair updates AP. See [operation contracts](../../../../review/BATCH-066-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-066-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 064 implementation handoff reconciliation.** Price amendment, disputed claim, recognized obligation and settlement must be independently scoped and versioned. See [operation contracts](../../../../review/BATCH-064-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-064-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 063 implementation handoff reconciliation.** Migrate qualified unpaid obligations and independently tracked credits once; opening balance import is not disbursement or invoice issuance. See [operation contracts](../../../../review/BATCH-063-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-063-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 061 implementation handoff reconciliation.** Explain AP opening, activity and closing at the same authoritative cut; invoice labels are not durable liability or settlement proof. See [operation contracts](../../../../review/BATCH-061-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-061-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 053 implementation handoff reconciliation.** Separate original bill, unused advance, commercial note and independent payment. Apply exact capacities under one owner. Preserve pinned creditor transaction replay and legacy reconciled profile without silently substituting it for these qualified AP operations. See [operation contracts](../../../../review/BATCH-053-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-053-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 050 implementation handoff reconciliation.** An unexplained stock shortage is not a supplier return, credit, approved dispute or change in AP position without separate accepted evidence. See [operation contracts](../../../../review/BATCH-050-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-050-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 049 implementation handoff reconciliation.** Preserve legacy invoice/debit/payment/refund polarity and separate tolerance behaviors. Proposed exact three-way matching with partial-policy admission is a separate profile, not a redefinition of creditor balance replay. See [operation contracts](../../../../review/BATCH-049-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-049-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 048 implementation handoff reconciliation.** Supplier dispatch, qualified credit evidence and AP application are different stages; retain supplier polarity and distinguish it from AR. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 046 implementation handoff reconciliation.** Keep supplier settlement observations, approved allocations and outstanding balances separately evidenced; do not net across counterparty roles. See [operation contracts](../../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+**Batch 042 reconciliation.** Added 20 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). AP operational reconciliation stays distinct from bank/payment observations, Accounting and durable Ledger posting. Keep original obligation, settlement and evidence identities. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
+
+**Batch 114 reconciliation.** Separate observation, cash match and obligation application; retain credit, original rate basis and exact compared cuts. See [depth review](../../../../review/BATCH-114-PURCHASE-PAYABLES-PACKET.md).
+
+**Batch 115 reconciliation.** A staff claim approval is not a liability or settlement; record exact observed and applied amounts separately. See [depth review](../../../../review/BATCH-115-PAYROLL-REIMBURSEMENT-PACKET.md).

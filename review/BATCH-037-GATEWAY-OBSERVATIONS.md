@@ -1,0 +1,7 @@
+# Batch 037: pinned gateway observations
+
+The checked-in catalogue contains 143 configured services and a common Rust API target at the pinned revision. The 138 selected contract entries comprise 108 preserve-prefix policies and 30 strip-prefix policies. This does not count live deployments, authenticated operations or boundary security qualification.
+
+- Catalogue values define service label and forwarding rule, not the actual upstream method table. [services.json](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/gateway/go/config/services.json); [catalogue loader](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/gateway/go/config/config.go#L148).
+- The gateway registers both base and versioned forms, and its path transformation has its own compatibility obligation. The presence of both registrations is not proof they reach the same upstream path, so the contract requires checking effective upstream paths under both variants for supported client operations. [route registration](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/gateway/go/main.go#L325).
+- The selected Rust route scan is partial and literal. A matched method/path is positive static evidence only; a missing example may be implemented through a macro, separate router, gateway transformation or a different approved method. No exploit test, live gateway request or deployment inspection was performed.

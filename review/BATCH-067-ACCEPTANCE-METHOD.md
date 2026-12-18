@@ -1,0 +1,5 @@
+# Customer advance acceptance
+
+168 authored operations, 1,512 derived synthetic variants, all NotRun. Use exact D1–D3 in the [handoff](BATCH-067-CUSTOMER-DEPOSITS-HANDOFF.md). Capture scope, source revision, immutable artifact digest, owner receipt IDs, exact amounts, effective/observed cuts, access, and pre/post owner effects. Pass requires observed independent evidence; unavailable owner is Blocked; mismatch Fail; skipped NotRun. Review nonapplicable variants without counting them as pass. No live settlement, outbound requests or production records.
+
+Verify that application USD30 does not increase observed cash, external refund USD10 consumes only unused credit and does not change AR70, and neither operation recognizes revenue. Compare legacy generic debtor refund independently to the new type; never silently change or reuse its semantics. Simulate revocation, exact retry after lost reply, oversized refund, wrong customer and locked period. Verified ZIP integrity is not runtime execution.

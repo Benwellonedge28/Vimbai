@@ -1,0 +1,51 @@
+# Admit exact delta type
+
+**Design contract, synthetic, NotRun.** [Handoff](../../BATCH-063-OPENING-BALANCE-MIGRATION-HANDOFF.md) · [Source trace](../../BATCH-063-SOURCE-TRACE.md).
+
+**Scope and design owners:** [backend-migration.md](../../../rust/crates/adapters/database/docs/operations/backend-migration.md) · [MIGRATION.md](../../../rust/crates/platform/books/docs/MIGRATION.md) · [MIGRATION_RECOVERY.md](../../../rust/crates/platform/offline-sync/docs/operations/MIGRATION_RECOVERY.md)
+
+**Typed input / prestate:** SourceChange, BindingOwner, MappingRev
+
+**Decision / exact output:** Typed candidate journal or owner review
+
+**Qualification and no-effect condition:** Unsupported event cannot be reduced to an unexplained aggregate
+
+**Legacy compatibility:** Keep original source payload under access
+
+## Acceptance cases
+
+### B063-cut-admit-exact-delta-type-01: control
+
+Run declared fixture with exact Money, original row and mapped record scope; prove outcome and required evidence.
+
+### B063-cut-admit-exact-delta-type-02: scope
+
+Change source company, target Book, account ID, currency or cut while retaining matching labels or amounts. No undesired join or disclosure.
+
+### B063-cut-admit-exact-delta-type-03: weak-proof
+
+Replace required source bytes, independent controls, mapping grant or owner receipt with preview, totals equality or transport ACK.
+
+### B063-cut-admit-exact-delta-type-04: missing-and-remainder
+
+Test missing versus zero, wrong sign, precision excess or one-minor-unit difference when relevant. Never fabricate balance or suspense.
+
+### B063-cut-admit-exact-delta-type-05: semantic-replay
+
+Replay same scoped identity and canonical command then change its digest; no duplicate opening entry, item or forward effect.
+
+### B063-cut-admit-exact-delta-type-06: cutover-race
+
+Interleave overlapping source and forward data, changes to mapping, or destination activation; verify single authoritative writer and exact lineage.
+
+### B063-cut-admit-exact-delta-type-07: interruption
+
+Interrupt before and after possible commit; resolve same original identity. Unknown is not abort or permission for a second entry.
+
+### B063-cut-admit-exact-delta-type-08: legacy
+
+Capture exact retained source or repository shape and references; do not infer stronger evidence from existing status or labels.
+
+### B063-cut-admit-exact-delta-type-09: no-new-economic-effect
+
+Prove no invented receipts, disbursements, expenses, income, new historical journal transactions or external sends due solely to opening.

@@ -148,3 +148,10 @@ For each OVL-001 through OVL-300 record original requirement, authoritative owne
 ## Release decision
 
 Design assessment complete. Implementation admission: BLOCKED until G1 and G2 are evidenced for the affected operation. Release: BLOCKED until all applicable gates pass. No tests executed, no source changes, no findings closed. Design inventory counts are not limits. Any required changes outside Calculations require separate owner approval.
+
+
+## TRUST design upgrade: implementation handoff
+
+Vimbai Common owns exact value and unit semantics. Calculations remains consumer-independent and pure; no calculation result establishes ledger posting, payment or policy approval.
+
+See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.

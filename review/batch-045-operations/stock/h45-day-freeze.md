@@ -1,0 +1,71 @@
+# H45-DAY-FREEZE
+
+**Authored operation contract; synthetic; NotRun.** Mode: read. [Acceptance method](../../BATCH-045-ACCEPTANCE-METHOD.md) · [Pinned source proof](../../BATCH-045-SOURCE-TRACE.md).
+
+**Design owners:** [INVENTORY-DESIGN.md](../../../rust/crates/domains/inventory/INVENTORY-DESIGN.md) · [COSTING-DESIGN.md](../../../rust/crates/domains/costing/COSTING-DESIGN.md). **Current source reference:** [invoices.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/invoicing/src/invoices.rs) · [pos.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/payments/src/pos.rs).
+
+## Control fixture
+
+**Prestate, input and action:** Stock cut D for item P, opening 12, accepted receipts 6 and issues 5; later accepted movement minus 2
+
+**Qualified owner output or exact delta:** Inventory closing 13 at D; later movement belongs only to successor view
+
+**Independent witness and forbidden effect:** Reconcile 12+6−5; old digest unchanged, no close or mutation.
+
+## Cases
+
+Each named control is evaluated against this operation, not copied as an executed result. Use one fresh fixture per variant and preserve this operation’s independent witness.
+
+### B045-stock-h45-day-freeze-01 · owner-control
+
+**Fixture variation:** Apply the seed under its exact approved source cuts, authority, effective and recorded scope.
+
+**Required distinction:** Match the specified authorized owner output (including refusal where the baseline calls for it), verify precise delta and hold the forbidden effect at zero.
+
+### B045-stock-h45-day-freeze-02 · cut-boundary
+
+**Fixture variation:** Compare the affected day or generation immediately before and at its admitted boundary. Move only the named item or observation into the later authorized cut and keep the old cut frozen.
+
+**Required distinction:** Produce exactly the appropriate old and new membership or admissibility. Never silently assign later evidence to the frozen day, shift, period, revision or configuration.
+
+### B045-stock-h45-day-freeze-03 · lineage-gap
+
+**Fixture variation:** Withhold a required source line, reservation, scope/reference or receipt; keep all other control facts including any matching numeric totals.
+
+**Required distinction:** Genuine partial/unknown or explicit refusal according to the control profile. Do not infer coverage from a matching sum or emit an ostensibly complete result.
+
+### B045-stock-h45-day-freeze-04 · later-correction
+
+**Fixture variation:** Introduce a separately authorized, qualified later correction linked to the original item, or withdraw event permission before any proposed correction authorizes work.
+
+**Required distinction:** Old snapshot and original decision remain reproducible. A later correction needs its own explicit lineage, proof and allowed date; do not silently reinterpret earlier results.
+
+### B045-stock-h45-day-freeze-05 · phase-separation
+
+**Fixture variation:** Expose a request-shaped response, accepted queue entry, or transport ACK while independently withholding the seed owner decision or artifact witness.
+
+**Required distinction:** Never promote accepted envelope/delivery/status to closed, reconciled, paid, posted or stored artifact as applicable. Compare actual owner state and proof class.
+
+### B045-stock-h45-day-freeze-06 · interrupted-view
+
+**Fixture variation:** Delay or truncate the final proof while reading the exact authorized snapshot. Resume on the same cut only if the actual profile supports it.
+
+**Required distinction:** No qualified complete marker for partial response. An authorized new read does not trigger writes, generation, close, or dispatch.
+
+### B045-stock-h45-day-freeze-07 · audience-drift
+
+**Fixture variation:** Remove or narrow allowed disclosure after input reads but before release of the query projection. Keep already recorded evidence unchanged.
+
+**Required distinction:** No protected values, underlying record existence or locator leaks; do not erase earlier authorized history or imply an offsetting effect.
+
+### B045-stock-h45-day-freeze-08 · exact-roles
+
+**Fixture variation:** Give two same-looking fields with different admissible roles, units, currencies, physical/recognized meaning or effective-vs-recorded markers from the seed.
+
+**Required distinction:** Keep each role separately typed and qualified. No default conversion, forged metadata, sign flip, conflating missing with zero or aggregating incompatible values. Use appropriate typed refusal if the carrier cannot distinguish them.
+
+### B045-stock-h45-day-freeze-09 · independent-reproduction
+
+**Fixture variation:** Have a separate readback/receipt witness re-evaluate frozen sources after the proposed stage, version change, or authorized correction. Compare to the seed outcome, not just presentation output.
+
+**Required distinction:** Produce a reproducible proof under the exact artifact/scope, retaining source refs and differences. Case is Blocked if the independent witness is unavailable; one green stage, self-generated expected record or skipped check not sufficient.

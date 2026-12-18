@@ -1,0 +1,39 @@
+# graphql.rs design contract
+
+**Contract:** TRUST6-124 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
+
+**Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/integrations/src/graphql.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.
+
+## Owned behavior
+
+Bind recognized operation and exact selection/arguments to authorized owner; return only owner-observed values.
+
+## Boundary and compatibility
+
+The named service owns its own evidence and orchestration only; no new payment custody, permission, or ledger authority. Preserve existing exported meaning and accepted data during implementation. Check pinned behavior and consumer fixtures before altering any compatibility interface. Proposed outcome names are semantic labels, not new public Rust or wire types. Implement in Safe Rust with qualified dependency contracts; no claim about the current transitive dependency closure.
+
+## Failure and recovery
+
+AdapterOperationUnsupported cannot emit canned success. Distinguish operation failure from unknown effect after handoff; when relevant, resolve exact original scoped intent and durable receipt without reissuing under a new identity.
+
+## Acceptance fixture TRUST6-124-A1
+
+Unknown currency pair has no quoted rate, and no missing owner receipt is called committed. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Batch 112 readiness rider: Classify sample results and exact validation without effects
+
+[Review scope](../../../../../review/BATCH-112-IMPORT-CAPTURE-EXPORT-PACKET.md). Existing design and scoped repository observations reconciled in this import, capture and export packet. The following is proposed protected-profile behavior, not confirmation that all named fields, guarantees or latest routes already exist. Pinned source blob: `576487b840a52e5916ffa0bc81c1fade6450eb32`. Retain prior compatibility semantics and deliberately version any functional change.
+
+**Owner and boundary:** Integrations GraphQL facade and external owner receipts
+
+**Typed input and preconditions:** Pinned static samples, legacy ignored filters and fallback numerical quote; typed QueryRevision, shape, provider capability and quote provenance..
+
+**Required result:** Legacy preview labeled sample; new qualified operation uses independent supported connector and owner proof. Unknown pair returns UnsupportedPair.
+
+**Failure/no-effect boundary:** No claims of record writes, sourced quotes or live provider completeness from facade values.
+
+**Acceptance cases (NotRun):**
+
+- B112-14-A: Changing legacy filters may retain sample, but identified as LegacySample.
+- B112-14-B: Unknown qualified currency pair yields no conversion or mutation.

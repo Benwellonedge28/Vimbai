@@ -1,0 +1,5 @@
+# Intercompany reconciliation acceptance
+
+168 individually authored contracts, 1,512 derived synthetic variants; all NotRun. Use the C1–C3 fixture in the [handoff](BATCH-066-INTERCOMPANY-RECONCILIATION-HANDOFF.md). Capture source/build digest, exact scope and per-side grant and cut, member evidence refs (redacted where required), group artifact/cut, exact pre/post outcomes, diagnostics and proof of no member writes or transfers. Missing evidence means Blocked, skipped means NotRun, observed mismatch Fail. Pass needs observed owner evidence; any NotApplicable needs reviewer rationale.
+
+At minimum compare legacy amount-only equal cases to new same-direction and mixed currency rejection; assert no automatic B payable from A invoice, no A receipt from B debit, and no certified group residual at a one-sided stage. With two qualified observed and admitted USD40 allocations, confirm USD60 remains in each member regardless of the report-only overlay. Exercise concurrent/replayed updates and archive restoration through stable identities using synthetic data only. Packaging verification is not runtime execution.

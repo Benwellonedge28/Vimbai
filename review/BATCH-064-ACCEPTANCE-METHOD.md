@@ -1,0 +1,5 @@
+# Inventory cost correction acceptance
+
+168 authored contracts, 1,512 derived synthetic variants, all NotRun. Use C0–C2 in the [handoff](BATCH-064-INVENTORY-COST-CORRECTION-HANDOFF.md). Capture Book/lot/owner scope, native quantity and unit proofs, exact basis/mapping and currency, receipt and amendment digests, historical and adjusted cuts, expected/observed outcome, owner witnesses and forbidden side effects. End states distinguish unadmitted, pending, applied valuation, Accounting qualified and Ledger committed. A skipped check is NotRun, missing prerequisite Blocked and mismatch Fail. Pass needs observed proof. Review any genuinely inapplicable variant separately.
+
+Assert USD25 prior receipt and six remaining before and after the late USD5 correction; separately verify USD2 sold and USD3 retained, prior issued reports unchanged. No quantity adjustment call, payable fabrication, provider settlement or posting from the costing operation. Execute both orderings with return/issue and test exact original operation outcome after a deliberately missed reply. Use no real supplier or inventory. ZIP checks are not runtime tests.

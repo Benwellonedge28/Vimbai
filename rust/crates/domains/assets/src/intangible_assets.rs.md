@@ -1,0 +1,39 @@
+# intangible_assets.rs design contract
+
+**Contract:** TRUST8-043 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
+
+**Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/assets/src/intangible_assets.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.
+
+## Owned behavior
+
+Classify admitted asset eligibility and track evidence, dates and rights without treating expenditure as automatically capitalized.
+
+## Boundary and compatibility
+
+Assets owns the scoped asset register and lifecycle observations; Accounting owns interpretation, and Ledger authority confirms postings. Preserve existing exported meaning and accepted data during implementation. Check pinned behavior and consumer fixtures before altering any compatibility interface. Proposed outcome names are semantic labels, not new public Rust or wire types. Implement in Safe Rust with qualified dependency contracts; no claim about the current transitive dependency closure.
+
+## Failure and recovery
+
+IntangibleRecognitionNotQualified prevents authoritative amount. Distinguish operation failure from unknown effect after handoff; when relevant, resolve exact original scoped intent and durable receipt without reissuing under a new identity.
+
+## Acceptance fixture TRUST8-043-A1
+
+Unapproved source expense cannot be reclassified by registering similarly named asset. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Batch 114 readiness rider: Keep amortized rights and termination separate
+
+[Review scope](../../../../../review/BATCH-114-PURCHASE-PAYABLES-PACKET.md). Existing design and scoped repository observations reconciled in this purchase and payables packet. The following is proposed protected-profile behavior, not confirmation that all named fields, guarantees or latest routes already exist. Pinned source blob: `111fbb15180272cc7a8b0aa7becdef0d70cacfb8`. Retain prior compatibility semantics and deliberately version any functional change.
+
+**Owner and boundary:** Assets rights register
+
+**Typed input and preconditions:** RightsAssetId, named acquisition evidence, amortization cut and termination receipt; pinned tracks exact residual and active-only amortization..
+
+**Required result:** Keep retained purchase/renewal history and distinguish completed measurement from expired rights.
+
+**Failure/no-effect boundary:** Fully amortized or residual value cannot prove termination or remove evidence.
+
+**Acceptance cases (NotRun):**
+
+- B114-22-A: Rights with zero book residual retain original contract reference.
+- B114-22-B: Termination needs independent evidence even after last schedule release.

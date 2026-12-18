@@ -1,0 +1,29 @@
+# Risk-return heuristics
+
+Pinned source: [rust/crates/calculations/capital_valuation/src/risk_return.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/risk_return.rs). Git blob `9b5f20ebf552e2078fbb0f23fd6b337e19ac8190`.
+
+**Observed at the pin.** analyze_risk_return uses population statistics, downside variance or full fallback, mean deviation times .8, fixed frontier and information ratio alpha/.1.
+
+**Implementation and preservation contract.** Explicitly label constants, not an optimized allocation or market conclusion.
+
+**Acceptance and floor.** All positive returns use full fallback; changed portfolio inputs leave fixed frontier points stable.
+
+Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../review/BATCH-100-CALCULATIONS-COVERAGE.md).
+
+
+## Batch 103 readiness rider: Distinguish portfolio variance from placeholder frontier
+
+[Review scope](../../../../../review/BATCH-103-NUMERICAL-EVIDENCE-PACKET.md). Existing design and scoped repository observations reconciled in this numerical evidence packet. The following is proposed protected-profile behavior, not confirmation that all named fields, guarantees or latest routes already exist. Pinned source blob: `9b5f20ebf552e2078fbb0f23fd6b337e19ac8190`. Retain prior compatibility semantics and deliberately version any functional change.
+
+**Owner and boundary:** Calculations owns statistics; market data owner supplies exact aligned series.
+
+**Typed input and preconditions:** AssetIds, exact return vectors, common observation dates, exact weights summing to one, variance definition and budget.
+
+**Required result:** Qualified population variance uses exact portfolio return per date (sum weighted observations), then average squared deviation; no frontier output without independent optimizer definition.
+
+**Failure/no-effect boundary:** Reject unequal or missing date vectors and unsupported negative weights. Placeholder frontier is never certified.
+
+**Acceptance cases (NotRun):**
+
+- B103-26-A: Equal weights on aligned opposite series (.1,−.1) and (−.1,.1) yield exactly zero portfolio variance.
+- B103-26-B: One date swapped for a different date rejects even if each vector has two entries.
