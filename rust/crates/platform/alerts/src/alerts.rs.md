@@ -19,3 +19,8 @@ AlertDispositionScopeMismatch blocks foreign acknowledgment. Distinguish operati
 ## Acceptance fixture TRUST8-127-A1
 
 Replay original event then submit foreign acknowledgment; only original alert persists. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Qualified windowed aggregation
+
+The active evaluator, its request schemas, manual trigger route and legacy velocity-window behavior remain unchanged. Do not reinterpret existing velocity rules as event-frequency rate. A proposed versioned aggregate route uses the [canonical window and snapshot rules](conditions/aggregate/aggregate_evaluation.rs.md) with distinct [count](conditions/aggregate/count_condition.rs.md), [sum](conditions/aggregate/sum_condition.rs.md), [average](conditions/aggregate/average_condition.rs.md) and [rate](conditions/aggregate/rate_condition.rs.md) semantics. A comparator verdict is not alert admission, cooldown completion or delivery. All new aggregate acceptance scenarios are NotRun.
