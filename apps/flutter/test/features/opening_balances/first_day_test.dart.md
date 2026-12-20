@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## First day test exact result contract
+
+### Ownership
+
+This file owns the named compatibility fixture for first day test and its additional isolated comparison. Retain existing compatibility behavior at pinned source line 199.
+
+### Does not own
+
+This file does not own runtime test implementation, owner data mutation, or production approval.
+
+### Invariants
+
+An opening-balance draft outside balance tolerance never reaches the owner operation endpoint.
+
+### Integration
+
+~~~text
+Pinned synthetic fixture with exact amounts, explicit source state and local mock
+   ↓
+First day test exact result contract
+   ↓
+Compatibility test and independent evidence review
+~~~
+
+### Scalability
+
+Avoid fixture volume limits in the public contract; report incomplete synthetic setup distinctly.
+
+### Determinism
+
+Freeze seed values, expected readback and original test revision.
+
+### Resource safety
+
+Run only isolated Dart test prerequisites with bounded work; do not call a real provider.
+
+### Errors
+
+Distinguish missing input, invalid input, typed refusal and a valid exact zero.
+
+### Serialization
+
+Keep actual fields, compatible output shape and typed readback state; no new production encoding.
+
+### Testing
+
+**Proposed; NotRun.** A synthetic first-day list has 85 assets and 84 funding; present imbalance 1 and zero mock network write attempts.

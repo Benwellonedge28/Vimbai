@@ -19,3 +19,52 @@ ScenarioBasisMismatch refuses implicit zero-padding. Distinguish operation failu
 ## Acceptance fixture TRUST7-067-A1
 
 Six versus twelve months requires named alignment. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Scenario assumption admission
+
+### Ownership
+
+This file owns Scenario assumption admission as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+The legacy scenario adapter supplies shipped assumption rates if requests omit an assumption. Preserve that compatibility case as a labelled simulation only; keep qualified exact default values distinct from unknown or inherited defaults.
+
+### Integration
+
+~~~text
+Budgeting owner evidence
+   ↓
+Scenario assumption admission
+   ↓
+Scenario assumption admission consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** Caller omits an expense assumption: legacy graph shows an illustrative result with shipped values; qualified comparison reports MissingAssumption and never treats the result as verified actual.

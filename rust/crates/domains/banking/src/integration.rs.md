@@ -37,3 +37,52 @@ Expired grant causes zero provider calls and aggregate remains incomplete. Recor
 
 - B112-16-A: Active legacy sync updates timestamp while coverage Pending.
 - B112-16-B: Disconnected connection remains historical and refuses a new sync.
+
+
+## Bank availability separates placeholder, observed and spendable
+
+### Ownership
+
+This file owns qualified Banking account balance categories and freshness.
+
+### Does not own
+
+This file does not own making external transfers or treating provider placeholders as custody proof.
+
+### Invariants
+
+Preserve legacy balance responses as compatibility. Separately project observed, available and restricted amounts with independent source and observation cutoff. A caller may not subtract a restriction from a legacy observation to assert spendable cash unless authoritative basis and completeness qualify. Degraded state never silently emits verified zero.
+
+### Integration
+
+~~~text
+Resolved bank mapping and authorized owner balance observation
+   ↓
+Bank availability separates placeholder, observed and spendable
+   ↓
+Treasury and reconciliation readers
+~~~
+
+### Scalability
+
+Read bounded views per account and currency cut, with explicit missing coverage.
+
+### Determinism
+
+Original scoped bank account, currency, source edition and observed basis pin any derived view.
+
+### Resource safety
+
+Do not disclose cross-Book account references and never initiate a transfer on read.
+
+### Errors
+
+BalanceUnverified, AvailabilityBasisMissing, StaleObservation.
+
+### Serialization
+
+Account/source revision, exact amount per category and currency, time and readiness reason.
+
+### Testing
+
+**Proposed; NotRun.** Legacy USD 0 placeholder and observed USD 100 with USD 20 restriction do not prove USD 80 spendable. A verified available amount is shown separately.

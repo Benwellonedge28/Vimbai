@@ -37,3 +37,54 @@ New device with same name cannot continue old revoked incarnation. Record build/
 
 - B111-14-A: Active enrolled fixture qualifies under current policy.
 - B111-14-B: Retired device remains readable as eligible history but cannot obtain new admission.
+
+
+## Current registered device at the storage boundary
+
+### Ownership
+
+This file owns validation of restored, revoked, quarantined and wrong-owner device records.
+
+### Does not own
+
+This file does not own membership policy or offline content storage.
+
+### Invariants
+
+Current scoped device record and supplied fence must agree. A restored row remains marked restored and inactive; changing last_seen_seq does not admit it.
+
+### Integration
+
+~~~text
+Scoped operation with device fence
+   ↓
+Current registered device at the storage boundary
+   ↓
+Offline commit admission
+~~~
+
+### Scalability
+
+Validate one exact device row per admission; do not use membership page order to select the device.
+
+### Determinism
+
+Read the device row for the expected Book and compare its exact identifier, actor and expected revision.
+
+### Resource safety
+
+A failure must leave queued local work intact and must not release protected rows.
+
+### Errors
+
+Return not admitted for missing or wrong-owner device; preserve conflict classification for an invalidated fence.
+
+### Serialization
+
+Keep device and member identifiers distinct, and serialize restored and active state independently of last-seen progression.
+
+### Testing
+
+Proposed; NotRun. Capture an admitted fence, revoke the device, then reconnect using that fence. Both fresh owner validation and the old fence must not admit the write; a ordinary last-seen update does not reactivate it.
+
+Provenance: pinned owner source, line 21; original design case `rust/crates/platform/offline-sync/OFFLINE-SYNC-ACCEPTANCE-167.md#S02`.

@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Books that could not be read say the list may be short compatibility boundary
+
+### Ownership
+
+This file owns Books that could not be read say the list may be short existing compatibility contract and its new synthetic qualification boundary. Retain the compatibility behavior at pinned source line 16.
+
+### Does not own
+
+This file does not own owner mutations, production work, or qualification of missing records.
+
+### Invariants
+
+Preserve the pinned Books that could not be read say the list may be short behavior and existing return shape. Treat an observed result, an unavailable source and an unqualified partial result as distinct; compatibility does not supply missing owner evidence.
+
+### Integration
+
+~~~text
+Exact pinned synthetic scope, cutoff and local test input
+   ↓
+Books that could not be read say the list may be short compatibility boundary
+   ↓
+Compatibility reader and independent outcome check
+~~~
+
+### Scalability
+
+Page bounded fixture data without inventing a semantic domain cap.
+
+### Determinism
+
+Freeze request scope and edition; preserve source ordering during comparisons.
+
+### Resource safety
+
+Use local fixtures and bounded work, with zero external effects.
+
+### Errors
+
+Keep unsupported scope, missing evidence, incomplete coverage and refused input distinct.
+
+### Serialization
+
+Retain pinned response shape and preserve numeric and identity provenance separately.
+
+### Testing
+
+**Proposed; NotRun.** Keep the existing Books that could not be read say the list may be short fixture at a fixed scope, then remove one required mocked source from an otherwise matching result. Verify incomplete scope is labelled and does not become a completed empty result.

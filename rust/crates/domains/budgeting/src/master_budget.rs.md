@@ -19,3 +19,52 @@ MasterBudgetCoverageIncomplete missing component is not zero. Distinguish operat
 ## Acceptance fixture TRUST8-053-A1
 
 Components 10 and 15 produce 25. Absent second component leaves master incomplete, not 10. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Verified budget actual and pending observed receipts differ
+
+### Ownership
+
+This file owns plan/actual projection with pending status.
+
+### Does not own
+
+This file does not own spending authority or cash actions.
+
+### Invariants
+
+Legacy uses provided actuals and zero defaults. Qualified monitor includes only same-cut, same-scope owner-supported actual. Pending observation remains separate; missing basis cannot appear on target from a substituted zero.
+
+### Integration
+
+~~~text
+Approved plan and qualified actual receipts
+   ↓
+Verified budget actual and pending observed receipts differ
+   ↓
+Variance monitoring
+~~~
+
+### Scalability
+
+Page each category and surface omissions.
+
+### Determinism
+
+Pin plan, owner evidence and currency cut.
+
+### Resource safety
+
+Keep provisional figures scoped and nonoperative.
+
+### Errors
+
+ActualEvidenceUnqualified, CutMismatch, Incomplete.
+
+### Serialization
+
+Plan edition, exact qualified/pending values and receipts.
+
+### Testing
+
+**Proposed; NotRun.** USD100 budget, 70 qualified and 20 pending reports 70 actual, not 90.

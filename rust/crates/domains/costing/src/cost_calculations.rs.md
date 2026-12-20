@@ -37,3 +37,52 @@ Equal displayed amounts with different currencies cannot aggregate without quali
 
 - B113-19-A: Admitted exact components preserve smallest decimal digit.
 - B113-19-B: Mismatched historic total stays visible separately and blocks qualified calculation.
+
+
+## Reconciled implementation contract: Qualified unit-cost quantity
+
+### Ownership
+
+This file owns Qualified unit-cost quantity as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+Legacy create normalizes absent or nonpositive integer quantities to one and projects six decimals; preserve the compatibility view, but a protected result requires a positive explicitly qualified quantity with UOM. Keep exact component sum and derivation lineage.
+
+### Integration
+
+~~~text
+Costing owner evidence
+   ↓
+Qualified unit-cost quantity
+   ↓
+Qualified unit-cost quantity consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** USD12 and quantity zero may display USD12 in the legacy response; the qualified view returns InvalidQuantity and emits no recognized cost. Quantity 3 with qualified unit evidence gives USD4.

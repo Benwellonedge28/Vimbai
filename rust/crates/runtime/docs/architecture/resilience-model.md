@@ -25,3 +25,52 @@ If a durable effect may already exist, resolve its original operation and author
 Restore upstream after outage; expired tasks do not dispatch and valid retained work resumes under new lease.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+## Recovery promotion requires isolated provider readback
+
+### Ownership
+
+This file owns pause, isolated recovery qualification and dependency reentry.
+
+### Does not own
+
+This file does not own backup custody, durable business semantics or reissuing effects.
+
+### Invariants
+
+Reopening files or matching counts is only artifact evidence. Require isolated restore and owner readback of scoped original operation identities and terminal states before lifting the runtime pause. Unresolved outcomes stay queued to original lookup while disconnected drafts remain provisional.
+
+### Integration
+
+~~~text
+Recovery artifact and isolated owner readbacks
+   ↓
+Recovery promotion requires isolated provider readback
+   ↓
+Recovery coordinator and capability gate
+~~~
+
+### Scalability
+
+Validate restored state in stable pages without exposing cross-scope data.
+
+### Determinism
+
+Pin source/restore generations, manifest and readback cutoff.
+
+### Resource safety
+
+Keep prior authorized state active when supported; never blindly retry unknown operations.
+
+### Errors
+
+RestoreContentMismatch, RecoveryReadbackIncomplete, PendingOriginalOutcome.
+
+### Serialization
+
+Source/restore generation, scope, manifest and scoped effect checkpoints.
+
+### Testing
+
+**Proposed; NotRun.** Manifest matches but restored operation has another Book's scope: keep pause. Valid restored committed operation is not resent.

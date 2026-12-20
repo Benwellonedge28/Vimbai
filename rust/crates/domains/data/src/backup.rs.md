@@ -73,3 +73,52 @@ Archive lacks one required component; active namespace remains unchanged. Record
 
 - B110-12-A: Legacy completed zero-byte metadata stays Unverified.
 - B110-12-B: Correct identity metadata with mismatched archive bytes never passes qualification.
+
+
+## Data backup bytes and isolated restored scope
+
+### Ownership
+
+This file owns backup metadata boundary, complete manifest and isolated restored scope check.
+
+### Does not own
+
+This file does not own granting restored access, selecting live writers or treating metadata as artifact bytes.
+
+### Invariants
+
+Legacy take_backup reports completed and metadata digest with size zero, not copied bytes. Protected verification independently reopens the actual staged bytes and checks stable tenant/dataset relationships against an approved manifest. Matching digest and counts cannot admit crossed scope.
+
+### Integration
+
+~~~text
+Authorized backup cut and staged exact manifest
+   ↓
+Data backup bytes and isolated restored scope
+   ↓
+Isolated restore verification and owner activation
+~~~
+
+### Scalability
+
+Stream member checks at pinned coverage and track incomplete maps.
+
+### Determinism
+
+Pin artifact and original identities and directed relationships across restart.
+
+### Resource safety
+
+Keep staged contents private and original source intact; never infer active grants from archive.
+
+### Errors
+
+BackupBytesUnavailable, OwnerLinkMismatch, RestoreUnverified.
+
+### Serialization
+
+Artifact and scoped inventory IDs, reopened byte evidence and per-relationship result.
+
+### Testing
+
+**Proposed; NotRun.** Bytes and counts match but one record points to the wrong tenant. Restore cannot qualify or replace live data.

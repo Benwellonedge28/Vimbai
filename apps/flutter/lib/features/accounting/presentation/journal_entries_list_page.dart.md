@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Journal list absent data versus verified empty
+
+### Ownership
+
+This file owns Own the local Flutter journal list absent data versus verified empty boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The current list returns CouldNotRead for absent data, while an empty list shows nothing posted yet. Keep that distinction and require a complete selected view before the latter can be treated as a proof of no posted records.
+
+### Integration
+
+~~~text
+Synthetic list snapshot, ending coverage and posting classifications
+   ↓
+Journal list absent data versus verified empty
+   ↓
+Local Flutter journal history
+~~~
+
+### Scalability
+
+Materialize bounded lists and retain coverage for each page.
+
+### Determinism
+
+Pin selected period, scope and receipt grade; source ordering does not make a draft posted.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Retain existing snapshot and draft/posted fields; represent query coverage separately.
+
+### Testing
+
+**Proposed; NotRun.** Render no data, complete empty list, empty incomplete prefix and one known draft. Distinct states must not infer any posting.

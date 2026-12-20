@@ -19,3 +19,52 @@ ChartAccountRevisionUnavailable prevents latest fallback. Distinguish operation 
 ## Acceptance fixture TRUST7-038-A1
 
 Account display code reused: old report resolves former stable ID or explicitly refuses. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Qualified opening chart receipt
+
+### Ownership
+
+This file owns Versioned standard seeds.
+
+### Does not own
+
+This file does not own Posting balances.
+
+### Invariants
+
+Preserve pre-existing customized account identities; equal account labels do not prove intended seed identity.
+
+### Integration
+
+~~~text
+Book kind and exact catalogue revision
+   ↓
+Qualified opening chart receipt
+   ↓
+Ledger accounts and UI
+~~~
+
+### Scalability
+
+Page qualified account set.
+
+### Determinism
+
+Pin stable chart identities.
+
+### Resource safety
+
+No overwrite of customized accounts.
+
+### Errors
+
+ChartConflict, CoverageIncomplete.
+
+### Serialization
+
+Account IDs and template revision.
+
+### Testing
+
+**Proposed; NotRun.** Same count with mismatched account IDs fails on configured backend.

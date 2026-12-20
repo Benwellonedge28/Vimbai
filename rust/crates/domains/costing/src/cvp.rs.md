@@ -19,3 +19,52 @@ BreakEvenUndefined cannot report finite positive result at nonpositive contribut
 ## Acceptance fixture TRUST8-061-A1
 
 Fixed 100, price 15, variable 10 gives 20 units in qualified model only. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Break-even infeasibility and whole-unit targets
+
+### Ownership
+
+This file owns exact advisory feasibility under approved cost model.
+
+### Does not own
+
+This file does not own changing prices or booking effects.
+
+### Invariants
+
+Preserve legacy null/zero presentation. Qualified positive fixed cost with nonpositive contribution is infeasible, not zero or infinity. For indivisible units with positive contribution report rounded-up feasible output plus exact estimate under explicit policy.
+
+### Integration
+
+~~~text
+Approved cost model inputs
+   ↓
+Break-even infeasibility and whole-unit targets
+   ↓
+Advisory CVP comparison
+~~~
+
+### Scalability
+
+Keep infeasible candidates visible.
+
+### Determinism
+
+Pin exact model revision, units and rounding rules.
+
+### Resource safety
+
+Validate Money and dimensions before comparison.
+
+### Errors
+
+Infeasible, RatioUndefined, ModelMismatch.
+
+### Serialization
+
+Fixed cost, contribution, exact scalar/rounded quantity and status.
+
+### Testing
+
+**Proposed; NotRun.** USD80 fixed and 10 contribution →8 units; zero contribution is infeasible, not zero units.

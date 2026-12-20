@@ -19,3 +19,52 @@ SovereignTreasuryScopeMismatch blocks improper netting. Distinguish operation fa
 ## Acceptance fixture TRUST9-105-A1
 
 Restricted grant cannot count as unrestricted general fund liquidity. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Identifiable fiscal periods and immutable position editions
+
+### Ownership
+
+This file owns fiscal-position record identity, edition lineage and historical projection.
+
+### Does not own
+
+This file does not own fiscal-calendar authority, actual reserve custody, Accounting recognition or the jurisdiction registry.
+
+### Invariants
+
+Legacy set_fiscal_position and get_fiscal_position use country within the old scope; new history requires scoped sovereign entity, fiscal-calendar identity and exact fiscal period. An authorized amendment creates a new edition linked to its superseded edition, not an overwrite. Baseline legacy rows with missing or unresolvable period remain unqualified; migration must not fabricate earlier overwritten periods from a surviving row. Reconcile each record by entity, fiscal period and source relationship, not matching totals alone.
+
+### Integration
+
+~~~text
+Authorized fiscal input and calendar identity
+   ↓
+Treasury fiscal position edition
+   ↓
+As-of reporting and reconciliation
+~~~
+
+### Scalability
+
+Browse scoped years and position editions with fixed snapshot pagination; changing a reporting cutoff starts a fresh view.
+
+### Determinism
+
+Use the supplied effective period and recorded revision; replay must locate the exact prior edition even if a newer period exists.
+
+### Resource safety
+
+Use safe Rust and exact values; limit provisional views to authorized scope and do not activate migration with unresolved legacy mappings.
+
+### Errors
+
+FiscalPeriodUnknown, EditionConflict and SourceMappingMismatch preserve existing history and leave affected migration unqualified.
+
+### Serialization
+
+Record scoped entity and fiscal calendar IDs, period boundaries, currency-tagged values, source record and edition/correction lineage.
+
+### Testing
+
+**Proposed; NotRun.** Load F1 and F2 for the same entity with equal USD 100 totals; both remain independently retrievable. An F1 amendment leaves as-of-original F1 visible. Swapped period links or unknown legacy fiscal dates block cutover.

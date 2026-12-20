@@ -1,0 +1,47 @@
+<!-- Qualify test limitation in compliance control testing / evaluation; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns test limitation administrative evidence status, stable source links and retained decisions in compliance control testing / evaluation.
+
+# Does not own
+
+This file does not own grant issuance, real personnel or financial decisions, external actions, source-owner mutation, payments, Accounting recognition or Ledger posting.
+
+# Invariants
+
+Administrative evidence/readback only. Record missing, excluded or unavailable scope and its impact on verdict. Keep evidence lineage and effects distinct.
+
+# Integration
+
+~~~text
+Qualified scoped control testing / evaluation source references
+   ↓
+Qualify test limitation in compliance control testing / evaluation
+   ↓
+Authorized compliance control testing / evaluation reviewer
+~~~
+
+# Scalability
+
+Page by the stable test limitation identity and owner cut; retain explicit incomplete status within resource budgets.
+
+# Determinism
+
+Freeze effective and recorded times, scope and evidence revisions; replays use original operation identity.
+
+# Resource safety
+
+Use safe Rust contracts, purpose-limited references and current viewer scope. Do not disclose protected metadata or move money.
+
+# Errors
+
+MissingEvidence, ScopeMismatch or OutcomeUnknown leaves prior test limitation readback state unchanged. Never infer a pass.
+
+# Serialization
+
+For persisted or transmitted evidence, bind record kind and format version, tenant and Book, immutable operation ID, applicable measurement or obligation revision, and owner evidence reference. Store secrets by protected reference only. For transient state, use no separate wire or storage format.
+
+# Testing
+
+**Proposed; NotRun.** Original per-file EC69-06: A report covers two facilities; one has unresolved gaps despite a valid report checksum. Expected: Completeness records missing facility, and no independent assurance claim is emitted from valid checksums alone. At Rev176 L, verify the exact test limitation evidence and independent status. A control has zero sampled operations and, separately, a configured approved design. Operating effectiveness remains NotRun; configured threshold does not change missing evidence into pass.

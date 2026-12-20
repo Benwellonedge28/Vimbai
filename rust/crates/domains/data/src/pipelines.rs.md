@@ -37,3 +37,52 @@ Replace one source after pin and prove output uses original cut or explicit rest
 
 - B110-13-A: Empty completed run does not demonstrate recovered dataset.
 - B110-13-B: Lost ACK after owner's sink commit resolves original operation without duplicate rows.
+
+
+## Qualified pipeline binds stable dataset identities
+
+### Ownership
+
+This file owns staged transform binding to exact source and target IDs.
+
+### Does not own
+
+This file does not own activating external domains or interpreting a display label as scope.
+
+### Invariants
+
+Legacy run walks stored step descriptions and reports completed with rows_processed zero. A qualified transform records authorized source and target and exact transform edition before staging. Same labels cannot be collapsed across scopes; activation requires owner readback.
+
+### Integration
+
+~~~text
+Scoped datasets and approved transform
+   ↓
+Qualified pipeline binds stable dataset identities
+   ↓
+Artifact staging and target owner review
+~~~
+
+### Scalability
+
+Stream records in fixed order with explicit batch frontier.
+
+### Determinism
+
+Pin transform and dataset generations; restart resumes original staged range.
+
+### Resource safety
+
+Isolate provisional artifacts and refuse ambiguous protected handoff.
+
+### Errors
+
+DatasetScopeMismatch, TransformNotRun, ActivationUnverified.
+
+### Serialization
+
+Source and target scoped IDs, transform edition, operation and stage.
+
+### Testing
+
+**Proposed; NotRun.** Two Books label a dataset Sales. Swapped target prevents activation; no-op legacy zero differs from a verified zero-row execution.

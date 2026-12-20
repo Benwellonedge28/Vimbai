@@ -75,3 +75,52 @@ Renamed schedule cannot reaccrue already covered interval. Record build/profile,
 
 - B114-01-A: P1 estimate90 then P2 reversal90 and separately posted bill100 produces P2 incremental expense10 and AP100.
 - B114-01-B: Lost reply after reversal returns original receipt, not a second reversal and no changed prior close.
+
+
+## Estimate reversal matched to a later qualified bill
+
+### Ownership
+
+This file owns recognition of a linked accrual adjustment and explained variance.
+
+### Does not own
+
+This file does not own accepting supplier bill evidence, transferring funds or issuing Ledger Core receipts.
+
+### Invariants
+
+Retain the existing reversal recovery surface. Bind protected reversal to the original accrual receipt and later approved supplier bill basis, not equal amount or period text. Preserve the original amount and show the variance separately; recognition of the bill and reversal must be independent verified effects. Do not reopen a closed period silently.
+
+### Integration
+
+~~~text
+Accrual receipt and authorised later bill link
+   ↓
+Estimate reversal matched to a later qualified bill
+   ↓
+Accounting balances and Ledger Services submission
+~~~
+
+### Scalability
+
+Reconcile the approved portion per source and period with bounded exact reads, not a recent-page search.
+
+### Determinism
+
+Pin exact accrual/bill relationship, policy revision, original reversal identity and reporting cut.
+
+### Resource safety
+
+A lost reply requires original receipt verification; do not reissue a reversal or mutate refreshed historical results.
+
+### Errors
+
+AccrualLinkMismatch, ReversalUnresolved, ClosedPeriodRequiresDecision.
+
+### Serialization
+
+Accrual/bill/reversal IDs, exact signed variance and disposition, period and evidence refs.
+
+### Testing
+
+**Proposed; NotRun.** USD 100 accrued and USD 120 bill: preserve both sources, one USD 100 reversal and USD 20 variance; lost reply cannot duplicate reversal.

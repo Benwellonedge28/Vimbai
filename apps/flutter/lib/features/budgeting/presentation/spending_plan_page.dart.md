@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Spending-plan view distinguishes empty from incomplete comparison
+
+### Ownership
+
+This file owns Own the local Flutter spending-plan view distinguishes empty from incomplete comparison boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The current view takes an empty _rows branch; details show plan lines and local labels. Do not conflate an empty scope snapshot with all plans absent, or substitute a forecast for a verified posted comparison.
+
+### Integration
+
+~~~text
+Synthetic local row snapshot and separate comparison evidence
+   ↓
+Spending-plan view distinguishes empty from incomplete comparison
+   ↓
+Flutter spending-plan register and summary
+~~~
+
+### Scalability
+
+Limit visible cards and make pending pages explicit.
+
+### Determinism
+
+Anchor selected plan dates and currency to the projected row; changes to comparison evidence require the appropriate version.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Preserve existing categories and exact amounts; present a separate comparison and coverage grade.
+
+### Testing
+
+**Proposed; NotRun.** Render an incomplete empty plan list, complete empty, and one plan with forecast but no owner actuals; none of the uncertain states asserts verified no activity.

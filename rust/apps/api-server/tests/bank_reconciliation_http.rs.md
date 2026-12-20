@@ -19,3 +19,52 @@ ReconciliationHttpRegression if stale reviewer or version settles. Distinguish o
 ## Acceptance fixture TRUST8-018-A1
 
 Change statement after review, stale apply fails, new qualified resolution occurs once. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Reconciliation difference proof stays separate from disposition
+
+### Ownership
+
+This file owns Own the isolated HTTP response contract for the existing balance difference fixture, not generation of real adjustments.
+
+### Does not own
+
+This file does not own independent provider settlement, cash updates, Ledger posting or authority decisions.
+
+### Invariants
+
+Existing fixture shows two matched movements, statement-only charge, book-only cheque, book balance 1225.000000, difference 62.500000, unexplained zero and agrees true. Arithmetic agreement does not make the two unmatched observations postable or settled; each remains named and separately typed.
+
+### Integration
+
+~~~text
+Frozen MemoryGraph Book scenario and exact statement input
+   ↓
+Reconciliation difference proof stays separate from disposition
+   ↓
+Bank reconciliation response readers
+~~~
+
+### Scalability
+
+Use the fixed three input lines and compact typed response; no live statement or provider
+
+### Determinism
+
+Pin source fixture date and exact decimal strings; compare IDs and signs, not list order
+
+### Resource safety
+
+Synthetic graph and local in-memory route harness only
+
+### Errors
+
+Distinguish explained zero from no discrepancy rows and missing coverage; absent owner proof cannot qualify adjustment
+
+### Serialization
+
+Preserve exact decimal string scale and original fields; keep computed comparison distinct from optional owner receipt
+
+### Testing
+
+**Proposed; NotRun.** Alongside the anchored scenario, assert the existing two unmatched records remain addressable by source after agreeing balances, and no returned row claims journal or settlement authorization. Synthetic NotRun.

@@ -95,3 +95,52 @@ Approved staging while open cannot post after a governing close commits. Record 
 
 - B115-05-A: Expected open period closes before correction commit; no effect and original remains.
 - B115-05-B: Approved correction in next open period references original earning period without restating already issued report implicitly.
+
+
+## Separate operating snapshot from admission lock
+
+### Ownership
+
+This file owns Authoritative period lifecycle projection.
+
+### Does not own
+
+This file does not own Rewriting journal or authorizing late writes.
+
+### Invariants
+
+Pinned close records a Book decision and is distinct from later reopen. A summary cut or missing backend cannot satisfy effective period-lock proof.
+
+### Integration
+
+~~~text
+Authorized exact Book/month action
+   ↓
+Separate operating snapshot from admission lock
+   ↓
+Posting eligibility
+~~~
+
+### Scalability
+
+Cover tenant period ranges with keys.
+
+### Determinism
+
+Pin state version and effective month.
+
+### Resource safety
+
+Require independent closing role.
+
+### Errors
+
+AlreadyClosed, EffectiveStateUnknown.
+
+### Serialization
+
+Original close or reopen receipt and guard revision.
+
+### Testing
+
+**Proposed; NotRun.** Backend guard confirms late post refused while frozen balances are inspectable.

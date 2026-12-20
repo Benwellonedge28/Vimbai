@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Entries List Page evidence regression fixture
+
+### Ownership
+
+This file owns isolated entries list page outcome verification and compatibility. Retain the existing compatibility behavior at pinned source line 102.
+
+### Does not own
+
+This file does not own production owner behavior, external actions, rollout readiness or authorization.
+
+### Invariants
+
+Refusal text and resulting draft state remain distinct; an unsuccessful action does not silently remove its entry.
+
+### Integration
+
+~~~text
+Pinned synthetic local owner and exact requested fixture scope
+   ↓
+Entries List Page evidence regression fixture
+   ↓
+Independent UI or endpoint regression evidence
+~~~
+
+### Scalability
+
+Bound fixtures and preserve distinct evidence across configured batch sizes; no business semantic cardinality limit.
+
+### Determinism
+
+Freeze synthetic owner, exact input order, identity and checkpoint.
+
+### Resource safety
+
+Use local fixture-only substitutes and release handles; never write production or contact external destinations.
+
+### Errors
+
+Keep missing, rejected, partial, externally unobserved and successful states distinct.
+
+### Serialization
+
+Record exact typed inputs, declared basis, compatibility and expected versus observed results.
+
+### Testing
+
+**Proposed; NotRun.** Inject a synthetic typed refused draft action and confirm message and row both remain visible.

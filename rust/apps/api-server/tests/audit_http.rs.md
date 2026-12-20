@@ -19,3 +19,52 @@ AuditHttpDisclosureRegression when foreign attempt inferred. Distinguish operati
 ## Acceptance fixture TRUST9-005-A1
 
 Allowed and denied records are distinct internally; foreign request reveals neither existence nor sensitive values. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Audit evidence regression fixture
+
+### Ownership
+
+This file owns isolated audit outcome verification and compatibility. Retain the existing compatibility behavior at pinned source line 231.
+
+### Does not own
+
+This file does not own production owner behavior, external actions, rollout readiness or authorization.
+
+### Invariants
+
+An absent sampling tolerance is not an inferred value and authorizes no sample.
+
+### Integration
+
+~~~text
+Pinned synthetic local owner and exact requested fixture scope
+   ↓
+Audit evidence regression fixture
+   ↓
+Independent UI or endpoint regression evidence
+~~~
+
+### Scalability
+
+Bound fixtures and preserve distinct evidence across configured batch sizes; no business semantic cardinality limit.
+
+### Determinism
+
+Freeze synthetic owner, exact input order, identity and checkpoint.
+
+### Resource safety
+
+Use local fixture-only substitutes and release handles; never write production or contact external destinations.
+
+### Errors
+
+Keep missing, rejected, partial, externally unobserved and successful states distinct.
+
+### Serialization
+
+Record exact typed inputs, declared basis, compatibility and expected versus observed results.
+
+### Testing
+
+**Proposed; NotRun.** No tolerance with otherwise valid engagement returns explicit refusal, no synthetic sample outcome.

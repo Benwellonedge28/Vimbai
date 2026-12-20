@@ -1,0 +1,47 @@
+<!-- Source reference scoped evidence; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the source reference contract in Common Contracts `provenance`. The pinned owner design declares `src/provenance/source_reference.rs` at line 1271.
+
+# Does not own
+
+This file does not own trade decisions, application mutations, treatment or causal claims, or downstream authoritative posting.
+
+# Invariants
+
+Use qualified opaque reference, no private access tokens. Preserve approved scope, exact term version and qualified evidence. A declared right or obligation does not prove acceptance, performance, payment or posted journal.
+
+# Integration
+
+~~~text
+Authorized source and transformation records
+   ↓
+Source reference scoped evidence
+   ↓
+Contract historical provenance
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid provenance records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin method and input version, scope and temporal basis. Order by qualified source edition, effective scope and stable evidence relationship. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Use authorized opaque evidence and bounded declarative evaluation, no external execution.
+
+# Errors
+
+Use typed EvidenceMismatch / ConditionIndeterminate / RoleUnavailable / DisclosureDenied outcomes. Preserve original inputs and report error or qualified approximate results separately.
+
+# Serialization
+
+Version boundary fields `source_ref`, `owner_ref`, `edition`, `lineage_kind`, `scope`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+**Proposed; NotRun.** A source link joins subject S with document D under edition E1. Incompatible successor E2 with matching URL must not silently satisfy the old reference.

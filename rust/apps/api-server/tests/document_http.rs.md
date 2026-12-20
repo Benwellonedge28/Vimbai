@@ -37,3 +37,52 @@ Follow old approved revision after correction; foreign revision remains opaque. 
 
 - B112-11-A: Qualified B1 file links exactly once to B1 entity with receipt.
 - B112-11-B: Valid ingested media with no eligible entity remains deliberately unlinked.
+
+
+## Document evidence regression fixture
+
+### Ownership
+
+This file owns isolated document outcome verification and compatibility. Retain the existing compatibility behavior at pinned source line 85.
+
+### Does not own
+
+This file does not own production owner behavior, external actions, rollout readiness or authorization.
+
+### Invariants
+
+Query filter and resulting counts must hold a stable edition; result errors do not imply an empty register.
+
+### Integration
+
+~~~text
+Pinned synthetic local owner and exact requested fixture scope
+   ↓
+Document evidence regression fixture
+   ↓
+Independent UI or endpoint regression evidence
+~~~
+
+### Scalability
+
+Bound fixtures and preserve distinct evidence across configured batch sizes; no business semantic cardinality limit.
+
+### Determinism
+
+Freeze synthetic owner, exact input order, identity and checkpoint.
+
+### Resource safety
+
+Use local fixture-only substitutes and release handles; never write production or contact external destinations.
+
+### Errors
+
+Keep missing, rejected, partial, externally unobserved and successful states distinct.
+
+### Serialization
+
+Record exact typed inputs, declared basis, compatibility and expected versus observed results.
+
+### Testing
+
+**Proposed; NotRun.** Query tag A from stable two-item fixture; expected one exact match and unchanged overall count two, continuation error explicit.

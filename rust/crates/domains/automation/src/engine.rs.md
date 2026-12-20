@@ -37,3 +37,52 @@ Repeat same trigger with fixed date and ID: one logical effect attempt. Record b
 
 - B111-23-A: Two independent synthetic Book configurations retain isolated results.
 - B111-23-B: After crash, new engine resolves original durable state without minting successor occurrence.
+
+
+## Schedule occurrence admission versus execution attempts
+
+### Ownership
+
+This file owns exactly one qualified logical occurrence plus append-only execution attempts.
+
+### Does not own
+
+This file does not own performing business effects, granting approvals, or confirming externally scheduled effects.
+
+### Invariants
+
+Legacy trigger creates pending and started rows under separate IDs. Qualified scheduling binds both to one occurrence keyed by schedule edition and intended instant under the approved clock policy. Replaying downtime cannot duplicate the occurrence. Two ambiguous wall-time readings must resolve via the pinned offset/fold policy, never via the worker clock or task name.
+
+### Integration
+
+~~~text
+Schedule edition and resolved time occurrence
+   ↓
+Schedule occurrence admission versus execution attempts
+   ↓
+Pending task queue and eligible runners
+~~~
+
+### Scalability
+
+Resume occurrence scan in bounded windows with deterministic cursor and explicit late handling.
+
+### Determinism
+
+Persist resolved occurrence UTC and scheduled local policy plus original operation; distinguish attempt ids.
+
+### Resource safety
+
+Guard admission with current schedule authority; stale worker ownership cannot change occurrence disposition.
+
+### Errors
+
+OccurrenceTimeUnresolved, AdmissionConflict, ScheduleRevoked.
+
+### Serialization
+
+Schedule/task/occurrence IDs, intended local representation, UTC, zone edition and current attempt refs.
+
+### Testing
+
+**Proposed; NotRun.** Duplicate timer notifications for the same resolved instant create one pending logical occurrence even if restart makes a new attempt. No downstream effect follows merely from admission.

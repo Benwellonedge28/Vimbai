@@ -55,3 +55,52 @@ Mixed personal/business receipt cannot be fully posted if allocation missing. Re
 
 - B115-03-A: Recognized employee-funded USD45 creates USD45 liability without Book cash outflow.
 - B115-03-B: Later matching USD30 qualified reimbursement reduces liability to 15 without another expense.
+
+
+## Recover original inclusive expense result
+
+### Ownership
+
+This file owns Scoped expense posting.
+
+### Does not own
+
+This file does not own Provider payment or tax advice.
+
+### Invariants
+
+Preserve tax-inside-gross: identify original components and refuse an invented tax add-on. Separate legal policy from recorded evidence.
+
+### Integration
+
+~~~text
+Approved receipt and exact gross/components
+   ↓
+Recover original inclusive expense result
+   ↓
+Ledger and expense projection
+~~~
+
+### Scalability
+
+Page immutable expense intents.
+
+### Determinism
+
+Pin approved components and exact digest.
+
+### Resource safety
+
+Read owner before retry.
+
+### Errors
+
+OutcomeUnknown, ComponentMismatch.
+
+### Serialization
+
+Gross and parts plus journal receipt.
+
+### Testing
+
+**Proposed; NotRun.** Lose original reply; one verified USD30 expense only.

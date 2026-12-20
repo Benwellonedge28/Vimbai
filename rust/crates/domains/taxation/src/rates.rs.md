@@ -19,3 +19,52 @@ TaxRateUnknown refuses unsupported comparison or default. Distinguish operation 
 ## Acceptance fixture TRUST6-106-A1
 
 Shared category name across jurisdictions uses independent approved rates, not generic fallback. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Overlapping tax rate windows
+
+### Ownership
+
+This file owns eligibility and ambiguity of registered rate editions.
+
+### Does not own
+
+This file does not own jurisdiction assignment, release approval, filing or posting.
+
+### Invariants
+
+Legacy applicable uses first stored match with an inclusive end and preserves its fallback separately. Qualified selection collects every approved active edition for the same regime/category/scope covering the event date. Only explicit published supersession or precedence can reduce competing candidates; incomplete scan or unresolved overlap returns no qualified rate. A valid zero rate remains distinct from unknown.
+
+### Integration
+
+~~~text
+Scoped tax intent and complete effective-edition table
+   ↓
+Overlapping tax rate windows
+   ↓
+Assessment and variance readers
+~~~
+
+### Scalability
+
+Page with a stable table revision and completeness marker, not a per-request row cap.
+
+### Determinism
+
+Event date, jurisdiction, precedence edition and ordered eligible revision IDs fix the result.
+
+### Resource safety
+
+Use exact decimal rates and checked date parsing; return no unqualified rate on stale source data.
+
+### Errors
+
+AmbiguousRate, RateWindowInvalid, UnknownRate.
+
+### Serialization
+
+Regime/category IDs, jurisdiction, date bounds, rule revision, exact rate and typed disposition.
+
+### Testing
+
+**Proposed; NotRun.** On a shared boundary day two approved rates cover the same regime; without precedence stop and list both eligible editions for authorized review. Reverse storage ordering; result unchanged.

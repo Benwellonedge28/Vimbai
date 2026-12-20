@@ -21,3 +21,52 @@ NpoFundRestrictionMissing never defaults to unrestricted. Distinguish operation 
 ## Acceptance fixture TRUST9-061-A1
 
 Restricted donation remains restricted through migration absent superseding proof. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Restricted fund commitments preserve programme balances
+
+### Ownership
+
+This file owns restriction-aware availability and income-use references.
+
+### Does not own
+
+This file does not own settling transfers, creating donor permissions or ledger posting independently.
+
+### Invariants
+
+Persist fund transaction facts while protected commitments use the qualified restriction plus independently verified balance and original scope. Available restriction balance subtracts only qualified current commitments/usages. Competing commitments cannot exceed capacity and programme B cannot use A's funds even when association names match.
+
+### Integration
+
+~~~text
+Verified restricted fund balance and authorized programme request
+   ↓
+Restricted fund commitments preserve programme balances
+   ↓
+NPO approval and Accounting intake
+~~~
+
+### Scalability
+
+Page commitments and uses per restricted fund at one freeze point.
+
+### Determinism
+
+Pin fund, restriction edition, programme and original operation ID; different programmes remain independent.
+
+### Resource safety
+
+Use exact Money and guarded capacity check, keep evidence separate from cash movement.
+
+### Errors
+
+RestrictionMismatch, InsufficientEligible, ReservationUnresolved.
+
+### Serialization
+
+Fund/ programme/restriction IDs, exact qualified principal, committed and available values, receipt and window.
+
+### Testing
+
+**Proposed; NotRun.** USD 100 restricted for A, USD 70 committed, USD 30 remains. A further 40 is refused and B sees zero eligible from this fund.

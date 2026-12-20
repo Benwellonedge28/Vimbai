@@ -1,0 +1,47 @@
+<!-- Src Conversion Contextual interface composition; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the own-module composition and compatible declared child surfaces `calendar_reference.rs`, `commodity_reference.rs`, `context.rs`, `context_schema.rs`, `context_validation.rs`, `density_reference.rs`, `packaging_reference.rs`, `required_parameters.rs`. The pinned owner design declares `src/conversion/contextual/mod.rs` at line 663.
+
+# Does not own
+
+This file does not own transferring child responsibility, replacing owner results or causing a write on import.
+
+# Invariants
+
+Require the declared parameters and evidence edition, including contextual density, package, civil time or market references where the rule calls for them. Export the declared local interfaces: `calendar_reference.rs`, `commodity_reference.rs`, `context.rs`, `context_schema.rs`, `context_validation.rs`, `density_reference.rs`, `packaging_reference.rs`, `required_parameters.rs`. Imports are inert. Verify the declared composition of these previously qualified child contracts: `calendar_reference.rs`, `commodity_reference.rs`, `context.rs`, `context_schema.rs`, `context_validation.rs`, `density_reference.rs`, `packaging_reference.rs`, `required_parameters.rs`. The containing module does not absorb or silently grant a sibling role.
+
+# Integration
+
+~~~text
+scoped quantity and reference evidence
+   ↓
+Src Conversion Contextual interface composition
+   ↓
+domain input review
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid conversion / contextual public surface inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by qualified context revision and observation identity. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: load scoped context only; never reserve stock or post. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `ContextMissing`, `IncompatibleContext`, `UncertainMagnitude`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `subjectRef`, `unitId`, `packageRevision`, `sourceQuantity`, `contextRef`, `quality`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+**Proposed; NotRun.** Context and packaging (NotRun). A carton has 12 items at R1 and 10 at R2. A 3-carton historical transaction referencing R1 remains 36 items; a variable carton without batch evidence remains unresolved. For this module, compare closure over `calendar_reference.rs`, `commodity_reference.rs`, `context.rs`, `context_schema.rs`, `context_validation.rs`, `density_reference.rs`, `packaging_reference.rs`, `required_parameters.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.

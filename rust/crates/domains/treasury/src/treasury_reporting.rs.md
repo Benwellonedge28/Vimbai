@@ -37,3 +37,52 @@ Noncomparable frontiers yield incomplete rather than assembled total. Record bui
 
 - B104-27-A: No eligible positions produces no average, not a measured zero-rate average.
 - B104-27-B: Two selected balances are reportable as SelectedPositions but fail qualification as FullBook without matching coverage evidence.
+
+
+## Resolve report source boundaries
+
+### Ownership
+
+This file owns Scoped Reporting payload with completeness.
+
+### Does not own
+
+This file does not own Executing financial activity, authorizing funds, posting to ledger or rewriting source evidence.
+
+### Invariants
+
+Report assembly is not approval or publication.
+
+### Integration
+
+~~~text
+Treasury read views and report cut
+   ↓
+Resolve report source boundaries
+   ↓
+Authorized advisory and original-record evidence readers
+~~~
+
+### Scalability
+
+Page scoped inputs at a pinned cut; separate coverage from returned count.
+
+### Determinism
+
+Pin typed roles, owner revision, scope and input evidence; preserve original history.
+
+### Resource safety
+
+Bound retained inputs and computation by authorized resource budgets; return no qualified result from partial coverage.
+
+### Errors
+
+ScopeMismatch, InvalidEvidence, EvidenceIncomplete or SourceRevisionConflict.
+
+### Serialization
+
+Preserve typed Money, relationships, coverage, and qualifiers without fuzzy name matching.
+
+### Testing
+
+**Proposed; NotRun.** Incomplete coverage must not be interpreted as verified liquidity. Module-specific invariant: Report assembly is not approval or publication.

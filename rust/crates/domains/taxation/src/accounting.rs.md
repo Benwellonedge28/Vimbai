@@ -19,3 +19,52 @@ TaxAccountingEvidenceMissing for mismatched source period. Distinguish operation
 ## Acceptance fixture TRUST8-116-A1
 
 Assessment valid for period A cannot act as evidence for B without qualified mapping. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Independent tax settlement application
+
+### Ownership
+
+This file owns qualified return balance and application evidence.
+
+### Does not own
+
+This file does not own moving funds, authority acceptance, assessment recognition or posting.
+
+### Invariants
+
+Preserve legacy file_return/pay_return labels as local statuses. Qualified balance changes only for independently observed payment applied by the owning authority to this exact obligation edition. An applied receipt cannot be used again under a different return or payment retry. Track confirmed payments not yet applied separately; a filed or accepted return need not be paid.
+
+### Integration
+
+~~~text
+Tax obligation edition and qualified application receipt
+   ↓
+Independent tax settlement application
+   ↓
+Tax balance views and Accounting handoff
+~~~
+
+### Scalability
+
+Group applied amounts at an explicit obligation revision with bounded streamed replay.
+
+### Determinism
+
+Bind original payment, application ID, jurisdiction, taxpayer, period and currency.
+
+### Resource safety
+
+Use exact Money and conditional claims on evidence; keep legacy and qualified balances distinguishable.
+
+### Errors
+
+ApplicationReceiptMissing, ScopeMismatch, ReceiptAlreadyApplied.
+
+### Serialization
+
+Exact assessed/observed/applied/outstanding values, currency, distinct receipt references and cutoff.
+
+### Testing
+
+**Proposed; NotRun.** For USD 10 due, USD 6 confirmed but unapplied leaves USD 10; after accepted application USD 4 remains; same receipt elsewhere changes nothing.

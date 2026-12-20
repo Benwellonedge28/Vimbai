@@ -19,3 +19,52 @@ AutomationApprovalStale prevents activation. Distinguish operation failure from 
 ## Acceptance fixture TRUST7-055-A1
 
 Edit approved action and verify no publication under old approval. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Automation execution receipts across interrupted runs
+
+### Ownership
+
+This file owns durable exact rule-run and per-step attempt reporting.
+
+### Does not own
+
+This file does not own sending funds or granting authority; owning downstream business effects.
+
+### Invariants
+
+Legacy execute_automation walks steps before creating a run status; completed is compatibility, not sufficient receipt coverage. Qualified run persists scoped intent and rule revision before dispatch, records results per declared step, and treats missing result after a restart as unknown until queried from owner. Skipped and unexecuted steps cannot count as applied.
+
+### Integration
+
+~~~text
+Authorized rule edition and inert owner results
+   ↓
+Automation execution receipts across interrupted runs
+   ↓
+Run history and exception queue
+~~~
+
+### Scalability
+
+Page stable step sets and resume only from verified outcome frontier.
+
+### Determinism
+
+Use one original run key and stable step action IDs across retry; version changed rules separately.
+
+### Resource safety
+
+Revalidate current authority before resume, avoid reissuing unknown outcomes and never auto-send external effects from test fixtures.
+
+### Errors
+
+IntentConflict, RuleRevisionChanged, StepOutcomeUnknown.
+
+### Serialization
+
+Rule/run/step and attempt IDs, typed state, scope and versioned owner receipts.
+
+### Testing
+
+**Proposed; NotRun.** Step A application commits before status write and response is lost. Resume checks original A, preserves one effect, leaves B pending, and avoids declaring complete from legacy count.

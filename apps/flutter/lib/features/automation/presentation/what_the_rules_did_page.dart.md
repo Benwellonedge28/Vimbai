@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Rule-run history is not proof of downstream execution
+
+### Ownership
+
+This file owns Own the local Flutter rule-run history is not proof of downstream execution boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The page is a read-only chronology, with an empty run list and an A rule label for absent name. Display labels and an empty history cannot qualify whether an independent effect occurred or whether the history cut is complete.
+
+### Integration
+
+~~~text
+Synthetic local run-history rows and qualified internal evidence grades
+   ↓
+Rule-run history is not proof of downstream execution
+   ↓
+Read-only Flutter automation history
+~~~
+
+### Scalability
+
+Page bounded run references without asserting completeness from an empty interval.
+
+### Determinism
+
+Retain source run identity, local label fallback and date cut; no UI status substitutes for owner application.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Preserve existing run summary labels as legacy/inert evidence and add scope/coverage classification separately.
+
+### Testing
+
+**Proposed; NotRun.** Show a nameless Complete legacy run without owner receipt and a complete empty history cut. Only the former shows an unqualified reported run, and nothing executes.

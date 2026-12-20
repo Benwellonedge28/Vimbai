@@ -37,3 +37,52 @@ CostDriverBaseInvalid refuses unsupported or zero denominator. Distinguish opera
 
 - B113-17-A: Three eligible units at USD2.50 gives derived USD7.50.
 - B113-17-B: Wrong cut for same product remains unqualified without implicit rate substitution.
+
+
+## Stock cost view uses accepted units only
+
+### Ownership
+
+This file owns valuation evidence from qualified owner quantities.
+
+### Does not own
+
+This file does not own owning Inventory or Ledger effects.
+
+### Invariants
+
+Legacy latest cost × reported closing stock is compatibility. Qualified valuation binds accepted quantity in exact scope and cutoff with qualified cost edition. Held or dispatched are not accepted; incomplete input retains provisional cost view and no accounting effect.
+
+### Integration
+
+~~~text
+Qualified Inventory receipt quantity and cost basis
+   ↓
+Stock cost view uses accepted units only
+   ↓
+Valuation and Accounting input
+~~~
+
+### Scalability
+
+Page stable product/site coverage.
+
+### Determinism
+
+Pin receipt lineage, unit and rate edition.
+
+### Resource safety
+
+Exact Money, no owner-data mutation.
+
+### Errors
+
+QuantityUnverified, ValuationEditionMismatch, CoverageIncomplete.
+
+### Serialization
+
+Receipt, product/site and exact quantity/cost provenance.
+
+### Testing
+
+**Proposed; NotRun.** 10 dispatched, 7 accepted × USD2 gives USD14 eligible; no stock/journal write.

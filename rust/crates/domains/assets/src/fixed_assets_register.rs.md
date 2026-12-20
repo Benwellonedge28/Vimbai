@@ -39,3 +39,52 @@ Two updates contend for same revision; all historical views retain prior exact v
 
 - B114-18-A: Eligible approved receipt plus separately evidenced commissioning links once.
 - B114-18-B: Conflict on same capitalization identity preserves original basis and schedules.
+
+
+## Depreciation period admission and residual state
+
+### Ownership
+
+This file owns register-side depreciation effect identity per asset and period.
+
+### Does not own
+
+This file does not own depreciation math policy, disposal, recognition or posting.
+
+### Invariants
+
+Legacy depreciate checks existing rows before adding a period. Qualified application guards uniqueness against concurrent admission and calculates from the pinned approved schedule; adopted residual is not a retirement or disposal. A schedule correction creates a separate evidence revision and may not edit closed periods in place.
+
+### Integration
+
+~~~text
+Approved schedule and scoped asset revision
+   ↓
+Depreciation period admission and residual state
+   ↓
+Asset history and Accounting intake
+~~~
+
+### Scalability
+
+Scan history by asset and frozen date; eligibility must not depend on searching only the latest 1000 rows.
+
+### Determinism
+
+Asset/component, period and governing schedule revision key each repeat and correction.
+
+### Resource safety
+
+Use exact values and a guarded write with original-operation recovery after a missing acknowledgement.
+
+### Errors
+
+AlreadyApplied, ScheduleRevisionChanged, AssetStateUnknown.
+
+### Serialization
+
+Asset ID, period, prior value, residual, exact depreciation effect and distinct external receipts.
+
+### Testing
+
+**Proposed; NotRun.** USD 1,000 cost reaches scheduled USD 100 residual. Competing final-period applications produce one effect. Status stays active without separately authorized retirement.

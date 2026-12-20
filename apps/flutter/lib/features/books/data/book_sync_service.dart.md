@@ -15,3 +15,54 @@
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Distinguish accepted membership from device readiness
+
+### Ownership
+
+This file owns the client acceptance request and its local readiness record for one Book.
+
+### Does not own
+
+This file does not own server membership decisions, notification delivery or automatic readiness confirmation.
+
+### Invariants
+
+The current owner outcome may be active while the current device cannot load the Book. Preserve both facts independently.
+
+### Integration
+
+~~~text
+user-approved invitation acceptance
+   ↓
+BookSyncService reconciliation
+   ↓
+local registry and Book page
+~~~
+
+### Scalability
+
+Reconcile one scoped operation per call without materializing all invitation history.
+
+### Determinism
+
+Same owner outcome, operation identity and local readiness evidence yield the same qualified record on replay.
+
+### Resource safety
+
+If response or local persistence is interrupted, resolve the original acceptance before issuing another command; do not expose unready content.
+
+### Errors
+
+Distinguish rejection, unknown outcome and accepted-but-unavailable on this device.
+
+### Serialization
+
+Keep legacy registry status readable. Store owner outcome reference and local readiness separately without private device material in diagnostics.
+
+### Testing
+
+Proposed; NotRun. Mock accepted owner outcome with no local readiness evidence. Show accepted-but-unavailable; a second tap does not issue a second acceptance.
+
+Provenance: pinned owner source, line 745; original design case `rust/crates/platform/books/PROFILE-ACCEPTANCE.md#IN75-01`.

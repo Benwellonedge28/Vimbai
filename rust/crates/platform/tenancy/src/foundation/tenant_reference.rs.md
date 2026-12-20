@@ -1,0 +1,47 @@
+<!-- Foundation / tenant reference; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the tenant reference contract for Tenancy `foundation`. The planned target `src/foundation/tenant_reference.rs` appears in the [pinned master](../../TENANCY-DESIGN.md) at source line 303.
+
+# Does not own
+
+This file does not own authentication, Book containers, ledger posting, general policy evaluation, commercial entitlement or replication protocol. No protected effect is executed here.
+
+# Invariants
+
+Book, tenant, organisation and organisational unit IDs have explicit mappings. Hierarchy changes are versioned and cannot silently broaden tenant grants or convert closed tenants into active ones. For tenant reference, pin current role, scope, decision edition and effective interval. Attachments, invitations and restored historical rows can never create new authority; deny outcomes disclose no private metadata. This is limited to administrative identifiers, evidence, read models and history. No membership, role, permission, or device state can be issued or changed here.
+
+# Integration
+
+~~~text
+authorized organisation lifecycle request and stable references
+   ↓
+Foundation / tenant reference
+   ↓
+Tenancy registry and Book scope
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible tenant reference work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `TenantScopeMismatch`, `ParentConflict`, `EditionStale`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `tenant_id`, `organisation_id`, `edition`, `effective_interval`, `lifecycle_state`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** At src/foundation/tenant_reference.rs, use an isolated fixture for this contract: For tenant reference, pin current role, scope, decision edition and effective interval. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

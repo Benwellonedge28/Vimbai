@@ -37,3 +37,52 @@ Known quantity with absent approved cost value cannot produce certified financia
 
 - B114-16-A: Replay both eligible lots retains exact quantities and prices.
 - B114-16-B: Unreleased quarantine cannot silently move to sellable valuation.
+
+
+## Reconciled implementation contract: Historical valuation and exact stock ownership evidence
+
+### Ownership
+
+This file owns Inventory valuation projection using qualified layers, unit and ownership evidence.
+
+### Does not own
+
+This file does not own Inventory acceptance, custody change, selling, warehouse operations or ledger posting.
+
+### Invariants
+
+Pinned inventory_valuation uses floating purchase quantities/costs and sorts by date only. Keep legacy display, but protected valuation requires exact units and currency, a stable layer tie-breaker, and owned evidence; supplier-owned custody remains outside the owned result.
+
+### Integration
+
+~~~text
+Inventory layer and Assets ownership evidence
+   ↓
+Historical valuation and exact stock ownership evidence
+   ↓
+Asset valuation projection reader
+~~~
+
+### Scalability
+
+Require bounded streams and stable layer order before accumulation
+
+### Determinism
+
+Pin as-of cut and order equal dates by owner sequence then stable reference
+
+### Resource safety
+
+Never silently coerce a lossy or incomplete layer into exact owned inputs
+
+### Errors
+
+InsufficientLayers, UnqualifiedOwnership, QuantityPrecisionLoss or CurrencyMismatch with no asset mutation
+
+### Serialization
+
+Retain layer IDs, unit/currency, quantities, exact amounts and ownership revision
+
+### Testing
+
+**Proposed; NotRun.** Same date opening 1 unit costing USD4 versus admitted new layer 1 unit costing USD6 preserves owner ordering for FIFO; supplier-owned third unit with same serial stays outside owned totals even if its price is equal.

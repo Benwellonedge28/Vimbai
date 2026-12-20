@@ -19,3 +19,52 @@ TreasuryDecisionOutcomeUnknown resolves original attempt only. Distinguish opera
 ## Acceptance fixture TRUST9-108-A1
 
 Lost reply does not permit new transfer request. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Treasury management
+
+### Ownership
+
+This file owns Treasury management evidence projection and qualification only.
+
+### Does not own
+
+This file does not own Financing execution, trades, movement, legal rulings, external submission, access grants, or changing independent sources.
+
+### Invariants
+
+Track expected timing and source coverage once; disclosed USD20 projected does not change verified on-hand cash.
+
+### Integration
+
+~~~text
+Qualified cash/risk observations and dated assumptions
+   ↓
+Treasury management
+   ↓
+Authorized evidence, historical review, reconciliation and advisory consumers
+~~~
+
+### Scalability
+
+Page by stable scoped original keys and a qualified cutoff; expose incomplete coverage independent of measure.
+
+### Determinism
+
+Keep original identities, evidence roles, owner revisions, exact quantities and effective/recorded scope distinct.
+
+### Resource safety
+
+Safe Rust only; use bounded work and retained evidence; honor cancellation without any inferred business effects.
+
+### Errors
+
+ScopeMismatch, EvidenceIncomplete, VersionConflict, UnsupportedEdition or NotEvaluated.
+
+### Serialization
+
+Serialize versioned source references, scope and exact typed units; unknown, withheld, zero and unusable remain distinguishable.
+
+### Testing
+
+**Proposed; NotRun.** A USD 20 expected inflow does not increase qualified current cash. A model may forecast the additional USD 20 while maintaining observation and confidence evidence separately. Additional module case: Replay unchanged cash_forecast response at original scoped cut and compare strengthened qualification independently. Projected USD20 must not become current available funds. Expected: Track expected timing and source coverage once; disclosed USD20 projected does not change verified on-hand cash.

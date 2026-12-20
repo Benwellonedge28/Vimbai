@@ -31,3 +31,52 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-25-A: A100/L30/E70 verified gives Balanced
 - B107-25-B: Incomplete position with same arithmetic gives Unavailable
+
+
+## Reconciled implementation contract: Balance sheet position with coverage status
+
+### Ownership
+
+This file owns Render existing assets/liabilities/equity and exact equality without inventing a completeness claim.
+
+### Does not own
+
+This file does not own Ledger close, posting, owner authorization or reconstruction of missing balances.
+
+### Invariants
+
+The current projection hides zero carrying rows, computes the exact absolute gap and selects balances from equal totals except the empty-zero case. Qualified position needs same-cut source completeness as independent evidence; equal partial totals remain unverified.
+
+### Integration
+
+~~~text
+Comparable synthetic BalanceSheet at one time cut
+   ↓
+Balance sheet position with coverage status
+   ↓
+Position summary and accessibility text
+~~~
+
+### Scalability
+
+Bound projection to materialized relevant sections or report partial coverage; do not equate a truncated section with empty.
+
+### Determinism
+
+Keep current value sort and use stable account IDs for proposed exact tie resolution; same cut yields same gap.
+
+### Resource safety
+
+Reuse exact types; do not deep-copy full source history to render a summary.
+
+### Errors
+
+Distinguish incomplete or mismatched cuts from verified imbalance and verified equality.
+
+### Serialization
+
+Preserve asOfDate, ExactAmount gap, carrying rows and legacy verdict; add a separate versioned qualification state at presenter boundary.
+
+### Testing
+
+**Proposed; NotRun.** Supply assets 100 and liabilities plus equity 100 with one section incomplete; show an unverified gap of zero, then mark balanced only when all relevant sections qualify.

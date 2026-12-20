@@ -57,3 +57,52 @@ Declared 100 and mapped 99 generate no posting intent accepted by owner. Record 
 
 - B105-10-A: Original opening USD100 and qualified reverse USD100 yield net0 with two retained effects.
 - B105-10-B: Same opening ID and changed original input digest conflicts, even if resulting balances match.
+
+
+## Opening set and receipt must independently reconcile
+
+### Ownership
+
+This file owns Balanced exact opening postings.
+
+### Does not own
+
+This file does not own Inventing balancing values.
+
+### Invariants
+
+Mismatched set refused; never spread missing value as rounding. Match independently verified source identities as well as totals.
+
+### Integration
+
+~~~text
+Approved scoped import set
+   ↓
+Opening set and receipt must independently reconcile
+   ↓
+Ledger and trial balance
+~~~
+
+### Scalability
+
+Validate complete ordered set.
+
+### Determinism
+
+Freeze native values and source versions.
+
+### Resource safety
+
+No partial qualified opening claim.
+
+### Errors
+
+UnbalancedOpeningSet, CoverageIncomplete.
+
+### Serialization
+
+Source rows and original receipt.
+
+### Testing
+
+**Proposed; NotRun.** Equal totals with a wrong account ID fail the backend gate.

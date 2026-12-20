@@ -37,3 +37,52 @@ Fully depreciated in-use asset stays active and eligible for non-financial asset
 
 - B114-20-A: Complete identified basis computes reproducible result with no posting.
 - B114-20-B: Supplier invoice lacking commissioning cannot qualify DepreciationStarted.
+
+
+## Qualified depreciation basis stops at approved residual
+
+### Ownership
+
+This file owns pure exact schedule validation and proposal.
+
+### Does not own
+
+This file does not own retiring assets or accounting posting.
+
+### Invariants
+
+Legacy uses nonpositive life fallback and floating display. Qualified schedule needs approved useful life, cost, residual and method edition. At verified residual stop additional eligible charge without inferring physical retirement.
+
+### Integration
+
+~~~text
+Approved component schedule evidence
+   ↓
+Qualified depreciation basis stops at approved residual
+   ↓
+Asset and accounting intake
+~~~
+
+### Scalability
+
+Page potentially long schedule and check eligible periods.
+
+### Determinism
+
+Pin method/basis revisions and exact amounts.
+
+### Resource safety
+
+No float as authoritative basis or state change.
+
+### Errors
+
+LifeUnqualified, ResidualBasisMismatch, MethodUnknown.
+
+### Serialization
+
+Asset/method IDs, period and exact before/charge/residual.
+
+### Testing
+
+**Proposed; NotRun.** USD1000 cost and USD100 residual cannot depreciate below 100; asset remains active unless separately retired.

@@ -27,3 +27,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../rev
 
 - B115-15-A: Modeled plan-paid benefit adjusts specified obligation and asset components only once.
 - B115-15-B: Mixed valuation cuts reject qualification; legacy model remains available with its basis.
+
+
+## Pension compatibility and qualified results
+
+### Ownership
+
+This file owns the source-backed compatibility requirements and scoped output semantics of pension. The pinned source anchor is `rust/crates/calculations/group_accounting/src/pension.rs`, line 9. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other owner state, an external provider operation, Accounting approval, or execution of an investment, purchase, settlement, posting, or filing.
+
+### Invariants
+
+Preserve legacy observations as distinct compatibility behavior. calculate rolls obligations/assets and uses expected return when actual zero; computes interest and remeasurement and nonnegative asset/liability split. A synthetic fallback or incomplete basis must be identifiable and cannot become a qualified externally owned effect.
+
+### Integration
+
+~~~text
+Typed synthetic cases with explicit effective cutoff and evidence version
+   ↓
+Pension compatibility and qualified results
+   ↓
+Scoped pension compatibility harness and independently qualified result reader
+~~~
+
+### Scalability
+
+No semantic limit is imposed on valid inputs. Process exact values according to an explicit work budget; surface incomplete scope without hiding rows.
+
+### Determinism
+
+Use versioned input, exact units, deterministic ordering and an explicit legacy-versus-qualified policy. Use the caller-supplied cutoff and preserve exact decimals.
+
+### Resource safety
+
+Use safe Rust and bounded memory. Run only synthetic compatibility fixtures; do not dispatch external orders or modify independently owned records.
+
+### Errors
+
+Keep absent basis, unsupported unit, qualified exact zero and source unavailability distinct; retain the original compatibility outcome.
+
+### Serialization
+
+Keep the existing supported wire shape; qualify scope, owner provenance and exact units independently from the legacy projection.
+
+### Testing
+
+**Proposed; NotRun.** Pin this synthetic compatibility case: Expected30, actual0 reproduces actual30 case; surplus only asset and deficit only liability. Compare the qualified projection without applying an external effect; preserve any legacy fallback as explicitly unqualified.

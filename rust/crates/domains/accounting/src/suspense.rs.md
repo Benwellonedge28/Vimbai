@@ -19,3 +19,52 @@ SuspenseReclassificationStale prevents conflicting resolution. Distinguish opera
 ## Acceptance fixture TRUST6-038-A1
 
 Second proposal at same original revision loses after first confirmed effect. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Linked partial suspense clearance
+
+### Ownership
+
+This file owns qualified application of a clearing to a specific suspense item.
+
+### Does not own
+
+This file does not own choosing a destination silently, paying funds, or owning posting receipts.
+
+### Invariants
+
+Legacy clear_suspense creates a journal and can synthesize a human reference from date/account/amount. Qualified clearance binds a stable original suspense item, expected available amount and approved account. Same amount/date can refer to distinct items; only matched Ledger Services receipt changes outstanding. Competing clears cannot exceed remaining value.
+
+### Integration
+
+~~~text
+Original suspense item and authorized correction
+   ↓
+Linked partial suspense clearance
+   ↓
+Reconciliation and ledger-confirmed balances
+~~~
+
+### Scalability
+
+Stream items and evidence by frozen cutoff; missing readback must not shrink an unresolved balance.
+
+### Determinism
+
+Pin line/item IDs and original effect, not caption or date, across retry.
+
+### Resource safety
+
+Use exact arithmetic and guarded amount admission; keep prior cleared amounts immutable when reversing.
+
+### Errors
+
+ClearanceExceedsRemaining, ReceiptUnresolved, SuspenseScopeMismatch.
+
+### Serialization
+
+Item and approved destination IDs, original effect, exact cleared and residual Money, receipt and cutoff.
+
+### Testing
+
+**Proposed; NotRun.** USD 100 item and USD 60 authorized clear remain USD 100 until posting verification, then USD 40. Replay cannot clear twice; another same-date item is independent.

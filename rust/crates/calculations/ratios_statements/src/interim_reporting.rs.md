@@ -45,3 +45,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../rev
 
 - B104-28-A: In YTD Jan–Feb, previous-year Jan cannot replace missing current-year Jan.
 - B104-28-B: Correction to current January after February release generates new proposed report revision; old report bytes and approval remain unchanged.
+
+
+## Interim reporting compatibility and qualified results
+
+### Ownership
+
+This file owns the source-backed compatibility requirements and scoped output semantics of interim reporting. The pinned source anchor is `rust/crates/calculations/ratios_statements/src/interim_reporting.rs`, line 16. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other owner state, an external provider operation, Accounting approval, or execution of an investment, purchase, settlement, posting, or filing.
+
+### Invariants
+
+Preserve legacy observations as distinct compatibility behavior. Requires year and nonempty periods or numeric flat figures; actual count emitted, not period_number despite comment. Effective tax guard and comparison fallback .25. A synthetic fallback or incomplete basis must be identifiable and cannot become a qualified externally owned effect.
+
+### Integration
+
+~~~text
+Typed synthetic cases with explicit effective cutoff and evidence version
+   ↓
+Interim reporting compatibility and qualified results
+   ↓
+Scoped interim reporting compatibility harness and independently qualified result reader
+~~~
+
+### Scalability
+
+No semantic limit is imposed on valid inputs. Process exact values according to an explicit work budget; surface incomplete scope without hiding rows.
+
+### Determinism
+
+Use versioned input, exact units, deterministic ordering and an explicit legacy-versus-qualified policy. Use the caller-supplied cutoff and preserve exact decimals.
+
+### Resource safety
+
+Use safe Rust and bounded memory. Run only synthetic compatibility fixtures; do not dispatch external orders or modify independently owned records.
+
+### Errors
+
+Keep absent basis, unsupported unit, qualified exact zero and source unavailability distinct; retain the original compatibility outcome.
+
+### Serialization
+
+Keep the existing supported wire shape; qualify scope, owner provenance and exact units independently from the legacy projection.
+
+### Testing
+
+**Proposed; NotRun.** Pin this synthetic compatibility case: Two periods plus period_number99 returns count2 no field99; present empty list rejected; pretax0 and standard.2 yields difference−.2. Compare the qualified projection without applying an external effect; preserve any legacy fallback as explicitly unqualified.

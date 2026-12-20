@@ -39,3 +39,54 @@ Close races posting; recorded frontier accounts for qualified disposition rather
 
 - B104-25-A: V1 stored snapshot continues to replay through its existing decoder but without qualification not claimed by its schema.
 - B104-25-B: Attempt qualified close when ledger cut advanced beyond admission: return StaleCut with no closed generation or new effect.
+
+
+## Resolve a lost period-close response from original evidence
+
+### Ownership
+
+This file owns recovery of the stored outcome for an original close or reopen operation.
+
+### Does not own
+
+This file does not own a new close decision, current-period projection or accounting close eligibility.
+
+### Invariants
+
+The replay result verifies stored operation, scope and period, then checks current authority. Historical close evidence is not an instruction to reclose after a later reopen.
+
+### Integration
+
+~~~text
+Original period operation identity and stored result
+   ↓
+Resolve a lost period-close response from original evidence
+   ↓
+Close and reopen callers
+~~~
+
+### Scalability
+
+Return one scoped historical result without traversing all period history or opening another write transaction.
+
+### Determinism
+
+Use the original operation reference, operation kind and exact period; repeat response does not depend on later period transitions.
+
+### Resource safety
+
+After a missing post-commit reply do not initiate a fresh close; only publish the historical result to callers admitted for the replay.
+
+### Errors
+
+Distinguish rejection before admission from unknown after submission; reject changed result, incorrect period and unqualified current authority.
+
+### Serialization
+
+Store immutable operation kind, period, Book identity and original result evidence independently of current open or closed state.
+
+### Testing
+
+Proposed; NotRun. After a durable close loses its reply, perform a separately authorized reopen. Original close lookup returns the earlier close outcome but the period stays open, with no new close record; a timeout before initial admission is not treated as confirmed.
+
+Provenance: pinned owner source, line 58; original design case `rust/crates/adapters/database/DATABASE-OPERATIONS-ACCEPTANCE-108.md#DB108-05`.

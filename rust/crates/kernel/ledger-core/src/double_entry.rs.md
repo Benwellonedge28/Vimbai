@@ -37,3 +37,52 @@ Exact debits 0.10 plus 0.20 match 0.30 and refuse credit 0.29. Record build/prof
 
 - B101-02-A: Debit .10+.20 equals credit .30.
 - B101-02-B: A one-minor-unit difference and unsupported currency mix both fail before effects.
+
+
+## Exact movement validation before declaring balance
+
+### Ownership
+
+This file owns pure journal line structural and exact balance assessment.
+
+### Does not own
+
+This file does not own assigning accounts, choosing FX, commit, or receipt generation.
+
+### Invariants
+
+Keep legacy tolerance surface separate. Qualified exact validation requires structurally admitted account/currency-typed inputs and nonnegative mutually exclusive movements before comparing totals. No movement, missing value or mixed currencies without qualified prior conversion cannot be reported balanced. A balanced structural result is not admission to post.
+
+### Integration
+
+~~~text
+Canonical owner-supplied typed journal lines
+   ↓
+Exact movement validation before declaring balance
+   ↓
+Ledger admission and diagnostic clients
+~~~
+
+### Scalability
+
+Stream a qualified large set and retain invalid-line detail under configured limit without turning a partial scan into valid.
+
+### Determinism
+
+Evaluate exact amounts and stable line IDs, not presentation precision or line arrival order.
+
+### Resource safety
+
+Use exact Money and checked resources; stop safely on unsupported precision.
+
+### Errors
+
+MissingLineAmount, CurrencyScopeMismatch, UnbalancedExact.
+
+### Serialization
+
+Per-line identity and rejection code, exact totals and currency basis, validation status only.
+
+### Testing
+
+**Proposed; NotRun.** Two lines differing by an amount below legacy tolerance fail exact balance; null differs from explicit zero and neither can manufacture a balancing movement.

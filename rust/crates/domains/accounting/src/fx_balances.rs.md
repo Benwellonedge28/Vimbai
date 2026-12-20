@@ -19,3 +19,52 @@ CurrencyBasisMismatch prevents nominal cross-currency aggregation. Distinguish o
 ## Acceptance fixture TRUST6-030-A1
 
 USD 100 and EUR 100 never present as a homogeneous 200. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Outstanding native amounts retain scoped settlement provenance
+
+### Ownership
+
+This file owns Foreign document exposure projection.
+
+### Does not own
+
+This file does not own Approving conversion or releasing AP/AR.
+
+### Invariants
+
+Do not substitute equal numeric amount in another currency or from different counterparty; independently verify scoped consumed settlement and cutoff.
+
+### Integration
+
+~~~text
+Foreign document and settled evidence
+   ↓
+Outstanding native amounts retain scoped settlement provenance
+   ↓
+FX reporting
+~~~
+
+### Scalability
+
+Page by currency, document and cut.
+
+### Determinism
+
+Freeze native and Book value and allocation revision.
+
+### Resource safety
+
+No fallback FX.
+
+### Errors
+
+CurrencyMismatch, AllocationUnqualified.
+
+### Serialization
+
+Native, carried and observed settlement evidence.
+
+### Testing
+
+**Proposed; NotRun.** Equal exposure totals with wrong document IDs fail.

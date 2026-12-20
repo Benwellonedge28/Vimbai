@@ -1,0 +1,47 @@
+<!-- Qualify plan revision in audit planning; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns plan revision evidence, qualification and historical references in planning.
+
+# Does not own
+
+This file does not own external determinations, mutation of source-owner records, cash movement, operational action, access granting or Ledger posting.
+
+# Invariants
+
+Administrative evidence only: compare observed records and prove their scope; do not execute the referenced workflow. The source companion specifies: Pin engagement scope, objective, methods and authority before work starts. A caller-provided status or date cannot substitute for a qualified transition or authoritative recording time; changes preserve prior scope and outputs. Bind plan revision to scope, immutable evidence edition and its recorded predecessor or cutoff. Results from another edition do not qualify this read. Keep this planning outcome distinct from downstream owner commitments.
+
+# Integration
+
+~~~text
+Qualified planning input for plan revision
+   ↓
+Qualify plan revision in audit planning
+   ↓
+Authorized audit planning reviewer
+~~~
+
+# Scalability
+
+Page plan revision by stable authorized scope and recorded revision; expose incomplete results without implied qualification.
+
+# Determinism
+
+Compare the exact plan revision evidence edition and original source reference at the pinned scope; keep earlier cuts reproducible.
+
+# Resource safety
+
+Use safe Rust contracts and minimal scoped references; do not disclose protected source detail or proceed with unavailable authority.
+
+# Errors
+
+UnavailableEvidence or ScopeConflict leaves prior plan revision unchanged; NotRun remains distinct from a qualified or observed outcome.
+
+# Serialization
+
+Version `EngagementId`, `BookScope`, `Revision`, `CriteriaRef`, `EffectivePeriod`, `ApprovalRef`, `Status`. Use lossless exact amount/currency, explicit time basis, original scoped identity and evidence status when applicable. Serialize references instead of confidential source material unless the destination is specifically qualified.
+
+# Testing
+
+**Proposed; NotRun.** Exercise Rev176 A against the named plan revision evidence kind: An engagement under scope E1 accepts no work from E2 even when the same display name exists. Closing with missing required review returns TransitionDenied; a separately approved scope revision retains E1 history.

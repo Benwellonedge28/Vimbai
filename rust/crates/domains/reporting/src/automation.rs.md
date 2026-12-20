@@ -37,3 +37,52 @@ After missing interval, do not substitute wall clock for historical closed cut. 
 
 - B104-20-A: Following a crash after publish, same occurrence returns original artifact with no second publication or event.
 - B104-20-B: Pause commits before staged worker publish: worker fails fence check without altering prior history.
+
+
+## Scheduled report watermark and replay
+
+### Ownership
+
+This file owns qualified scheduled generation and its source-coverage frontier.
+
+### Does not own
+
+This file does not own publishing, source event sequencing, or ledger effects.
+
+### Invariants
+
+Legacy run defaults missing templates to empty sections and updates schedule last_run after report creation. Protected run pins exact template edition and required source frontier; a received event beyond a gap does not qualify the report. Replay repairs scheduler checkpoint from existing run without changing issued content.
+
+### Integration
+
+~~~text
+Scoped schedule occurrence and owner event receipts
+   ↓
+Scheduled report watermark and replay
+   ↓
+Generated report staging and reconciliation
+~~~
+
+### Scalability
+
+Page each required source separately and preserve holes until receipts prove continuity.
+
+### Determinism
+
+Use stable occurrence and pinned template/source revisions, with original-run lookup on restart.
+
+### Resource safety
+
+Do not dispatch during verification or turn missing inputs into qualified empty content.
+
+### Errors
+
+TemplateMissing, SourceCoverageGap, RunOutcomeUnknown.
+
+### Serialization
+
+Occurrence ID, template edition, source frontier and generated artifact ref.
+
+### Testing
+
+**Proposed; NotRun.** Event 7 repeats, 9 arrives before 8. Record 7 once and stop at 7; closing the gap only enables a later edition.

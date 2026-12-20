@@ -19,3 +19,52 @@ CostingBasisUnqualified cannot drop remainder. Distinguish operation failure fro
 ## Acceptance fixture TRUST11-001-A1
 
 Allocation plus measured residual reconciles exactly to admitted pool. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Absorption costing http readback acceptance
+
+### Ownership
+
+This file owns the isolated compatibility checks for absorption costing http. The pinned source anchor is `rust/apps/api-server/tests/absorption_costing_http.rs`, line 70. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own business writes, financial calculation policy, Accounting decisions, Ledger posting, or provider settlement.
+
+### Invariants
+
+Absorption computed on one denominator is not verified against another even if cost pool stays equal.
+
+### Integration
+
+~~~text
+synthetic records and pinned owner outcomes
+   ↓
+Absorption costing http readback acceptance
+   ↓
+isolated test assertions for the scoped readback
+~~~
+
+### Scalability
+
+Use bounded synthetic cases; pagination coverage is part of the assertions, not a production resource qualification.
+
+### Determinism
+
+Pin source revision, business cutoff and identifiers. Compare exact values and stable identity without relying on actual wall clock.
+
+### Resource safety
+
+Use isolated test data and qualified in-process providers. Never invoke external effects or alter shared owner state.
+
+### Errors
+
+Distinguish source unavailable, bad evidence, and legitimate zero or empty results. Preserve owner-state distinctions when the fixture fails.
+
+### Serialization
+
+Compare exact values, explicit absence, owned statuses and scoped identifiers across the existing test boundary.
+
+### Testing
+
+**Proposed; NotRun.** Isolated application acceptance: Seed USD120/60 units in A so rate USD2; with B at 80 units retain A and use USD1.50 only for B.

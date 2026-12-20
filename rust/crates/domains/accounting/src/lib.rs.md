@@ -19,3 +19,52 @@ AccountingCapabilityUnavailable refuses unqualified profile. Distinguish operati
 ## Acceptance fixture TRUST8-030-A1
 
 Client generating approved proposal but lacking posting authority cannot obtain ledger receipt. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Accounting module exports are not authority delegation
+
+### Ownership
+
+This file owns Accounting interface boundaries.
+
+### Does not own
+
+This file does not own Banking, posting integrity or register ownership.
+
+### Invariants
+
+Preserve public module placement while making each consumer assert exact source owner and qualified receipt. Matching numbers from another module cannot satisfy authoritative use.
+
+### Integration
+
+~~~text
+Domain input contracts
+   ↓
+Accounting module exports are not authority delegation
+   ↓
+Accounting consumers
+~~~
+
+### Scalability
+
+Read fixed source vectors by owner.
+
+### Determinism
+
+Pin API generation and effective dates.
+
+### Resource safety
+
+No role expansion through imports.
+
+### Errors
+
+OwnerUnqualified, CoverageIncomplete.
+
+### Serialization
+
+Source component and receipt identifiers.
+
+### Testing
+
+**Proposed; NotRun.** Required configured backend absent is NotRun even if module resolves.

@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Supplier ageing retains undated and unaged bills
+
+### Ownership
+
+This file owns Own the local Flutter supplier ageing retains undated and unaged bills boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The screen shows measured-to date and aged-from basis, warns when bills have no readable date, and renders exact outstanding rather than nominal total. A qualified ageing result keeps undated balances in total but excludes them from dated bands without implying they are current.
+
+### Integration
+
+~~~text
+Synthetic supplier ageing snapshot with as-of cut and unreadable due-date fixture
+   ↓
+Supplier ageing retains undated and unaged bills
+   ↓
+Local payables ageing display
+~~~
+
+### Scalability
+
+Bound visible supplier accounts and preserve reported excluded-date count.
+
+### Determinism
+
+Pin stated as-of cut and aged-from basis; exact outstanding is not recomputed from format strings.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Preserve existing display fields and exact balances; date quality and page coverage remain distinct.
+
+### Testing
+
+**Proposed; NotRun.** At fixed cut render an undated outstanding 12 and a dated late 8; total is 20, dated band is 8, and undated amount never becomes current/settled.

@@ -1,0 +1,47 @@
+<!-- Stale shipment diagnostic status; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns stale shipment diagnostic status under a qualified administrative scope.
+
+# Does not own
+
+This file does not own physical actuation, instruction generation, outward communication, payment or journal effects.
+
+# Invariants
+
+Expired location does not establish failed or completed delivery.
+
+# Integration
+
+~~~text
+Scoped logistics administrative or owner observation
+   ↓
+Stale shipment diagnostic status
+   ↓
+Authorized history, diagnostics or evidence qualification reader
+~~~
+
+# Scalability
+
+Read scoped shipment health evidence in bounded pages at named cut.
+
+# Determinism
+
+Preserve original component identity, policy edition, exact amounts and cut when reproducing stale shipment diagnostic status.
+
+# Resource safety
+
+Keep unqualified effects out of accepted displays while retaining original evidence.
+
+# Errors
+
+IncompleteShipmentHealthEvidence, ScopeMismatch.
+
+# Serialization
+
+Serialize typed owner proof, observed phase and identity separately from aggregate or display labels.
+
+# Testing
+
+**Proposed; NotRun.** Synthetic: Expired location does not establish failed or completed delivery. Verify no real external activity.

@@ -37,3 +37,54 @@ Interrupt replay and confirm live root untouched until verified switch. Record b
 
 - B110-01-A: Existing schema gives conflict; preexisting contents stay unchanged.
 - B110-01-B: Readback fails before transaction commit; no new schema receipt or change to active DB.
+
+
+## Transactional publication to a fresh recovery schema
+
+### Ownership
+
+This file owns the isolated PostgreSQL publication boundary and its verified receipt.
+
+### Does not own
+
+This file does not own active route changes, ordinary writer activation or archive acceptance.
+
+### Invariants
+
+The existing transaction places schema, ledger rows, edges and verified receipt in one transaction. Keep existing-schema refusal and do not expose an intermediate row-only copy as published.
+
+### Integration
+
+~~~text
+Validated recovery dump
+   ↓
+Transactional publication to a fresh recovery schema
+   ↓
+Isolated recovery receipt reader
+~~~
+
+### Scalability
+
+Keep the prior active schema independent of staging size; refuse publication when bounded staging cannot preserve atomicity.
+
+### Determinism
+
+The expected record and directed-edge identities plus destination schema determine readback, not insertion order.
+
+### Resource safety
+
+Release failed staging via transaction rollback; resolve ambiguous commit by inspection of the same destination and receipt.
+
+### Errors
+
+Distinguish invalid record kind, destination already present, unavailable verification, and commit unconfirmed.
+
+### Serialization
+
+Preserve source record IDs, exact properties and directed edge triples; store only verified recovery evidence as receipt JSON.
+
+### Testing
+
+Proposed; NotRun. Interrupt after rows are staged and before the first edge. An independent connection must see neither the isolated receipt nor an active route change; after retry compare directed edge IDs and require a single verified receipt.
+
+Provenance: pinned owner source, line 61; original design case `rust/crates/adapters/database/DATABASE-CUTOVER-ACCEPTANCE-107.md#DB107-10`.

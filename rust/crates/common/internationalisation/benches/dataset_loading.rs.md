@@ -1,0 +1,47 @@
+<!-- Dataset loading benchmark correctness gate in Internationalisation; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the isolated correctness gate and measurements for dataset loading. The planned target `benches/dataset_loading.rs` is declared in its pinned owner design, line 2315.
+
+# Does not own
+
+This file does not own production mutation, declaring a release, authorization, or defaulting an unresolved fixture to success.
+
+# Invariants
+
+Measure the named profile or operation with pinned input, explicit budgets and repeatable isolated readers; no unreported truncation or mutation. An edition references a message calendar pattern absent from that edition; reject partial promotion and keep the prior patterns readable. Timing is evidence only after this correctness gate passes.
+
+# Integration
+
+~~~text
+Pinned synthetic dataset and applicable edition/method
+   ↓
+Dataset loading benchmark correctness gate in Internationalisation
+   ↓
+Benchmark correctness and capacity readers
+~~~
+
+# Scalability
+
+Vary fixture size and working-set budget separately; a measured throughput is not a supported cardinality ceiling.
+
+# Determinism
+
+Keep fixture editions, reference answers and scope stable; rerun correctness separately from timing and record any warm/cold differences.
+
+# Resource safety
+
+Keep fixtures local, inert and bounded; use safe Rust. Release benchmark allocations after each sample and do not access business records.
+
+# Errors
+
+Report ReferenceMismatch, UnsupportedFixture, IncompleteCoverage or BudgetExceeded separately; omit timings when correctness fails.
+
+# Serialization
+
+Retain fixture ID, edition and method, workload size, observed/error qualifier, timing basis and separate correctness verdict.
+
+# Testing
+
+**Proposed; NotRun.** An edition references a message calendar pattern absent from that edition; reject partial promotion and keep the prior patterns readable.

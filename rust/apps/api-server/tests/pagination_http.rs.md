@@ -19,3 +19,52 @@ HttpPaginationRegression if continuation changes authorization or cut implicitly
 ## Acceptance fixture TRUST8-023-A1
 
 Change live rows between pages and compare original cut or explicit expiry. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Handler book sequence and page counters remain independent metadata
+
+### Ownership
+
+This file owns Own the source-backed pagination http read-evidence fixture boundary.
+
+### Does not own
+
+This file does not own live calls, financial outcomes, authorizations, crypto, or any production effect.
+
+### Invariants
+
+Existing /sequenced fixture returns 2 entries, handler book_seq42, page count2 and total3. The sequence is handler metadata, not a derived page size or independent application acknowledgement; opted-out DTO stays unchanged.
+
+### Integration
+
+~~~text
+Static three-entry fixture and caller-specified page size
+   ↓
+Handler book sequence and page counters remain independent metadata
+   ↓
+Paged read consumers
+~~~
+
+### Scalability
+
+Page reads with small scoped cut, keep next cursor bounded and preserve legacy named rows
+
+### Determinism
+
+Freeze baseline sequence and stable row ordering; distinct counters derived from response context
+
+### Resource safety
+
+Use local read handlers only, no changes to live cursor authorization or format
+
+### Errors
+
+Optional missing book_seq is not zero or permission to synthesize a sequence; no audit claims from total alone
+
+### Serialization
+
+Keep original entries and book_seq, add pagination metadata beside them without loss
+
+### Testing
+
+**Proposed; NotRun.** Exercise /sequenced under two page sizes and unchanged unpaged view. Assert book_seq not rewritten from count or total, and metadata remains scoped to the synthetic handler. NotRun

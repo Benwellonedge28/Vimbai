@@ -37,3 +37,52 @@ ApportionmentWeightInvalid produces no proposed split. Distinguish operation fai
 
 - B113-18-A: Equal basis among three retests conserved exact total and deterministic order.
 - B113-18-B: All-zero basis returns original cost unallocated, never synthetic centre.
+
+
+## Stable residual allocation on complete measured drivers
+
+### Ownership
+
+This file owns apportionment and exact unallocated residual.
+
+### Does not own
+
+This file does not own recognition, cash or posting.
+
+### Invariants
+
+Legacy missing basis can default zero and order follows inputs. Qualified allocation separates unknown from measured zero, checks full driver set and assigns residual using stable approved recipient order. Zero total leaves entire pool unallocated.
+
+### Integration
+
+~~~text
+Qualified pool and drivers
+   ↓
+Stable residual allocation on complete measured drivers
+   ↓
+Costing and Accounting review
+~~~
+
+### Scalability
+
+Page fixed driver population with exact coverage.
+
+### Determinism
+
+Pin basis, rounding and recipient IDs.
+
+### Resource safety
+
+Reject duplicate IDs or ambiguous basis.
+
+### Errors
+
+DriverMissing, UndefinedBasis, RecipientConflict.
+
+### Serialization
+
+Run IDs, exact driver and allocated/unallocated Money.
+
+### Testing
+
+**Proposed; NotRun.** 100.01 equally gives 33.34/33.34/33.33 under stable IDs; permutation unchanged and zero basis holds full amount.

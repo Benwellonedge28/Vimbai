@@ -37,3 +37,52 @@ Drop original reply, retry exact same operation and observe one receipt/effect. 
 
 - B109-01-A: Response lost after durable effect: exact original receipt resolved from owner without duplicate.
 - B109-01-B: Changed request with same key conflicts; owner effect history is untouched.
+
+
+## HTTP retry status versus durable domain receipt
+
+### Ownership
+
+This file owns API request claim and safe scoped replay of its representation.
+
+### Does not own
+
+This file does not own committing a domain effect or undoing a valid commit on cancellation.
+
+### Invariants
+
+Legacy claim-before-work and stored response remain compatibility. Protected writes persist a canonical original owner intent binding before effect admission. A stale in-flight HTTP claim is not proof of failure or success: query original owner outcome and return committed receipt, authorized denial or unresolved. Never restart a protected write under a new ID after lost reply.
+
+### Integration
+
+~~~text
+Scoped write and original authority receipt
+   ↓
+HTTP retry status versus durable domain receipt
+   ↓
+HTTP clients and verified retry responses
+~~~
+
+### Scalability
+
+Bound retained replay representations without truncating a cached answer into authoritative result.
+
+### Determinism
+
+Bind route schema, scope, authenticated actor and semantically relevant request inputs to the original operation.
+
+### Resource safety
+
+Recheck read authority on replay and prevent private result leakage after revocation.
+
+### Errors
+
+IntentConflict, EffectUnresolved, ReplayScopeDenied.
+
+### Serialization
+
+Request/owner operation IDs, request class and safe outcome with typed receipt reference.
+
+### Testing
+
+**Proposed; NotRun.** A durable ledger commit loses reply and client cancels. Original retry returns one receipt after owner lookup; no undo and no second write.

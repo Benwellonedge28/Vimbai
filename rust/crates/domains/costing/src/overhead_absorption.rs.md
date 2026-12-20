@@ -37,3 +37,52 @@ Applied 18 and incurred 20 at same cut yield 2 underabsorbed without ledger effe
 
 - B113-21-A: USD65 per 8 approved hours yields exact USD8.125/hour.
 - B113-21-B: Zero hours returns NoBasis on qualified path and compatibility output preserved.
+
+
+## Overhead rate and actual absorption differ
+
+### Ownership
+
+This file owns typed capacity-based rate and qualified applied cost.
+
+### Does not own
+
+This file does not own declaring activity, replacing evidence or posting.
+
+### Invariants
+
+Legacy base_rate records budgeted overhead in analysis and applied amount is independently computed by a caller. Qualified base binds complete comparable capacity. Observed applied overhead uses its own measured activity; zero denominator never provides a rate.
+
+### Integration
+
+~~~text
+Approved overhead basis and activity
+   ↓
+Overhead rate and actual absorption differ
+   ↓
+Estimated and observed Costing views
+~~~
+
+### Scalability
+
+Page scoped centres and activity coverage.
+
+### Determinism
+
+Pin exact quantity units, edition and effective cut.
+
+### Resource safety
+
+Use exact Money and checked compatible units.
+
+### Errors
+
+UndefinedCapacity, CoverageIncomplete, DriverUnitMismatch.
+
+### Serialization
+
+Basis and rate/denominator, measured application and separate coverage.
+
+### Testing
+
+**Proposed; NotRun.** 84000/28000 machine hours gives 3/hour; at 28000 observed absorbs 84000; zero hours has no rate.

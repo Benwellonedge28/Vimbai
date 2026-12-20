@@ -1,0 +1,47 @@
+<!-- Src Localisation interface composition; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the own-module composition and compatible declared child surfaces `alternative_name.rs`, `display_metadata.rs`, `historical_name.rs`, `locale_reference.rs`, `localised_name.rs`, `official_name.rs`, `regional_alias.rs`, `transliteration.rs`. The pinned owner design declares `src/localisation/mod.rs` at line 914.
+
+# Does not own
+
+This file does not own transferring child responsibility, replacing owner results or causing a write on import.
+
+# Invariants
+
+Return visible labels and qualified candidates; display name, code match and order are never enough to determine jurisdiction. Export the declared local interfaces: `alternative_name.rs`, `display_metadata.rs`, `historical_name.rs`, `locale_reference.rs`, `localised_name.rs`, `official_name.rs`, `regional_alias.rs`, `transliteration.rs`. Imports are inert. Verify the declared composition of these previously qualified child contracts: `alternative_name.rs`, `display_metadata.rs`, `historical_name.rs`, `locale_reference.rs`, `localised_name.rs`, `official_name.rs`, `regional_alias.rs`, `transliteration.rs`. The containing module does not absorb or silently grant a sibling role.
+
+# Integration
+
+~~~text
+qualified territorial registers or legacy records
+   ↓
+Src Localisation interface composition
+   ↓
+reference resolvers
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid localisation public surface inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by source namespace, edition and stable reference. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: page candidate lists without exposing unrelated private context. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `UnknownCode`, `Ambiguous`, `SourceUnverified`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `namespace`, `referenceId`, `edition`, `originalCode`, `sourcePerspective`, `validity`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+**Proposed; NotRun.** Qualified identities (NotRun). Two fixture registers assign code 012 to different territories. Unqualified lookup is Ambiguous; register A and edition S1 select A, with leading zero intact. For this module, compare closure over `alternative_name.rs`, `display_metadata.rs`, `historical_name.rs`, `locale_reference.rs`, `localised_name.rs`, `official_name.rs`, `regional_alias.rs`, `transliteration.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.

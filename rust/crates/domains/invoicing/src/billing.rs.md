@@ -37,3 +37,52 @@ Currency changes despite same digits; same-operation replay refuses and posts no
 
 - B113-11-A: Preview returns amount without changing any issued trade document.
 - B113-11-B: Equal plan or customer label in another Book does not join boundaries.
+
+
+## billing plan read ordering and completeness
+
+### Ownership
+
+This file owns the billing plan read ordering and completeness for this scoped source reader. Retain existing compatibility behavior at pinned source line 136.
+
+### Does not own
+
+This file does not own creating business effects, approving accounting treatment, changing owner records or deciding a real customer outcome.
+
+### Invariants
+
+The current scoped reader requests at most 500 plans and orders the returned set by created_at. Preserve compatible shape and ordering; distinguish a bounded result from evidence that no further plans exist.
+
+### Integration
+
+~~~text
+Synthetic scoped reader input and existing archive compatibility evidence
+   ↓
+billing plan read ordering and completeness
+   ↓
+Qualified read result and local compatibility harness
+~~~
+
+### Scalability
+
+Surface incomplete coverage at the configured read budget; do not silently invent unseen rows.
+
+### Determinism
+
+Freeze scope, request and source cutoff; retain independent evidence for each observed result.
+
+### Resource safety
+
+Use safe Rust, read-only fixture stores and bounded work. Trigger no third-party effects.
+
+### Errors
+
+Separate missing owner input, incompatible scope and incomplete coverage from a known empty read.
+
+### Serialization
+
+Preserve the original shape; qualify cut, content and observed coverage separately. No new source mutation.
+
+### Testing
+
+**Proposed; NotRun.** Use 501 synthetic scoped records with distinct creation times. The legacy response has the pinned bounded result; future qualified reader marks cut partial until all slices at that cut are observed.

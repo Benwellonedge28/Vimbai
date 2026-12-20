@@ -19,3 +19,52 @@ AdminOwnerUnavailable blocks rather than fallback. Distinguish operation failure
 ## Acceptance fixture TRUST8-126-A1
 
 Unplug authority; zero protected dispatch. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Admin crate local status boundary
+
+### Ownership
+
+This file owns Preserve the public admin module and keep descriptive administrative state separate from durable effects.
+
+### Does not own
+
+This file does not own Changing features, scheduling work, dispatch, privileges or external operations.
+
+### Invariants
+
+The checked root exports admin. A local administrative read only presents the stated revision and observed status; catalogued does not mean enabled or applied.
+
+### Integration
+
+~~~text
+Pinned administrative metadata view
+   ↓
+Admin crate local status boundary
+   ↓
+Internal administrative status consumer
+~~~
+
+### Scalability
+
+Use scoped bounded lists with observable incomplete coverage.
+
+### Determinism
+
+Sort by stable scoped identifier and retained revision, not by last arrival.
+
+### Resource safety
+
+Return local metadata only and release resource budget on cancellation.
+
+### Errors
+
+Report unknown classification clearly without assuming a current outcome.
+
+### Serialization
+
+Keep existing public module name and separate legacy labels from new qualified status fields.
+
+### Testing
+
+**Proposed; NotRun.** Compare an inert catalogue reference with an independently qualified observation without taking administrative action.

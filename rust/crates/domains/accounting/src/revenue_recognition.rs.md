@@ -21,3 +21,52 @@ RecognitionEvidenceIncomplete blocks proposal. Distinguish operation failure fro
 ## Acceptance fixture TRUST7-051-A1
 
 Billing alone without satisfaction cannot authorize revenue recognition. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Recognition against enduring obligation identity
+
+### Ownership
+
+This file owns earned increment qualification and durable evidence for a specific obligation revision.
+
+### Does not own
+
+This file does not own contract acceptance authority or defining a ledger receipt.
+
+### Invariants
+
+Legacy recognise_revenue addresses obligations by list index and posts before updating the contract record. Qualified route uses stable obligation identity with source edition and authorized evidence. Migration maps old index only within the exact old revision. Derive incremental earned amount and repair interrupted projections from the original verified receipt, never by reissuing.
+
+### Integration
+
+~~~text
+Qualified contract-obligation change and original posting evidence
+   ↓
+Recognition against enduring obligation identity
+   ↓
+Recognized revenue views and close
+~~~
+
+### Scalability
+
+Page scoped milestones and amounts including disallowed increments; no schedule-size semantic cap.
+
+### Determinism
+
+Freeze source identity, evidence revision and cumulative earned cut; reordering rows cannot change the target.
+
+### Resource safety
+
+Use exact Money and owner-authorized cap checks; treat partial state as unresolved.
+
+### Errors
+
+ObligationMappingMissing, RecognitionConflict, EffectUnknown.
+
+### Serialization
+
+Contract/obligation/revision, original operation, earned increment and receipt lineage.
+
+### Testing
+
+**Proposed; NotRun.** Post a USD 20 increment for obligation X then lose reply before view update. Reorder contract rows; recovery still updates X once, never the former index's new occupant.

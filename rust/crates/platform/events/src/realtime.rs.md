@@ -37,3 +37,52 @@ Drop one event; next report identifies gap without invented completeness. Record
 
 - B111-03-A: Same event ID twice to same eligible current channel within window delivers one invalidation.
 - B111-03-B: Connection reset plus repeated frame still cannot repeat an already confirmed owner effect.
+
+
+## Realtime reconnect with authorised snapshot coverage
+
+### Ownership
+
+This file owns delivery projection and generation-bound reconnect cursor.
+
+### Does not own
+
+This file does not own grant ownership, protected record mutation, or consumer persistence.
+
+### Invariants
+
+Legacy delivered_to counts socket enqueue from a bounded dedupe window. Qualified catch-up binds cursor to subscription, authorized scope, query and retained snapshot; resume only from last confirmed cursor. If required range fell outside retention return a rebaseline requirement, not empty success. Refresh recipient authority on continuation.
+
+### Integration
+
+~~~text
+Durable event range, subscriber cursor and current scope
+   ↓
+Realtime reconnect with authorised snapshot coverage
+   ↓
+Socket reader or authorized catch-up client
+~~~
+
+### Scalability
+
+Use capped pages and generation-specific cursors, not unbounded socket buffers or a business cap.
+
+### Determinism
+
+Freeze stream generation and confirmed source position; stale query or subscriber cut never silently advances.
+
+### Resource safety
+
+Fail closed on scope loss and disclose no protected metadata; cancel abandoned work promptly.
+
+### Errors
+
+CursorExpired, CursorScopeChanged, ReplayCoverageUnknown.
+
+### Serialization
+
+Opaque cursor, generation and complete covered-through position with explicit gap state.
+
+### Testing
+
+**Proposed; NotRun.** Socket reopens after ingesting 7 of 10; recover 8–10 once after rechecking scope. If the range expired require snapshot reset; revoked subscriber sees no event existence.

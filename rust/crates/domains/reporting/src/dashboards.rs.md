@@ -37,3 +37,52 @@ Confirmed empty interval and unavailable period are observably distinct. Record 
 
 - B104-22-A: Custom widget layout round-trips without requesting analytics or implicitly publishing a report.
 - B104-22-B: One widget load fails: a dependent total is Unavailable rather than a partial sum presented as complete.
+
+
+## Dashboard placeholders versus posted and pending totals
+
+### Ownership
+
+This file owns scoped rendering of qualified dashboard measures and coverage.
+
+### Does not own
+
+This file does not own classifying accounting transactions or creating posting evidence.
+
+### Invariants
+
+Legacy load_dashboard returns fixed placeholder widgets; displayed nils are not measured zero. Protected cards show authoritative posted and pending measures separately, retaining exact source and entity identity evidence even when totals tie.
+
+### Integration
+
+~~~text
+Qualified accounting measures, source identities and projection policy
+   ↓
+Dashboard placeholders versus posted and pending totals
+   ↓
+Dashboard and reporting review
+~~~
+
+### Scalability
+
+Page measures against one entity and cutoff; partial coverage cannot assert complete totals.
+
+### Determinism
+
+Pin widget definition, approved source cut and receipt classification.
+
+### Resource safety
+
+Render only authorized cards and disclose no count or placeholder substitution for denied data.
+
+### Errors
+
+MeasureNotEvaluated, SourceEntityMismatch, CoverageIncomplete.
+
+### Serialization
+
+Widget ID, entity/cutoff, exact Money and verified/pending state with coverage reason.
+
+### Testing
+
+**Proposed; NotRun.** USD 100 posted plus separate USD 25 pending, never USD 125 posted. Swapped equal-value journals fail verification.

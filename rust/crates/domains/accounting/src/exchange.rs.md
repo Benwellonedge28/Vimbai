@@ -19,3 +19,52 @@ ExchangeQuoteNotApplicable cannot pick closest value date silently. Distinguish 
 ## Acceptance fixture TRUST7-043-A1
 
 Qualified quote for wrong date yields no conversion. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Posted exchange gains are not assumed rate effects
+
+### Ownership
+
+This file owns Exact posted gain/loss projection.
+
+### Does not own
+
+This file does not own Rate selection, unrealized policy, fund transfer.
+
+### Invariants
+
+Read qualified posted exchange accounts and retain sign/side; no recalculation from quotes or pending settlement.
+
+### Integration
+
+~~~text
+Ledger and chart
+   ↓
+Posted exchange gains are not assumed rate effects
+   ↓
+Accounting report
+~~~
+
+### Scalability
+
+Page covered account rows.
+
+### Determinism
+
+Pin booked account role and owner cut.
+
+### Resource safety
+
+No invented rate fallback.
+
+### Errors
+
+CoverageIncomplete, UnknownAccountRole.
+
+### Serialization
+
+Account and original receipt IDs with exact Money.
+
+### Testing
+
+**Proposed; NotRun.** Equal exchange total with mismatched posting source fails.

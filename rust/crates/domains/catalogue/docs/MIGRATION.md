@@ -18,3 +18,52 @@ Catalogue A1: an approved new price revision for one Book and a distinct authori
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Scoped Catalogue cutover reconciles exact vendor and offering links
+
+### Ownership
+
+This file owns old-to-new Catalogue identity mapping and shadow activation verification.
+
+### Does not own
+
+This file does not own replacing procurement supplier authority, altering grants or retiring current data before successful cutover.
+
+### Invariants
+
+Compare every qualified import association by original scoped product and vendor identities and original revision; equal counts or display names are insufficient. A shadow target stays provisional until all links resolve. Interruption after durable staged receipt is resolved by original operation before any restage or pointer change.
+
+### Integration
+
+~~~text
+Approved import mapping and source/target scoped editions
+   ↓
+Scoped Catalogue cutover reconciles exact vendor and offering links
+   ↓
+Catalogue cutover owner and historical readers
+~~~
+
+### Scalability
+
+Stream mappings and edges by pinned source and target cut with explicit unexplored ranges.
+
+### Determinism
+
+Pin identity map, supplier associations, predecessor revision and operation so replay cannot alter mappings or restage accepted rows.
+
+### Resource safety
+
+Do not activate if lineage is unresolved; retain active predecessor and protect supplier metadata.
+
+### Errors
+
+AssociationMismatch, ShadowCutIncomplete, StagedOutcomeUnknown.
+
+### Serialization
+
+Scoped old/new product and vendor IDs and revision, operation/staging receipts and disposition.
+
+### Testing
+
+**Proposed; NotRun.** Swap vendor links on two candidate entries with identical counts, so activation fails. Restore verified original mapping; lost staged reply does not add duplicates.

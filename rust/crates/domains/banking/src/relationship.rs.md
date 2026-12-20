@@ -19,3 +19,52 @@ BankRelationshipConflict prohibits widening scope. Distinguish operation failure
 ## Acceptance fixture TRUST9-043-A1
 
 Revoked link stops new ingestion while old qualified records remain independently authorized. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Institution relationship names are display aliases
+
+### Ownership
+
+This file owns scoped Banking relationship and external account link identity.
+
+### Does not own
+
+This file does not own provider account custody or granting access.
+
+### Invariants
+
+Maintain stable relationship identity when bank or account display names change. Qualified provider mapping binds scoped opaque account reference to institution and connection edition; masked text, equal provider labels or active relationship alone cannot link another Book. Rebind only with separate evidence and preserve historical association.
+
+### Integration
+
+~~~text
+Banking relationship revision and confirmed external mapping
+   ↓
+Institution relationship names are display aliases
+   ↓
+Bank feed lookup and Treasury views
+~~~
+
+### Scalability
+
+Index by stable scoped owner keys, and review ambiguous aliases without prefix or fuzzy matching.
+
+### Determinism
+
+Pin relation, Book, connection generation and exact issuer references.
+
+### Resource safety
+
+Return minimal denied outcomes without account labels or existence from foreign scope.
+
+### Errors
+
+RelationshipScopeMismatch, MappingUnverified, AliasAmbiguous.
+
+### Serialization
+
+Scoped relationship, institution and connection IDs, mapping edition and display alias references.
+
+### Testing
+
+**Proposed; NotRun.** Same masked account appears in Books A and B. Rename A's alias; both original identities remain distinct and B cannot learn or select A.

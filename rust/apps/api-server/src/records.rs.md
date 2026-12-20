@@ -55,3 +55,52 @@ Same label under two Books: foreign view and edit touch neither record. Record b
 
 - B111-17-A: Authorized draft response exposes provisional status only.
 - B111-17-B: Unavailable backend leaves outcome unresolved and retry uses original ID.
+
+
+## Reconciled implementation contract: POS report aliases: unbucketed legacy totals do not claim full coverage
+
+### Ownership
+
+This file owns Own the scoped HTTP route evidence and unchanged alias/shape compatibility of the two registered POS sales summary routes.
+
+### Does not own
+
+This file does not own taking persistence, exact money arithmetic, verified Inventory availability, external POS API behavior, settlement, or Ledger posting.
+
+### Invariants
+
+Both aliases call the same scoped handler and merge query/body via existing helper. The owner service reads at most 5000 rows before device/date filtering and echoes group_by instead of actually building time buckets. Legacy totals use rounded float display; do not claim interval completeness, per-bucket computations or settled funds without independent versioned coverage/evidence.
+
+### Integration
+
+~~~text
+Authorized synthetic Book scope, fixed device ID, query/body precedence fixture and exact stored taking candidates
+   ↓
+POS report aliases: unbucketed legacy totals do not claim full coverage
+   ↓
+Existing POS sales-summary route readers and a proposed separately versioned exact owner-evidence projection
+~~~
+
+### Scalability
+
+Hold legacy shape and verify a bounded 5001-row isolated fixture merits incomplete coverage; do not extend legacy lists or silently retrofit claims
+
+### Determinism
+
+Pin same Book, device, date endpoints and graph snapshot for both aliases; preserve existing merge precedence and timestamp treatment
+
+### Resource safety
+
+Read-only test fixtures; no provider traffic, active sales, settlements, or inventory effects; keep foreign Book IDs out of errors
+
+### Errors
+
+Legacy 200 plus a group_by string is display-only and not a completeness verdict; new readiness state must distinguish unknown scope/cut from genuinely empty qualified results
+
+### Serialization
+
+Legacy JSON numeric totals and group_by echo unchanged; separate proposed exact decimal amounts, scope/cut and coverage tag in an explicitly versioned shape
+
+### Testing
+
+**Proposed; NotRun.** On the anchored scoped-route rider, compare both aliases for matching fields with query/body and group_by cases, exact preserved source cuts and a synthetic row beyond the bounded list. Assert no posted/settled inferences and mark fixture NotRun.

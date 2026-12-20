@@ -15,3 +15,52 @@ A verification request names current scope/purpose, exact document and immutable
 Source linkage and verification do not mutate a document revision, a payment event or ledger history. Corrected evidence is a new attributable record. On ambiguous external delivery, resolve the original scoped operation at the owner rather than creating a second effect.
 
 **Acceptance:** modify the revision under identical identifier, then supply its predecessor’s valid proof; verification of the current revision must refuse. In an independent fixture select an authorized source with matching bytes but missing payment evidence; verify bytes only, never confirm payment. Confirm historical records remain intact. Executed evidence is required on the actual admitted target.
+
+
+## Redacted derivative verifies actual released metadata
+
+### Ownership
+
+This file owns exact source/derivative lineage and qualified release evidence.
+
+### Does not own
+
+This file does not own granting permissions, interpreting hidden fields or proving financial truth.
+
+### Invariants
+
+Bind derivative to immutable source edition and redaction policy. Check actual released bytes and auxiliary metadata, not just body. Current release approval specific to recipient and edition; later correction needs fresh authority.
+
+### Integration
+
+~~~text
+Original and derivative with current release decision
+   ↓
+Redacted derivative verifies actual released metadata
+   ↓
+Authorized export and audit
+~~~
+
+### Scalability
+
+Check all derivative parts with bounded work and explicit missing verification.
+
+### Determinism
+
+Pin source, derivative and review edition.
+
+### Resource safety
+
+Do not reveal denied titles or hidden counts.
+
+### Errors
+
+ReleaseUnverified, RestrictedMetadataPresent, RevisionChanged.
+
+### Serialization
+
+Source/derivative identity, redaction and scoped decision references.
+
+### Testing
+
+**Proposed; NotRun.** Redacted export omits hidden auxiliary fields; source correction does not authorize new derivative.

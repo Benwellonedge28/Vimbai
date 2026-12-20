@@ -37,3 +37,52 @@ Apply old token under different Book or changed filter; no query data. Record bu
 
 - B109-02-A: Existing unpaged caller retains array behavior; typed client gets separately requested envelope.
 - B109-02-B: Changing Book or expected snapshot between pages rejects qualified merge and yields no false completeness.
+
+
+## API cursor version and scope-bound continuation
+
+### Ownership
+
+This file owns HTTP pagination shape and continuation admission.
+
+### Does not own
+
+This file does not own data store snapshot ownership, Book grants or numeric coercion.
+
+### Invariants
+
+Retain legacy opt-in cursor behavior and plain arrays. Qualified pagination binds continuation to the authenticated Book, exact filter/order and snapshot generation, checks live visibility, and refuses incompatible legacy cursors rather than silently restarting. Streaming and envelope modes share exact value serialization and coverage semantics.
+
+### Integration
+
+~~~text
+Authorized collection query and accepted storage cursor
+   ↓
+API cursor version and scope-bound continuation
+   ↓
+HTTP envelope and streaming clients
+~~~
+
+### Scalability
+
+Bound per-page I/O with explicit continuation; partial stream cannot claim exhaustion.
+
+### Determinism
+
+Pin forward position, ordered filter and generation, not offset alone.
+
+### Resource safety
+
+Use opaque scoped cursors, protect metadata upon denial and avoid converting Money to float.
+
+### Errors
+
+CursorScopeChanged, CursorEditionUnsupported, SnapshotExpired.
+
+### Serialization
+
+Versioned cursor and snapshot, covered-through token and exact decimal-string values.
+
+### Testing
+
+**Proposed; NotRun.** Read a long exact amount unchanged, then change Book scope. The prior continuation is refused without exposing any record or total.

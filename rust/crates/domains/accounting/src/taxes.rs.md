@@ -19,3 +19,52 @@ TaxClassificationAmbiguous cannot populate competing categories. Distinguish ope
 ## Acceptance fixture TRUST8-033-A1
 
 One ambiguous assessment cannot contribute simultaneously to current and deferred totals. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Version tax rules independently of posting
+
+### Ownership
+
+This file owns Book-scoped typed rule configuration.
+
+### Does not own
+
+This file does not own Certification, legal advice or retroactive posting.
+
+### Invariants
+
+Apply date, side and precedence to presented rule only. Persist exact effective snapshot; approving a rule does not establish any computed amount or authorize a filing.
+
+### Integration
+
+~~~text
+Authorized policy input
+   ↓
+Version tax rules independently of posting
+   ↓
+Accounting tax consumers
+~~~
+
+### Scalability
+
+Page rules by stable ID and edition.
+
+### Determinism
+
+Pin effective date and order.
+
+### Resource safety
+
+No retroactive rule replacement.
+
+### Errors
+
+RuleConflict, UnsupportedScope.
+
+### Serialization
+
+Rule ID, period and independent posting evidence.
+
+### Testing
+
+**Proposed; NotRun.** Configured backend distinguishes versions even when percentage totals agree.

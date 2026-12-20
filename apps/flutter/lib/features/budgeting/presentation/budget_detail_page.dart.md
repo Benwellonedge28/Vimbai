@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Budget detail distinguishes no configured lines from unavailable coverage
+
+### Ownership
+
+This file owns Own the local Flutter budget detail distinguishes no configured lines from unavailable coverage boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The present detail has a budget.items.isEmpty display path; qualified empty description needs complete budget line evidence at one version, not an omitted or empty visible slice.
+
+### Integration
+
+~~~text
+Synthetic budget detail and line-coverage grade
+   ↓
+Budget detail distinguishes no configured lines from unavailable coverage
+   ↓
+Local budget detail view
+~~~
+
+### Scalability
+
+Page visible lines while preserving complete or incomplete classification.
+
+### Determinism
+
+Pin the plan version, comparison currency and period; a refreshed list doesn't regrade old reports.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Preserve existing line totals and type labels; maintain a display-only coverage field.
+
+### Testing
+
+**Proposed; NotRun.** Supply two otherwise equal budgets with empty items, one verified complete and one missing a line page. Distinguish configured-empty versus incomplete.

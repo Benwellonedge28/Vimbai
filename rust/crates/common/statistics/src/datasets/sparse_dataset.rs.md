@@ -1,0 +1,47 @@
+<!-- Statistics sparse dataset contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the sparse dataset contract for Statistics `datasets`. Planned Rust target `src/datasets/sparse_dataset.rs`. The pinned Statistics design declares it at source line 449; this is not an implemented target.
+
+# Does not own
+
+This file does not own access to data, user-level decisions, actuarial/medical evaluation, financial recognition, postings, physical operations, cryptographic analysis or cryptographic randomness. Use only approved qualified statistical inputs and outputs; no policy approval, external dispatch, physical control, or financial effect.
+
+# Invariants
+
+Distinguish implicit mathematical zero and absent unknown field. Attach units, purpose, scope, method and data edition. Never convert statistically incomplete coverage into a factual result.
+
+# Integration
+
+~~~text
+Qualified authorized source rows
+   ↓
+Statistics sparse dataset contract
+   ↓
+Statistical dataset views
+~~~
+
+# Scalability
+
+No semantic limit is imposed on legitimate datasets data. Respect execution budgets with bounded memory and explicit continuation, approximation or unavailability.
+
+# Determinism
+
+Pin dataset, method, precision and applicable seed. Order by authorized dataset, effective cutoff and stable scoped observation key. Record any inherently approximate parallel/backend conformance bounds.
+
+# Resource safety
+
+Use safe Rust. Use bounded views and safe numeric/range checks; keep raw confidential data out of diagnostics.
+
+# Errors
+
+Use typed WrongScope / InvalidDomain / MissingObservation / PrecisionLoss outcomes and retain qualified prior state. Individual statistical components must not fabricate numeric defaults for unsupported results.
+
+# Serialization
+
+Version boundary fields `dataset_ref`, `schema_rev`, `scope`, `cutoff`, `coverage`. Keep exact and bounded approximate results, units, effective scope and precision distinct. Missing is not zero or a successful result.
+
+# Testing
+
+**Proposed; NotRun.** **Typed samples, observations and provenance (NotRun).** Use approved synthetic series [1, Missing, 3, 5] with explicit exclusion of missing and common unit U. Count three eligible, one missing and preserve stable observation IDs. Do not treat missing as zero, and do not silently mix records in a different unit or restricted Book. A trained transform must retain its exact training split and be independently replayable. Verify the sparse dataset result tracks its own scoped evidence; an unavailable owner result stays unresolved.

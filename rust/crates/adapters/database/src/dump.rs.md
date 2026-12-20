@@ -55,3 +55,52 @@ Interrupted dump cannot present shared artifact as complete; foreign scope never
 
 - B110-06-A: A ledger-only artifact verifies its three families but cannot assert identity or device recovery.
 - B110-06-B: Same totals with missing journal/account edge blocks qualified parity.
+
+
+## Export frontier and edge closure evidence
+
+### Ownership
+
+This file owns complete authorized archive cut and independently reopened bytes.
+
+### Does not own
+
+This file does not own restoring grants, activating target writers, or claiming posting from export.
+
+### Invariants
+
+Legacy Dump::take reads each kind under label limits and exports edges. Qualified archive checks exhaustion per kind at one snapshot and all edge endpoints under approved scope, preserving missing endpoints as incomplete evidence rather than dropping edges. Manifest requires byte-verification and independent restore qualification; export itself is not activation.
+
+### Integration
+
+~~~text
+Authorized store snapshot, full scoped rows and relationships
+   ↓
+Export frontier and edge closure evidence
+   ↓
+Restore verifier and migration reviewer
+~~~
+
+### Scalability
+
+Page records/edges on pinned cut; a full page is not terminal unless an independently observed exhaustion marker confirms it.
+
+### Determinism
+
+Use stable scoped identity and direction for every edge, ordered source positions and explicit type manifests.
+
+### Resource safety
+
+Keep intended privacy filters explicit and never preserve active grant status through a restore.
+
+### Errors
+
+ArchiveCoverageIncomplete, MissingEdgeEndpoint, ReopenMismatch.
+
+### Serialization
+
+Cut/schema IDs, exact file checksums, by-kind exhaustion and directed edge inventories.
+
+### Testing
+
+**Proposed; NotRun.** Required row lies just past per-kind limit and an edge references it. Archive cannot certify Complete until continuation reads it and reopened archive matches the inventory.

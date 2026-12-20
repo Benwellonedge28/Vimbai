@@ -27,3 +27,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../rev
 
 - B103-21-A: Flows −100 and +110 bracket .05–.15 has exact midpoint .10 and NPV zero.
 - B103-21-B: Flows −100, +230, −132 are out of v1 domain even if compatibility solver supplies a rate.
+
+
+## Reconciled implementation contract: Irr calculation evidence contract
+
+### Ownership
+
+This file owns file-scoped calculation evidence at fn npv_at_rate only.
+
+### Does not own
+
+This file does not own authority over approved treatment, posting, settlement, verification of source facts, or live action.
+
+### Invariants
+
+Declare search domain, tolerance and deterministic resource budget; incomplete root search is indeterminate, not a selected rate. Source observation: Newton uses a fixed starting guess/iterations and bracketed fallback is separate. The calculation returns evidence, not a journal, payment or approval.
+
+### Integration
+
+~~~text
+Typed financial inputs with named scope, units and method revision
+   ↓
+Irr calculation evidence contract
+   ↓
+Owning reader evaluating the result at its declared cut
+~~~
+
+### Scalability
+
+No semantic limit is imposed on record count, amount precision or legitimate financial activity by this design. Existing limits remain visible compatibility behavior; meter calculation work and evidence materialization explicitly and report a capacity or incomplete outcome.
+
+### Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+### Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+### Errors
+
+Reject unknown currency, incomplete basis and unsupported conversion instead of substituting zero or a fixed rate.
+
+### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable. Versioned scoped IDs, exact decimal quantities/Money and units, immutable calculation or observation cuts, typed result status and evidence references; legacy encoding remains distinct. Preserve Common exact values, currency, basis and evidence IDs; distinguish zero, absent, invalid and withheld.
+
+### Testing
+
+**Proposed; NotRun.** ASR05 (NotRun). Shared acceptance source: Asset USD 600 carrying amount with verified USD 450 recoverable amount Expected: USD 150 impairment calculation only; requires approved accounting treatment and durable posting evidence before qualified carrying balance changes. At fn npv_at_rate verify the file-specific rule and preserve the prior result when its inputs are unqualified.

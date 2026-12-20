@@ -9,3 +9,52 @@ Pinned source: [rust/crates/calculations/group_accounting/src/divestiture.rs](ht
 **Acceptance and floor.** Proceeds120 costs10 carrying100 goodwill5 gives gain15; retained fair value20 adds modeled20, separately reject unbalanced proposal.
 
 Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../review/BATCH-097-CALCULATIONS-COVERAGE.md).
+
+
+## Divestiture legacy behavior and qualified evidence
+
+### Ownership
+
+This file owns the divestiture interface compatibility and its qualified result evidence in this module. The pinned source anchor is `rust/crates/calculations/group_accounting/src/divestiture.rs`, line 31. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other crates’ authoritative state, external execution or universal rollout approval.
+
+### Invariants
+
+Preserve pinned observable compatibility. evaluate integrates net proceeds, carrying net of goodwill and retained fair value; still derecognizes full carrying value on retained-interest branch. Keep provenance and qualified result state explicit.
+
+### Integration
+
+~~~text
+Scoped owner inputs and pinned module behavior
+   ↓
+Divestiture legacy behavior and qualified evidence
+   ↓
+Divestiture result reader and synthetic compatibility harness
+~~~
+
+### Scalability
+
+No semantic limit is imposed on scoped rows. Return capacity or incomplete state rather than silently truncate.
+
+### Determinism
+
+Freeze input edition, identity, applicable units and deterministic ordering at the owner boundary.
+
+### Resource safety
+
+Use safe Rust and bounded work; preserve prior authoritative records on error, stop or unavailable dependencies.
+
+### Errors
+
+Distinguish missing evidence, incompatible inputs, incomplete coverage and dependency unavailable.
+
+### Serialization
+
+Retain the current wire shape for compatibility; keep qualification and provenance explicit and distinguish missing from verified zero.
+
+### Testing
+
+**Proposed; NotRun.** Proceeds120 costs10 carrying100 goodwill5 gives gain15; retained fair value20 adds modeled20, separately reject unbalanced proposal. Verify legacy compatibility separately and do not report an effect absent owner evidence.

@@ -1,0 +1,47 @@
+<!-- Official translation in standards; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the official translation rule and qualification boundary within localisation. The pinned owner design declares `src/localisation/official_translation.rs` at line 800.
+
+# Does not own
+
+This file does not own regulation, approval or verification of legal compliance, copyrighted source text, Accounting recognition or posting.
+
+# Invariants
+
+Publication, adoption, precedence and applicability are separate. Pin effective and knowledge times; do not infer statutory obligation or rewrite a prior close. For official translation, bound the localisation record to its stable identifier, edition and explicit scope. Unknown and missing source data cannot become authoritative defaults. Text officially scoped to edition E1 does not establish official wording for E2, even if their labels are identical.
+
+# Integration
+
+~~~text
+approved adoption decision and source publication edition
+   ↓
+Official translation in standards
+   ↓
+applicability lookup and policy review
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible official translation work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `ApplicabilityUnresolved`, `EditionConflict`, `AdoptionMissing`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `edition_id`, `publication_ref`, `valid_from`, `recorded_at`, `precedence_ref`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** Text officially scoped to edition E1 does not establish official wording for E2, even if their labels are identical.

@@ -1,0 +1,47 @@
+<!-- Amortisation measurement scoped evidence; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the amortisation measurement contract in Economic Events `events/measurement_changes`. The pinned owner design declares `src/events/measurement_changes/amortisation_measurement.rs` at line 673.
+
+# Does not own
+
+This file does not own trade decisions, application mutations, treatment or causal claims, or downstream authoritative posting.
+
+# Invariants
+
+Use approved result and period, not posted expense. Every effect must preserve authoritative scope and source edition. Observation, acceptance, financial recognition, settlement and durable posting are distinct.
+
+# Integration
+
+~~~text
+Qualified Calculation and Accounting evidence
+   ↓
+Amortisation measurement scoped evidence
+   ↓
+Measurement observation descriptors
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid events/measurement changes records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin event/schema edition, scope and temporal basis. Order by qualified event source, component and original owner revision. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Minimize source retention and validate bounded inputs. These contracts observe business records only and cannot perform underlying operations.
+
+# Errors
+
+Use typed EvidenceMissing / WrongEvidenceKind / ScopeMismatch / IncompleteCoverage outcomes. Keep committed state and earlier qualified evidence unchanged when admission fails.
+
+# Serialization
+
+Version boundary fields `event_id`, `measure_ref`, `basis`, `cutoff`, `source_rev`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+**Proposed; NotRun.** A nonauthoritative fixture reduction 5 points at period P and separate companion carrying basis 30 are model inputs only. Independently distinguish new estimate from recorded posting.

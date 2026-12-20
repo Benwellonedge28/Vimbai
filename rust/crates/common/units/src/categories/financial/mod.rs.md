@@ -1,0 +1,47 @@
+<!-- Src Categories Financial interface composition; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the own-module composition and compatible declared child surfaces `contract_quantity.rs`, `fund_unit_quantity.rs`, `share_quantity.rs`, `trading_lot_reference.rs`. The pinned owner design declares `src/categories/financial/mod.rs` at line 617.
+
+# Does not own
+
+This file does not own transferring child responsibility, replacing owner results or causing a write on import.
+
+# Invariants
+
+Represent a share, contract or fund-unit quantity without inferring price or Money; trading lot conversion requires an instrument reference. Export the declared local interfaces: `contract_quantity.rs`, `fund_unit_quantity.rs`, `share_quantity.rs`, `trading_lot_reference.rs`. Imports are inert. Verify the declared composition of these previously qualified child contracts: `contract_quantity.rs`, `fund_unit_quantity.rs`, `share_quantity.rs`, `trading_lot_reference.rs`. The containing module does not absorb or silently grant a sibling role.
+
+# Integration
+
+~~~text
+scoped quantity and reference evidence
+   ↓
+Src Categories Financial interface composition
+   ↓
+domain input review
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid categories / financial public surface inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by qualified context revision and observation identity. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: load scoped context only; never reserve stock or post. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `ContextMissing`, `IncompatibleContext`, `UncertainMagnitude`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `subjectRef`, `unitId`, `packageRevision`, `sourceQuantity`, `contextRef`, `quality`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+**Proposed; NotRun.** Context and packaging (NotRun). A carton has 12 items at R1 and 10 at R2. A 3-carton historical transaction referencing R1 remains 36 items; a variable carton without batch evidence remains unresolved. For this module, compare closure over `contract_quantity.rs`, `fund_unit_quantity.rs`, `share_quantity.rs`, `trading_lot_reference.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.

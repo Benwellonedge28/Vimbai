@@ -19,3 +19,52 @@ PayableObservationUnqualified cannot trigger transfer. Distinguish operation fai
 ## Acceptance fixture TRUST10-020-A1
 
 Exact replay resolves same invoice acknowledgement with zero funds movement. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Expense summary mixes explicitly labeled states, not paid totals
+
+### Ownership
+
+This file owns Own the source-backed payables http read-evidence fixture boundary.
+
+### Does not own
+
+This file does not own live calls, financial outcomes, authorizations, crypto, or any production effect.
+
+### Invariants
+
+Pinned fixture counts two observations and sums 280.500000: travel240.500000 approved and meals40.000000 pending. A category/total amount is not paid or posted merely by numeric presence.
+
+### Integration
+
+~~~text
+Scripted scope and exactly two typed expense read rows
+   ↓
+Expense summary mixes explicitly labeled states, not paid totals
+   ↓
+Expense read-model clients
+~~~
+
+### Scalability
+
+Use the fixed two-item set and preserve separate counts by state and values by category
+
+### Determinism
+
+Keep decimal strings exact; order of rows cannot change computed summary
+
+### Resource safety
+
+No expense approvals, actual commitments or funding calls in proposed read-only scenario
+
+### Errors
+
+Unknown posting is not false historical posting, and report amount is not settlement
+
+### Serialization
+
+Preserve legacy total_expenses, total_amount, by_category and by_status independently of any future evidence-aware views
+
+### Testing
+
+**Proposed; NotRun.** Assert travel and pending category/state fields and total equal original composition under reversed ordering, and do not infer either item was paid. NotRun

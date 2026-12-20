@@ -37,3 +37,52 @@ Delay receiver response and retain original event identity without duplicate dis
 
 - B111-02-A: Broker outage leaves event stored and explicitly degraded fan-out.
 - B111-02-B: Reconnect plus observed replay from original cursor restores coverage only when checked; merely consuming stays insufficient.
+
+
+## Broker transport receipts and contiguous qualified checkpoints
+
+### Ownership
+
+This file owns transport attempt evidence and advancement of a receipt-backed consumer checkpoint.
+
+### Does not own
+
+This file does not own authoritative consumer effects, financial outcomes, or authorization.
+
+### Invariants
+
+Legacy pod fan-out uses an exclusive auto-delete queue and no consumer ACK; it cannot prove durable replay. For a qualified consumer projection distinguish publisher confirmation, subscriber transport receipt and owner-applied receipt. Advance a per-subscriber contiguous checkpoint only across covered matching stream positions; a receipt past a gap is stored but cannot close it.
+
+### Integration
+
+~~~text
+Broker observations and subscriber owner receipts
+   ↓
+Broker transport receipts and contiguous qualified checkpoints
+   ↓
+Reconciliation workers and catch-up readers
+~~~
+
+### Scalability
+
+Page gap ranges and retained receipts; do not let service health imply a complete stream.
+
+### Determinism
+
+Pin qualified subscription generation, source partition/position and logical delivery identity across attempts.
+
+### Resource safety
+
+Use bounded retry queues; a publish or application with unknown outcome needs original identity lookup before retry.
+
+### Errors
+
+TransportOutcomeUnknown, ConsumerReceiptMissing, CheckpointGap.
+
+### Serialization
+
+Stream and subscription generation, partition/position, delivery and attempt ID, receipt kind and committed cut.
+
+### Testing
+
+**Proposed; NotRun.** Consumer commits 7 then loses ACK; repeat obtains original receipt once. Receipt 9 while 8 is missing leaves contiguous coverage at 7.

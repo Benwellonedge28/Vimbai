@@ -19,3 +19,54 @@ AnalyticsInputUnqualified may not be reported verified. Distinguish operation fa
 ## Acceptance fixture TRUST9-037-A1
 
 Incomplete report handled without changing underlying Books or ledger records. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Benchmark comparison evidence at the public boundary
+
+### Ownership
+
+This file owns public admission and interpretation of benchmark comparison results.
+
+### Does not own
+
+This file does not own constructing benchmark peer data, recalculating source amounts or assigning percentile without a distribution.
+
+### Invariants
+
+A comparison index and a percentile are independent read claims. Keep the legacy comparison reader compatible, but publish a qualified index only from like-scope comparable metrics; publish a percentile only with an eligible empirical distribution and declared method.
+
+### Integration
+
+~~~text
+Scoped metric snapshot and authorized benchmark cohort
+   ↓
+Benchmark comparison evidence at the public boundary
+   ↓
+Analytics comparative readers
+~~~
+
+### Scalability
+
+Validate eligibility over complete cohort pages without exposing peers to unauthorized readers.
+
+### Determinism
+
+Pin benchmark cohort and metric direction, unit, period and method prior to comparison.
+
+### Resource safety
+
+Do not expose individual peer data through metadata; suppress qualified status when inputs or cohort coverage are incomplete.
+
+### Errors
+
+MetricNotComparable; DistributionUnavailable; CohortCoverageIncomplete.
+
+### Serialization
+
+Keep metric ID/unit/cut, comparison index plus independent percentile outcome, and aggregate cohort evidence reference.
+
+### Testing
+
+**Proposed; NotRun.** USD 150,000 versus median USD 100,000 produces index 150 and 50% above median, not percentile 150. Removing the empirical distribution leaves the qualified index intact and percentile unavailable.
+
+Provenance: pinned owner source, line 11; original design case `rust/crates/domains/analytics/ANALYTICS-ACCEPTANCE-151.md#D`.

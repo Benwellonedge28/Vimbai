@@ -39,3 +39,52 @@ Same expense 8 submitted twice counts 8 once for same cut. Record build/profile,
 
 - B113-20-A: Exact retry contributes one cost line and one aggregate effect.
 - B113-20-B: Lost reply resolves matching original receipt or remains Unknown without new charge.
+
+
+## Append-only corrections for closed job cost views
+
+### Ownership
+
+This file owns qualified job cost revisions and replay of source corrections.
+
+### Does not own
+
+This file does not own reopening closed Accounting periods, material custody or posting.
+
+### Invariants
+
+Legacy add_cost writes a line before updating totals. Qualified cost applies one original component once, and later correction contributes only the exact delta against an active predecessor; a closed view remains frozen. Repair interrupted projection writes by deriving the resulting total from durable linked components; never add an original and its full corrected replacement together.
+
+### Integration
+
+~~~text
+Qualified source component and correction against exact predecessor
+   ↓
+Append-only corrections for closed job cost views
+   ↓
+Profitability and Accounting intake
+~~~
+
+### Scalability
+
+Stream stable grouped components with a cutoff, preserving closed snapshots and successive corrections.
+
+### Determinism
+
+Original component ID, correction revision, run ID and ordered owner receipts fix the eligible cost.
+
+### Resource safety
+
+Use exact Money and conditional admission; a lost response is not evidence of abort.
+
+### Errors
+
+PredecessorMismatch, CostAlreadyApplied, ProjectionUnresolved.
+
+### Serialization
+
+Source component/revision, original operation ID, job and run IDs, currency and exact delta.
+
+### Testing
+
+**Proposed; NotRun.** A closed USD 60 job later receives a USD 15 authorized correction. Old run remains USD 60, new view USD 75; interruption before totals refresh and retry do not yield USD 90.

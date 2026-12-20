@@ -19,3 +19,52 @@ GroupScopeRevoked not overridden by label. Distinguish operation failure from un
 ## Acceptance fixture TRUST10-013-A1
 
 Same group name across scopes cannot expose foreign membership. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Groups evidence regression fixture
+
+### Ownership
+
+This file owns isolated groups outcome verification and compatibility. Retain the existing compatibility behavior at pinned source line 91.
+
+### Does not own
+
+This file does not own production owner behavior, external actions, rollout readiness or authorization.
+
+### Invariants
+
+An unsupported group frequency returns explicit validation without overriding selected schedule.
+
+### Integration
+
+~~~text
+Pinned synthetic local owner and exact requested fixture scope
+   ↓
+Groups evidence regression fixture
+   ↓
+Independent UI or endpoint regression evidence
+~~~
+
+### Scalability
+
+Bound fixtures and preserve distinct evidence across configured batch sizes; no business semantic cardinality limit.
+
+### Determinism
+
+Freeze synthetic owner, exact input order, identity and checkpoint.
+
+### Resource safety
+
+Use local fixture-only substitutes and release handles; never write production or contact external destinations.
+
+### Errors
+
+Keep missing, rejected, partial, externally unobserved and successful states distinct.
+
+### Serialization
+
+Record exact typed inputs, declared basis, compatibility and expected versus observed results.
+
+### Testing
+
+**Proposed; NotRun.** Submit unsupported frequency to synthetic owner; retain prior schedule, return refused, no auto-generated fallback dates.

@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Asset detail charge-history evidence
+
+### Ownership
+
+This file owns Own the local Flutter asset detail charge-history evidence boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The detail shows Nothing has been charged yet when _history is empty. Keep the legacy display for complete qualified history only, and distinguish unavailable charge history from zero assessed depreciation or verified absence of charges.
+
+### Integration
+
+~~~text
+Synthetic asset reference and charge-history snapshot
+   ↓
+Asset detail charge-history evidence
+   ↓
+Local fixed asset detail summary
+~~~
+
+### Scalability
+
+Render a bounded window of charge evidence; an empty visible range does not certify no history.
+
+### Determinism
+
+Match charge history to asset ID and accounting period, not displayed asset name or code alone.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Preserve exact written-off and carrying values and scoped historical receipt IDs. New grade is presentation only.
+
+### Testing
+
+**Proposed; NotRun.** Compare a failed history read, a non-empty history truncated to no visible rows, and complete empty history. Do not enter disposal or posting flows.

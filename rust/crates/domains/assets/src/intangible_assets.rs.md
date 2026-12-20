@@ -37,3 +37,52 @@ Unapproved source expense cannot be reclassified by registering similarly named 
 
 - B114-22-A: Rights with zero book residual retain original contract reference.
 - B114-22-B: Termination needs independent evidence even after last schedule release.
+
+
+## Reconciled implementation contract: Recover saved intangible revision and missing entry
+
+### Ownership
+
+This file owns Recover saved intangible revision and missing entry as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+Pinned compatibility path updates asset balances before creating the amortization entry. A qualified read must preserve the old amount/history and reconcile the original asset revision and period before reporting a charge; never infer posting.
+
+### Integration
+
+~~~text
+Assets owner evidence
+   ↓
+Recover saved intangible revision and missing entry
+   ↓
+Recover saved intangible revision and missing entry consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** A fictional USD10 charge updates the asset but the entry fails. A later read describes PendingEntry with the original operation; replay must not advance the balance a second time. No Ledger Services receipt means not posted.

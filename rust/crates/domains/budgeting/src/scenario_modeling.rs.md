@@ -19,3 +19,52 @@ ScenarioDependencyUnknown prevents qualified compare. Distinguish operation fail
 ## Acceptance fixture TRUST7-068-A1
 
 Changing input assumption produces new estimate, not an actual posting. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Scenario outputs separate modeled point and qualified uncertainty
+
+### Ownership
+
+This file owns what-if scenario graph and explicit projection coverage.
+
+### Does not own
+
+This file does not own base forecast approval, accounting posting, or arbitrary real-world confidence bounds.
+
+### Invariants
+
+Legacy what_if produces scenario results for configured rules; qualified graph resolves dependencies and refuses cyclic evaluation before producing values. Point output without qualified distribution remains point-only. Comparison must pin basis and inputs so changes in assumptions create a new version rather than revise a published baseline.
+
+### Integration
+
+~~~text
+Versioned scenario graph and approved forecast inputs
+   ↓
+Scenario outputs separate modeled point and qualified uncertainty
+   ↓
+Budget comparison and management review
+~~~
+
+### Scalability
+
+Validate graph and paginate exhaustive dependency evidence before evaluation.
+
+### Determinism
+
+Freeze graph, ordering, forecast cut and uncertainty method; no fabricated intervals.
+
+### Resource safety
+
+Keep projections non-operative and reject incompatible input units before running.
+
+### Errors
+
+ScenarioCycle, IntervalUnavailable, BasisMismatch.
+
+### Serialization
+
+Scenario/edition, input references, exact point, optional interval and coverage reason.
+
+### Testing
+
+**Proposed; NotRun.** USD 100 point without interval evidence stays point-only. A cycle yields no calculated scenario and cannot change an approved budget.

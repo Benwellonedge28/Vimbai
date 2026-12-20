@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Trend preserves unread month and partial-year qualification
+
+### Ownership
+
+This file owns Own the local Flutter trend preserves unread month and partial-year qualification boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The year view retains each unread month and withholds qualified year total when a month is unread. A complete reported zero month is distinct from unread; restored late source evidence creates a new comparable edition.
+
+### Integration
+
+~~~text
+Synthetic month outcomes at pinned day/year cutoff
+   ↓
+Trend preserves unread month and partial-year qualification
+   ↓
+Local year-trend display
+~~~
+
+### Scalability
+
+Bound the current calendar-year series and explicitly report unread coverage.
+
+### Determinism
+
+Use the selected calendar and fixed year-to-date cutoff; no current wall clock during fixtures.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Keep exact month amounts and unread count; a new January-to-date total follows full coverage only.
+
+### Testing
+
+**Proposed; NotRun.** Pin June 15, make April unread and May verified zero, then re-read April. Only the complete same-cut series may show the full year-to-date total.

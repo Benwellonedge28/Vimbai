@@ -1,0 +1,47 @@
+<!-- Actuarial Model Reference scoped contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the actuarial model reference contract within Audit `actuarial_integration`. Planned target `src/actuarial_integration/actuarial_model_reference.rs` appears in the [pinned master](../../AUDIT-DESIGN.md) at source line 3135. The pinned owner design declares `src/actuarial_integration/actuarial_model_reference.rs` at line 3135.
+
+# Does not own
+
+This file does not own accounting recognition, source record mutation, ledger posting, financial settlement, access grants, regulatory rules, or reusable statistical or cryptographic primitives.
+
+# Invariants
+
+Preserve disclosed assumptions, uncertainty, period, measurement boundary and assurance scope. Verify independently qualified evidence without copying calculation engines or deciding legal duties. Actuarial model reference retains qualified owner, subject, edition, origin, applicable coverage and review result. Evidence known to exist is not automatically sufficient or disclosable.
+
+# Integration
+
+~~~text
+sector references and qualified model/methodology owners
+   ↓
+Actuarial Model Reference scoped contract
+   ↓
+specialist assurance review
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible actuarial model reference inputs. Apply explicit budgets and snapshot-scoped cursors, report incomplete coverage, and never silently truncate an assurance result.
+
+# Determinism
+
+Pin scope, criteria and source revision; retain authoritative record times separately from asserted effective dates. Use stable scoped ordering and record method edition and seed where selection applies.
+
+# Resource safety
+
+Use safe Rust and cooperative cancellation, bounded collection/export resources, isolated fixtures and protected evidence references. Release local guards before owner lookups; secrets or private evidence must not leak through diagnostics.
+
+# Errors
+
+Return `BoundaryMismatch`, `MethodUnavailable`, `CoverageIncomplete`, `BudgetExceeded` as applicable. Missing owner evidence, rejected authority and unknown state cannot become a pass.
+
+# Serialization
+
+Version `MandateId`, `SectorProfile`, `SourceSnapshot`, `MethodEdition`, `MeasurementUnit`, `UncertaintyRef`, `Assessment`. Use lossless exact amount/currency, explicit time basis, original scoped identity and evidence status when applicable. Serialize references instead of confidential source material unless the destination is specifically qualified.
+
+# Testing
+
+**Proposed; NotRun.** NotRun. A measured zero and a missing environmental reading remain distinct; a model estimate must be labelled as such and does not fill the evidence gap unless an approved method expressly authorizes that qualified treatment. File-specific observation to verify: Actuarial model reference retains qualified owner, subject, edition, origin, applicable coverage and review result. Watch the retained prior cut and prove no newly qualified owner outcome from missing evidence.

@@ -19,3 +19,52 @@ MoneyEncodingUnqualified cannot write adjusted value. Distinguish operation fail
 ## Acceptance fixture TRUST6-002-A1
 
 Signed exact amount and currency retain authorized value through write/read. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Qualified amount codec and distinct missing/null/zero
+
+### Ownership
+
+This file owns adapter representation of exact Common Money and amount-presence states.
+
+### Does not own
+
+This file does not own currency policies, rounding decisions, or recognition.
+
+### Invariants
+
+Legacy amount helpers accept numeric compatibility input and amount_or_zero conflates missing/null. Protected interfaces use versioned exact decimal encoding and retain explicit missing/null distinctions. Parse canonical text directly; if existing fixed wire scale cannot represent the value without rounding, refuse or negotiate a new approved encoding edition. Never silently adjust quantities.
+
+### Integration
+
+~~~text
+Common exact amount and versioned schema
+   ↓
+Qualified amount codec and distinct missing/null/zero
+   ↓
+Scoped persistence and interoperability clients
+~~~
+
+### Scalability
+
+Stream bounded records and reject unsupported individual precision without silently rounding a whole batch.
+
+### Determinism
+
+Fix codec version, representation and currency/scale before hashing or comparing decoded records.
+
+### Resource safety
+
+Use checked precision with exact Money; legacy convenience conversion is not qualified replay.
+
+### Errors
+
+PrecisionUnsupported, RequiredAmountMissing, NullNotAllowed.
+
+### Serialization
+
+Typed presence discriminant, exact decimal string and currency/codec revision.
+
+### Testing
+
+**Proposed; NotRun.** Round-trip 123456789012345678901.550001 plus distinct missing/null/zero; unsupported precision returns an error without preserving a changed number.

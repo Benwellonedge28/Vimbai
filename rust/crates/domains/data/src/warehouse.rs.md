@@ -37,3 +37,52 @@ Missing partition yields explicit coverage gap without rewriting original ledger
 
 - B110-14-A: Legacy simulated zero remains a compatibility result.
 - B110-14-B: Expected 12 stable source identities require exactly 12 mapped target identities, not count-only match.
+
+
+## Executed-empty versus zero-valued query results
+
+### Ownership
+
+Data owns analytical query execution evidence and coverage of derived projections.
+
+### Does not own
+
+It does not own journal truth, Accounting recognition, or authorization to disclose a report.
+
+### Invariants
+
+The legacy warehouse registers a request with an empty result without aggregating business rows. Preserve the legacy wire response and do not treat it as an executed empty query. A qualified complete grouped query with no matching rows has no groups. A qualified scalar COUNT of the same complete input can be exact zero. An unavailable partition makes either query incomplete, not empty or zero. Rerun on a later source frontier under a new query execution revision; do not rewrite previous report evidence.
+
+### Integration
+
+~~~text
+Scoped query plan and verified source frontier
+   ↓
+Warehouse derived execution and coverage
+   ↓
+Reporting as-of projection
+~~~
+
+### Scalability
+
+Scan bounded pages under one immutable execution revision with partition coverage tokens. At least one missing required partition prevents Complete.
+
+### Determinism
+
+Pin query shape, source cutoff, partition set and effective policy. Treat grouped and scalar result kinds explicitly.
+
+### Resource safety
+
+Use safe Rust, read-only source interfaces, scoped projections and bounded resources. Do not expose denied partition existence via totals.
+
+### Errors
+
+QueryNotExecuted, ProjectionIncomplete and SnapshotMismatch are distinct from ExecutedEmpty and ExactZero.
+
+### Serialization
+
+Carry query/execution ID, result shape, plan edition, exact coverage, source cutoff and explicit status; absence of a result payload is not zero.
+
+### Testing
+
+**Proposed; NotRun.** At one complete cutoff, a grouped query has no groups and scalar COUNT is 0. Inject a missing required partition: neither output qualifies and no posted ledger data changes.

@@ -19,3 +19,52 @@ AlertRouteUnqualified cannot trigger remediation. Distinguish operation failure 
 ## Acceptance fixture TRUST8-128-A1
 
 Equal alert IDs in two scopes do not cross-disclose. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Alerts crate module and comparable read context
+
+### Ownership
+
+This file owns Keep the public alerts module stable and retain scope as part of the informational alert read key.
+
+### Does not own
+
+This file does not own Generating notices, dispatch, policy authority, device use or underlying business effects.
+
+### Invariants
+
+The checked crate root exports alerts. Proposed: two alert records with the same display ID in different Books remain distinct; status lookup must not cross-associate them.
+
+### Integration
+
+~~~text
+Scoped alert identifiers and existing qualified status
+   ↓
+Alerts crate module and comparable read context
+   ↓
+Internal read-only alert summary
+~~~
+
+### Scalability
+
+Page by stable Book plus alert keys under caller budgets.
+
+### Determinism
+
+Fix scope and source edition before comparing equal display IDs.
+
+### Resource safety
+
+Resolve only opaque synthetic metadata, not message bodies; respect cancellation and resource budgets.
+
+### Errors
+
+Missing qualified record or ambiguous foreign reference must not produce a matching status.
+
+### Serialization
+
+Retain legacy module name and independent typed Book context and status state.
+
+### Testing
+
+**Proposed; NotRun.** Give two synthetic Books the same display alert ID; each scoped lookup sees only its own original metadata and no notice is generated.

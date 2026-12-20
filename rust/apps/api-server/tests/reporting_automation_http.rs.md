@@ -37,3 +37,52 @@ Revoke scope during computation and see zero protected output or substituted sch
 
 - B104-02-A: A worker records an attempt and fails before artifact write; published count remains zero.
 - B104-02-B: Publishing a report without a configured approved destination is allowed internally but not Delivered.
+
+
+## Reconciled implementation contract: Distribution log and sent marker do not prove delivery
+
+### Ownership
+
+This file owns Own inert observation of a subscription distribution log, not email delivery or scheduler behavior.
+
+### Does not own
+
+This file does not own external communications, redirecting recipients, report publication, or delivery proof.
+
+### Invariants
+
+Pinned fixture has fake chair@example.com, active subscription, HTTP OK sent log and one listed log row. A compatibility log stage must not establish actual provider acceptance or recipient delivery absent separate independent evidence.
+
+### Integration
+
+~~~text
+Fixed local MemoryGraph distribution subscription and dummy recipient data
+   ↓
+Distribution log and sent marker do not prove delivery
+   ↓
+Report automation dashboards and verification readers
+~~~
+
+### Scalability
+
+Compare one bounded local distribution log snapshot, with no connectors or external side effects
+
+### Determinism
+
+Fixed dates/channel and first log ref; read exact array count separately from simulated recipient outcome
+
+### Resource safety
+
+Do not install an outbound sender or use an actual address; assertions limited to in-memory route response and missing proof fields
+
+### Errors
+
+Unknown and not evidenced delivery are not recipient failure; legacy sent label cannot be upgraded
+
+### Serialization
+
+Keep sent status and legacy row shape unchanged; version separately any accepted/delivered observation with owner ref
+
+### Testing
+
+**Proposed; NotRun.** Under qualified evidence heading, assert legacy log exists and no independent delivery receipt is available; use a separate local receipt fixture to prove distinct stage if later added. NotRun.

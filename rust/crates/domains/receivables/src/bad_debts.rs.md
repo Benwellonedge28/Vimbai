@@ -39,3 +39,52 @@ Retain original debt history while stale full write-off cannot route posting. Re
 
 - B113-13-A: Historic write-off30 and eligible recovery10 leaves recovery capacity20 with live AR unchanged.
 - B113-13-B: Duplicate external evidence under different operation cannot decrement again.
+
+
+## recorded debt recovery summary provenance
+
+### Ownership
+
+This file owns the recorded debt recovery summary provenance for this scoped source reader. Retain existing compatibility behavior at pinned source line 139.
+
+### Does not own
+
+This file does not own creating business effects, approving accounting treatment, changing owner records or deciding a real customer outcome.
+
+### Invariants
+
+The pinned scoped aggregate requests up to 2,000 records and substitutes zero upon missing stored amount qualification. Preserve the old reader shape; distinguish observed zero from an absent amount and a bounded cut from complete evidence.
+
+### Integration
+
+~~~text
+Synthetic scoped reader input and existing archive compatibility evidence
+   ↓
+recorded debt recovery summary provenance
+   ↓
+Qualified read result and local compatibility harness
+~~~
+
+### Scalability
+
+Surface incomplete coverage at the configured read budget; do not silently invent unseen rows.
+
+### Determinism
+
+Freeze scope, request and source cutoff; retain independent evidence for each observed result.
+
+### Resource safety
+
+Use safe Rust, read-only fixture stores and bounded work. Trigger no third-party effects.
+
+### Errors
+
+Separate missing owner input, incompatible scope and incomplete coverage from a known empty read.
+
+### Serialization
+
+Preserve the original shape; qualify cut, content and observed coverage separately. No new source mutation.
+
+### Testing
+
+**Proposed; NotRun.** Compare one recorded zero with one missing synthetic amount under the same currency and period. Preserve compatibility aggregate and display missing input separately without calling bounded coverage complete.

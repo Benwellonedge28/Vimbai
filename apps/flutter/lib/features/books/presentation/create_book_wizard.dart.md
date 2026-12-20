@@ -31,3 +31,54 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-12-A: Created Book remains valid after declining organization placement
 - B107-12-B: Unreachable engine before creation shows typed offline failure without local server Book
+
+
+## Keep explicit Community creation distinct from Group compatibility
+
+### Ownership
+
+This file owns selected creation option and pending submission state.
+
+### Does not own
+
+This file does not own persisted classification, membership transfer or conversion of existing Books.
+
+### Invariants
+
+Legacy Group and nonprofit identifiers stay intact. Explicit Community creates a Community candidate without editing or relabeling an existing Group.
+
+### Integration
+
+~~~text
+profile catalog and user choice
+   ↓
+Book creation wizard
+   ↓
+create Book command consumer
+~~~
+
+### Scalability
+
+Page or group catalog entries without inferring aliases from display labels or imposing a profile count cap.
+
+### Determinism
+
+Bind selection to stable catalog ID and revision; translated labels cannot change the payload.
+
+### Resource safety
+
+Prevent duplicate in-flight submission and retain original operation identity for outcome lookup.
+
+### Errors
+
+An unsupported or withdrawn option stays unsubmitted; a lost response is pending lookup, not success.
+
+### Serialization
+
+Send explicit profile identity under the qualified request version and retain tier strings only in the legacy path.
+
+### Testing
+
+Proposed; NotRun. With an existing Group containing members and history, choose Community. Observe only a new Community create command; the Group ID, profile and existing members remain unchanged.
+
+Provenance: pinned owner source, line 25; original design case `rust/crates/platform/books/PROFILE-ACCEPTANCE.md#BK73-03`.

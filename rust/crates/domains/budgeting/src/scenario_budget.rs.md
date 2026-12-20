@@ -19,3 +19,52 @@ ScenarioParentStale retains prior baseline. Distinguish operation failure from u
 ## Acceptance fixture TRUST8-055-A1
 
 Moving price in scenario A leaves base plan and scenario B unchanged. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Legacy scenario expense multipliers and qualified projection
+
+### Ownership
+
+This file owns Worst/likely/best projections for one Book and scenario edition using explicit revenue and expense assumptions.
+
+### Does not own
+
+This file does not own Actual financial statements, approval, release or accounting postings.
+
+### Invariants
+
+Pinned analyze_scenarios uses expense factors 0.9 and 1.1 independent of requested revenue multipliers. Preserve legacy presentation, but do not silently carry those defaults to the evidence-qualified result.
+
+### Integration
+
+~~~text
+Budgeting assumptions and exact Money inputs
+   ↓
+Legacy scenario expense multipliers and qualified projection
+   ↓
+Versioned scenario report reader
+~~~
+
+### Scalability
+
+Bound number of compared scenarios and decimal costs at admission
+
+### Determinism
+
+Freeze input edition, labels and rounding; compare only equal basis/currency
+
+### Resource safety
+
+Missing or invalid factor fails the qualified scenario without publishing a partial edition
+
+### Errors
+
+MissingAssumption, IncompatibleBasis, or ResourceLimit; no changes to booked amounts
+
+### Serialization
+
+Store exact factors and scenario basis as versioned data separate from legacy risk label
+
+### Testing
+
+**Proposed; NotRun.** USD100 revenue and USD60 expenses, revenue factors 0.8 and 1.2 give projected legacy profits USD26, USD40, USD54 across worst/likely/best; a missing expense factor in a qualified request leaves that projection unresolved.

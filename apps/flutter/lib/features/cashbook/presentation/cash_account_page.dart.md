@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Cash account history evidence versus ledger display
+
+### Ownership
+
+This file owns Own the local Flutter cash account history evidence versus ledger display boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The view separately renders opening/balance, money in/out and _entries.isEmpty text, and explains that ledger evidence is distinct. Qualify no movement only from complete scoped movement history, not a still loading, failed or bounded empty list.
+
+### Integration
+
+~~~text
+Synthetic account and same-cut history entries
+   ↓
+Cash account history evidence versus ledger display
+   ↓
+Local cash account summary and list
+~~~
+
+### Scalability
+
+Render bounded movements and checks independently; mark either stream unavailable without zeroing the other.
+
+### Determinism
+
+Keep original period and exact amount basis; no balance label proves a durable double-entry receipt.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Retain current account/balance and movement model types; add coverage and posting distinction to display only.
+
+### Testing
+
+**Proposed; NotRun.** Provide one missing history page but a valid carried balance, then complete empty history. Carrying balance remains visible without alleging no movement or posting.

@@ -19,3 +19,52 @@ RetainedProfitCutMismatch prevents qualified balance. Distinguish operation fail
 ## Acceptance fixture TRUST8-075-A1
 
 Dividend intention cannot reduce certified retained value without accepted source evidence. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Dividend settlement by declaration and beneficiary
+
+### Ownership
+
+This file owns qualified interim dividend settlement and residual display.
+
+### Does not own
+
+This file does not own payment execution, access or account selection.
+
+### Invariants
+
+Legacy pay_interim_dividend writes paid status and journal text. The qualified view preserves declaration and requires authorized application of independently verified settlement to the exact beneficiary and entitlement installment. Keep settled, posted and still owed separate; one bank receipt or waiver cannot be counted twice.
+
+### Integration
+
+~~~text
+Dividend entitlement edition and settlement evidence
+   ↓
+Dividend settlement by declaration and beneficiary
+   ↓
+Retained profits and dividend reporting
+~~~
+
+### Scalability
+
+Track qualified amounts by beneficiary and declaration cut; incomplete coverage cannot mark fully paid.
+
+### Determinism
+
+Freeze beneficiary and installment refs, currency and receipt identities; never join by amount alone.
+
+### Resource safety
+
+Use exact Money, scope access to entitled readers and keep provider observation inert.
+
+### Errors
+
+MissingSettlement, BeneficiaryMismatch, UnpostedJournal.
+
+### Serialization
+
+Declaration, beneficiary, gross entitlement, applied amount, outstanding and independent posting receipts.
+
+### Testing
+
+**Proposed; NotRun.** USD 100 marked paid in legacy, independently verified USD 60 applied to correct beneficiary: USD 40 remains. Same-value receipt for another beneficiary changes nothing.

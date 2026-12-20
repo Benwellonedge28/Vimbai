@@ -37,3 +37,52 @@ Upload receipt provides document evidence only, never posting proof. Record buil
 
 - B112-07-A: B1 reviewer resolves scoped artifact and original identity.
 - B112-07-B: B2 cannot access B1 document by its ID.
+
+
+## Reconciled implementation contract: Documents crate export and receipt boundary
+
+### Ownership
+
+This file owns Preserve the public documents module while separating an edition or attachment reference from any owner effect.
+
+### Does not own
+
+This file does not own Uploading bytes, issuing invoices, ledger posting, or controlling recipient rights.
+
+### Invariants
+
+The checked root exports documents. Proposed: a document receipt identifies only the exact document edition and evidence class; it is never a posting receipt or proof of acceptance by an external recipient.
+
+### Integration
+
+~~~text
+Immutable document edition and existing evidence class
+   ↓
+Documents crate export and receipt boundary
+   ↓
+Internal document metadata reader
+~~~
+
+### Scalability
+
+Load only bounded scoped references and mark coverage incomplete instead of trimming silently.
+
+### Determinism
+
+An updated edition does not replace the selected historical edition; pin stable scoped document ID plus edition.
+
+### Resource safety
+
+Limit metadata materialization; do not read the content payload just to emit a reference.
+
+### Errors
+
+Return missing edition, invalid evidence class or owner status unknown without inferring a downstream result.
+
+### Serialization
+
+Preserve public module name, stable edition ID and distinct typed receipt categories.
+
+### Testing
+
+**Proposed; NotRun.** Present one synthetic document receipt but no durable journal receipt; only the document reference qualifies. Change the edition and verify the old receipt cannot qualify the new one.

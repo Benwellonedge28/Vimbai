@@ -18,3 +18,52 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Missing historic batch links force stop and old registry remains sole authority.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Migration proves warehouse-to-lot identity links
+
+### Ownership
+
+This file owns shadow cutover mapping and scoped lineage.
+
+### Does not own
+
+This file does not own changing live stock before qualification.
+
+### Invariants
+
+Compare source to target warehouse, lot and movement links under one verified cut. Equal counts cannot qualify crossed lot mapping. Source remains active until exact coverage and predecessor verification permit activation.
+
+### Integration
+
+~~~text
+Authorized old/new cut and identity map
+   ↓
+Migration proves warehouse-to-lot identity links
+   ↓
+Inventory cutover gate
+~~~
+
+### Scalability
+
+Stream stable directed relationships, not just totals.
+
+### Determinism
+
+Pin cut, map edition and stable IDs.
+
+### Resource safety
+
+Do not disclose other warehouse data on denied scope.
+
+### Errors
+
+LotBindingMismatch, EdgeCoverageIncomplete, CutoverRevisionConflict.
+
+### Serialization
+
+Source/target warehouse and lot IDs, movement, proof and cutoff.
+
+### Testing
+
+**Proposed; NotRun.** Two warehouses have equal totals and crossed lots: fail activation and keep original read route.

@@ -21,3 +21,52 @@ StockValuationUnavailable blocks accounting effect. Distinguish operation failur
 ## Acceptance fixture TRUST7-053-A1
 
 Inventory observation arrives before valuation; no qualified posting. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Keep monetary journal and physical count separate
+
+### Ownership
+
+This file owns Evidence-backed stock-adjustment intent.
+
+### Does not own
+
+This file does not own Stock quantity mutation or AP credit.
+
+### Invariants
+
+Legacy adjust accepts declared positive money, dated scope and direction; it does not infer historical layer cost. Qualified value and warehouse receipt independently evidenced.
+
+### Integration
+
+~~~text
+Approved count variance and valued basis
+   ↓
+Keep monetary journal and physical count separate
+   ↓
+Accounting and Ledger Services
+~~~
+
+### Scalability
+
+Page immutable receipts by cut.
+
+### Determinism
+
+Pin directed exact Money and book month.
+
+### Resource safety
+
+Never reapply on timeout.
+
+### Errors
+
+CostUnknown, ClosedPeriod, OutcomeUnknown.
+
+### Serialization
+
+Count, movement, cost and journal references separately.
+
+### Testing
+
+**Proposed; NotRun.** Lost USD5 stock journal reply resolves original ID once; warehouse movement alone not proof.

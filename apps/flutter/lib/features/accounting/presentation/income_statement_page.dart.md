@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Income statement requires comparable period metadata
+
+### Ownership
+
+This file owns Own the local Flutter income statement requires comparable period metadata boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The statement uses FutureBuilder no-data handling and renders existing section rows. Displayed income and expense results need complete comparable period and source metadata before a visible subtotal can be labelled verified; empty rows and no source input remain distinct.
+
+### Integration
+
+~~~text
+Synthetic period-scoped income statement sections
+   ↓
+Income statement requires comparable period metadata
+   ↓
+Flutter income statement view
+~~~
+
+### Scalability
+
+Page sections or mark available prefix as incomplete.
+
+### Determinism
+
+Retain exact display amount and owner's original reporting period when local dates or locale vary.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Version qualification metadata outside existing income model; do not modify original section data.
+
+### Testing
+
+**Proposed; NotRun.** Show an unavailable result, a complete period with zero entries, and a period missing expenses at the same raw amount; no missing-data result says zero profit.

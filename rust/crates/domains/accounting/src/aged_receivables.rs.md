@@ -41,3 +41,52 @@ No-date item remains unknown rather than oldest debt. Record build/profile, exac
 
 - B113-07-A: No due date uses invoice date only under pinned compatibility and is labeled.
 - B113-07-B: Unapplied same-customer receipt stays its own credit until accepted application, with no consumption from other customer.
+
+
+## Preserve original receipt targeting and evidence
+
+### Ownership
+
+This file owns As-of exact AR aging.
+
+### Does not own
+
+This file does not own Executing collection or sending notices.
+
+### Invariants
+
+Legacy residual applies oldest first and missing due date falls back to invoice date. Qualified report must label inferred allocation separately and preserve missing due date.
+
+### Integration
+
+~~~text
+Issued AR and qualified receipt effects
+   ↓
+Preserve original receipt targeting and evidence
+   ↓
+AR review
+~~~
+
+### Scalability
+
+Page by scope and immutable invoice key.
+
+### Determinism
+
+Pin due date and known-at cut.
+
+### Resource safety
+
+No automatic contact.
+
+### Errors
+
+AllocationUnverified, ScopeMismatch.
+
+### Serialization
+
+Observed versus admitted receipts and date evidence.
+
+### Testing
+
+**Proposed; NotRun.** Two otherwise identical receipts of USD30 with distinct IDs remain distinct; neither can apply twice.

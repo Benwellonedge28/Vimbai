@@ -19,3 +19,52 @@ AmortizationScheduleUnqualified blocks stale charge. Distinguish operation failu
 ## Acceptance fixture TRUST8-034-A1
 
 Useful-life amendment after plan generation fences previous proposal. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Intangible amortization precision and residual exception
+
+### Ownership
+
+This file owns An administrative schedule with exact cost, residual, balance, period and method evidence.
+
+### Does not own
+
+This file does not own Ownership, disposal, method approval or durable posting.
+
+### Invariants
+
+Pinned amortization uses decimal arithmetic, displays lossy float fields and does not floor net book value. Keep historical API output as a compatibility projection; the qualified schedule must distinguish a pre-existing residual breach from a recognized charge.
+
+### Integration
+
+~~~text
+Intangible policy and scoped amount evidence producer
+   ↓
+Intangible amortization precision and residual exception
+   ↓
+Asset schedule and Accounting evidence reader
+~~~
+
+### Scalability
+
+Stream scheduled items under row/byte budgets with no unmarked truncation
+
+### Determinism
+
+Preserve method edition, exact inputs and stable order
+
+### Resource safety
+
+Pre-validate closed period, missing method and inconsistent residual before any protected use
+
+### Errors
+
+MissingMethod, InvalidBasis, ExistingResidualBreach or ResourceLimit without ledger or asset release effect
+
+### Serialization
+
+Serialize exact amount and currency alongside reference and historical display coverage
+
+### Testing
+
+**Proposed; NotRun.** Cost USD100, residual USD10, useful life 5 and accumulated USD90 yields legacy annual charge USD18 and displayed NBV −USD8; qualified evidence identifies residual breach and does not create recognized expense.

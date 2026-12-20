@@ -37,3 +37,52 @@ Integers above 2^53 and exact decimal scale round-trip or explicitly refuse. Rec
 
 - B105-07-A: Bytes match but target index says Book B instead of Book A: refuse cutover.
 - B105-07-B: Two Books reuse the same business reference; scope-qualified reads still resolve each correct stable identity.
+
+
+## Reconciled implementation contract: Columns source evidence
+
+### Ownership
+
+This file owns scoped contract and observable outcome at fn indexed.
+
+### Does not own
+
+This file does not own feature approval, runtime test qualification, permission changes or owner writes.
+
+### Invariants
+
+Prove migration equality for indexed fields and JSON body; repair or block on any scope mismatch. Pinned source observation: Book, caller, kind and ID are indexed dimensions.
+
+### Integration
+
+~~~text
+Pinned scoped repository or exact typed owner evidence
+   ↓
+Columns source evidence
+   ↓
+Caller or reviewer of the scoped result
+~~~
+
+### Scalability
+
+No semantic limit is imposed on the number of valid operations or size of recoverable history by this design. Existing limits remain visible compatibility behavior; meter in-flight attempts and recovery reads explicitly and report a capacity or incomplete outcome.
+
+### Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+### Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+### Errors
+
+Keep stable retry identity; return a typed conflict on divergent input and Unknown on incomplete evidence.
+
+### Serialization
+
+Encode scoped stable identity, stage and schema revision, source cut and receipt separately. Never substitute a default value for missing evidence. Keep canonical request bytes/digest, versions, original key and owner receipt separate from transport status.
+
+### Testing
+
+**Proposed; NotRun.** SR06 (NotRun): Migrate identical total but missing record, changed precision or unknown schema Expected: Block activation until scoped ID and exact-value coverage agrees.. Check this module at the exact named source and applicable state; do not treat a static match as a runtime success.

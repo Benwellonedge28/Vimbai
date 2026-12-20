@@ -37,3 +37,52 @@ Direct 7 and overhead 3 yield 10; unknown overhead does not become 0. Record bui
 
 - B113-23-A: Eligible stocks and purchases reproduce exact gross profit with independent receipts.
 - B113-23-B: Identical figure derived from unavailable closing count cannot qualify publication.
+
+
+## Reconciled implementation contract: Production cost denominator coverage
+
+### Ownership
+
+This file owns Production cost denominator coverage as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+Legacy production-cost statement returns a nil per-unit value when nothing is produced. Keep the legacy representation, but distinguish KnownZeroUnits from missing production evidence and retain WIP and accepted unit identity separately.
+
+### Integration
+
+~~~text
+Costing owner evidence
+   ↓
+Production cost denominator coverage
+   ↓
+Production cost denominator coverage consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** For USD20 qualified manufacturing costs and zero accepted units show undefined per-unit plus the USD20 cost; when the accepted-unit source is missing, the denominator remains unknown rather than verified zero.

@@ -57,3 +57,52 @@ Duplicate scan with same origin does not create new bill under fresh ID. Record 
 
 - B115-02-A: Claim USD60 with USD45 authorized leaves only USD45 eligible for subsequent liability review.
 - B115-02-B: Rejected balance USD15 stays historical and is never included in qualified liability or external payment.
+
+
+## Advance application and reimbursement outcome are separate
+
+### Ownership
+
+This file owns approved expense obligation view and qualified applied advance tracking.
+
+### Does not own
+
+This file does not own executing money transfers, settling via approval alone, or posting.
+
+### Invariants
+
+Legacy approval state does not prove reimbursement. Qualified expense view records claim revision, independently verified advance receipt, its scoped application and remaining reimbursement separately. A USD 20 advance not applied to this claim cannot reduce its obligation; one approved advance cannot be consumed across two claims.
+
+### Integration
+
+~~~text
+Approved expense and verified advance/application evidence
+   ↓
+Advance application and reimbursement outcome are separate
+   ↓
+Payables balance and Accounting recognition readers
+~~~
+
+### Scalability
+
+Read a bounded exact claim/application ledger at a frozen cutoff.
+
+### Determinism
+
+Freeze claim revision, original advance and operation, employee and Book IDs.
+
+### Resource safety
+
+Check scope and remaining eligible advance at its approving owner. Do not infer payment from approved balance.
+
+### Errors
+
+AdvanceUnapplied, ApplicationConflict, ReimbursementUnverified.
+
+### Serialization
+
+Claim, approved amount, applied advance, residual and independent reimbursement evidence states.
+
+### Testing
+
+**Proposed; NotRun.** USD 50 claim with USD 20 verified but unapplied advance remains USD 50; qualified application yields USD 30 due, not already paid.

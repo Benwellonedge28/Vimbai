@@ -19,3 +19,52 @@ PrivacyEvidenceIncomplete cannot claim full erasure. Distinguish operation failu
 ## Acceptance fixture TRUST10-030-A1
 
 Suppressed local row with unresolved replica has no global removal proof. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Erasure request history and active holds
+
+### Ownership
+
+This file owns request-state evidence, hold routing and proof of completed disposition.
+
+### Does not own
+
+This file does not own changing legal holds, direct deletion of owner records or privileged disclosure.
+
+### Invariants
+
+Legacy delete_request removes a request record, not the subject data. Qualified erasure first checks current hold and verifies each relevant owner outcome independently; recorded request, suppressed access and confirmed disposition remain separate. Retain minimal lawful evidence of request and consent revocation without allowing ordinary readers to recover suppressed data.
+
+### Integration
+
+~~~text
+Verified request and applicable hold/owner disposition receipts
+   ↓
+Erasure request history and active holds
+   ↓
+Privacy status and authorized compliance review
+~~~
+
+### Scalability
+
+Track required owner outcomes in bounded pages; never treat absent replica acknowledgment as erasure.
+
+### Determinism
+
+Bind request/version and scoped consent revision, effective authority and receipt cut.
+
+### Resource safety
+
+Use minimum data, current read authorization and an authorized escalation for disputed hold, not automatic deletion.
+
+### Errors
+
+HoldActive, EvidenceIncomplete, RequestRecordDeletedOnly.
+
+### Serialization
+
+Opaque subject/request references, state and applicable hold/owner receipt metadata only.
+
+### Testing
+
+**Proposed; NotRun.** Deleting a request record alone leaves disposition unverified. A held request stays pending and suppresses new ordinary disclosure when already revoked; clearing hold still requires owner evidence.

@@ -73,3 +73,52 @@ Two same-revision transitions race: one history result and no posting inferred f
 
 - B110-16-A: Legacy posted document without receipt remains HistoricalNotCertified.
 - B110-16-B: Confirmed posted then archived retains both facts and original effect receipt.
+
+
+## Revision-bound document stage transitions
+
+### Ownership
+
+This file owns expected-state and evidence binding of document lifecycle projection.
+
+### Does not own
+
+This file does not own granting actor authority, approving a new document revision or posting by status alone.
+
+### Invariants
+
+Legacy transition checks allowed_from and writes state/history based on supplied fields. Qualified protected transition binds prior state and exact approved document revision, current scoped decision, stable operation and owner effect receipt when target implies posting. A status update must not stand in for owner commit, and stale staged content remains unchanged.
+
+### Integration
+
+~~~text
+Approved document edition and qualified owner decision
+   ↓
+Revision-bound document stage transitions
+   ↓
+Lifecycle and durable ledger readers
+~~~
+
+### Scalability
+
+Keep append-only review history paged at a stable cut; checked current-state lookup is not history completeness.
+
+### Determinism
+
+Compare expected predecessor and exact intent revision; repeat operation recovers original transition without extending history twice.
+
+### Resource safety
+
+Apply guarded scoped transition; post-commit lost reply resolves receipt before any retry.
+
+### Errors
+
+TransitionConflict, ApprovalRevisionMismatch, PostingReceiptMissing.
+
+### Serialization
+
+Document/revision and predecessor IDs, original operation, scoped decision and optional durable receipt.
+
+### Testing
+
+**Proposed; NotRun.** Approval for USD 50 cannot advance amended USD 60 intent. After approved USD 60 posts and reply is lost, lookup returns one result; no second transition.

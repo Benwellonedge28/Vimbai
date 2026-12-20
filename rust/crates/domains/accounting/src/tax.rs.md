@@ -19,3 +19,52 @@ TaxAssessmentNotQualified cannot generate finalized posting proposal. Distinguis
 ## Acceptance fixture TRUST8-031-A1
 
 Estimate with missing governing rule edition leaves unresolved classification. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Tax summary reports posted inputs only
+
+### Ownership
+
+This file owns Scoped tax-account projection.
+
+### Does not own
+
+This file does not own Current legal rate determination or submissions.
+
+### Invariants
+
+Read actual authorized postings through a reproducible cut. Never use a displayed tax rule to infer charges or assert settlement.
+
+### Integration
+
+~~~text
+Chart and posted tax accounts
+   ↓
+Tax summary reports posted inputs only
+   ↓
+Authorized financial reporting
+~~~
+
+### Scalability
+
+Page source postings with coverage.
+
+### Determinism
+
+Pin period/account classification.
+
+### Resource safety
+
+No arithmetic substitute for source provenance.
+
+### Errors
+
+CoverageIncomplete, AccountRoleMismatch.
+
+### Serialization
+
+Exact ledger layers and source receipt IDs.
+
+### Testing
+
+**Proposed; NotRun.** Matching tax totals from wrong accounts fail backend verification.

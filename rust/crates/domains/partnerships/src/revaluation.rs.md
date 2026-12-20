@@ -19,3 +19,52 @@ PartnerValuationBasisChanged blocks stale plan. Distinguish operation failure fr
 ## Acceptance fixture TRUST9-069-A1
 
 100 to 130 yields proposed 30 without ledger write. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Valuation basis is not an ownership transition
+
+### Ownership
+
+This file owns traceable value-difference inputs for a partner change proposal.
+
+### Does not own
+
+This file does not own register mutation, account selection, Recognition or Ledger posting.
+
+### Invariants
+
+Keep legacy generated journal drafts and short references as compatibility display only. A valuation proposal references exact asset revision, observation and target agreement edition, with explicit no-change when old and new values match. Conflicting valuation revisions require a new comparison and approval linkage, not reuse of earlier approval; no valuation changes ownership by itself.
+
+### Integration
+
+~~~text
+Asset value evidence and agreement cutoff
+   ↓
+Valuation basis is not an ownership transition
+   ↓
+Partnership transition review and Accounting
+~~~
+
+### Scalability
+
+Page per asset with scoped revision proof and explicit unresolved lines.
+
+### Determinism
+
+Old and new values, valuation source, basis edition and effective date identify the proposed difference.
+
+### Resource safety
+
+Use exact Money and publish drafts separately from confirmed effects.
+
+### Errors
+
+ValuationBasisChanged, AssetLinkMismatch, TransitionUnapproved.
+
+### Serialization
+
+Asset and valuation revision, currency, exact delta, intended agreement edition and outcome.
+
+### Testing
+
+**Proposed; NotRun.** A July assessment rises USD 30 with approval still missing, then is corrected to USD 25: prior proposal stays historical and neither becomes effective ownership. Equal old and new values yield no qualified journal proposal.

@@ -37,3 +37,54 @@ Lost acknowledgement does not produce a fresh write. Record build/profile, exact
 
 - B111-25-A: Interrupted call stays Unknown while owner query inaccessible.
 - B111-25-B: Proven noncommit hands off approved retry under same semantic owner operation.
+
+
+## Local cancellation versus dispatch outcome
+
+### Ownership
+
+This file owns the local TaskExecution cancellation transition and caller-supplied completion time.
+
+### Does not own
+
+This file does not own transport cancellation, remote effects or rollback evidence.
+
+### Invariants
+
+Legacy cancel sets Cancelled and completed_at without proving an action was stopped. Preserve the original dispatch identity and unresolved outcome independently of local status.
+
+### Integration
+
+~~~text
+task cancellation command
+   ↓
+TaskExecution cancellation record
+   ↓
+workflow outcome reconciler
+~~~
+
+### Scalability
+
+No semantic limit on task history; reconcile one attempt identity at a time without scanning all task logs.
+
+### Determinism
+
+The same completion timestamp and prior record yield the same local cancellation; outcome resolution uses dispatch evidence, not timestamp order.
+
+### Resource safety
+
+Cancellation must not initiate a second dispatch, release remote resources or erase a known applied result.
+
+### Errors
+
+Expose UnknownOutcome while a sent action has no qualified response; absent reply is not evidence of noncommit.
+
+### Serialization
+
+Retain the existing status and completed_at encoding; record the reconciliation outcome and original attempt reference separately.
+
+### Testing
+
+Proposed; NotRun. WA72-06: Given an action dispatched before cancellation and a lost reply, the local record is Cancelled but the outcome remains unknown. Original-attempt reconciliation must preserve a proved result and issue zero duplicate dispatches.
+
+Provenance: pinned owner source, line 101; original design case `rust/crates/platform/books/PROFILE-ACCEPTANCE.md#WA72-06`.

@@ -18,3 +18,52 @@ Webhooks W1: one committed synthetic event, an admitted synthetic endpoint, one 
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Layered delivery receipts
+
+### Ownership
+
+Webhooks owns the exact attempt and transport outcome for a registered logical delivery.
+
+### Does not own
+
+It does not own the receiving application’s durable processing, the business event, or the receiver’s downstream effect.
+
+### Invariants
+
+Preserve the legacy transport-derived delivered field where exposed. The qualified route uses distinct TransportResponded and ReceiverApplied kinds; either is linked to the same logical delivery, event edition and authorized destination. HTTP success is not processing, and an owner acknowledgement for a different edition or Book is not applicable. After revocation keep known history but suppress new sends; do not change destination to recover an uncertain outcome.
+
+### Integration
+
+~~~text
+Authorized registered endpoint and immutable event
+   ↓
+Webhooks delivery attempt and evidence classifier
+   ↓
+Delivery projection and receiver owner
+~~~
+
+### Scalability
+
+Bound attempts and candidate receipt lookups per destination; never hide unfinished attempts behind a batch success.
+
+### Determinism
+
+Distinguish attempts by attempt ID and a stable original delivery ID; retain exact occurrence and event revision.
+
+### Resource safety
+
+Use safe Rust, approved transport/security owners, scoped synthetic fixtures only and minimal receipt metadata.
+
+### Errors
+
+MismatchedReceiverEvidence, TransportOutcomeUnknown and DestinationRevoked do not qualify receiver completion.
+
+### Serialization
+
+Carry logical delivery ID, attempt ID, exact event revision, destination revision, transport status and independent receiver evidence status.
+
+### Testing
+
+**Proposed; NotRun.** HTTP success plus no receiver receipt remains transport-only. A well-formed receipt from a different event edition changes no state. Repeating a matched exact receipt cannot add an application.

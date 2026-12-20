@@ -21,3 +21,52 @@ LeaseTerminationBasisChanged suspends durable update. Distinguish operation fail
 ## Acceptance fixture TRUST8-046-A1
 
 Partial modification supersedes proposal; old request has no financial effect. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Lease-exit status versus independently verified effects
+
+### Ownership
+
+This file owns Lease-exit status versus independently verified effects as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+Pinned local completion checks approved then writes completed and the string now. Preserve the local status as workflow evidence; it is neither a physical handover nor an externally confirmed effective date, settlement or posting.
+
+### Integration
+
+~~~text
+Assets owner evidence
+   ↓
+Lease-exit status versus independently verified effects
+   ↓
+Lease-exit status versus independently verified effects consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** Approved exit appears locally completed; absent asset handover and posting evidence leaves those effects pending. Replay of the same completion does not create a second lifecycle event.

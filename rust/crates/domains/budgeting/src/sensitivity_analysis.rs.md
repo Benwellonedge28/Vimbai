@@ -19,3 +19,52 @@ SensitivityInputsDrift prevents single-variable claim. Distinguish operation fai
 ## Acceptance fixture TRUST8-056-A1
 
 Rate moves by 2 at exact quantity 3, delta 6; multiple changed inputs invalidate claim. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Sensitivity coefficient provenance
+
+### Ownership
+
+This file owns Sensitivity coefficient provenance as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+The legacy adapter chooses sensitivity from substrings in the display name; qualified sensitivity requires a typed variable and explicitly versioned coefficient, and renaming preserves variable identity.
+
+### Integration
+
+~~~text
+Budgeting owner evidence
+   ↓
+Sensitivity coefficient provenance
+   ↓
+Sensitivity coefficient provenance consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** Base USD100, revenue-labelled variable and 10% step gives USD106 in the legacy profit estimate. Rename the same qualified variable: no effect; remove its coefficient: unresolved rather than adopting the display-name fallback.

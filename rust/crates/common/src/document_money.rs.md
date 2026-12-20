@@ -45,3 +45,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../review
 
 - B114-06-A: EUR100 with stated exact 1.20 USD/EUR freezes original USD120 carrying basis.
 - B114-06-B: Numeric legacy rate may display compatibility result but cannot qualify exact transport in protected profile.
+
+
+## Document-stated rate versus verified application basis
+
+### Ownership
+
+This file owns validation of stated currency/rate data and explicit presence distinctions.
+
+### Does not own
+
+This file does not own validating a market observation, setting settlement amount, or posting.
+
+### Invariants
+
+Legacy exchange_rate treats missing, null or empty as no stated rate and allows numeric compatibility. A qualified input retains distinctions for unstated, explicitly cleared, invalid, and positive stated rate. A stated rate is not qualified application or market evidence without source, date and orientation supplied by the owning caller.
+
+### Integration
+
+~~~text
+Versioned document amount and its rate input
+   ↓
+Document-stated rate versus verified application basis
+   ↓
+Document accounting and FX decision owners
+~~~
+
+### Scalability
+
+Validate fields independently in a bounded parse and preserve unresolved cases across import.
+
+### Determinism
+
+Bind original field and document edition, exact decimal, pair direction and intended date.
+
+### Resource safety
+
+Validate positive rates without guessing unity; keep quoted diagnostics separate from protected logs.
+
+### Errors
+
+RateNotStated, RateInvalid, RateBasisUnverified.
+
+### Serialization
+
+Document revision, amount currency, typed stated rate, pair and effective date when present.
+
+### Testing
+
+**Proposed; NotRun.** Positive stated 1.10 with no owner basis is preview only; explicit zero is invalid, null holds explicit clearance, and an absent rate does not imply one.

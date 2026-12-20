@@ -21,3 +21,52 @@ PartnerGroupScopeMismatch prevents affiliation transfer. Distinguish operation f
 ## Acceptance fixture TRUST9-067-A1
 
 Same display name in two entities remains two distinct membership references. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Distinguish stored group payout rows from paid effects
+
+### Ownership
+
+This file owns read-only savings-group payout compatibility and independent proof of disbursement status.
+
+### Does not own
+
+This file does not own cash custody, paying members, owner authorizations, distribution execution or Ledger posting.
+
+### Invariants
+
+Pinned list_payouts reads up to 2000 Book-scoped stored rows and filters group ID; stored schedules, payout counts and cycle progression cannot certify disbursement. A qualified view admits only original eligible receipt evidence with scope/amount match and marks unavailable coverage explicitly.
+
+### Integration
+
+~~~text
+BookScope, GroupId, stored payout schedule cut and independently verified receipt handles
+   ↓
+Distinguish stored group payout rows from paid effects
+   ↓
+Authorized savings-group report reviewer
+~~~
+
+### Scalability
+
+Retain compatibility response limits; qualify full coverage only through bounded pages with verified cutoff.
+
+### Determinism
+
+Preserve original group and member identity, cycle and evidence cut rather than joining by displayed money alone.
+
+### Resource safety
+
+Check scoped visibility before returning payout metadata; do not execute transactions.
+
+### Errors
+
+ReceiptUnconfirmed or IncompleteCoverage leaves payout uncertain, not paid.
+
+### Serialization
+
+Versioned group, cycle and original scheduled payout ID; separate observed receipt and confirmation fields.
+
+### Testing
+
+**Proposed; NotRun.** Original profile GCX09: ending a cycle without payout remains unpaid or unknown. Rev176 P06: three USD20 pledges and only two verified receipts leave 40 confirmed and20 outstanding; a schedule row proposing60 supplies no proof of paid payout.

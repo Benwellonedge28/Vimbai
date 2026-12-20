@@ -31,3 +31,54 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-14-A: Fresh authorized rename updates same Book
 - B107-14-B: Unknown member load leaves permissions unknown with no mutation
+
+
+## Keep invitation preview outside live dispatch
+
+### Ownership
+
+This file owns invitation composition and confirmation state in Book settings.
+
+### Does not own
+
+This file does not own recipient lookup, inbox delivery or membership issuance.
+
+### Invariants
+
+Opening, copying or dismissing the preview produces only an inert local draft. Only explicit confirmation invokes the existing invite service.
+
+### Integration
+
+~~~text
+Book settings form
+   ↓
+invitation preview or confirmation
+   ↓
+local draft or authorized invite service
+~~~
+
+### Scalability
+
+Scope one explicit submission to the selected Book without capping invitation history.
+
+### Determinism
+
+Preview output follows its draft fields; a confirmed submission keeps the original operation identity through outcome lookup.
+
+### Resource safety
+
+Release local form resources on dismiss or unmount; do not attempt transport from the preview.
+
+### Errors
+
+Draft, Submitted, Unknown and rejected states remain distinct from confirmed inbox receipt.
+
+### Serialization
+
+Keep preview draft state local; only live commands get a submission reference.
+
+### Testing
+
+Proposed; NotRun. Open, copy and dismiss a mocked preview. Invite and notification call counts are zero; inbox and membership state are unchanged.
+
+Provenance: pinned owner source, line 427; original design case `rust/crates/platform/books/PROFILE-ACCEPTANCE.md#IN75-16`.

@@ -19,3 +19,54 @@ GraphProjectionIncomplete is not verified empty. Distinguish operation failure f
 ## Acceptance fixture TRUST7-014-A1
 
 Interrupt paging and verify no complete projection or ledger write. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Legacy graph extract endpoint completeness
+
+### Ownership
+
+This file owns directed edge projection from legacy Neo4j rows.
+
+### Does not own
+
+This file does not own migration authorization, provider readiness or active target selection.
+
+### Invariants
+
+The compatibility iterator returns only rows with text endpoints and relation labels. A qualified export must account separately for rejected rows and endpoints omitted from the exported record set; the filtered edge list alone cannot certify completeness.
+
+### Integration
+
+~~~text
+Legacy Neo4j relationship query
+   ↓
+Legacy graph extract endpoint completeness
+   ↓
+Migration completeness verifier
+~~~
+
+### Scalability
+
+Reconcile endpoint membership in bounded batches and keep one explicit incomplete state until all source edges are accounted for.
+
+### Determinism
+
+Compare directed triples by exact source identifiers and type, not provider row order or record count.
+
+### Resource safety
+
+Do not auto-create a dummy endpoint or send incomplete destinations to activation.
+
+### Errors
+
+Distinguish provider query failure from extract incomplete due to an omitted endpoint or malformed row.
+
+### Serialization
+
+Preserve ordered from/to identifiers and relation type; quarantine diagnostics carry scoped row identifiers without raw connection details.
+
+### Testing
+
+Proposed; NotRun. Produce a legacy edge A → B where B is filtered from the record extract. Even when all remaining counts match the advertised subset, require incomplete status and assert no target activation.
+
+Provenance: pinned owner source, line 127; original design case `rust/crates/adapters/database/DATABASE-PROVIDER-ACCEPTANCE-109.md#DB109-04`.

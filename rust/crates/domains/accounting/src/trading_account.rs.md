@@ -19,3 +19,52 @@ TradingCostCoverageIncomplete prevents certified margin. Distinguish operation f
 ## Acceptance fixture TRUST7-054-A1
 
 Sale missing cost remains incomplete and cannot inflate measured margin. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Distinguish missing comparative cost coverage
+
+### Ownership
+
+This file owns Exact gross-profit projection.
+
+### Does not own
+
+This file does not own Inventory mutation and recognition.
+
+### Invariants
+
+Preserve legacy zero percentage when no net sales. Qualified reports distinguish undefined metric from complete zero and never assign unproven costs.
+
+### Integration
+
+~~~text
+Frozen sales, returns and accepted costs
+   ↓
+Distinguish missing comparative cost coverage
+   ↓
+Trading reports
+~~~
+
+### Scalability
+
+Page scoped component rows.
+
+### Determinism
+
+Pin cut and division convention.
+
+### Resource safety
+
+No inferred expense.
+
+### Errors
+
+CoverageIncomplete, UndefinedRatio.
+
+### Serialization
+
+Original component receipts and metric status.
+
+### Testing
+
+**Proposed; NotRun.** USD100 pool with USD80 proved and USD20 unapplied must not claim complete costs.

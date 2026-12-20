@@ -19,3 +19,52 @@ FinanceCurrencyMissing prevents qualified amount. Distinguish operation failure 
 ## Acceptance fixture TRUST9-058-A1
 
 Number without currency cannot use an unrelated Book default. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Personal money
+
+### Ownership
+
+This file owns Personal money evidence projection and qualification only.
+
+### Does not own
+
+This file does not own Financing execution, trades, movement, legal rulings, external submission, access grants, or changing independent sources.
+
+### Invariants
+
+Require exact Book and economic subject scope for saved goals and no implicit sharing. Identical names and target values in different Books remain separate.
+
+### Integration
+
+~~~text
+Scoped plan and qualified source assumptions
+   ↓
+Personal money
+   ↓
+Authorized evidence, historical review, reconciliation and advisory consumers
+~~~
+
+### Scalability
+
+Page by stable scoped original keys and a qualified cutoff; expose incomplete coverage independent of measure.
+
+### Determinism
+
+Keep original identities, evidence roles, owner revisions, exact quantities and effective/recorded scope distinct.
+
+### Resource safety
+
+Safe Rust only; use bounded work and retained evidence; honor cancellation without any inferred business effects.
+
+### Errors
+
+ScopeMismatch, EvidenceIncomplete, VersionConflict, UnsupportedEdition or NotEvaluated.
+
+### Serialization
+
+Serialize versioned source references, scope and exact typed units; unknown, withheld, zero and unusable remain distinguishable.
+
+### Testing
+
+**Proposed; NotRun.** Two Books share an account nickname; importing a plan with the wrong original ID fails rather than remapping by name. Additional module case: Replay unchanged list_goals response at original scoped cut and compare strengthened qualification independently. Reuse a reference in a separate Book and verify disclosure stays within the original authorized scope. Expected: Require exact Book and economic subject scope for saved goals and no implicit sharing. Identical names and target values in different Books remain separate.

@@ -1,0 +1,47 @@
+<!-- Match evidence reference; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns Match evidence reference evidence projection and qualification only.
+
+# Does not own
+
+This file does not own Financing execution, trades, movement, legal rulings, external submission, access grants, or changing independent sources.
+
+# Invariants
+
+Match evidence reference binds exact amounts, sign, currency, original account and both source IDs. Resolve through qualified evidence or expose residual and unresolved candidates.
+
+# Integration
+
+~~~text
+Independent original observations and reviewed relationship metadata
+   ↓
+Match evidence reference
+   ↓
+Authorized evidence, historical review, reconciliation and advisory consumers
+~~~
+
+# Scalability
+
+Page by stable scoped original keys and a qualified cutoff; expose incomplete coverage independent of measure.
+
+# Determinism
+
+Keep original identities, evidence roles, owner revisions, exact quantities and effective/recorded scope distinct.
+
+# Resource safety
+
+Safe Rust only; use bounded work and retained evidence; honor cancellation without any inferred business effects.
+
+# Errors
+
+ScopeMismatch, EvidenceIncomplete, VersionConflict, UnsupportedEdition or NotEvaluated.
+
+# Serialization
+
+Serialize versioned source references, scope and exact typed units; unknown, withheld, zero and unusable remain distinguishable.
+
+# Testing
+
+**Proposed; NotRun.** A USD 5 bank fee is verified; candidate expense has no posted status until qualified receipt. Lose response after posting; lookup by original ID reconciles one receipt rather than a second posting. Additional module case: Match evidence reference: Observe USD5 fee and then withhold independent accounting receipt; no posted claim. Expected for this module: Match evidence reference binds exact amounts, sign, currency, original account and both source IDs. Resolve through qualified evidence or expose residual and unresolved candidates.

@@ -1,0 +1,47 @@
+<!-- Mixed exchange scoped evidence; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the mixed exchange contract in Economic Events `events/exchange`. The pinned owner design declares `src/events/exchange/mixed_exchange.rs` at line 543.
+
+# Does not own
+
+This file does not own legal interpretation, live provider effects, investment or settlement decisions, or downstream authoritative posting.
+
+# Invariants
+
+Retain cash and noncash legs and qualified no-consideration distinctions. Every effect must preserve authoritative scope and source edition. Observation, acceptance, financial recognition, settlement and durable posting are distinct.
+
+# Integration
+
+~~~text
+Qualified exchange counterpart facts
+   ↓
+Mixed exchange scoped evidence
+   ↓
+Exchange descriptors
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid events/exchange records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin event/schema edition, scope and temporal basis. Order by qualified event source, component and original owner revision. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Minimize source retention and validate bounded inputs. These contracts observe business records only and cannot perform underlying operations.
+
+# Errors
+
+Use typed EvidenceMissing / WrongEvidenceKind / ScopeMismatch / IncompleteCoverage outcomes. Keep committed state and earlier qualified evidence unchanged when admission fails.
+
+# Serialization
+
+Version boundary fields `event_id`, `party_refs`, `leg_refs`, `units`, `qualification`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+**Proposed; NotRun.** An exchange observation records two nonmonetary units plus USD10. Preserve separate legs and evidence references, do not add quantity to money or qualify a journal.

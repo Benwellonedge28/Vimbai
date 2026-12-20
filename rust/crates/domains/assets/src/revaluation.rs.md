@@ -19,3 +19,52 @@ AssetRevaluationBasisConflict preserves previous valuation evidence. Distinguish
 ## Acceptance fixture TRUST8-048-A1
 
 Concurrent valuation accepted first fences stale proposed journal. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Valuation evidence cannot be inferred from original cost
+
+### Ownership
+
+This file owns Valuation evidence cannot be inferred from original cost as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+Legacy missing fair value falls back to original cost. Retain compatibility display, but qualified revaluation requires one exact valuation per asset and Book; wrong-asset equal amount does not qualify or use another asset reserve.
+
+### Integration
+
+~~~text
+Assets owner evidence
+   ↓
+Valuation evidence cannot be inferred from original cost
+   ↓
+Valuation evidence cannot be inferred from original cost consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** Asset cost USD100 and carrying USD70 with absent valuation can display USD100 as legacy estimate, but qualified state is MissingValuation. Same USD100 from another asset also fails.

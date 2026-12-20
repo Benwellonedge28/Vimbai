@@ -19,3 +19,52 @@ BudgetRevisionConflict retains prior state. Distinguish operation failure from u
 ## Acceptance fixture TRUST7-064-A1
 
 One of two competing amendments wins at same predecessor. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Budget variance preserves department lines and explicit zero
+
+### Ownership
+
+This file owns dimensional budget line identity and variance.
+
+### Does not own
+
+This file does not own recognizing actuals or editing Accounting reports.
+
+### Invariants
+
+Legacy map keys actuals by account and missing can become zero. Qualified lines separate stable department, account, Book, currency, period and edition. Actual counts once under qualified allocation; measured zero and unknown actual are distinct.
+
+### Integration
+
+~~~text
+Approved budget and measured actual snapshot
+   ↓
+Budget variance preserves department lines and explicit zero
+   ↓
+Variance review
+~~~
+
+### Scalability
+
+Page complete evidence without account-only dedupe.
+
+### Determinism
+
+Pin original line/department and actual cut.
+
+### Resource safety
+
+Use exact Money, never fill protected absent actual.
+
+### Errors
+
+CoverageUnknown, DimensionMismatch, DuplicateAllocation.
+
+### Serialization
+
+Plan/line/account/department IDs plus amount and qualification.
+
+### Testing
+
+**Proposed; NotRun.** Two departments share account 4000, keep distinct actual and explicit zero plan after update.

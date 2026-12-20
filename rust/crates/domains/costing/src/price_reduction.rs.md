@@ -37,3 +37,52 @@ PriceRuleScopeMismatch refuses operation. Distinguish operation failure from unk
 
 - B113-22-A: Fractional input stays exact on qualified basis.
 - B113-22-B: Nonpositive contribution is impossible break-even, not zero necessary sales.
+
+
+## Reconciled implementation contract: Discount contribution model and legacy response compatibility
+
+### Ownership
+
+This file owns An administrative comparison of list price and discount scenarios as exact contribution values, pinned to currency, expected sales unit, and assumptions edition.
+
+### Does not own
+
+This file does not own Catalogue price activation, stock movement, sale completion, and posting.
+
+### Invariants
+
+Pinned discount_analysis assumes two points more volume for each percent off. Preserve that exact legacy scenario but label it the legacy demand rule; qualified projections require their own identified assumption, and do not qualify as realized margin.
+
+### Integration
+
+~~~text
+Quote and demand assumption producer
+   ↓
+Discount contribution model and legacy response compatibility
+   ↓
+Costing comparison reader
+~~~
+
+### Scalability
+
+Process levels under admitted row and decimal budgets; do not change input order
+
+### Determinism
+
+Freeze model and currency, keep currency-qualified arithmetic exact through final rounding
+
+### Resource safety
+
+Reject over-budget input without partially qualified rows
+
+### Errors
+
+InvalidDiscount, MissingModel, CurrencyMismatch or ResourceLimit; no saved price or journal
+
+### Serialization
+
+Encode named scenario, amount and currency, source edition and legacy display separately
+
+### Testing
+
+**Proposed; NotRun.** USD10 list, USD6 variable, 100 units projects USD400 unchanged base; ten percent off under legacy factor gives USD9, 120 units and USD360 contribution. Missing protected assumption must be unresolved, never treated as the legacy default.

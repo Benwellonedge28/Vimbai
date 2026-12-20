@@ -18,3 +18,52 @@ Catalogue A1: an approved new price revision for one Book and a distinct authori
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Accepted quote retains its price resolution evidence
+
+### Ownership
+
+This file owns exact scoped commercial price selection and immutable accepted quote provenance.
+
+### Does not own
+
+This file does not own executing customer payments or recalculating an already accepted offer.
+
+### Invariants
+
+Resolve eligible offers at the approved cut with explicit precedence. Store the winning price list and rule revisions, exact currency and amount on accepted quote evidence. A superseding list affects only new resolutions. Re-quote requires a separate approved transition; equal-priority overlapping results remain unresolved.
+
+### Integration
+
+~~~text
+Offering revision, scoped price inputs and quote acceptance event
+   ↓
+Accepted quote retains its price resolution evidence
+   ↓
+Sales quote and Invoicing readers
+~~~
+
+### Scalability
+
+Page eligible offers at a consistent cut and qualify coverage before resolving apparent single winners.
+
+### Determinism
+
+Fix exact Money, list/rule revisions, validity cut and applied precedence; no ingestion-order fallback.
+
+### Resource safety
+
+Retain approved original price and check current read scope; no implicit invoice rewrite.
+
+### Errors
+
+ConflictingPriceRules, ResolutionCoverageUnknown, RequoteApprovalRequired.
+
+### Serialization
+
+Quote and offer versions, approved time cut and policy, exact unit price, currency and selection trace.
+
+### Testing
+
+**Proposed; NotRun.** Accept USD10 under R1; activate USD12 under R2. Historical accepted quote stays USD10, while a separately approved new quote may resolve at USD12.

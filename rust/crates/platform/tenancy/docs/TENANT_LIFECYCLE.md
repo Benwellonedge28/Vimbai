@@ -25,3 +25,52 @@ If a durable effect may already exist, resolve its original operation and author
 An admitted write pauses, then suspension commits; write revalidates and publishes no effect.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+## Effective-dated tenant parent history
+
+### Ownership
+
+This file owns effective tenant and organisation lifecycle/parent relationships.
+
+### Does not own
+
+This file does not own reclassifying earlier reports or granting historical users current access.
+
+### Invariants
+
+Approved moves record their own effective revision and parent lineage. A historical report resolves the parent as of its cut, while live access uses latest applicable membership and active scope. Reject cycles and mixed revision parent decisions. No move rewrites previously approved reporting hierarchy.
+
+### Integration
+
+~~~text
+Approved tenant transition and effective-dated parent chain
+   ↓
+Effective-dated tenant parent history
+   ↓
+Historical reporting and current access resolution
+~~~
+
+### Scalability
+
+Traverse parent chains with a stable cut and explicit completeness; incomplete imports remain provisional.
+
+### Determinism
+
+Bind prior/new parent, effective date, authority revision and cut on snapshots.
+
+### Resource safety
+
+Guard relation changes and suppress protected descendant summaries when current authority fails.
+
+### Errors
+
+HierarchyCycle, ParentHistoryIncomplete, RevisionConflict.
+
+### Serialization
+
+Tenant and parent IDs, effective interval, operation and prior revision linkage.
+
+### Testing
+
+**Proposed; NotRun.** Move unit after period close: earlier approved report still identifies old parent; fresh access after move checks current authority.

@@ -19,3 +19,52 @@ AccountingQueryCutExpired leaves no page and no wider query. Distinguish operati
 ## Acceptance fixture TRUST7-045-A1
 
 Expire continuation before next page and retain original cut semantics. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Search results are evidence pointers only
+
+### Ownership
+
+This file owns Scoped search projection.
+
+### Does not own
+
+This file does not own Certifying document acceptance, matches or posting.
+
+### Invariants
+
+Same reference can match distinct allowed documents. Present identities separately and require qualified source readback before making matching or commitment claims.
+
+### Integration
+
+~~~text
+Scoped Book records
+   ↓
+Search results are evidence pointers only
+   ↓
+Authorized search users
+~~~
+
+### Scalability
+
+Stable cursor across admissible sections.
+
+### Determinism
+
+Pin query scope and snapshot.
+
+### Resource safety
+
+No disclosure by reference across Books.
+
+### Errors
+
+ScopeDenied, IncompleteIndex.
+
+### Serialization
+
+Record kind, reference and source ID separately.
+
+### Testing
+
+**Proposed; NotRun.** Two USD30 records with same reference remain distinct; search does not select first as match.

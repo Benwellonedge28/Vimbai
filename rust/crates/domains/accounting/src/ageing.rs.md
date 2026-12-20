@@ -37,3 +37,52 @@ Adjacent boundaries assign each invoice exactly once. Record build/profile, exac
 
 - B114-12-A: Due date equal to as-of is not overdue.
 - B114-12-B: New band policy changes only new report, never previous snapshot.
+
+
+## Ageing with explicitly undated obligations
+
+### Ownership
+
+This file owns one boundary rule for current, overdue and undated Accounting balances.
+
+### Does not own
+
+This file does not own issuing bills, altering contractual due dates or applying payments.
+
+### Invariants
+
+Keep the existing inclusive bucket boundaries and shared payables/receivables helper. A qualified view uses authoritative due-date evidence and an explicit as-of calendar day. Missing or invalid dates are separately counted and never mapped to Current. An approved due-date correction becomes a new view revision; preserve the prior snapshot.
+
+### Integration
+
+~~~text
+Qualified open obligations and due-date evidence
+   ↓
+Ageing with explicitly undated obligations
+   ↓
+Payables, receivables and statement readers
+~~~
+
+### Scalability
+
+Page the population at one cutoff, including unresolved-date count and exact currency-segregated totals.
+
+### Determinism
+
+Use scoped obligation identity and calendar-policy revision; due today means current, days 30 and 31 are distinct.
+
+### Resource safety
+
+Use exact Money and validated dates; do not coalesce empty or unmapped dates to today.
+
+### Errors
+
+DueDateUnknown, InvalidDate, AgeingCutIncomplete.
+
+### Serialization
+
+Obligation ID, as-of day, due-date revision, band or undated reason, currency and balance.
+
+### Testing
+
+**Proposed; NotRun.** Jan 31 obligation is Current on Jan 31 and first overdue band Feb 1. An invalid date stays Undated without suppressing its balance.

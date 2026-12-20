@@ -15,3 +15,52 @@
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Exact amount versus display fallback
+
+### Ownership
+
+This file owns Own the local Flutter exact amount versus display fallback boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The legacy display converter returns double zero on null, unsupported type, or unparsable text; ExactAmount.tryParse preserves six-place exact digits, rejects non-zero excess precision, and normalizes signed zero. A qualified accounting display must not promote the legacy fallback into known zero.
+
+### Integration
+
+~~~text
+Synthetic exact decimal and representation grade
+   ↓
+Exact amount versus display fallback
+   ↓
+Ledger or statement presentation consuming exact text
+~~~
+
+### Scalability
+
+Budget parsing by input length without silently shortening precision.
+
+### Determinism
+
+Pin accepted decimal syntax, scale and input representation; locale grouping is display only.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Keep fallback converter behavior for legacy display; keep exact decimal strings and unavailable state separate.
+
+### Testing
+
+**Proposed; NotRun.** Compare null, malformed text, true zero, -0, 123456789012345678901.550001, and a value with non-zero seventh fractional digit. Only valid zero is verified zero and accepted large decimals round-trip.

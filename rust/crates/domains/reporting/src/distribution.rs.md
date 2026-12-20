@@ -37,3 +37,52 @@ Revoke after rendering and observe no release despite existing draft. Record bui
 
 - B104-21-A: Provider accepts for delivery without proving completion: Accepted, not Delivered.
 - B104-21-B: Late duplicate matched receipt does not add terminal effect; evidence bound to another artifact cannot mutate earlier history.
+
+
+## Per-recipient distribution completion
+
+### Ownership
+
+Reporting owns a frozen report edition/audience and its aggregate delivery projection.
+
+### Does not own
+
+It does not own transport success, recipient processing or approval of another report edition.
+
+### Invariants
+
+The legacy distributor records a sent log with a recipient list. Retain that response without treating it as delivery evidence. A qualified edition tracks each approved recipient and channel separately. A queued receipt qualifies only Accepted; a scoped transport delivery receipt can qualify Delivered. None establishes recipient processing. A revoked recipient is recorded as Withheld, never silently removed from the original denominator. Report partial completion when only a subset qualifies; an edition with no eligible or no attempted recipients cannot display all delivered.
+
+### Integration
+
+~~~text
+Approved report edition + frozen audience
+   ↓
+Reporting per-recipient ledger of distribution evidence
+   ↓
+Qualified reporting view and transport reconciliation
+~~~
+
+### Scalability
+
+Process bounded ordered pages against one audience snapshot; missing pages leave completion unknown.
+
+### Determinism
+
+Use the edition ID, exact artifact ref, recipient ID, channel and original dispatch ID as the match scope. Delivery IDs have one logical recipient and artifact.
+
+### Resource safety
+
+Use safe Rust, minimum recipient references and current recipient checks immediately before disclosure; no recipient contents in aggregate metrics.
+
+### Errors
+
+AudienceChanged prevents a new recipient from inheriting approval; RecipientWithheld, TransportOutcomeUnknown and EvidenceMismatch do not create an extra send.
+
+### Serialization
+
+Carry edition/audience revision and per-recipient terminal disposition, separately counting delivered, accepted only, withheld, failed and unknown. Keep distinct transport and receiver proof kinds.
+
+### Testing
+
+**Proposed; NotRun.** Three approved recipients: two have qualified deliveries and one has provider acceptance only. Display 2 delivered of 3 planned. If the third is revoked before sending, show it withheld, not 3 of 3 or all delivered. No duplicate send after a lost acknowledgement.

@@ -19,3 +19,52 @@ CashFlowReconciliationFailed preserves unresolved residual. Distinguish operatio
 ## Acceptance fixture TRUST7-036-A1
 
 Noncash exchange changes no cash movement. Missing closing amount blocks report. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Preserve immutable cash-flow statement revisions
+
+### Ownership
+
+This file owns Typed exact statement projection.
+
+### Does not own
+
+This file does not own Creating external cash movement.
+
+### Invariants
+
+Generated section totals come from exact admitted amounts; new correction cannot overwrite earlier statement or supply an unproved balancing row.
+
+### Integration
+
+~~~text
+Frozen covered cash evidence
+   ↓
+Preserve immutable cash-flow statement revisions
+   ↓
+Reporting and audit
+~~~
+
+### Scalability
+
+Page exact movements by cut.
+
+### Determinism
+
+Pin opening and effective role.
+
+### Resource safety
+
+No synthetic reconciliation entry.
+
+### Errors
+
+CoverageIncomplete, UnclassifiedFlow.
+
+### Serialization
+
+Opening, exact sections and original refs.
+
+### Testing
+
+**Proposed; NotRun.** Retain USD20 unassigned when USD80 allocation of USD100 is evidenced.

@@ -19,3 +19,54 @@ PlanningScenarioIncomplete cannot qualify assessed amount. Distinguish operation
 ## Acceptance fixture TRUST8-119-A1
 
 Unapproved forecast cannot be disclosed as assessed or filed obligation. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Tax planning assumption separation
+
+### Ownership
+
+This file owns candidate tax planning comparisons and unresolved conflict readback.
+
+### Does not own
+
+This file does not own legal determinations, accepted filings, assessment, posting or refunds.
+
+### Invariants
+
+Legacy plan aggregates caller-provided savings and costs and caps projected tax at zero. Qualified comparisons must identify overlapping claims and unresolved competing frameworks instead of summing both; the zero floor cannot create refund evidence.
+
+### Integration
+
+~~~text
+Scoped strategy assumptions and qualified policy context
+   ↓
+Tax planning assumption separation
+   ↓
+Tax planning comparison readers
+~~~
+
+### Scalability
+
+Track disjoint contributions and conflicts by scoped claim ID; incomplete reads cannot produce an approved total.
+
+### Determinism
+
+Fix input snapshot, fiscal period and selected framework edition; issue a new candidate for changed context.
+
+### Resource safety
+
+Require independent qualified context before reusing results; arithmetic neither files a return nor authorizes a refund.
+
+### Errors
+
+FrameworkUnresolved; ClaimOverlap; BasisUnavailable.
+
+### Serialization
+
+Record candidate ID, versions, exact base and assumptions and distinct unresolved claims; no accepted filing or refund state is encoded here.
+
+### Testing
+
+**Proposed; NotRun.** Two strategies claim the same USD 10 benefit under competing fixture frameworks. Return an unresolved conflict, never USD 20 accepted savings. If a verified scenario exceeds the current USD 10 bill, a displayed zero is not a USD refund.
+
+Provenance: pinned owner source, line 125; original design case `rust/crates/domains/taxation/TAXATION-ACCEPTANCE-162.md#D`.

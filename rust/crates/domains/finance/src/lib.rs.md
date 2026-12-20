@@ -19,3 +19,52 @@ FinanceProviderUnavailable leaves affected view unresolved. Distinguish operatio
 ## Acceptance fixture TRUST9-053-A1
 
 Remove qualified numerical provider; no default local calculation or effect. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Lib
+
+### Ownership
+
+This file owns Lib evidence projection and qualification only.
+
+### Does not own
+
+This file does not own Financing execution, trades, movement, legal rulings, external submission, access grants, or changing independent sources.
+
+### Invariants
+
+Preserve exported calculation namespace and legacy route shapes; a present module, fixed example or successful response does not independently qualify advisory cash flows, source coverage or recognized assets.
+
+### Integration
+
+~~~text
+Scoped plan and qualified source assumptions
+   ↓
+Lib
+   ↓
+Authorized evidence, historical review, reconciliation and advisory consumers
+~~~
+
+### Scalability
+
+Page by stable scoped original keys and a qualified cutoff; expose incomplete coverage independent of measure.
+
+### Determinism
+
+Keep original identities, evidence roles, owner revisions, exact quantities and effective/recorded scope distinct.
+
+### Resource safety
+
+Safe Rust only; use bounded work and retained evidence; honor cancellation without any inferred business effects.
+
+### Errors
+
+ScopeMismatch, EvidenceIncomplete, VersionConflict, UnsupportedEdition or NotEvaluated.
+
+### Serialization
+
+Serialize versioned source references, scope and exact typed units; unknown, withheld, zero and unusable remain distinguishable.
+
+### Testing
+
+**Proposed; NotRun.** Two cases share a projected net value but only one includes full costs; the incomplete case stays provisional and is not ranked as equivalent. Additional module case: Replay unchanged pub mod discounting behavior or export at original scoped cut and compare strengthened qualification independently. Hold result numerically equal while removing one original cost, source or method basis; reject equivalent qualification. Expected: Preserve exported calculation namespace and legacy route shapes; a present module, fixed example or successful response does not independently qualify advisory cash flows, source coverage or recognized assets.

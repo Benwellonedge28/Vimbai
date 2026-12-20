@@ -19,3 +19,52 @@ NpoProfileScopeMismatch does not enable different Book profile. Distinguish oper
 ## Acceptance fixture TRUST11-016-A1
 
 Valid organization succeeds only in its own scope, foreign control request refuses. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Npo evidence regression fixture
+
+### Ownership
+
+This file owns isolated npo outcome verification and compatibility. Retain the existing compatibility behavior at pinned source line 144.
+
+### Does not own
+
+This file does not own production owner behavior, external actions, rollout readiness or authorization.
+
+### Invariants
+
+Net asset total is scoped to known active funds and compatible snapshot cutoff.
+
+### Integration
+
+~~~text
+Pinned synthetic local owner and exact requested fixture scope
+   ↓
+Npo evidence regression fixture
+   ↓
+Independent UI or endpoint regression evidence
+~~~
+
+### Scalability
+
+Bound fixtures and preserve distinct evidence across configured batch sizes; no business semantic cardinality limit.
+
+### Determinism
+
+Freeze synthetic owner, exact input order, identity and checkpoint.
+
+### Resource safety
+
+Use local fixture-only substitutes and release handles; never write production or contact external destinations.
+
+### Errors
+
+Keep missing, rejected, partial, externally unobserved and successful states distinct.
+
+### Serialization
+
+Record exact typed inputs, declared basis, compatibility and expected versus observed results.
+
+### Testing
+
+**Proposed; NotRun.** Include exact active USD70, exclude inactive USD10, and if another active page missing mark result partial instead of definite USD70.

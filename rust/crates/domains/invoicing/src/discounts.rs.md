@@ -37,3 +37,54 @@ Before expiry discounts eligible; after expiry no applied discount. Record build
 
 - B113-10-A: USD100 less USD10 quote leaves no invoice or AR until issuance.
 - B113-10-B: Rule expiration later does not change already issued USD90.
+
+
+## Discount quotation and issued pricing basis
+
+### Ownership
+
+This file owns evaluation of eligible discount candidates against a pinned price and ordered rule edition.
+
+### Does not own
+
+This file does not own issuing invoices, tax calculation, payment execution or changing issued records.
+
+### Invariants
+
+Legacy quote returns pre/post discount and display lines against current rules. A new qualified quote binds Book, customer, exact price, currency, date and approved rule IDs and order. Issuance may accept only its governing quote and keeps original calculation facts; changing rules must not change prior issued evidence.
+
+### Integration
+
+~~~text
+Qualified pricing snapshot and scoped discount rules
+   ↓
+Discount quotation and issued pricing basis
+   ↓
+Draft invoice pricing and Taxation input
+~~~
+
+### Scalability
+
+Evaluate rules as a stable bounded iteration with resumable reads; no rule count defines eligibility.
+
+### Determinism
+
+Use declared order and exact running totals; do not identify approved rules by mutable names.
+
+### Resource safety
+
+Reject changed scope/rule editions; preserve existing readback and do not write issued records from quotation.
+
+### Errors
+
+RuleEditionChanged; QuoteScopeMismatch; CurrencyMismatch.
+
+### Serialization
+
+Record gross exact total, ordered applied rule refs, exact deduction and resulting pre-tax base with quote cut.
+
+### Testing
+
+**Proposed; NotRun.** Apply approved USD 5 against USD 100 for USD 95 before Taxation, issue under R1, then change rule under R2. The original issued price basis remains R1 and submitting its prior quote as R2 fails.
+
+Provenance: pinned owner source, line 312; original design case `rust/crates/domains/invoicing/INVOICING-ACCEPTANCE-159.md#L`.

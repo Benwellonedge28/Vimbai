@@ -27,3 +27,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../rev
 
 - B103-22-A: 100 outlay then 40 and 80 yields exact payback 1.75 periods.
 - B103-22-B: 100 then flows 30 and 50 is UnrecoveredAtHorizon(2), never zero periods.
+
+
+## Payback compatibility and qualified results
+
+### Ownership
+
+This file owns the source-backed compatibility requirements and scoped output semantics of payback. The pinned source anchor is `rust/crates/calculations/capital_valuation/src/payback.rs`, line 17. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other owner state, an external provider operation, Accounting approval, or execution of an investment, purchase, settlement, posting, or filing.
+
+### Invariants
+
+Preserve legacy observations as distinct compatibility behavior. payback_period divides by equal positive annual amount or walks unequal cumulative flows with interpolation; unrecovered unequal returns None. A synthetic fallback or incomplete basis must be identifiable and cannot become a qualified externally owned effect.
+
+### Integration
+
+~~~text
+Typed synthetic cases with explicit effective cutoff and evidence version
+   ↓
+Payback compatibility and qualified results
+   ↓
+Scoped payback compatibility harness and independently qualified result reader
+~~~
+
+### Scalability
+
+No semantic limit is imposed on valid inputs. Process exact values according to an explicit work budget; surface incomplete scope without hiding rows.
+
+### Determinism
+
+Use versioned input, exact units, deterministic ordering and an explicit legacy-versus-qualified policy. Use the caller-supplied cutoff and preserve exact decimals.
+
+### Resource safety
+
+Use safe Rust and bounded memory. Run only synthetic compatibility fixtures; do not dispatch external orders or modify independently owned records.
+
+### Errors
+
+Keep absent basis, unsupported unit, qualified exact zero and source unavailability distinct; retain the original compatibility outcome.
+
+### Serialization
+
+Keep the existing supported wire shape; qualify scope, owner provenance and exact units independently from the legacy projection.
+
+### Testing
+
+**Proposed; NotRun.** Pin this synthetic compatibility case: 100 flows40,80 gives1.75; equal50 gives2; nonpositive equal and insufficient unequal cases distinct. Compare the qualified projection without applying an external effect; preserve any legacy fallback as explicitly unqualified.

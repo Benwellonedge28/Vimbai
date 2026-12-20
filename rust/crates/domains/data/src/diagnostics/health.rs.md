@@ -1,0 +1,47 @@
+<!-- Data health contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the health contract for Data `diagnostics`. The planned target `src/diagnostics/health.rs` appears in the pinned master at source line 704.
+
+# Does not own
+
+This file does not own domain source mutations, Accounting outcomes, access rights, legal determinations or writer activation; no external dispatch, physical control, or financial effect.
+
+# Invariants
+
+No unrestricted sharing, arbitrary actions or new cryptographic primitives. Apply current scoped policy to export, redacting hidden metadata and diagnostic references. For health, bind deployment profile and independent observed status, with explicit unknown and unsupported outcomes. Registration without readiness or authority never grants a safe effect.
+
+# Integration
+
+~~~text
+scoped datasets and permitted evidence summaries
+   ↓
+Data health contract
+   ↓
+authorized export and verification
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible health work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `DisclosureDenied`, `ProjectionIncomplete`, `NotRun`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `scope_ref`, `projection_revision`, `audience_ref`, `retention_class`, `status_kind`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** A recipient is revoked after report generation; export and cached metadata are withheld while minimum authorized audit remains available. Verify the health result tracks its own scoped evidence; an unavailable owner result stays unresolved.

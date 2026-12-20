@@ -1,0 +1,47 @@
+<!-- Independent recycling status reference; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns independent recycling status reference at a scoped administrative cut.
+
+# Does not own
+
+This file does not own physical procedures, equipment operation, external dispatch, money movement or Ledger effects.
+
+# Invariants
+
+A waste record does not prove external recycling occurred.
+
+# Integration
+
+~~~text
+Scoped owner or historical manufacturing observation
+   ↓
+Independent recycling status reference
+   ↓
+Authorized reviewer and administrative evidence projection
+~~~
+
+# Scalability
+
+Select bounded indexed recycling evidence pages at original scope and cut.
+
+# Determinism
+
+Preserve operation identity, source scope, approved revision and cutoff when resolving independent recycling status reference.
+
+# Resource safety
+
+Treat incomplete or contradictory evidence as unresolved without changing underlying records.
+
+# Errors
+
+UnqualifiedRecyclingEvidenceEvidence, ScopeMismatch.
+
+# Serialization
+
+Serialize owner refs, versioned evidence status and observation cut separately from display labels.
+
+# Testing
+
+**Proposed; NotRun.** Synthetic: A waste record does not prove external recycling occurred. Verify no physical, financial or external effect.

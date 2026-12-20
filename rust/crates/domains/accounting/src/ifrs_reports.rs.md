@@ -37,3 +37,52 @@ Missing mandatory disclosure marks coverage incomplete, not compliant. Record bu
 
 - B104-08-A: Process failure after staging note but before index commit leaves approved revision unchanged and resume by same operation.
 - B104-08-B: Concurrent author creates revision B while A approval is submitted; A remains separate history and B is not approved by A.
+
+
+## Report approval bound to covered edition
+
+### Ownership
+
+This file owns financial report revision and evidence coverage for approval.
+
+### Does not own
+
+This file does not own granting reviewer eligibility, sending reports, or changing Ledger entries.
+
+### Invariants
+
+Legacy approve_report writes named status for draft/reviewed. Qualified approval binds the exact report edition, completeness manifest and current reviewer authority. Equal debit/credit totals are insufficient; verify the named journal frontier and included line relationships. Subsequent content or basis changes produce a new edition awaiting review.
+
+### Integration
+
+~~~text
+Complete scoped financial report and owner coverage manifest
+   ↓
+Report approval bound to covered edition
+   ↓
+Authorized review and publication intake
+~~~
+
+### Scalability
+
+Page complete line linkage over one approved scope rather than balancing partial aggregates.
+
+### Determinism
+
+Freeze report bytes, basis revision, ledger cut and reviewer decision before approval.
+
+### Resource safety
+
+Preserve old approved edition and require fresh authority with revised content; no automatic publication.
+
+### Errors
+
+CoverageIncomplete, ReportRevisionChanged, ReviewUnverified.
+
+### Serialization
+
+Report and edition IDs, cutoff, coverage manifest reference, decision and publication states separately.
+
+### Testing
+
+**Proposed; NotRun.** Balanced totals that omit a required balanced USD 20 posting are incomplete; approving the full older edition cannot authorize a later edited edition.

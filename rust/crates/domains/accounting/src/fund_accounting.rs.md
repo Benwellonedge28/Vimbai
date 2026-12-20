@@ -21,3 +21,52 @@ FundRestrictionViolation refuses reclassification. Distinguish operation failure
 ## Acceptance fixture TRUST7-046-A1
 
 Restricted to unrestricted transfer requires independent release approval. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Fund projection does not create spendable funds
+
+### Ownership
+
+This file owns Exact restricted-fund presentation.
+
+### Does not own
+
+This file does not own Holding, transferring or assigning funds.
+
+### Invariants
+
+Compute admitted scope only. Unassigned amount is a distinct projection and restriction remains separate from balance.
+
+### Integration
+
+~~~text
+Fund transactions plus approved coverage
+   ↓
+Fund projection does not create spendable funds
+   ↓
+Fund reports
+~~~
+
+### Scalability
+
+Page source transactions by fund and cut.
+
+### Determinism
+
+Pin attribution and status filters.
+
+### Resource safety
+
+No virtual income for missing evidence.
+
+### Errors
+
+UnassignedFunding, CoverageIncomplete.
+
+### Serialization
+
+Source and exact totals with restriction references.
+
+### Testing
+
+**Proposed; NotRun.** Of USD100, USD80 evidenced and USD20 unassigned; never publish USD20 as applied.

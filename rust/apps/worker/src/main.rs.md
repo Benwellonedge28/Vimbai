@@ -37,3 +37,52 @@ Synthetic admitted target starts; wrong target cannot open privileged role. Reco
 
 - B111-20-A: Authorized dedicated fixture with once mode yields one attempted pass.
 - B111-20-B: No supported store produces NotExecuted with no fallback.
+
+
+## One-shot exit versus qualified tick evidence
+
+### Ownership
+
+This file owns process-level single-pass and periodic execution observation.
+
+### Does not own
+
+This file does not own backend durability, scheduler authority or approving domain effects.
+
+### Invariants
+
+Baseline once mode performs a pass and returns; pass logs failure. Preserve CLI compatibility and distinguish no eligible jobs, completed pass, unresolved work, failed or not attempted pass. A process's clean exit is not an acceptance or application receipt.
+
+### Integration
+
+~~~text
+CLI profile, admitted provider and tick result
+   ↓
+One-shot exit versus qualified tick evidence
+   ↓
+Supervisor and deployment fixtures
+~~~
+
+### Scalability
+
+Bound diagnostic output without removing unresolved work from state.
+
+### Determinism
+
+Pin tick time, mode and provider generation.
+
+### Resource safety
+
+Use redacted diagnostics and refuse unqualified provider without fallback.
+
+### Errors
+
+ProviderNotReady, PassFailed, OutcomesUnresolved.
+
+### Serialization
+
+Mode, provider generation, pass ID and separately qualified outcome counts.
+
+### Testing
+
+**Proposed; NotRun.** Empty successful tick and provider-backed failure remain distinct even if both legacy commands exit normally; missing provider is not ready.

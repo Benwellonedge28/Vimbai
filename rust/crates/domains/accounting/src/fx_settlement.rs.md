@@ -37,3 +37,52 @@ Concurrent partial settlement fences a stale proposal. Record build/profile, exa
 
 - B114-15-A: Eligible full payable carried120 and actual Book cash110 yields gain10 once under fixture policy.
 - B114-15-B: Observation110 without application and owner receipt does not settle or realize FX.
+
+
+## Partial foreign settlement consumes original carrying basis
+
+### Ownership
+
+This file owns realized FX difference and remaining carrying amount for a qualified application.
+
+### Does not own
+
+This file does not own currency-market data ownership, fund transfers or recalculating prior historic postings.
+
+### Invariants
+
+Legacy settle_foreign consumes caller carried and received values. Qualified settlement allocates carrying value only of the quantity applied, from the original document basis or most recent approved remeasurement as applicable. Confirm rate direction, settlement date, currency and outstanding units. Fees and realized difference remain distinct. Replay cannot reduce document units twice.
+
+### Integration
+
+~~~text
+Qualified applied foreign quantity and pinned original carrying basis
+   ↓
+Partial foreign settlement consumes original carrying basis
+   ↓
+Accounting FX view and Ledger Services intake
+~~~
+
+### Scalability
+
+Process partial allocations per document and residual lot across bounded pages.
+
+### Determinism
+
+Freeze carrying revision and received currency/date/cut, and bind the exact original application.
+
+### Resource safety
+
+Use Common exact arithmetic with documented residual rules and guarded allocation.
+
+### Errors
+
+QuantityExceedsOutstanding, RateEvidenceMissing, CarryingBasisChanged.
+
+### Serialization
+
+Document/application IDs, currency pair, applied and remaining units, carrying/settlement values, gain/loss and owner receipt.
+
+### Testing
+
+**Proposed; NotRun.** EUR 100 carried as USD 110 settles EUR 40 for USD 48; consume USD 44, record USD 4 gain for receivable and retain EUR 60/USD 66 without double application.

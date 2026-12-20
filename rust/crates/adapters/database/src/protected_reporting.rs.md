@@ -37,3 +37,54 @@ Drop required source before generation; no certified total, exact-cut retry matc
 
 - B104-26-A: Budget 10 with 11 eligible rows returns budget error, not render with the first ten.
 - B104-26-B: Book A snapshot used for Book B is rejected before rendering even with identical record IDs and totals.
+
+
+## Reject incomplete protected snapshots before pagination
+
+### Ownership
+
+This file owns the budget gate for a complete protected reporting selection.
+
+### Does not own
+
+This file does not own report policy, authorization after revocation, or client cursor issuance.
+
+### Invariants
+
+A record-count probe beyond the bound or missing serialized row properties refuses completeness. A partial result must not be signed off as a complete report or reclassified as an empty valid report.
+
+### Integration
+
+~~~text
+Scoped reporting query and provider probe rows
+   ↓
+Reject incomplete protected snapshots before pagination
+   ↓
+Qualified report snapshot reader
+~~~
+
+### Scalability
+
+Use execution budgets for bytes and row probes; a rejected oversized selection can be narrowed explicitly, not silently truncated.
+
+### Determinism
+
+Evaluate every returned row against the frozen query selection and configured budget; sorter ties do not alter completeness.
+
+### Resource safety
+
+Checked conversions must reject unrepresentable query budgets before contacting the provider. Never return partially qualified hidden rows.
+
+### Errors
+
+Separate invalid provider budget from conflict due to oversized or incomplete response.
+
+### Serialization
+
+Retain explicit selection and cutoff metadata separately from content; missing serialized properties never encode a zero-row snapshot.
+
+### Testing
+
+Proposed; NotRun. Under cut A inject one probe past the allowed record count or one row without serialized properties. Require no qualified snapshot or cut-B fallback; for any retry after revocation require denial before exposing rows.
+
+Provenance: pinned owner source, line 36; original design case `rust/crates/adapters/database/DATABASE-INTEGRATION-ACCEPTANCE-110.md#DB110-11`.

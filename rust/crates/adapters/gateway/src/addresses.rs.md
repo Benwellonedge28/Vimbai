@@ -19,3 +19,52 @@ GatewayAddressUnqualified stops privileged fallback. Distinguish operation failu
 ## Acceptance fixture TRUST12-001-A1
 
 Wrong method on public alias cannot invoke protected handler. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Declared mounts and runnable profile entries
+
+### Ownership
+
+This file owns manifest ownership resolution and profile availability classification.
+
+### Does not own
+
+This file does not own routing authorization, backend health authority or owner mutation.
+
+### Invariants
+
+Legacy mounts resolve longest whole segment and split served/unserved profile lists. A qualified route record uses declared mount plus local handler registration and current profile edition; missing owner handler must not route through an adjacent prefix. Unserved and unready are distinct and should not imply a proxy fallback.
+
+### Integration
+
+~~~text
+Compiled route manifest and active profile/handler inventory
+   ↓
+Declared mounts and runnable profile entries
+   ↓
+Gateway readiness and request admission
+~~~
+
+### Scalability
+
+Validate the declared mount inventory as a bounded startup artifact and report unresolved mounts.
+
+### Determinism
+
+Manifest and profile editions fix the selected whole-segment owner; reject duplicate conflicting declarations.
+
+### Resource safety
+
+No forwarding for unserved or unverified owner mapping; expose only authorized health metadata.
+
+### Errors
+
+RouteUnsupported, OwnerMappingConflict, OwnerNotReady.
+
+### Serialization
+
+Manifest digest, profile revision, scoped route identity and availability disposition.
+
+### Testing
+
+**Proposed; NotRun.** A manifested route excluded from core profile is unsupported and never forwarded. /books does not accidentally match /book-sync.

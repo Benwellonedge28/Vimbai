@@ -19,3 +19,52 @@ SQLiteDurabilityUnqualified cannot use in-memory substitute. Distinguish operati
 ## Acceptance fixture TRUST7-027-A1
 
 Reopen after crash and observe old or coherent new pair, never half state. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Sqlite store compatibility fixture
+
+### Ownership
+
+This file owns the pinned sqlite store test boundary and isolated readback evidence. Retain the existing compatibility behavior at pinned source line 194.
+
+### Does not own
+
+This file does not own live provider qualification, real business effects, cross-Book decisions, or authorization of a repository change.
+
+### Invariants
+
+Schema lifecycle checkpoints preserve scoped fixture data separately from migration status and must remain observable after reapplication.
+
+### Integration
+
+~~~text
+Pinned isolated fixture and the exact selected provider
+   ↓
+Sqlite store compatibility fixture
+   ↓
+Independent test report and expected original owner observations
+~~~
+
+### Scalability
+
+Use configured synthetic workload and preserve incomplete results; no domain limit is inferred from test fixture size.
+
+### Determinism
+
+Freeze scoped IDs, backend edition, input record cut and exact owner expectations; isolate each run.
+
+### Resource safety
+
+Use safe Rust, disposable fixtures and bounded provider work; stop or teardown without touching live services.
+
+### Errors
+
+Report unavailable prerequisite, unresolved evidence, failed assertion and successful observed equality separately.
+
+### Serialization
+
+Retain fixture edition, selected provider, owner scope, expected and observed state and explicit test disposition without changing existing wire formats.
+
+### Testing
+
+**Proposed; NotRun.** Apply, roll back and re-apply the pinned disposable schema migration; independently read the same Book's fixture and record full exact data, stage order and unexpected effects.

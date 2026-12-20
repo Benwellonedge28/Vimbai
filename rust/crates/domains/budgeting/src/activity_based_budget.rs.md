@@ -19,3 +19,52 @@ ActivityUnitMismatch withholds proposed result. Distinguish operation failure fr
 ## Acceptance fixture TRUST8-051-A1
 
 10 hours at 3 per hour gives 30; item quantity cannot fill time driver. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Activity approval binds exact budget edition
+
+### Ownership
+
+This file owns approval evidence over immutable scoped basis.
+
+### Does not own
+
+This file does not own granting permissions, posting or editing Accounting.
+
+### Invariants
+
+Legacy approval matches ID then status. Qualified gate pins driver evidence, amount, dimension and exact edition. Changed amount/driver needs successor approval; old report and approval are never upgraded in place.
+
+### Integration
+
+~~~text
+Approved basis and scoped reviewer proof
+   ↓
+Activity approval binds exact budget edition
+   ↓
+Budget readiness view
+~~~
+
+### Scalability
+
+Page full immutable line manifest.
+
+### Determinism
+
+Pin edition and approval cut.
+
+### Resource safety
+
+Conditional publish before changing active pointer.
+
+### Errors
+
+BudgetRevisionChanged, DecisionScopeMismatch, BasisMissing.
+
+### Serialization
+
+Budget edition, driver set and separate approval status.
+
+### Testing
+
+**Proposed; NotRun.** R1 USD100 approval cannot qualify R2 USD101; original remains.

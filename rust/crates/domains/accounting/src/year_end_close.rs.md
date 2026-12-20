@@ -55,3 +55,52 @@ Crash after closing journals commit and before response: no duplicate and no pre
 
 - B105-13-A: December31 snapshot remains distinct from a January1 effective close journal.
 - B105-13-B: A pre-migration close certificate and same net profit cannot hide lost retained-earnings legs.
+
+
+## Year-end close ties to verified next-opening evidence
+
+### Ownership
+
+This file owns close preparation and qualified recognition of transfer and opening lineage.
+
+### Does not own
+
+This file does not own creating a receipt independently, closing unapproved periods or overwriting prior years.
+
+### Invariants
+
+Keep existing year-end checks and resolver. Qualified close binds complete posting cut and approved closed-period set, then records one scoped effect and preserves a separately reconciled next-opening mapping. Close posting and opening reconciliation are distinguishable; an unknown response is not an unposted year.
+
+### Integration
+
+~~~text
+Qualified full-year ledger cut and approved close intent
+   ↓
+Year-end close ties to verified next-opening evidence
+   ↓
+Financial statements and carry-forward verification
+~~~
+
+### Scalability
+
+Traverse eligible posted accounts at frozen cut and validate coverage before close.
+
+### Determinism
+
+Pin exact fiscal year, approved periods, original close identity and opening references; reject changed cut.
+
+### Resource safety
+
+Resolve matching receipt before retry; preserve old cut and fail closed on stale approved evidence.
+
+### Errors
+
+CloseInputIncomplete, CloseEffectUnknown, OpeningReconciliationPending.
+
+### Serialization
+
+Year, close operation, policy/ledger cut, scoped carrying amounts and posting/opening receipts.
+
+### Testing
+
+**Proposed; NotRun.** USD 1000 income less USD 300 costs transfers USD 700 only once despite lost reply; opening status stays pending until linked evidence passes.

@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Invoice register empty and total status
+
+### Ownership
+
+This file owns Render listed invoices and distinguish verified empty from unavailable or incomplete input.
+
+### Does not own
+
+This file does not own Do not issue invoices, post entries, call APIs, or add payment actions.
+
+### Invariants
+
+Current display defaults null _held to empty, then shows No invoices raised yet; owedAcross is a view of held entries only. A qualified read labels no invoices or no outstanding amount only with full same-cut coverage.
+
+### Integration
+
+~~~text
+Local synthetic register snapshot and status
+   ↓
+Invoice register empty and total status
+   ↓
+Flutter invoice register and accessibility labels
+~~~
+
+### Scalability
+
+Scope visible rows and preserve a bounded partial result explicitly.
+
+### Determinism
+
+Pin Book and source cut; exact amounts and zero remain distinct from missing.
+
+### Resource safety
+
+No remote calls or changes to existing interactions; widget tests inject model data.
+
+### Errors
+
+Distinguish loading, could-not-read, missing result, incomplete prefix and verified empty.
+
+### Serialization
+
+Preserve current invoice state records and layout; version any separate evidence or coverage flag.
+
+### Testing
+
+**Proposed; NotRun.** Compare null held result, incomplete empty prefix and complete empty register; only the third may say no invoices. Preserve legacy complete-list total.

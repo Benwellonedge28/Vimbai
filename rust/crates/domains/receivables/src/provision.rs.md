@@ -37,3 +37,52 @@ Create plan without owner receipt; report still proposed and repeat does not dup
 
 - B113-15-A: Eligible custom-policy candidate20 with matching qualified journal certifies allowance20.
 - B113-15-B: Default legacy amount20 remains unqualified for custom rule without exact basis receipt.
+
+
+## versioned provision history readback
+
+### Ownership
+
+This file owns the versioned provision history readback for this scoped source reader. Retain existing compatibility behavior at pinned source line 306.
+
+### Does not own
+
+This file does not own creating business effects, approving accounting treatment, changing owner records or deciding a real customer outcome.
+
+### Invariants
+
+The pinned history reads scoped PROVISION_JOURNAL collection up to 2,000 stored entries and returns the list length. Historical qualification cannot equate returned page length with complete population or owner posting certainty.
+
+### Integration
+
+~~~text
+Synthetic scoped reader input and existing archive compatibility evidence
+   ↓
+versioned provision history readback
+   ↓
+Qualified read result and local compatibility harness
+~~~
+
+### Scalability
+
+Surface incomplete coverage at the configured read budget; do not silently invent unseen rows.
+
+### Determinism
+
+Freeze scope, request and source cutoff; retain independent evidence for each observed result.
+
+### Resource safety
+
+Use safe Rust, read-only fixture stores and bounded work. Trigger no third-party effects.
+
+### Errors
+
+Separate missing owner input, incompatible scope and incomplete coverage from a known empty read.
+
+### Serialization
+
+Preserve the original shape; qualify cut, content and observed coverage separately. No new source mutation.
+
+### Testing
+
+**Proposed; NotRun.** Read two synthetic returned history rows sharing amount with separate revision IDs. If an expected later slice is unavailable, retain two observed rows with incomplete coverage; no journal effect is inferred.

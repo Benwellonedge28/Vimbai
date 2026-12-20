@@ -39,3 +39,52 @@ Exact original replay accepted once; changed amount under same ID gets conflict.
 
 - B112-17-A: Same ID on two independent connections remains distinct; exact retry in original does not duplicate.
 - B112-17-B: Truncated synthetic statement under declared grammar yields Incomplete rather than verified zero rows.
+
+
+## Statement row identity and resumable page coverage
+
+### Ownership
+
+This file owns imported observation identity and complete statement-window coverage.
+
+### Does not own
+
+This file does not own confirming settlement, applying balances or creating journals.
+
+### Invariants
+
+Keep the legacy batch and feed observations. Qualified import binds a statement edition and connection scope to each provider/source row identity, not the amount, display reference or row text. Identical-looking rows with different IDs are distinct. Track source pages separately; lost response or incomplete continuation never means repeat of accepted rows or full statement coverage.
+
+### Integration
+
+~~~text
+Authorized feed window, page and unique provider row
+   ↓
+Statement row identity and resumable page coverage
+   ↓
+Banking reconciliation and exact observation readers
+~~~
+
+### Scalability
+
+Page by scoped source token and frozen edition; support many rows without loss or accidental dedupe.
+
+### Determinism
+
+Same origin ID and payload resumes one result; same ID with changed details is a conflict.
+
+### Resource safety
+
+Revalidate scope before resumption and never infer settlement or posting from feed status.
+
+### Errors
+
+RowIdentityConflict, StatementContinuationMissing, FeedScopeChanged.
+
+### Serialization
+
+Connection/feed edition, source row and batch identities, exact Money and source coverage.
+
+### Testing
+
+**Proposed; NotRun.** Two indistinguishable USD 20 rows with distinct provider IDs both survive. Replaying the page adds zero; missing final page leaves statement incomplete.

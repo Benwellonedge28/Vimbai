@@ -21,3 +21,52 @@ AllowancePopulationIncomplete leaves output provisional. Distinguish operation f
 ## Acceptance fixture TRUST7-042-A1
 
 Required exposure band missing: no qualified final allowance. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Provision adjusts allowance, not debtor liability
+
+### Ownership
+
+This file owns Evidence-bound allowance intent.
+
+### Does not own
+
+This file does not own Write-off or collection.
+
+### Invariants
+
+Only approved difference from standing allowance is eligible; prior amount and new valuation must use same scope and cut.
+
+### Integration
+
+~~~text
+Qualified prior allowance and estimate
+   ↓
+Provision adjusts allowance, not debtor liability
+   ↓
+Ledger and reporting
+~~~
+
+### Scalability
+
+Page allowance history.
+
+### Determinism
+
+Pin current expected revision.
+
+### Resource safety
+
+No debt mutation.
+
+### Errors
+
+StaleAllowance, OutcomeUnknown.
+
+### Serialization
+
+Old and proposed allowance and receipt IDs.
+
+### Testing
+
+**Proposed; NotRun.** Lost USD30 adjustment reply must not apply change twice or reduce customer balance.

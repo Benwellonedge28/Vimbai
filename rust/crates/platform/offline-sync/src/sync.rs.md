@@ -59,3 +59,52 @@ Record exact input revisions and independently observed before/after owner state
 
 - B105-16-A: Same key/bytes after lost reply preserves one sequence and one delivery receipt.
 - B105-16-B: Changed bytes or revoked enrollment never creates new sequence or post.
+
+
+## Transport ingest receipt versus durable owner result
+
+### Ownership
+
+This file owns scoped replica acceptance and owner-result lookup binding.
+
+### Does not own
+
+This file does not own authoritative domain writes or confirming a posting without owner receipt.
+
+### Invariants
+
+Legacy push_entries counts repeated IDs to avoid duplicate storage. Qualified push binds exact staged operation and original ID to requester/device and Book scope; identical duplicate returns previous status, changed payload conflicts. Accepted delivery may be pending application indefinitely and may never be projected as posted without matching owner receipt.
+
+### Integration
+
+~~~text
+Device submission and independently qualified domain result
+   ↓
+Transport ingest receipt versus durable owner result
+   ↓
+Replica view and original-operation reconciliation
+~~~
+
+### Scalability
+
+Bound replica pages with exact processed coverage, never count an incomplete page as fully applied.
+
+### Determinism
+
+Freeze original scoped identity, operation revision and related owner receipt cut across retries.
+
+### Resource safety
+
+Refresh device and authority at admission; keep provisional effect separate from qualified status.
+
+### Errors
+
+ReplayPayloadConflict, OwnerResultUnknown, ScopeChanged.
+
+### Serialization
+
+Submission and owner-operation IDs, transport and effect states, applicable source cut and receipt link.
+
+### Testing
+
+**Proposed; NotRun.** Owner applies once then drops reply. Lookup original result once; transport ACK alone remains staged or accepted, not posted.

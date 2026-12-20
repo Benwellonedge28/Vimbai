@@ -37,3 +37,52 @@ Duplicate file reference counted once and missing receipt blocks reconciliation.
 
 - B114-08-A: Qualified USD20 vendor credit against USD100 open leaves USD80 without inferred cash movement.
 - B114-08-B: Legacy purchase-return record remains as historical but cannot qualify using sign assumptions opposed to its actual recorded journal.
+
+
+## Subsidiary purchase effect idempotency and exact source lineage
+
+### Ownership
+
+This file owns qualified subsidiary purchase recognition and repair of its projection.
+
+### Does not own
+
+This file does not own issuing supplier obligation evidence, moving cash or rewriting ledger lines.
+
+### Invariants
+
+Keep existing subledger compatibility. A qualified purchase operation joins stable accepted source fact and exact intent to Ledger Services receipt before marking posted. A changed amount or account under original identity is conflict, not new liability. Correct through separately authorized source edition and accounting reversal/amendment, retaining original relationships.
+
+### Integration
+
+~~~text
+Accepted purchase fact and exact posting receipt
+   ↓
+Subsidiary purchase effect idempotency and exact source lineage
+   ↓
+Subsidiary ledger and reconciliation
+~~~
+
+### Scalability
+
+Page purchases by stable owner cut with missing receipts explicitly separate from posted totals.
+
+### Determinism
+
+Freeze source ID, acceptance edition, authoritative posting intent and operation identity.
+
+### Resource safety
+
+Use exact Money and recovery read-back after interruption; do not replay a new journal to repair a failed view update.
+
+### Errors
+
+SourceIntentConflict, PostingReceiptMismatch, ProjectionUnresolved.
+
+### Serialization
+
+Scoped document/line and source evidence identities, exact intent and receipt lineage.
+
+### Testing
+
+**Proposed; NotRun.** Same eligible purchase twice returns one original receipt. Changing USD 20 to USD 25 under the same operation conflicts; no second liability appears.

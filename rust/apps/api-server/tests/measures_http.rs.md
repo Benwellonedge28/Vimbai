@@ -19,3 +19,52 @@ MeasureConversionUnsupported yields no silent cast. Distinguish operation failur
 ## Acceptance fixture TRUST10-015-A1
 
 Absolute and delta temperatures require distinguishable unit context. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Activity totals and document-based debts have independent source cuts
+
+### Ownership
+
+This file owns Own the source-backed measures http read-evidence fixture boundary.
+
+### Does not own
+
+This file does not own live calls, financial outcomes, authorizations, crypto, or any production effect.
+
+### Invariants
+
+Pinned October fixture produces revenue1000.000000, costs400.000000 and profit600.000000 from recorded accounts, but owed each way0.000000 because no debt documents exist in that fixture. Exact zero here cannot represent missing document-source coverage.
+
+### Integration
+
+~~~text
+Fixed Book read with known-empty receivable/payable documents and scoped accounts
+   ↓
+Activity totals and document-based debts have independent source cuts
+   ↓
+Operations measures readers
+~~~
+
+### Scalability
+
+Keep the known-empty fixture bounded and compare one explicitly incomplete evidence scenario
+
+### Determinism
+
+Pin October cutoff, report currencies and account/document identities; no effects from date order
+
+### Resource safety
+
+Local observation-only contract; no generated journal, invoice or settlement calls
+
+### Errors
+
+Differentiate known-empty coverage from inaccessible or missing data; avoid unauthorized related record detail
+
+### Serialization
+
+Retain exact output decimals and separate known/unknown evidence state if a later version supports it
+
+### Testing
+
+**Proposed; NotRun.** Anchor the existing known-empty debt zero as evidenced within fixture, then separately require a future partial-cut fixture to mark unavailable coverage instead of producing false zero. NotRun

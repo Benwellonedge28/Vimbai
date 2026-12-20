@@ -1,0 +1,47 @@
+<!-- Analytics temporal aggregation contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns temporal aggregation for Analytics.
+
+# Does not own
+
+This file does not own source-domain mutation, general computation primitives, independent assurance or financial posting; no operational execution, authorization or funds movement.
+
+# Invariants
+
+Apply stock/cut or flow/window basis explicitly and prevent cross-period incompatible addition.
+
+# Integration
+
+~~~text
+authorised source dataset and versioned metric request
+   ↓
+Analytics temporal aggregation contract
+   ↓
+authorised analytics or Reporting consumer
+~~~
+
+# Scalability
+
+No semantic limit is imposed on qualified datasets, editions, query coverage or retained source revisions. Page by stable key and enforce explicit configurable budgets.
+
+# Determinism
+
+Freeze exact scope, versions, evidence cuts, ordering and numeric policy. Replays cannot change authorized identities or amounts.
+
+# Resource safety
+
+Use Safe Rust only. Page or stream bounded data, use checked accounting, release scratch on cancellation and retain verified checkpoints.
+
+# Errors
+
+Distinguish invalid, unauthorized, unsupported, stale, partial and unknown. Do not report an unexecuted effect or expose protected methods or data.
+
+# Serialization
+
+Version persisted or transferred records and bind canonical scope, cut, exact units/currencies and owner receipts. Minimize disclosure and never serialize credentials.
+
+# Testing
+
+**Proposed; NotRun.** AR76-03 (NotRun): A cash balance appears on successive days alongside daily revenue flows. Expected: Use ending balance once and add compatible revenue flows; don't sum daily cash stock as though it were revenue. Assert the temporal aggregation evidence has the exact owner revision and cut; unrelated owner state remains unchanged.

@@ -37,3 +37,52 @@ Maintenance mark completed does not change asset ownership or disposal status. R
 
 - B114-17-A: 11-asset fixture keeps 11 in summary, with 10 legacy-schedule entries explicitly labeled partial.
 - B114-17-B: Unknown/zero qualified basis does not infer zero procurement need.
+
+
+## Reconciled implementation contract: Fixed-asset schedule coverage
+
+### Ownership
+
+This file owns Fixed-asset schedule coverage as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+Legacy schedule deliberately limits displayed rows via SCHEDULE_CAP. Keep the existing display but mark it partial, and qualify full reporting only from an authorized pinned complete stream.
+
+### Integration
+
+~~~text
+Assets owner evidence
+   ↓
+Fixed-asset schedule coverage
+   ↓
+Fixed-asset schedule coverage consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** Eleven assets produce ten legacy schedule rows; full report must account for eleven IDs or remain partial. Asset at residual is not sold, retired or posted.

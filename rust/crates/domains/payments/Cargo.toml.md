@@ -11,3 +11,54 @@ The file identity and existing path are verified from the pinned Git tree; the a
 **Acceptance (NotRun):** Select the qualified and failed/unavailable case in the assigned profile. Before marking this file ready, record the precise callable/command, required input, unchanged legacy output, and independently observed effect or no-effect.
 
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
+
+
+## Exact tender observation dependency
+
+### Ownership
+
+This file owns Common exact amount handling for scoped receipt observations.
+
+### Does not own
+
+This file does not own payment execution, allocation or provider settlement.
+
+### Invariants
+
+Retain exact amounts and original observation identity. Equal values cannot collapse distinct imports, and unsupported precision cannot qualify through rounding.
+
+### Integration
+
+~~~text
+synthetic receipt source rows
+   ↓
+Payments exact-value boundary
+   ↓
+observation reconciliation
+~~~
+
+### Scalability
+
+Stream eligible imports by stable source cursor, not a semantic count cap.
+
+### Determinism
+
+Pin source scope, original IDs, currency and precision; replay preserves rows.
+
+### Resource safety
+
+Reject lossy conversion on qualified paths without mutating existing compatibility reads.
+
+### Errors
+
+UnsupportedPrecision; OriginalObservationConflict.
+
+### Serialization
+
+Serialize exact currency amount and source identity separately. Quarantine invalid amount without coercion.
+
+### Testing
+
+Proposed; NotRun. Import two equal-value rows with distinct source IDs, then replay both; exactly two remain, while malformed precision cannot produce an accepted receipt.
+
+Provenance: pinned owner source, line 11; original design case `rust/crates/domains/payments/PAYMENTS-ACCEPTANCE-158.md#M`.

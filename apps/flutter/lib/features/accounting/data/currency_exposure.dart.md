@@ -31,3 +31,52 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-21-A: Known exact outstanding zero with matching cut stays zero
 - B107-21-B: Missing outstanding values do not close exposure
+
+
+## Reconciled implementation contract: Currency exposure decode coverage
+
+### Ownership
+
+This file owns Decode the renderer's model for exposure and unmatched observations without inferring a complete report.
+
+### Does not own
+
+This file does not own Exchange rates, settlement application, transport or financial mutation.
+
+### Invariants
+
+Current decoding defaults missing lists to empty and filters malformed members, while isQuiet sees only resulting emptiness. Retain legacy projection for compatibility, but qualify a quiet result only after explicit complete empty collections at the same cut.
+
+### Integration
+
+~~~text
+Synthetic owner payload with currencies and unmatched_settlements plus coverage metadata
+   ↓
+Currency exposure decode coverage
+   ↓
+Read-only per-currency exposure presentation
+~~~
+
+### Scalability
+
+Budget iteration; store an invalid-member count or incomplete flag rather than silent truncation.
+
+### Determinism
+
+Preserve original currency, source edition, exact native units and carrying basis separately.
+
+### Resource safety
+
+Decode bounded payloads and fail or surface invalid required fields without doing network work.
+
+### Errors
+
+Differentiate missing field, wrong type, discarded record, partial data and complete empty report.
+
+### Serialization
+
+Maintain existing field names and exact amount representations; add explicit coverage state without changing legacy list semantics.
+
+### Testing
+
+**Proposed; NotRun.** Compare complete empty lists, an absent list, and one invalid member; only the first can qualify quiet. Check equal numeric values with mismatched currency never combine.

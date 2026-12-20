@@ -39,3 +39,52 @@ Two issue attempts under same revision produce one authoritative result. Record 
 
 - B113-09-A: Issued USD100 with qualified application USD30 leaves USD70.
 - B113-09-B: Payment record USD30 without required posting/application evidence leaves qualified AR USD100.
+
+
+## Repair invoice application without a second payment row
+
+### Ownership
+
+This file owns issued-invoice view repair from exact durable payment-application links.
+
+### Does not own
+
+This file does not own authorizing payment, administering receivables, or ledger posting.
+
+### Invariants
+
+Legacy record_invoice_payment creates a service-generated payment row before updating the invoice and returns journal_posted false. Qualified repair after a missing reply first resolves original application ID and immutable invoice identity; use only durable application proof and apply at most once. If row exists but application authority cannot confirm, preserve it as observed/unreconciled, not paid. Never infer a new application from invoice number and equal amount.
+
+### Integration
+
+~~~text
+Original invoice application request and authority receipt
+   ↓
+Repair invoice application without a second payment row
+   ↓
+Invoice balance projection and support
+~~~
+
+### Scalability
+
+Rebuild per-invoice projections at a stable cutoff; incomplete payment scan cannot prove settled.
+
+### Determinism
+
+Bind original operation, exact immutable issued invoice, customer scope, receipt revision and Money.
+
+### Resource safety
+
+Use safe Rust, guarded projection update and read-back without resubmitting the payment.
+
+### Errors
+
+ApplicationUnresolved, InvoiceIdentityMismatch, ReplayPayloadConflict.
+
+### Serialization
+
+Issued invoice ID, observation ID, original application receipt, exact amount/currency and projection revision.
+
+### Testing
+
+**Proposed; NotRun.** Interrupt after payment row for USD 30 against a USD 100 invoice but before update. Keep USD 100 until owner application is confirmed; then USD 70, one payment row, and no assumed posting.

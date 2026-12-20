@@ -19,3 +19,54 @@ InvoiceSettlementUnqualified cannot report settled without authoritative effect.
 ## Acceptance fixture TRUST6-043-A1
 
 Draft client observes proposed totals and zero access to posting or settlement. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Invoice facade: billing eligibility is not issuance
+
+### Ownership
+
+This file owns the public separation of recurring billing proposals and frozen issued invoice results.
+
+### Does not own
+
+This file does not own stock acceptance, invoice-number reservation, settlement or posting.
+
+### Invariants
+
+A billing tick can request a candidate from accepted fulfilment only. Issued status requires the invoice owner’s durable result.
+
+### Integration
+
+~~~text
+scheduled tick and fulfilment facts
+   ↓
+invoice public facade
+   ↓
+invoice owner and readers
+~~~
+
+### Scalability
+
+Scope ticks by schedule and approved cut; apply bounded reads, not item count caps.
+
+### Determinism
+
+Freeze scope, original tick, accepted line identity and pricing basis; replay resolves original outcome.
+
+### Resource safety
+
+Refuse ambiguous acceptance scope; readback never charges a customer.
+
+### Errors
+
+AcceptanceUnqualified, OwnerReceiptMissing and TickPayloadConflict remain distinct.
+
+### Serialization
+
+Preserve tick, accepted quantities and units, exact pre-tax amount, candidate state and separate issuance evidence.
+
+### Testing
+
+Proposed; NotRun. Ten observed, seven accepted at USD 2: candidate USD 14. Replay cannot issue twice or trigger payment.
+
+Provenance: pinned owner source, line 18; original design case `rust/crates/domains/invoicing/INVOICING-ACCEPTANCE-159.md#M`.

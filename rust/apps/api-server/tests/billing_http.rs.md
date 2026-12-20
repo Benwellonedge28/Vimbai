@@ -19,3 +19,52 @@ BillingOutcomeUnknown never blindly reissues charge. Distinguish operation failu
 ## Acceptance fixture TRUST11-010-A1
 
 Drop reply and recover original while denied reader cannot retrieve. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Upgrade quote display is not stored terms or an applied subscription
+
+### Ownership
+
+This file owns Own the shape and evidence readiness of the inert test for the fixed-table upgrade quote with a recorded plan present.
+
+### Does not own
+
+This file does not own billing execution, funds, changes to subscription, entitlements or quote approval.
+
+### Invariants
+
+Pinned fixture asserts 150.0 proration, 199.0 new billing and monthly cycle despite recording a plan; these are quote-response projections, not proof of stored negotiated pricing, application, payment or entitlement.
+
+### Integration
+
+~~~text
+Local Book fixture and explicit quote request with fixed periods
+   ↓
+Upgrade quote display is not stored terms or an applied subscription
+   ↓
+Billing quote display/read-model callers
+~~~
+
+### Scalability
+
+Exercise paired isolated fixtures with no external provider or order execution
+
+### Determinism
+
+Keep the exact dates, current/target IDs and identical quote inputs; compare fixed-table projection independently of plan record labels
+
+### Resource safety
+
+No live account, external call, money movement, or outbound message
+
+### Errors
+
+Separate unsupported estimate metadata from actual changed subscription; HTTP OK alone is a shape/result success
+
+### Serialization
+
+Preserve legacy numeric fields and cycle display string; richer applied status requires independently qualified evidence
+
+### Testing
+
+**Proposed; NotRun.** Within the archived fixture boundary, compare quote result with and without an unrelated stored row using only local scripted states. Assert no returned outcome implies payment or entitlement applied. NotRun.

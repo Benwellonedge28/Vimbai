@@ -19,3 +19,52 @@ TenancyGateDenied stops dispatch. Distinguish operation failure from unknown eff
 ## Acceptance fixture TRUST7-005-A1
 
 Revoke membership just before mutation and observe no owner effect. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Current scope drives protected HTTP admission
+
+### Ownership
+
+This file owns trusted caller and Book-context handoff to independent owner authorization.
+
+### Does not own
+
+This file does not own issuing Book grants, accepting payment as membership, or making a ledger decision.
+
+### Invariants
+
+Maintain ordinary legacy routing and protected owner checks. In a protected route, authentication and paid entitlement do not imply current Book membership. Pass current, independently authorized scope to the owner. Denials and stale membership must not reveal titles, counts, existence or prior cached response.
+
+### Integration
+
+~~~text
+Authenticated scoped request and current Tenancy evidence
+   ↓
+Current scope drives protected HTTP admission
+   ↓
+Protected handler and typed access error
+~~~
+
+### Scalability
+
+Bound context resolution and do not reuse permissions between Books; current owner gate still required.
+
+### Determinism
+
+Pin requested Book, actor and capability for one operation; evaluate changed membership at new decision point.
+
+### Resource safety
+
+Suppress forbidden metadata on denial and avoid caching protected decisions beyond permitted currency.
+
+### Errors
+
+BookContextUnavailable, CurrentMembershipDenied, ScopeMismatch.
+
+### Serialization
+
+Authenticated scope handle, route capability and minimized denial code.
+
+### Testing
+
+**Proposed; NotRun.** Authenticated paid user loses Book role: protected request returns denial without title, record count or metadata.

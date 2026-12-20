@@ -11,3 +11,54 @@ The file identity and existing path are verified from the pinned Git tree; the a
 **Acceptance (NotRun):** Select the qualified and failed/unavailable case in the assigned profile. Before marking this file ready, record the precise callable/command, required input, unchanged legacy output, and independently observed effect or no-effect.
 
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
+
+
+## Exact calculation owner dependency
+
+### Ownership
+
+This file owns the dependency on the existing pure Cost Accounting calculation owner.
+
+### Does not own
+
+This file does not own policy approval, source capture or journal effects.
+
+### Invariants
+
+Tag legacy float results separately; qualify replacement behavior only with complete parity for exact value, unit and definedness.
+
+### Integration
+
+~~~text
+scoped costing input and basis edition
+   ↓
+Costing calculation edge
+   ↓
+domain cost projections
+~~~
+
+### Scalability
+
+Batch stable cases in bounded slices; partial results do not establish parity.
+
+### Determinism
+
+Freeze the calculation dependency, units and rounding convention.
+
+### Resource safety
+
+Refuse incompatible units and unverified approximation without changing legacy response semantics.
+
+### Errors
+
+CalculationParityMismatch; UnitMismatch; UndefinedBasis.
+
+### Serialization
+
+Distinguish exact value, unit, definedness, owner basis and legacy display value.
+
+### Testing
+
+Proposed; NotRun. Check a zero-weight calculation against the exact owner. Its undefined result cannot become a numeric zero or a qualified float-only approximation.
+
+Provenance: pinned owner source, line 12; original design case `rust/crates/domains/costing/COSTING-ACCEPTANCE-149.md#X`.

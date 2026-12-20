@@ -21,3 +21,52 @@ WriteOffExceedsEligibleBalance blocks effect. Distinguish operation failure from
 ## Acceptance fixture TRUST7-034-A1
 
 Partial settlement after approval fences stale full write-off. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Write-off is not a sale reversal
+
+### Ownership
+
+This file owns Approved scoped AR write-off.
+
+### Does not own
+
+This file does not own Editing sales or moving cash.
+
+### Invariants
+
+Retain underlying sale and debt lineage. Resolve original qualified write-off receipt after uncertain outcome, not another adjustment.
+
+### Integration
+
+~~~text
+Qualified debt and approval
+   ↓
+Write-off is not a sale reversal
+   ↓
+AR and Ledger
+~~~
+
+### Scalability
+
+Page source debt IDs.
+
+### Determinism
+
+Pin exact eligible balance and period.
+
+### Resource safety
+
+No silent deletion.
+
+### Errors
+
+OutcomeUnknown, DebtUnqualified.
+
+### Serialization
+
+Original debt and corrective receipt.
+
+### Testing
+
+**Proposed; NotRun.** Loss of response must not duplicate USD30 write-off or modify sale.

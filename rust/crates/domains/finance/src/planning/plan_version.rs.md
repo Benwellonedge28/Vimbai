@@ -1,0 +1,47 @@
+<!-- Read immutable version lineage; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns Version chain and active pointer.
+
+# Does not own
+
+This file does not own Fund movement, loan execution, external communications and journal mutation.
+
+# Invariants
+
+Lost acknowledgment leaves original revision recoverable.
+
+# Integration
+
+~~~text
+Approved version and predecessor identities
+   ↓
+Read immutable version lineage
+   ↓
+Authorized advisory and evidence review consumers
+~~~
+
+# Scalability
+
+Bound scope and time windows; page original facts with fixed cursor coverage.
+
+# Determinism
+
+Pin source revision, native denomination and the effective cut.
+
+# Resource safety
+
+Do not elevate partial or stale observations into qualified actions.
+
+# Errors
+
+ScopeMismatch, EvidenceIncomplete, OutcomeUnknown.
+
+# Serialization
+
+Retain exact source refs, separate proof state and version.
+
+# Testing
+
+**Proposed; NotRun.** Lose acknowledgement after a durable plan revision; resuming by operation ID returns the saved revision without adding a duplicate.

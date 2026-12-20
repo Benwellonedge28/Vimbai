@@ -25,3 +25,52 @@ If a durable effect may already exist, resolve its original operation and author
 Select environment without required persistent lease support: protected durable jobs are refused and local eligible jobs still run.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+## Readiness is not measured performance
+
+### Ownership
+
+This file owns capability-specific readiness and runtime observation separation.
+
+### Does not own
+
+This file does not own certifying a backend or activating a policy from performance alone.
+
+### Invariants
+
+A latency measurement stays a measurement for its workload and cut; health, readiness and admission are independently classified. Unproven durable provider blocks that capability despite good timing; rejected tuning trial cannot replace prior approved configuration.
+
+### Integration
+
+~~~text
+Scoped provider readiness and measured observations
+   ↓
+Readiness is not measured performance
+   ↓
+Supervisor, deployment and workload admission
+~~~
+
+### Scalability
+
+Report capability-specific readings independently of global health or one measurement.
+
+### Determinism
+
+Pin fixture, configuration edition and independent evidence cutoff.
+
+### Resource safety
+
+Apply only admitted reversible adjustments and never silently fall back.
+
+### Errors
+
+CapabilityNotReady, MeasurementUnrepresentative, TuningRevisionRefused.
+
+### Serialization
+
+Capability ID, health, readiness, performance measurement and separate editions.
+
+### Testing
+
+**Proposed; NotRun.** Latency target is met without durable backend evidence: report measurement and Not Ready. Unapproved tuning leaves prior edition active.

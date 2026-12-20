@@ -19,3 +19,54 @@ ReceivableSourceUnqualified blocks derived financial statement claim. Distinguis
 ## Acceptance fixture TRUST6-049-A1
 
 Historical read cannot be reused to write a journal. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Public receivable status by qualified application
+
+### Ownership
+
+This file owns the compatibility facade joining provision, recovery and sales-ledger read projections.
+
+### Does not own
+
+This file does not own cash observation, assigning funds, issuing invoices or Ledger posting.
+
+### Invariants
+
+Provision and recovery values cannot substitute for admitted sales-ledger movements. The public read distinguishes gross outstanding and confirmed application from a verified cash receipt that has not applied to this item. Preserve existing compatibility response shapes.
+
+### Integration
+
+~~~text
+Scoped sales-ledger movements and independently verified application refs
+   ↓
+Public receivable status by qualified application
+   ↓
+Receivables read clients
+~~~
+
+### Scalability
+
+Use stable per-debtor cursors and resumable joins; incomplete scope remains incomplete rather than classifying unseen balances.
+
+### Determinism
+
+Freeze item edition, movement frontier and application identity; keep reversal linked to original allocation.
+
+### Resource safety
+
+Check Book and debtor scope before exposing or joining evidence; amounts cannot identify a receipt.
+
+### Errors
+
+ApplicationUnconfirmed; ItemScopeMismatch; CoverageIncomplete.
+
+### Serialization
+
+Keep gross, applied, still due, separate unapplied amount, and snapshot frontier with evidence refs.
+
+### Testing
+
+**Proposed; NotRun.** USD 100 due with USD 30 verified but unapplied remains USD 100; approved application leaves USD 70 once; a USD 5 reversal points to the original and yields USD 75 even on replay.
+
+Provenance: pinned owner source, line 21; original design case `rust/crates/domains/receivables/RECEIVABLES-ACCEPTANCE-158.md#B`.

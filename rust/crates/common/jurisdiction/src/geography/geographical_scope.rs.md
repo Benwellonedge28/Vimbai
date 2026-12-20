@@ -1,0 +1,47 @@
+<!-- Jurisdiction geographical scope contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns **geographical scope** for `jurisdiction/geography`. Planned target `src/geography/geographical_scope.rs` appears in the pinned design at source line 492; no existing source is replaced.
+
+# Does not own
+
+This file does not own legal or regulatory decisions, tax rules, licensing, Tenancy, security policy, financial recognition or posting; no policy approval, external dispatch, physical control, or financial effect.
+
+# Invariants
+
+Record the declared geography, country or territorial relationship from the source perspective; containment, recognition and sovereignty are separate assertions. Carry geographical scope as a typed element of the geography boundary; distinguish absent data, explicit values and failed qualification.
+
+# Integration
+
+~~~text
+qualified territorial registers or legacy records
+   ↓
+Jurisdiction geographical scope contract
+   ↓
+reference resolvers
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid geographical scope inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by source namespace, edition and stable reference. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: page candidate lists without exposing unrelated private context. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `UnknownCode`, `Ambiguous`, `SourceUnverified`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `namespace`, `referenceId`, `edition`, `originalCode`, `sourcePerspective`, `validity`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+**Proposed; NotRun.** **Qualified identities (NotRun).** Two fixture registers assign code 012 to different territories. Unqualified lookup is Ambiguous; register A and edition S1 select A, with leading zero intact. Verify the geographical scope result tracks its own scoped evidence; an unavailable owner result stays unresolved.

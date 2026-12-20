@@ -37,3 +37,52 @@ Equal correlation labels in two scopes remain distinct. Record build/profile, ex
 
 - B111-01-A: Subscriber unavailable leaves event and immutable failed attempt without undoing source effect.
 - B111-01-B: Two same-named events across distinct scopes do not resolve one another or share subscription.
+
+
+## Durable publication and recoverable dispatch intent
+
+### Ownership
+
+This file owns same-scope event admission and the durable intent to dispatch.
+
+### Does not own
+
+This file does not own broker transport acknowledgments or downstream business completion.
+
+### Invariants
+
+Legacy publish accepts a supplied ID or allocates one. Qualified publish binds the caller's stable producer operation to one immutable accepted event and one recoverable dispatch intent. These records commit together or remain explicitly unresolved, never report delivered from a durable write. A second request under the same key with a different event body cannot publish.
+
+### Integration
+
+~~~text
+Scoped producer intent
+   ↓
+Durable publication and recoverable dispatch intent
+   ↓
+Dispatch relay and original-operation lookup
+~~~
+
+### Scalability
+
+Scan durable dispatch intent by owner checkpoint, not by respawning requests.
+
+### Determinism
+
+Freeze producer, scoped operation, event envelope revision and event identity; order reads by committed sequence.
+
+### Resource safety
+
+Use conditional owner admission and backpressure; no dispatch unrelated to an authorized confirmed intent.
+
+### Errors
+
+EventIdentityConflict, PublishOutcomeUnknown, RelayPending.
+
+### Serialization
+
+Producer/event/operation keys, schema and commit receipt, outbox identity and distinct attempt state.
+
+### Testing
+
+**Proposed; NotRun.** Lose response after an event and dispatch intent commit while broker is down. Lookup returns one durable event and pending relay; same-key changed data conflicts.

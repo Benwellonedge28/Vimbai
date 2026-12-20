@@ -19,3 +19,52 @@ BenchmarkMeasurementUnavailable remains NotRun. Distinguish operation failure fr
 ## Acceptance fixture TRUST11-008-A1
 
 Missing execution support does not produce zero latency. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Benchmarking http readback acceptance
+
+### Ownership
+
+This file owns the isolated compatibility checks for benchmarking http. The pinned source anchor is `rust/apps/api-server/tests/benchmarking_http.rs`, line 41. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own business writes, financial calculation policy, Accounting decisions, Ledger posting, or provider settlement.
+
+### Invariants
+
+Measured figure and peers retain effective population; unavailable provider summary is not zero measurement.
+
+### Integration
+
+~~~text
+synthetic records and pinned owner outcomes
+   ↓
+Benchmarking http readback acceptance
+   ↓
+isolated test assertions for the scoped readback
+~~~
+
+### Scalability
+
+Use bounded synthetic cases; pagination coverage is part of the assertions, not a production resource qualification.
+
+### Determinism
+
+Pin source revision, business cutoff and identifiers. Compare exact values and stable identity without relying on actual wall clock.
+
+### Resource safety
+
+Use isolated test data and qualified in-process providers. Never invoke external effects or alter shared owner state.
+
+### Errors
+
+Distinguish source unavailable, bad evidence, and legitimate zero or empty results. Preserve owner-state distinctions when the fixture fails.
+
+### Serialization
+
+Compare exact values, explicit absence, owned statuses and scoped identifiers across the existing test boundary.
+
+### Testing
+
+**Proposed; NotRun.** Isolated application acceptance: Two equal-valued distinct peers retain both IDs; if one peer read unavailable, withhold qualified placement instead of recording zero.

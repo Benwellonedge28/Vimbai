@@ -9,3 +9,52 @@ Pinned source: [rust/crates/calculations/cost_accounting/src/budgeted_cost.rs](h
 **Acceptance and floor.** 1000 to1200 at5 shows +1000 flex; compare1000 to900 at4 +400; 100.005 accepted and100.02 rejected.
 
 Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../review/BATCH-098-CALCULATIONS-COVERAGE.md).
+
+
+## Budgeted cost legacy behavior and qualified evidence
+
+### Ownership
+
+This file owns the budgeted cost interface compatibility and its qualified result evidence in this module. The pinned source anchor is `rust/crates/calculations/cost_accounting/src/budgeted_cost.rs`, line 18. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other crates’ authoritative state, external execution or universal rollout approval.
+
+### Invariants
+
+Preserve pinned observable compatibility. create_budgeted_cost and total_budget aggregate input; flexible_budget and compare_output use opposite variance ordering; breakdown requires percentages near100. Keep provenance and qualified result state explicit.
+
+### Integration
+
+~~~text
+Scoped owner inputs and pinned module behavior
+   ↓
+Budgeted cost legacy behavior and qualified evidence
+   ↓
+Budgeted cost result reader and synthetic compatibility harness
+~~~
+
+### Scalability
+
+No semantic limit is imposed on scoped rows. Return capacity or incomplete state rather than silently truncate.
+
+### Determinism
+
+Freeze input edition, identity, applicable units and deterministic ordering at the owner boundary.
+
+### Resource safety
+
+Use safe Rust and bounded work; preserve prior authoritative records on error, stop or unavailable dependencies.
+
+### Errors
+
+Distinguish missing evidence, incompatible inputs, incomplete coverage and dependency unavailable.
+
+### Serialization
+
+Retain the current wire shape for compatibility; keep qualification and provenance explicit and distinguish missing from verified zero.
+
+### Testing
+
+**Proposed; NotRun.** 1000 to1200 at5 shows +1000 flex; compare1000 to900 at4 +400; 100.005 accepted and100.02 rejected. Verify legacy compatibility separately and do not report an effect absent owner evidence.

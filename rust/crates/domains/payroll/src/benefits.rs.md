@@ -39,3 +39,52 @@ Expired eligibility before final approval gives no completed deduction or liabil
 
 - B115-10-A: Authorized prior days2 plus earned1.5 minus used0.25 yields 3.25 days, not money.
 - B115-10-B: Foreign-Book plan and active rate without basis both yield no qualified enrollment/deduction effect respectively.
+
+
+## Benefit enrollment intervals and eligibility
+
+### Ownership
+
+This file owns scoped internal employee-plan admission.
+
+### Does not own
+
+This file does not own provider coverage, payments, or employment.
+
+### Invariants
+
+Keep existing active response as compatibility. Qualified enrollments require current employment, plan edition and guarded non-overlap of effective intervals. Closed prior interval does not block fresh qualified admission. Deductions are not provider settlement.
+
+### Integration
+
+~~~text
+Scoped employment and plan intent
+   ↓
+Benefit enrollment intervals and eligibility
+   ↓
+Benefits/Payroll review
+~~~
+
+### Scalability
+
+Check complete interval frontier, not recent rows.
+
+### Determinism
+
+Pin plan/worker revisions and half-open interval.
+
+### Resource safety
+
+Reject overlapping scoped enrollments conditionally.
+
+### Errors
+
+PlanScopeMismatch, IntervalOverlap, CoverageUnverified.
+
+### Serialization
+
+Employee and plan IDs, effective interval, separate coverage and operation.
+
+### Testing
+
+**Proposed; NotRun.** January active plus overlapping January admission conflicts; February after close can qualify, not provider coverage.

@@ -19,3 +19,52 @@ CompanyReportingScopeMismatch returns no foreign Book detail. Distinguish operat
 ## Acceptance fixture TRUST7-039-A1
 
 Equal company name in another tenant never contributes. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Shareholder registration is not cash subscription
+
+### Ownership
+
+This file owns Separate scope and equity evidence.
+
+### Does not own
+
+This file does not own Provider transfers and assumed voting rights.
+
+### Invariants
+
+Keep registry identity and issued capital independently qualified. Same shareholder display name across entities cannot establish ownership or contribution.
+
+### Integration
+
+~~~text
+Company and accepted member evidence
+   ↓
+Shareholder registration is not cash subscription
+   ↓
+Equity reporting
+~~~
+
+### Scalability
+
+Page by company and immutable member identifier.
+
+### Determinism
+
+Pin share class and effective cut.
+
+### Resource safety
+
+No inferred contribution.
+
+### Errors
+
+ScopeMismatch, OwnershipUnqualified.
+
+### Serialization
+
+Registry receipt and independent capital references.
+
+### Testing
+
+**Proposed; NotRun.** Configured backend must refuse equal totals with wrong register IDs.

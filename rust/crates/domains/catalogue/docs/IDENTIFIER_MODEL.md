@@ -18,3 +18,52 @@ Catalogue A1: an approved new price revision for one Book and a distinct authori
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Scoped aliases retain historical offer identity
+
+### Ownership
+
+This file owns stable offering IDs, scoped alias association and historical lookup.
+
+### Does not own
+
+This file does not own issuing supplier identities or rewriting consumer documents.
+
+### Invariants
+
+Keep alternate IDs bound by namespace, issuer and scope. A rename creates a new display or alias revision, not a new offering. Existing quotes retain their original stable offering ID; same or renamed text in another Catalogue cannot bind an older quote.
+
+### Integration
+
+~~~text
+Scoped offering identity and approved alias revision
+   ↓
+Scoped aliases retain historical offer identity
+   ↓
+Historical quote and Catalogue readers
+~~~
+
+### Scalability
+
+Index aliases by scope and validity cut with explicit ambiguous results across candidate pages.
+
+### Determinism
+
+Bind original offer ID, alias revision and issuer; locale/display order cannot override candidate identity.
+
+### Resource safety
+
+Keep ambiguous lookups unresolved and never disclose other Catalogue identities to a scoped reader.
+
+### Errors
+
+AliasAmbiguous, NamespaceMismatch, HistoricalBindingUnverified.
+
+### Serialization
+
+Stable offering ID, alias issuer and namespace, revision interval and original reference.
+
+### Testing
+
+**Proposed; NotRun.** Rename Item A after quote creation; original quote still locates its A ID. Same label in another Catalogue cannot substitute for it.

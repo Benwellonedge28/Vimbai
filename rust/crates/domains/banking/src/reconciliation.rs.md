@@ -37,3 +37,52 @@ Two same-amount credits with differing payer or source identity remain independe
 
 - B112-19-A: Same reference under wrong account remains advisory only.
 - B112-19-B: Empty reference is not auto-matched merely by equal amount.
+
+
+## Reconciliation candidate set and competing claims
+
+### Ownership
+
+Banking owns statement/cash candidate relationships and the authorized reconciliation result.
+
+### Does not own
+
+It does not own a posting, funds movement, or automatically confirm customer or supplier settlement.
+
+### Invariants
+
+Keep current legacy auto-match response. The qualified path records all eligible identity candidates within the same account, currency and cut before decision. If two candidates still match a single statement line after permitted identity checks, require review; never select by iteration order or amount alone. Separate candidate discovery from the decision committing both references. A statement line or cash row used in an already-qualified claim cannot be reused by a concurrent qualified match; a partial owner write is unresolved until linked records are read back.
+
+### Integration
+
+~~~text
+Grouped statement lines and qualified cash record keys
+   ↓
+Banking candidate set and match-admission boundary
+   ↓
+Reconciliation review and owner-adjustment evidence
+~~~
+
+### Scalability
+
+Record deterministic resumable candidate sets, scoped by Bank account and cut. An incomplete page cannot prove a singleton.
+
+### Determinism
+
+Pin the statement revision, cash source cutoff, account and candidate identity set. Final bindings are per original operation and each consumed row identity.
+
+### Resource safety
+
+Use safe Rust, authorized reads and one guarded owner decision; after partial failure keep prior history and repair via original scope/ID.
+
+### Errors
+
+CandidateSetIncomplete, MatchAmbiguous and RowAlreadyClaimed never assert settled or posted.
+
+### Serialization
+
+Carry statement line ID, candidate IDs, actual account and currency, source cut, authorization/decision ID and original-result receipt.
+
+### Testing
+
+**Proposed; NotRun.** Two eligible cash rows in one account share reference and exact amount: remain ambiguous. Concurrently attempting separate reconciliations of the same cash row yields at most one qualified claim. A missing page cannot turn two candidates into one.

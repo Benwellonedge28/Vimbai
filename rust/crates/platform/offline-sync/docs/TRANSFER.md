@@ -25,3 +25,52 @@ If a durable effect may already exist, resolve its original operation and author
 Interrupt and resume missing chunks; after destination accepts and response is lost, resolve exactly one publication.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+## Transfer ranges and all-or-nothing staging completion
+
+### Ownership
+
+This file owns range acknowledgments, manifest coverage and isolated handoff.
+
+### Does not own
+
+This file does not own authorizing the destination business effect or creating financial receipts.
+
+### Invariants
+
+Each transfer freezes source edition, Book scope and destination. A range accepted locally is resumable progress, not import; partial manifests cannot enter owner application. Retry reports missing acknowledgments and verifies original bytes, not a new source version. Changed scope or revision requires a distinct reviewed transfer.
+
+### Integration
+
+~~~text
+Approved transfer manifest and retained chunk acknowledgments
+   ↓
+Transfer ranges and all-or-nothing staging completion
+   ↓
+Authorized destination owner
+~~~
+
+### Scalability
+
+Use bounded streaming and persistent exact covered ranges; reject overlaps with inconsistent bytes.
+
+### Determinism
+
+Original transfer ID, offsets, manifest revision and destination pin identify restarts.
+
+### Resource safety
+
+Keep incomplete content private and revalidate scope before owner handoff.
+
+### Errors
+
+ChunkConflict, TransferIncomplete, DestinationScopeChanged.
+
+### Serialization
+
+Transfer, manifest and scope IDs, exact acknowledged ranges and separate owner result.
+
+### Testing
+
+**Proposed; NotRun.** After two of three chunks resume only missing third range; partial state produces no owner effect, and changed second range conflicts.

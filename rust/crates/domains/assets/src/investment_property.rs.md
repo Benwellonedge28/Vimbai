@@ -37,3 +37,52 @@ Valuation for other property or date cannot be applied based on matching value. 
 
 - B114-23-A: Cost-based multiplier example remains forecast.
 - B114-23-B: Qualified observed disposal creates separate historical result without overwriting model run.
+
+
+## Reconciled implementation contract: Current property measurement evidence
+
+### Ownership
+
+This file owns Current property measurement evidence as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+Pinned fair-value projection carries forward the last reporting measurement when the current value key is absent. Preserve the legacy display but qualify a current result only with the exact property and measurement edition; a carry-forward can never certify a zero change.
+
+### Integration
+
+~~~text
+Assets owner evidence
+   ↓
+Current property measurement evidence
+   ↓
+Current property measurement evidence consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** An opening USD100 with missing current measurement stays USD100 in legacy display with no reported gain; qualified projection is incomplete. An independently supplied current USD100 yields verified zero change in the projection, not a posted journal.

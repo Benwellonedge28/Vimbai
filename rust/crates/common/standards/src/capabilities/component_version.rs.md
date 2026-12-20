@@ -1,0 +1,47 @@
+<!-- Standards component version contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the component version contract for Standards `capabilities`. The planned target `src/capabilities/component_version.rs` appears in the pinned master at source line 646.
+
+# Does not own
+
+This file does not own regulation, approval or verification of legal compliance, copyrighted source text, Accounting recognition or posting; no policy approval, external dispatch, physical control, or financial effect.
+
+# Invariants
+
+A reference identifies a publication and edition; name similarity or catalogue presence is not authority or adoption. Keep absent and ambiguous IDs distinct. For component version, distinguish effective dates, publication time and knowledge cutoff. Preserve old records and link successor editions; never silently recompute a historic output.
+
+# Integration
+
+~~~text
+verified publisher identity and controlled catalogue records
+   ↓
+Standards component version contract
+   ↓
+standards catalogue and common consumers
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible component version work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `AuthorityUnverified`, `UnknownEdition`, `AmbiguousReference`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `authority_ref`, `standard_id`, `edition_ref`, `semantic_owner`, `reference_kind`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** Two different publishers use the same title. Queries without an authority return ambiguity rather than selecting the first result. Verify the component version result tracks its own scoped evidence; an unavailable owner result stays unresolved.

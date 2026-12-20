@@ -18,3 +18,52 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Deferral expiry preserves review obligation
+
+### Ownership
+
+This file owns scoped approval and next review disposition.
+
+### Does not own
+
+This file does not own physical repair methods, extending authorization or declaring safety.
+
+### Invariants
+
+Freeze original deferred work scope, approval and expiry. Temporary work stays a historical observation; expiry triggers review, not release or automatic renewal. Preserve restrictions until a competent current decision changes them.
+
+### Integration
+
+~~~text
+Deferral and observed work evidence
+   ↓
+Deferral expiry preserves review obligation
+   ↓
+Review queue and availability view
+~~~
+
+### Scalability
+
+Page due reviews at a fixed cut without deleting restrictions.
+
+### Determinism
+
+Use original scope, interval and policy revision.
+
+### Resource safety
+
+No automatic dispatch or physical operating advice.
+
+### Errors
+
+DeferralExpired, ReviewUnavailable, ScopeMismatch.
+
+### Serialization
+
+Deferral/ work IDs, interval and review state.
+
+### Testing
+
+**Proposed; NotRun.** Temporary work logged, deferral expired, no qualified decision: retain history, review due and no release.

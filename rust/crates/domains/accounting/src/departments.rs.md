@@ -19,3 +19,52 @@ DepartmentAllocationUnbalanced prevents silent truncation. Distinguish operation
 ## Acceptance fixture TRUST7-040-A1
 
 Allocation 99 against 100 produces explicit 1 unresolved, not invented row. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Department allocation keyed by stable identities
+
+### Ownership
+
+This file owns reproducible Accounting allocation basis and residual coverage.
+
+### Does not own
+
+This file does not own department lifecycle, cost source ownership or authorizing postings.
+
+### Invariants
+
+Keep legacy allocation views. Qualified allocation binds pool revision, exact driver units, stable department IDs and cutoff. Rename changes display only; split/reorganization cannot implicitly remap prior accepted allocation. Unknown driver or zero measured basis leaves unassigned value explicit. Receipt proof and pool conservation are independently required.
+
+### Integration
+
+~~~text
+Approved pool, exact drivers and Departmental identity snapshot
+   ↓
+Department allocation keyed by stable identities
+   ↓
+Cost reporting and Accounting intake
+~~~
+
+### Scalability
+
+Stream driver data with a frozen complete population and scoped capacity; measure residual at end of each cut.
+
+### Determinism
+
+Pin target IDs and residual ordering; sort changes or renamed labels cannot change the result.
+
+### Resource safety
+
+Require exact Money and scoped approval; never distribute on missing evidence.
+
+### Errors
+
+DriverEvidenceMissing, BasisUndefined, PoolAllocationConflict.
+
+### Serialization
+
+Pool/revision and target stable IDs, exact drivers, allocated and residual amounts, receipt refs.
+
+### Testing
+
+**Proposed; NotRun.** Allocate USD 100 by 60/40. Renaming department 1 leaves USD 60 pinned to its ID; missing pool evidence cannot create another USD 60.

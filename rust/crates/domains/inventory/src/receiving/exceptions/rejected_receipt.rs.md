@@ -1,0 +1,47 @@
+<!-- Rejected receipt case; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns rejected receipt case under a named administrative scope.
+
+# Does not own
+
+This file does not own physical work, machinery actions, external messaging, posting or money transfer.
+
+# Invariants
+
+A rejected arrived unit stays out of the seven accepted units.
+
+# Integration
+
+~~~text
+Scoped inventory owner or observation record
+   ↓
+Rejected receipt case
+   ↓
+Authorized administrative reviewer and projection reader
+~~~
+
+# Scalability
+
+Read only relevant rejected receipt evidence by stable scope and cut with bounded pagination.
+
+# Determinism
+
+Keep exact identities, phase and original cutoff when recomputing rejected receipt case.
+
+# Resource safety
+
+Keep incomplete evidence explicitly unresolved without widening access or creating effects.
+
+# Errors
+
+UnqualifiedRejectedReceiptEvidence, ScopeMismatch.
+
+# Serialization
+
+Serialize owner and cause references, status and snapshot independently from display labels.
+
+# Testing
+
+**Proposed; NotRun.** Synthetic: A rejected arrived unit stays out of the seven accepted units. Confirm no physical, payment, or posting effects.

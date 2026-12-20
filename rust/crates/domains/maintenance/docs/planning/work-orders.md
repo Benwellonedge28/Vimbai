@@ -20,3 +20,52 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Technical closure separated from current release decision
+
+### Ownership
+
+This file owns work closure evidence and release prerequisite view.
+
+### Does not own
+
+This file does not own equipment commands, inspection judgment, authority issuance or posting.
+
+### Invariants
+
+Track work complete, inspection, exact configuration and current applicable release separately. Administrative closure does not imply equipment is usable. Revoked or superseded release never becomes active because inspection passes.
+
+### Integration
+
+~~~text
+Work observations and independent decision references
+   ↓
+Technical closure separated from current release decision
+   ↓
+Availability and asset owner
+~~~
+
+### Scalability
+
+Track completeness by evidence class and cut.
+
+### Determinism
+
+Pin work, inspection, configuration and decision editions.
+
+### Resource safety
+
+No automatic restriction removal or physical action.
+
+### Errors
+
+InspectionUnresolved, ReleaseAuthorityRevoked, ConfigurationMismatch.
+
+### Serialization
+
+Work/configuration and inspection IDs plus release disposition.
+
+### Testing
+
+**Proposed; NotRun.** Completed order and passing inspection with revoked release leaves unavailable; no posting.

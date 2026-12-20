@@ -19,3 +19,52 @@ AccountingFactProvenanceMissing blocks authoritative use. Distinguish operation 
 ## Acceptance fixture TRUST6-029-A1
 
 Balanced input without required source revision still cannot be proposed as qualified. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reject ambiguous chart account evidence
+
+### Ownership
+
+This file owns Scoped externally interpretable accounting fact.
+
+### Does not own
+
+This file does not own Granting chart authority or moving cash.
+
+### Invariants
+
+Exact owner chart lookup refuses zero or multiple matches. Equal amount under wrong account identity is not the same fact.
+
+### Integration
+
+~~~text
+Approved Book-specific source
+   ↓
+Reject ambiguous chart account evidence
+   ↓
+Ledger Services and reporting
+~~~
+
+### Scalability
+
+Page scoped candidate accounts.
+
+### Determinism
+
+Pin account mapping revision.
+
+### Resource safety
+
+No guessed choice.
+
+### Errors
+
+AmbiguousAccount, MissingAccount.
+
+### Serialization
+
+Fact, resolved owner account and original receipt.
+
+### Testing
+
+**Proposed; NotRun.** Configured backend refuses equal balances with wrong account IDs.

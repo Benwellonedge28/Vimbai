@@ -39,3 +39,52 @@ Disposal costs omitted: proposal not certified even if sale consideration is kno
 
 - B114-21-A: Two assets with same short prefix dispose under distinct stable identities.
 - B114-21-B: Proceeds equal NBV yields zero difference classification without proving external cash.
+
+
+## Dispose journal preview and durable posting receipt
+
+### Ownership
+
+This file owns disposal proposal and reconciliation from confirmed owner receipts.
+
+### Does not own
+
+This file does not own physical retirement, proceeds custody, Accounting recognition or journal creation authority.
+
+### Invariants
+
+Legacy post_and_record writes posted text with a DISP reference while creating a domain record. Preserve it as compatibility, not a journal receipt. Qualified derecognition must name the scoped asset, authorized treatment and Ledger Services receipt; a quote is not proceeds or proof of actual sale and missing proceeds must not default to verified zero.
+
+### Integration
+
+~~~text
+Asset retirement/consideration and accounting receipts
+   ↓
+Dispose journal preview and durable posting receipt
+   ↓
+Asset disposal and financial evidence reports
+~~~
+
+### Scalability
+
+Page proposal and receipt references by immutable scoped asset cut.
+
+### Determinism
+
+Pin asset revision, original decision, currency and valuation cutoff; correct through explicit successor.
+
+### Resource safety
+
+Use exact Money and resolve lost posting acknowledgement through original operation, never submit again here.
+
+### Errors
+
+ConsiderationUnknown, PostingUnverified, DisposalScopeMismatch.
+
+### Serialization
+
+Asset/disposal IDs, exact consideration with evidence state, separate physical and posting state, receipt ref.
+
+### Testing
+
+**Proposed; NotRun.** Retirement with a USD 300 quote and a synthetic-looking DISP reference remains retired but not settled or financially derecognized.

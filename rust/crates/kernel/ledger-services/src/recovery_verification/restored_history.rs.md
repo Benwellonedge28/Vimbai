@@ -1,0 +1,47 @@
+<!-- Restored History owner evidence; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the Ledger Services `recovery_verification/restored_history` contract for authorized recovery owner. The pinned owner design declares `src/recovery_verification/restored_history.rs` at line 11010.
+
+# Does not own
+
+This file does not own accounting policy, authority issuance, restore activation, consensus, cryptographic primitive implementation, or canonical ledger effects. Read those from their owning services; this module composes them for its declared result.
+
+# Invariants
+
+Compare original and correction IDs and recording chronology before asserting continuity. A verified restore is distinct from granted activation; never repair production as part of verification.
+
+# Integration
+
+~~~text
+staged restore and independently read source
+   ↓
+Restored History owner evidence
+   ↓
+authorized recovery owner
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible scoped recovery verification work. Compare scoped ranges incrementally and preserve the previous active generation on error. Actual limits and partial coverage must be explicit.
+
+# Determinism
+
+Replay at the same snapshot, input editions and policy using stable typed keys and fixed ordering. A resource budget may change the terminal coverage, but never the values or provenance of already qualified rows.
+
+# Resource safety
+
+Compare scoped ranges incrementally and preserve the previous active generation on error. Implement with Safe Rust; propagate cancellation and release owned permits, cursors and leases on every exit. Do not hold an owner write lock while awaiting external reads.
+
+# Errors
+
+Expose distinguishable outcomes for MissingRecord, Divergence, UnapprovedActivation. Map them at the boundary with safe details and include a retry or restart indication only where the scoped original identity remains valid.
+
+# Serialization
+
+Carry the schema version, scoped IDs and actual grade with RecoveryId, SourceCut, StagedGeneration, Mapping, ActivationEvidence. Exact numeric values use Common encodings and currency/basis; distinguish zero, absent, withheld and unknown. Unknown versions cannot qualify automatically.
+
+# Testing
+
+**Proposed; NotRun.** Given: A staging restore has the same counts and USD 500 total but an obligation links to a different supplier ID. The reply for an earlier write was also lost. Expected: Block activation for endpoint divergence. Resolve uncertainty of the earlier write independently with its original operation ID, never repost. At this module, retain separate scoped records from before and after an unavailable required observation; preserve the previously qualified value and make local coverage visibly incomplete.

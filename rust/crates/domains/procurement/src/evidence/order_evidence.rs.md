@@ -1,0 +1,47 @@
+<!-- Freeze order approval terms and expected revision; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns Freeze order approval terms and expected revision.
+
+# Does not own
+
+This file does not own Supplier messaging, award issue, material movements, payment execution or Ledger effects.
+
+# Invariants
+
+Check exact fenced revision and current authority; unknown outcomes resolve using original identity only. R1 proof rejects R2 changed price.
+
+# Integration
+
+~~~text
+Qualified scoped order evidence source and exact declared references
+   ↓
+Freeze order approval terms and expected revision
+   ↓
+procurement evidence review and audit
+~~~
+
+# Scalability
+
+Index scoped order evidence records by version and enforce bounded work within pinned cuts
+
+# Determinism
+
+Use fixed owner evidence editions and exact values when correlating order evidence
+
+# Resource safety
+
+Verify live grant before order evidence refs are retrieved and preserve Safe Rust
+
+# Errors
+
+Unknown or mismatched order evidence keeps an explicit unresolved state
+
+# Serialization
+
+Typed scoped original ID, source revision and order evidence result distinct from qualified owner effects
+
+# Testing
+
+**Proposed; NotRun.** R1 proof rejects R2 changed price

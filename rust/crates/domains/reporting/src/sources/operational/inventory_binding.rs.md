@@ -1,0 +1,47 @@
+<!-- Operational quantity stage mapping; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns operational quantity stage mapping for a named scoped read cut.
+
+# Does not own
+
+This file does not own actual publication, source mutation, transfer, permission issuance or onward disclosure.
+
+# Invariants
+
+Ten dispatched and seven accepted preserve three as pending.
+
+# Integration
+
+~~~text
+Qualified reporting owner evidence
+   ↓
+Operational quantity stage mapping
+   ↓
+Scoped administrative review, reconciliation or provenance query
+~~~
+
+# Scalability
+
+Load indexed inventory binding evidence in bounded pages without collapsing typed missing states.
+
+# Determinism
+
+Bind original source identities and observation cut in operational quantity stage mapping.
+
+# Resource safety
+
+Do not infer independent evidence from matching numeric values or document status.
+
+# Errors
+
+UnqualifiedInventoryBindingEvidence, ScopeMismatch.
+
+# Serialization
+
+Version scope, edition, typed origin and evidence cut independently of display labels.
+
+# Testing
+
+**Proposed; NotRun.** Synthetic: Ten dispatched and seven accepted preserve three as pending. Confirm no sends or owner effects.

@@ -15,3 +15,52 @@ Pinned backup metadata is not archive-byte integrity or proof of restoration. Qu
 Revoke one projected field after staging and expect no ordinary published output, no raw diagnostic and no fallback to wider source scope.
 
 Use synthetic scoped records and compare the responsible owner before/after independently of transport. Read-only operations must not dispatch a business write. Keep the new profile disabled until acceptance plus refusal/compatibility evidence pass for the exact candidate.
+
+
+## Derived-data release checks current recipient scope
+
+### Ownership
+
+This file owns release-time protection of derived content, indexes and export metadata.
+
+### Does not own
+
+This file does not own deciding entitlement, authorizing foreign disclosures or editing source records.
+
+### Invariants
+
+Staged data artifacts do not authorize retrieval. Recheck exact recipient and requested scope on export and cache read; if revoked, suppress title, row count and existence as well as content. Retain only independently authorized minimal audit evidence.
+
+### Integration
+
+~~~text
+Staged data artifact and current protective decision
+   ↓
+Derived-data release checks current recipient scope
+   ↓
+Data export and scoped audit
+~~~
+
+### Scalability
+
+Recheck paged continuation; handle stale cache keys without widening scope.
+
+### Determinism
+
+Bind generation and current recipient decision.
+
+### Resource safety
+
+Avoid metadata leakage; no actual sending or release in fixtures.
+
+### Errors
+
+ReleaseScopeDenied, StaleRecipientDecision, ArtifactNotQualified.
+
+### Serialization
+
+Opaque artifact/protection references and permitted minimal metadata.
+
+### Testing
+
+**Proposed; NotRun.** Revoke recipient after generation; no title, count, content or existence is exposed by cache, export or continuation.

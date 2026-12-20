@@ -37,3 +37,52 @@ Equal values against two vendor IDs cannot match by amount alone. Record build/p
 
 - B114-09-A: Invoice USD100 and qualified applied USD30 leaves USD70.
 - B114-09-B: Legacy discount USD10 with no movement cannot masquerade as posted debit note.
+
+
+## Consumption of partial acceptance evidence
+
+### Ownership
+
+Payables owns eligible purchase-match proposals, stable supplier obligations and the balance disposition.
+
+### Does not own
+
+It does not own Inventory acceptance, unit conversion, Accounting recognition, posting or money transfer.
+
+### Invariants
+
+Link each bill-line proposal to the precise purchase line and unconsumed qualified [Inventory acceptance deltas](../../inventory/docs/PAYABLES_INTEGRATION.md#receipt-line-eligibility-and-held-quantities). Validate same Book, supplier and terms edition plus exact unit/currency. Use only independently approved qualified match consumption to reduce available evidence. Two competing bill lines cannot consume the same receipt quantity. Held/disputed quantities remain visible but not match-qualified. Neither partial admission nor recorded payment observation reduces outstanding balance without the applicable owner decision.
+
+### Integration
+
+~~~text
+Bill lines and exact still-available receipt evidence
+   ↓
+Payables scoped match proposal and consumption
+   ↓
+Accounting recognition and verified downstream result
+~~~
+
+### Scalability
+
+Reconcile per-line quantities using fixed cutoff and bounded ordered pages, not bill-total-only arithmetic.
+
+### Determinism
+
+Use original supplier/bill/line/receipt identities, terms edition and frozen acceptance cutoff. Require a stable original operation ID across retry.
+
+### Resource safety
+
+Use safe Rust, exact Money and quantity arithmetic, and an authority-owned conditional consume. Unknown replies resolve original operation before a competing match.
+
+### Errors
+
+ReceiptAlreadyConsumed, UnitOrCurrencyMismatch and MatchAmbiguous leave unsupported portions open.
+
+### Serialization
+
+Carry exact accepted/matched/disputed quantities, currency-tagged amounts, receipt and bill-line IDs, evidence revision, original operation and disposition.
+
+### Testing
+
+**Proposed; NotRun.** At USD2 per unit, seven accepted support USD14 of a ten-unit USD20 bill, leaving USD6 disputed. Two competing proposed consumptions of the same seven units cannot both qualify. No proposed match asserts payment.

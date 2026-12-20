@@ -19,3 +19,52 @@ CostingAliasUnsupported cannot redirect. Distinguish operation failure from unkn
 ## Acceptance fixture TRUST11-011-A1
 
 Equivalent fixtures produce equal scoped results, unknown alias dispatches nothing. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Listing a rate analysis does not attest allocated actual overhead
+
+### Ownership
+
+This file owns Own the source-backed costing prefixes http read-evidence fixture boundary.
+
+### Does not own
+
+This file does not own live calls, financial outcomes, authorizations, crypto, or any production effect.
+
+### Invariants
+
+Existing test has a synthetic machine-hours rate seed using 45000 planned overhead and15000 budgeted hours and asserts analyses nonempty. The mere existence of a listed analysis isn't incurred spend, actual hours, applied allocation, or posted cost.
+
+### Integration
+
+~~~text
+Local MemoryGraph fixture with budgeted rate context and analyses projection
+   ↓
+Listing a rate analysis does not attest allocated actual overhead
+   ↓
+Costing report/read clients
+~~~
+
+### Scalability
+
+Keep same one synthetic analysis row and owner-scope read checks; no runtime cost task
+
+### Determinism
+
+Compare known basis and list identity at same fixture date; not effect of a newer calculation
+
+### Resource safety
+
+Read-only synthetic follow-up, no new allocations or bookkeeping writes
+
+### Errors
+
+Unknown analysis ID or unqualified basis visibly unresolved, not implemented posting
+
+### Serialization
+
+Legacy analyses array stays named and any exact qualified actual outcome requires separate owner evidence DTO
+
+### Testing
+
+**Proposed; NotRun.** After preset analysis in isolated fixture, read list twice and assert same analysis evidence with planned source metadata and absence of claims about actual allocation/posting. NotRun

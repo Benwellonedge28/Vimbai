@@ -18,3 +18,52 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Exact installed configuration mapping
+
+### Ownership
+
+This file owns installed scoped component relationships and qualification.
+
+### Does not own
+
+This file does not own physical installation, financial asset ownership or release.
+
+### Invariants
+
+Record exact position, approved component revision and qualified observation. Matching aggregate counts cannot qualify swapped slot bindings. Missing or crossed bindings retain previous qualified configuration.
+
+### Integration
+
+~~~text
+Scoped installation evidence and asset reference
+   ↓
+Exact installed configuration mapping
+   ↓
+Configuration history and availability review
+~~~
+
+### Scalability
+
+Compare ordered slot/component sets under one cut.
+
+### Determinism
+
+Freeze Book, equipment, component revision and observation scope.
+
+### Resource safety
+
+No equipment command or book value change.
+
+### Errors
+
+SlotCoverageIncomplete, InstalledComponentMismatch, CutoffChanged.
+
+### Serialization
+
+Equipment/slot and component revisions, cut and comparison outcome.
+
+### Testing
+
+**Proposed; NotRun.** Equal slot counts with A/B swapped fail qualification and retain old configuration.

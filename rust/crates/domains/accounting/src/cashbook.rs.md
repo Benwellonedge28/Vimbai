@@ -91,3 +91,52 @@ One missing page prevents completeness regardless of totals on visible page. Rec
 
 - B115-04-A: Visible legacy stored balance changes on pending USD30 row but qualified liability remains 45.
 - B115-04-B: Qualified exact application of USD30 reduces eligible reimbursement to 15; repeating same effect yields same result.
+
+
+## Original cashbook post on unknown outcome
+
+### Ownership
+
+This file owns Exact cashbook admission.
+
+### Does not own
+
+This file does not own Provider transfer or AP matching.
+
+### Invariants
+
+Preserve separate pending entry and posting; only original verified owner result qualifies posted.
+
+### Integration
+
+~~~text
+Scoped authorized entry
+   ↓
+Original cashbook post on unknown outcome
+   ↓
+Cashbook projection and Ledger
+~~~
+
+### Scalability
+
+Page original references.
+
+### Determinism
+
+Pin scope and original exact digest.
+
+### Resource safety
+
+No retry with fresh ID.
+
+### Errors
+
+OutcomeUnknown, DigestConflict.
+
+### Serialization
+
+Entry and qualified journal receipt IDs.
+
+### Testing
+
+**Proposed; NotRun.** Lose posting reply and resolve same USD30 result once.

@@ -19,3 +19,52 @@ AppropriationLimitExceeded has no effects. Distinguish operation failure from un
 ## Acceptance fixture TRUST7-063-A1
 
 Request one minor unit over available and observe no accepted change. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Spend consumes only its eligible reservation
+
+### Ownership
+
+This file owns conditional appropriation reservation and qualified spend projection.
+
+### Does not own
+
+This file does not own funds movement, Accounting recognition, or universal policy approval.
+
+### Invariants
+
+Legacy transact can drive committed below zero and stores its compatibility behavior. Qualified amount consumption names the exact reservation and current appropriation edition, rejects over-consumption, preserves approved less committed less spent, and uses original effect identity so concurrent reserved capacity is never counted twice.
+
+### Integration
+
+~~~text
+Approved appropriation and scoped reservation/spend evidence
+   ↓
+Spend consumes only its eligible reservation
+   ↓
+Budget authority views and Accounting intake
+~~~
+
+### Scalability
+
+Compute capacity over stable scoped reservation and spend inventory, not recent displayed rows.
+
+### Determinism
+
+Pin cutoff, appropriation/reservation revisions and exact Money; concurrent requests require conditional admission.
+
+### Resource safety
+
+Unknown response recovers original receipt; do not reissue movements or post journals here.
+
+### Errors
+
+ReservationInsufficient, CapacityConflict, EffectUnknown.
+
+### Serialization
+
+Appropriation and reservation IDs, exact approved/committed/spent amounts, receipt and cutoff.
+
+### Testing
+
+**Proposed; NotRun.** USD 100 approved, USD 70 reserved, USD 30 spent from it gives committed 40/spent 30/available 30. New USD 40 request fails; replay does not consume again.

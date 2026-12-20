@@ -37,3 +37,52 @@ Two equal-input runs match; later journal cannot mutate first issued view. Recor
 
 - B104-19-A: Legacy active schedule response produces no durable occurrence or protected publication.
 - B104-19-B: Source advances during render: the result remains pinned to the admitted cut or refuses, never mixing both cuts.
+
+
+## Preview generation requires an acyclic definition and completed render
+
+### Ownership
+
+This file owns report preview generation and qualification of its produced artifact.
+
+### Does not own
+
+This file does not own ledger interpretation, approval, issuance or dispatch.
+
+### Invariants
+
+Legacy generated returns a placeholder URL and no document. Protected preview validates the pinned report definition and rejects dependency cycles before accessing data; successful preview carries immutable definition and artifact references but no approval.
+
+### Integration
+
+~~~text
+Validated report definition, authorized input references and selected scope
+   ↓
+Preview generation requires an acyclic definition and completed render
+   ↓
+Preview UI and owner review
+~~~
+
+### Scalability
+
+Bound definition graph and render budgets; resource exhaustion is not an empty verified result.
+
+### Determinism
+
+Pin definition revision, graph order and supplied cutoff; retry does not mint a new approved edition.
+
+### Resource safety
+
+Reject protected preview before source reads on invalid definition scope; keep unpublished artifacts inaccessible.
+
+### Errors
+
+DependencyCycle, DefinitionUnqualified, PreviewIncomplete.
+
+### Serialization
+
+Definition/revision, scoped input cut, artifact identity and preview state; keep unsupported legacy URL unqualified.
+
+### Testing
+
+**Proposed; NotRun.** An acyclic draft renders preview but not approval. A-to-B-to-A rejects before any source read and produces no artifact.

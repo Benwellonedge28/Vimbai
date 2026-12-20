@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Discount quote zero versus unqualified observation
+
+### Ownership
+
+This file owns Own the local Flutter discount quote zero versus unqualified observation boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The model takesNothing if lines are empty or discount zero. Treat that flag as tentative presentation; missing rule coverage and an explicit zero discount on a qualified quote are distinct and neither issues an invoice.
+
+### Integration
+
+~~~text
+Synthetic frozen quote and exact line-level evidence
+   ↓
+Discount quote zero versus unqualified observation
+   ↓
+Local quote explanation presentation
+~~~
+
+### Scalability
+
+Use bounded rule/line references and report incomplete evaluation explicitly.
+
+### Determinism
+
+Use exact currency, quote edition and effective cutoff; a subsequent pricing edition does not alter a displayed frozen quote.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Keep existing quote lines and exact discount fields; add separate evaluation grade rather than making zero carry meaning.
+
+### Testing
+
+**Proposed; NotRun.** Compare complete zero discount, omitted lines with nonzero amount, and incomplete rule inputs; only the complete zero quote may say no discount applies.

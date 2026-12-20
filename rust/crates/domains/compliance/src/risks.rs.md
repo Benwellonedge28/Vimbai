@@ -19,3 +19,52 @@ RiskEvidenceInsufficient leaves unresolved. Distinguish operation failure from u
 ## Acceptance fixture TRUST10-032-A1
 
 Missing material control test cannot lower risk grade. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Keep legacy risk-score display separate from routine assurance outcomes
+
+### Ownership
+
+This file owns read-only company risk dashboard presentation and evidence qualification.
+
+### Does not own
+
+This file does not own acting on alarms, punitive decisions, risk acceptance, control closure or external reporting.
+
+### Invariants
+
+Pinned risk dashboard exposes ranked risk summaries and zero-count displays for empty registers. Neither numerical risk score nor manager closure status proves independent retest. Keep historical ranking and recorded mitigation visible while qualified closure requires independently sourced evidence for the exact retested revision.
+
+### Integration
+
+~~~text
+BookScope, CompanyId, current RiskCut and owner retest receipts
+   ↓
+Keep legacy risk-score display separate from routine assurance outcomes
+   ↓
+Authorized risk dashboard reviewer
+~~~
+
+### Scalability
+
+Bound ranking inputs explicitly; report uncovered risk population separately from top ranking.
+
+### Determinism
+
+Freeze source revision and exact severity basis; compare retest against exact affected revision.
+
+### Resource safety
+
+Do not export hidden findings or turn a high-ranked score into an adverse action.
+
+### Errors
+
+EvidenceUnavailable or RetestFailed leaves assurance status open.
+
+### Serialization
+
+Versioned company scope, existing score shape, mitigating observations and separate retest attestation state.
+
+### Testing
+
+**Proposed; NotRun.** Original profile ASX06: recorded remediation does not close a case without independent retest. Rev176 M: preserve dashboard compatibility but keep finding open after manager says complete and the independent retest still fails.

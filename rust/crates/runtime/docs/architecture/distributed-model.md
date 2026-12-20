@@ -25,3 +25,52 @@ If a durable effect may already exist, resolve its original operation and author
 Split a three-participant test into one and two; minority cannot publish authoritative job state.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+## Placement eligibility before promotion
+
+### Ownership
+
+This file owns eligible peer selection and fenced runtime coordination handoff.
+
+### Does not own
+
+This file does not own data residency policy, generating domain receipts, or granting trust.
+
+### Invariants
+
+Promotion requires current approved residency and applied/verified coverage at the requested boundary. Free capacity, transport receipts and received-only replication never substitute. Replacement fences the old epoch at final owner publication.
+
+### Integration
+
+~~~text
+Placement decision, peer evidence and scope registry
+   ↓
+Placement eligibility before promotion
+   ↓
+Runtime coordinator and authoritative provider
+~~~
+
+### Scalability
+
+Filter eligible nodes before comparing capacity; bound probing with an unresolved state.
+
+### Determinism
+
+Pin policy revision, candidate epoch and exact applied coverage frontier.
+
+### Resource safety
+
+Refuse promotion when locality, authority or applied continuity is unverified.
+
+### Errors
+
+PeerOutsideResidency, CoverageIncomplete, StaleEpoch.
+
+### Serialization
+
+Placement decision and scope, candidate node and epoch, received and verified-applied positions.
+
+### Testing
+
+**Proposed; NotRun.** Partition leaves reachable nonresident peer ineligible. Eligible peer that only received state cannot activate. After qualified promotion to epoch 13, epoch 12 cannot publish.

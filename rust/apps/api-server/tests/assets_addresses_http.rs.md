@@ -19,3 +19,52 @@ AssetAddressUnqualified cannot fall back. Distinguish operation failure from unk
 ## Acceptance fixture TRUST11-006-A1
 
 Same asset label in two tenants, only admitted scope returns data. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Assets addresses http readback acceptance
+
+### Ownership
+
+This file owns the isolated compatibility checks for assets addresses http. The pinned source anchor is `rust/apps/api-server/tests/assets_addresses_http.rs`, line 339. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own business writes, financial calculation policy, Accounting decisions, Ledger posting, or provider settlement.
+
+### Invariants
+
+Property-disclosure route preserves asset ID, valuation edition, currency and observation time; not an independent posting receipt.
+
+### Integration
+
+~~~text
+Synthetic scope-specific input and qualified owner outcomes
+   ↓
+Assets addresses http readback acceptance
+   ↓
+Isolated assertions for the application readback
+~~~
+
+### Scalability
+
+Use bounded synthetic cases and report incomplete scope rather than silently omitting records.
+
+### Determinism
+
+Pin source revision, business cutoff and identifiers. Compare exact values and stable identity without relying on actual wall clock.
+
+### Resource safety
+
+Use isolated test data and qualified in-process providers. Never invoke external effects or alter shared owner state.
+
+### Errors
+
+Distinguish source unavailable, bad evidence, and legitimate zero or empty results. Preserve owner-state distinctions when the fixture fails.
+
+### Serialization
+
+Compare exact values, explicit absence, owned statuses and scoped identifiers across the existing test boundary.
+
+### Testing
+
+**Proposed; NotRun.** Isolated application acceptance: Use two equal fair-value amounts and different owner property IDs; preserve both IDs and cutoffs without treating report rows as journal effects.

@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Due-plan buckets preserve undated and observed amounts
+
+### Ownership
+
+This file owns Own the local Flutter due-plan buckets preserve undated and observed amounts boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The page displays No due date on the bill as an explicit bucket and uses a chosen as-at day. An undated item cannot be silently binned as overdue/current merely from rendered sorting, and a local plan does not qualify payment.
+
+### Integration
+
+~~~text
+Synthetic immutable due-plan buckets and date basis
+   ↓
+Due-plan buckets preserve undated and observed amounts
+   ↓
+Read-only due-plan widget
+~~~
+
+### Scalability
+
+Display bounded buckets with missing group indicators when applicable.
+
+### Determinism
+
+Keep owner cutoff and exact payable amount stable; do not import the device clock in local tests.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Preserve observed amounts and existing undated label; coverage independently qualifies totals.
+
+### Testing
+
+**Proposed; NotRun.** Make one 30 obligation undated and one 20 due tomorrow at fixed cut. The first remains undated, no funds move, and no settled state is inferred.

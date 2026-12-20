@@ -73,3 +73,52 @@ Equal account names across Books never share statement facts or receipts. Record
 
 - B114-03-A: P2 accepted bill produces matching one posted effect and immutable source identity.
 - B114-03-B: Period closes before commit, resulting in no durable payable or linked bill effect from attempt.
+
+
+## Resolve original reversal receipt after interruption
+
+### Ownership
+
+This file owns Protected journal reversal effect.
+
+### Does not own
+
+This file does not own Policy grants or rewriting journal.
+
+### Invariants
+
+Qualified reversal targets exact original entry and reversal intent. Keep forward entry immutable and inspect owner before any replay.
+
+### Integration
+
+~~~text
+Approved exact original and reversal digest
+   ↓
+Resolve original reversal receipt after interruption
+   ↓
+Ledger Services and authorized readers
+~~~
+
+### Scalability
+
+Page linked immutable entries.
+
+### Determinism
+
+Pin debit/credit and target versions.
+
+### Resource safety
+
+No fresh ID on unknown result.
+
+### Errors
+
+OutcomeUnknown, ReversalConflict.
+
+### Serialization
+
+Original entry key and reversal evidence.
+
+### Testing
+
+**Proposed; NotRun.** Lost original reversal reply gives same verified receipt once or stays unresolved.

@@ -19,3 +19,52 @@ PettyCashCountMismatch never synthesizes balancing receipt. Distinguish operatio
 ## Acceptance fixture TRUST9-104-A1
 
 Expected 100 and observed 98 retains explicit discrepancy 2. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Petty cash
+
+### Ownership
+
+This file owns Petty cash evidence projection and qualification only.
+
+### Does not own
+
+This file does not own Financing execution, trades, movement, legal rulings, external submission, access grants, or changing independent sources.
+
+### Invariants
+
+Separate expected ledger balance, witnessed count and previously observed voucher records; a local voucher label does not move or prove cash.
+
+### Integration
+
+~~~text
+Qualified cash/risk observations and dated assumptions
+   ↓
+Petty cash
+   ↓
+Authorized evidence, historical review, reconciliation and advisory consumers
+~~~
+
+### Scalability
+
+Page by stable scoped original keys and a qualified cutoff; expose incomplete coverage independent of measure.
+
+### Determinism
+
+Keep original identities, evidence roles, owner revisions, exact quantities and effective/recorded scope distinct.
+
+### Resource safety
+
+Safe Rust only; use bounded work and retained evidence; honor cancellation without any inferred business effects.
+
+### Errors
+
+ScopeMismatch, EvidenceIncomplete, VersionConflict, UnsupportedEdition or NotEvaluated.
+
+### Serialization
+
+Serialize versioned source references, scope and exact typed units; unknown, withheld, zero and unusable remain distinguishable.
+
+### Testing
+
+**Proposed; NotRun.** USD 100 available, EUR 100 restricted and USD 50 expected remain distinct. A pooled total or an internal status marked completed cannot report funds transferred or available. Additional module case: Replay unchanged list_transactions response at original scoped cut and compare strengthened qualification independently. Retain verified USD100, restricted EUR100 and expected USD50 in separate roles. Expected: Separate expected ledger balance, witnessed count and previously observed voucher records; a local voucher label does not move or prove cash.
