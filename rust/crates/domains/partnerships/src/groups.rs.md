@@ -70,3 +70,66 @@ Versioned group, cycle and original scheduled payout ID; separate observed recei
 ### Testing
 
 **Proposed; NotRun.** Original profile GCX09: ending a cycle without payout remains unpaid or unknown. Rev176 P06: three USD20 pledges and only two verified receipts leave 40 confirmed and20 outstanding; a schedule row proposing60 supplies no proof of paid payout.
+
+
+## Reconciled future split — documentation only (NotRun)
+
+The pinned active flat source `rust/crates/domains/partnerships/src/groups.rs` remains the sole current module. A nested `mod.rs` is a future plan only; no parallel module or source relocation is authorized. Preserve existing exports and all predecessor bytes.
+
+Exact owning plan: [rust/crates/domains/partnerships/PARTNERSHIPS-DESIGN.md:1482](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/partnerships/PARTNERSHIPS-DESIGN.md#L1482).
+
+Inert owner-local facade preserves original group identity, pool/contribution/schedule/payout records and independently supplied owner evidence. Import changes no financial or authority state. Exact direct Rust planned child contracts: group_registry.rs, group_reference.rs, group_definition.rs, group_status.rs, group_agreement.rs, classifications/mod.rs, members/mod.rs, schedules/mod.rs, cycles/mod.rs, contributions/mod.rs, pool/mod.rs, payouts/mod.rs, mutual_assistance/mod.rs, lending/mod.rs, governance/mod.rs.
+
+Exact direct child contracts: `rust/crates/domains/partnerships/src/groups/classifications/mod.rs.md`, `rust/crates/domains/partnerships/src/groups/contributions/mod.rs.md`, `rust/crates/domains/partnerships/src/groups/cycles/mod.rs.md`, `rust/crates/domains/partnerships/src/groups/governance/mod.rs.md`, `rust/crates/domains/partnerships/src/groups/group_agreement.rs.md`, `rust/crates/domains/partnerships/src/groups/group_definition.rs.md`, `rust/crates/domains/partnerships/src/groups/group_reference.rs.md`, `rust/crates/domains/partnerships/src/groups/group_registry.rs.md`, `rust/crates/domains/partnerships/src/groups/group_status.rs.md`, `rust/crates/domains/partnerships/src/groups/lending/mod.rs.md`, `rust/crates/domains/partnerships/src/groups/members/mod.rs.md`, `rust/crates/domains/partnerships/src/groups/mutual_assistance/mod.rs.md`, `rust/crates/domains/partnerships/src/groups/payouts/mod.rs.md`, `rust/crates/domains/partnerships/src/groups/pool/mod.rs.md`, `rust/crates/domains/partnerships/src/groups/schedules/mod.rs.md`.
+
+Original acceptance reference: `rust/crates/domains/partnerships/PARTNERSHIPS-ACCEPTANCE-165.md#p06`. Proposed isolated fixture (NotRun): Two synthetic group records share nickname but distinct original identity and contribution reference; one payout only requested. Reader preserves states and no funds moved.
+
+## Preserved archived future-split contract (NotRun)
+
+### Ownership
+
+This file owns the groups module surface contract for Partnerships `groups`. The planned target `src/groups/mod.rs` appears in the [pinned master](../PARTNERSHIPS-DESIGN.md) at source line 1482.
+
+### Does not own
+
+This file does not own Book membership grants, Accounting recognition, ledger posting or transfer of money. It does not issue legal or tax determinations.
+
+### Invariants
+
+Voting, schedule, pool contribution and actual payout remain separate. Only eligible, confirmed contributions affect available pool; no transfer execution by Partnerships. Expose the mapped local interfaces: `classifications/`, `contributions/`, `cycles/`, `governance/`, `group_agreement.rs`, `group_definition.rs`, `group_reference.rs`, `group_registry.rs`, `group_status.rs`, `lending/`, `members/`, `mutual_assistance/`, `payouts/`, `pool/`, `schedules/`. Merely importing the module performs no persistence, notification or payment. Keep the [existing flat module](groups.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+approved venture or group rules and participant facts
+   ↓
+groups module surface
+   ↓
+group-cycle projection and authorized reconciliation
+```
+
+Preserve original scoped source and exact evidence; promised, eligible, approved, observed receipt, applied allocation and independently confirmed posting are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible groups module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `ContributionUnverified`, `VoteScopeMismatch`, `PayoutUnconfirmed`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `pool_id`, `cycle_id`, `participant_scope`, `payout_revision`, `owner_effect_ref`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [P06](../PARTNERSHIPS-ACCEPTANCE-165.md#p06) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

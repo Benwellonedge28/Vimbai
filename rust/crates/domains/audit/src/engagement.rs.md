@@ -72,3 +72,65 @@ Engagement/cut ID, scope edition, review actor and status, original transition r
 ### Testing
 
 **Proposed; NotRun.** Performer cannot sign own procedure. Separate eligible reviewer can approve original edition; changing a finding then invalidates that sign-off for the successor.
+
+
+## Canonical future module surface reconciliation (NotRun)
+
+Planned companion `rust/crates/domains/audit/src/engagement/mod.rs.md` is reconciled into this existing flat module companion; the pinned active source remains the sole module root. Exact planned child design contracts: `engagement.rs.md`, `engagement_budget.rs.md`, `engagement_definition.rs.md`, `engagement_letter.rs.md`, `engagement_objective.rs.md`, `engagement_period.rs.md`, `engagement_registry.rs.md`, `engagement_scope.rs.md`, `engagement_status.rs.md`, `engagement_team.rs.md`, `engagement_terms.rs.md`, `engagement_type.rs.md`, `engagement_version.rs.md`, `legacy/mod.rs.md`, `lifecycle/mod.rs.md`, `participants/mod.rs.md`. Expose the 16 planned engagement interfaces with immutable prior scope and separately qualified changes. No nested root is created; no implementation or compatibility migration is performed.
+
+### Preserved archived future design (NotRun)
+
+### Ownership
+
+This file owns the engagement module surface contract within Audit `engagement`. Planned target `src/engagement/mod.rs` appears in the [pinned master](../AUDIT-DESIGN.md) at source line 612.
+
+### Does not own
+
+This file does not own accounting recognition, source record mutation, ledger posting, financial settlement, access grants, regulatory rules, or reusable statistical or cryptographic primitives.
+
+### Invariants
+
+Pin engagement scope, objective, methods and authority before work starts. A caller-provided status or date cannot substitute for a qualified transition or authoritative recording time; changes preserve prior scope and outputs. Expose only the mapped child interfaces from this root: `engagement.rs`, `engagement_budget.rs`, `engagement_definition.rs`, `engagement_letter.rs`, `engagement_objective.rs`, `engagement_period.rs`, `engagement_registry.rs`, `engagement_scope.rs`, `engagement_status.rs`, `engagement_team.rs`, `engagement_terms.rs`, `engagement_type.rs`, `engagement_version.rs`, `legacy/`, `lifecycle/`, `participants/`. Importing them does not create an engagement or grant authority. Keep the [existing flat root](engagement.rs) active as the only root until a compatibility-tested atomic move. Existing public imports and wire responses must remain available.
+
+### Integration
+
+```text
+approved engagement mandate and scoped references
+   ↓
+engagement module surface
+   ↓
+approved engagement work programme
+```
+
+Resolve scoped source evidence before claiming readiness or an independently supported decision. Keep owned Audit records separate from references to source-owned records.
+
+### Scalability
+
+No semantic limit is imposed on eligible engagement module surface inputs. Apply explicit budgets and snapshot-scoped cursors, report incomplete coverage, and never silently truncate an assurance result.
+
+### Determinism
+
+Pin scope, criteria and source revision; retain authoritative record times separately from asserted effective dates. Use stable scoped ordering and record method edition and seed where selection applies.
+
+### Resource safety
+
+Use safe Rust and cooperative cancellation, bounded collection/export resources, isolated fixtures and protected evidence references. Release local guards before owner lookups; secrets or private evidence must not leak through diagnostics.
+
+### Errors
+
+Return `ScopeMismatch`, `TransitionDenied`, `CriteriaUnavailable`, `BudgetExceeded` as applicable. Missing owner evidence, rejected authority and unknown state cannot become a pass.
+
+### Serialization
+
+Version `EngagementId`, `BookScope`, `Revision`, `CriteriaRef`, `EffectivePeriod`, `ApprovalRef`, `Status`. Use lossless exact amount/currency, explicit time basis, original scoped identity and evidence status when applicable. Serialize references instead of confidential source material unless the destination is specifically qualified.
+
+### Testing
+
+Apply [A](../AUDIT-ACCEPTANCE-150.md#a) and check the engagement module surface invariant independently. Assert exact evidence linkage, status and absence of unauthorized changes. Planned acceptance: **NotRun**.
+
+
+### File-specific proposed acceptance (NotRun)
+
+Toy engagement E1 scope revision 1 is approved; unconfirmed revision 2 request arrives. Keep revision 1 authoritative and revision 2 pending without creating another engagement.
+
+Original acceptance trace: `rust/crates/domains/audit/AUDIT-ACCEPTANCE-150.md#a`.

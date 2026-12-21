@@ -1,0 +1,51 @@
+# Ownership
+
+This file owns the events / insurance module surface contract in Economic Events `events/insurance`. Planned Rust target: `src/events/insurance/mod.rs`. See pinned [Economic Events design](../../../ECONOMIC-EVENTS-DESIGN.md) at pinned source line 688. This is not an implemented target at the pin.
+
+# Does not own
+
+This file does not own Accounting recognition, Ledger Core integrity, Ledger Services confirmation, platform Events transport, legal title, custody or movement of money, or operational procedures. Underlying sources remain governed by their respective owners.
+
+# Invariants
+
+Compose these declared sibling contracts without introducing operational or financial effects: `claim_assessed`, `claim_reported`, `claim_settled`, `coverage_commenced`, `insured_event_occurred`, `premium_incurred`, `premium_paid`, `reinsurance_recovery`. Resolve individual prerequisite evidence before qualified interpretation. Every effect must preserve authoritative scope and source edition. Observation, acceptance, financial recognition, settlement and durable posting are distinct.
+
+Keep report, assessment, coverage and settlement qualification separate and retain independent payment or application requirements.
+
+# Integration
+
+```text
+Qualified insurer and payment records
+   ↓
+events / insurance module surface
+   ↓
+Insurance fact descriptors
+```
+
+Use explicit approved inputs and preserve qualification and source identity separately. A message acknowledgement proves neither occurrence nor applied domain outcome.
+
+# Scalability
+
+No semantic limit is imposed on valid events/insurance records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin event/schema edition, scope and temporal basis. Order by qualified event source, component and original owner revision. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Minimize source retention and validate bounded inputs. These contracts observe business records only and cannot perform underlying operations.
+
+# Errors
+
+Use typed EvidenceMissing / WrongEvidenceKind / ScopeMismatch / IncompleteCoverage outcomes. Keep committed state and earlier qualified evidence unchanged when admission fails.
+
+# Serialization
+
+Version boundary fields `event_id`, `claim_ref`, `amount_currency`, `source_status`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): An authorized report and USD22.50 assessment reach separate phases. No applied payment means settlement remains unqualified and the assessment is unchanged on replay.
+
+Shared acceptance context: See [D141-D](../../../ECONOMIC-EVENTS-ACCEPTANCE-141.md#d141-d) (NotRun). Vary qualification by independently supported quantities and owner receipt; notice or proposal cannot become completed or posted. Include one explicit violation of the file-level invariant and compare scoped outcomes.

@@ -15,3 +15,66 @@ Legacy report-shaped responses, render confirmations or schedule acknowledgments
 Sum exact 0.005 values before rounding and distinguish from per-row display totals.
 
 Use synthetic scoped records and compare the responsible owner before/after independently of transport. Read-only operations must not dispatch a business write. Keep the new profile disabled until acceptance plus refusal/compatibility evidence pass for the exact candidate.
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns precision of report measures.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/reporting/src/automation.rs:329` (`pub fn list_generated_reports(`): The report automation owner provides listing of generated report records.
+
+Revision 55 source observation at 2187ba166dcc (blob 51b1c580848ac59df14cabec6c7451a1835a6de6): The design places precision in Reporting's architecture.
+Proposed qualified behavior: Carry source unit and exact decimal basis; render two places only when required, and recompute comparison thresholds against unrounded qualified values.
+
+Reconciliation rule: Preserve exact amount representation and currency in stored report edition metadata, separate from formatted display labels and any numeric rounding view.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+precision of report measures
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Read mocked amount 123456789012345678901.550001 in a stored report edition with a shortened display label; original amount remains byte-exact and independent of display rounding.
+
+Proposed acceptance IDs BPX07, BPX10, BPX14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

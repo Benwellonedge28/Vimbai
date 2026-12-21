@@ -1,0 +1,55 @@
+# Ownership
+
+This file owns the cryptography contract for Standards `standards_families/security_privacy`. The planned target `src/standards_families/security_privacy/cryptography.rs` appears in the [pinned master](../../../STANDARDS-DESIGN.md) at source line 737.
+
+Exact repository placement verified against [pinned master](../../../STANDARDS-DESIGN.md) line 737 for `rust/crates/common/standards/src/standards_families/security_privacy/cryptography.rs`. Planned design only, not implementation evidence.
+
+# Does not own
+
+This file does not own regulation, approval or verification of legal compliance, copyrighted source text, Accounting recognition or posting.
+
+# Invariants
+
+A reference identifies a publication and edition; name similarity or catalogue presence is not authority or adoption. Keep absent and ambiguous IDs distinct. For cryptography, bound the standards families / security privacy record to its stable identifier, edition and explicit scope. Unknown and missing source data cannot become authoritative defaults.
+
+Reconciliation rule: Catalogue cryptography-standard references preserve publisher, edition, stable ID and adoption-status evidence without providing protocol or cryptographic procedures.
+
+# Integration
+
+```text
+verified publisher identity and controlled catalogue records
+   ↓
+cryptography
+   ↓
+standards catalogue and common consumers
+```
+
+Preserve original scoped source and exact evidence; identified, sourced, mapped, approved, and independently qualified are distinct.
+
+# Scalability
+
+No semantic limit is imposed on eligible cryptography work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `AuthorityUnverified`, `UnknownEdition`, `AmbiguousReference`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `authority_ref`, `standard_id`, `edition_ref`, `semantic_owner`, `reference_kind`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Two fictional publishers use identical reference title; retain both catalogue IDs and ambiguous selection, with no cryptographic operation or compliance finding.
+
+Case trace: [s01](../../../STANDARDS-ACCEPTANCE-172.md#s01).
+
+Apply [S01](../../../STANDARDS-ACCEPTANCE-172.md#s01) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

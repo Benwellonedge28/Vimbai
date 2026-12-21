@@ -22,3 +22,66 @@ Banking B1: a synthetic account statement scope, exact cutoff and separately qua
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 105: source-anchored implementation readiness
+
+# Ownership
+
+This file owns directional account reconciliation.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/banking/src/reconciliation.rs:249` (`pub fn create_reconciliation(`): Reconciliation source distinguishes two balances, adjustments and resulting difference in a dedicated entrypoint.
+
+Revision 56 source observation at 2187ba166dcc (blob b9069e381313379c5a0c090b40fb2b14f8782885): The design isolates reconciliation mathematics.
+Proposed qualified behavior: Prove starting balance plus qualified signed movements equals source end, and prove coverage separately. Show unmatched differences in original units; no tolerance implies approval.
+
+Reconciliation rule: Retain independent source amount references and exact original values for each side of reconciliation; equal totals do not establish corresponding source identities.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+directional account reconciliation
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic two reconciliation sides report equal 10-unit totals but unequal source record IDs; comparison remains unresolved rather than verified by equality.
+
+Proposed acceptance IDs LQX01, LQX02, LQX15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

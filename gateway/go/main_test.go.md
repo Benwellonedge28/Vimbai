@@ -19,3 +19,12 @@
 
 - B109-13-A: Health helper succeeds but candidate route suite not run remains unqualified.
 - B109-13-B: Synthetic read/write event mappings do not produce payment or external effects.
+
+
+## Implementation upgrade
+
+Extend status and event routing tests with owner outcome distinguishability, rather than treating a ready listener or recognised event label as proof the destination work succeeded.
+
+## Proposed acceptance (NotRun)
+
+Keep existing health and event type assertions. Add controlled backend absence and verify gateway listener remains live without qualifying dependency ready; a recognised event for an accepted draft still shows commitment unknown.

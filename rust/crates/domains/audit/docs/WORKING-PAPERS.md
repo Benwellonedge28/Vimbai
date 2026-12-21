@@ -25,3 +25,66 @@ If a durable effect may already exist, resolve its original operation and author
 Edit worksheet after review; approval verifies only the original version.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns private editable working paper revisions.
+
+# Does not own
+
+This file does not own independent Book access, external settlement or ledger effects outside its scope.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/audit/src/compliance.rs:272` (`pub fn version_history(`): The compliance service exposes version history separately from record creation and lineage queries.
+
+Revision 54 source observation at 2187ba166dcc (blob b03fbd7ca82c7ac414d55756b67811f36d83f526): The design treats working papers as separate Audit artifacts.
+Proposed protected behavior: Approval cites a frozen revision, concurrent edits make a successor, and sharing is unresolved until independent disclosure authorization is present.
+
+Reconciliation rule: A working paper's draft and approved edition retain their separate predecessor references and review timestamps; current edit cannot silently supersede an approved edition.
+
+# Integration
+
+```text
+authorized scoped source evidence
+   ↓
+private editable working paper revisions
+   ↓
+qualified assurance and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on evidence units or historical editions. Charge explicit resource budgets.
+
+# Determinism
+
+Freeze versioned assumptions, scope, units and stable ordering.
+
+# Resource safety
+
+Use bounded Safe Rust and do not hold mutation locks while waiting for other owners.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Bind scoped identity, typed measure and unit where relevant, exact source cut, schema version and distinct owner-proven receipts.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock paper revision 1 approved and revision 2 draft; list keeps both revisions and review qualification applies only to revision 1.
+
+Proposed acceptance IDs ASX04, ASX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

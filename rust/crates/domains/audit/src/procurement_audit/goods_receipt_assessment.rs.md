@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact goods receipt assessment evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [R](../../AUDIT-ACCEPTANCE-150.md#r) with this independently seeded, synthetic Audit assertion:
+
+Ten dispatched and seven independently accepted support seven receipts and three unresolved. Replaying the receipt does not increase seven. Audit writes no stock or journal.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

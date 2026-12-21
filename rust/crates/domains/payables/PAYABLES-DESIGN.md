@@ -3387,3 +3387,117 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 114 reconciliation.** Separate observation, cash match and obligation application; retain credit, original rate basis and exact compared cuts. See [depth review](../../../../review/BATCH-114-PURCHASE-PAYABLES-PACKET.md).
 
 **Batch 115 reconciliation.** A staff claim approval is not a liability or settlement; record exact observed and applied amounts separately. See [depth review](../../../../review/BATCH-115-PAYROLL-REIMBURSEMENT-PACKET.md).
+
+
+---
+
+## Candidate 99: source-anchored implementation readiness
+
+# Ownership
+
+This file owns cross-module design for claims, obligations and external repayment evidence. The original design below is preserved from the repository.
+
+# Does not own
+
+This file does not own upstream sources, grant issuance, journal durability, or independent settlement.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/payables/src/purchases_ledger.rs:217` (`pub fn creditor_account(`): The purchases ledger has a creditor-specific account projection separate from control-account summary.
+
+Revision 62 source observation at 2187ba166dcc (blob 9b6905bfca53564141d436069741dcbb293197af): Payables has separate purchases-ledger and expense paths.
+
+Proposed qualified behavior: Qualified payment due hinges on approved obligation and application, not custody or matching alone; preserve explicit discrepancy for USD 2.50 fixture.
+
+Revision 57 source observation at 2187ba166dcc (blob 9b6905bfca53564141d436069741dcbb293197af): The design separately describes creditor records, invoices, matching and settlement.
+
+Proposed qualified behavior: Bind approved supplier bill, received evidence and credit/payment allocation to exact revisions and scope; payment evidence is not application or posting.
+
+Revision 47 source observation at 2187ba166dcc (blob 9b6905bfca53564141d436069741dcbb293197af): Payables contains expenses and creditor ledger.
+
+Proposed protected behavior: Apply verified remittance only to named obligations under exact currency and immutable cut; paid label requires owner application.
+
+Revision 31 source observation at 2187ba166dcc (blob 9b6905bfca53564141d436069741dcbb293197af): The pinned purchases ledger supports projections and due planning; those are not proof of settlement.
+
+Proposed protected behavior: Protect supplier liability against duplicate purchase and vendor bill recognition. Apply external cash, supplier credit and advance consumption as different owner outcomes under the same currency and scope. Overpayment remains separately held for review and does not automatically trigger a refund or transfer.
+
+Revision 19, source observation at 2187ba166dcc (Git blob 9b6905bfca53564141d436069741dcbb293197af): The preserved design includes both expense claims and supplier purchases; current claim state alone is not a liability journal.
+
+Proposed protected behavior: Model approval, liability, external observation and applied settlement as independent events. For a USD60 claim with USD45 approved, recognize USD45, show USD45 owed after observing USD30 until it is validly allocated, then show USD15. Preserve declined USD15 and original artifacts. Reject overspend across parallel applications.
+
+Preserve existing behavior and public names unless separate migration evidence qualifies a change.
+
+Reconciliation rule: Preserve each creditor record and exact item identity at the chosen cut rather than merging by balance or label.
+
+# Integration
+
+```text
+scoped owner evidence
+   ↓
+rust/crates/domains/payables/PAYABLES-DESIGN.md
+   ↓
+authorized consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible records or exact quantity precision. Bound working sets by explicit per-scope budgets.
+
+# Determinism
+
+Freeze policy and evidence versions; order scoped effects by stable identity.
+
+# Resource safety
+
+Use Safe Rust and native concurrency in the implementation. Do not keep database locks during external lookups.
+
+# Errors
+
+Refusal, stale revision, conflict and unknown outcome have separate meanings.
+
+# Serialization
+
+Encode scoped order or job identities, exact quantities and units, source versions and independent owner receipts.
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+Protected representation: Link original bill, recognition receipt, observed payment or credit and immutable scoped allocation ID, with exact outstanding balance readback.
+
+Protected representation: Use immutable source IDs, linked per-line decision evidence, noncustodial settlement receipts, and typed obligation kind. Existing expense-summary total remains page-scoped.
+
+Keep typed scope, exact values and immutable evidence identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Read two creditor account histories with equal sums but different item IDs and currencies; retain separate histories and no inferred correspondence.
+
+Proposed acceptance IDs PMX03, PMX12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IRX02, IRX05, IRX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OS06, OS08, OS09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs PO04, PO07, PO08, PO09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs PR07, PR08, PR09, PR10, PR11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Keep compatibility tests passing. Proposed cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+### Revision 81: Supplier matching and settlement application
+
+**Status:** proposed; SP81 acceptance cases NotRun.
+
+- Match independently identified supplier invoice, active contract/order, accepted quantities and required inspection before qualifying precise portions. For ten units at USD 2 with seven accepted, qualify USD 14 and retain USD 6 discrepancy. A received but quarantined item is not eligible. An authorized exception changes only the explicit allowed amount and never edits physical receipt evidence.
+- Separate payable creation, budget reservations, holds, internal authorized proposal, observed settlement, verified cash, discount, withholding, application and ledger posting. Hold release requires current independently authorized evidence and does not release unrelated amounts. No module initiates payment. Closing USD 100 with USD 85 cash, USD 5 discount and USD 10 withholding requires each authorized independent component and one conserved native application.
+- Enforce original operation digest plus both source and obligation capacity at commit, saving exact outcome with application. Read-only previews are explicitly non-mutating. Resolve lost replies by original reference; reversal relies on independent authoritative evidence. Preserve legacy running balances as historical compatibility views, and verify source scope on migration and rebuild. Missing or unknown evidence must not appear as a paid or zero residual state.
+
+## Rev159: Payables file-level implementation readiness
+
+The pinned map contains 1,179 Rust paths. This overlay adds the remaining 1,104 colocated contracts and preserves original source and design content. [Acceptance and compatibility](PAYABLES-ACCEPTANCE-159.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

@@ -44,4 +44,6 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact funding assessment evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [P04](../../../pensions/PENSIONS-ACCEPTANCE-164.md#p04) with an isolated fixture for this Audit assertion. This replaces the prior inventory-count example, which did not test this responsibility.
+
+At one pension scheme and cutoff, use USD1,000 qualified opening assets, zero observed return, USD25 expected return, no flows, and a separately supplied same-edition obligation of USD1,250. Verify actual assets remain USD1,000 and the comparison shows a USD250 funding gap. On missing actual-return evidence, return Incomplete rather than substituting zero or USD25. Evidence from another scheme or cutoff does not qualify. Audit changes no assets, obligations, benefits or postings.

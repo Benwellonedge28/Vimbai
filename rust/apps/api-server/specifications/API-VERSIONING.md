@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Negotiating incompatible feature set yields zero effects.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Pin request and response projections to negotiated version, preserving original meanings across unknown optional fields; a retired version must not silently reinterpret a pending result as final.
+
+## Proposed acceptance (NotRun)
+
+Negotiate V1 and send a pending response from common internal owner state. If V1 is retired before continuation, reject version explicitly instead of rendering a final V2-looking result.

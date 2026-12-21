@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-22-A: Root passes but expected authorization dependency unavailable: protected traffic not ready.
 - B108-22-B: Rendered exposure inventory must match approved scope before activation.
+
+
+## Implementation upgrade
+
+Gateway readiness probe, desired replica count and HPA policy express different evidence.
+
+## Proposed acceptance (NotRun)
+
+Render three replicas with valid probe declarations and mock one ready Pod; report observed one readiness separately rather than three because desired replicas are three.

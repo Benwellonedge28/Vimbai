@@ -11,3 +11,89 @@ The file identity and existing path are verified from the pinned Git tree; the a
 **Acceptance (NotRun):** Select the qualified and failed/unavailable case in the assigned profile. Before marking this file ready, record the precise callable/command, required input, unchanged legacy output, and independently observed effect or no-effect.
 
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
+
+
+---
+
+## Candidate 110: source-anchored implementation readiness
+
+# Ownership
+
+This file owns verification fixture and assertions in [`rust/apps/api-server/tests/parity/project-accounting-service@@project-accounting-wip.json`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/parity/project-accounting-service@@project-accounting-wip.json). Start at the pinned review anchor **first non-blank line; semantic anchor review needed**, line 1; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own production behavior, rollout authorization, or a guarantee beyond its exercised fixture.
+
+# Invariants
+
+Observed pinned source `rust/apps/api-server/tests/parity/project-accounting-service@@project-accounting-wip.json:15` (`"pending_revenue": 4000.0`): The fixed preview includes pending revenue 4000 for project p-1.
+
+Separate accepted input, owner result and projected status; keep existing reader/adapter compatibility. File-specific preservation: Preserve route/status behavior and exact payload; verify direct/proxy equivalence and independent owner receipt.
+
+Reconciliation rule: Preserve pending revenue as a separate result from recognized revenue and require independent owner evidence before reporting actuals.
+
+# Integration
+
+```text
+provider input or owner evidence
+   ↓
+rust/apps/api-server/tests/parity/project-accounting-service@@project-accounting-wip.json
+   ↓
+qualified view or downstream adapter
+```
+
+# Scalability
+
+No semantic limit is imposed on provider result size or supported workload cardinality by this design. Existing limits remain visible compatibility behavior; meter window, output, and retry work explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Canonicalize fixture ordering and clock inputs; concurrent assertions must not depend on scheduling order.
+
+# Resource safety
+
+Bound fixture construction, isolation and expected owner readback; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Distinguish unavailable provider, unsupported shape, incomplete data and an explicit refusal.
+
+# Serialization
+
+Use test-only data and deterministic fixture encoding; do not change production serialization.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Two fixture items show 4000 pending and 5000 recognized; assert both labels retained and no posting receipt inferred.
+
+A missing fixture is NotRun or Blocked, never a passing test. Compare unchanged legacy output with an unavailable provider or incomplete cut; verify no false success. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+# F0546 · rust/apps/api-server/tests/parity/project-accounting-service@@project-accounting-wip.json
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/parity/project-accounting-service@@project-accounting-wip.json) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/parity/project-accounting-service@@project-accounting-wip.json.md)
+
+Source Git blob: 7fc081b90df81b6f9bdbfbe73a329b2b21e7d9b3. Companion SHA-256: 822ff6019d56037adb137aefc8141b61b2674d6d1d2b129b60ec13446cb02fce.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/Cargo.toml): vimbai_api. Review type: test. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [first non-blank line; semantic anchor review needed, L1](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/parity/project-accounting-service@@project-accounting-wip.json#L1)
+
+### Implementation boundary
+
+**Preserve:** Preserve route/status behavior and exact payload; verify direct/proxy equivalence and independent owner receipt.
+
+**View and provider compatibility:** Treat the descriptor/alias as a view or routing hint, not authority. Exercise unchanged legacy route, hidden unsupported action, current authorized scope and wrong-profile denial.
+
+**Evidence required:** Freeze the observed or intended assertion, fixture seed, candidate and target profile. Compare both the baseline and changed results; an expected refusal requires a no-effect owner check when applicable.
+
+[Shared Books contract](../../../../crates/platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

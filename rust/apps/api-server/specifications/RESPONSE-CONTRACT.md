@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 A timeout cannot become terminal success.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+A confirmed owner outcome can coexist with an incomplete response projection; preserve both without exposing unavailable fields or turning response repair into a repeated owner operation.
+
+## Proposed acceptance (NotRun)
+
+Inert owner returns a receipt for the original record while one optional report component is unavailable. Response carries exact receipt plus partial coverage; restoring the component updates only the projection and owner invocations remain one.

@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-16-A: Receipt capture shows staged/inbox without posting
 - B107-16-B: Late B1 refresh cannot replace B2
+
+
+## Implementation upgrade
+
+Keep captured and reviewed rows distinct from independently confirmed posting; the refresh status of pending offline counts is separate from the inbox read and cannot label unavailable counts zero.
+
+## Proposed acceptance (NotRun)
+
+A successful B1 inbox response returns three staged rows while pending-count lookup fails. Show those rows as staged with pending counts unavailable, not zero. A later count result of zero may be labelled zero only for the still-current Book and refresh generation.

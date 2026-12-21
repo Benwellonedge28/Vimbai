@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact inventory condition evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [F](../../../inventory/INVENTORY-ACCEPTANCE-160.md#f) with this independently seeded, synthetic Audit assertion:
+
+Observation for a recalled lot and its linked descendant returns held; a matching product label on a separate lot remains independent. Do not lift hold or issue stock.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

@@ -104,3 +104,64 @@ Gross and parts plus journal receipt.
 ### Testing
 
 **Proposed; NotRun.** Lose original reply; one verified USD30 expense only.
+
+
+---
+
+## Candidate 112: planned canonical flat-root migration design
+
+# Ownership
+
+This file owns the proposed Accounting contract for `src/expenses/mod.rs`, listed in the [pinned design](../ACCOUNTING-DESIGN.md). Coordinate capture, qualification and linked posting; separate independently observed payment, tax, reimbursement and accounting.
+
+No implementation file exists at the verified revision. [expenses.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/accounting/src/expenses.rs): The expense creator builds a receipt and its journal lines, using atomic posting with receipt on capable stores; the compatibility path writes journal first and links the expense record afterwards.
+
+Future planned module rust/crates/domains/accounting/src/expenses/mod.rs represented here in existing flat source companion; no parallel root or runtime migration. [Pinned master](../ACCOUNTING-DESIGN.md) line 1149.
+
+# Does not own
+
+This file does not own source-domain facts, exact-money types (Common), arithmetic primitives (Calculations), authoritative posting or receipts (Ledger Core and Ledger Services), transport, tenant permissions or database durability.
+
+# Invariants
+
+Accept the authorized Book scope and a versioned command or query carrying the applicable subset of `ExpenseId, ExpenseRevision, ServiceDate, Money, AllocationRevision`. Coordinate capture, qualification and linked posting; separate independently observed payment, tax, reimbursement and accounting. Exhibit the source cut and policy revision in the result. For journal-producing behavior, return a typed intent or the verified original outcome; projection-only behavior produces no financial mutation. Preserve the flat module and existing routes until parity is demonstrated. At cutover, only one Rust module root implements each path family.
+
+Reconciliation rule: The expense composition facade separates recorded cost observation, classification and independently confirmed accounting effect. Exact direct child designs: `adjustments.rs.md`, `allocation.rs.md`, `capital_or_revenue.rs.md`, `classification.rs.md`, `recognition.rs.md`, `reimbursement.rs.md`.
+
+# Integration
+
+```text
+Approved expense or reimbursement facts
+   ↓
+Accounting expenses/mod
+   ↓
+Accounting expense intent or exception review
+```
+
+Bind Book scope, operation or query key and source revision before eligibility checks. Only Ledger Services may supply durable posting confirmation; absence keeps the state unresolved.
+
+# Scalability
+
+No semantic limit is imposed on the number of Books, source records or evidence revisions. Process ordered pages at a fixed cut; if the configured work budget is exhausted return a continuation, never a final partial result.
+
+# Determinism
+
+For `expenses/mod`, identical scope, applicable typed inputs, source cut and policy produce identical decisions. Use effective-date order with stable source ID as tie-break where policy permits; unresolved ambiguity is a conflict. Do not use wall-clock or delivery order as policy.
+
+# Resource safety
+
+Use safe Rust. Bound queued work and per-page allocations by configured budgets and make cancellation resumable at the last completed boundary. If interruption follows submission, reconcile the original outcome before retrying.
+
+# Errors
+
+Keep these domain conditions distinguishable: Missing allocation inputs; obsolete chart mapping; unverified settlement. Reject invalid input and scope mismatch without any side effect. Mark conflicts non-retryable until revision resolution, and preserve the original operation ID on uncertain outcomes.
+
+# Serialization
+
+For persisted own-state and interoperable results use an explicitly versioned schema for the applicable fields `ExpenseId, ExpenseRevision, ServiceDate, Money, AllocationRevision`. Encode exact amounts using Common representations, preserve unit identity and the distinction between zero, absent and unsupported; never downcast to binary floating point or change legacy wire fields in place.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic draft expense E1 with classification C1 and no journal receipt remains draft, preserve exact revision and no financial effect.
+
+Use the [ACC104-03 acceptance case](../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-03) for the end-to-end boundary. Add module-level checks for this specific rule: Coordinate capture, qualification and linked posting; separate independently observed payment, tax, reimbursement and accounting. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.

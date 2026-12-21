@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Budget.fromJson accepts typed BudgetItem instances and maps but falls back to the current clock for absent periods and USD for absent currency. Preserve those convenience defaults only in a compatibility view; a qualified budget must require explicitly declared dates and unit and must not silently discard malformed items from an otherwise qualified revision.
+
+## Proposed acceptance (NotRun)
+
+Decode equivalent typed and map line representations for a fixed dated EUR budget with exact amount 9.000001; require equivalent normalized values. Remove currency or add a malformed item and require partial or invalid qualification; repeat under two injected dates and prove absent date does not become an asserted budget period.

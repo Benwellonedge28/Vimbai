@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Preserve self-reference scope for the project-local workspace separately from the app's top-level workspace.
+
+## Proposed acceptance (NotRun)
+
+Parse the project-local XML and assert its self reference resolves against the parent project. Resolve it against app workspace instead and flag scope mismatch.

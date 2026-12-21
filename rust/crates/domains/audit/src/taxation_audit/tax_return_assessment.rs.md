@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In the tax return assessment projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.
+**Proposed; NotRun.** Extend [E](../../../taxation/TAXATION-ACCEPTANCE-162.md#e) with this independently seeded, synthetic Audit assertion:
+
+Schema pass and transport ACK qualify acknowledged only. R0 acceptance cannot qualify R1; a matching owner acceptance changes only the assessed filing status, not payment or posting.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In the tax return assessment projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.

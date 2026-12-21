@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact fair value assessment evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [D139-C](../../../investment/INVESTMENT-ACCEPTANCE-139.md#d139-c) with this independently seeded, synthetic Audit assertion:
+
+At fixed cutoff qualify USD110 closing value only when independently linked to the exact holding and currency. A legacy fixed sample, USD110 from another cut, or missing close cannot qualify.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

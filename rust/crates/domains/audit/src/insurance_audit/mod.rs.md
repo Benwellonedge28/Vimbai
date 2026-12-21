@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In a synthetic composition fixture, import each previously qualified child (`actuarial_evidence_reference.rs`, `claims_completeness.rs`, `claims_existence.rs`, `claims_settlement_assessment.rs`, `insurance_conclusion.rs`, `insurance_disclosure_assessment.rs`, `insurance_population.rs`, `policy_existence.rs`, `premium_completeness.rs`, `premium_recognition_assessment.rs`, `reinsurance_assessment.rs`, `reserve_assessment.rs`, `underwriting_control_assessment.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.
+**Proposed; NotRun.** Extend [I08](../../../insurance/INSURANCE-ACCEPTANCE-164.md#i08) with this independently seeded, synthetic Audit assertion:
+
+Compose policy, claim and settlement observations preserving each child identity. Resuming after a lost decision reply returns one scoped result, not a duplicate or owner effect.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In a synthetic composition fixture, import each previously qualified child (`actuarial_evidence_reference.rs`, `claims_completeness.rs`, `claims_existence.rs`, `claims_settlement_assessment.rs`, `insurance_conclusion.rs`, `insurance_disclosure_assessment.rs`, `insurance_population.rs`, `policy_existence.rs`, `premium_completeness.rs`, `premium_recognition_assessment.rs`, `reinsurance_assessment.rs`, `reserve_assessment.rs`, `underwriting_control_assessment.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.

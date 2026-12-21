@@ -86,3 +86,66 @@ Version amount, currency, unit, snapshot and provenance separately from compatib
 ### Testing
 
 **Proposed; NotRun.** An opening USD100 with missing current measurement stays USD100 in legacy display with no reported gain; qualified projection is incomplete. An independently supplied current USD100 yields verified zero change in the projection, not a posted journal.
+
+
+## Reconciled future split — documentation only (NotRun)
+
+Pinned active flat source `rust/crates/domains/assets/src/investment_property.rs` remains sole present module. No source relocation or parallel module is authorized. Preserve existing exports and all predecessor bytes.
+
+Exact plan: [rust/crates/domains/assets/ASSETS-DESIGN.md:489](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/assets/ASSETS-DESIGN.md#L489).
+
+Keep property classification, source edition, supplied measurement and custody/title references independently.
+
+Exact verified immediate companions: `rust/crates/domains/assets/src/investment_property/classification.rs.md`, `rust/crates/domains/assets/src/investment_property/cost_model.rs.md`, `rust/crates/domains/assets/src/investment_property/derecognition.rs.md`, `rust/crates/domains/assets/src/investment_property/fair_value_model.rs.md`, `rust/crates/domains/assets/src/investment_property/mixed_use.rs.md`, `rust/crates/domains/assets/src/investment_property/recognition.rs.md`, `rust/crates/domains/assets/src/investment_property/subsequent_measurement.rs.md`, `rust/crates/domains/assets/src/investment_property/transfers.rs.md`.
+
+Original acceptance trace: `rust/crates/domains/assets/ASSETS-ACCEPTANCE-171.md#a01`. Proposed isolated acceptance (NotRun): Two toy property records share address label but distinct asset IDs and mixed-use classification editions, one lacks source evidence. Reader preserves distinction without recognizing a new property.
+
+## Preserved archived future-split contract (NotRun)
+
+### Ownership
+
+This file owns the investment property module surface contract for Assets `investment_property`. The planned target `src/investment_property/mod.rs` appears in the [pinned master](../ASSETS-DESIGN.md) at source line 489.
+
+### Does not own
+
+This file does not own Inventory movements, biological processes, equipment control, payment execution, Accounting recognition or ledger posting.
+
+### Invariants
+
+Class, physical custody, economic ownership and recording scope are distinct. Use stable IDs and sourced classification; a reference or possession alone does not establish title. Expose the mapped local interfaces: `classification.rs`, `cost_model.rs`, `derecognition.rs`, `fair_value_model.rs`, `mixed_use.rs`, `recognition.rs`, `subsequent_measurement.rs`, `transfers.rs`. Importing the module commits nothing and changes no authority. Keep the [existing flat module](investment_property.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+authorized asset purchase or ownership evidence
+   ↓
+investment property module surface
+   ↓
+asset register and measurement intake
+```
+
+Preserve original scoped source and exact evidence; proposed, registered, measured, recognized, settled, and independently posted are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible investment property module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `OwnershipUnverified`, `ClassUnsupported`, `ScopeMismatch`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `asset_id`, `component_id`, `ownership_ref`, `class_edition`, `use_start`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [A01](../ASSETS-ACCEPTANCE-171.md#a01) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

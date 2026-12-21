@@ -18,3 +18,68 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Read-only identity cannot submit a write.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/apps/api-server/API-SERVER-DESIGN.md:4497](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/apps/api-server/API-SERVER-DESIGN.md#L4497).
+
+Observed source: The pinned master lists a separate normative Authorization Binding specification; existing scope binds owner decision references instead of establishing authority via a display result.
+
+Required boundary: A descriptive owner-decision record preserves revision, opaque scope reference and independently supplied decision/outcome grade; the specification is not itself an authorization decision.
+
+**File-specific proposed acceptance (NotRun):** Compare inert decision descriptors D1 and D2 with different fictional scope labels and supplied grades Unknown and NotRun, preserve distinct refs and grades without checking rights or granting access.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns protected owner permission handoff.
+
+## Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+## Invariants
+
+Revision 51 source observation at 2187ba166dcc (blob 45893fb9163341b8a8f8c44b57c4cb387c2df97d): Authorization specification is separate from authentication.
+Proposed readiness behavior: Bind effect and current scope revisions; deny unresolved required obligations before effect.
+
+## Integration
+
+```text
+authenticated scoped requests and runtime capability evidence
+   ↓
+protected owner permission handoff
+   ↓
+authorized application and effect owners
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible routes, scoped requests or supported versions. Enforce scoped resource budgets.
+
+## Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+## Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+## Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+## Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+## Testing
+
+Proposed acceptance IDs GW03, GW07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

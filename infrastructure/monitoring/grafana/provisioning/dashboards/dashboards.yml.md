@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md).
+
+
+## Implementation upgrade
+
+Provisioned dashboard directory is only a discovery source, never proof dashboard loaded.
+
+## Proposed acceptance (NotRun)
+
+Use temporary mounted fixture with one valid dashboard then an empty mount; retain exact missing dashboard diagnostic without creating a replacement dashboard.

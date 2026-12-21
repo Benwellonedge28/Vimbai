@@ -27,3 +27,96 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../rev
 
 - B104-30-A: Checklist and calculation successes with no artifact receipt leave report unpublished.
 - B104-30-B: Changing one input revision invalidates cached computation evidence even when the rounded output is identical.
+
+
+# Ownership
+
+This file owns declared module wiring and exports in [`rust/crates/calculations/reporting/src/lib.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/calculations/reporting/src/lib.rs). Start at the pinned review anchor **mod analysis**, line 6; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own the business, storage, policy, or arithmetic guarantees delegated to its children. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+# Invariants
+
+Revision 54 source observation at 2187ba166dcc (blob d44c243e2b413fed5e0630036d0ed3589c77b0e3): The crate exposes ESG and XBRL separately as JSON calculation entry points.
+
+Proposed protected behavior: Version result kinds and source semantics at the boundary instead of routing calculations as published assets.
+
+Do not infer posting, payment, ownership or completeness from equal values or a convenience status. File-specific preservation: Separate input, artifact, approval, publication and delivery. Require comparable owner cuts and currency.
+
+Observed pinned source (line 45, `documents::generate_batch(payload)`): The public batch generation adapter delegates directly to the calculations documents module, returning a Result value.
+
+Reconciliation rule: A report batch result describes generation output only; maintain distinct input-item references and prevent that result from asserting scheduled delivery or durable storage.
+
+# Integration
+
+```text
+typed financial facts and owner receipts
+   ↓
+rust/crates/calculations/reporting/src/lib.rs
+   ↓
+authorized domain or financial reader
+```
+
+# Scalability
+
+No semantic limit is imposed on record count, amount precision or legitimate financial activity by this design. Existing limits remain visible compatibility behavior; meter calculation work and evidence materialization explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Pin provider/config selection and registration ordering; reject ambiguity before exposing the composition.
+
+# Resource safety
+
+Bound dependency setup and startup cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Reject unknown currency, incomplete basis and unsupported conversion instead of substituting zero or a fixed rate.
+
+# Serialization
+
+Bind scoped identity, typed measure and unit where relevant, exact source cut, schema version and distinct owner-proven receipts.
+
+Expose delegated versioned types; do not create a second serialization authority.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Supply a synthetic batch with two distinct request IDs sharing a title; expect separate generation results with those IDs and no delivered or stored status inferred from successful calculation.
+
+Proposed acceptance IDs ASX10, ASX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Check module exposure, missing/ambiguous dependency refusal, and supported provider composition. Test exact values, an absent or invalid basis, and independent readback of any authoritative effect. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+---
+
+## F0809 · rust/crates/calculations/reporting/src/lib.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/calculations/reporting/src/lib.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/calculations/reporting/src/lib.rs.md)
+
+Source Git blob: d44c243e2b413fed5e0630036d0ed3589c77b0e3. Companion SHA-256: b66aea086258d7da3919cfe129f27af692f9a9eae44eecee83802df4cbe0d84e.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/calculations/reporting/Cargo.toml): vimbai_reporting. Review type: module or composition root. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [mod analysis, L6](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/calculations/reporting/src/lib.rs#L6)
+- [mod annual, L7](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/calculations/reporting/src/lib.rs#L7)
+- [mod documents, L8](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/calculations/reporting/src/lib.rs#L8)
+
+### Implementation boundary
+
+**Preserve:** Separate input, artifact, approval, publication and delivery. Require comparable owner cuts and currency.
+
+**Owner financial behavior:** Keep typed encodings, owner results and pure rules consumer-independent. Verify registered action and scope instead of adding a Book-name branch.
+
+**Evidence required:** Compare exact source cut and independent owner evidence; missing coverage is explicit. Verify stored artifact and current disclosure separately from generation or job signals.
+
+[Shared Books contract](../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

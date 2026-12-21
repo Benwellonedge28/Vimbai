@@ -18,3 +18,72 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3527. Pinned maintenance master lists docs/planning/scheduling.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Use defined calendar and effective trigger ID; worker retry returns same scheduling result and never marks equipment maintenance complete.
+
+Proposed acceptance (NotRun): An office printer appointment is resubmitted after missing response; keep original schedule key and don't mark actual service complete.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns maintenance due occurrences.
+
+#### Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 91d87490fe7c2ba2ec0f1a02883b0923a19c76c7): Scheduling has a separate plan document.
+
+Proposed qualified behavior: Use defined calendar and effective trigger ID; worker retry returns same scheduling result and never marks equipment maintenance complete.
+
+Revision 52 source observation at 2187ba166dcc (blob 91d87490fe7c2ba2ec0f1a02883b0923a19c76c7): Scheduling design is separate from work orders.
+Proposed readiness behavior: Pin equipment, plan and meter generation; deterministic occurrence ID prevents duplicated candidate on re-read.
+
+#### Integration
+
+```text
+authorized operational facts and source evidence
+   ↓
+maintenance due occurrences
+   ↓
+qualified operation, costing and accounting owners
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible lots, equipment, jobs or measured outputs. Enforce scoped resource budgets.
+
+#### Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+#### Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+#### Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+#### Testing
+
+Proposed acceptance IDs ASR02, ASR13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

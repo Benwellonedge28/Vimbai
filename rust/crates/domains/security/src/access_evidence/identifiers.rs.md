@@ -19,3 +19,95 @@ ApprovalIdentityMismatch prevents attribution. Distinguish operation failure fro
 ## Acceptance fixture TRUST12-007-A1
 
 Use proof under other proposal reference: refuse. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/security/src/access_evidence/identifiers.rs:6](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/security/src/access_evidence/identifiers.rs#L6).
+
+Observed source: The pinned approval scope is explicitly named as a type rather than a display-label string alone.
+
+Required boundary: An approval identifier summary preserves opaque Book, policy and archive reference identities separately; matching display names across scopes do not merge evidence or confer authority.
+
+**File-specific proposed acceptance (NotRun):** Two inert approval descriptors share archive display label but different Book and policy reference IDs. Keep separate entries and no cross-scope content.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/crates/domains/security/src/access_evidence/identifiers.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/access_evidence/identifiers.rs). Start at the pinned review anchor **struct ApprovalScope**, line 6; an anchor is not a verified runtime effect.
+
+## Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+## Invariants
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+## Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/access_evidence/identifiers.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+## Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+## Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+## Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+## Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+## Serialization
+
+Persist only required policy/actor references; do not encode raw credentials or infer scope from labels.
+
+## Testing
+
+Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+
+
+
+---
+
+## F1080 · rust/crates/domains/security/src/access_evidence/identifiers.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/access_evidence/identifiers.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/access_evidence/identifiers.rs.md)
+
+Source Git blob: c6d6f67779d6bca917e61c9d268b28cde00bbf3c. Companion SHA-256: 1aee959d784092365e84d272fd606bd728b5f5a71fa3ec7cd28d43229df9b721.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: source module. Static source verified; runtime NotRun.
+
+#### Review anchors
+
+- [struct ApprovalScope, L6](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/access_evidence/identifiers.rs#L6)
+- [fn require_signed_scope, L13](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/access_evidence/identifiers.rs#L13)
+
+#### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

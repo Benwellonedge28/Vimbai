@@ -20,3 +20,66 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Active plan cannot authorize another Book's export.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+---
+
+## Candidate 107: source-anchored implementation readiness
+
+# Ownership
+
+This file owns integration commercial policy handoff.
+
+# Does not own
+
+This file does not own identity authentication, actor permissions, custody or authoritative posting.
+
+# Invariants
+
+Observed pinned source `rust/crates/platform/integrations/src/lib.rs:7` (`pub mod graphql;`): The integration facade declaration exposes protocol code independently of commercial record owners.
+
+Revision 39 source observation at 2187ba166dcc (blob 56b8601675baa2faa6a175ddc476eb56bf24a0b2): Repository carries an integration monetization design separate from the implementation.
+Proposed protected behavior: Verify remote service eligibility at the effect boundary; suspended managed integration retains historical configuration and pending local draft.
+
+Reconciliation rule: A connector configuration view preserves protocol identity and external commercial-status evidence separately; declared protocol cannot imply subscription or billing outcome.
+
+# Integration
+
+```text
+authorized commercial entitlements and capability resolution
+   ↓
+scoped entitlement and capability resolution
+   ↓
+authorized Book, service and domain consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on Book profiles, plan revisions or capability registrations. Use explicit memory and work budgets.
+
+# Determinism
+
+Freeze effective and recorded cuts, units, source versions and stable ordering.
+
+# Resource safety
+
+Use bounded native Safe Rust concurrency and no external waits under write locks.
+
+# Errors
+
+Distinguish unknown effect, stale revision, conflicting operation key, incomplete evidence and refusal.
+
+# Serialization
+
+Versioned scoped IDs and effective/revision cuts. Preserve exact decimal strings with their currency or time unit, and explicit missing and withheld states where applicable.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock integration declaration P with unknown commercial metadata; retain P configuration and qualify subscription evidence as unavailable.
+
+Proposed acceptance IDs ME02, ME07, ME10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

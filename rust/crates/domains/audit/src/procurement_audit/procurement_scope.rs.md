@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact procurement scope evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [A](../../AUDIT-ACCEPTANCE-150.md#a) with this independently seeded, synthetic Audit assertion:
+
+The same tender label appears in E1 and E2. E2 evidence cannot populate E1; a later E1 scope revision retains original cut and source identity.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

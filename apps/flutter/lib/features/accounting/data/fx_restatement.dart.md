@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-23-A: Qualified receipt marks committed restatement only
 - B107-23-B: Positive count and no ID remain Unknown; resolve exact original ID
+
+
+## Implementation upgrade
+
+The pinned ForeignDocument decoder currently does not pass outstanding amounts to the constructor, so its historical fallback uses gross units and carried amount. Keep that fallback only as an explicitly unqualified compatibility view; a restatement request must use the exact owner-supplied outstanding amount, including qualified zero, and retain separate sign for bills. Missing outstanding evidence must not revalue gross exposure.
+
+## Proposed acceptance (NotRun)
+
+Decode a gross foreign bill with units 100 and carried 80 plus authorized outstanding units 25 and carried 20. Under closing rate 0.9, assert request amounts are -25 and -20 and modeled change -2.5, not gross-based -10. Decode fully settled outstanding zero and exclude it from the eligible exposure; omit the fields and assert the legacy view can display gross values without enabling a restatement.

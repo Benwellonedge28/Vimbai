@@ -3953,3 +3953,108 @@ Preserve the fundamental institutional separation:
 | Intelligence | What patterns, problems and improvements can be identified? |
 
 Vimbai Compliance shall become a universal, continuous, evidence-based regulatory and institutional compliance infrastructure, scalable from individuals using offline mobile devices to sovereign governments and international organisations, without duplicating Ledger Core, Accounting, Audit, Risk, Security or any other authoritative Vimbai crate.
+
+
+---
+
+## Candidate 108: source-anchored implementation readiness
+
+# Ownership
+
+This file owns obligation, control and privacy evidence ownership.
+
+# Does not own
+
+This file does not own execution in neighboring domains, external certification or publication authorization.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/compliance/src/regulation.rs:152` (`let settled = if STATUSES.contains(&asked.as_str()) {`): An unrecognized regulation state retains the old state while the function continues to the update with a reviewed date.
+
+Revision 69 source evidence: Pinned source rust/crates/domains/compliance/COMPLIANCE-DESIGN.md (blob 8d02060bea226c5938bbefd021d81c1bbda13c3d): The master distinguishes applicability outcomes and regulator acknowledgement from acceptance; four principal legacy implementation modules are present.
+
+Required behavior: Extend through qualified scoped evidence while preserving legacy behavior and ownership of independent Audit outcomes.
+
+Revision 54 source observation at 2187ba166dcc (blob 8d02060bea226c5938bbefd021d81c1bbda13c3d): The design is rooted in the Compliance domain rather than Audit or Security.
+
+Proposed protected behavior: Bind each control result to rule, scope, period and evidence versions; no dashboard percentage establishes regulatory acceptance.
+
+Revision 48 source observation at 2187ba166dcc (blob 8d02060bea226c5938bbefd021d81c1bbda13c3d): Compliance hosts risks, regulation, privacy and SOX compatibility modules.
+
+Proposed protected behavior: Require sourced policy effectiveness and independent outcomes; only disposition tied to actual evidence qualifies attestations.
+
+Revision 27 source observation at 2187ba166dcc (blob 8d02060bea226c5938bbefd021d81c1bbda13c3d): The pinned implementation exposes local compliance statuses, control tests and privacy records.
+Proposed protected behavior: Treat obligations, controls, investigations, assertions and external approvals as separate evidence. Require an effective approved policy and independently verified test or action before promoting compliance, privacy completion or consent. No claim about current legal requirements is made by this design.
+
+Reconciliation rule: Separate legacy update compatibility from a qualified review record: unknown submitted status cannot mark the existing review as freshly completed without supplied review evidence and valid vocabulary.
+
+# Integration
+
+```text
+authorized evidence owner
+   ↓
+scoped audit or compliance component
+   ↓
+authorized reviewer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible population or record counts. Apply explicit per-scope resource budgets.
+
+# Determinism
+
+Freeze evidence cut and procedure versions and sort by stable identity.
+
+# Resource safety
+
+Use Safe Rust with bounded native concurrency. Remove staged copies only in accordance with retention policy.
+
+# Errors
+
+Distinguish invalid, incomplete, refused, conflict and unknown.
+
+# Serialization
+
+Bind scoped identity, typed measure and unit where relevant, exact source cut, schema version and distinct owner-proven receipts.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+Snapshot policy version, effective date, subject scope and named authority; retain exact evidence cut and disposition per action.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Submit synthetic state "unknown" on a record last reviewed on date D1 with purported date D2. The qualified view preserves D1 and records the refused attempt separately.
+
+Proposed acceptance IDs ASX07, ASX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs TC01, TC03, TC10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs AU08, AU09, AU10, AU12, AU13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+EC69-09 (NotRun): An applicability rule expects turnover and legal entity class, but one is missing. Expected: State pending instead of not applicable. Conflicting qualified sources remain conflicting until approved review. EC69-11 (NotRun): A test plan produced an empty sample and another encounters one failed item in a valid sample. Expected: Empty remains inconclusive/NotRun as appropriate. A failed tested item retains evidence and does not imply system-wide violation automatically. EC69-13 (NotRun): A reporting package goes from approved to queued, transmitted, acknowledged, and externally accepted. Expected: Emit only the latest supported stage per attempt and retain each observation. An ACK alone cannot claim filing acceptance.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+### Revision 69: Recovery evidence
+
+Pinned source rust/crates/domains/compliance/COMPLIANCE-DESIGN.md (blob 8d02060bea226c5938bbefd021d81c1bbda13c3d): The master distinguishes applicability outcomes and regulator acknowledgement from acceptance; four principal legacy implementation modules are present.
+
+Proposed: Extend through qualified scoped evidence while preserving legacy behavior and ownership of independent Audit outcomes.
+
+Acceptance: EC69-09 (NotRun): An applicability rule expects turnover and legal entity class, but one is missing. Expected: State pending instead of not applicable. Conflicting qualified sources remain conflicting until approved review. EC69-11 (NotRun): A test plan produced an empty sample and another encounters one failed item in a valid sample. Expected: Empty remains inconclusive/NotRun as appropriate. A failed tested item retains evidence and does not imply system-wide violation automatically. EC69-13 (NotRun): A reporting package goes from approved to queued, transmitted, acknowledged, and externally accepted. Expected: Emit only the latest supported stage per attempt and retain each observation. An ACK alone cannot claim filing acceptance.
+
+### Revision 69: Applicability, control testing and submission protocol
+
+**Typed assessment.** Resolve applicability against exact authority, entity, obligation/version, effective and recorded cuts, and fact scope. Return applicable, not applicable, conditional, exempt, pending, conflicting or review-required with human-readable rationale. Do not infer legal waiver from internal management approval. Scope a run by control version, criteria, population version and evidence cut; return NotRun for no execution and Inconclusive for insufficient evidence, including an empty sample with no test coverage. The legacy SOX response remains compatible; a separate qualified interface must not interpret that legacy status as effectiveness. Require observed retest evidence and qualified closure approval after remediation.
+
+**External outcome.** Use a stable operation ID per scoped original package and immutable digest. Keep Prepared, Validated, Approved, Queued, Transmitted, Acknowledged and Accepted/Rejected independent. Losing a reply leaves outcome unknown until original authority receipt reconciliation; do not create duplicate filings from timeout. A corrected package is a newly linked version with independent approval and never rewrites prior evidence.
+
+**Verification and disclosure.** Bind assessment and submission fixtures to synthetic entities and evidence. Capability-qualified outcomes disclose limitations and refuse wrong-scope data even when integrity hashes pass. Preserve historical links and report versions during migration. Reporting renders and issues report editions. Compliance owns its management conclusions and typed submission stages while qualified Audit or external authority supplies independent assurance. No new obligation or legal filing has been asserted for any jurisdiction by this design.
+
+## Rev162: Compliance file-level implementation readiness
+
+The pinned map contains 1,549 Rust paths. This overlay adds the remaining 1,440 colocated contracts and preserves original source and design content. [Acceptance and compatibility](COMPLIANCE-ACCEPTANCE-162.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

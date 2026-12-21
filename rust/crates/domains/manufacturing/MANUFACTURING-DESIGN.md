@@ -3285,3 +3285,257 @@ However, the complete neighbouring design documents, all source files, workspace
 No repository files were modified, no pull request was created, and no compilation or conformance tests were executed. D4 readiness therefore remains a target, not a verified achievement.
 
 The intended result is a powerful, secure, resilient, offline-first and internationally adaptable manufacturing infrastructure that serves everyone from a household producer to a multinational industrial organisation while preserving Vimbai's single financial truth.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/manufacturing/MANUFACTURING-DESIGN.md:1049](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/manufacturing/MANUFACTURING-DESIGN.md#L1049).
+
+Observed source: Pinned master declares Manufacturing work orders. Historical archive extensions are ordinary civilian administrative planning, work-report and independently evidenced stock/cost handoff contracts only; quoted counts are historical proposed coverage, not current runtime or readiness. No process parameters, methods or equipment commands are admitted.
+
+Required boundary: An ordinary stationery work report keeps reported completion quantity, separately reviewed quality outcome and independently accepted Inventory receipt reference independent. An amended work-report edition is not a physical execution command and may not change earlier receipt history. No process instruction, control, stock or ledger action follows documentary reconciliation.
+
+**File-specific proposed acceptance (NotRun):** Fictional stationery work-report J@1 records ten completed, eight independently reviewed quality-admitted, seven separately confirmed Inventory accepted. Reader shows each count and pending remainder independently; J@2 amended note cannot alter J@1 receipt identity, trigger inventory or post financial effects.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns proposed manufacturing execution and process evidence.
+
+## Does not own
+
+This file does not own source receipts, cash movement or durable effects belonging to another owner.
+
+## Invariants
+
+Revision 62 source observation at 2187ba166dcc (blob 55b54e11898dc4fe9de2bc1bf1caa86ee7ddf6c2): The master separates work, quality, inventory and costing integration.
+
+Proposed qualified behavior: Bind order and material intent to approved BOM; wait on qualified output and cost lineage before complete close; no finance writes owned here.
+
+Revision 61 source observation at 2187ba166dcc (blob 55b54e11898dc4fe9de2bc1bf1caa86ee7ddf6c2): The pinned Manufacturing area has a design without a crate manifest.
+
+Proposed qualified behavior: Use exact material issue, expected yield, actual outputs and scrap/quarantine ownership separately; no finished goods proof from a planned bill of materials.
+
+Revision 52 source observation at 2187ba166dcc (blob 55b54e11898dc4fe9de2bc1bf1caa86ee7ddf6c2): Manufacturing directory is design-only at the pin; costing math lives elsewhere.
+
+Proposed readiness behavior: Freeze route/BOM and authorised lot edges; job completion alone cannot accept units, clear WIP or post costs.
+
+Revision 30 source observation at 2187ba166dcc (blob 55b54e11898dc4fe9de2bc1bf1caa86ee7ddf6c2): The pinned Manufacturing directory contains this design and no Rust implementation files. Existing costing calculators are not work-order execution.
+Proposed protected behavior: Freeze work-order revision, BOM, routing, facility, quantity units and acceptance policy. Production reports output and scrap; Inventory independently owns accepted quantity and issues; Costing owns allocations; Accounting owns treatment. No calculator or report label completes production, accepts inventory or posts a journal.
+
+## Integration
+
+```text
+authorized production facts and owner receipts
+   ↓
+scoped work and costing boundary
+   ↓
+authorized operational and financial readers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible job, item or lot counts or quantity precision. Bound staging using explicit budgets.
+
+## Determinism
+
+Freeze source and method versions, and order by stable scoped IDs.
+
+## Resource safety
+
+Use Safe Rust and bounded native concurrency. Never delete owner evidence when abandoning staging.
+
+## Errors
+
+Distinguish refused, unavailable, incomplete, conflict and unknown outcomes.
+
+## Serialization
+
+Encode scoped order or job identities, exact quantities and units, source versions and independent owner receipts.
+
+Encode scoped item/location/owner and source identity, exact units and cut; keep physical, commercial and financial effect classes distinct.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+Keep exact lot/component quantities, accepted yield, WIP position, revision predecessors and external owner receipts in distinct records.
+
+## Testing
+
+Proposed acceptance IDs PMX06, PMX07, PMX08, PMX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs STX01, STX06, STX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP01, OP02, OP03, OP04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs MF01, MF02, MF03, MF04, MF05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+### Revision 30: work-order evidence through exact cost allocation
+
+1. Freeze approved Book, facility, work order, bill of materials, routing,
+   eligible planned output, measurement units and acceptance policy. A change
+   after commitment creates a new reviewed revision and reconciles
+   outstanding reservations; do not silently revise already issued items.
+2. Reserve availability separately from actual stock issue. Each issue or
+   return references exact lot, location, quantity, unit, work order and
+   expected inventory revision. Require accepted time and evidence for labor
+   or other directly incurred charges. No estimated input counts as actual.
+3. Record output as reported, then qualify each Inventory disposition
+   independently: saleable, quarantined, scrap or remaining WIP. Freeze
+   job-cost cut, approved allocation method and currency. Opening WIP plus
+   eligible incurred material, labor and overhead equals approved finished
+   cost, scrap or other classified loss, and closing WIP. Use exact Money and
+   a named residual rule. No verified good quantity means unit cost
+   unavailable, not a zero-value finished item.
+4. Require approved accounting treatment and a current period fence before
+   recognizing inventory value or special losses. Ledger Services verifies
+   actual durable receipt; job closing, accepted inventory, supplier payment
+   and recognized COGS are separate facts. A cost projection cannot bridge
+   a missing owner outcome.
+5. Claim operation identity against the scoped immutable input digest and
+   expected revision. Equal completed requests get original receipt and
+   conflicting requests stop. If the owner outcome is Unknown, don't rewrite
+   totals or replay under another identity. Recover old projections from
+   the committed source and treat late correction as an additive,
+   independently approved event.
+6. Implement capability gates before enabling work-order execution. The
+   pinned Manufacturing directory is design-only; existing job costing and
+   stock adjustment paths remain usable with their actual compatibility
+   semantics. Do not present their responses as native production receipts.
+
+
+---
+
+### Revision 52: operational readiness and evidence handoff
+
+**Admission and identity.** Bind trusted tenant/Book, facility, location, asset or component, order/job/leg, expected revision and original operation identifier. Jobs freeze approved route/BOM revision, input lot IDs, quantity units and conversion evidence. An operation uses checked exact decimal quantities and time/measurement evidence; capacity budgets limit resource use, not conceptual scale. Plan consumption is never physical issue. Only Inventory approves scoped lot quantity transitions, and distinct custody evidence identifies in-transit, physically received, accepted, quarantined or returned goods. Reports identify separate quantities and do not collapse missing, invalid or withheld measurements into zero.
+
+**Lifecycle.** For production, reserve → issue → report outputs → disposition → cost → recognize each qualify separately. Reconcile input/output using defined losses, unit transformations and signed adjustments; do not require unphysical equality across units. A finished unit joins eligible inventory only after accepted inspection and owner quantity receipt. Stable calculations use accepted quantities, explicit overhead sources and a deterministic residual rule; preserve scrap and WIP rather than defaulting unit cost on zero output. Logistics binds receiver-side acceptance by shipment/line/leg, allowing partial acceptance without conflating it with title or settlement. Bill and payment are separate; Vimbai records but never sends funds.
+
+**Equipment and close.** Link a maintainable component to financial asset without making them identical. Preventive candidate identity binds equipment, plan revision and qualifying operation/threshold, including meter generation lineage; repeated measurements and meter changes cannot duplicate it. Preserve old measurements, clear meter rollover/offset through approved evidence, and qualify consumed parts/labour separately. Completed work is not inspection or authorised return-to-service. Carrying value, amortisation and disposal remain financial interpretations. Compute candidate costs with source versions; Accounting approval and owner posting receipt are separate. Apply no next effect from a timeout: query original scoped owner key, repair projection rather than replaying mutation under a new key. Verify authorized stock, scope, amounts and receipt coverage before recovery or rollout. OP01–OP12 are proposed acceptance, not evidence of active implementation.
+
+
+### Revision 62: independent procurement and production proofs
+
+These are proposed owner contracts; marked planned Rust paths are named in the pinned master designs and contain Markdown only. Preserve existing Payables, Inventory-compatibility and Accounting behaviors for old consumers. Do not infer validated production or procurement implementation from these files.
+
+#### Scoped records and transitions
+
+- OrderEdition binds tenant/Book, supplier and active purpose/grant, approved commercial terms and deadline, immutable line IDs, quantities in typed exact unit, packaging/FX policy and independent Budgeting authority. ReceiptAssociation links the original supplier shipment and scoped Inventory owner receipt. It separately stores physically received, accepted, quarantined, rejected and outstanding with independent criteria/approval attestations. Commercial acceptance is not stock creation, determination of liability, payment or accounting.
+- PurchaseMatch pins distinct order, receiving/acceptance and invoice editions and source cut. Open a mismatch when price, quantity, currency or ownership is uncertain. If USD 22.50 of a USD 25 bill has qualified evidence, retain USD 2.50 in an explicit discrepancy, no payment proof. Authorized partial matching alone affects only this match record. On partial vendor return of 2 out of 3 eligible units, preserve the remaining unit; refund, commercial credit and posting require separate owner receipts.
+- WorkOrder seals effective BOM, route, facility, acceptance criteria and planned quantities. Release references actual Inventory reservations and qualified rights, not stock forecasts. Manufacturing requests exact material issue, Inventory commits stock effect under current eligibility and authenticates its receipt. Consumption observations and provisional backflush estimates are distinct. A changed BOM makes a reviewed successor; original job execution stays pinned. Production records exact output, lot, holds and WIP. Machine completion is not a quality receipt and cannot make held stock saleable.
+- CostBasis pins qualified original issues, method, unit, currency, authorized scope and accepted output evidence. Ten issued units with six finished, one scrap and three WIP preserve independent physical facts under a compatible unit. A qualified illustrative cost allocation of USD 35 might assign USD 24.50, 7.00 and 3.50 only under its approved cost basis. Costing owns allocation; Accounting and authoritative Ledger receipt separately determine durable financial effect. No design or operation implies the product holds or moves money.
+
+#### Commit, recovery, and cutover
+
+Use separate durable operation identity and type-specific expected revisions for supplier issuance, acceptance, material release and close. Use Safe Rust, checked Money/quantity and bounded completion cursors. Recheck authority, scope and actual eligible remaining quantity at each write fence. No locks held over remote provider reads; do not treat a remote acknowledgment as a local commit. Original scoped ID/digest identifies uncertain effect during restart. Replay only same intent; conflicts/refusals create no additional external effects. Confirm scoped destination and permission before any authorized external communication or release. Preserve prior receipts and source hashes even when the user-visible order changes.
+
+Retain historical BOM, quality, supplier and accounting basis at cutover. Reconcile identities, issue/output quantities, original source order lineage, receipt/expiry/condition, and exact costs by recognized source and currency. Unknown/unmatched prerequisite blocks the affected scope, leaving source writer active or marking a safe hold. Equal totals cannot pass missing evidence. The proposed PMX cases are **NotRun**, and passing existing Rust tests does not certify planned modules or authorize deployment.
+
+
+#### Revision 86: Routing, quality, output and recovery boundaries
+
+**Status:** planned; MC86 cases NotRun. Manufacturing is design-only at the verified pin.
+
+- Hold approved routing as immutable operation DAG with exact resources, calendar, inspections and dependency editions. Use one expected version and commit boundary for shared overlapping capacity with original operation outcome. Two two-hour requests cannot both reserve a three-hour same-machine window. Normalize qualified maintenance/deadtime to a union of scoped intervals so duplicate evidence does not subtract time twice. Replace only qualified new route and resource capacity; older evidence remains history.
+- Distinguish produced, quality-admitted, held, damaged, Inventory received and financial status. If ten items are produced, eight pass inspection and Inventory receives seven, keep the other quality-admitted item pending, and two quarantined. Maintain exact units and canonical lot relationships through split/merge, rejection and rework; tested successor does not change original rejection. Inspect scope and current configuration before quality releases. Any unverifiable recall genealogy remains incomplete and must not be labeled safe or empty.
+- Mutations must durably save original scoped operation, material digest, applicable native quantities and receipt together where owner supports atomicity. For cross-owner outcomes, keep original correlation and qualified receipts distinct. Never resolve uncertain backflush/issue by sending a fresh stock request. Reconcile exact domain IDs, output relationships and witnessed units during staged migration. Manufacturing does not write Inventory or accounting ledger, certify external compliance, or control equipment. Keep private source proof separately authorized even when reports expose scoped totals.
+
+## Ownership
+
+This section owns the Rev132 Manufacturing ordinary civilian planning, work orders, material lineage, administrative execution and independently evidenced stock handoffs design extension.
+
+## Does not own
+
+This extension does not own live vehicle control, authoritative operating permissions, funds custody or accounting.
+
+## Invariants
+
+This revision adds 285 contracts beside planned Rust paths and one acceptance specification. 379 of 835 checked planned Manufacturing Rust paths remain without a companion or tracked implementation. Original design and existing companions remain byte-preserved.
+
+## Integration
+
+```text
+pinned Manufacturing operating plan and qualified evidence
+   ↓
+Rev132 Manufacturing design and acceptance
+   ↓
+implementers
+```
+
+## Scalability
+
+No semantic limit is imposed on valid records; use scoped and bounded work budgets instead.
+
+## Determinism
+
+Use immutable editions, explicit civil time resolution and qualified outcome receipts.
+
+## Resource safety
+
+Use safe Rust; no runtime modules or workflow changes are part of this archive.
+
+## Errors
+
+Separate candidate, authorization, commitment, execution and financial evidence; retries cannot invent outcomes.
+
+## Serialization
+
+Use versioned typed IDs, time, units, receipt kind and precision. Do not alter existing wire formats.
+
+## Testing
+
+See [MANUFACTURING-PLANNING-AND-EXECUTION-ACCEPTANCE-132.md](MANUFACTURING-PLANNING-AND-EXECUTION-ACCEPTANCE-132.md) for nine proposed unrun cases.
+
+## Ownership
+
+This section owns the Rev133 Manufacturing ordinary civilian quality records, administrative metadata, cross-crate evidence, costing and reconciliation design extension.
+
+## Does not own
+
+This extension does not own live vehicle control, authoritative operating permissions, funds custody or accounting.
+
+## Invariants
+
+This revision adds 379 contracts beside planned Rust paths and one acceptance specification. All 835 distinct planned Manufacturing Rust paths in the checked inventory now have coverage. Restricted formulation, process-control and related paths are administrative metadata-only contracts, not designs for physical procedures or actuation. Original design and existing companions remain byte-preserved.
+
+## Integration
+
+```text
+pinned Manufacturing operating plan and qualified evidence
+   ↓
+Rev133 Manufacturing design and acceptance
+   ↓
+implementers
+```
+
+## Scalability
+
+No semantic limit is imposed on valid records; use scoped and bounded work budgets instead.
+
+## Determinism
+
+Use immutable editions, explicit civil time resolution and qualified outcome receipts.
+
+## Resource safety
+
+Use safe Rust; no runtime modules or workflow changes are part of this archive.
+
+## Errors
+
+Separate candidate, authorization, commitment, execution and financial evidence; retries cannot invent outcomes.
+
+## Serialization
+
+Use versioned typed IDs, time, units, receipt kind and precision. Do not alter existing wire formats.
+
+## Testing
+
+See [MANUFACTURING-QUALITY-AND-HANDOFFS-ACCEPTANCE-133.md](MANUFACTURING-QUALITY-AND-HANDOFFS-ACCEPTANCE-133.md) for eight proposed unrun cases.

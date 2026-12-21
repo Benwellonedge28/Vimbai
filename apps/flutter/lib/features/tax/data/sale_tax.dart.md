@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Tax split keeps exact gross amount, tax and residual distinct; journal lines are a proposal and cannot imply tax remittance.
+
+## Proposed acceptance (NotRun)
+
+Build synthetic gross 1.005001 and tax 0.005000, assert 1.000001 revenue and proposed lines reconcile exactly with no owner effect.

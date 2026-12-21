@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Test exact named capabilities of observed profiles separately from fail-open compatibility display fallback. Fallback does not demonstrate actual positive endpoint reachability.
+
+## Proposed acceptance (NotRun)
+
+An explicit core profile listing only accounting refuses bank-feed; an unobservable profile may use legacy everything but the fixture must not assert it contacted or confirmed either service.

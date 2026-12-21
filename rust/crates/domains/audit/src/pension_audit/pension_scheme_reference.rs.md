@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact pension scheme reference evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [P03](../../../pensions/PENSIONS-ACCEPTANCE-164.md#p03) with this independently seeded, synthetic Audit assertion:
+
+A receiving scheme ACK refers to the original scoped transfer request; it does not alter the scheme edition or qualify settlement. Equal IDs from another scheme are a mismatch.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

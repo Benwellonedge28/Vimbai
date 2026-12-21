@@ -106,3 +106,62 @@ Source rows and original receipt.
 ### Testing
 
 **Proposed; NotRun.** Equal totals with a wrong account ID fail the backend gate.
+
+
+## Future owner-local planned module boundary (NotRun)
+
+Preserve the sole active source and its behavior at `rust/crates/domains/accounting/src/opening_balances.rs`. The following exact planned facade at pinned design line 1444 documents a possible future split, not a runtime migration or second active module. Its direct interfaces are preparation.rs, account_mapping.rs, validation.rs, supporting_evidence.rs, posting.rs, reconciliation.rs. All child contracts are present in their owner planned directories. This facade describes metadata only; no financial, registry, security, or authority effect follows from importing the surface.
+
+Proposed owner-local qualification (NotRun): An imported opening snapshot is present without an independently qualified baseline receipt, retain proposed status and do not count it as ledger state.
+
+Archived historical acceptance: - **ACC102-05 (NotRun).** Given: Opening debits and credits both total USD 500. A supplier balance was mapped to the wrong stable account ID. Expected: Block cutover despite exact totals. Preserve staged prior states and require verified source mapping and independent readback.
+
+### Ownership
+
+This file owns the `opening_balances/mod` Accounting contract for the opening-position owner and Ledger Services. Planned source: `rust/crates/domains/accounting/src/opening_balances/mod.rs`, listed in the [pinned Accounting design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/accounting/ACCOUNTING-DESIGN.md). This source is not implemented at the pinned commit.
+
+### Does not own
+
+This file does not own issuance of permissions, identity, legal advice, provider durability, financial recognition, transport delivery or cryptographic primitives. It uses the owning ports and reports observed results without recreating those authorities.
+
+### Invariants
+
+Expose staged opening-position preparation and verification without bypassing journal authority.
+
+Group qualification: Unchanged totals do not verify mappings or justify cutover.
+
+### Integration
+
+```text
+authorized historical source and approved exact account mappings
+   ↓
+rust/crates/domains/accounting/src/opening_balances/mod.rs
+   ↓
+opening-position owner and Ledger Services
+```
+
+Logical roles: SourceCut, AccountMap, Position, EffectReference. These are contract roles, not existing signatures or data types at this pin.
+
+### Scalability
+
+No semantic limit is imposed on eligible scoped `opening_balances` records. Use named limits on input, fan-out or in-flight work and return actual observed coverage, not a silently truncated result.
+
+### Determinism
+
+Pin immutable versions, authorized selection, locale or rendering profile when applicable, and a stable key order. Replay from the same allowed inputs must preserve typed results and safely report changed authority.
+
+### Resource safety
+
+Use Safe Rust and bounded processing with explicit cancellation. Release scoped temporary buffers, cursors, staged resources and permits after every outcome. Do not treat disposal of transient work as confirmed rollback of any durable owner side effect.
+
+### Errors
+
+Distinguish unavailable required evidence, invalid or unsupported input, scope mismatch and incomplete coverage. For this module, a failed condition in its invariant prevents qualification; if an owner change is uncertain, reconcile the original operation rather than infer rollback.
+
+### Serialization
+
+Carry SourceCut, AccountMap, Position, EffectReference with schema version, scoped stable references and actual evidence grade. Use only authorized fields. Preserve missing, redacted or unsupported values separately from explicit zero/null.
+
+### Testing
+
+[ACC102-05 acceptance](../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.

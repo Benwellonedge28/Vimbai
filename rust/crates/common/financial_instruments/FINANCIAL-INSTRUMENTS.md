@@ -2264,3 +2264,78 @@ The existing repository evidence confirms that Vimbai already has substantial fi
 The proposed design consolidates their shared definitions while preserving their operational responsibilities. The directory hierarchy, canonical types and new interfaces are architectural proposals, not claims that those files already exist.
 
 The next implementation prerequisite is complete source-level reconciliation of the affected crates, so that the new common foundation strengthens existing Vimbai functionality without duplicating it.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/financial_instruments/FINANCIAL-INSTRUMENTS.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/financial_instruments/FINANCIAL-INSTRUMENTS.md#L1111). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: Instrument identifier syntax and owner registry assignment are separate evidence; a display alias does not establish an issue relationship. See [D142-E](FINANCIAL-INSTRUMENTS-ACCEPTANCE-142.md#d142-e) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): D142-E: use two opaque synthetic identifiers of the same valid shape, only one with a qualified registry record; syntax status matches but assignment qualification differs.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+## Ownership
+
+This file owns canonical instrument vocabulary and identifiers.
+
+## Does not own
+
+This file does not own securities execution, external settlement, statutory verification or authoritative journal posting.
+
+## Invariants
+
+Revision 53 source observation at 2187ba166dcc (blob e72ed406ace20b4fbe4012841a8c694b2fe944f4): Common maintains an instrument design independently from Equity mutation.
+
+Proposed protected behavior: Keep effective class ID, exact units, holder/control distinction and signed direction separate.
+
+Revision 41 source observation at 2187ba166dcc (blob e72ed406ace20b4fbe4012841a8c694b2fe944f4): Instrument design is separate from Finance trade-instrument persistence.
+Proposed protected behavior: Version instrument identifier mapping, quantity/contract multiplier, cash settlement unit and observation semantics; never join instruments by display symbols alone.
+
+## Integration
+
+```text
+authorized observations and versioned assumptions
+   ↓
+canonical instrument vocabulary and identifiers
+   ↓
+qualified financial, risk and reporting consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible positions, observations or exact monetary precision; charge explicit per-scope resource budgets.
+
+## Determinism
+
+Pin authorized observation cut, model revision and ordering; do not merge missing, stale or withheld input into zero.
+
+## Resource safety
+
+Use bounded native Safe Rust work; no remote wait under mutation locks.
+
+## Errors
+
+Distinguish unsupported, incomplete, indeterminate, refused and unknown committed outcome.
+
+## Serialization
+
+Separate holder/control scope, precise decimal amount with currency, ownership revision, source cut and typed owner receipt.
+
+Versioned scoped IDs, exact decimal quantities/Money and units, immutable calculation or observation cuts, typed result status and evidence references; legacy encoding remains distinct.
+
+## Testing
+
+Proposed acceptance IDs GCX01, GCX02 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IV01, IV02, IV13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+### Rev142: Financial Instruments file-level contracts
+
+[Acceptance and implementation gates](FINANCIAL-INSTRUMENTS-ACCEPTANCE-142.md): all 507 mapped Rust targets have colocated companion designs. Existing Common, Equity and Treasury behavior is preserved; runtime acceptance is NotRun.

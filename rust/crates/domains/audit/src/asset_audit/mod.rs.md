@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns composition of the named asset audit module interfaces, including `asset_acquisition.rs`, `asset_conclusion.rs`, `asset_condition.rs`, `asset_disposal.rs`, `asset_existence.rs`, `asset_ownership.rs`, `asset_population.rs`, `contingent_liability_assessment.rs`, `contractual_evidence.rs`, `depreciation_assessment.rs`, `liability_completeness.rs`, `liability_conclusion.rs`, `liability_population.rs`, `maturity_assessment.rs`, `obligation_existence.rs`, `provision_assessment.rs`, `unrecorded_liability_search.rs`, `valuation_evidence.rs`. The pinned owner design declares `src/asset_audit/mod.rs` at line 2096.
+This file owns the Asset Audit composition surface at [pinned Audit design](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/audit/AUDIT-DESIGN.md#L2083): `asset_population.rs`, `asset_existence.rs`, `asset_ownership.rs`, `asset_condition.rs`, `asset_acquisition.rs`, `asset_disposal.rs`, `depreciation_assessment.rs`, `impairment_assessment.rs`, `valuation_evidence.rs`, `asset_conclusion.rs`. It does not re-export Liability Audit child contracts.
 
 # Does not own
 
@@ -10,7 +10,7 @@ This file does not own another crate’s authority, runtime effects from module 
 
 # Invariants
 
-Maintain the source owner’s lifecycle distinctions. A plan, recorded movement, cash observation and final authorization are not interchangeable. Audit verifies them without rewriting or settling source records. Expose only the mapped child interfaces from this root: `asset_acquisition.rs`, `asset_conclusion.rs`, `asset_condition.rs`, `asset_disposal.rs`, `asset_existence.rs`, `asset_ownership.rs`, `asset_population.rs`, `contingent_liability_assessment.rs`, `contractual_evidence.rs`, `depreciation_assessment.rs`, `impairment_assessment.rs`, `liability_completeness.rs`, `liability_conclusion.rs`, `liability_population.rs`, `maturity_assessment.rs`, `obligation_existence.rs`, `provision_assessment.rs`, `unrecorded_liability_search.rs`, `valuation_evidence.rs`. Importing them does not create an engagement or grant authority. Expose each previously verified child interface only in its declared role: `asset_acquisition.rs`, `asset_conclusion.rs`, `asset_condition.rs`, `asset_disposal.rs`, `asset_existence.rs`, `asset_ownership.rs`, `asset_population.rs`, `contingent_liability_assessment.rs`, `contractual_evidence.rs`, `depreciation_assessment.rs`, `liability_completeness.rs`, `liability_conclusion.rs`, `liability_population.rs`, `maturity_assessment.rs`, `obligation_existence.rs`, `provision_assessment.rs`, `unrecorded_liability_search.rs`, `valuation_evidence.rs`. Importing the group dispatches no work.
+Expose only the declared Asset Audit roles at their original scope and evidence edition. Keep planned and verified interfaces separate. A missing child remains incomplete; it cannot be supplied by a sibling. Import does not create engagements, grant authority, dispatch work or write records.
 
 # Integration
 
@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In a synthetic composition fixture, import each previously qualified child (`asset_acquisition.rs`, `asset_conclusion.rs`, `asset_condition.rs`, `asset_disposal.rs`, `asset_existence.rs`, `asset_ownership.rs`, `asset_population.rs`, `contingent_liability_assessment.rs`, `contractual_evidence.rs`, `depreciation_assessment.rs`, `liability_completeness.rs`, `liability_conclusion.rs`, `liability_population.rs`, `maturity_assessment.rs`, `obligation_existence.rs`, `provision_assessment.rs`, `unrecorded_liability_search.rs`, `valuation_evidence.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.
+**Proposed; NotRun.** Extend [A01](../../../assets/ASSETS-ACCEPTANCE-171.md#a01) with isolated synthetic evidence.
+
+Import the ten planned Asset roles with fake owner ports. Distinguish a leased asset from an owned asset with the same display serial. Withhold the impairment child in a second fixture and require incomplete composition without a Liability alias or any source writes.
+
+Record the frozen Book scope, criteria edition, original owner evidence and observed result. Audit makes no source-owner writes, payments or postings.

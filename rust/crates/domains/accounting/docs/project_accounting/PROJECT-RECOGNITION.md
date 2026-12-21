@@ -24,3 +24,12 @@ Map this capability to existing accounting modules before adding source files. V
 ## Controlling reconciliation — revision 103
 
 Recognition uses economic occurrence, not project membership. Accounting owns financial semantics only. Common owns reusable numerical primitives; Calculations is admissible only for evidenced unique pure compositions. Missing contracts block implementation rather than justify duplication. No new ledger or consumer-specific dispatch.
+
+
+## Implementation upgrade
+
+A later accepted increment uses original obligation lineage and exact previously recognized cumulative amount, not latest quote or invoice display.
+
+## Proposed acceptance (NotRun)
+
+Already recognized USD40 under obligation O. Verified cumulative USD55 yields only USD15 candidate, while duplicate evidence yields zero new candidate and no second journal.

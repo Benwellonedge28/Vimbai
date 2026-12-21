@@ -256,3 +256,74 @@ Pinned source commit `77fab4aae4704665ce848f2b9cacdaf500b8b285`. Initial HTTP 50
 Fixtures: inclusive 1150 at supplied 15% gives net 1000 and tax 150; exclusive 1000 gives gross 1150. Qualified expenditure 1000 at supplied 10% and 15% gives 100 and 150 respectively; eligibility and selection external. Use exact Money, explicit rounding and typed missingness.
 
 179/179 Rust files and 16/16 manifests retrieved across 16 packages; 17 Common and 49 Domain design reviews previously completed. Retrieval is not exhaustive semantic verification. Tax Reporting remains transitional; no deletion authorized. OVL-061,062,069,074,078,116,154,210 remain open; 0/300 closed. Next: cross-package capability and dependency reconciliation, canonical API and consumer verification, independent tests. No Rust or repository changes.
+
+
+---
+
+## Candidate 105: source-anchored implementation readiness
+
+# Ownership
+
+This file owns tax reporting projections.
+
+# Does not own
+
+This file does not own independent stock, settlement or ledger effects outside its declared authority.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/tax_reporting/src/lib.rs:25` (`pub mod xbrl;`): The tax reporting calculation facade exports structured-report generation as one module alongside other stateless calculation services.
+
+Revision 60 source observation at 2187ba166dcc (blob f8957a7f2757b36a4931c5417ef8f065a79ba09b): Tax reporting separates VAT, provision, credit and structured output.
+
+Proposed qualified behavior: Use exact source evidence for qualified data and separate content build, approval and filing evidence.
+
+Revision 48 source observation at 2187ba166dcc (blob f8957a7f2757b36a4931c5417ef8f065a79ba09b): Tax Reporting owns stateless calculations in a separate crate.
+Proposed protected behavior: Generate candidate only with explicit scope/rules and sufficient evidence; no external send or settlement.
+
+Reconciliation rule: A generated structured calculation result records schema edition and source references independently of any externally accepted filing or issued report artifact.
+
+# Integration
+
+```text
+authorized tax and period evidence
+   ↓
+tax reporting projections
+   ↓
+qualified tax, compliance and accounting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible obligations, filings or exact amounts. Apply explicit bounded work budgets.
+
+# Determinism
+
+Freeze policy, source cut and exact ordering.
+
+# Resource safety
+
+Use bounded Safe Rust; never hold store locks during external I/O.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Encode versioned rule, fact and edition identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Generate synthetic structured draft metadata with a declared schema reference and no independently observed artifact or acceptance result; no issued or accepted status reported.
+
+Proposed acceptance IDs TFX03, TFX04, TFX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs TC03, TC04, TC11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

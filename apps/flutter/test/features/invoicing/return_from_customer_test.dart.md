@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Retain the original invoice revision and gross-credit composition together, without using a later customer invoice or adding embedded tax twice.
+
+## Proposed acceptance (NotRun)
+
+For the original INV-7 fixture use gross credit 1150 and included tax 150; a same-amount invoice with different ID must not replace original_invoice and total remains 1150.

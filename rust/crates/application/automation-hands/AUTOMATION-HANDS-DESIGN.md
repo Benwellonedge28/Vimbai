@@ -4231,3 +4231,66 @@ A personal Book may automatically prepare a recurring expense operation. A trans
 All shall use the same extensible action-binding architecture, the same authoritative Application operations and the same financial integrity guarantees, without duplicating Ledger Core or other crates.
 
 That is the intended responsibility of `crates/application/automation-hands/`.
+
+
+---
+
+## Candidate 108: source-anchored implementation readiness
+
+# Ownership
+
+This file owns effect binding and authorized application integration.
+
+# Does not own
+
+This file does not own identity authentication, actor permissions, custody or authoritative posting.
+
+# Invariants
+
+Observed pinned source `rust/crates/application/automation-hands/src/standard.rs:31` (`pub fn standard_rules(now: f64) -> Vec<Value> {`): The current automation-hands library exposes a standard rule-description collection independently of actual workers.
+
+Revision 40 source observation at 2187ba166dcc (blob ecfce4c80c06048a624697c864f0b62e4187d201): Dedicated crate design describes separating automated decisions from execution bindings.
+Proposed protected behavior: Bind action kind to code-owned typed operation, not arbitrary caller endpoints; preserve independent owner authorization and result receipts.
+
+Reconciliation rule: Retain rule-description identity and catalogue edition separately from an observed activation, run result or business effect; a returned description is metadata only.
+
+# Integration
+
+```text
+authorized scheduled execution and event delivery
+   ↓
+scoped execution, evidence and delivery
+   ↓
+authorized Book, service and domain consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible scopes, occurrences or event records. Use explicit memory and work budgets.
+
+# Determinism
+
+Freeze effective and recorded cuts, units, source versions and stable ordering.
+
+# Resource safety
+
+Use bounded native Safe Rust concurrency and no external waits under write locks.
+
+# Errors
+
+Distinguish unknown effect, stale revision, conflicting operation key, incomplete evidence and refusal.
+
+# Serialization
+
+Versioned scoped identifiers and revisions; encode operation identity, attempt identity and proof type separately. Preserve missing and unknown states without materializing protected payloads in logs.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Construct a synthetic rule catalogue with one descriptor and no observed activation or run; display descriptor and mark activation/execution unverified, never execute it.
+
+Proposed acceptance IDs RQ02, RQ07, RQ08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

@@ -4213,3 +4213,265 @@ One universal project management infrastructure.
 One authoritative financial engine.
 
 No duplication. No competing ledger. No arbitrary permanent business capacity ceilings.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [PROJECTS-DESIGN.md](PROJECTS-DESIGN.md) line 425. The owner-local tree identifies the canonical project master, which distinguishes project baseline descriptors from observed work evidence; archive coverage statements describe historical planned-path counts, not completed runtime.
+
+Required invariant: A descriptive baseline revision must remain separate from an observation of work completion. A revised planned milestone description leaves the earlier edition readable and cannot by itself produce delivery acceptance or financial recognition.
+
+Proposed acceptance (NotRun): Create synthetic project P-01 with planned milestone M-01 revision 1 label Draft and revision 2 label Review, and no observed work record. Expect both historical editions and current label Review, with observed completion absent and no delivery or accounting effect.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns project plans, work progression and milestone acceptance.
+
+#### Does not own
+
+This file does not own independent authority for funding, stock, payment, or publishing.
+
+#### Invariants
+
+Revision 52 source observation at 2187ba166dcc (blob 124bac087f352b55e0ef970a98bd515609122ac0): Dedicated Projects directory is design-only.
+
+Proposed readiness behavior: Pin project revision and delivery evidence separately from job operational close, expense and release.
+
+Revision 33 source observation at 2187ba166dcc (blob 124bac087f352b55e0ef970a98bd515609122ac0): The pinned Projects directory contains a design, not a Rust implementation. Reporting calculations do not implement a project lifecycle.
+Proposed protected behavior: Version scope, baseline, funded capacity, work packages and milestones. Separate planned progress, performed work, independent customer acceptance and approved accounting measurement. No milestone automatically recognizes revenue, requests a payment or changes a supplier balance.
+
+#### Integration
+
+```text
+approved project and contract evidence
+   ↓
+scoped commercial or accounting authority
+   ↓
+authorized project and financial consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible obligations, work packages or exact amounts. Bound work using explicit scope budgets.
+
+#### Determinism
+
+Freeze source versions and deterministic evidence ordering before any effect.
+
+#### Resource safety
+
+Use Safe Rust and bounded native concurrency. Restore projections without deleting durable owner evidence.
+
+#### Errors
+
+Distinguish invalid, stale, incomplete, conflicting and unknown outcomes.
+
+#### Serialization
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+Bind immutable project/work package revision, accepted evidence references, quantity units and owner scope; accounting and billing receipts remain separate.
+
+#### Testing
+
+Proposed acceptance IDs OP01, OP05, OP08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs PRJ01, PRJ02, PRJ03, PRJ04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+## Revision 33: work evidence to recognized project revenue
+
+1. Freeze scope, project baseline, signed contract edition, stable obligation
+   IDs and exact eligible consideration. Keep each obligation and milestone
+   identity stable across display reorder; a later change order receives a
+   version with effective period and separate approval. Legacy list indices are
+   compatibility locators only.
+2. Bind eligible allocation weights and rounding policy to the exact contract
+   edition. The total allocation must equal the exact eligible amount. Round at
+   the declared boundary and allocate remaining minor units deterministically;
+   missing weights or an unexplained residual are unresolved. An explicit
+   zero requested recognition is not a command to recognize the balance.
+3. Record performed work, independent acceptance and approved measure of
+   progress by distinct owner receipts. No projected cost ratio or milestone
+   display alone qualifies earned value. Verify accepted evidence and prior
+   recognized amount at one cut, and derive incremental recognition. If
+   previously posted recognition exceeds the revised justified amount, process
+   a distinct authorized correction rather than silently changing history.
+4. At the durable commit compare current Book scope, obligation revision,
+   approved method and open period fence. Bind stable operation identity and
+   exact semantic fingerprint to the committed financial treatment. Capability
+   failure stops protected execution; missing contract projection after a
+   journal does not authorize a duplicate. Retry returns original evidence or
+   remains Unknown until the owner can resolve it.
+5. Track invoiced, collected, earned, eligible WIP and realized cost independently.
+   Keep unbilled or disputed amounts visible without assuming any one position
+   proves another. Freeze each project financial statement cut and do not
+   infer complete coverage from arithmetic balance. Renew disclosure authority
+   separately for release. Native Projects and Contracts remain proposed until
+   owner operations are implemented and qualified.
+
+
+### Revision 79: Qualified milestones, job-cost reconciliation and project closeout
+
+**Status:** planned, PC79 acceptance cases NotRun. This design does not claim that the Projects crate exists at the pinned baseline.
+
+1. Define one compatibility-safe read-only evidence model first: project and Book identity, original operation, approved baseline, immutable requirement, deliverable/version/lot, expected quantity and currency, normalized evidence cut, qualified completed portion, authority and evidence status. Preserve old aliases and evidence history. Require owner-issued identities and exact links in migration; matching counts, quantities and totals are insufficient. Historical reconstruction reads old revisions without unlocking old writes.
+2. Separate planned work, physical completion, contract acceptance, budget commitment, actual cost, invoice issue, posted amount and verified settlement. Project completion never becomes customer acceptance. Contracts supplies accepted quantities; Costing owns job charges; Budgeting owns capacity; Invoicing owns issuance; Accounting and Ledger own recognition and posting. At ten completed and seven accepted, retain three outstanding or rejected and rework under new version/lot; never reset the seven.
+3. Use one expected-revision durability boundary for approved native commitments and project-local application; the receipt and original operation are saved with the effect. No new side effect on unknown reply. For cross-owner effects use durable intents and owner-receipt reconciliation, without treating outbox delivery as posting. If the backend cannot prove safe commit, return unsupported before qualified writes. For legacy cost-update interruption, reconcile charge identities and rebuild project view once, preserving originals, rather than issuing a second charge.
+4. Earned value inputs are aligned by cut, scope and currency. Use shared exact calculations with named rounding at display. Planned 100, earned 80, actual 90 yields -20 schedule and -10 cost variance; a verified zero denominator differs from an unobserved actual. Preserve every published measure and basal plan when rebaselining. Close only after reconciled scope, delivery, procurement, outstanding obligations, ledger evidence and an authorized disposition of surviving duties. Reports hide underlying attachments and counterparties unless separately authorized.
+
+
+## Revision 112: Project planning and verified execution
+
+Added 211 co-located module companions covering eleven named project delivery families. At this revision, Projects has its master design but no Cargo manifest or Rust source. [workflow.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/workflow/src/workflow.rs) already owns generic workflow instance and task operations; [job_costing.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/costing/src/job_costing.rs) owns job cost records and profitability; [revenue_recognition.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/accounting/src/revenue_recognition.rs) already handles accounting measurement and recognition. Reuse these owning ports rather than duplicate them.
+
+Implement in order: scoped identity and authorized commands; initiation and immutable revision lifecycle; WBS and dependency graph; deterministic schedule and progress; release/acceptance; then cross-domain changes. Verify prior capability preservation first and keep 100% recorded progress distinct from accepted work and recognized revenue. See [PRJ112 acceptance](PROJECTS-DELIVERY-ACCEPTANCE-112.md).
+
+
+## Revision 113: Project controls, resources and handover
+
+Added 229 co-located module companions across seventeen planned families. [appropriation_control.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/budgeting/src/appropriation_control.rs) owns its appropriation operations; [job_costing.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/costing/src/job_costing.rs) writes its cost entry before updating the job summary, so an observed entry does not alone prove a reconciled job total. [fixed_assets_register.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/assets/src/fixed_assets_register.rs) exposes separately identified asset operations; a Project delivery label is not a transfer of asset custody or title.
+
+Implementation order: scope and authority evidence; capacity and owner-qualified budget/contract references; reservations, receipt, time and inspection; accepted commissioning and controlled handover; verified close. Keep draft requirements, approved reservations, accepted delivery and financial effects distinct. Use [PRJ113 acceptance](PROJECTS-CONTROLS-ACCEPTANCE-113.md) before enabling qualified flows.
+#### Ownership
+
+This section owns the Projects Rev114 implementation companion map for persistence, queries, projections, events, offline work, sync and federation, concurrency, resilience, recovery, authority references, privacy, interoperability, migration and diagnostics.
+
+#### Does not own
+
+Projects does not own transport guarantees, security policy, financial reporting meaning, source custody or ledger posting.
+
+#### Invariants
+
+Baseline repository `2187ba166dcc30a77bdfd54f24547caff9a3f0cb` is unchanged; 236 planned Rust paths gain companion designs only. All prior sections and companions remain intact.
+
+#### Integration
+
+```text
+Projects planned module inventory
+   ↓
+Projects execution implementation companions
+   ↓
+Projects implementers
+```
+
+#### Scalability
+
+No semantic limit is imposed on Projects throughput. Deployments enforce explicit admission budgets without dropping durable work.
+
+#### Determinism
+
+Persist original operation identity; publication and recovery are justified by matching authoritative source cuts.
+
+#### Resource safety
+
+Keep provisional local changes and restricted provenance within authorized scopes. Use safe Rust for new implementation.
+
+#### Errors
+
+Never promote an uncertain or merely transported request to an applied project operation.
+
+#### Serialization
+
+Version new contracts independently and preserve prior representations.
+
+#### Testing
+
+See [PROJECTS-EXECUTION-ACCEPTANCE-114.md](PROJECTS-EXECUTION-ACCEPTANCE-114.md) for ten draft cases. No Projects acceptance case was executed.
+
+#### Ownership
+
+This section owns the Rev115 Projects file-by-file extension for performance, earned value, forecasts, scenarios, sustainability, safety, compliance, collaboration, communication, methodologies, industries, programmes, portfolios, evidence, integrations and reconciliation.
+
+#### Does not own
+
+Projects cannot approve external obligations or produce accounting, stock or authority evidence by inference.
+
+#### Invariants
+
+Preserve existing sections, source and prior companion files. Baseline: `2187ba166dcc30a77bdfd54f24547caff9a3f0cb`. Added 324 planned Rust-path companions without creating source.
+
+#### Integration
+
+```text
+Projects repository module inventory and adjacent owner behavior
+   ↓
+Projects revision 115 readiness contracts
+   ↓
+Projects implementation and acceptance reviewers
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible linked projects or measurement records. Use bounded pages or work segments with reproducible continuation.
+
+#### Determinism
+
+Report matched sources at frozen editions and prevent duplicate contribution via overlapping membership.
+
+#### Resource safety
+
+Use safe Rust, preserve evidence classification, and isolate simulation from authoritative effect.
+
+#### Errors
+
+Indeterminate evidence, a missing operand or conflicting scope cannot become a qualified result.
+
+#### Serialization
+
+Version calculation method, input presence and exact provenance while preserving historical meanings.
+
+#### Testing
+
+Refer to [PROJECTS-PERFORMANCE-AND-INTEGRATION-ACCEPTANCE-115.md](PROJECTS-PERFORMANCE-AND-INTEGRATION-ACCEPTANCE-115.md) for the proposed scenarios. Adjacent tests verify the baseline, not these unimplemented modules.
+
+#### Ownership
+
+This section owns the Rev116 Projects planned-path crosswalk, completing checked Rust coverage and adding local configuration and schema companions.
+
+#### Does not own
+
+This file does not own runtime implementation, authority decisions, financial semantics, or public route registration.
+
+#### Invariants
+
+At pin `2187ba166dcc30a77bdfd54f24547caff9a3f0cb`, each of the 1,312 Rust paths found in the master’s Projects source/test/benchmark trees now has a source file or companion. The revision adds 198 Rust-path companions and 41 JSON-path companions. No implementation is asserted. Earlier designs and their quoted original repository text are preserved.
+
+#### Integration
+
+```text
+Projects planned paths and owning API contracts
+   ↓
+Projects Rev116 readiness handoff
+   ↓
+Projects implementers
+```
+
+#### Scalability
+
+No semantic limit is imposed on Projects records. Limit admitted per-operation work by configuration and expose resumable partial states.
+
+#### Determinism
+
+Use stable scoped identity, explicit revision ordering and owner-verified evidence at a consistent source cut.
+
+#### Resource safety
+
+Use safe Rust for implementation and restrict scope, data and authority before materialization.
+
+#### Errors
+
+Unknown decisions, invalid configuration or incompatible schema versions cannot imply approval or success.
+
+#### Serialization
+
+Configuration and schema companions remain Markdown; activate no JSON, code or public contract from this archive.
+
+#### Testing
+
+See [PROJECTS-FOUNDATIONS-AND-CUTOVER-ACCEPTANCE-116.md](PROJECTS-FOUNDATIONS-AND-CUTOVER-ACCEPTANCE-116.md) for 11 unrun conformance cases. Coverage is a planned path check, not production or runtime acceptance.

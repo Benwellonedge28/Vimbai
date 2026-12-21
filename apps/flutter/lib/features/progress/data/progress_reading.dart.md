@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The decoder uses legacy string-zero defaults for absent profit, comparison, cash and tax. Preserve that compatibility display only outside qualified readings: a change indicator requires coherent named periods and valid values on both sides, and absent current profit never qualifies as observed zero.
+
+## Proposed acceptance (NotRun)
+
+Decode current profit '0' with valid interval and missing compared_with. Display current observed zero where qualified but no comparative delta. Supply verified prior profit USD10 for the approved comparison and show exact -USD10; omit current profit and withhold both observed zero and delta.

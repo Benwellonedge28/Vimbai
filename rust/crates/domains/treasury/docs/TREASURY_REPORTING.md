@@ -18,3 +18,62 @@ Treasury T1: one exact scoped cash observation and one named dated scenario at t
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns separate reporting states.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob 8fd410e5b1be0a1876329cb25ba7005067a38102): The design defines Treasury Reporting as distinct from analytics.
+Proposed qualified behavior: Pin report inputs to scope, currency, restrictions and completeness; release exact edition only after authorization recheck.
+
+Observed pinned source `rust/crates/domains/treasury/src/treasury_reporting.rs:164` (`pub fn list_reports<G: Graph + ?Sized>(`): Report list filters type, sorts generated_at and limits returned records.
+
+Reconciliation rule: A treasury report retrieval must distinguish paged coverage and artifact generation from independent publication or approval evidence.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+separate reporting states
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic report list includes two generated editions and one page limit; first result has continuation and neither is marked published.
+
+Proposed acceptance IDs LQX09, LQX12, LQX14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

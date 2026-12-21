@@ -18,3 +18,64 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3510. Pinned maintenance master lists docs/architecture/domain-model.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Use opaque ID, component/configuration revision and functional location with event cut; unrelated asset tags cannot merge two maintainable objects.
+
+Proposed acceptance (NotRun): Two office printers share a display tag but distinct equipment IDs and configuration editions; keep separate histories.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns equipment and intervention IDs.
+
+#### Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot change custody, settle funds or post a journal.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 3e688cb34c6449413701ca76e438d294d6042d0f): Maintenance has its own domain model.
+Proposed qualified behavior: Use opaque ID, component/configuration revision and functional location with event cut; unrelated asset tags cannot merge two maintainable objects.
+
+#### Integration
+
+```text
+authorized component, measurement or custody evidence
+   ↓
+equipment and intervention IDs
+   ↓
+qualified asset, inventory or accounting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified components or history. Use explicit budgets, continuation and no silent truncation.
+
+#### Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+#### Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+#### Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+#### Testing
+
+Proposed acceptance IDs ASR03, ASR10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

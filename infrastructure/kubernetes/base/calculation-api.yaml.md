@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-23-A: Calculator responds but store unavailable: persistence capability Blocked.
 - B108-23-B: Matching staged datastore proves fixture round-trip on selected backend only.
+
+
+## Implementation upgrade
+
+Manifest presence and Service registration do not establish availability of independent calculation dependency.
+
+## Proposed acceptance (NotRun)
+
+Render Deployment and Service and compare their declared label bindings; a missing observation of executable readiness stays unknown rather than green.

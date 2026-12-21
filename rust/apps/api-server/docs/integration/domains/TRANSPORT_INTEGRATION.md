@@ -20,3 +20,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 One location signal does not prove completed trip; preserve unknown outcome.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Attach each observation to the exact trip, asset, period and owner event. Equal locations or a later telemetry observation alone cannot assign trip completion or grant a dispatch decision.
+
+## Proposed acceptance (NotRun)
+
+Trips A and B share a terminal; A has a terminal observation, B has qualified completion evidence. Only B may show completed and neither observation changes dispatch state.

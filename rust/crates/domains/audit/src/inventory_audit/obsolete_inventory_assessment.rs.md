@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact obsolete inventory assessment evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [F](../../../inventory/INVENTORY-ACCEPTANCE-160.md#f) with this independently seeded, synthetic Audit assertion:
+
+A held lot is not automatically obsolete. Evidence ties the hold to that lot and linked descendants; an unrelated lot is separately assessed and no write-down is created.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+rehearse and post share a route; only rehearsal sends rehearse:true, while decoding accepts posting and would_post. A protected result must enforce the requested mode, exact Book/date/amount and a nonempty authoritative entry identity for a posted state.
+
+## Proposed acceptance (NotRun)
+
+Send exact USD40.000001 in rehearsal and verify the flag and no persisted entry. A matching would_post projection on a post request with blank entry ID remains unresolved. Confirm via owner lookup for the original request instead of reissuing under another identity.

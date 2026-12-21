@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep generated journal proposal tied to original cash entry and exact debit/credit amounts; uncertain owner result cannot permit blind duplicate posting.
+
+## Proposed acceptance (NotRun)
+
+Use fake ledger to capture original exact balanced proposal then drop reply. Only one write attempt observed; do not render a confirmed owner posting without receipt.

@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In the deferred tax assessment projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.
+**Proposed; NotRun.** Extend [B](../../../taxation/TAXATION-ACCEPTANCE-162.md#b) with this independently seeded, synthetic Audit assertion:
+
+Synthetic approved owner data has USD100 carrying basis, USD60 tax basis and an approved 0.10 rate. Evidence supports reviewing USD4; remove tax-basis evidence and require unverified, without choosing tax treatment or posting.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In the deferred tax assessment projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.

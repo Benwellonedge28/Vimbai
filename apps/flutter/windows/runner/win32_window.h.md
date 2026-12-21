@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Preserve the window base interface and value types used by the Flutter-host subclass; a declaration does not perform OS work.
+
+## Proposed acceptance (NotRun)
+
+Typecheck a small subclass fixture that consumes declared position, size and lifecycle hooks. An overridden method with mismatched signature must fail the compile check.

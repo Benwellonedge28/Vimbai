@@ -3219,3 +3219,70 @@ It shall operate from a single offline mobile device to distributed institutiona
 Market Data shall own what was observed. Valuation shall determine what something is worth. Financial Mathematics shall perform the required calculations. Accounting shall determine how it is financially recognised. Ledger Core shall preserve authoritative financial recording invariants.
 
 This separation will allow Vimbai to become powerful global financial infrastructure without needing to become a bank, broker, stock exchange, payment processor or financial custodian.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/market_data/MARKET-DATA-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/market_data/MARKET-DATA-DESIGN.md#L13). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: A display ticker is a discovery key, not a qualified instrument identity or verified price; unresolved venue mapping stays ambiguous. See [M01](MARKET-DATA-ACCEPTANCE-166.md#m01) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): M01: two synthetic issuers share label ABC at venues X and Y; omitted venue yields two candidate identities and no qualified selected observation.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+## Ownership
+
+This file owns shared market-data observations and provenance schema.
+
+## Does not own
+
+This file does not own securities execution, external settlement, statutory verification or authoritative journal posting.
+
+## Invariants
+
+Revision 41 source observation at 2187ba166dcc (blob bae53cddb130fea9e866167b79fc828ba6ac73ac): Market Data directory contains design rather than a live quote adapter at the pinned commit.
+Proposed protected behavior: Bind quote currency, instrument, event time, receipt time, source, revision, staleness rule and usage scope. Historical display must not imply live qualification.
+
+## Integration
+
+```text
+authorized observations and versioned assumptions
+   ↓
+shared market-data observations and provenance schema
+   ↓
+qualified financial, risk and reporting consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible positions, observations or exact monetary precision; charge explicit per-scope resource budgets.
+
+## Determinism
+
+Pin authorized observation cut, model revision and ordering; do not merge missing, stale or withheld input into zero.
+
+## Resource safety
+
+Use bounded native Safe Rust work; no remote wait under mutation locks.
+
+## Errors
+
+Distinguish unsupported, incomplete, indeterminate, refused and unknown committed outcome.
+
+## Serialization
+
+Versioned scoped IDs, exact decimal quantities/Money and units, immutable calculation or observation cuts, typed result status and evidence references; legacy encoding remains distinct.
+
+## Testing
+
+Proposed acceptance IDs IV02, IV05, IV12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+### Rev166: Market Data file-level implementation readiness
+
+The pinned map contains 599 Rust paths. This overlay adds the remaining 599 colocated contracts and preserves original source and design content. [Acceptance and compatibility](MARKET-DATA-ACCEPTANCE-166.md) documents the qualified boundary; new acceptance is NotRun. This area remains design-only. No source or workflow changed.

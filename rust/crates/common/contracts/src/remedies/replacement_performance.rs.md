@@ -1,0 +1,51 @@
+# Ownership
+
+This file owns the replacement performance contract in Common Contracts `remedies`. Planned Rust target: `src/remedies/replacement_performance.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at pinned source line 1145. This is not an implemented target at the pin.
+
+# Does not own
+
+This file does not own legal interpretation, contract execution or negotiations, identity authentication, access rights, Economic Event occurrence, Accounting recognition, Ledger posting or money movement. The dedicated Contracts domain remains the owner of its operational workflow.
+
+# Invariants
+
+Require qualifying substitute acceptance and linked original. Preserve approved scope, exact term version and qualified evidence. A declared right or obligation does not prove acceptance, performance, payment or posted journal.
+
+Record replacement acceptance against both the original obligation and substitute record; shipment or notification is not acceptance.
+
+# Integration
+
+```text
+Qualified contractual remedy terms
+   ↓
+replacement performance
+   ↓
+Descriptive remedies references
+```
+
+Require explicitly supplied input versions and conventions. Do not read ambient time, market rates or jurisdiction while computing.
+
+# Scalability
+
+No semantic limit is imposed on valid remedies records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin method and input version, scope and temporal basis. Order by effective time, recorded edition and stable supersession or dispute ID. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Stage scoped dated changes without mutating historical reference or automatically carrying out remedies.
+
+# Errors
+
+Use typed StaleRevision / PrecedenceConflict / Disputed / ScopeMismatch outcomes. Preserve original inputs and report error or qualified approximate results separately.
+
+# Serialization
+
+Version boundary fields `remedy_ref`, `scope`, `trigger`, `valid_interval`, `status`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Two substituted units shipped against O1, one independently accepted, qualify one accepted substitute unit. A second acceptance against O2 leaves one O1 unit outstanding.
+
+Shared acceptance context: See [D145-D](../../COMMON-CONTRACTS-ACCEPTANCE-145.md#d145-d) (NotRun). Reproduce old reports after an approved proposal and preserve unaffected obligations. Include one explicit violation of the file-level invariant and compare scoped outcomes.

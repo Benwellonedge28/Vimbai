@@ -415,3 +415,66 @@ See `reconciliation/SOURCE-RECONCILIATION-122.md` (relative to Calculations root
 ## Revision 123 — source reconciliation
 
 absorption: consolidate product unit cost and absorption rate with overhead; zero base is undefined. actual_cost: actual materials/labour and budget comparisons delegate generic arithmetic and variance. budgeted_cost: flexible budget uses unit cost times output; reconcile fixed/variable components and explicit tolerance for percentage totals. cost_accounting_core: job overhead hours times rate and standard cost variances overlap job_costing and variance. cost_centre: creation, lookup and summary ownership belongs to Costing. cost_of_capital: standard_rates requires authoritative supplied assumptions, inspect body before migration. lifecycle: annual equivalent must distinguish simple average from discounted equivalent annual cost. limiting_factor: greedy contribution per factor only valid under explicit constraints; reject invalid resource quantities. make_or_buy: relevant-cost arithmetic only, no procurement decisions. margin_safety: fixed 20/10 percent classifications belong to domain policy; undefined zero revenue. marginal: contribution math only, Accounting owns statements. material_variance: standard-minus-actual convention conflicts with other modules; preserve legacy adapter and canonical explicit convention. order_acceptance: relevant cost and opportunity cost composition, domain decides acceptance; verify fixed cost treatment. overhead: unify absorption bases and signed residual; zero base undefined. overhead_variance: capacity and comprehensive decomposition delegate Variance. prime_cost: exact accumulation, zero units undefined. standard_cost: shared multiplication and variance; interpretation outside. throughput: greedy constrained production and integer conversion require explicit integrality, bounds and optimality conditions; retain specialist composition candidate. total_production_cost: reconcile aggregation with Common and existing costing operations. wire: preserve all public JSON wrappers until consumer migration; detailed wrapper inventory pending. lib: preserve module contracts. Joint allocation remains protected candidate, not established by this batch.
+
+
+---
+
+## Candidate 103: source-anchored implementation readiness
+
+# Ownership
+
+This file owns cost accounting pure calculations.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/cost_accounting/src/absorption.rs:10` (`pub struct ProductCostOutput {`): The cost calculation module declares a typed product-cost output independently of overhead absorption and other calculation functions.
+
+Revision 52 source observation at 2187ba166dcc (blob 29d64ea207fd0114a9cbcec2559a12bc64c4d38a): Cost accounting calculations are separate from data writes in Costing and Accounting.
+Proposed readiness behavior: Keep owner evidence outside pure math; qualify exact input basis and methods only under approved revision.
+
+Reconciliation rule: Retain cost basis, allocation edition and quantity-unit reference alongside calculated cost output; computed amount is not a persisted inventory valuation.
+
+# Integration
+
+```text
+authorized operational facts and source evidence
+   ↓
+cost accounting pure calculations
+   ↓
+qualified operation, costing and accounting owners
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible lots, equipment, jobs or measured outputs. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Compare synthetic product-cost outputs from batches A and B with equal computed amounts; preserve both input quantity basis references and no posted inventory effect.
+
+Proposed acceptance IDs OP01, OP04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

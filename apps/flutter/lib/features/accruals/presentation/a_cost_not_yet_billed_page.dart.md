@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+A reversal is a separate operation on the original accrued item, not deletion of its standing history.
+
+## Proposed acceptance (NotRun)
+
+Select one of two accrued costs with same figure, confirm reversal and spy exact accrued ID and one invocation; failed fake response must not remove the original from the qualified view.

@@ -2922,3 +2922,118 @@ Design decision: Create `rust/crates/domains/pensions/` as an independent specia
 The repository inspection covered the complete domain directory inventory, the principal existing pension calculation functions, portions of payroll benefit administration, portions of the Actuarial and Insurance design documents, and the Ledger Core public module definitions. It was not a complete line-by-line audit of every related source file or design document.
 
 The proposed directory names, module decomposition and implementation sequence therefore remain architectural recommendations requiring reconciliation before D4 freeze. No existing pension functionality should be removed until its replacement is implemented, tested and verified.
+
+
+## Candidate 121: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/domains/pensions/PENSIONS-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/pensions/PENSIONS-DESIGN.md#L163). The pinned owner separates employment and payroll from pension-specific membership and allocation. The archived file-level scope claims remain proposed, not complete runtime coverage.
+
+Reconciliation rule: A pension service descriptor retains the original source interval and the distinct qualified credited interval; overlap remains unresolved pending the owner record rather than counted twice. See [P01](PENSIONS-ACCEPTANCE-164.md#p01) (NotRun).
+
+File-specific proposed acceptance (NotRun): Two fictional sourced service intervals overlap for member M; one earlier interval is independently credited, the second remains a correction proposal. Retain both source records without adding their overlap twice or recording an award.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+## Ownership
+
+This file owns scheme membership and contribution administration target design.
+
+## Does not own
+
+This file does not own external disbursement or neighboring authority.
+
+## Invariants
+
+Revision 68 source evidence: Pinned source rust/crates/domains/pensions/PENSIONS-DESIGN.md (blob 5f4adb84c24a38dbf6be545db8445ed11b61952e): The master distinguishes pension contribution deduction, receipt, reconciliation and allocation. The pinned owner tree has no Pensions Cargo package.
+
+Required behavior: Integrate Payroll, Payments and ledger evidence without creating a second ledger or claiming deductions were remitted.
+
+Revision 59 source observation at 2187ba166dcc (blob 5f4adb84c24a38dbf6be545db8445ed11b61952e): The directory has a design and no implemented crate manifest.
+
+Proposed qualified behavior: Version scheme and contribution rights by effective policy; segregate deduction obligation, funding and credited member account, with no custody or transfer.
+
+Revision 36 source observation at 2187ba166dcc (blob 5f4adb84c24a38dbf6be545db8445ed11b61952e): This directory has no Cargo manifest or Rust implementation at the pin. Defined-benefit arithmetic is in two Calculations crates.
+Proposed protected behavior: Separate enrollment, vested entitlement, obligation, remittance observation, application and journal; no result is a payment order.
+
+## Integration
+
+```text
+authorized policy, plan and financial evidence
+   ↓
+scoped insurance or pension authority
+   ↓
+authorized readers and financial consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible participants, effects or exact amount precision. Set per-scope resource budgets.
+
+## Determinism
+
+Freeze approved revisions and deterministic ordering at the entitled cut.
+
+## Resource safety
+
+Use Safe Rust with native bounded work. Never delete committed evidence to recover capacity.
+
+## Errors
+
+Distinguish missing, refused, conflict and unknown effect.
+
+## Serialization
+
+Encode versioned worker and employment identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Bind exact movements to plan, scheme revision, currency, period and provenance.
+
+## Testing
+
+Proposed acceptance IDs WFX10, WFX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IP07, IP08, IP09, IP10, IP11, IP12, IP13, IP14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+IPX09 (NotRun): Payroll deducts USD100; fund verifies only USD80 remitted. Expected: Preserve USD100 deducted, USD80 received, USD20 unmatched. Member allocation cannot total USD100 absent other verified funds. IPX12 (NotRun): Defined-benefit member has earned a contractual pension while no individual units are owned. Expected: Expose earned entitlement, payable state and actuarial liability separately; do not present balance as individually withdrawable cash. IPX14 (NotRun): Benefit award exists, payment instruction sent, then payment is returned. Expected: Receipt is not final settlement; reopen outstanding balance via distinct returned evidence, and never resend on a new operation blindly.
+
+
+---
+
+
+
+
+---
+
+### Revision 36: pension membership, exact movements and remittance
+
+This is a protected target; it does not make the design directory an implemented crate or attest any plan terms or accounting standard. Legacy callers retain zero-as-expected behavior, rounding, and shape on both calculator seams. Only qualified outputs may enter Accounting deliberation; Accounting owns recognition and Ledger Services verifies durable posting.
+
+**Identity and time.** Enrollment requires verified employer, person, Book, scheme and immutable plan revision, an effective interval [start, end), evidence for pensionable service, and expected membership version. Use stable scoped IDs, not name, for deduplication. Transactionally enforce no conflicting interval for a plan member, allowing adjacent intervals; return the prior receipt for exact replay. Keep beneficiary and personnel sources restricted. An administrative enrollment is not an entitlement; eligibility and vesting are assessed under versioned plan rules with their own effective dates. Retroactive changes create a new decision revision and explicit adjustment, never rewrite a closed payroll or pension cut.
+
+**Exact projection.** From a sealed opening snapshot, use independently sourced movement IDs for service, signed valuation changes, assessed interest, cash contributions, verified net returns, benefit-related obligation releases and asset outflows. For IP07, assets close as USD450,000 + USD45,000 + USD0 - USD20,000 = USD475,000; assets less obligation equals -USD95,000. Positive movement increases its stated balance; decreases are explicitly signed by operation kind, never inferred by an absolute amount. A reported zero must carry evidence and remain zero. Missing or withheld data permits only a distinct scenario projection with assumptions, not a qualified close. Use one shared exact calculation path in Calculations; never use group accounting or payroll compatibility DTOs as authoritative inputs. Calculate per currency and membership cut; mixed-currency projection requires separately approved FX evidence or remains disaggregated. Round only at stated recognition or presentation boundary and retain full precision evidence. A positive funded position is not by itself a recognized asset or proof of a ceiling.
+
+**Contribution.** Freeze pensionable earnings and scheme rates at the approved pay cut, with distinct employer and withheld employee portions. Store assessment, recognized amount, remittance observed and allocation as separate owner records. Application consumes a verified, same-currency external observation only up to its unallocated balance and the open obligation. Missing mapping or currency mismatch leaves the amount unapplied. Lock or version-check both balances in one transaction; on failure neither advances. Persist application, receipt and durable outbound event atomically where the qualified store permits. Use separate ledger/application identity and link the original obligation, so settlement cannot repeat original payroll expense. A reversed provider observation creates an authorized linked reversal rather than editing history. Vimbai records events and does not execute transfers.
+
+**Transfer and recovery.** Treat requested, source authorized, source confirmed, destination accepted and owner reconciliation as separate states; timeout after authorization is Unknown, not cancelled. Destination credits only on qualified confirmation and a unique transfer identity; retry uses original input digest. No inference from matching totals across plans. Supplemental corrections retain both versions and independent evidence of reversed or applied effects. Segregate plan/member evidence from general company reporting. Legacy amount, zero and absence with ambiguous provenance carry an explicit migration status. Bind stable aliases to authoritative IDs, compare complete scoped histories, and block protected activation on unresolved collisions or missing owner receipts; never seed protected remittances or entitlements from legacy active status.
+
+**Delivery sequence.** Add versioned contracts alongside legacy interfaces, implement deterministic pure exact math, qualify storage and policy ports, verify enrollment/cut and remittance replay under concurrency and restart, and compare two independent scoped reader paths before protected activation. Previously committed effects remain authoritative during read-only fallback. IP07–IP15 are proposed acceptance fixtures, not release evidence.
+
+
+#### Revision 68: Recovery evidence
+
+Pinned source rust/crates/domains/pensions/PENSIONS-DESIGN.md (blob 5f4adb84c24a38dbf6be545db8445ed11b61952e): The master distinguishes pension contribution deduction, receipt, reconciliation and allocation. The pinned owner tree has no Pensions Cargo package.
+
+Proposed: Integrate Payroll, Payments and ledger evidence without creating a second ledger or claiming deductions were remitted.
+
+Acceptance: IPX09 (NotRun): Payroll deducts USD100; fund verifies only USD80 remitted. Expected: Preserve USD100 deducted, USD80 received, USD20 unmatched. Member allocation cannot total USD100 absent other verified funds. IPX12 (NotRun): Defined-benefit member has earned a contractual pension while no individual units are owned. Expected: Expose earned entitlement, payable state and actuarial liability separately; do not present balance as individually withdrawable cash. IPX14 (NotRun): Benefit award exists, payment instruction sent, then payment is returned. Expected: Receipt is not final settlement; reopen outstanding balance via distinct returned evidence, and never resend on a new operation blindly.
+
+#### Revision 68: Pension contribution, entitlement and settlement protocol
+
+**Canonical source identity.** A contribution record binds `(tenant, book, scheme_id, member_id, contribution_period, payer_id, payroll_run_revision, payroll_line_id, operation_id, source_digest)`. An assessment links qualified scheme rules and exact Money. Deducted means supported Payroll evidence; received means verified remittance evidence; allocated means a separate qualified application to a member position. With USD100 deducted and USD80 verified received, the USD20 gap stays open with provenance. If the final result is unknown, use original operation lookup and do not allocate twice.
+
+**Positions and corrections.** Keep accrued, vested, payable, projected, individually held assets and settled facts independently typed. Pensions evaluates contractual rights; actuarial tools calculate uncertain valuations; Accounting and Ledger Services own financial recognition and posting evidence. Legacy calculations that substitute expected for zero actual return stay compatible but cannot be reused as proof of actual return. For qualified records treat observed zero, absent observation and model expectation as distinct. Append corrections to a closed payroll period rather than mutating prior receipts or postings.
+
+**Transfers and recoverability.** Freeze amount, currency, originating and receiving schemes, preserved rights, authorisation and basis cut before submission. Confirm actual outcomes through both relevant owners. Keep original operation identity across reconnect and resolve unknown outcomes before reissue. Pre-activation checks compare member IDs, rights, exact cash and receipt relations, not merely row totals; block migrations with mismatched joins. Recheck disclosure scope for each recovered member or beneficiary. These are design specifications, not a claim the Insurance or Pensions crates are implemented.
+
+### Rev164: Pensions file-level implementation readiness
+
+The pinned map contains 1,196 Rust paths. This overlay adds the remaining 1,084 colocated contracts and preserves original source and design content. [Acceptance and compatibility](PENSIONS-ACCEPTANCE-164.md) documents the qualified boundary; new acceptance is NotRun. This area is design-only at the pin. No source or workflow changed.

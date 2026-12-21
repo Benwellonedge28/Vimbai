@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact asset ownership evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [A01](../../../assets/ASSETS-ACCEPTANCE-171.md#a01) with this independently seeded, synthetic Audit assertion:
+
+Give leased and owned units the same displayed serial. Query the actual scoped ownership and use records by distinct asset and agreement IDs. Expect separate rights and no implied acquisition, title transfer or mutation.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

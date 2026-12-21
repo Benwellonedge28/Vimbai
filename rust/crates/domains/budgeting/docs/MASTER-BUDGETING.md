@@ -22,3 +22,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+A qualified master budget composes exact scoped children using their independent version and coverage records. Financial statement equality alone cannot resolve a missing child or turn projected adjustments into member Book actuals.
+
+## Proposed acceptance (NotRun)
+
+Offer one sales subplan USD100 with valid scope and a missing operating plan. Return known sales and label combined master view incomplete. Match both authorized versions and preserve two child identities without a member ledger change.

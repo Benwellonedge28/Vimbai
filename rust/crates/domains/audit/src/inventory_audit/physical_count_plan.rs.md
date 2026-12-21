@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In the physical count plan projection, verify the scoped outcome specified in Invariants without assigning a new authoritative state.
+**Proposed; NotRun.** Extend [E](../../../inventory/INVENTORY-ACCEPTANCE-160.md#e) with this independently seeded, synthetic Audit assertion:
+
+Approve the plan for location, lot population and cutoff before observation. An after-cutoff receipt does not change selected count items; approved plan alone is not an observed count.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In the physical count plan projection, verify the scoped outcome specified in Invariants without assigning a new authoritative state.

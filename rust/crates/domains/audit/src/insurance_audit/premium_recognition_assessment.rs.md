@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact premium recognition assessment evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [I02](../../../insurance/INSURANCE-ACCEPTANCE-164.md#i02) with this independently seeded, synthetic Audit assertion:
+
+A frozen USD100 quote remains reproducible after repricing. Quote evidence alone cannot qualify earned premium or an Accounting journal.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

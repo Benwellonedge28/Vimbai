@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+DuePlan currently uses suppliers.isEmpty to say nothing owed, independently of aggregate period buckets. A qualified due summary requires complete creditor scope consistent with those amounts; incomplete creditor coverage cannot render verified empty.
+
+## Proposed acceptance (NotRun)
+
+Decode positive undated USD10 with no creditor rows and assert incomplete or inconsistent summary rather than Nothing owed. Scope-complete empty creditors with all explicit zero buckets qualifies for a verified empty summary, not evidence of a payment.

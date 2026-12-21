@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep engine tax-name selections, exact gross and invoice/customer identifiers attached to the request. A 2xx payload missing journal identity is not evidence of financial posting, and cannot be recovered by posting again under a new number.
+
+## Proposed acceptance (NotRun)
+
+Post invoice I42 for exact USD100.000001 and one approved tax name; assert the outgoing exact amount and name remain intact. The response with matching total but blank journal_entry_id remains unresolved; querying original I42 may show a matching receipt without creating another sale.

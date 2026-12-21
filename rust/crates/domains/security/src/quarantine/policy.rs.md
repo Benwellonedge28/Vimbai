@@ -19,3 +19,94 @@ QuarantinePolicyEditionStale refuses reuse. Distinguish operation failure from u
 ## Acceptance fixture TRUST12-081-A1
 
 Change release criteria after approval; prior proof cannot enable capability. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/security/src/quarantine/policy.rs:19](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/security/src/quarantine/policy.rs#L19).
+
+Observed source: The pinned source defines the quarantine-policy qualification boundary. Static inspection is not acceptance execution, authority or an independent effect receipt.
+
+Required boundary: Quarantine policy report retains proposed action-class reference and external decision qualification separately from independently observed lifecycle outcome. A decision label is not a restriction or release.
+
+**File-specific proposed acceptance (NotRun):** A fabricated policy summary names proposed quarantine class and absent decision result; keep unresolved and no policy or quarantine operation.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/crates/domains/security/src/quarantine/policy.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/quarantine/policy.rs). Start at the pinned review anchor **fn authorise**, line 19; an anchor is not a verified runtime effect.
+
+## Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+## Invariants
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+## Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/quarantine/policy.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+## Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+## Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+## Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+## Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+## Serialization
+
+Persist only required policy/actor references; do not encode raw credentials or infer scope from labels.
+
+## Testing
+
+Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+
+
+
+---
+
+## F1457 · rust/crates/domains/security/src/quarantine/policy.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/quarantine/policy.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/quarantine/policy.rs.md)
+
+Source Git blob: 2dd41ef2618094d08cf17781bcd84e53e01dadfe. Companion SHA-256: ea5e0919e13b6c61cda8bf1c9f8aae5e1d31d5e6d89a78b8d33a6cae68f9102b.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: source module. Static source verified; runtime NotRun.
+
+#### Review anchors
+
+- [fn authorise, L19](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/quarantine/policy.rs#L19)
+
+#### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

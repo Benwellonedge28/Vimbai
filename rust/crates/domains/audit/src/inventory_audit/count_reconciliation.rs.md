@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact count reconciliation evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [E](../../../inventory/INVENTORY-ACCEPTANCE-160.md#e) with this independently seeded, synthetic Audit assertion:
+
+Reconcile expected 10, observed 8 and 3 later accepted as variance -2 at the count cut. At approval show source stock 13 and independently posted result 11; never read 8 as current stock.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

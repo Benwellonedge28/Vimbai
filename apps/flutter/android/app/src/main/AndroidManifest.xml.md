@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep launcher activity, launch and normal theme references, and embedding metadata in the main host contract without claiming native render success from XML.
+
+## Proposed acceptance (NotRun)
+
+Inspect the merged app manifest and verify declared MainActivity and two theme references resolve. If a referenced theme is unavailable, treat it as a resource issue; XML parsing alone is not a render test.

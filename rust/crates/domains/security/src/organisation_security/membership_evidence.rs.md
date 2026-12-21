@@ -19,3 +19,95 @@ OrganisationMembershipUnqualified emits no positive subject fact. Distinguish op
 ## Acceptance fixture TRUST8-103-A1
 
 Membership of another organisation cannot satisfy target membership. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/security/src/organisation_security/membership_evidence.rs:10](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/security/src/organisation_security/membership_evidence.rs#L10).
+
+Observed source: The pinned membership module defines authority-scope category type, distinct from verified active membership.
+
+Required boundary: Membership evidence summary preserves original organization and Book scope-reference identities and separate externally observed membership disposition; category label does not issue access.
+
+**File-specific proposed acceptance (NotRun):** A fabricated organizational membership descriptor records scope class but qualifying membership reference absent. Keep unknown, no protected data or grant.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/crates/domains/security/src/organisation_security/membership_evidence.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/organisation_security/membership_evidence.rs). Start at the pinned review anchor **enum AuthorityScope**, line 10; an anchor is not a verified runtime effect.
+
+## Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+## Invariants
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+## Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/organisation_security/membership_evidence.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+## Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+## Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+## Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+## Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+## Serialization
+
+Persist only required policy/actor references; do not encode raw credentials or infer scope from labels.
+
+## Testing
+
+Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+
+
+
+---
+
+## F1410 · rust/crates/domains/security/src/organisation_security/membership_evidence.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/organisation_security/membership_evidence.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/organisation_security/membership_evidence.rs.md)
+
+Source Git blob: 3e0de5eb04c300074aff63c9fc2c052c05076364. Companion SHA-256: 2529d2d1d2a5fb72095f7440e18bd2eb9f2e553216abbd4c4f770e951eb3dcf7.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: source module. Static source verified; runtime NotRun.
+
+#### Review anchors
+
+- [enum AuthorityScope, L10](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/organisation_security/membership_evidence.rs#L10)
+- [fn require_owning_membership, L15](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/organisation_security/membership_evidence.rs#L15)
+
+#### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

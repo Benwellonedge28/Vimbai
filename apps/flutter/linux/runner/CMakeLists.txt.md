@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Use the top-level binary name and declared application ID, and preserve runner linkage to Flutter and GTK.
+
+## Proposed acceptance (NotRun)
+
+Generate target metadata for a configured Linux fixture and compare executable name/provided application ID to the declared parent. A missing Flutter target prevents building the runner rather than being marked linked.

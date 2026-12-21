@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In a synthetic composition fixture, import each previously qualified child (`allowance_assessment.rs`, `benefits_assessment.rs`, `deduction_assessment.rs`, `employee_existence_assessment.rs`, `employment_terms_assessment.rs`, `overtime_assessment.rs`, `payroll_authorisation.rs`, `payroll_conclusion.rs`, `payroll_population.rs`, `payroll_reconciliation.rs`, `salary_assessment.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.
+**Proposed; NotRun.** Extend [C](../../AUDIT-ACCEPTANCE-150.md#c) with this independently seeded, synthetic Audit assertion:
+
+Compose qualified employee occurrence and unresolved deduction trace with original child results. No overall complete status or payroll service call on an incomplete composition.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In a synthetic composition fixture, import each previously qualified child (`allowance_assessment.rs`, `benefits_assessment.rs`, `deduction_assessment.rs`, `employee_existence_assessment.rs`, `employment_terms_assessment.rs`, `overtime_assessment.rs`, `payroll_authorisation.rs`, `payroll_conclusion.rs`, `payroll_population.rs`, `payroll_reconciliation.rs`, `salary_assessment.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.

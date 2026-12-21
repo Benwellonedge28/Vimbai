@@ -2857,3 +2857,117 @@ Preserve existing owners, compatibility obligations and published interfaces. Tr
 See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
 
 **Batch 065 implementation handoff reconciliation.** Separate pledge, source credit, attributed contribution and acknowledgment; use the domain without inferring the Community Book's legal status. See [operation contracts](../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+
+# Ownership
+
+This file owns nonprofit fundraising, donor restrictions and project evidence.
+
+# Does not own
+
+This file does not own payment execution, custody or adjacent owner decisions.
+
+# Invariants
+
+Revision 53 source observation at 2187ba166dcc (blob c77281e3fe1d3cf4c244477b586d5e510f3fef6e): NPO has compiled activity and scale modules.
+
+Proposed protected behavior: Track pledge, cash observation, donor restriction, allocation and receipts independently; never infer funds from pledge.
+
+Revision 29 source observation at 2187ba166dcc (blob c77281e3fe1d3cf4c244477b586d5e510f3fef6e): The pinned crate has NPO and NPO Scale record handlers; recurring pledge processing can create a donation and receipt without independent settlement evidence.
+Proposed protected behavior: Maintain pledge, donor intent, grant terms, observation, fund allocation, authorized use, accounting treatment and publication as separate states. No money is held or sent by Vimbai. Scope every operation to one authorized organization and Book. Unlock restricted value only through eligible purpose, actual source, approval, and a verified owner operation.
+
+Observed pinned source `rust/crates/domains/npo/src/npo.rs:509` (`pub fn list_projects(`): The nonprofit service lists project records independently of its fund and donation functions.
+
+Reconciliation rule: Preserve project ID and declared purpose across reporting snapshots, and never infer a grant receipt from the presence of a project record.
+
+# Integration
+
+```text
+authorized restriction and contribution evidence
+   ↓
+scoped nonprofit or fund owner
+   ↓
+authorized financial consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible accounts or amount precision. Apply explicit resource budgets.
+
+# Determinism
+
+Freeze input cuts and stable identity ordering, and retain exact values.
+
+# Resource safety
+
+Use Safe Rust with bounded native concurrency. Release staging work without deleting committed receipts.
+
+# Errors
+
+Distinguish refused, incomplete, invalid, conflict and unknown.
+
+# Serialization
+
+Separate holder/control scope, precise decimal amount with currency, ownership revision, source cut and typed owner receipt.
+
+Version grant and restriction terms, source observation, fund identity and exact allocations; preserve legacy statuses as historical data, not independent proof.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Given synthetic project P with declared grant reference G and no receipt observation, project record remains present and grant receipt unresolved; create no donation or posting record.
+
+Proposed acceptance IDs GCX09, GCX10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs NF01, NF02, NF03, NF04, NF07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+## Revision 29: protected contribution and restricted-use protocol
+
+1. Admit a contribution case under authorized organization, Book, purpose,
+   fund and expected restriction revision. A pledge occurrence has a unique
+   schedule/period key and is not itself a source of cash. Capture donations
+   against independently verified external cash evidence or independently
+   approved acceptance of identified in-kind goods, not against a date alone.
+   Record cash, custody and legal disposition facts separately.
+2. Apply one verified source amount only to eligible fund/designation scope.
+   Keep amount pledged, received, applied and still unfulfilled distinct.
+   Unallocated balances stay with their rightful source. Record currency and
+   exact values; never combine denominations before approved translation.
+3. For usage, verify effective purpose, eligible evidence, approved amount,
+   currency, unused availability and expected fund generation. Serialize
+   competing use and preserve stable original allocation identity. Keep
+   earmarked amount, actual recognition, authorized release and external
+   settlement separate. Require independently qualified accounting
+   treatment and verified ledger receipt where recognition is proposed.
+4. Conditionally write movement and receipt under the same durable authority
+   boundary. On acknowledgement loss compare the original fingerprint and
+   read back the original effect. Unknown is not no effect. For a legacy
+   partially recorded movement, repair projection only after independently
+   reconciling the original, never by repeating the movement.
+5. Freeze complete scoped history before creating a report. In the synthetic
+   USD100 pledge / USD70 received / USD25 applied example, recognized
+   unused restricted value is USD45 and unfulfilled pledge is USD30;
+   neither is an independently verified bank balance. Exclude unsupported
+   partial history from qualified totals and retain the original edition.
+6. Before receipt or report release, independently confirm authorized
+   audience and document bytes. Where consent or access is stale, omit
+   source identity, protected links, attachments and derived detail. A
+   restored archive never reactivates a membership or disclosure grant.
+
+
+### Revision 78: Restricted-fund lifecycle and pledge-to-settlement evidence
+
+**Status:** planned; FS78 acceptance cases NotRun. Preserve current APIs in npo.rs and npo_scale.rs. Separate the compatibility projection from any qualified financial status. Treat domain approval, custody and accounting as distinct.
+
+1. At intake, bind original operation to Book, organisation, stable donation/pledge or grant identity, fund, exact native amount, currency, effective time and versioned authority. Exact replay returns prior outcome; changed meaning conflicts. Due is not received. Allocate only independently proven receipt evidence, with an explicit outstanding remainder. Preserve original pledge and receipt identities and all correction history.
+2. Evaluate restrictions as of the requested ledger cut against donor or statutory authority, approved activity, period, amount and eligible purpose. Board-only approval cannot override donor terms. Reservations compare and update exact capacity by fund, restriction and currency under one authority revision; stale approvals fail. Posting belongs to Accounting and the ledger. No handler may send money, infer a posting or mark a request as disbursed.
+3. Track award, requested and approved tranche, observed receipt, confirmed application, posting and restrictions separately. Activation commits original operation, effective terms, verified receipt application and outbox receipt in one backend transaction; if unavailable, reject qualification before financial writes. Later duplicate delivery reuses outcome. Retain explicit unresolved state if receipt connectivity or query is unavailable.
+4. Closeout independently verifies source populations, spending, retained assets, restrictions and exact refundable residuals. A final report is not accepted disclosure or evidence of repayment. Amendments preserve historical versions; exact reconciliation requires matching all scoped owner IDs, not only row counts and amounts. Begin with typed readers and projection labels before enabling any new writer. Compare compatibility fixtures and verify the target backend atomically before activation.
+
+## Rev165: Npo file-level implementation readiness
+
+The pinned map contains 1,073 Rust paths. This overlay adds the remaining 966 colocated contracts and preserves original source and design content. [Acceptance and compatibility](NPO-ACCEPTANCE-165.md) documents the qualified boundary; new acceptance is NotRun. Legacy implementation remains unchanged. No source or workflow changed.

@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact treasury conclusion evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [M](../../AUDIT-ACCEPTANCE-150.md#m) with this independently seeded, synthetic Audit assertion:
+
+Approve draft R1 and then link materially different evidence on R2. Keep R2 unissued until independently reviewed; R1 approval does not carry.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

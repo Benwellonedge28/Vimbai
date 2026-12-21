@@ -20,3 +20,12 @@ Reject incompatible scopes and policies; defer missing evidence rather than inve
 
 ## Implementation reconciliation
 Map this capability to existing accounting modules before adding source files. Verify dependency direction, feature preservation, upstream contract availability and tests. This document specifies required behavior, not verified implementation.
+
+
+## Implementation upgrade
+
+Keep reciprocal member transaction references even when amount, date and currency agree. Assess a timing difference without merging unrelated obligations.
+
+## Proposed acceptance (NotRun)
+
+Two equal supplier liabilities differ only in original counterparty reference; selecting a candidate by amount alone must not support elimination or modify either member statement.

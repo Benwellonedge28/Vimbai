@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Preserve the original frame while replacing the host content with Flutter and registering generated plugin bindings on that controller.
+
+## Proposed acceptance (NotRun)
+
+Provide a synthetic initial frame, call the native awakening fixture, and assert the same frame after embedding the controller plus one registration. Host build alone does not prove either result.

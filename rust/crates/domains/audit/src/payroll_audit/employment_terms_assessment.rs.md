@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact employment terms assessment evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [M](../../AUDIT-ACCEPTANCE-150.md#m) with this independently seeded, synthetic Audit assertion:
+
+Terms R1 authorize an hourly rate different from R2. Match work to its effective edition; reviewing R1 cannot approve unpaid or unreviewed R2 adjustments.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

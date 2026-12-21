@@ -86,3 +86,61 @@ Request/owner operation IDs, request class and safe outcome with typed receipt r
 ### Testing
 
 **Proposed; NotRun.** A durable ledger commit loses reply and client cancels. Original retry returns one receipt after owner lookup; no undo and no second write.
+
+
+## Canonical future module surface reconciliation (NotRun)
+
+The planned companion `rust/apps/api-server/src/idempotency/mod.rs.md` is reconciled here, retaining the pinned active flat implementation only. The direct planned child descriptors are `claim_binding.rs`, `middleware.rs`, `operation_identity_binding.rs`, `recovery/mod.rs`, `replay_binding.rs`, `request_fingerprint.rs`, `request_key.rs`, `resolution/mod.rs`, `response_receipt.rs`, `scope_binding.rs`. The nested root is not created. Preserve existing public interface and compatibility until separately qualified migration.
+
+### Ownership
+
+This file owns the idempotency module surface contract for Api Server `idempotency`. The planned target `src/idempotency/mod.rs` appears in the [pinned master](../API-SERVER-DESIGN.md) at source line 3398.
+
+### Does not own
+
+This file does not own Book rights, business rules, ledger posting, Accounting recognition, payment execution, credentials or arbitrary remote operations. It binds approved typed API inputs and outcomes only.
+
+### Invariants
+
+Qualified business effects require owner receipts. Request acceptance, admitted work, retries, cancellation and unknown outcomes cannot prove posting or rollback. Reuse the original scoped operation. Expose only mapped local interfaces: `claim_binding.rs`, `middleware.rs`, `operation_identity_binding.rs`, `recovery/`, `replay_binding.rs`, `request_fingerprint.rs`, `request_key.rs`, `resolution/`, `response_receipt.rs`, `scope_binding.rs`. Imports perform no work and confer no authority. Keep the [existing flat module](idempotency.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+approved original business intent and durable owner evidence
+   ↓
+idempotency module surface
+   ↓
+scope-bound command receipt and restart
+```
+
+Preserve original scoped source and exact evidence; received, staged, admitted, applied and independently posted are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible idempotency module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `CommitUnknown`, `DuplicateConflict`, `StaleWriter`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `operation_id`, `semantic_revision`, `book_id`, `owner_receipt_ref`, `writer_epoch`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [A04](../API-SERVER-ACCEPTANCE-175.md#a04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+### Distinct planned acceptance A04 (NotRun)
+
+Given ten inert interface descriptions, a supplied original operation O1 and reported outcome Unknown despite a response observation, preserve all ten descriptors and the Unknown status. No middleware execution, operation creation or receipt lookup occurs; the flat module remains active.

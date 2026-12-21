@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-04-A: Engine health stays up with unavailable provider: storage verification reports failure independently.
 - B108-04-B: Matching launched four app roles with one unready dependency remains partial and not qualified.
+
+
+## Implementation upgrade
+
+Optional Flutter web profile and service startup health are separate from qualified persistent-store capability.
+
+## Proposed acceptance (NotRun)
+
+Compare default and web-profile rendered service sets; missing health evidence remains unknown and no service is launched.

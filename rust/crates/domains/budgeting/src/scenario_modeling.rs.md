@@ -68,3 +68,63 @@ Scenario/edition, input references, exact point, optional interval and coverage 
 ### Testing
 
 **Proposed; NotRun.** USD 100 point without interval evidence stays point-only. A cycle yields no calculated scenario and cannot change an approved budget.
+
+
+---
+
+## Candidate 109: planned canonical flat-root migration design
+
+# Ownership
+
+This file owns the scenario modeling module surface contract for Budgeting `scenario_modeling`. The planned target `src/scenario_modeling/mod.rs` appears in the [pinned master](../BUDGETING-DESIGN.md) at source line 1898.
+
+The future planned module rust/crates/domains/budgeting/src/scenario_modeling/mod.rs is represented here in the existing source companion; no parallel root is introduced. Exact pinned master [placement](../BUDGETING-DESIGN.md) line 1898.
+
+# Does not own
+
+This file does not own statutory mandates, Accounting recognition, Ledger posting, Treasury settlement, source records, grants or reusable mathematical formulas.
+
+# Invariants
+
+Delegate reusable math to Calculations/Statistics/Actuarial. Do not run arbitrary executable expressions. Preserve scenario edition, uncertainty and freeze as-of cutoff; no future data in backtests or fabricated confidence. Plans and forecasts never become actuals. Expose declared child interfaces: `execution/`, `expressions/`, `model_context.rs`, `model_definition.rs`, `model_input.rs`, `model_output.rs`, `model_registry.rs`, `model_version.rs`, `rules/`, `scenario_model.rs`, `variables/`, `what_if/`. Importing them does not authorize a mutation. Keep the [existing flat module](scenario_modeling.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+Reconciliation rule: Model descriptors retain supplied assumption-set and scenario references/version separately from reported outcomes; do not execute model formulas or make actual financial predictions. Preserve flat source as sole implementation owner until compatibility-tested migration. Direct child designs (not source): [mod.rs.md](scenario_modeling/execution/mod.rs.md), [mod.rs.md](scenario_modeling/expressions/mod.rs.md), [model_context.rs.md](scenario_modeling/model_context.rs.md), [model_definition.rs.md](scenario_modeling/model_definition.rs.md), [model_input.rs.md](scenario_modeling/model_input.rs.md), [model_output.rs.md](scenario_modeling/model_output.rs.md), [model_registry.rs.md](scenario_modeling/model_registry.rs.md), [model_version.rs.md](scenario_modeling/model_version.rs.md), [mod.rs.md](scenario_modeling/rules/mod.rs.md), [scenario_model.rs.md](scenario_modeling/scenario_model.rs.md), [mod.rs.md](scenario_modeling/variables/mod.rs.md), [mod.rs.md](scenario_modeling/what_if/mod.rs.md).
+
+# Integration
+
+```text
+approved scenario inputs and pure calculation owners
+   ↓
+scenario modeling module surface
+   ↓
+budget projections and decision review
+```
+
+Require qualified scope, current independent authority and owner evidence; report source outcomes without conflating budget, recognition and posting.
+
+# Scalability
+
+No semantic limit is imposed on eligible scenario modeling module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `Infeasible`, `CycleDetected`, `IntervalUnavailable`, `UnqualifiedActual`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `ScenarioId`, `InputSnapshot`, `AssumptionEdition`, `ModelEdition`, `Cutoff`, `Interval`, `ResultKind`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Toy scenario-model M1 rev2 references assumption A3 and hypothetical scenario S4, no outcome. Compare current and future facade descriptor shape, retain M1/A3/S4 and hypothetical status, no actuals or posting.
+
+
+Apply [E](../BUDGETING-ACCEPTANCE-154.md#e) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

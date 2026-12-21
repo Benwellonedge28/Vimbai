@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The match endpoint returns matches, statement-only and books-only collections plus aggregate differences; the parsed agrees flag does not certify statement coverage or a persisted reconciliation. Qualify only a complete account/date/currency-bound match with traceable row identities across the partitions.
+
+## Proposed acceptance (NotRun)
+
+Pass statement amount USD100 and a matching owner accounting total USD100 while one statement item is missing from all returned partitions. Expect amount equality but incomplete matching with no posted adjustment; provide complete exactly-once row attribution and require a qualified read-only result.

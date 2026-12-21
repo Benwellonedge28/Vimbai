@@ -18,3 +18,66 @@ Banking B1: a synthetic account statement scope, exact cutoff and separately qua
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 105: source-anchored implementation readiness
+
+# Ownership
+
+This file owns banking evidence versus payments and ledger.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/banking/src/integration.rs:213` (`pub fn balance_of(`): Integration balance endpoint returns connection metadata explicitly labeled placeholder.
+
+Revision 56 source observation at 2187ba166dcc (blob 1ce6a508fa80de01a275ce1daa33b957acb4d9f7): Banking documents its domain boundaries.
+Proposed qualified behavior: Ingest and reconciliation can attest matches and evidence, not hold funds, initiate transfer or confirm posting owned elsewhere.
+
+Reconciliation rule: Banking distinguishes connection catalog descriptors, actual provider observation and ledger-owned accounting evidence; placeholder metadata is not spendable balance evidence.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+banking evidence versus payments and ledger
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic connection C has placeholder balance response P and no independent provider observation; view marks observed balance unknown.
+
+Proposed acceptance IDs LQX03, LQX05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

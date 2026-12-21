@@ -10,3 +10,66 @@ Audit reads approved journal facts and references. Ledger Services owns any publ
 - Document a finding with source authority, snapshot/cut, tested assertion, exceptions, and reviewer disposition. Proposed remediation leaves committed facts unchanged until independently approved through Accounting/Ledger procedures. Never reuse approval for a changed effect.
 
 **Acceptance:** a later legitimate reversal must not alter a previous audit snapshot; explain what changed with a later cut. A gap mid-pagination blocks claims of a complete population. An unknown protected effect is reported unresolved and the original attempt is preserved for owner resolution. A balanced preview never becomes a posted effect in the audit report. All target evidence remains unrun.
+
+
+---
+
+## Candidate 101: source-anchored implementation readiness
+
+# Ownership
+
+This file owns ledger evidence and external correction tracking.
+
+# Does not own
+
+This file does not own independent Book access, external settlement or ledger effects outside its scope.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/audit/src/engagement.rs:267` (`pub fn audit_report(`): The audit report provides a finding summary whose results are independent of external ledger receipts.
+
+Revision 54 source observation at 2187ba166dcc (blob 51eb85ba6c2f0c8c8fc9dc7c28ace70c809e223a): The design identifies the Audit–Ledger boundary.
+Proposed protected behavior: Look up ledger effects by original scoped identity; require commit sequence, receipt and expected amount/currency before clearing identified differences.
+
+Reconciliation rule: Keep ledger evidence reference and audit finding identity separate, preserving unresolved owner receipts without inferring ledger commitment.
+
+# Integration
+
+```text
+authorized scoped source evidence
+   ↓
+ledger evidence and external correction tracking
+   ↓
+qualified assurance and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on evidence units or historical editions. Charge explicit resource budgets.
+
+# Determinism
+
+Freeze versioned assumptions, scope, units and stable ordering.
+
+# Resource safety
+
+Use bounded Safe Rust and do not hold mutation locks while waiting for other owners.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Bind scoped identity, typed measure and unit where relevant, exact source cut, schema version and distinct owner-proven receipts.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock finding L1 references a journal ID but no observed commit receipt; return audit finding and ledger evidence unresolved, not posted.
+
+Proposed acceptance IDs ASX05, ASX12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

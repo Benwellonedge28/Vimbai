@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In a synthetic composition fixture, import each previously qualified child (`actuarial_assumption_assessment.rs`, `benefit_payment_assessment.rs`, `contribution_accuracy.rs`, `contribution_completeness.rs`, `funding_assessment.rs`, `participant_population.rs`, `pension_asset_assessment.rs`, `pension_conclusion.rs`, `pension_disclosure_assessment.rs`, `pension_obligation_assessment.rs`, `pension_scheme_reference.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.
+**Proposed; NotRun.** Extend [P08](../../../pensions/PENSIONS-ACCEPTANCE-164.md#p08) with this independently seeded, synthetic Audit assertion:
+
+Compose scoped contribution, obligation and funded-asset observations. Equal totals with swapped member links cannot produce a qualified result; preserve child findings.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In a synthetic composition fixture, import each previously qualified child (`actuarial_assumption_assessment.rs`, `benefit_payment_assessment.rs`, `contribution_accuracy.rs`, `contribution_completeness.rs`, `funding_assessment.rs`, `participant_population.rs`, `pension_asset_assessment.rs`, `pension_conclusion.rs`, `pension_disclosure_assessment.rs`, `pension_obligation_assessment.rs`, `pension_scheme_reference.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.

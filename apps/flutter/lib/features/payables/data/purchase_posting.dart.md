@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+PurchasePostingService sends a stock-purchase reference with optional discount, tax and due date, and receives a journal ID. A journal receipt proves only financial posting; do not label inventory acceptance, supplier settlement or physical delivery without separate typed evidence.
+
+## Proposed acceptance (NotRun)
+
+Send order O12 with gross USD100, approved discount USD5 and due date D. A valid matching journal receipt qualifies O12's financial posting; with no warehouse or cash evidence both stock accepted and supplier paid remain unconfirmed.

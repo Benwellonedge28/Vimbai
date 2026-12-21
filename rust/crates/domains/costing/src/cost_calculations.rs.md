@@ -86,3 +86,62 @@ Version amount, currency, unit, snapshot and provenance separately from compatib
 ### Testing
 
 **Proposed; NotRun.** USD12 and quantity zero may display USD12 in the legacy response; the qualified view returns InvalidQuantity and emits no recognized cost. Quantity 3 with qualified unit evidence gives USD4.
+
+
+---
+
+## Candidate 110: planned canonical flat-root migration design
+
+# Ownership
+
+This file owns the cost calculations module surface contract for Costing `cost_calculations`. Planned target `src/cost_calculations/mod.rs` appears in the [pinned master](../COSTING-DESIGN.md) at source line 1848.
+
+Future planned module rust/crates/domains/costing/src/cost_calculations/mod.rs represented here in the existing flat source companion; no parallel root or runtime migration. [Pinned master](../COSTING-DESIGN.md) line 1848.
+
+# Does not own
+
+This file does not own Common Money, the pure Cost Accounting formulas, Inventory movement authority, Accounting recognition, Ledger posting, settlement or Book/tenant grants.
+
+# Invariants
+
+Select a versioned registered formula by method and supply typed inputs. Vimbai Cost Accounting owns pure algorithms; a domain wrapper cannot implement competing formulas or turn a legacy float into authoritative exact output. Declare only these mapped child interfaces: `calculation_context.rs`, `calculation_execution.rs`, `calculation_input.rs`, `calculation_method_reference.rs`, `calculation_output.rs`, `calculation_reconciliation.rs`, `calculation_registry.rs`, `calculation_snapshot.rs`, `calculation_trace.rs`, `calculation_validation.rs`, `calculation_version.rs`, `cost_calculation_request.rs`, `cost_calculation_result.rs`. Registration does not execute work. The [current flat Rust module](cost_calculations.rs) must remain the only root until an atomic layout migration. Implement children under it first; activating `src/cost_calculations/mod.rs` alongside the flat root is invalid. Preserve all public exports and fixtures during any later move.
+
+Reconciliation rule: The flat calculations source remains active; planned direct children describe supplied pure-calculation inputs and outputs rather than independently committing domain results. Exact direct child designs: `calculation_context.rs.md`, `calculation_execution.rs.md`, `calculation_input.rs.md`, `calculation_method_reference.rs.md`, `calculation_output.rs.md`, `calculation_reconciliation.rs.md`, `calculation_registry.rs.md`, `calculation_snapshot.rs.md`, `calculation_trace.rs.md`, `calculation_validation.rs.md`, `calculation_version.rs.md`, `cost_calculation_request.rs.md`, `cost_calculation_result.rs.md`.
+
+# Integration
+
+```text
+current Costing request and approved calculation adapter
+   ↓
+cost calculations module surface
+   ↓
+calculation result review
+```
+
+Resolve existing owner evidence without guessing and record typed result/provenance before exposing output.
+
+# Scalability
+
+No semantic limit is imposed on legitimate cost calculations module surface inputs. Use admitted bounded work, deterministic continuations for large scopes, and explicit incomplete status when progress stops.
+
+# Determinism
+
+Pin tenant, Book, currency, method and source revisions before execution. Order equal candidates by stable scoped IDs; use an explicit, invariant-preserving tie rule for residuals rather than iteration order.
+
+# Resource safety
+
+Use safe Rust, checked exact arithmetic via owners, operational budgets and redacted evidence. Release write guards before remote lookups; cooperative cancellation must not discard committed effects.
+
+# Errors
+
+`MethodUnavailable`, `UnsupportedPrecision`, `UnqualifiedOutput`, `BudgetExceeded` are typed where applicable. Never convert missing source, ambiguity, unknown commit or a resource ceiling into a verified zero or success.
+
+# Serialization
+
+Version `MethodId`, `MethodEdition`, `InputEvidence`, `ExactInputs`, `Currency`, `Dimension`, `ResultKind`. Carry exact Money as an accepted lossless format and preserve explicit currency, measurements and nullable status. Distinguish absent, unknown, invalid and measured zero.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Fixture Q1 lacks calculation result while Q2 returns exact zero; thirteen direct children preserve each outcome and unchanged existing imports.
+
+Use [X](../COSTING-ACCEPTANCE-149.md#x) and the invariant above. Assert the exact source identity and result and verify no unintended business writes; **NotRun** for this planned module.

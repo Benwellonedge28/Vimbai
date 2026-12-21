@@ -20,3 +20,87 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3519. Pinned maintenance master lists docs/strategies/preventive.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Use stable trigger threshold and equipment/meter generation, retain old meter lineage, never generate duplicate work when readings or messages repeat.
+
+Proposed acceptance (NotRun): An office copier service notice is repeated with the same original reference; keep one candidate record and no duplicate accepted effect.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns proposed preventive trigger qualification.
+
+#### Does not own
+
+This file does not own adjacent domain decisions or independent ledger commitment.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 5b47efc00fe245fd825c3c9b0cf1672404b17272): Preventive strategy has a dedicated design.
+
+Proposed qualified behavior: Use stable trigger threshold and equipment/meter generation, retain old meter lineage, never generate duplicate work when readings or messages repeat.
+
+Revision 52 source observation at 2187ba166dcc (blob 5b47efc00fe245fd825c3c9b0cf1672404b17272): Preventive strategy is separate from corrective/condition strategy.
+
+Proposed readiness behavior: Crossing threshold emits one candidate per occurrence; actual completion and new interval need independent proof.
+
+Revision 22 source observation at 2187ba166dcc (blob 5b47efc00fe245fd825c3c9b0cf1672404b17272): The pinned file is a strategy design, not a deployed scheduler.
+
+Proposed protected behavior: Derive stable candidate identity from asset component, policy version and qualifying threshold occurrence. On meter reset preserve exact prior cumulative measure plus new valid delta, and quarantine invalid regressions. Concurrent trigger evaluation may return the prior candidate but cannot duplicate work orders.
+
+Keep existing compatibility data and distinguish actual observations from proposed effects.
+
+#### Integration
+
+```text
+verified scope, exact values and owner evidence
+   ↓
+asset, maintenance or accounting owner module
+   ↓
+authorized consumer
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible record counts or amount precision. Bound staged working sets and concurrent operations.
+
+#### Determinism
+
+Use immutable source revisions and deterministic ordering.
+
+#### Resource safety
+
+Use Safe Rust and native concurrency; release allocations and transaction resources on failure.
+
+#### Errors
+
+Distinguish invalid, refused, conflict, incomplete and unknown.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+Protected representation: Serialize meter unit, generation, reading identity, accepted cumulative quantity and threshold occurrence.
+
+Keep exact Money, scoped IDs and versioned receipt types.
+
+#### Testing
+
+Proposed acceptance IDs ASR02, ASR13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP07, OP08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs FA17, FA18 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Preserve existing compatibility tests; new readiness cases are NotRun.
+
+
+---

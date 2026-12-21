@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Reject ambiguous float carrier instead of rounding exact monetary data silently.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Qualify wire round trips using the original coefficient, scale, and currency; a display renderer may round locally but cannot feed that rendered amount back into an authoritative write as the original.
+
+## Proposed acceptance (NotRun)
+
+Round-trip USD coefficient 123456789012345678901550001 at scale 6 through a JSON client; verify unchanged coefficient, scale and currency. Send same value as a floating JSON number and assert refusal before owner call.

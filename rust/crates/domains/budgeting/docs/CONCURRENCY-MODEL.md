@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Pinned transact reads prior amounts and later writes a replacement; proposed qualified updates require an expected-version operation and atomic readback over receipt and financial state. Neither a reference read nor transport ACK is a lock.
+
+## Proposed acceptance (NotRun)
+
+Synchronize two USD60 requests on baseline USD100 and expected R1. Only one commits with R2; the loser sees stale/capacity refusal, and re-reading R1 does not erase or duplicate R2.

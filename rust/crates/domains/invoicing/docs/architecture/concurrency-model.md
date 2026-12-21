@@ -18,3 +18,66 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Two concurrent edits from revision 7 yield at most one revision 8; a failed issue must not show a partial invoice revision or number binding.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns concurrent invoice number and outcome fences.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/invoicing/src/invoices.rs:359` (`pub fn update_invoice(`): The existing invoice update entry point can amend supplied invoice fields against a named record.
+
+Revision 57 source observation at 2187ba166dcc (blob bb24ed67c5646be508b083d532f24dc2f96de084): The design includes a concurrency model.
+Proposed qualified behavior: Use Safe Rust and unique scoped issuance identity at durable fence; concurrent identical issue must return same receipt without another number.
+
+Reconciliation rule: Specify expected predecessor edition for a proposed concurrent document change and preserve the original draft until a successor is acknowledged.
+
+# Integration
+
+```text
+authorized document, obligation or external payment evidence
+   ↓
+concurrent invoice number and outcome fences
+   ↓
+qualified issuing, application and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified documents, evidence items or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Simulate two edits to the same fictional draft edition, one accepted first and the other referencing stale predecessor; expect only one successor and second explicitly unresolved or rejected.
+
+Proposed acceptance IDs IRX01, IRX07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

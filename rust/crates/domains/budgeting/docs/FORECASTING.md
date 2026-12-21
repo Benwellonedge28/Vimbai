@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Keep generated point estimates separate from approved forecasts, identified assumptions and verified actuals. Missing uncertainty evidence cannot imply a zero-width interval, even if model outputs agree.
+
+## Proposed acceptance (NotRun)
+
+With exact base USD80 and separately approved growth yielding USD88, attach the original input revision. Try removing growth approval or requesting a qualified confidence interval without an owner interval and keep those fields unqualified.

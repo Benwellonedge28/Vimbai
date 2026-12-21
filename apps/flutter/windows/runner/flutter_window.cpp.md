@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Register plugins and embed native view only after an engine and view are available, keeping first-frame dispatch separate from construction.
+
+## Proposed acceptance (NotRun)
+
+Exercise a test controller with engine/view and observe one native child and registration; a missing view must fail creation before registration and must not report a ready frame.

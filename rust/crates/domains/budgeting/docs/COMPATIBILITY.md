@@ -18,3 +18,62 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns legacy budgeting translation.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Revision 55 source observation at 2187ba166dcc (blob 80287dec78128a258e73af8e1868c843dba9f9a4): The design preserves current budgeting behavior across new paths.
+Proposed qualified behavior: Keep defaults and legacy shape stable; explicit status/receipt validates plan edition, forecast actuals and new rights without retroactively upgrading existing rows.
+
+Observed pinned source `rust/crates/domains/budgeting/src/master_budget.rs:79` (`pub fn create_budget(payload: &Value) -> Result<Value, StoreError> {`): Legacy master budget input synthesizes an actual value when an account has no actual amount.
+
+Reconciliation rule: Compatibility result and independently recorded expenditure remain separate evidence classes; retain original missing actual rather than promoting a synthesized value.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+legacy budgeting translation
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic budget account A has no actual value; legacy output remains explicitly estimated and qualified record view reports missing actual.
+
+Proposed acceptance IDs BPX01, BPX05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

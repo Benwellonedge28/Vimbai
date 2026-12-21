@@ -15,3 +15,62 @@ AP operational reconciliation stays distinct from bank/payment observations, Acc
 Plan remains advisory; no movement of money or settled status.
 
 Use synthetic scoped records and compare the responsible owner before/after independently of transport. Read-only operations must not dispatch a business write. Keep the new profile disabled until acceptance plus refusal/compatibility evidence pass for the exact candidate.
+
+
+# Ownership
+
+This file owns supplier due and cash plan advice.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 57 source observation at 2187ba166dcc (blob 323510d01731806a650061afc3a4bdbe47235bfe): The design distinguishes payment planning.
+Proposed qualified behavior: State projected dates, priority and assumptions; plan preparation and approval never initiates payment or lowers amount owed.
+
+Observed pinned source `rust/crates/domains/payables/src/purchases_ledger.rs:754` (`pub fn due_plan(rows: &[Value], today: &str) -> Value {`): The due plan is computed from supplied rows and a date argument.
+
+Reconciliation rule: Report due plan as a candidate schedule with exact input cut, source reference and computation date, not as settlement status.
+
+# Integration
+
+```text
+authorized document, obligation or external payment evidence
+   ↓
+supplier due and cash plan advice
+   ↓
+qualified issuing, application and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified documents, evidence items or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Calculate a due list from synthetic rows as of June one and June two; both carry distinct calculation dates and neither implies actual settlement.
+
+Proposed acceptance IDs IRX02, IRX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

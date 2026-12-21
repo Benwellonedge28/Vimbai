@@ -18,3 +18,62 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns consumer-independent rails.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Revision 55 source observation at 2187ba166dcc (blob b88290b832c39c4aef7e73c996ae8ce23d3f8657): The design catalogs Budgeting dependencies.
+Proposed qualified behavior: Call read-only source evidence interfaces and pure calculation providers from Budgeting; don't move Ledger, access, payment or Reporting authority into Budgeting.
+
+Observed pinned source `rust/crates/domains/budgeting/src/lib.rs:22` (`pub mod appropriation_control;`): Budget domain root exposes an appropriation module separately from the register and scenario analysis.
+
+Reconciliation rule: Preserve owner boundary between stored budget records and separately derived analytical results; no duplicate expense or ledger owner should arise from a module export.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+consumer-independent rails
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic architecture introduces a second journal owner under budgeting; dependency review flags ownership conflict while register references remain unchanged.
+
+Proposed acceptance IDs BPX03, BPX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

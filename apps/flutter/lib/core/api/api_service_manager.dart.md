@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-01-A: Unsupported switch leaves original bundle
 - B107-01-B: Valid switch discards old-origin callbacks
+
+
+## Implementation upgrade
+
+Treat the current updateBaseUrl stub as no successful reconfiguration; a future selected base would need explicit provider rebinding before claiming changed routing.
+
+## Proposed acceptance (NotRun)
+
+Call updateBaseUrl with a synthetic base and verify the existing service objects and their configured endpoint selection remain unchanged under the pinned implementation.

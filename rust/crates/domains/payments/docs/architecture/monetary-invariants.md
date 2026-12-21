@@ -18,3 +18,62 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 If gross 10 and qualified fee 1, net 9 only under same valid currency/rules; no silently invented FX to reconcile.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+# Ownership
+
+This file owns gross, fee and net relationships.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 57 source observation at 2187ba166dcc (blob 9fc38e0f8c84ab63747a9415087e44a178b28be4): The design specifies exact payment invariants.
+Proposed qualified behavior: Record independently evidenced gross, fees, holds and net and partition across approved currencies; expected net is not confirmed bank credit.
+
+Observed pinned source `rust/crates/domains/payments/src/pos.rs:419` (`pub fn pos_sales_summary(`): Sales summary collects recorded takings by device and time with distinct sale, refund and void amounts.
+
+Reconciliation rule: Retain original observation kind and exact amount in each contribution to a summary; a local total is not independently observed settlement.
+
+# Integration
+
+```text
+authorized document, obligation or external payment evidence
+   ↓
+gross, fee and net relationships
+   ↓
+qualified issuing, application and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified documents, evidence items or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic sale and refund observations with equal recorded amounts remain as separate source entries rather than disappearing into a net-zero summary.
+
+Proposed acceptance IDs IRX13, IRX15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

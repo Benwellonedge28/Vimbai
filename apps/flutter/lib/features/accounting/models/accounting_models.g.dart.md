@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Generator parity is measured against the source annotations, not by manual modifications. JournalLine must emit account_number while JournalLineInDB and AccountUpdate retain their established camel-case wire keys. Debit and credit continue through exact-string codec and should not be coalesced with missing or malformed owner evidence in protected views.
+
+## Proposed acceptance (NotRun)
+
+Regenerate from accounting_models.dart in a clean workspace and compare serialized JournalLine, JournalLineInDB and AccountUpdate goldens. Assert account_number versus accountNumber by exact owner type, and an exact decimal string 12345678901234567890.000001 survives encode/decode unchanged in JournalLine. No manual changes to generated Dart are part of this upgrade.

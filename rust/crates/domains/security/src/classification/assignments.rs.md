@@ -37,3 +37,88 @@ Concurrent replacement at shared prior revision admits one assignment; losing in
 
 - B115-08-A: Approved same-Book reviewer may see only assigned relevant subset.
 - B115-08-B: Reviewer in another Book cannot use same subject identifier to view private payroll rows.
+
+
+# Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/crates/domains/security/src/classification/assignments.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/assignments.rs). Start at the pinned review anchor **struct Assignment**, line 8; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+# Invariants
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+Observed pinned source `rust/crates/domains/security/src/classification/assignments.rs:8` (`pub struct Assignment {`): An assignment record contains Book ID, subject ID and clearance as distinct fields.
+
+Reconciliation rule: Administrative assignment history must retain distinct scope and subject identities; display-name equality cannot combine them into one assignment.
+
+# Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/classification/assignments.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+# Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+# Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+# Serialization
+
+Persist only required policy/actor references; do not encode raw credentials or infer scope from labels.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Two synthetic assignments for subjects S1 and S2 label Office remain separately visible to the authorized review fixture.
+
+Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+---
+
+## F1123 · rust/crates/domains/security/src/classification/assignments.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/assignments.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/assignments.rs.md)
+
+Source Git blob: 654981de1ee3c4c9e8f25eac9d690c90ecf19de8. Companion SHA-256: 08b7750e949352140a80942ba2af4d72a4050d669ac7c48fe7582cc94bf71f24.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: source module. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [struct Assignment, L8](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/assignments.rs#L8)
+- [fn new, L15](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/assignments.rs#L15)
+- [fn for_subject, L29](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/assignments.rs#L29)
+
+### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

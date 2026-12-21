@@ -88,3 +88,62 @@ Preserve the original shape; qualify cut, content and observed coverage separate
 ### Testing
 
 **Proposed; NotRun.** Compare one recorded zero with one missing synthetic amount under the same currency and period. Preserve compatibility aggregate and display missing input separately without calling bounded coverage complete.
+
+
+## Candidate 120: future owner-local module boundary (design-only; NotRun)
+
+The live flat source `src/bad_debts.rs` and its companion remain the sole active module. This preserves the proposed nested contract as an explicit future split, never an additional current module or runtime migration. Exact master path `rust/crates/domains/receivables/RECEIVABLES-DESIGN.md` line 1718; direct owner-local child documentation verified: bad_debt_registry.rs, bad_debt_reference.rs, original_receivable_binding.rs, bad_debt_context.rs, assessment/mod.rs, write_off/mod.rs, lifecycle/mod.rs. The migration is blocked until source, consumers and acceptance pass independently.
+
+Bad debt reader retains original open item, supplied assessment status and independently recorded accounting effect reference. A write-off review note cannot qualify a posted amount.
+
+Proposed acceptance (NotRun): Two hypothetical write-off records with identical amounts but one pending and one supplied owner receipt reference; readout preserves recorded statuses and original IDs without writing or approving anything.
+
+Named existing case: `rust/crates/domains/receivables/RECEIVABLES-ACCEPTANCE-158.md#f` (NotRun).
+
+### Ownership
+
+This file owns the bad debts module surface contract for Receivables `bad_debts`. The planned target `src/bad_debts/mod.rs` appears in the [pinned master](../RECEIVABLES-DESIGN.md) at source line 1718.
+
+### Does not own
+
+This file does not own billing/issue authority, bank observations, provider settlement, Accounting recognition, Ledger posting, grants or external collection. It never moves money.
+
+### Invariants
+
+Keep estimated loss, allowance, approved write-off, extinguishment and recovered cash separately. Use qualified calculation owners and preserve independent authority for assignment. No legal, payment, credit or contract enforcement actions. Expose declared child interfaces: `assessment/`, `bad_debt_context.rs`, `bad_debt_reference.rs`, `bad_debt_registry.rs`, `lifecycle/`, `original_receivable_binding.rs`, `write_off/`. Import is inert and cannot approve or move money. Keep the [existing flat module](bad_debts.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+qualified exposure evidence and approved accounting policies
+   ↓
+bad debts module surface
+   ↓
+approved impairment, assignment and recovery review
+```
+
+Preserve original scoped source and exact evidence; observation, external settlement, accepted allocation and durable posting are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible bad debts module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `MethodUnqualified`, `RecoveryUnverified`, `WriteOffUnposted`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `ExposureId`, `MethodEdition`, `SourceRef`, `OwnerApproval`, `Allowance`, `WriteOffRef`, `RecoveryReceipt`, `Outcome`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [F](../RECEIVABLES-ACCEPTANCE-158.md#f) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

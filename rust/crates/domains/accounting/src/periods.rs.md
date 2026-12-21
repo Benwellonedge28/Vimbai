@@ -144,3 +144,62 @@ Original close or reopen receipt and guard revision.
 ### Testing
 
 **Proposed; NotRun.** Backend guard confirms late post refused while frozen balances are inspectable.
+
+
+## Future owner-local planned module boundary (NotRun)
+
+Preserve the sole active source and its behavior at `rust/crates/domains/accounting/src/periods.rs`. The following exact planned facade at pinned design line 877 documents a possible future split, not a runtime migration or second active module. Its direct interfaces are calendar.rs, fiscal_year.rs, custom_period.rs, lifecycle.rs, status.rs, restrictions.rs, adjustment_periods.rs, reopening.rs, close/mod.rs, year_end/mod.rs. All child contracts are present in their owner planned directories. This facade describes metadata only; no financial, registry, security, or authority effect follows from importing the surface.
+
+Proposed owner-local qualification (NotRun): Two period descriptors share dates but different original identifiers and revision scopes; preserve both, without closing or reopening a period.
+
+Archived historical acceptance: - **ACC102-12 (NotRun).** Given: An open-period validation is completed before a concurrent close commits a newer period state. Expected: Protected write checks current version, declines stale request, and preserves original effective date; any adjustment needs explicit decision.
+
+### Ownership
+
+This file owns the `periods/mod` Accounting contract for the close or protected posting validator. Planned source: `rust/crates/domains/accounting/src/periods/mod.rs`, listed in the [pinned Accounting design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/accounting/ACCOUNTING-DESIGN.md). This source is not implemented at the pinned commit.
+
+### Does not own
+
+This file does not own issuance of permissions, identity, legal advice, provider durability, financial recognition, transport delivery or cryptographic primitives. It uses the owning ports and reports observed results without recreating those authorities.
+
+### Invariants
+
+Expose Accounting period and close policies without becoming storage transaction or regulatory authority.
+
+Group qualification: Stale open state cannot qualify a later protected posting.
+
+### Integration
+
+```text
+governed fiscal state and economic effective facts
+   ↓
+rust/crates/domains/accounting/src/periods/mod.rs
+   ↓
+close or protected posting validator
+```
+
+Logical roles: CalendarEdition, PeriodId, ExpectedState, OwnerDecision. These are contract roles, not existing signatures or data types at this pin.
+
+### Scalability
+
+No semantic limit is imposed on eligible scoped `periods` records. Use named limits on input, fan-out or in-flight work and return actual observed coverage, not a silently truncated result.
+
+### Determinism
+
+Pin immutable versions, authorized selection, locale or rendering profile when applicable, and a stable key order. Replay from the same allowed inputs must preserve typed results and safely report changed authority.
+
+### Resource safety
+
+Use Safe Rust and bounded processing with explicit cancellation. Release scoped temporary buffers, cursors, staged resources and permits after every outcome. Do not treat disposal of transient work as confirmed rollback of any durable owner side effect.
+
+### Errors
+
+Distinguish unavailable required evidence, invalid or unsupported input, scope mismatch and incomplete coverage. For this module, a failed condition in its invariant prevents qualification; if an owner change is uncertain, reconcile the original operation rather than infer rollback.
+
+### Serialization
+
+Carry CalendarEdition, PeriodId, ExpectedState, OwnerDecision with schema version, scoped stable references and actual evidence grade. Use only authorized fields. Preserve missing, redacted or unsupported values separately from explicit zero/null.
+
+### Testing
+
+[ACC102-12 acceptance](../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.

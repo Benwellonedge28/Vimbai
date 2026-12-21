@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Keep the legacy committed-balance path separate from a qualified commitment lifecycle with immutable identity. Conversion of held to spent must not consume available amount a second time and release can restore only the active remainder.
+
+## Proposed acceptance (NotRun)
+
+Approve USD100, hold USD30, then convert USD20 of that same hold. Available remains USD70 with spent USD20 and held USD10. Release that USD10 once; available becomes USD80, not USD100.

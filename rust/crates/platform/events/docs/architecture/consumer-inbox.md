@@ -15,3 +15,66 @@ Distinguish delivery or list observations from committed business facts. Preserv
 Crash after consumer commit before ACK permits same receipt without reapplying.
 
 Use synthetic scoped records and compare the responsible owner before/after independently of transport. Read-only operations must not dispatch a business write. Keep the new profile disabled until acceptance plus refusal/compatibility evidence pass for the exact candidate.
+
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns deduped business effect boundary.
+
+# Does not own
+
+This file does not own independent accounting, settlement, disclosure or consumer effects outside its lane.
+
+# Invariants
+
+Observed pinned source `rust/crates/platform/events/src/events.rs:442` (`pub fn bus_event(`): The event owner provides an individual event lookup independently from delivery-list records.
+
+Revision 65 source observation at 2187ba166dcc (blob 5bf88393925f54ac947411eac266fdb43665abe6): The pinned design gives this subject its own component contract.
+Proposed qualified behavior: Persist verified receipt plus effect atomically where possible, otherwise pending intent under original key and reconciliation.
+
+Reconciliation rule: Keep consumer inbox observation and original event identity separate from independently processed outcome; duplicate labels cannot collapse distinct events.
+
+# Integration
+
+```text
+authorized scoped connector or event evidence
+   ↓
+deduped business effect boundary
+   ↓
+qualified consumer or delivery boundary
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible observations or deliveries. Bound storage, processing and retransmission explicitly without silent truncation.
+
+# Determinism
+
+Pin stable identity, effective policy, payload type, version and ordering.
+
+# Resource safety
+
+Use Safe Rust, checked bounds, backpressure and active generation fencing.
+
+# Errors
+
+Distinguish invalid, unauthorized, conflict, incomplete and unknown outcome.
+
+# Serialization
+
+Encode scoped producer, intent and audience identities, policy/version, digest, generation and independent receipt/outcome class.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock event IDs E1/E2 with same type label and inbox receipt only for E1; display E1 observed and E2 receipt unavailable.
+
+Proposed acceptance IDs ECX01, ECX04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

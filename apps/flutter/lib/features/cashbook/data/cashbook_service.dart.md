@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+A numerical reconciliation gap is exact and not settlement or proof of coverage.
+
+## Proposed acceptance (NotRun)
+
+Decode book 12.005001 and statement 12.005000 and assert gap 0.000001 and false agrees; equal exact totals may agree numerically but service must not invent provider statement identity.

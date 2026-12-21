@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Treat proposed edits as a new immutable revision with predecessor and effective period. Same totals or labels cannot let approval for an earlier dimension set qualify a new revision.
+
+## Proposed acceptance (NotRun)
+
+Approve edition E1 for department A, draft E2 moving equal USD100 to department B, and prove E1 remains the only selectable approved edition until explicit E2 authorization.

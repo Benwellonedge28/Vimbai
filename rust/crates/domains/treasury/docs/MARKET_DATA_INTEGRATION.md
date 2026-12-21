@@ -18,3 +18,66 @@ Treasury T1: one exact scoped cash observation and one named dated scenario at t
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 105: source-anchored implementation readiness
+
+# Ownership
+
+This file owns quote provenance and source authority.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/treasury/src/foreign_exchange.rs:59` (`pub fn rates() -> Value {`): Treasury foreign exchange module exposes a rate listing separately from conversion calculations.
+
+Revision 56 source observation at 2187ba166dcc (blob 2f09607107bc8791a7948fbb65fee2c42d9f03f6): The design identifies Market Data as an integration.
+Proposed qualified behavior: Require source/venue ID, bid/ask or intended side, rate revision and effective time. No defaults count as live rate.
+
+Reconciliation rule: Historical rate references retain exact source and observation edition independently of calculated values or actual exchange evidence.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+quote provenance and source authority
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic rate item R appears with no independent market-data provenance; label it recorded reference and leave current observation unknown.
+
+Proposed acceptance IDs LQX07, LQX10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

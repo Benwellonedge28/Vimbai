@@ -244,3 +244,66 @@ See `reconciliation/ASSURANCE-INTERNAL-RECONCILIATION.md`. Generic sampling, est
 
 ## Revision 78 controlling capital valuation reconciliation
 Delegate DCF, IRR, TVM, returns and appraisal mathematics to canonical Financial Mathematics and Valuation; preserve interfaces and prohibit duplicate fallback algorithms. Finance/Investment own decisions; Equity/Ownership own corporate events; Accounting owns recognition. See reconciliation/CAPITAL-VALUATION-INTERNAL-RECONCILIATION.md for individual path dispositions and numerical vectors. No source migration authorised.
+
+
+---
+
+## Candidate 103: source-anchored implementation readiness
+
+# Ownership
+
+This file owns pure reusable advisory method boundaries.
+
+# Does not own
+
+This file does not own securities execution, external settlement, statutory verification or authoritative journal posting.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/advisory/src/substantive_testing.rs:30` (`pub fn evaluate(payload: &Value) -> Result<Value, String> {`): The substantive-testing module defines evaluation as a calculation over a supplied payload.
+
+Revision 41 source observation at 2187ba166dcc (blob d89da16b3211643a49493d2da5a0bc5f542b5780): Advisory contains distinct portfolio, treasury and study implementations.
+Proposed protected behavior: Return model metadata and completeness; never reinterpret compatibility constants as market observations, requirements or guarantees.
+
+Reconciliation rule: Calculated test evaluation remains distinct from independently reviewed audit evidence; retain input population reference, criterion edition and observed result independently.
+
+# Integration
+
+```text
+authorized observations and versioned assumptions
+   ↓
+pure reusable advisory method boundaries
+   ↓
+qualified financial, risk and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible positions, observations or exact monetary precision; charge explicit per-scope resource budgets.
+
+# Determinism
+
+Pin authorized observation cut, model revision and ordering; do not merge missing, stale or withheld input into zero.
+
+# Resource safety
+
+Use bounded native Safe Rust work; no remote wait under mutation locks.
+
+# Errors
+
+Distinguish unsupported, incomplete, indeterminate, refused and unknown committed outcome.
+
+# Serialization
+
+Versioned scoped IDs, exact decimal quantities/Money and units, immutable calculation or observation cuts, typed result status and evidence references; legacy encoding remains distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Evaluate two synthetic payloads equal numeric result but different population IDs; outputs distinguish input provenance, neither represents independently completed review.
+
+Proposed acceptance IDs IV07, IV09, IV10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

@@ -3032,3 +3032,116 @@ The proposed directory hierarchy represents architectural decisions for review, 
 The next engineering task is to finish inspecting the existing multimodal consumers, governance documents, architectural decisions, document infrastructure, data migration capabilities and ledger integration before producing the individual file-level design specifications.
 
 The final objective is one unified Vimbai Multimodal and OCR+ infrastructure that enables every Book to observe, recognise, stream, understand, correlate, verify and migrate information without duplicating recognition systems or compromising financial integrity.
+
+
+---
+
+## Candidate 102: source-anchored implementation readiness
+
+# Ownership
+
+This file owns capture, evidence review and candidate business facts.
+
+# Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/multimodal/src/capture.rs:168` (`pub fn inbox_summary(`): The capture module exposes inbox summary independently from capture and correction operations.
+
+Revision 64 source observation at 2187ba166dcc (blob 8b2444ac62ea97d50bb3dc524e5b9c56d1bb1516): The master defines planned sourcing, recognition, streaming and evidence trees; deployed capture code has a small distinct surface.
+
+Proposed qualified behavior: Set a raw-to-candidate-to-reviewed chain with immutable scope and digest. Neither capture, model confidence nor review may authorize domain effects or disclosure.
+
+Revision 63 source observation at 2187ba166dcc (blob 8b2444ac62ea97d50bb3dc524e5b9c56d1bb1516): The master names ingestion, streaming and recognition modules independently.
+
+Proposed qualified behavior: Scanned delivery evidence remains a candidate linked to private original; preserve uncertainty and authorized purpose, no auto-acceptance or financial effect.
+
+Revision 43 source observation at 2187ba166dcc (blob 8b2444ac62ea97d50bb3dc524e5b9c56d1bb1516): Compiled capture stores received tasks but does not itself run extraction.
+Proposed protected behavior: Freeze original document identity and immutable field provenance; reviewed candidates require separate domain admission and ledger evidence.
+
+Reconciliation rule: Preserve capture identity, observed metadata edition and independently reviewed extraction status; aggregate inbox count cannot qualify extraction or authoritative record creation.
+
+# Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+capture, evidence review and candidate business facts
+   ↓
+authorized scoped readers and projections
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible documents, frames or scoped records. Apply explicit decoded-byte, processing and privacy budgets.
+
+# Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+# Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+# Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+# Serialization
+
+Encode scoped document/page, exact quantities and provenance, independent evidence kind, exact source version and owner receipt.
+
+Encode scoped consignment/leg, quantities, condition and cut, independent evidence kind, exact source version and owner receipt.
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock inbox includes file capture C1 and text capture C2 without reviewed extraction evidence; count two, no verified extraction or final record claim.
+
+Proposed acceptance IDs DOX01, DOX09, DOX12, DOX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs DLX03, DLX12, DLX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs DX01, DX02, DX03, DX04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+## Revision 43: qualified capture, review and correction
+
+**Inputs.** Capture revision binds trusted tenant/Book, original immutable document ID and content digest, device operation ID and consent/processing basis. A received task does not mean extracted. Each candidate field carries schema version, typed presence (Missing, Invalid, Withheld, Present), verbatim text/coordinate/time span reference, parser/model revision and confidence estimate if available. Exact Money fields need auditable currency and scale; no coercion from ambiguous symbols or guessed denomination. Evidence remains in its authorized scope. Enrichment must not publish screenshots, OCR bytes or classifications outside the approved purpose.
+
+**Transitions.** Draft → Received → ExtractionNotRun or Candidate → Reviewed → DomainAdmitted. Failed, NeedsReview, Refused and Unknown keep explicit evidence and do not silently advance. Reviewed is human/authorized review of specified fields, not a transaction approval. Correction carries original digest and expected revision; append correction, current field projection and receipt atomically. Same operation+digest must return prior authorized receipt; changed digest conflicts. Offline remains provisional until current grants and key are reverified. Never auto-accept on confidence alone. For protected review do not invoke ledger, even if a proposed entry exists; separately authorize an Accounting operation with original effect key and observe Ledger Services proof.
+
+**Compatibility and migration.** Keep existing Organize behavior readable and separate. Where an existing journal could have posted before capture completion, resolve independently against stable owner reference; do not infer rollback or use new key. If historical linkage cannot be qualified, mark incomplete and obtain reviewed reconciliation rather than auto-linking by amount. Scope-index exports contain only approved derivatives. Establish no-change test for legacy records and verify qualified flows using DX01–DX05 and DX15 before exposing new status claims.
+
+
+## Revision 64: capture, recognition and review contract
+
+The master-named companion paths are planned, not Rust source. Preserve legacy service replies, but the Documents OCR response currently reports processing and placeholder text; example image entities include 0.00 and Unknown vendor. The qualified path cannot promote these to verified amounts, claim actual OCR, authorize a draft or infer transaction evidence from legacy completion. Legacy Organize wiring remains separate from the proposed no-post review path.
+
+### Record boundaries
+
+- CaptureSession binds tenant, Book, source and device/provider generation, current authorization and explicit purpose. IntakeManifest binds original stable operation ID, original content digest, ordered pages/length/completeness and scope. Exact original bytes and readback receipt come from Documents. Safe capture or staging alone does not mean immutable storage, source ownership or verified information.
+- RecognitionObservation binds source digest/page/coordinates, model and configuration versions, candidate text/type, alternatives, confidence/profile and known/unknown state separately. Preserve originals and revision relations. An observed USD 12.34 with unclear glyph is a candidate, not zero or a recognized amount. Qualified typed values rely on Common exact currency/quantity and explicit approved locale. Hypothesis and arithmetic checks don't replace authenticity, context or complete pages.
+- ReviewRequest carries expected original/extraction revisions, actor scope, reason and new typed value. ReviewReceipt binds independent original value, successor, method and durable scope. Review may produce a proposed draft, never post, settle, approve payment or rewrite any earlier effect. Downstream Accounting interpretation, Ledger receipt and independent external evidence remain separate.
+- ReleaseIntent binds exact authorized derivative digest, recipient purpose, current grant/policy generation and retained safe receipt. Documents renders and verifies irreversible derivative; recheck policy at delivery fence. Withheld text must be absent from searchable text, comments, attachments, embedded previews, filenames, hidden layers and original bytes, not only visually masked.
+
+### State and recovery
+
+1. Authorize current Book, purpose and provider before reading bytes/metadata, invoking OCR or exposing a progress estimate. Use Safe Rust, bounded parsing and configured decode budgets. Temporary work is isolated to approved scope and managed with bounded cleanup under hold/retention requirements. It never acquires permission to execute instructions embedded in document, issue external calls or broaden provider egress. Preserve exact source identity across frames and attach a resumable source-bound cursor with terminal page coverage. Do not mint a completed receipt when data is partial.
+2. Record committed capture/draft/review under original scope, stable intent and canonical digest. Same input retry returns original authorized receipt; changed digest or stale expected revision conflicts. Unknown durability after lost reply requires original owner lookup. No new capture, posting or share to “repair” unknown. Recheck source/provenance and reviewer assignment after earlier-stage state changed. Maintain distinct validated bytes, verified semantic candidate, authorized draft and disclosed artifact axes.
+3. Offline stage is not authority for provider egress or public sharing. Compare current grant and object/version before resume; denied scope receives no asset name, count, content, or nonpermitted metadata. For export allow only validated immutable redacted output and safe audit receipt. Migration independently verifies original and derivative byte digests, historical link lineage and reviewed scope. Equal counts or hashes of some artifacts do not qualify missing references; fail affected cutover and retain original authority.
+
+The DOX fixture descriptions are **NotRun**. Baseline tests and static qualification are separate from running these proposed workflows. This bundle authorizes no data release or financial action.
+
+## Rev173: Multimodal file-level implementation readiness
+
+The pinned map contains 965 Rust paths. This overlay adds 842 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](MULTIMODAL-ACCEPTANCE-173.md) documents the qualified boundary; new acceptance is NotRun. Existing capture behavior remains unchanged. No source or workflow changed.

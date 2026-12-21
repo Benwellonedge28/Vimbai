@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Withheld route stays nondisclosing and stale descriptor grants nothing.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Describe declared contract capabilities separately from runtime enablement for the caller's Book; a discovered feature is not itself evidence of service readiness or entitlement.
+
+## Proposed acceptance (NotRun)
+
+Catalogue describes a reporting export, but test deployment has disabled it for the Book. Discovery reports disabled instead of ready, and invoking discovery creates no export or permission.

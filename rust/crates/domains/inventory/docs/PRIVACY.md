@@ -18,3 +18,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Public availability omits exact storage location even with same item ID.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../INVENTORY-DESIGN.md) line 3850. Pinned inventory master lists docs/PRIVACY.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Avoid exposure of more locations, identities, counts and counterparties than purpose permits, before fetch and after staged generation.
+
+Proposed acceptance (NotRun): A scope-limited inventory view requests locations L1 and L2 but only L1 is within the authorized purpose; no L2 details are included.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns inventory-to-asset metadata disclosure.
+
+#### Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot change custody, settle funds or post a journal.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 95b3fc7c624bd624ee9a3aaaf4b4923da1770957): Inventory has a distinct privacy design.
+Proposed qualified behavior: Avoid exposure of more locations, identities, counts and counterparties than purpose permits, before fetch and after staged generation.
+
+#### Integration
+
+```text
+authorized component, measurement or custody evidence
+   ↓
+inventory-to-asset metadata disclosure
+   ↓
+qualified asset, inventory or accounting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified components or history. Use explicit budgets, continuation and no silent truncation.
+
+#### Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+#### Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+#### Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+#### Testing
+
+Proposed acceptance IDs ASR10, ASR14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

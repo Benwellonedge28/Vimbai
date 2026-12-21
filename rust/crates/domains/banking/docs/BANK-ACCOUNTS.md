@@ -18,3 +18,66 @@ Banking B1: a synthetic account statement scope, exact cutoff and separately qua
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 105: source-anchored implementation readiness
+
+# Ownership
+
+This file owns external account observations and identity.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/banking/src/bank_feed.rs:146` (`pub fn list_connections(`): Bank-feed connection list selects organization identity and orders by stored creation timestamp.
+
+Revision 56 source observation at 2187ba166dcc (blob fc17976264a1915535525221dd2bcee0d7107c5a): The design describes bank account scope separately from institutions.
+Proposed qualified behavior: Use provider, stable account alias plus revision, Book scope and native currency; do not authorize debit or disclosure by account linkage alone.
+
+Reconciliation rule: A connection catalog record retains its associated organization and account reference as metadata; it is not an independently observed bank balance.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+external account observations and identity
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic listed connection C has an account label and no balance observation; display C and balance unknown.
+
+Proposed acceptance IDs LQX02, LQX12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

@@ -2070,3 +2070,114 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 091 implementation handoff reconciliation.** Owner contribution and owner draw require explicitly qualified entity, owner and policy; no default mapping. See [operation contracts](../../../../review/BATCH-091-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-091-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 042 reconciliation.** Added 7 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Equity holdings and capital lifecycle evidence are not posted accounting. Preserve share rules, exact units, effective/recorded dates and history. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
+
+
+# Ownership
+
+This file owns company equity event, reserve and distribution evidence.
+
+# Does not own
+
+This file does not own independent authority for funding, stock, payment, or publishing.
+
+# Invariants
+
+Revision 53 source observation at 2187ba166dcc (blob 1bc0471525db9731606fab1e7fc1ff05176fa33b): Equity contains compiled share, reserve and distribution services.
+
+Proposed protected behavior: An approved share movement is not funds receipt, ledger posting or Book access; keep separate effect proof.
+
+Revision 34 source observation at 2187ba166dcc (blob 1bc0471525db9731606fab1e7fc1ff05176fa33b): The pinned Equity crate stores issue, dividend and redemption records, sometimes with embedded journal proposals; these records are not independent ledger commitments.
+Proposed protected behavior: Define immutable share/class events and scoped approvals. Separate legal title (Ownership), numerical register state (Equity), cash observation (Payments), treatment (Accounting), and durable posting (Ledger Services). No securities order or fund movement is performed. Qualified distribution composes frozen rights, a valid approval and exact payable basis; settlement needs independent evidence.
+
+Observed pinned source `rust/crates/domains/equity/src/share_classes.rs:75` (`pub fn list_classes<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {`): The Equity module exposes a scoped list of share-class records separately from its other operations.
+
+Reconciliation rule: Preserve class identity and edition alongside display name in administrative share register snapshots; a listed class is not evidence of issuance or settlement.
+
+# Integration
+
+```text
+approved governance and register evidence
+   ↓
+scoped equity and ownership authority
+   ↓
+authorized governance and financial consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible obligations, work packages or exact amounts. Bound work using explicit scope budgets.
+
+# Determinism
+
+Freeze source versions and deterministic evidence ordering before any effect.
+
+# Resource safety
+
+Use Safe Rust and bounded native concurrency. Restore projections without deleting durable owner evidence.
+
+# Errors
+
+Distinguish invalid, stale, incomplete, conflicting and unknown outcomes.
+
+# Serialization
+
+Separate holder/control scope, precise decimal amount with currency, ownership revision, source cut and typed owner receipt.
+
+Persist charter/class version, exact counts and currency amounts, legal and cutoff evidence references, and independent committed outcome IDs.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Read synthetic classes C1 and C2 with equal display labels and different IDs; preserve both class records and no issuance or settlement receipt in the read-only result.
+
+Proposed acceptance IDs GCX01, GCX02, GCX03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs EQ01, EQ02, EQ03, EQ04, EQ05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+## Revision 34: qualify an equity event without inventing money movement
+
+1. Resolve the legal entity, Book, approved class version, exact permitted
+   quantity, holder scope and governing decision. Authentication and Book
+   membership do not establish shareholder rights; a holder locator does not
+   grant Book access. Freeze actionable authority and the register revision.
+2. For issuance, acceptance or redemption, check available class/entitlement
+   capacity and current register revision in the same durable owner commit.
+   Store the immutable outcome with original identity and compare payload on
+   replay. A partial compatibility row or missing aggregate must be
+   corroborated before rebuilding projections. Never generate another
+   issuance merely to repair a summary.
+3. For a distribution, freeze the approved record-date holder cut and
+   eligibility without looking at later transfers. Calculate exact
+   per-holder liability using approved class terms, currency and allocation
+   rules; reconcile detail and total under declared deterministic rounding.
+   Approval, recognized payable and independent cash observation remain
+   separate. Explicitly block unresolved entitlement; never presume
+   availability from retained earnings alone.
+4. Record external settlement against scoped holder liability only after
+   observing eligible certified evidence. Compare exact remaining liability
+   and unapplied cash capacity atomically. No money movement is requested.
+   A draft or embedded journal never proves posting. Ledger Services
+   verifies the Accounting receipt; if cash was already recorded,
+   application does not record it twice.
+5. Preserve original editions and close-period fences. A correction needs
+   a distinct specifically authorized effect and cannot rewrite ownership,
+   issue history or an approved financial statement. Protect participant
+   information in projections and recheck audience before publishing.
+   Sole Trader contributions and drawings are not Company share events.
+
+
+### Revision 82: Instrument boundaries and independent conversion evidence
+
+**Status:** planned addition to the legacy Equity implementation; CE82 cases NotRun.
+
+- Preserve legacy debenture and share class routes and evidence. A generated journal or row labeled paid is not independently verified settlement or posted financial evidence. Classification follows applicable authoritative terms and Accounting; ordinary debenture debt does not become equity by directory placement. Qualified fair/contractual amounts require exact scope and basis.
+- Compound instruments require a uniquely linked liability component, equity component and stated classification/measurement version. On conversion pin approved terms, exact original units and currency, original operation and scope. Wait for specifically linked authorized extinguishment, Equity issue, Ownership movement and ledger evidence. Pending or unknown outcomes cannot increase outstanding units or report discharge; preserve reconciliation and resolve by original IDs.
+- Warrant offers are modeled or entitled positions, distinct from exercise and issued units. Separate voting and economic denominators and label fully diluted views as scenarios. Prior record-date views don't change with a new estimate or ownership movement. Introduce typed readers and evidence classification first; require qualified owner and retry tests for activation.
+
+## Rev171: Equity file-level implementation readiness
+
+The pinned map contains 676 Rust paths. This overlay adds 616 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](EQUITY-ACCEPTANCE-171.md) documents the qualified boundary; new acceptance is NotRun. No mapped paths remain uncovered in this area. No source or workflow changed.

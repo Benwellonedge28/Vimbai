@@ -20,3 +20,62 @@ Banking B1: a synthetic account statement scope, exact cutoff and separately qua
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns incremental reconciliation.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob 91d42cdf774d46ebf70279043518ed3bf4a3ed5b): The design treats continuous processing separately.
+Proposed qualified behavior: Freeze previous verified cut; advance by issuer continuity, and retain candidates in pending if missing pages or revised statement ID are unresolved.
+
+Observed pinned source `rust/crates/domains/banking/src/reconciliation.rs:338` (`pub fn auto_match(`): Current auto-match routine saves updated statement lines and cashbook entry links separately.
+
+Reconciliation rule: A read-side reconciliation overview must distinguish stored line links from complete reconciliation evidence even when all visible lines appear matched.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+incremental reconciliation
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic statement contains two linked lines but reconciliation completion evidence is missing; overview shows matches and unresolved completion.
+
+Proposed acceptance IDs LQX11, LQX15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

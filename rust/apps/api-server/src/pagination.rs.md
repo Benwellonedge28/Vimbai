@@ -86,3 +86,61 @@ Versioned cursor and snapshot, covered-through token and exact decimal-string va
 ### Testing
 
 **Proposed; NotRun.** Read a long exact amount unchanged, then change Book scope. The prior continuation is refused without exposing any record or total.
+
+
+## Canonical future module surface reconciliation (NotRun)
+
+The planned companion `rust/apps/api-server/src/pagination/mod.rs.md` is reconciled here, retaining the pinned active flat implementation only. The direct planned child descriptors are `cursors/mod.rs`, `pagination_policy.rs`, `pagination_request.rs`, `pagination_response.rs`, `strategies/mod.rs`, `verification/mod.rs`. The nested root is not created. Preserve existing public interface and compatibility until separately qualified migration.
+
+### Ownership
+
+This file owns the pagination module surface contract for Api Server `pagination`. The planned target `src/pagination/mod.rs` appears in the [pinned master](../API-SERVER-DESIGN.md) at source line 3491.
+
+### Does not own
+
+This file does not own Book rights, business rules, ledger posting, Accounting recognition, payment execution, credentials or arbitrary remote operations. It binds approved typed API inputs and outcomes only.
+
+### Invariants
+
+API preserves exact supplied values and distinguishes omission, null, zero and invalid. Cursor, cache or delivery status may not widen current access. Expose only mapped local interfaces: `cursors/`, `pagination_policy.rs`, `pagination_request.rs`, `pagination_response.rs`, `strategies/`, `verification/`. Imports perform no work and confer no authority. Keep the [existing flat module](pagination.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+typed request envelope and authorized owner query response
+   ↓
+pagination module surface
+   ↓
+read projection and controlled client continuation
+```
+
+Preserve original scoped source and exact evidence; received, staged, admitted, applied and independently posted are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible pagination module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `InvalidEnvelope`, `CursorScopeMismatch`, `BudgetExceeded`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `schema_edition`, `scope_ref`, `projection_revision`, `presence_kind`, `cursor_ref`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [A03](../API-SERVER-ACCEPTANCE-175.md#a03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+### Distinct planned acceptance A03 (NotRun)
+
+Given six inert interface descriptions, with a supplied empty page record explicitly incomplete and its independently supplied continuation reference present, preserve all six descriptions and the incomplete marker. The canonical flat module remains active; there is no query, continuation execution, data read or new root.

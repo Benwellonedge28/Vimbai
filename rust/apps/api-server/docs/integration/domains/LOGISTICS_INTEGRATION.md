@@ -20,3 +20,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Duplicate transport ACK does not mark delivered; compare owner receipt.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Represent a corrected shipment observation as an explicit successor of the original event, but derive delivered coverage only from independently accepted evidence under the queried cut.
+
+## Proposed acceptance (NotRun)
+
+Mock event E1 reports 8 packages, correction E2 reports 7, carrier acknowledgment arrives twice. Original cut shows 8 observed, later cut 7 observed; verified delivered remains unknown without receiving evidence.

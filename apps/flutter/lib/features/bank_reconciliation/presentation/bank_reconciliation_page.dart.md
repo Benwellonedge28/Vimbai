@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The pinned _match snapshots submitted lines, but _readAnother clears displayed answer and local lines without invalidating a pending read. Bind success, refusal and spinner to an immutable submitted generation so a cleared statement cannot reappear.
+
+## Proposed acceptance (NotRun)
+
+Begin matching statement S1, click Read another, and fill statement S2 on the same account. Resolve S1 after S2 begins and verify none of its totals, row lists, failures or completion indicators appears in S2.

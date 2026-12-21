@@ -86,3 +86,64 @@ Obligation ID, as-of day, due-date revision, band or undated reason, currency an
 ### Testing
 
 **Proposed; NotRun.** Jan 31 obligation is Current on Jan 31 and first overdue band Feb 1. An invalid date stays Undated without suppressing its balance.
+
+
+---
+
+## Candidate 111: planned canonical flat-root migration design
+
+# Ownership
+
+This file owns the planned `src/ageing/mod.rs` responsibility in the [Accounting design](../ACCOUNTING-DESIGN.md). Return a reproducible ageing view from one cutoff, policy revision and qualified open-item revision.
+
+The Rust file is not present at the pinned baseline. [Current aged_payables.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/accounting/src/aged_payables.rs): The route requests up to 5,000 bill and disbursement records each and uses the newest readable bill or payment date when no cutoff was supplied.
+
+Future planned module rust/crates/domains/accounting/src/ageing/mod.rs represented here in existing flat source companion; no parallel root or runtime migration. [Pinned master](../ACCOUNTING-DESIGN.md) line 1014.
+
+# Does not own
+
+This file does not own authoritative ledger posting, receipts, exact-money primitives, domain evidence origination, policy publication, external payments, or user authorization.
+
+# Invariants
+
+Return a reproducible ageing view from one cutoff, policy revision and qualified open-item revision. Inputs carry the relevant `ItemId, DueDate, AsOf, BucketPolicyRevision, Money` in an authorized Book scope. Evaluate scope and the exact source revision before changing local workflow state. Expose qualified output and unresolved evidence separately. Preserve existing route and source IDs through cutover.
+
+Reconciliation rule: An ageing projection is read-only and binds exact item cut, due-date evidence and bucket edition; independent currency groups remain distinct. Exact direct child designs: `aggregation.rs.md`, `buckets.rs.md`, `calculation.rs.md`, `configuration.rs.md`, `due_dates.rs.md`.
+
+# Integration
+
+```text
+Trade open-item feed
+   ↓
+Accounting ageing/mod
+   ↓
+AgeingView
+```
+
+For a posting path, prepare or recover the original Ledger Services effect. Read-only paths never submit effects.
+
+# Scalability
+
+No semantic limit is imposed on in-scope history. Stream or page on a stable evidence cut using configurable resource budgets; a partial or truncated population is never complete.
+
+# Determinism
+
+Use supplied cutoff and policy revision with stable scoped identities for ordering and replay. Reject alias collisions and ambiguous evidence instead of resolving them by input order.
+
+# Resource safety
+
+Use safe Rust, bounded per-page state and resumable cursors. Preserve durable checkpoints and reconcile ambiguous submit results by original identity before any retry.
+
+# Errors
+
+Distinguish: Unqualified due date or inconsistent cutoff. Reject invalid or unauthorized inputs before side effects; classify missing evidence as pending rather than false or zero. Do not report an unknown commit as rejected.
+
+# Serialization
+
+Version the applicable `ItemId, DueDate, AsOf, BucketPolicyRevision, Money` envelope; use Common exact-money encoding and explicit currency on every amount. Preserve absent, unknown and zero separately and maintain existing wire keys until an approved compatibility migration.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Two synthetic due dates at cutoff and day after route once per item, preserve unknown date separately and retain named cutoff and currency groups.
+
+Run [ACC105-01](../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-01) plus a module-specific test for the following rule: Return a reproducible ageing view from one cutoff, policy revision and qualified open-item revision. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.

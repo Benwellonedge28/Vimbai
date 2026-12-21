@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-08-A: Timer and reconnect overlap without duplicate protected operation
 - B107-08-B: Logout during processing prevents subsequent staged send and late UI updates
+
+
+## Implementation upgrade
+
+Keep replay order and original Book references: offline accounts are sent before dependent journals and any failed item remains distinct from confirmed application.
+
+## Proposed acceptance (NotRun)
+
+Run synthetic sync with active Book B and local account/journal from Book A. Spy on push order and Book argument; both operations target A and no failure at the fake owner may be turned into a receipt.

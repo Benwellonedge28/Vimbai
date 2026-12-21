@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Pin the wrapper's declared distribution reference independently of application version and preserve its offline cache base/path association.
+
+## Proposed acceptance (NotRun)
+
+Parse the tracked properties and verify escaped URL syntax resolves to the declared distribution plus matching configured cache paths. A missing cache is unavailable for this offline check, not grounds for selecting another distribution.

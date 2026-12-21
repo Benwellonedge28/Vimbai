@@ -2579,3 +2579,18 @@ This separation allows Vimbai to grow into universal financial infrastructure wi
 The proposed directory hierarchy, public types and implementation architecture are new design decisions, not claims about existing repository functionality.
 
 The principal repository findings establish the need for a common measurement foundation. However, complete source-level reconciliation, governance verification and individual file specifications remain prerequisites before this design can be frozen and implementation begins.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/units/UNITS-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/units/UNITS-DESIGN.md#L2581). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: A packaging quantity definition binds exact edition and unit; later metadata must not retroactively substitute the historical unit factor. See [U4](ACCEPTANCE-148.md#u4) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): U4: three cartons with edition R1 (12 items) remain 36 items when R2 (10 items) becomes selectable; variable carton without edition is unresolved.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev148: Units file-level readiness
+
+The mapped tree now has 488 colocated Rust companions. No source, manifest, dataset or workflow changed. [Acceptance cases](ACCEPTANCE-148.md) remain NotRun.

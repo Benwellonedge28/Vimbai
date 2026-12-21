@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep original stock adjustment identity and exact direction; a calculated count difference is not evidence of durable posting.
+
+## Proposed acceptance (NotRun)
+
+Decode two same-sized opposite adjustments from fake read results and retain separate direction and IDs; read itself cannot update stock or issue a journal.

@@ -86,3 +86,62 @@ Occurrence ID, template edition, source frontier and generated artifact ref.
 ### Testing
 
 **Proposed; NotRun.** Event 7 repeats, 9 arrives before 8. Record 7 once and stop at 7; closing the gap only enables a later edition.
+
+
+## Candidate 122: future owner-local module boundary (design-only; NotRun)
+
+The live flat source `src/automation.rs` and its companion remain the sole active module. This preserves the proposed nested contract as an explicit future split, never an additional current module or runtime migration. Exact master path `rust/crates/domains/reporting/REPORTING-DESIGN.md` line 1819; direct owner-local child documentation verified: automation_context.rs, automation_definition.rs, automation_registry.rs, triggers/mod.rs, execution/mod.rs, lifecycle/mod.rs. The migration is blocked until source, consumers and acceptance pass independently.
+
+Automation catalogue keeps context, request, trigger, run and lifecycle descriptors linked by original operation/reference ID. Reading a stored run label cannot execute, cancel or deliver a report.
+
+Proposed acceptance (NotRun): Two hypothetical automation contexts share display title and route to distinct report editions; one run metadata says complete but lacks an artifact pointer. Reader displays context and run status separately without invoking a scheduler or transmitting a document.
+
+Named existing case: `rust/crates/domains/reporting/REPORTING-ACCEPTANCE-155.md#h` (NotRun).
+
+### Ownership
+
+This file owns the automation module surface contract for Reporting `automation`. The planned target `src/automation/mod.rs` appears in the [pinned master](../REPORTING-DESIGN.md) at source line 1819.
+
+### Does not own
+
+This file does not own source mutations, Accounting recognition, Ledger posting, settlement, provider delivery, access grants, document engine or pure mathematics.
+
+### Invariants
+
+A recipient list or scheduling success is not proof of dispatch, acceptance or delivery. Recheck audience before effect. Use a stable operation and occurrence ID; uncertain outcomes resolve before retries. No real communication is performed by the package. Expose only declared child interfaces: `automation_context.rs`, `automation_definition.rs`, `automation_registry.rs`, `execution/`, `lifecycle/`, `triggers/`. Import does not render, publish, transmit or grant access. Keep the [existing flat module](automation.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+approved report edition and current scoped recipients
+   ↓
+automation module surface
+   ↓
+qualified delivery handoff and status review
+```
+
+Require qualified audience, exact owner evidence and stable edition; policy authorization, provider acknowledgments and durable outcome are separate states.
+
+### Scalability
+
+No semantic limit is imposed on eligible automation module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `AuthorityRevoked`, `OutcomeUnknown`, `ReceiptMissing`, `ScheduleConflict`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `ReportId`, `Edition`, `OperationId`, `RecipientRef`, `Channel`, `PolicyEdition`, `ProviderReceipt`, `Outcome`, `ScheduleOccurrence`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [H](../REPORTING-ACCEPTANCE-155.md#h) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

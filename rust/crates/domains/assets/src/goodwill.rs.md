@@ -68,3 +68,66 @@ Version amount, currency, unit, snapshot and provenance separately from compatib
 ### Testing
 
 **Proposed; NotRun.** Carrying USD100, fair USD70, use USD85 gives candidate USD15 under higher-of and USD30 under fair only. Missing evidence for higher-of must not silently reduce to fair-only.
+
+
+## Reconciled future split — documentation only (NotRun)
+
+Pinned active flat source `rust/crates/domains/assets/src/goodwill.rs` remains sole present module. No source relocation or parallel module is authorized. Preserve existing exports and all predecessor bytes.
+
+Exact plan: [rust/crates/domains/assets/ASSETS-DESIGN.md:463](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/assets/ASSETS-DESIGN.md#L463).
+
+Keep reported allocation, cash-generating-unit identity, supplied measurement basis and review coverage separate from recognition.
+
+Exact verified immediate companions: `rust/crates/domains/assets/src/goodwill/allocation.rs.md`, `rust/crates/domains/assets/src/goodwill/cash_generating_units.rs.md`, `rust/crates/domains/assets/src/goodwill/disposal_allocation.rs.md`, `rust/crates/domains/assets/src/goodwill/impairment_testing.rs.md`, `rust/crates/domains/assets/src/goodwill/recognition.rs.md`, `rust/crates/domains/assets/src/goodwill/restructuring.rs.md`.
+
+Original acceptance trace: `rust/crates/domains/assets/ASSETS-ACCEPTANCE-171.md#a02`. Proposed isolated acceptance (NotRun): Two synthetic goodwill allocation descriptors share amount but differ original unit IDs and one lacks supplied measurement reference; coverage remains incomplete.
+
+## Preserved archived future-split contract (NotRun)
+
+### Ownership
+
+This file owns the goodwill module surface contract for Assets `goodwill`. The planned target `src/goodwill/mod.rs` appears in the [pinned master](../ASSETS-DESIGN.md) at source line 463.
+
+### Does not own
+
+This file does not own Inventory movements, biological processes, equipment control, payment execution, Accounting recognition or ledger posting.
+
+### Invariants
+
+Keep computed schedule distinct from authoritative accounting or book closure. Preserve exact amount and basis lineage, residual rules and superseding revisions. Expose the mapped local interfaces: `allocation.rs`, `cash_generating_units.rs`, `disposal_allocation.rs`, `impairment_testing.rs`, `recognition.rs`, `restructuring.rs`. Importing the module commits nothing and changes no authority. Keep the [existing flat module](goodwill.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+qualified cost and versioned measurement inputs
+   ↓
+goodwill module surface
+   ↓
+asset measurement and Accounting review
+```
+
+Preserve original scoped source and exact evidence; proposed, registered, measured, recognized, settled, and independently posted are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible goodwill module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `BasisUnqualified`, `PeriodMismatch`, `ValuationMissing`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `measurement_edition`, `period_id`, `carrying_basis`, `exact_money`, `method_ref`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [A02](../ASSETS-ACCEPTANCE-171.md#a02) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

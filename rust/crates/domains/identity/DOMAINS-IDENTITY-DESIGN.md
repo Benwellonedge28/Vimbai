@@ -2818,3 +2818,86 @@ Review closure requires consumer and owner signoff on exact interface/version ma
 | I212-18 | §§46–47 → §§33, 37, 44 | Use independent Runtime/Automation scheduling and event transport. Consume typed provenance for reassessment of changed or expired claims; publish purpose-limited events once by original identity, with no private raw evidence. Retry, replay or delayed event does not imply reassessment success or a new entitlement. |
 | I212-19 | §§48–49 → §§45–46, 53, 67 | Field scope applies to index results, projections, cursors and metadata. Explicit budgets and incomplete/continuation status replace hidden limits. Measure mobile and disconnected behavior separately from tenant/federated throughput; a benchmark result for one doesn’t qualify the other. |
 | I212-20 | §50 → §§47, 50, 67 | External systems, spreadsheet and scan intake preserve document provenance, uncertainty, original identity and replay key. Data/Multimodal do file and extraction work. Deduplication creates review candidates; it does not consolidate subjects or verify claims. Test a reimport, unexpected bytes for the same key and stale scope without replacing original records. |
+
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns business identity and evidence relationships.
+
+# Does not own
+
+This file does not own durable journal effects, external payments or unrelated scope grants.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/identity/src/lib.rs:9` (`pub mod kyc;`): The domain identity crate exposes financial-profile handling as its named source module.
+
+Revision 74 source evidence: Pinned source rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md (blob 65277af63795d4bf3522d862d441107ce135915d): The pinned newer design explicitly separates economic linking, legal representation, protected disclosure and financial history.
+
+Required behavior: Migrate identities and evidence without strengthening historical KYC status or importing operational access rights.
+
+Revision 45 source observation at 2187ba166dcc (blob 65277af63795d4bf3522d862d441107ce135915d): Domain Identity holds KYC functionality distinct from authentication.
+Proposed protected behavior: Verified business documents or KYC state cannot establish a session or confer membership.
+
+Reconciliation rule: Maintain distinct operational account, economic profile and independently supplied verification record identities; domain profile ownership does not replace platform access authority.
+
+# Integration
+
+```text
+verified scoped authority evidence
+   ↓
+business identity and evidence relationships
+   ↓
+authorized effect and evidence owners
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible scopes, grants or evidence history. Apply bounded work budgets.
+
+# Determinism
+
+Pin immutable revisions and deterministic decision inputs.
+
+# Resource safety
+
+Use bounded Safe Rust work; never log credentials or wait on remote dependencies under write locks.
+
+# Errors
+
+Distinguish denied, incomplete, stale, unavailable and unknown effect.
+
+# Serialization
+
+Keep scope, canonical effect digest, authority revision and proof type distinct. Exclude secrets and raw claims from evidence projections.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic financial profile P is associated with opaque platform reference A and supplied denial; preserve both identities and independent denial.
+
+Proposed acceptance IDs TA01, TA12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+IA74-03 (NotRun): Identity source presents two distinct issuer/subject pairs with matching display email. Expected: No automatic account linking. Only qualified scoped evidence can approve a link, and original subjects remain attributable. IA74-04 (NotRun): An economic representative is verified but has no Book permission. Expected: The relationship is recorded; protected operations still require current Tenancy, Access Control and Security evidence. IA74-05 (NotRun): A profile marked verified by legacy document threshold is migrated without primary verification evidence. Expected: Retain historical status and source but don't upgrade assurance. Missing evidence remains explicit. IA74-15 (NotRun): Migration keeps identity/assignment counts but swaps an issuer/subject, Book, or role endpoint. Expected: Block qualification by exact link and authority checks and retain original records readably.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+### Revision 74: Identity and permission qualification
+
+Pinned source rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md (blob 65277af63795d4bf3522d862d441107ce135915d): The pinned newer design explicitly separates economic linking, legal representation, protected disclosure and financial history.
+
+Proposed: Migrate identities and evidence without strengthening historical KYC status or importing operational access rights.
+
+Acceptance: IA74-03 (NotRun): Identity source presents two distinct issuer/subject pairs with matching display email. Expected: No automatic account linking. Only qualified scoped evidence can approve a link, and original subjects remain attributable. IA74-04 (NotRun): An economic representative is verified but has no Book permission. Expected: The relationship is recorded; protected operations still require current Tenancy, Access Control and Security evidence. IA74-05 (NotRun): A profile marked verified by legacy document threshold is migrated without primary verification evidence. Expected: Retain historical status and source but don't upgrade assurance. Missing evidence remains explicit. IA74-15 (NotRun): Migration keeps identity/assignment counts but swaps an issuer/subject, Book, or role endpoint. Expected: Block qualification by exact link and authority checks and retain original records readably.
+
+### Revision 74: Evidence-backed economic identity and disclosure
+
+Retain authentication principal, economic subject and legal representation as independently identified relationships with recorded and effective revisions. A verified representative may still lack Vimbai operational access; Tenancy, Access Control and Security provide separate gates. Historic legacy KYC verification and risk values must be retained with source and limitations, but no migration may silently strengthen them into current qualified assurance. Exact original evidence is required before claiming lost decimal precision was recovered.
+
+Issue partial disclosure only under matching purpose, binding, role and current scope. Appended corrections preserve previous financial, audit and identity reference lineage while limiting projected fields. Verification includes exact joins between subject, owner, Book, evidence versions and affected financial references, not only counts. This refinement does not remove the original design or claim either design alone provides approved Security policy.

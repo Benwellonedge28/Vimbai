@@ -4029,3 +4029,65 @@ Application shall make every independent Vimbai capability work together as one 
 Whether a user enters a single household expense, imports thousands of handwritten records, processes a company's payroll, operates a transport fleet or requests consolidated financial statements for an international organisation, Application shall coordinate the complete authorised operation from initiation to independently verifiable completion.
 
 That is the fundamental responsibility of crates/application/.
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns business orchestration and owner outcome.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Observed pinned source `rust/crates/application/Cargo.toml:5` (`description = "The calculation surface a client calls: each figure handed to the calculator that already owns it"`): The application manifest describes its role as a calculation-facing surface delegating to registered calculator owners.
+
+Revision 51 source observation at 2187ba166dcc (blob 4ffff2f66e543cc3b6532d9c9d06080893b6f725): Application separates orchestration from transport boundaries.
+Proposed readiness behavior: Persist operation and owner receipts separately, and never let proxy status decide business state.
+
+Reconciliation rule: Preserve owner identity and input schema reference in an application result envelope; a route response is not a proof of independent financial operation.
+
+# Integration
+
+```text
+authenticated scoped requests and runtime capability evidence
+   ↓
+business orchestration and owner outcome
+   ↓
+authorized application and effect owners
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible routes, scoped requests or supported versions. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock calculation surface request with known owner metadata but no observed owner result; display request and unresolved result rather than fabricated calculation.
+
+Proposed acceptance IDs GW04, GW09, GW11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

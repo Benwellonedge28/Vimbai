@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep Flutter toolchain inclusion and root plugin declarations explicit and ensure missing local SDK metadata has a resolvable configuration error, not a guessed install path.
+
+## Proposed acceptance (NotRun)
+
+With disposable local properties and a mocked SDK layout, identify the included Flutter Gradle build and app project once. Remove the local SDK property and require configuration failure before any indexing assumes a usable app.

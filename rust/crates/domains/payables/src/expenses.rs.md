@@ -106,3 +106,62 @@ Claim, approved amount, applied advance, residual and independent reimbursement 
 ### Testing
 
 **Proposed; NotRun.** USD 50 claim with USD 20 verified but unapplied advance remains USD 50; qualified application yields USD 30 due, not already paid.
+
+
+## Candidate 121: future owner-local module boundary (design-only; NotRun)
+
+The live flat source `src/expenses.rs` and its companion remain the sole active module. This preserves the proposed nested contract as an explicit future split, never an additional current module or runtime migration. Exact master path `rust/crates/domains/payables/PAYABLES-DESIGN.md` line 819; direct owner-local child documentation verified: expense_registry.rs, expense_reference.rs, expense_context.rs, expense_status.rs, expense_classification.rs, claims/mod.rs, categories/mod.rs, evidence/mod.rs, validation/mod.rs, approvals/mod.rs, reimbursements/mod.rs, summaries/mod.rs. The migration is blocked until source, consumers and acceptance pass independently.
+
+Expense root exposes expense descriptors, category registry and owner evidence metadata separately; no recorded claim or display status authorizes reimbursement.
+
+Proposed acceptance (NotRun): Two claims share category name and amount but different original IDs and only one supplied review reference; reader preserves both and does not reimburse.
+
+Named existing case: `rust/crates/domains/payables/PAYABLES-ACCEPTANCE-159.md#f` (NotRun).
+
+### Ownership
+
+This file owns the expenses module surface contract for Payables `expenses`. The planned target `src/expenses/mod.rs` appears in the [pinned master](../PAYABLES-DESIGN.md) at source line 819.
+
+### Does not own
+
+This file does not own supplier funds, payment execution, custody, Banking observations, Accounting recognition, authoritative ledger posting, budget reservations or access grants.
+
+### Invariants
+
+Claim, travel authorization, budget availability, approved reimbursement, recognized expense and verified settlement are separate. Protect employee and receipt data, and prohibit live payments or advances. Expose declared child interfaces: `approvals/`, `categories/`, `claims/`, `evidence/`, `expense_classification.rs`, `expense_context.rs`, `expense_reference.rs`, `expense_registry.rs`, `expense_status.rs`, `reimbursements/`, `summaries/`, `validation/`. Import is inert and cannot approve or move money. Keep the [existing flat module](expenses.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+reviewed claims, reservations and authorized operational evidence
+   ↓
+expenses module surface
+   ↓
+expense and reimbursement review
+```
+
+Preserve original scoped source and exact evidence; observation, external settlement, accepted allocation and durable posting are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible expenses module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `ClaimUnapproved`, `AdvanceUnapplied`, `ScopeDenied`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `ClaimId`, `EmployeeRef`, `BookScope`, `ApprovalRef`, `AdvanceRef`, `Currency`, `Amount`, `ExpenseOwnerStatus`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [F](../PAYABLES-ACCEPTANCE-159.md#f) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

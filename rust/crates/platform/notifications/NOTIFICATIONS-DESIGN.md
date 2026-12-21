@@ -3855,3 +3855,91 @@ Ledger Core preserves financial truth. Events distributes changes. Alerts determ
 Bind notification dispatch, transport acceptance and recipient delivery independently. A retry uses the original occurrence and cannot mint a new financial effect or imply durable application.
 
 See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+
+# Ownership
+
+This file owns audience-bound communication and outcomes.
+
+# Does not own
+
+This file does not own independent accounting, settlement, disclosure or consumer effects outside its lane.
+
+# Invariants
+
+Revision 75 source evidence: Pinned source rust/crates/platform/notifications/NOTIFICATIONS-DESIGN.md (blob b0a1385ab7061f955e4c91fdcafaa000cda3c3d8): Pinned master explicitly distinguishes channel delivery and includes invitation notification binding; existing notification records may retain full recipient list.
+
+Required behavior: Define recipient-only copy/opaque preview, qualified provider availability and separate invite status without adding a messaging service or claiming launch.
+
+Revision 65 source observation at 2187ba166dcc (blob b0a1385ab7061f955e4c91fdcafaa000cda3c3d8): The master distinguishes request, channel, consent, delivery, provider responses and human confirmation.
+Proposed qualified behavior: Freeze one initial intent/effect per scoped logical notification, no policy bypass through alternate providers or channel fallback.
+
+Observed pinned source `rust/crates/platform/notifications/src/notifications.rs:478` (`"variables": variables.iter().filter(`): The template answer omits blank placeholder names from the returned variable list.
+
+Reconciliation rule: Read-only template metadata distinguishes a template revision and declared variable names from rendered or delivered notices.
+
+# Integration
+
+```text
+authorized scoped connector or event evidence
+   ↓
+audience-bound communication and outcomes
+   ↓
+qualified consumer or delivery boundary
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible observations or deliveries. Bound storage, processing and retransmission explicitly without silent truncation.
+
+# Determinism
+
+Pin stable identity, effective policy, payload type, version and ordering.
+
+# Resource safety
+
+Use Safe Rust, checked bounds, backpressure and active generation fencing.
+
+# Errors
+
+Distinguish invalid, unauthorized, conflict, incomplete and unknown outcome.
+
+# Serialization
+
+Encode scoped producer, intent and audience identities, policy/version, digest, generation and independent receipt/outcome class.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Template T edition 1 declares office, edition 2 declares office and date; listing edition 1 returns office only and no delivery record is created.
+
+Proposed acceptance IDs ECX04, ECX05, ECX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+IN75-01 (NotRun): An authorized sender invites an existing Vimbai user using the in-app channel. Expected: The intended signed-in recipient receives one private inbox copy. Accepting requires current owner evidence; sending itself doesn't grant access. IN75-03 (NotRun): A preview or device lock screen shows invitation or financial notification. Expected: Use minimal authorized display and opaque reference only; no raw link secret, recipient list, private balance or Book content. IN75-05 (NotRun): Provider accepts a message but delivery or recipient receipt is unavailable. Expected: Report accepted-by-provider only, not delivered, read, acknowledged or accepted invitation. IN75-06 (NotRun): Provider call times out after a possible send and fallback channel has lower confidentiality. Expected: Keep outcome unknown and reconcile the same attempt. Do not fallback until independently authorized and safe to avoid duplicates.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+### Revision 75: Recipient and condition evidence
+
+Pinned source rust/crates/platform/notifications/NOTIFICATIONS-DESIGN.md (blob b0a1385ab7061f955e4c91fdcafaa000cda3c3d8): Pinned master explicitly distinguishes channel delivery and includes invitation notification binding; existing notification records may retain full recipient list.
+
+Proposed: Define recipient-only copy/opaque preview, qualified provider availability and separate invite status without adding a messaging service or claiming launch.
+
+Acceptance: IN75-01 (NotRun): An authorized sender invites an existing Vimbai user using the in-app channel. Expected: The intended signed-in recipient receives one private inbox copy. Accepting requires current owner evidence; sending itself doesn't grant access. IN75-03 (NotRun): A preview or device lock screen shows invitation or financial notification. Expected: Use minimal authorized display and opaque reference only; no raw link secret, recipient list, private balance or Book content. IN75-05 (NotRun): Provider accepts a message but delivery or recipient receipt is unavailable. Expected: Report accepted-by-provider only, not delivered, read, acknowledged or accepted invitation. IN75-06 (NotRun): Provider call times out after a possible send and fallback channel has lower confidentiality. Expected: Keep outcome unknown and reconcile the same attempt. Do not fallback until independently authorized and safe to avoid duplicates.
+
+### Revision 75: Invitation handoff and delivery evidence
+
+Freeze intended recipient, source invitation ID and revision, channel, approved audience, purpose and content classification at the authorized send. Establish independent stable identities for the invitation, recipient copy and provider attempt. In-app delivery means durable private inbox entry for the right person only. Transport acceptance, confirmed delivery, read and action receipt stay separate. Legacy per-recipient records can include a complete recipients array; the qualified interface never exposes another recipient by default and only carries minimum safe preview data. Push or external message may signal a generic action with opaque reference, never reusable secret or protected Book contents.
+
+Recheck current role/recipient, preferences/consent, revocation and expiry. For unknown provider outcome, look up original reference and do not fallback to less confidential channel or send multiple copies. An existing inbox entry can remain visible according to retention while its linked invitation is no longer actionable. Notifications transports an intended communication and never issues an invitation, Book key, membership, account or alert resolution.
+
+## Rev155: Notifications file-level implementation readiness
+
+The pinned map contains 1,240 Rust paths. This overlay adds 407 colocated contracts for the selected scope and preserves original source and design content. [Acceptance and compatibility](NOTIFICATIONS-ACCEPTANCE-155.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.
+
+## Rev156: Notifications file-level implementation readiness
+
+The pinned map contains 1,240 Rust paths. This overlay adds the remaining 724 colocated contracts and preserves original source and design content. [Acceptance and compatibility](NOTIFICATIONS-ACCEPTANCE-156.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

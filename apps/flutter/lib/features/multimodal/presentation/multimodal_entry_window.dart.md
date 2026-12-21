@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The correction confirmation must not claim Journal Entry created merely because the correction service returned; use an independent authoritative posting outcome for the same task.
+
+## Proposed acceptance (NotRun)
+
+Stub submitUserCorrection to accept the edited document while journal evidence remains absent. Show correction accepted or pending, never created. A later original-task receipt may show confirmed.

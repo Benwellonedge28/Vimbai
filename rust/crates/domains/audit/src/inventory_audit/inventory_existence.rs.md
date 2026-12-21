@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact inventory existence evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [C](../../../inventory/INVENTORY-ACCEPTANCE-160.md#c) with this independently seeded, synthetic Audit assertion:
+
+Ten ordered, nine dispatched, eight arrived and seven independently accepted are distinct. Only seven accepted units qualify this scoped occurrence assertion; do not infer complete stock.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

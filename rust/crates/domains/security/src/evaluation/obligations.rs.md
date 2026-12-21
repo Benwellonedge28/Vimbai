@@ -19,3 +19,89 @@ ProtectedObligationsIncomplete no executable result. Distinguish operation failu
 ## Acceptance fixture TRUST11-070-A1
 
 A required approval lacking owner proof remains unmet after projection. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+---
+
+## Candidate 103: source-anchored implementation readiness
+
+# Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/crates/domains/security/src/evaluation/obligations.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/evaluation/obligations.rs). Start at the pinned review anchor **first non-blank line; semantic anchor review needed**, line 1; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/security/src/evaluation/obligations.rs:3` (`pub use crate::obligations::model::Obligation;`): Evaluator module reexports the shared obligation type from its existing owner package module.
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+Reconciliation rule: The evaluation facade retains obligation metadata with the original owner identity and does not independently certify satisfaction or actual permission.
+
+# Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/evaluation/obligations.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+# Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+# Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+# Serialization
+
+Persist only required policy/actor references; do not encode raw credentials or infer scope from labels.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic evaluated record D includes obligation descriptor O but no satisfaction evidence; report O and its owner reference with status pending.
+
+Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+# F1288 · rust/crates/domains/security/src/evaluation/obligations.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/evaluation/obligations.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/evaluation/obligations.rs.md)
+
+Source Git blob: b30d0c503c058dadce55a9b9ba8e3ad3b7d043fe. Companion SHA-256: 664ab85f448d8629bc5192d56c03003fc8f85c29310f01c670135dc32c6ff918.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: source module. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [first non-blank line; semantic anchor review needed, L1](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/evaluation/obligations.rs#L1)
+
+### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

@@ -20,3 +20,72 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3508. Pinned maintenance master lists docs/architecture/authority-boundaries.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Work orders own interventions, Assets owns custody records, Accounting recognizes costs and Ledger posts; maintenance completion cannot usurp any of those owners.
+
+Proposed acceptance (NotRun): Office printer work completion receipt exists without separate asset custody or Accounting result; retain independent unknown states.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns maintenance authority and domain handoffs.
+
+#### Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 9fdab879d39948cc72513bd84639afec6c6ae3fb): Maintenance design explicitly records authority boundaries.
+
+Proposed qualified behavior: Work orders own interventions, Assets owns custody records, Accounting recognizes costs and Ledger posts; maintenance completion cannot usurp any of those owners.
+
+Revision 52 source observation at 2187ba166dcc (blob 9fdab879d39948cc72513bd84639afec6c6ae3fb): Boundary document is separate from lifecycle design.
+Proposed readiness behavior: Assets owns carrying amount; Maintenance owns condition; Inventory owns part issue; Costing aggregates; Ledger Services verifies posting.
+
+#### Integration
+
+```text
+authorized operational facts and source evidence
+   ↓
+maintenance authority and domain handoffs
+   ↓
+qualified operation, costing and accounting owners
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible lots, equipment, jobs or measured outputs. Enforce scoped resource budgets.
+
+#### Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+#### Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+#### Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+#### Testing
+
+Proposed acceptance IDs ASR04, ASR13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP03, OP08, OP09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

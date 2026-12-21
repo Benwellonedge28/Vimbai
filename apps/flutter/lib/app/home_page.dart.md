@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+An unread Book refresh is distinct from a successfully loaded empty Book list; when present, fallback local Book rows retain identity and unread status.
+
+## Proposed acceptance (NotRun)
+
+Inject a Book reader that returns an empty list, then one that throws, and require distinct empty and unread states. A fallback fixture must retain its exact original Book ID.

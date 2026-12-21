@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-25-A: Old worker loses acknowledgment after job result: replacement resolves original owner receipt.
 - B108-25-B: No independent completion evidence means not ready for job acceptance.
+
+
+## Implementation upgrade
+
+Desired single worker and completed business jobs are independent observations.
+
+## Proposed acceptance (NotRun)
+
+Render one Worker replica and supply local fixture with zero job receipts and failed readiness. Report desired one but no confirmation of runnable worker or completed job.

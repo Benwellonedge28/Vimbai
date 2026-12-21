@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Display selected receiving account separately from independently applied funds and avoid a posted label solely from outbound request fields.
+
+## Proposed acceptance (NotRun)
+
+Using existing account fixture CB-002 and exact 455.00, return accepted without authoritative application. Assert account and exact amount remain shown, but no posted or settled receipt appears.

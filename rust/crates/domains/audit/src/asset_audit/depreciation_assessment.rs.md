@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact depreciation assessment evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [A02](../../../assets/ASSETS-ACCEPTANCE-171.md#a02) with this independently seeded, synthetic Audit assertion:
+
+Reconcile USD1,000 cost and USD100 residual to the scoped schedule revision and exact posting evidence. Projected carrying amount may be USD100 while financial posting and retirement remain unconfirmed; reject a schedule revision for another component even at equal amounts.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

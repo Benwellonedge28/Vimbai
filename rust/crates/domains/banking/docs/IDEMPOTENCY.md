@@ -18,3 +18,66 @@ Banking B1: a synthetic account statement scope, exact cutoff and separately qua
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 105: source-anchored implementation readiness
+
+# Ownership
+
+This file owns stable ingest and assignment retries.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/banking/src/bank_feed.rs:233` (`pub fn import_transaction(`): Feed import accepts an independently recorded external source identity and a connection reference.
+
+Revision 56 source observation at 2187ba166dcc (blob 675edce318cccc5d49df58ba118d30ee190d7867): The design names Banking idempotency explicitly.
+Proposed qualified behavior: Bind operation identity to account/tenant, operation class and canonical content digest; retry must not redo imports or consume line twice.
+
+Reconciliation rule: Administrative import history retains original source identity and supplied retry outcome independently; repeated metadata requests cannot be mistaken for multiple financial observations.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+stable ingest and assignment retries
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic observation O is referenced twice with a supplied duplicate outcome on second attempt; history preserves original observation and second attempt as distinct record categories.
+
+Proposed acceptance IDs LQX01, LQX04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

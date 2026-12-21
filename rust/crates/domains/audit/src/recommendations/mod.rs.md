@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the own-module composition and compatible declared child surfaces `action_owner_reference.rs`, `alternative_action.rs`, `effectiveness_retest.rs`, `independent_verification.rs`, `management_assertion.rs`, `recommendation.rs`, `recommendation_acceptance.rs`, `recommendation_evidence.rs`, `recommendation_objective.rs`, `recommendation_priority.rs`, `recommendation_revision.rs`, `recommended_action.rs`, `remediation_action.rs`, `remediation_closure.rs`, `remediation_deadline.rs`, `remediation_evidence.rs`, `remediation_milestone.rs`, `remediation_plan.rs`, `remediation_progress.rs`, `residual_risk_reference.rs`, `risk_acceptance_reference.rs`. The pinned owner design declares `src/recommendations/mod.rs` at line 2532.
+This file owns the Recommendations composition surface at [pinned Audit design](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/audit/AUDIT-DESIGN.md#L2521): `recommendation.rs`, `recommendation_objective.rs`, `recommendation_evidence.rs`, `recommendation_priority.rs`, `recommended_action.rs`, `alternative_action.rs`, `recommendation_acceptance.rs`, `recommendation_revision.rs`. It does not re-export Remediation child contracts.
 
 # Does not own
 
@@ -10,7 +10,7 @@ This file does not own transferring child responsibility, replacing owner result
 
 # Invariants
 
-Severity requires criteria and observed impact; proposed, claimed implemented and independently verified remedies are different. An open or recurring issue must not disappear from aggregate counts. Expose only the mapped child interfaces from this root: `action_owner_reference.rs`, `alternative_action.rs`, `effectiveness_retest.rs`, `independent_verification.rs`, `management_assertion.rs`, `recommendation.rs`, `recommendation_acceptance.rs`, `recommendation_evidence.rs`, `recommendation_objective.rs`, `recommendation_priority.rs`, `recommendation_revision.rs`, `recommended_action.rs`, `remediation_action.rs`, `remediation_closure.rs`, `remediation_deadline.rs`, `remediation_evidence.rs`, `remediation_milestone.rs`, `remediation_plan.rs`, `remediation_progress.rs`, `residual_risk_reference.rs`, `risk_acceptance_reference.rs`. Importing them does not create an engagement or grant authority. Verify the declared composition of these previously qualified child contracts: `action_owner_reference.rs`, `alternative_action.rs`, `effectiveness_retest.rs`, `independent_verification.rs`, `management_assertion.rs`, `recommendation.rs`, `recommendation_acceptance.rs`, `recommendation_evidence.rs`, `recommendation_objective.rs`, `recommendation_priority.rs`, `recommendation_revision.rs`, `recommended_action.rs`, `remediation_action.rs`, `remediation_closure.rs`, `remediation_deadline.rs`, `remediation_evidence.rs`, `remediation_milestone.rs`, `remediation_plan.rs`, `remediation_progress.rs`, `residual_risk_reference.rs`, `risk_acceptance_reference.rs`. The containing module does not absorb or silently grant a sibling role.
+Expose only the declared Recommendations roles at their original scope and evidence edition. Keep planned and verified interfaces separate. A missing child remains incomplete; it cannot be supplied by a sibling. Import does not create engagements, grant authority, dispatch work or write records.
 
 # Integration
 
@@ -44,4 +44,8 @@ Version `FindingId`, `SeverityEdition`, `Revision`, `ManagementActionRef`, `Rete
 
 # Testing
 
-**Proposed; NotRun.** NotRun. Management marks a correction complete. A subsequent independent control retest still fails, so the finding remains open; informational severity remains counted. For this module, compare closure over `action_owner_reference.rs`, `alternative_action.rs`, `effectiveness_retest.rs`, `independent_verification.rs`, `management_assertion.rs`, `recommendation.rs`, `recommendation_acceptance.rs`, `recommendation_evidence.rs`, `recommendation_objective.rs`, `recommendation_priority.rs`, `recommendation_revision.rs`, `recommended_action.rs`, `remediation_action.rs`, `remediation_closure.rs`, `remediation_deadline.rs`, `remediation_evidence.rs`, `remediation_milestone.rs`, `remediation_plan.rs`, `remediation_progress.rs`, `residual_risk_reference.rs`, `risk_acceptance_reference.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.
+**Proposed; NotRun.** Extend [L](../../AUDIT-ACCEPTANCE-150.md#l) with isolated synthetic evidence.
+
+Import the eight Recommendation roles at one criteria edition with fake ports. After failed independent remediation retest, a recommended action and its accepted wording remain distinct from verified effectiveness and closure; no Remediation child is exported.
+
+Record the frozen Book scope, criteria edition, original owner evidence and observed result. Audit makes no source-owner writes, payments or postings.

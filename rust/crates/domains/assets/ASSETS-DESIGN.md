@@ -1418,3 +1418,155 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 059 implementation handoff reconciliation.** Retain legacy salvage status in the compatibility view; new physical disposition requires independent evidence. See [operation contracts](../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 114 reconciliation.** Keep procurement evidence, physical receipt, custody and commissioning separate from model calculations and posting. See [depth review](../../../../review/BATCH-114-PURCHASE-PAYABLES-PACKET.md).
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns cross-crate lifecycle from receipt to disposition.
+
+# Does not own
+
+This file does not own adjacent domain decisions or independent ledger commitment.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/assets/src/fixed_assets_register.rs:191` (`pub fn list_assets<G: Graph + ?Sized>(`): The fixed assets register exposes an asset listing entry point independent of later record operations.
+
+Revision 58 source observation at 2187ba166dcc (blob e24b12584083b4209f7140c442ab1872f97010d0): The source separates the register, schedules, revaluation and disposal groups.
+
+Proposed qualified behavior: Separate physical custody, measurement plans, recognized amounts and external proceeds with respective owner receipts; retain compatibility disposal marker without translating floor to physical disposal.
+
+Revision 52 source observation at 2187ba166dcc (blob e24b12584083b4209f7140c442ab1872f97010d0): Assets contains compiled register, valuation, depreciation and disposal paths.
+
+Proposed readiness behavior: Physical release and financial recognition remain separate; preserve immutable events under official Accounting interpretation.
+
+Revision 22 source observation at 2187ba166dcc (blob e24b12584083b4209f7140c442ab1872f97010d0): The preserved design is reconciled to the register, schedule, disposal and depreciation behaviors above.
+
+Proposed protected behavior: Assets owns identity, custody and financial-basis observations; Maintenance owns condition and work; Accounting owns financial treatment; Ledger Services verifies durable journal evidence. Accept exact and scoped inputs, distinguish projection from registered and posted state, and retain history during migration. Use separate versioned successor and policy evidence if legal scope changes.
+
+Keep existing compatibility data and distinguish actual observations from proposed effects.
+
+Reconciliation rule: Each asset read retains its assigned register identity and historical record edition; description and amount cannot substitute for a matching asset.
+
+# Integration
+
+```text
+verified scope, exact values and owner evidence
+   ↓
+asset, maintenance or accounting owner module
+   ↓
+authorized consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible record counts or amount precision. Bound staged working sets and concurrent operations.
+
+# Determinism
+
+Use immutable source revisions and deterministic ordering.
+
+# Resource safety
+
+Use Safe Rust and native concurrency; release allocations and transaction resources on failure.
+
+# Errors
+
+Distinguish invalid, refused, conflict, incomplete and unknown.
+
+# Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+Protected representation: Preserve original asset/component IDs, provenance, valuation revision, custody and append-only linked financial effects.
+
+Keep exact Money, scoped IDs and versioned receipt types.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Import mock list of two office chairs with identical labels and costs but distinct asset IDs; retain both individually without inferring physical retirement or revised financial effect.
+
+Proposed acceptance IDs ASR01, ASR03, ASR09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP09, OP10, OP11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs FA01, FA04, FA05, FA06, FA17 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Preserve existing compatibility tests; new readiness cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+## Revision 22: operational state, carrying value and ledger effects
+
+1. Freeze the source cut, scoped asset and component identity, exact currency
+   and amount fields, effective date, custody evidence and approved basis.
+   Reject unresolved ownership or conversion. Compare the register revision
+   at admission, then again at the commit boundary.
+2. Claims for depreciation bind (Book, component, fiscal period, method
+   revision, occurrence) to one economic event identity under a durable
+   uniqueness rule. A different method revision updates an unposted proposal or
+   requires linked correction; it does not permit two original charges for
+   the same occurrence. Persist a distinct operation key for retries. Keep
+   accumulated charges and the residual constraint in exact arithmetic.
+3. For monthly financial posting freeze a row manifest with stable ordering
+   and individual receipts. A committed prefix remains committed after any
+   later refusal. Display complete only when every eligible row has a verified
+   terminal result and the total reconciles. Never move an unresolved row into
+   another period without a new authorized accounting treatment.
+4. For disposal freeze last verified basis and eligible consideration. Obtain
+   separate physical evidence and Accounting approval; both precede a
+   qualified disposal journal. Ledger Services verifies the durable receipt.
+   Post any external settlement separately. In the synthetic USD25 example,
+   accepting the USD25 receivable is not collecting USD25 in cash.
+5. Under retry or migration, a legacy asset label, embedded journal draft or
+   generated disposal identifier is not commit evidence. Compare the original
+   scope and digest to owner records. Keep Unknown if the commit cannot be
+   verified or disproved. Preserve legacy bytes and identities, and resume
+   projection or migration work without rewriting old journals.
+6. Maintenance may recommend restriction or return to service. A work order
+   completing, parts being issued, and an authorized inspection passing are
+   separately evidenced. Neither a repair nor its cost automatically
+   capitalizes an asset, retires it, or authorizes a ledger posting.
+
+
+## Revision 58: fixed-asset, maintenance and measurement qualification
+
+Preserve all current compatibility behaviors with their original meaning. In the legacy register, arriving at salvage can store a disposed label. Protected reads do not infer a physical move, legal sale, retirement or Ledger posting from that label. Do not silently rewrite historical register or accounting entries when reading them.
+
+### Identities and state
+
+Use scoped AssetIdentity by tenant, Book, asset/component ID and version. Store separate custody and ownership/rights generations, fiscal/measurement versions and independent documentary evidence. AcquisitionRecord carries source acceptance, amount in exact Money with currency, recognized policy revision and both available-for-use date evidence and recorded time where known. MaintenanceReceipt links a work-order version, equipment and meter generations, qualified parts/labour events, service acceptance and constraint disposition. Never infer capitalization, continued fitness or accounting recognition from work-order status.
+
+A MeasurementPlan freezes asset/component revision, owner accepted state, source cut, policy and method revisions, period/calendar/day count, carrying basis, salvage, rate profile, eligibility and exact approved currency. Retain an unsupported or missing input as unavailable; do not replace with numerical zero. A CalculationProjection is a pure result and cannot advance a balance. When current carrying amount is USD 600 and independently evidenced recoverable value USD 450, USD 150 is a calculation, not a recognized loss. For a policy-qualified reversal, reference the immutable permitted pre-impairment basis. A class-wide revaluation cannot publish as complete without its exact eligible-class population and cutoff.
+
+### Commit and recovery
+
+1. Approve fiscal measurement action under the current grant, accounting-period fence, expected asset/terms revision and typed policy; read evidence from each owner before holding a mutation lock. Set durable operation identity by tenant, Book, asset component, period, effect kind and approved revision. One issuer/owner transaction establishes the qualified intent. Ledger Services/Core preserve their financial authority and original write receipt.
+2. An exact retry reads the original outcome; changed payload under same operation conflicts. A possibly committed item is Unknown until authoritative lookup. A repeated scheduler or meter reading cannot create a second intent. Source accounting no longer available does not mean an earlier effect failed or can be retried with a fresh identity.
+3. Keep equipment replacement acceptance, old-component derecognition, stock issue, capital approval and posting independently evidenced. Custody move doesn't transfer title or recognized amounts. Sales proposal, physical retirement, Accounting adjustment and actual bank proceeds retain separate owner receipts. No Vimbai money movement.
+4. Lease plans retain effective terms, accepted use, exact approved rate/amount, revision and closing schedule. A changed or terminated lease creates a successor effective terms revision, not an edit to closed history. An installment preview is separate from external payment and actual obligation application; only separately scoped Ledger receipt proves posting. When the USD 110 installment includes USD 100 principal and USD 10 financing cost, avoid a second expense recognition for an already accrued portion; delegate that decision to Accounting.
+5. Approve changeover only after exact tag, component, custody, value basis, version and receipt mapping are reconciled, including unqualified old disposed markers. Unmapped lineage stops affected scope. Restore does not authorize writing or disclosure; recheck purpose and generation before release and include independent observed effect qualification in readiness.
+
+Use native Safe Rust, bounded iteration and checked money/quantity math. Preserve committed history and exact date/period distinctions. The ASR cases are proposed and **NotRun**; only actual owner evidence at the specified backend/build can qualify them.
+
+
+### Revision 80: Asset lifecycle and maintenance evidence separation
+
+**Status:** planned. Preserve existing Assets public APIs and legacy histories. Introduce nested planned depreciation modules without compiling duplicate roots for flat depreciation.rs and depreciation/mod.rs; use explicit paths or one coordinated root migration retaining stable re-exports. MA80 acceptance cases remain NotRun.
+
+1. Treat physical retirement, economic disposal/transfer, observed proceeds, recognized gain or loss and ledger commit as separate facets. A confirmed retirement without independently observed sale proof is not a sale, and absence of proceeds is not exact zero. Legacy disposed and posted labels stay readable as historical compatibility results, not as newly qualified financial evidence.
+2. Map technical component replacement, authorized costs, receipt and configuration to exactly scoped Asset relationships. Keep custodian or equipment identity outside financial ownership. Run migration as staged reads and deterministic mapping then compare source and target identifiers, Book, components, exact native currency and effective cuts before activation. Suspend qualification on conflicting aliases even where amounts appear reconciled.
+3. Bind proposal and operation to approved method, currency, expected revision and qualified owner receipts; resolve timeout with the same scoped operation rather than starting a second disposal. Write/apply a split only if there is one documented durability boundary or explicitly recoverable owner coordination with a typed unknown state. No emitted response alone can establish a posted journal.
+4. Distinguish routine expense from candidate capitalization using authorized Accounting references and exact supporting fees and scope. A changed useful-life estimate creates a prospective schedule version; preserve historical posted amounts and exact provenance. Keep expected recoverable amount explicitly separate from confirmed proceeds and independently approved carrying amount. Test baseline compatibility first, then verify per-owner receipts and uncertain recovery on an isolated backend before accepting live qualified writes.
+
+## Rev171: Assets file-level implementation readiness
+
+The pinned map contains 503 Rust paths. This overlay adds 430 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](ASSETS-ACCEPTANCE-171.md) documents the qualified boundary; new acceptance is NotRun. Specialist paths remain out of this batch. No source or workflow changed.

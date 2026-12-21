@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-29-A: Unresolved mutable image reference blocks immutable release.
 - B108-29-B: Desired replicas healthy but effective configuration unverified leaves that gate NotRun.
+
+
+## Implementation upgrade
+
+Production declared namespace and scaling edits are specific to this render and not rollout evidence.
+
+## Proposed acceptance (NotRun)
+
+Render exact patched Deployments for production and compare namespace/name plus counts; an unresolved or duplicate patch target prevents qualification with no active deployment change.

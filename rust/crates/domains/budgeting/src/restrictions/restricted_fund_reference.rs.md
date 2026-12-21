@@ -1,0 +1,47 @@
+<!-- Budgeting restricted fund reference contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the restricted fund reference contract for Budgeting `restrictions`. The planned target `src/restrictions/restricted_fund_reference.rs` appears in the pinned master at source line 1436.
+
+# Does not own
+
+This file does not own statutory mandates, Accounting recognition, Ledger posting, Treasury settlement, source records, grants or reusable mathematical formulas; no external dispatch, physical control, or financial effect.
+
+# Invariants
+
+Budgeting alone owns available quantities. Under the configured model, available equals approved less active commitments and accepted spending; converting a commitment to spend must consume the same reservation, not reduce availability again. Exceptions require independently approved evidence. A budget control receipt never proves expenditure recognition or settlement. Restricted fund reference carries exact source, scope, revision and responsible owner evidence. An observation cannot become a verified fact by presence alone.
+
+# Integration
+
+~~~text
+approved plan or qualified authority and original operation
+   ↓
+Budgeting restricted fund reference contract
+   ↓
+Budgeting durable quantitative controls
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible restricted fund reference work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `LimitExceeded`, `InsufficientCommitment`, `AuthorityExpired`, `OutcomeUnknown`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `OperationId`, `AuthorityEdition`, `AppropriationId`, `ExpectedRevision`, `Currency`, `Approved`, `Reserved`, `Spent`, `OutcomeReceipt`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** Approve USD 100, reserve USD 70 and move USD 30 of that reservation to spent. Committed becomes USD 40, spent USD 30 and available USD 30. A new USD 40 reserve fails, and retries cannot consume twice. Separate synthetic fixture: Reuse the display label of restricted fund reference on a different exact identifier in a second owner namespace. The qualified first identifier stays distinct and the second cannot inherit its classification, relationship or authority.

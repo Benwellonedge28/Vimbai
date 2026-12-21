@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact investment conclusion evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [D139-G](../../../investment/INVESTMENT-ACCEPTANCE-139.md#d139-g) with this independently seeded, synthetic Audit assertion:
+
+Original committed observation plus no official Accounting or Ledger receipt supports observation only. Keep the required posting assertion unresolved.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

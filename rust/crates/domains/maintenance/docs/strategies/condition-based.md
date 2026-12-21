@@ -18,3 +18,72 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3522. Pinned maintenance master lists docs/strategies/condition-based.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Qualify sensor owner, unit, generation and window; refuse stale/unknown observations, no duplicated trigger on repeated report.
+
+Proposed acceptance (NotRun): A copier condition assessment cites prior source revision but current observation absent; preserve historical observation and unresolved current record.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns condition-driven maintenance candidates.
+
+#### Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob d3c08767dbc4c5cf6ef1e216dabe40342f5d708d): Condition-based strategy is distinct in Maintenance.
+
+Proposed qualified behavior: Qualify sensor owner, unit, generation and window; refuse stale/unknown observations, no duplicated trigger on repeated report.
+
+Revision 52 source observation at 2187ba166dcc (blob d3c08767dbc4c5cf6ef1e216dabe40342f5d708d): Condition strategy is separately documented.
+Proposed readiness behavior: Admit calibrated observations and uncertainty; stale or withheld measurement cannot declare ready or safe.
+
+#### Integration
+
+```text
+authorized operational facts and source evidence
+   ↓
+condition-driven maintenance candidates
+   ↓
+qualified operation, costing and accounting owners
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible lots, equipment, jobs or measured outputs. Enforce scoped resource budgets.
+
+#### Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+#### Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+#### Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+#### Testing
+
+Proposed acceptance IDs ASR11, ASR13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP07, OP09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

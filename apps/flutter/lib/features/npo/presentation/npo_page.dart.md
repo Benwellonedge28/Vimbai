@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+User-supplied annual revenue selects size band; an omitted estimate differs from explicit zero. The pinned create form rejects invalid nonblank text but supplies zero when omitted. Keep that fallback only as unqualified compatibility; no tier decision is derived from missing revenue.
+
+## Proposed acceptance (NotRun)
+
+Submit organization A with blank annual estimate, then organization B with explicitly entered 0. A remains revenue unqualified and must not display a verified revenue-based size decision; B retains supplied exact zero. Submit invalid text and assert no create request.

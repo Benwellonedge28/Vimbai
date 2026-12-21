@@ -19,3 +19,87 @@ ClassificationRecordUnsupported cannot supply authorization evidence. Distinguis
 ## Acceptance fixture TRUST6-064-A1
 
 Empty known compartments remain valid under approved profile; unsupported edition cannot be treated as empty. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+# Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/crates/domains/security/src/classification/model.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/model.rs). Start at the pinned review anchor **struct Definition**, line 8; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+# Invariants
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+Observed pinned source `rust/crates/domains/security/src/classification/model.rs:14` (`pub struct Classification {`): Classification record declares registry version, a label and compartments as separate metadata fields.
+
+Reconciliation rule: Historical classification descriptors retain their original registry edition and label identity rather than resolving against a later display vocabulary.
+
+# Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/classification/model.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+# Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+# Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+# Serialization
+
+Persist only required policy/actor references; do not encode raw credentials or infer scope from labels.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic descriptors C1 and C2 share a label but registry versions R1 and R2; historical view preserves both distinctions.
+
+Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+---
+
+## F1131 · rust/crates/domains/security/src/classification/model.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/model.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/model.rs.md)
+
+Source Git blob: e949a6c78f5d0b169e85b3b8e7a0f3f4070ed112. Companion SHA-256: 67631f7bc77f99425198f3b5bcc42ba482d335b5bb918e3967be93c49ef5b293.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: source module. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [struct Definition, L8](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/model.rs#L8)
+- [struct Classification, L14](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/model.rs#L14)
+
+### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

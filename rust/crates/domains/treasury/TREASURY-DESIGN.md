@@ -2527,3 +2527,140 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 078 implementation handoff reconciliation.** Keep Treasury positions, independently posted actuals and scenario cash distinct. See [operation contracts](../../../../review/BATCH-078-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-078-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 057 implementation handoff reconciliation.** Historical and static quotes are not qualified receipt valuation evidence; immutable quotes need explicit scope, direction, validity and authority. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+
+---
+
+## Candidate 107: source-anchored implementation readiness
+
+# Ownership
+
+This file owns treasury observation, liquidity and payment authority boundary.
+
+# Does not own
+
+This file does not own payment execution, custody or adjacent owner decisions.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/treasury/src/lib.rs:37` (`pub mod treasury_reporting;`): Treasury root includes distinct cash, debt, risk and report modules in its current source layout.
+
+Revision 56 source observation at 2187ba166dcc (blob c575e3f433c061643e4393bc3b14650c53cfd06f): Treasury separates management, FX, reporting, debt, risk and policy modules.
+
+Proposed qualified behavior: Require independently qualified external and ledger receipts for posted/settled outcomes, while Treasury owns proposed plans and reconciled cash views.
+
+Revision 37 source observation at 2187ba166dcc (blob c575e3f433c061643e4393bc3b14650c53cfd06f): Sovereign Treasury is a module in Treasury with accounts, debt and fiscal position services.
+
+Proposed protected behavior: Retain account balances and debt evidence at authorized cuts; appropriations cannot be used as a substitute for Treasury's cleared cash evidence. No transfer authority implied.
+
+Revision 28 source observation at 2187ba166dcc (blob c575e3f433c061643e4393bc3b14650c53cfd06f): The pinned Treasury module stores transfer and cash-position projections and publishes compatibility FX tables.
+Proposed protected behavior: Treat observed cash, recognized cash, available cash and estimated liquidity as different cuts. Treasury prepares evidence and advice; no custody, bank transfer or execution is authorized. For owned-account transfers require independent observations of both legs and a separate verified Accounting receipt.
+
+Reconciliation rule: Master design must preserve existing reported snapshot boundaries while proposed owner-local namespaces remain explicitly design-only; no local total implies an actual observed transfer or verified settlement.
+
+# Integration
+
+```text
+authorized cash evidence, policy and exact values
+   ↓
+scoped treasury or accounting owner
+   ↓
+authorized financial consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible accounts or amount precision. Apply explicit resource budgets.
+
+# Determinism
+
+Freeze input cuts and stable identity ordering, and retain exact values.
+
+# Resource safety
+
+Use Safe Rust with bounded native concurrency. Release staging work without deleting committed receipts.
+
+# Errors
+
+Distinguish refused, incomplete, invalid, conflict and unknown.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+Protected representation: Store currencies and per-source snapshots; converted presentation declares exact common valuation cut.
+
+Version provider and source cuts, account and currency IDs, exact conversion basis, owner evidence and approved treatment independently.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic cash report R is source-backed, planned owner-specific evidence family E is not implemented; status view keeps R and E separate.
+
+Proposed acceptance IDs LQX03, LQX06, LQX09, LQX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs PF07, PF08, PF09, PF10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs TR01, TR03, TR04, TR05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+## Revision 28: transfer evidence and liquidity qualification
+
+1. Freeze tenant, Book, two owned account identities, their currency and debit
+   and credit directions. Bind independent provider observations and source
+   revisions to one immutable transfer case. Ownership or matching numbers
+   alone cannot qualify either leg. Treat a transfer between different
+   entities as a separate economic flow under its own policy.
+2. Observe and qualify debit, credit and itemized fees as separate facts.
+   One-sided evidence remains unresolved. Require an approved directional FX
+   rate and effective cut for a foreign leg. In the synthetic example,
+   USD122 debited equals translated EUR100 at USD120 plus the separately
+   evidenced USD2 fee; absent fee evidence leaves a difference open.
+3. For bookkeeping, compare both expected account cuts, capacity constraints
+   where applicable, closed-period fence and stable original operation key.
+   Commit qualified effects and receipt together, or mark the operation
+   unresolved if atomicity is unavailable. Neither this operation nor the
+   reconciliation result requests a provider transfer.
+4. On timeout recover by origin key and fixed digest. A committed result
+   returns its original receipts. Mismatched content conflicts; unavailable
+   evidence is Unknown. Quarantine a legacy partial record until both owner
+   effects are resolved. Correct with a linked authorized new event, not a
+   destructive rewrite or compensation based on an assumption.
+5. Build liquidity at an approved complete cut. Count amounts by account and
+   currency, identify restricted reserves and unsettled movements, and publish
+   a converted group view only from approved rate evidence. Posted, observed,
+   available and forecast values must remain visibly distinct. Require
+   separate permission for publication and check disclosure at release.
+
+
+## Revision 56 qualified Treasury position and debt handoff
+
+Retain the legacy compatibility routes, including synthetic/default values, with their original immutable history. On a qualified route, fixed rates, local movement statuses and forecast values cannot be interpreted as verified money or settlement. Vimbai never holds or transfers funds.
+
+### Inputs, promotion and readback
+
+- CashObservation binds Book and tenant, owned external account/link version, currency, value date, observed time, balance class and exact amount to immutable issuer evidence. A PositionCut records each source cut/terminal receipt, coverage, approved restrictions and resulting amounts by currency. Do not sum different currencies without approved rate per pair, relevant as-of time and explicit rounding. Two amounts for the same claim (one provider feed, one ledger) are not double counted as two holdings.
+- Calculate eligible available as verified source balance minus separately authorized, nonoverlapping holds and restrictions at the same cut. Retain overdraft or shortfall observation and no-authority state separately; do not clamp to zero without an explicit display policy. Forecast incoming cash stays outside this computation. An unknown cut or unsupported restriction basis can appear as an incomplete projection; never remove uncertainty to qualify a release.
+- TransferCandidate binds two account scopes and original evidence IDs, debit and credit amounts/currencies, quoted FX with timestamps and separate fee evidence. Positive external leg evidence and verified Accounting instruction are separate. Do not construct a bank/payment instruction. Only a durable, independently authenticated Ledger receipt can advance a posting projection. Do not honor callback status as external settlement unless provider evidence is admitted by the Bank observation owner.
+- A credit facility decision carries versioned terms and limit, consumed and held capacity, requested magnitude and an expected revision. Verify sign, currency, valid interval and scope, then use a single transactional fence against that revision for a local reservation. Example: limit USD 50, used USD 30. Two USD 15 proposals cannot both reserve. This is local authority, not funding. Duplicate identical command resolves to the same receipt, and a changing digest conflicts. A possible commit without reply is unknown until the original operation is resolved, not permission to make another effect.
+- A debt or lease schedule cites immutable term revision, ordered calendar cut, currency, reset provenance, period-specific rate, day count and rounding policy. A new terms revision produces a successor from an effective date, with a trace to prior issued periods. Create independent schedule, obligation application and posting states. Example USD 110 observed loan payment: cash evidence alone is insufficient; require both a verified application of USD 100 to principal and USD 10 to interest, and the relevant Ledger receipt, before showing principal moved USD 300 to USD 200. Do not expense previously accrued interest again.
+
+### Implementation boundary
+
+Use exact Common values with versioned scale, typed status and reason. Use native Safe Rust, checked arithmetic, bounded source iteration and stable cursor scope. Hold no transaction locks across source/provider reads. Projection publication rechecks recipient and current access generation. Verify immutable source bytes, scope and coverage, conflict recovery and no-effect boundaries independently. The LQX fixtures are **NotRun**, not evidence that a Treasury or settlement provider has executed this design.
+
+
+### Revision 77: Non-custodial transfer, balance and cash-position protocol
+
+**Status:** implementation design; acceptance BT77-09–13, BT77-15–16 NotRun. Existing flat cash_management.rs and petty_cash.rs remain compatible entry points. Do not register a same-named directory root as a second module. Add explicit nested paths or switch roots atomically with unchanged public re-exports and scoped contract tests.
+
+- Cash availability binds exact native currency, timestamp, provider/Book revision and availability basis. Avoid summing book and bank versions of the same account, and only translate for presentation with declared source/target/rate/cut/rounding proof. Treat same balance in different currencies as distinct native totals, not a scalar. Track approved restriction, reservation, probable inflow, external observation and posted ledger as separate states. Retain a canonical reservation identity so a hold already included in an input balance is not deducted again.
+- An internal transfer records a permitted internal effect only. Use a positive exact amount, distinct scoped accounts, authority epoch, immutable material digest and stable operation ID. Reserve by compare-and-write on the relevant capacity budget; on conflict do not release another operation's hold. Commit both balance legs, reservation consumption and durable receipt atomically. If unsupported, leave capability unavailable rather than claiming partial state is complete. Pending replica work and approvals never become writer authority. Lost reply queries the original scope/ID; duplicate with equivalent input returns same receipt; changed material input returns conflict.
+- Non-custodial means no instruction to a bank, holding, movement of customer money, or implied settlement. For externally observed movements, track one-sided proof as unmatched or in transit. Do not derive the missing counter-currency amount from a default rate. Qualified completed settlement links both authoritative scoped legs, required fee evidence and approvals. Ledger effects are separately evidenced by Accounting/Ledger owners.
+- Physical petty cash: witness count and hierarchy by fund and currency. At USD 48 counted and USD 50 expected, keep USD 2 shortage open; approval of a voucher or intent to replenish is not disbursement, replenishment receipt, or permitted journal change. Historical counts and receipts stay immutable.
+
+## Rev157: Treasury file-level implementation readiness
+
+The pinned map contains 762 Rust paths. This overlay adds the remaining 642 colocated contracts and preserves original source and design content. [Acceptance and compatibility](TREASURY-ACCEPTANCE-157.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

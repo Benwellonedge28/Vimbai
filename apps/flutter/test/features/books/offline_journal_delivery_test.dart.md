@@ -15,3 +15,12 @@
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Add administrative coverage after missing confirmation with a queued item and a separate matching completion; the fixture owns no receipt creation semantics.
+
+## Proposed acceptance (NotRun)
+
+Extend existing missing-confirmation case to a second refresh in which the original item completes. Verify queue count 1 then 0 and owner invocation count remains one.

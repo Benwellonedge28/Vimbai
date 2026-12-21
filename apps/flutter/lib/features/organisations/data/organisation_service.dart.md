@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep Book move intent and confirmed membership state independent; reconcile a missing reply by checking most recent exact organization Book outcome instead of repeating the move.
+
+## Proposed acceptance (NotRun)
+
+Fake moveBook accepts Book A into Org O then drops first response. Query O with exact Book ID, observe the qualifying state, and verify only one move call was made.

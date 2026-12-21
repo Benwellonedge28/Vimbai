@@ -18,3 +18,62 @@ Offline O1: two authorized synthetic replica generations with a common original 
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns typed conflict classification.
+
+# Does not own
+
+This file does not own independent stock, settlement or ledger effects outside its declared authority.
+
+# Invariants
+
+Revision 49 source observation at 2187ba166dcc (blob 24260dd0c19de1e6b3619c252b845574954a3a17): Conflict detection is separate from resolution.
+Proposed protected behavior: Version mismatch, duplicate, same-ID different bytes and payload loss must be different outcomes and visible only to authorized viewer.
+
+Observed pinned source `rust/crates/platform/offline-sync/src/conflict.rs:187` (`claimed: claim.version,`): The conflict result retains the claimed version and the currently held version as separate fields.
+
+Reconciliation rule: A conflict notice carries the exact record ID and both observed revision numbers, not a synthesized applied revision.
+
+# Integration
+
+```text
+authorized scoped operation and replica evidence
+   ↓
+typed conflict classification
+   ↓
+authorized Book and financial effect consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible queued operations, streams or replica revisions. Apply explicit bounded work budgets.
+
+# Determinism
+
+Freeze policy, source cut and exact ordering.
+
+# Resource safety
+
+Use bounded Safe Rust; never hold store locks during external I/O.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Office note claims revision 3 while held revision 5. Present claimed 3 and current 5 as unresolved and do not promote either to revision 6.
+
+Proposed acceptance IDs OF02, OF03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

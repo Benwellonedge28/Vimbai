@@ -18,3 +18,64 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3512. Pinned maintenance master lists docs/architecture/consistency-model.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Commit unique trigger identity against equipment and meter generation; resuming unknown does not run a second intervention or erase completed observations.
+
+Proposed acceptance (NotRun): A copier administrative service trigger is replayed after lost response; preserve original candidate identity without second intervention.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns work-order consistency and trigger uniqueness.
+
+#### Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot change custody, settle funds or post a journal.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 6c6a3a6caa6091b769c41760a292feca0e30def6): The design has a maintenance consistency model.
+Proposed qualified behavior: Commit unique trigger identity against equipment and meter generation; resuming unknown does not run a second intervention or erase completed observations.
+
+#### Integration
+
+```text
+authorized component, measurement or custody evidence
+   ↓
+work-order consistency and trigger uniqueness
+   ↓
+qualified asset, inventory or accounting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified components or history. Use explicit budgets, continuation and no silent truncation.
+
+#### Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+#### Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+#### Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+#### Testing
+
+Proposed acceptance IDs ASR02, ASR13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

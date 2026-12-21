@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact asset existence evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [A04](../../../assets/ASSETS-ACCEPTANCE-171.md#a04) with this independently seeded, synthetic Audit assertion:
+
+Pair a physically accepted asset with independent inspection and register references for its serial and location. Report physical existence as supported, but mark posting unverified when durable journal receipt is missing despite matching journal text. Audit does not create a journal.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

@@ -18,3 +18,72 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3517. Pinned maintenance master lists docs/equipment/functional-locations.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Location changes require actual custody receipt; site role persists across component replacement and must not imply a legal title move.
+
+Proposed acceptance (NotRun): Office copier moves from location A to B according to observation, with no independent custody receipt; maintain unresolved transfer.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns maintenance location assignments.
+
+#### Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 0a14e2ac8912dbbf13c5a9cb8c9ccaf3d549559e): The design defines locations separately from maintainable objects.
+
+Proposed qualified behavior: Location changes require actual custody receipt; site role persists across component replacement and must not imply a legal title move.
+
+Revision 52 source observation at 2187ba166dcc (blob 0a14e2ac8912dbbf13c5a9cb8c9ccaf3d549559e): Functional-location design sits within maintenance equipment docs.
+Proposed readiness behavior: Track scoped effective custody/location, not title, and do not rewrite historical work on relocations.
+
+#### Integration
+
+```text
+authorized operational facts and source evidence
+   ↓
+maintenance location assignments
+   ↓
+qualified operation, costing and accounting owners
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible lots, equipment, jobs or measured outputs. Enforce scoped resource budgets.
+
+#### Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+#### Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+#### Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+#### Testing
+
+Proposed acceptance IDs ASR03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP05, OP08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

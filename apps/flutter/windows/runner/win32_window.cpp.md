@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep creation, resize and destruction behavior observable independently of Flutter app content.
+
+## Proposed acceptance (NotRun)
+
+Use a disposable native Windows fixture to create, resize, then close one window and capture geometry and destruction event. If there is no GUI runtime, mark behavior NotRun even when compilation succeeds.

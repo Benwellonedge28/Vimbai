@@ -18,3 +18,62 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns budget ownership and storage architecture.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Revision 55 source observation at 2187ba166dcc (blob d556f223ece9c4d7c14c06929cbe4a1dbcb4fa26): The design has a dedicated architecture contract.
+Proposed qualified behavior: Use typed command, committed outcome and projection ports via Safe Rust. Read projections cannot enforce funding; only scoped owner transactions can.
+
+Observed pinned source `rust/crates/domains/budgeting/src/lib.rs:23` (`pub mod budget_register;`): Domain root exposes budget register alongside separate activity, forecasting, profit and scenario modules.
+
+Reconciliation rule: Budget register records and derived scenario projections retain distinct type identities even where display labels and numeric fields coincide.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+budget ownership and storage architecture
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic budget record R and scenario projection S both show 20 units; preserve the two typed references instead of merging R and S.
+
+Proposed acceptance IDs BPX02, BPX03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

@@ -3983,3 +3983,69 @@ Meanwhile:
 Vimbai Gateway shall be the trusted entrance to Vimbai, not a second implementation of Vimbai itself.
 
 This architecture allows Vimbai to expand its Books, domains, documents, services, deployment environments and operational capabilities without requiring a fundamental Gateway redesign whenever a new component is introduced.
+
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns local gateway compatibility and secure routing rules.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Observed pinned source `rust/crates/adapters/gateway/src/addresses.rs:14` (`pub struct Mount {`): The gateway address module represents route mounts as typed declaration records.
+
+Revision 51 source observation at 2187ba166dcc (blob dedb15e4de1ba9b59bb8dbf6695973bd52decf9f): Adapter mounts use same manifest as Go and local identity verification is separate from routing.
+Proposed readiness behavior: Parity must preserve identity proof and refusal/unsupported shapes, not simulate equivalence by bypassing security.
+
+Reconciliation rule: Keep declared service identity and route scope distinct from independently observed endpoint invocation; inventory entry cannot establish backend readiness.
+
+# Integration
+
+```text
+authenticated scoped requests and runtime capability evidence
+   ↓
+local gateway compatibility and secure routing rules
+   ↓
+authorized application and effect owners
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible routes, scoped requests or supported versions. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock two route mount documents with distinct service IDs and one backend result absent; list both declarations and independently mark observed invocation status.
+
+Proposed acceptance IDs GW01, GW02, GW03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+## Rev174: Gateway file-level implementation readiness
+
+The pinned map contains 891 Rust paths. This overlay adds 888 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](GATEWAY-ACCEPTANCE-174.md) documents the qualified boundary; new acceptance is NotRun. Existing implementations stay unchanged. No source or workflow changed.

@@ -68,3 +68,62 @@ Serialize versioned source references, scope and exact typed units; unknown, wit
 ### Testing
 
 **Proposed; NotRun.** A position view with one unverified bank balance shows partial coverage. The report remains incomplete and cannot trigger movement or be counted as available liquidity. Additional module case: Replay unchanged list_checks response at original scoped cut and compare strengthened qualification independently. Remove one coverage source and report incomplete status rather than qualified zero. Expected: Show original scoped check status and source editions only; no compliance determination or certification from a successful read.
+
+
+## Candidate 116: future owner-local module boundary (design-only; NotRun)
+
+The live flat source `src/treasury_compliance.rs` and its companion remain the sole active module. This preserves the proposed nested contract as an explicit future split, never an additional current module or runtime migration. Exact master path `rust/crates/domains/treasury/TREASURY-DESIGN.md` line 793; direct owner-local child documentation verified: compliance_requirement.rs, requirement_profile.rs, jurisdiction_profile.rs, regulatory_reference.rs, compliance_check.rs, compliance_evidence.rs, compliance_verdict.rs, compliance_finding.rs, remediation_reference.rs, compliance_history.rs, compliance_report_inputs.rs. The migration is blocked until source, consumers and acceptance pass independently.
+
+Requirement profiles, external review findings and remediation records are inert source references; do not claim regulatory verdict from a matching label.
+
+Proposed acceptance (NotRun): An assessment report references policy edition 1, but a requirement descriptor carries edition 2; show unresolved version and retain original assessment history.
+
+Named existing case: `rust/crates/domains/treasury/TREASURY-ACCEPTANCE-157.md#s` (NotRun).
+
+### Ownership
+
+This file owns the treasury compliance module surface contract for Treasury `treasury_compliance`. The planned target `src/treasury_compliance/mod.rs` appears in the [pinned master](../TREASURY-DESIGN.md) at source line 793.
+
+### Does not own
+
+This file does not own bank custody or payment execution, qualified source observations, Accounting recognition, Ledger posting, investment trades or regulatory decisions.
+
+### Invariants
+
+Governed limits and reports apply to authorized evidence; keep observed, projected and received separate. Reviewed report or policy trigger does not execute external actions or establish conformance. Limit disclosure to current scope. Expose declared child interfaces: `compliance_check.rs`, `compliance_evidence.rs`, `compliance_finding.rs`, `compliance_history.rs`, `compliance_report_inputs.rs`, `compliance_requirement.rs`, `compliance_verdict.rs`, `jurisdiction_profile.rs`, `regulatory_reference.rs`, `remediation_reference.rs`, `requirement_profile.rs`. Import is inert and cannot approve or move money. Keep the [existing flat module](treasury_compliance.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+qualified operator policy, owner evidence and scoped snapshots
+   ↓
+treasury compliance module surface
+   ↓
+approved treasury control and reports
+```
+
+Preserve original source identity and scoped operation; provider observation, external settlement, reconciliation, and durable accounting effect are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible treasury compliance module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `PolicyUnqualified`, `CoverageMissing`, `ScopeMismatch`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `PolicyId`, `Edition`, `Scope`, `Cutoff`, `Snapshot`, `AuthorityRef`, `Completeness`, `PublicationStatus`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [S](../TREASURY-ACCEPTANCE-157.md#s) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

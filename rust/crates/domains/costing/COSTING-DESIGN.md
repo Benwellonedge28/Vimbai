@@ -4241,3 +4241,12 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 043 compatibility and cutover reconciliation.** Require exact source layer, amounts, currencies and residual assignment before cost migration. Quantity parity without historical cost receipt or qualified policy is only quantity evidence. Changed costing method cannot rewrite old posted results. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
 
 **Batch 113 reconciliation.** Qualify COGS and stock valuation by exact admitted owner cut and original layer evidence, not prices or takings alone. See [depth review](../../../../review/BATCH-113-SALE-STOCK-RECEIVABLES-PACKET.md).
+
+
+## Implementation upgrade
+
+Canonical expansion must preserve basis_apportionment legacy outputs and six-place stored amount compatibility, while exposing the qualified allocation evidence separately. Do not promote an unqualified missing basis to an observed zero row or retire the flat owner before every proposed child and receipt path passes exact parity.
+
+## Proposed acceptance (NotRun)
+
+Replay an owner-scoped USD100.000001 pool under the old and proposed interfaces; compare exact legacy wire values and stable destination IDs plus separately typed new coverage metadata. Give a qualified all-zero basis and require the full unassigned balance; remove one basis observation and demand incomplete evidence without a synthetic allocation or effect.

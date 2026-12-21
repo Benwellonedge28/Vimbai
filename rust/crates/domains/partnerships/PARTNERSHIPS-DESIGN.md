@@ -3016,3 +3016,113 @@ Its relationship with the rest of Vimbai must remain clear.
 
 Partnerships owns the contractual economic relationships. Equity owns the financial capital representation. Accounting owns financial recognition. Ledger Core owns financial transaction integrity.
 
+
+
+# Ownership
+
+This file owns partner agreement, capital and winding-up evidence.
+
+# Does not own
+
+This file does not own external disbursement or neighboring authority.
+
+# Invariants
+
+Revision 53 source observation at 2187ba166dcc (blob 9e2639900ee7638cbe18227540c8ce3298f9aca3): Compiled crate contains agreement, changes, revaluation, groups and dissolution.
+
+Proposed protected behavior: Use dated agreement cut and freeze causal movements; payable settlement not implied by approved terms.
+
+Revision 35 source observation at 2187ba166dcc (blob 9e2639900ee7638cbe18227540c8ce3298f9aca3): The pinned service stores agreements, partner changes, revaluations, groups and dissolution reports; their statuses do not independently prove legal or financial outcomes.
+Proposed protected behavior: Freeze approved agreement and effective partner scope. Separate contributions, drawings, economic interests, settlement liabilities and actual external receipts. Dissolution cannot qualify without independently verified assets, creditor dispositions, partner rights and final reconciliation; preserve unresolved positions without pretending completion.
+
+Observed pinned source `rust/crates/domains/partnerships/src/agreement.rs:71` (`pub fn list_agreements(`): The partnership owner provides listing of agreement records as a separate function from agreement creation or update.
+
+Reconciliation rule: Keep agreement identity, recorded edition and review status independently visible in administrative agreement listings, without presuming acceptance or execution from a stored draft.
+
+# Integration
+
+```text
+authorized partner and financial evidence
+   ↓
+scoped partnership or accounting authority
+   ↓
+authorized readers and financial consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible participants, effects or exact amount precision. Set per-scope resource budgets.
+
+# Determinism
+
+Freeze approved revisions and deterministic ordering at the entitled cut.
+
+# Resource safety
+
+Use Safe Rust with native bounded work. Never delete committed evidence to recover capacity.
+
+# Errors
+
+Distinguish missing, refused, conflict and unknown effect.
+
+# Serialization
+
+Separate holder/control scope, precise decimal amount with currency, ownership revision, source cut and typed owner receipt.
+
+Store exact money, ratio basis and currency and immutable instrument, agreement, contributor, creditor and settlement IDs.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): List two mock agreements with same title and different IDs, one draft without approval evidence and one with accepted edition; retain both IDs and distinct review states.
+
+Proposed acceptance IDs GCX04, GCX07, GCX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs PT01, PT02, PT03, PT04, PT05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+## Revision 35: protected partnership settlement and closure
+
+1. Bind organizational scope, signed agreement edition, effective date and
+   distinct partner and representative identities. Freeze contribution terms,
+   current and capital basis, eligible allocations and approved treatment in
+   an immutable event. An admission or retirement record cannot prove that
+   consideration moved or grant a partner Book access.
+2. Compare partner capital and ratio versions to the authorized opening cut.
+   Allocate signed profit or loss with exact rational proportions and keep
+   rounding remainder visible under approved deterministic ordering. Never
+   reallocate a historical report after an agreement amendment.
+3. In winding up, enumerate the full scoped assets, liabilities and partner
+   claims. Partition amounts into expected, independently observed,
+   approved application, disputed and remaining. For example a USD40
+   creditor claim with missing payment evidence remains USD40 open; an
+   independently verified USD10 application leaves USD30, not zero.
+4. Bind the original immutable operation key and payload digest to each
+   approved recognition or settlement. Apply only unused actual source
+   capacity and verify the owner’s receipt before publishing. On timeout
+   query original identity; missing view state cannot establish no effect.
+   Replacing a compatibility projection never creates another journal,
+   external transfer or change in entitlement.
+5. Only authorized closure with reconciled positions and covered evidence
+   can promote a completed winding-up edition. Hold unresolved claims and
+   report partial cuts. Provide no proof of dissolution law or external
+   filing solely from this design. For community cycles, advancing the
+   counter does not imply a payout or remove unresolved contributions.
+
+
+### Revision 78: Participation, creditor reconciliation and final distribution
+
+**Status:** planned; FS78 acceptance cases NotRun. Preserve prior records and routes. When creating planned directories named agreement, changes or dissolution, avoid registering flat and directory roots of the same name simultaneously. Preserve public exports or use explicit nested module paths during migration.
+
+1. Bind reports and plans to an exact Book, participation timeline, agreement revision, currency and declared cut. Economic rights do not grant Book access and an approved change does not prove contribution or settlement. Separate promised, observed, confirmed, applied, posted and disputed. Capital positions come only from the authoritative accounting provider.
+2. For creditor settlement, reserve original operation key, material digest, claim and separately qualified receipt. Distinguish omitted paid (unknown), actual applied zero, partial and full. In one durability unit, record accepted evidence keyed by economic identity, reduce the exact native residual, store immutable application and durable outcome. When receipt is uncertain, query the original key. Treat no backend guarantee as unsupported, not blank approval.
+3. For distribution, require independently reconciled assets and creditors. Observe proceeds and posting separately from sale confirmation and physical handoff. Keep unresolved liabilities and insufficient liquidity visible. Split exact native amounts under versioned governing priority and rounding policy with stable tie-breakers, conserving every smallest unit. An unresolved creditor or unverified sale prevents final distribution. No payout is executed by the design.
+4. Migrate as additive versions, verify identity/purpose mappings and access before enabling qualified writes, preserve legacy results but label them. Record signed-off closure evidence separately from generation, publication and archival. Archive must not reacquire write permissions after restore.
+
+## Rev165: Partnerships file-level implementation readiness
+
+The pinned map contains 1,105 Rust paths. This overlay adds the remaining 990 colocated contracts and preserves original source and design content. [Acceptance and compatibility](PARTNERSHIPS-ACCEPTANCE-165.md) documents the qualified boundary; new acceptance is NotRun. Legacy implementation remains unchanged. No source or workflow changed.

@@ -25,3 +25,66 @@ If a durable effect may already exist, resolve its original operation and author
 Passing rendition evidence without verified restore or isolation does not promote release.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+---
+
+## Candidate 102: source-anchored implementation readiness
+
+# Ownership
+
+This file owns evidence-backed feature readiness.
+
+# Does not own
+
+This file does not own independent authority, storage, disclosure or financial action outside the stated lane.
+
+# Invariants
+
+Observed pinned source `rust/crates/platform/documents/src/documents.rs:367` (`pub fn list_documents(`): The existing document list operation provides a distinct read surface against owner records.
+
+Revision 64 source observation at 2187ba166dcc (blob 8ff7ca1820c23f16c5e07feca698185c70e2ab85): The pinned Documents design places this topic in its own owner document.
+Proposed qualified behavior: Use exact deployment/test context, regression cases for scope/digest/release and restore, no production-readiness promotion from code-only results.
+
+Reconciliation rule: Document readiness record must qualify listing, rendering, source artifact and review independently; successful list alone cannot elevate underlying feature execution.
+
+# Integration
+
+```text
+authorized source, page or recognition evidence
+   ↓
+evidence-backed feature readiness
+   ↓
+qualified document, review or downstream consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible source pages, evidence objects or revisions. Use explicit resource budgets and resumable continuations.
+
+# Determinism
+
+Pin stable identity, authority/version and actual temporal basis.
+
+# Resource safety
+
+Use Safe Rust, bounded buffers, checked units and cancellation.
+
+# Errors
+
+Distinguish refused, ambiguous, incomplete, stale and unknown outcomes.
+
+# Serialization
+
+Encode scoped document/page, exact quantities and provenance, independent evidence kind, exact source version and owner receipt.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock list of two document metadata records with no render or file-byte validation output; list observed and remaining stages NotRun.
+
+Proposed acceptance IDs DOX06, DOX14, DOX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

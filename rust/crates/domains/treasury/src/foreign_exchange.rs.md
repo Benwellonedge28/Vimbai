@@ -70,3 +70,62 @@ Record base/quote currency in explicit units, exact dated rate, owner and eviden
 ### Testing
 
 **Proposed; NotRun.** USD 100 and EUR 100 produce a USD 220 view at independently qualified 1.20 USD/EUR; an echoed date with only a fixed preview does not. A 1.30 rate after the cut cannot revise the USD 220 edition or imply a trade.
+
+
+## Candidate 121: future owner-local module boundary (design-only; NotRun)
+
+The live flat source `src/foreign_exchange.rs` and its companion remain the sole active module. This preserves the proposed nested contract as an explicit future split, never an additional current module or runtime migration. Exact master path `rust/crates/domains/treasury/TREASURY-DESIGN.md` line 585; direct owner-local child documentation verified: rates/mod.rs, conversion/mod.rs, exposure/mod.rs. The migration is blocked until source, consumers and acceptance pass independently.
+
+Foreign exchange root exposes rate, exposure and hedge references with typed currency direction and edition; does not perform a trade or assume an absent observation.
+
+Proposed acceptance (NotRun): Synthetic foreign exposure E has A currency but only a mock rate descriptor for B-to-C; view retains E with rate unavailable; no converted value or trade.
+
+Named existing case: `rust/crates/domains/treasury/TREASURY-ACCEPTANCE-157.md#n` (NotRun).
+
+### Ownership
+
+This file owns the foreign exchange module surface contract for Treasury `foreign_exchange`. The planned target `src/foreign_exchange/mod.rs` appears in the [pinned master](../TREASURY-DESIGN.md) at source line 585.
+
+### Does not own
+
+This file does not own bank custody or payment execution, qualified source observations, Accounting recognition, Ledger posting, investment trades or regulatory decisions.
+
+### Invariants
+
+Use approved source, quote direction, exact value and cutoff; missing rate does not equal 1. Keep exposure and hypothetical or independently evidenced hedge separate. No trade, order submission or settlement instructions. Expose declared child interfaces: `conversion/`, `exposure/`, `rates/`. Import is inert and cannot approve or move money. Keep the [existing flat module](foreign_exchange.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+qualified FX source and scoped exposure facts
+   ↓
+foreign exchange module surface
+   ↓
+converted analytical view and hedging review
+```
+
+Preserve original source identity and scoped operation; provider observation, external settlement, reconciliation, and durable accounting effect are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible foreign exchange module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `QuoteUnavailable`, `QuoteDirectionMismatch`, `ExposureUnverified`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `QuoteRef`, `QuoteDirection`, `CurrencyPair`, `QuoteEdition`, `AsOf`, `SourceAmount`, `ConvertedView`, `ExposureRef`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [N](../TREASURY-ACCEPTANCE-157.md#n) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

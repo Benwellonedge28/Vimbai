@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The history view orders depreciation by recorded period; ordering does not create an owner charge or change asset register state.
+
+## Proposed acceptance (NotRun)
+
+Return out-of-order fake charge rows with different periods and stable IDs; check descending result, original IDs and zero mutation requests.

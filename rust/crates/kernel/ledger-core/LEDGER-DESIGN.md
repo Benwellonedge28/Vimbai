@@ -2419,3 +2419,138 @@ I read the actual repository and used its existing source, directory inventories
 The proposed directories, filenames, interfaces and invariant identifiers are design decisions, not claims that those files currently exist. They require reconciliation before individual file contracts are frozen.
 
 No repository files have been modified, no implementation tests were executed in this turn, and no pull request has been created. Under the repository's `AGENTS.md`, this document remains unclaimed design preparation rather than an approved D4 implementation specification.
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns numeric validity and immutable ledger rules.
+
+# Does not own
+
+This file does not own durable journal effects, external payments or unrelated scope grants.
+
+# Invariants
+
+Observed pinned source `rust/crates/kernel/ledger-core/src/analytics.rs:297` (`pub fn analyze_general_ledger(request: &Value) -> Value {`): Ledger Core exposes a general-ledger analytics calculation separately from other kernel functions.
+
+**Revision 99: qualified history, portability and backend acceptance.** Preserve original operation and effect IDs, exact source scope, recorded position and business-effective date across correction, replication, migration and restore. A compatibility report, local save, transport acceptance, matched total or valid artifact proves only its declared observation. Every stronger claim lists complete mandatory checks, actual owner bindings and qualifying coverage.
+
+**Implementation order:** pure correction and bitemporal predicates, independent offline/distributed and authority bindings, reconciliation/portable evidence, staged recovery, then qualified verification and cost/cancellation contracts. Stable opaque owner references and typed outcomes cross the kernel; adapters keep restore, synchronisation, durability and activation execution. Keep compatibility adapters readable, especially approximate analytics, and never let them serve as exact evidence for a protected write.
+
+**Acceptance harness:** the planned `tests/` files are test design companions, not executable tests. Implement deterministic pure cases separately from adapter-profile restart and concurrency cases. Require observable, exact readback from the specified backend before a durability or activation claim. A skipped precondition, killed process, missing provider or retained cache is not a passing safety test. Do not modify active storage as part of pure fixture setup.
+
+**Revision 98: exact validation does not prove a durable posting.** Keep the kernel pure and store-free. Bind each validated intent to the original scoped operation, immutable source edition, complete effect set and exact state versions. Accounting supplies applicable treatment; Common supplies exact numeric and identity primitives; owner access and policy decisions are inputs. The adapter alone supplies observed atomic persistence, actual isolation and verified durable receipt. Ledger Services resolves lost replies on the original operation, never through a new posting.
+
+**Implementation order:** typed foundation/model and exact predicates, complete journal and transaction intent, currency/dimension/accounting and fiscal constraints, then state-dependent concurrency and persistence contracts, then balance readback. Qualify a concrete adapter with restart, concurrent-close and reversal races before using it for protected operations. Preserve legacy float validation and reversal interfaces as compatibility outputs only; do not derive authoritative values from their display totals. A match in amounts, a passed internal predicate or a success response cannot satisfy another owner's proof obligation.
+
+**Migration gate:** retain immutable originals, exact amount and scope, correction links, scoped operation mapping and recorded/effective dates. Compare existing and intended postconditions against independently read state under an explicitly allowed cut. No replacement kernel or backend-specific runtime dependency is introduced.
+
+Revision 46 source observation at 2187ba166dcc (blob 4bea505c8c096a97584d41667e71b28d9d6495eb): Kernel contains exact validation, hash chain and reversal modules.
+Proposed protected behavior: Protected validation operates on exact scoped lines; qualified storage independently proves durable append.
+
+Reconciliation rule: Distinguish pure analytics result and its input cut from an independently observed journal record; a result envelope cannot establish persisted journal state.
+
+# Integration
+
+```text
+verified scoped authority evidence
+   ↓
+numeric validity and immutable ledger rules
+   ↓
+authorized effect and evidence owners
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible scopes, grants or evidence history. Apply bounded work budgets.
+
+# Determinism
+
+Pin immutable revisions and deterministic decision inputs.
+
+# Resource safety
+
+Use bounded Safe Rust work; never log credentials or wait on remote dependencies under write locks.
+
+# Errors
+
+Distinguish denied, incomplete, stale, unavailable and unknown effect.
+
+# Serialization
+
+Keep exact decimal text, currency, input digest, cut and durable effect proof distinct; compatibility values cannot qualify as exact.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Compute mock general-ledger summary from supplied rows with no durability receipts; return calculation result and no commit qualification.
+
+**Revision 99 proposed acceptance register.** Existing tests are regression evidence; these scenarios are NotRun.
+
+- **LC99-01 (NotRun).** Given: Three-line original includes two USD 25 debits. Candidate correction replaces them with one USD 50 mirror line. Expected: Amounts match but exact reversal predicate rejects different multiplicity; preserve the original and never repurpose its ID.
+
+- **LC99-02 (NotRun).** Given: A correction effective February 28 is recorded March 5. A query asks for February 28 as known then, followed by February effective with a March cut. Expected: First retains original facts; qualifying March-cut view includes the linked correction without rewriting earlier provenance.
+
+- **LC99-03 (NotRun).** Given: Two replicas report position 80 from different epochs, and one inter-Book participant cannot supply its commit receipt. Expected: Positions are incomparable and the grouped outcome is limited/unknown, not atomic success or global abort.
+
+- **LC99-04 (NotRun).** Given: An offline record is restored onto a replacement device and its earlier upload had a transport acknowledgement; prior device authority is stale. Expected: Preserve the original pending intent with no authoritative posting or writer authority; re-evaluate current rights before remote access.
+
+- **LC99-05 (NotRun).** Given: An approval is valid for revision A, but protected posting carries revision B, and one linked Book is restricted. Expected: Refuse the changed input and suppress restricted references in diagnostics; approval or integrity evidence alone cannot establish durable effect.
+
+- **LC99-06 (NotRun).** Given: Control and subsidiary figures both equal USD 120, but an expected supplier identity was substituted. Expected: Keep zero residual and expose mismatch/unknown coverage separately. No reconciled grade until the exact membership reconciles.
+
+- **LC99-07 (NotRun).** Given: Staged restore retains counts and balances but one restored obligation has the wrong original account endpoint. Expected: Fail restore equivalence. Existing serving generation stays active; no local proof can authorize activation.
+
+- **LC99-08 (NotRun).** Given: Portable record decodes to USD 123456789012345678901.550001, but its mapped scope or original journal link differs. Expected: Exact amount round-trips; migration equivalence fails and no live import is approved from parse success.
+
+- **LC99-09 (NotRun).** Given: Execution exhausts budget after checking two of three required batches; the first two predicates pass. Expected: Return complete prefix and typed partial coverage with remaining checks NotRun. Equivalent resumption cannot omit the third batch.
+
+- **LC99-10 (NotRun).** Given: One integrity check and all visible amounts pass, but a required owner posting receipt and one expected interval are missing. Expected: No whole-history or committed grade; keep narrow pass, missing receipt and incomplete intervals independent.
+
+- **LC99-11 (NotRun).** Given: Legacy analytics returns equal sides for a set of caller-provided entry amounts, while independently supplied canonical lines disagree. Expected: Maintain the legacy response for compatibility only. Qualified Core exact view rejects imbalance and is not overwritten by a convenience calculation.
+
+- **LC99-12 (NotRun).** Given: A reconciliation diagnostic lacks authorization to show a linked third party and no durable corrective action exists. Expected: Record safe limited reason and do not disclose the party or execute or claim a correction.
+
+- **LC99-13 (NotRun).** Given: A harness can independently run pure exact predicate fixtures, but the durability backend for restart tests is unavailable. Expected: Report pure results separately; backend cases are NotRun and neither backend readiness nor durability is inferred.
+
+**Revision 98 proposed acceptance register.** Existing tests are regression evidence; these scenarios are NotRun.
+
+- **LC98-01 (NotRun).** Given: Two Books use display account code 1000 and the same external transaction reference, but the durable IDs and owners differ. Expected: Reject the wrong-scope reference. Trace alias and receipt ID must not substitute for original operation identity.
+
+- **LC98-02 (NotRun).** Given: Debit 123456789012345678901.550001 and credit 123456789012345678901.550002 have the same rounded display. A second fixture has a line with nonzero debit and credit. Expected: Exact validation rejects the residual of 0.000001. The malformed fixture reports structure and must not certify full totals.
+
+- **LC98-03 (NotRun).** Given: An original has two identical USD 25 debit lines for A and one USD 50 credit line for B. Proposed reversal uses one USD 50 credit in A instead of two USD 25 credits. Expected: Reject the line-multiplicity mismatch despite matching aggregate effects; leave original immutable.
+
+- **LC98-04 (NotRun).** Given: An adapter commits an effect set atomically but the reply is lost; retry uses original operation and then a changed payload under the same ID. Expected: Resolve the first using the same durable receipt and no extra journal. Reject changed payload; unknown outcome never triggers a new identity.
+
+- **LC98-05 (NotRun).** Given: A debit USD 20 equals a credit EUR 20 numerically, with no approved valuation basis. In another fixture the conversion rate is absent. Expected: Neither qualifies as balanced without supported currency-group evidence; missing rate never defaults to one.
+
+- **LC98-06 (NotRun).** Given: Amounts balance but the Book requires project dimension and owner policy revision for this effect. The requested line supplies only a similarly named dimension from another scope. Expected: Reject protected intent as wrong-scope/missing evidence; draft can retain unresolved original input.
+
+- **LC98-07 (NotRun).** Given: Posting is validated at period version 8. Close commits version 9 before the posting reaches the compare-and-set boundary. Expected: Reject stale posting; do not move it to another period automatically. In the opposite ordering, closing uses the new committed cut.
+
+- **LC98-08 (NotRun).** Given: Two technically comparable balances both show USD 30 in movements, one with observed zero opening and one with unavailable opening. Expected: First can close to USD 30 if coverage holds; second is unknown, not USD 30. A filtered imbalance does not qualify as a ledger-wide break.
+
+- **LC98-09 (NotRun).** Given: Two writers prepare the same full reversal against the same original and both validations locally pass. Expected: Exactly one durable reversal is accepted for that scope. Winner is proven by independent adapter readback; losing or unknown attempt cannot rewrite the original.
+
+- **LC98-10 (NotRun).** Given: The writer stops between staging a journal header and atomic commit. Backend restart reveals receipts only for a different original operation. Expected: Do not report committed and do not leak a partial canonical header. Recheck the original operation; if evidence remains inconclusive keep Unknown.
+
+Proposed acceptance IDs ML06, ML07, ML08, ML09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+## Revision 46: protected exact-money posting lifecycle
+
+**Representation.** Protected amounts use signed plain base-ten decimal strings and explicit currency/unit identifiers; absence, malformed, withheld and zero remain separate. Normalize leading/trailing padding and negative zero for canonical numerical identity; retain declared scale and original evidence separately when it matters. The current six-place client/store path is a compatibility boundary, not a universal money limit. A version unable to represent a nonzero extra fractional digit rejects or exposes unsupported read-only detail; never silently rounds. Approved quantization is explicit (unit, mode, version, boundary, residual rule). Bind local currency catalogue and Book functional currency revision. FX quotes identify base, counter, exact directional rate and source cut; currency conversion is never implicit. Preserve transaction and functional values.
+
+**Admission and commit.** A journal draft carries scoped original operation ID, account/period revisions, exact debit and credit vectors, classification and currency/quote evidence. Accounting owns recognition. Ledger Core validates exact equality under the declared balancing basis and immutable reversal rules. Verify current membership, policy and period fence inside the authorized owner commit. Effect, canonical digest, sequence, chain predecessor and owner receipt commit together or remain unqualified. After uncertain response, look up the original scoped ID. Same digest replays prior authorized proof; changed digest conflicts. Offline draft/transport acknowledgement cannot qualify Posted. On scope switch discard delayed read results even if the original response was successful.
+
+**Readback and correction.** Exact authorized readback binds currency, posted cut and durable receipt. A chain digest alone cannot certify coverage without trusted bounds and continuity. Reversal references and mirrors original exact committed legs; any replacement uses independent proof and does not rewrite history. Closed period never silently reopens for a late adjustment. Qualified report and migration compare scoped record/line coverage plus receipts, not totals alone. Existing legacy finite-scale and compatibility readers remain available on their own interfaces. ML01–ML13 are proposed acceptance cases.

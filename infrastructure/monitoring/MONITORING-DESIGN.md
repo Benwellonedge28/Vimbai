@@ -3650,3 +3650,66 @@ It should allow an operator to understand what is happening throughout Vimbai, w
 From a single offline device to billions of financial operations across independently administered infrastructure, monitoring shall scale according to available resources and authorised observation requirements.
 
 Most importantly, Vimbai must remain financially correct, secure and operationally independent even when its monitoring infrastructure is unavailable.
+
+
+---
+
+## Candidate 101: source-anchored implementation readiness
+
+# Ownership
+
+This file owns observability proof and operational health.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Observed pinned source `infrastructure/monitoring/grafana/dashboards/vimbai-overview.json:3` (`"title": "Vimbai Platform Overview",`): The dashboard file declares a platform overview title and panel definitions separate from actual observed metrics.
+
+Revision 50 source observation at 2187ba166dcc (blob 5977721fd85451a36a75acc85b852f95f4606dfe): Monitoring configuration spans Prometheus, dashboards, alerts and collector pipeline.
+Proposed readiness behavior: Monitor presence/freshness, readiness and data recovery separately; no identifiers or secret values in general telemetry.
+
+Reconciliation rule: Keep dashboard definition edition, measurement data cut and observed query outcome independently, including explicit unavailable observations.
+
+# Integration
+
+```text
+qualified release inputs and intended environment
+   ↓
+observability proof and operational health
+   ↓
+operations and release evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible deployment profiles, versions or evidence. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Load mock dashboard metadata with three panel definitions but no returned samples; display configuration, no verified observed time series and no health conclusion.
+
+Proposed acceptance IDs DR08, DR09, DR10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

@@ -19,3 +19,91 @@ RiskAssessmentScopeUnsupported remains advisory. Distinguish operation failure f
 ## Acceptance fixture TRUST11-116-A1
 
 A well-formed risk score does not execute protected intervention. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+---
+
+## Candidate 99: source-anchored implementation readiness
+
+# Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/crates/domains/security/src/risk/model.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/risk/model.rs). Start at the pinned review anchor **enum Severity**, line 9; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/security/src/risk/model.rs:9` (`enum Severity {`): Risk severity uses an explicit typed declaration in the model rather than a business transaction status.
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+Reconciliation rule: An archived severity label retains assessment provenance and must not be used as a decision or confirmed incident merely because labels match.
+
+# Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/risk/model.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+# Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+# Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+# Serialization
+
+Persist only required policy/actor references; do not encode raw credentials or infer scope from labels.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic assessment A1 and A2 share severity label but input revisions differ; preserve both and leave incident or permission decision independent.
+
+Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+# F1500 · rust/crates/domains/security/src/risk/model.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/risk/model.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/risk/model.rs.md)
+
+Source Git blob: 5a63a9433e588bb4e29894a35de29ff1389484f7. Companion SHA-256: 46195a244b134aa7b8633f2df62a4ac534e636a799aee7cb598178e87b7f0ce7.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: source module. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [enum Severity, L9](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/risk/model.rs#L9)
+- [struct Assessment, L17](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/risk/model.rs#L17)
+- [fn severity, L23](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/risk/model.rs#L23)
+
+### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

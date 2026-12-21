@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+BankTransaction currently accepts two aliases for connection/date and falls back to status/timestamp for reconciliation. Owner-qualified parsing must keep legacy aliases but reject conflicting co-present identity/date values; fallback status is compatibility display only, not validation of a matching journal or provider settlement.
+
+## Proposed acceptance (NotRun)
+
+Decode synthetic transaction Tx1 from each alias shape with exact amount 10.000001 and matching connection/date; assert exact equivalent qualified identity. Send both different date aliases in one record and expect conflict. Send reconciled:true without a matching owner receipt and assert no qualified journal match.

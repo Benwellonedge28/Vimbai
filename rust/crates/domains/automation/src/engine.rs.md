@@ -86,3 +86,62 @@ Schedule/task/occurrence IDs, intended local representation, UTC, zone edition a
 ### Testing
 
 **Proposed; NotRun.** Duplicate timer notifications for the same resolved instant create one pending logical occurrence even if restart makes a new attempt. No downstream effect follows merely from admission.
+
+
+## Candidate 122: future-split facade boundary (NotRun)
+
+The future engine facade groups declared command and configuration profiles, observed event/state/transition/decision and result descriptions, recovery and legacy evidence categories. It does not execute a command, confer authority, create an effect or classify an owner outcome as confirmed. Existing flat engine.rs remains sole active implementation root with unchanged public paths until a separately reviewed future migration.
+
+Exact direct children from the [owner master](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/automation/AUTOMATION-DESIGN.md#L1207): automation_engine.rs, engine_command.rs, engine_configuration.rs, engine_context.rs, engine_decision.rs, engine_effect.rs, engine_error.rs, engine_event.rs, engine_recovery.rs, engine_result.rs, engine_state.rs, engine_transition.rs, legacy/mod.rs.
+
+**Proposed file-specific acceptance (NotRun).** An inert hypothetical engine record contains declared command C1, proposed transition T1, reported result unknown and absent external owner receipt. The catalogue keeps command, transition, state and result-field descriptors distinct and leaves all owner outcomes unknown; enumeration creates no operation or execution.
+
+### Archived future module semantics retained; proposed only
+
+### Ownership
+
+This file owns the engine module surface contract for Automation `engine`. The planned target `src/engine/mod.rs` appears in the [pinned master](../AUTOMATION-DESIGN.md) at source line 1207.
+
+### Does not own
+
+This file does not own Workflow approval graphs, platform grants, arbitrary execution, offensive workflows, external communications, money movement or business owner effects.
+
+### Invariants
+
+Admit only qualified internal business actions with allowed typed parameters and current reviewed authority. No arbitrary remote endpoints, command execution, ledger posting or transfers by Automation, live external communications or offensive actions. Runtime completion cannot mint domain effect receipt. Expose mapped local interfaces: `automation_engine.rs`, `engine_command.rs`, `engine_configuration.rs`, `engine_context.rs`, `engine_decision.rs`, `engine_effect.rs`, `engine_error.rs`, `engine_event.rs`, `engine_recovery.rs`, `engine_result.rs`, `engine_state.rs`, `engine_transition.rs`, `legacy/`. Importing a module is inert and gives no execution authority. Keep the [existing flat module](engine.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+explicitly approved scoped dispatch and qualified internal adapter
+   ↓
+engine module surface
+   ↓
+observed step execution and independent owner outcome
+```
+
+Preserve original scoped source and exact evidence; approved graph, simulated step, effect admission, execution and independently confirmed owner results are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible engine module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `ActionUnqualified`, `OwnerReceiptMissing`, `OutcomeUnknown`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `OperationId`, `TaskId`, `Scope`, `RunId`, `CapabilityEdition`, `ExpectedRevision`, `OwnerReceipt`, `Status`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [N](../AUTOMATION-ACCEPTANCE-163.md#n) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

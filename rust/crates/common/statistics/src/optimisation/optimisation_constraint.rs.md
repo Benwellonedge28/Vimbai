@@ -1,0 +1,51 @@
+# Ownership
+
+This file owns the optimisation constraint contract for Statistics `optimisation`. Planned Rust target `src/optimisation/optimisation_constraint.rs`. The pinned [Statistics design](../../STATISTICS-DESIGN.md) declares it at pinned source line 1327; this is not an implemented target.
+
+# Does not own
+
+This file does not own access to data, user-level decisions, actuarial/medical evaluation, financial recognition, postings, physical operations, cryptographic analysis or cryptographic randomness. Use only approved qualified statistical inputs and outputs.
+
+# Invariants
+
+Represent explicit finite real statistical feasible scope. Attach units, purpose, scope, method and data edition. Never convert statistically incomplete coverage into a factual result.
+
+Preserve the explicit closed interval for each named coefficient; a reversed interval represents invalid inputs, not an unbounded scope.
+
+# Integration
+
+```text
+Approved pure statistical fitting objectives
+   ↓
+optimisation constraint
+   ↓
+Bounded established backend outcomes
+```
+
+Use explicit numeric and qualifier ports. Calculated summaries or fitted outputs do not constitute approved source data, causal proof or business action.
+
+# Scalability
+
+No semantic limit is imposed on legitimate optimisation data. Respect execution budgets with bounded memory and explicit continuation, approximation or unavailability.
+
+# Determinism
+
+Pin dataset, method, precision and applicable seed. Order by approved dataset/model version, feature order and explicitly qualified real numerical method. Record any inherently approximate parallel/backend conformance bounds.
+
+# Resource safety
+
+Use safe Rust. Use established statistical fitting libraries with bounded real numeric objectives and error evidence; no arbitrary encoded problems.
+
+# Errors
+
+Use typed Singular / Infeasible / NonConverged / UnsupportedMethod outcomes and retain qualified prior state. Individual statistical components must not fabricate numeric defaults for unsupported results.
+
+# Serialization
+
+Version boundary fields `objective_ref`, `domain`, `constraints`, `budget`, `status`. Keep exact and bounded approximate results, units, effective scope and precision distinct. Missing is not zero or a successful result.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): For promo coefficient bound [0,2], candidate 2 is feasible and 2.01 is not; swap the endpoints and expect invalid bounds, not a feasible candidate.
+
+Shared acceptance context: Apply [D146-D](../../STATISTICS-ACCEPTANCE-146.md#d146-d) (NotRun) at this module boundary. Exercise qualified fit and rank-deficient synthetic case with checked numerical residual and stable error. Compare outcome, coverage and original input references.

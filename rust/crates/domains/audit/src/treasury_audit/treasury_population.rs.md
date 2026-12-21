@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact treasury population evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [E](../../AUDIT-ACCEPTANCE-150.md#e) with this independently seeded, synthetic Audit assertion:
+
+Freeze ten eligible treasury source IDs and select four under an approved fixed seed. Reordering preserves all four exact IDs; a targeted subset makes no population inference.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

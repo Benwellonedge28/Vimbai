@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact allowance assessment evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [Q](../../AUDIT-ACCEPTANCE-150.md#q) with this independently seeded, synthetic Audit assertion:
+
+Two equal USD15 allowance records are swapped between employees at the same cut. Aggregate matches; scoped allowance links fail and Audit changes neither pay nor entitlement.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

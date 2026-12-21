@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact asset disposal evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [A03](../../../assets/ASSETS-ACCEPTANCE-171.md#a03) with this independently seeded, synthetic Audit assertion:
+
+For independently confirmed physical retirement with a USD300 quote but no settlement or Accounting authority, report retired, consideration unverified and no derecognition. An unrelated USD300 receipt must not change any conclusion or emit a sale.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

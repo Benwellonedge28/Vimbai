@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-17-A: Selecting/clearing B1 emits/removes header and invalidates callback
 - B107-17-B: Unknown role fallback cannot pass a protected grant query
+
+
+## Implementation upgrade
+
+Snapshot the selected Book at request start, carry that identity through consumer completion, and do not let a stale completion redefine the currently displayed Book context. Keep the selected header as routing context only.
+
+## Proposed acceptance (NotRun)
+
+Queue an ordinary B1 list read, select B2 with the same display name and then complete B1. Verify the B1 request retained the B1 identifier and consumer rejects its old-generation result; a fresh B2 read updates the view.

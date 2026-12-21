@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Age status is positive elapsed days supplied for the source bill, not proof of supplier settlement or inferred credit.
+
+## Proposed acceptance (NotRun)
+
+Decode prior/current due-day values 1 and 0, keeping their captured exact amounts and supplier identities; only first is late and neither has a fabricated payment fact.

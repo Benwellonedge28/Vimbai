@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Unapproved destination receives no call or data.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Bind a deferred request to the admitted connector profile revision and purpose at dispatch. If the profile is replaced, the request remains pending review rather than silently changing its destination or creating a new send.
+
+## Proposed acceptance (NotRun)
+
+Stage a mock report delivery under profile P1, replace with P2 before dispatch, and observe zero mock sends until P2 qualified admission is explicit. Keep original staged request identity unchanged.

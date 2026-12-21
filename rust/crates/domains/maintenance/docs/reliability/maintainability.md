@@ -18,3 +18,64 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3533. Pinned maintenance master lists docs/reliability/maintainability.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Record start, end and missing intervals under same configuration; report incomplete metrics when workshop records are absent instead of filling as instant repair.
+
+Proposed acceptance (NotRun): A copier service record reports start but lacks end timestamp; duration remains unknown rather than zero.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns repair-time observations.
+
+#### Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot change custody, settle funds or post a journal.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob f90c18f0fa7a459f24561776d25b1bad310643c1): The design explicitly separates maintainability from availability.
+Proposed qualified behavior: Record start, end and missing intervals under same configuration; report incomplete metrics when workshop records are absent instead of filling as instant repair.
+
+#### Integration
+
+```text
+authorized component, measurement or custody evidence
+   ↓
+repair-time observations
+   ↓
+qualified asset, inventory or accounting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified components or history. Use explicit budgets, continuation and no silent truncation.
+
+#### Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+#### Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+#### Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+#### Testing
+
+Proposed acceptance IDs ASR11, ASR13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

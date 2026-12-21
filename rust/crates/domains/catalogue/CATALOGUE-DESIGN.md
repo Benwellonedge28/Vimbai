@@ -3867,3 +3867,102 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 043 compatibility and cutover reconciliation.** Stable product, variant and pack revision stay discoverable through historical lookup even if labels and later pack factors change. A present-day Catalogue value cannot reprice old Invoice, alter Inventory identity or originate a cost-layer mutation. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
 
 **Batch 113 reconciliation.** Catalogue stays a proposed domain here; retain historical line identity and product/price revision without reinterpreting through current aliases. See [depth review](../../../../review/BATCH-113-SALE-STOCK-RECEIVABLES-PACKET.md).
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [CATALOGUE-DESIGN.md](CATALOGUE-DESIGN.md) line 273. The owner-local master lists its own canonical document, and its proposed archive text distinguishes stable item identity and versioned descriptive records; historical coverage counts refer to the earlier archive rather than this preview.
+
+Required invariant: An unchanged item identity with a revised display label shall remain the same item; two distinct item identities sharing one label shall remain distinct. No descriptive record proves availability, reservation or commercial effect.
+
+Proposed acceptance (NotRun): Construct inert catalogue descriptors item-A revision 1 label Blue and revision 2 label Green, then item-B label Green. Expect item-A history of two revisions and two distinct current identities with the same label; no inventory or financial result is produced.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns stable product identity, units and versioned descriptors.
+
+#### Does not own
+
+This file does not own independent stock, settlement or ledger effects outside its declared authority.
+
+#### Invariants
+
+Revision 67 source evidence: Pinned source rust/crates/domains/catalogue/CATALOGUE-DESIGN.md (blob a2a01fc9ec9915dfdbeb9f2a411ba05d361d83dd): Only the Catalogue designs are present under this owner, not a Cargo package or src tree at the current pin. The master explicitly separates published, available and reserved.
+
+Required behavior: Keep one versioned price-definition source; deterministic selection rejects ambiguous candidates rather than creating a competing price engine in Sales or POS.
+
+Revision 61 source observation at 2187ba166dcc (blob a2a01fc9ec9915dfdbeb9f2a411ba05d361d83dd): Catalogue has a design but no implemented crate manifest at the pinned path.
+
+Proposed qualified behavior: Product and packaging revisions qualify conversion, not actual quantity/custody, and never silently merge identities or replace stored stock measurements.
+
+Revision 47 source observation at 2187ba166dcc (blob a2a01fc9ec9915dfdbeb9f2a411ba05d361d83dd): Catalogue directory is design-only at the pin.
+Proposed protected behavior: Pin SKU, pack conversion and pricing revision; rename does not change quantity or issued invoice.
+
+#### Integration
+
+```text
+authorized commerce evidence and original operation
+   ↓
+stable product identity, units and versioned descriptors
+   ↓
+qualified operations and accounting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible documents, parties or stock movements. Apply explicit bounded work budgets.
+
+#### Determinism
+
+Freeze policy, source cut and exact ordering.
+
+#### Resource safety
+
+Use bounded Safe Rust; never hold store locks during external I/O.
+
+#### Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+#### Serialization
+
+Encode scoped item/location/owner and source identity, exact units and cut; keep physical, commercial and financial effect classes distinct.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+#### Testing
+
+Proposed acceptance IDs STX07, STX14, STX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OS01, OS02, OS05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+CSX01 (NotRun): Two Books use SKU A; one Book replaces its item while old invoices still point to the original. Expected: Lookup remains Book- and revision-scoped. Old invoices open against the archived identity; no collision or remapping across Books. CSX02 (NotRun): Two published effective price rules have equal priority and scope but different amounts. Expected: Return price conflict, not whichever was loaded first. Sorting changes do not change the result. CSX05 (NotRun): An offering is visible, but warehouse evidence is stale; two cashiers request the last unit. Expected: Show stale or unknown until rechecked. Exactly one reservation wins; neither visibility nor a quote is allocation.
+
+
+---
+
+
+
+### Revision 67: Recovery evidence
+
+Pinned source rust/crates/domains/catalogue/CATALOGUE-DESIGN.md (blob a2a01fc9ec9915dfdbeb9f2a411ba05d361d83dd): Only the Catalogue designs are present under this owner, not a Cargo package or src tree at the current pin. The master explicitly separates published, available and reserved.
+
+Proposed: Keep one versioned price-definition source; deterministic selection rejects ambiguous candidates rather than creating a competing price engine in Sales or POS.
+
+Acceptance: CSX01 (NotRun): Two Books use SKU A; one Book replaces its item while old invoices still point to the original. Expected: Lookup remains Book- and revision-scoped. Old invoices open against the archived identity; no collision or remapping across Books. CSX02 (NotRun): Two published effective price rules have equal priority and scope but different amounts. Expected: Return price conflict, not whichever was loaded first. Sorting changes do not change the result. CSX05 (NotRun): An offering is visible, but warehouse evidence is stale; two cashiers request the last unit. Expected: Show stale or unknown until rechecked. Exactly one reservation wins; neither visibility nor a quote is allocation.
+
+### Revision 67: Catalogue pricing and availability protocol
+
+**Input and ownership.** A price request binds `(tenant, book, catalogue_id, offering_revision, configuration_id, quantity, unit, currency, effective_cut, recorded_cut, channel, buyer_context_reference)`. The offering revision identifies commercial terms; Inventory separately owns real stock and authoritative allocation. Use versioned Common Money/Quantity primitives and exact conversion where a versioned factor exists. Invoicing supplies the independent discount result and Taxation supplies the applicable tax reference; do not calculate either again in Catalogue.
+
+**Resolution.** Validate scope, unit and currency; enumerate published candidates at both cuts; reject missing facts where they could change the winner; apply approved precedence. If equally ranked candidates differ semantically, return PriceConflict. Equivalent candidates with identical monetary and applicability semantics may share the result with all supporting rule identities. Require dedicated evidence for an explicit free amount. Keep float arithmetic, synthetic exchange rates and silent rounding out of the contract.
+
+**Publication and capacity.** Visible, available and reserved are three distinct facts. Publication records the exact version and audience or puts the external channel into AwaitingConfirmation. A capacity observation names owner, revision, quantity, unit, location and freshness; it does not grant stock. The Inventory authority must confirm one reservation with original order scope, quantity and expiry before Sales can rely on it. On request timeout, resolve with the original operation ID, and never assume the unit is still available.
+
+**Persistence and rollout.** Append offering revisions and alias histories without rewriting historic quotes or invoices. Price receipts bind selected policy and exact Money to the request digest and scope. Keep legacy identifiers and original definitions during migration; detect equal labels resolving to different records before publication. A design-only module marker does not assert the compiled crate exists.
+
+## Rev160: Catalogue file-level implementation readiness
+
+The pinned map contains 924 Rust paths. This overlay adds the remaining 826 colocated contracts and preserves original source and design content. [Acceptance and compatibility](CATALOGUE-ACCEPTANCE-160.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

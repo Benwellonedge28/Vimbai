@@ -19,3 +19,90 @@ LaunchCapabilityUnknown cannot authorize downstream. Distinguish operation failu
 ## Acceptance fixture TRUST11-005-A1
 
 Alter Book/profile and observe no protected activity. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+# Ownership
+
+This file owns verification fixture and assertions in [`rust/apps/api-server/tests/app_entry_payload.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/app_entry_payload.rs). Start at the pinned review anchor **struct Walk**, line 11; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own production behavior, rollout authorization, or a guarantee beyond its exercised fixture. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+# Invariants
+
+Separate accepted input, owner result and projected status; keep existing reader/adapter compatibility. File-specific preservation: Preserve route/status behavior and exact payload; verify direct/proxy equivalence and independent owner receipt.
+
+Observed pinned source `rust/apps/api-server/tests/app_entry_payload.rs:147` (`async fn the_variance_analysis_the_budget_screen_asks_for_is_answered_in_the_shape_it_reads() {`): The existing integration test checks budget variance response structure used by the application display.
+
+Reconciliation rule: Validate presence and typed basis of variance response fields independently from display formatting, distinguishing unavailable inputs from verified zero.
+
+# Integration
+
+```text
+provider input or owner evidence
+   ↓
+rust/apps/api-server/tests/app_entry_payload.rs
+   ↓
+qualified view or downstream adapter
+```
+
+# Scalability
+
+No semantic limit is imposed on provider result size or supported workload cardinality by this design. Existing limits remain visible compatibility behavior; meter window, output, and retry work explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Canonicalize fixture ordering and clock inputs; concurrent assertions must not depend on scheduling order.
+
+# Resource safety
+
+Bound fixture construction, isolation and expected owner readback; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Distinguish unavailable provider, unsupported shape, incomplete data and an explicit refusal.
+
+# Serialization
+
+Use test-only data and deterministic fixture encoding; do not change production serialization.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Feed synthetic variance display rows with explicitly zero amount and a missing actual input; ensure missing actual is not displayed as a verified zero amount and the historical response shape remains compatible.
+
+A missing fixture is NotRun or Blocked, never a passing test. Compare unchanged legacy output with an unavailable provider or incomplete cut; verify no false success. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+---
+
+## F0470 · rust/apps/api-server/tests/app_entry_payload.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/app_entry_payload.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/app_entry_payload.rs.md)
+
+Source Git blob: 30a8f9f46f4080890cd286bf02ab5c0fb839a510. Companion SHA-256: b62546788383e02984357f916a82728ea2cc450d4a4201a93de1356f84e980ff.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/Cargo.toml): vimbai_api. Review type: test. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [struct Walk, L11](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/app_entry_payload.rs#L11)
+- [fn stranger, L21](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/app_entry_payload.rs#L21)
+- [fn call, L30](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/app_entry_payload.rs#L30)
+
+Local test declarations located: 11; not executed by this card.
+
+### Implementation boundary
+
+**Preserve:** Preserve route/status behavior and exact payload; verify direct/proxy equivalence and independent owner receipt.
+
+**View and provider compatibility:** Treat the descriptor/alias as a view or routing hint, not authority. Exercise unchanged legacy route, hidden unsupported action, current authorized scope and wrong-profile denial.
+
+**Evidence required:** Freeze the observed or intended assertion, fixture seed, candidate and target profile. Compare both the baseline and changed results; an expected refusal requires a no-effect owner check when applicable.
+
+[Shared Books contract](../../../crates/platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

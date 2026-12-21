@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep multi-config profile selection, output layout and bundled data explicit and do not treat generated build output as installed artifact.
+
+## Proposed acceptance (NotRun)
+
+Configure an isolated Windows SDK fixture and capture Debug/Profile/Release output choices for the supported generator. Omit required Flutter generated data and report incomplete packaging instead of passing build readiness.

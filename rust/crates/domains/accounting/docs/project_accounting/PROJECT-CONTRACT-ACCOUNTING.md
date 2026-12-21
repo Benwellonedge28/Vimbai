@@ -24,3 +24,12 @@ Map this capability to existing accounting modules before adding source files. V
 ## Controlling reconciliation — revision 103
 
 Reuse shared contract treatment and performance obligation identity. Accounting owns financial semantics only. Common owns reusable numerical primitives; Calculations is admissible only for evidenced unique pure compositions. Missing contracts block implementation rather than justify duplication. No new ledger or consumer-specific dispatch.
+
+
+## Implementation upgrade
+
+Record approved contract scope and successor amendments by same original obligation without silently reclassifying prior recognized positions.
+
+## Proposed acceptance (NotRun)
+
+Original scope USD120 and draft change USD30 preserve the USD120 edition and show USD30 proposed only; a same-value different contract cannot qualify the amendment.

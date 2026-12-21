@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Tax preview depends on invoice/date/gross and exact chosen tax names. A previous preview may not authorize posting after tax choices change, and the sheet must keep the original invoice immutable.
+
+## Proposed acceptance (NotRun)
+
+Ask for tax preview X, then change to Y. Make Y return before X and assert only Y's tax basis is shown and sent; stale X cannot update preview or get posted. The final credit receipt references the original invoice without modifying its issued values.

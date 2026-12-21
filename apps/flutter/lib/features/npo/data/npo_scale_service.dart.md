@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Revenue and donation operations, their receipt data and receipt verification are distinct from reports. A nonempty returned receipt number cannot by itself authorize a receipt claim for another organization, and a verification reply must bind to the intended receipt identity.
+
+## Proposed acceptance (NotRun)
+
+With a fake service, send authorized donation USD9.000001 for organization A and return a receipt number scoped to B; require unresolved receipt for A while preserving exact sent amount. Deliver independently verified A evidence and permit an A receipt display without asserting external settlement.

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The pure billPosting helper proposes balanced sides from the chart and source tax, not actual journal state. Qualified tax requires a reclaim account and is not absorbed into cost when unavailable.
+
+## Proposed acceptance (NotRun)
+
+Propose gross USD100 and approved reclaimable tax USD12 against a valid chart: expect debit cost USD88 and debit tax USD12 against credit payable USD100. Remove the reclaim account and expect refusal with no proposed sides or journal operation.

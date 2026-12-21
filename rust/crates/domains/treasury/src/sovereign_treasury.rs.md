@@ -68,3 +68,62 @@ Record scoped entity and fiscal calendar IDs, period boundaries, currency-tagged
 ### Testing
 
 **Proposed; NotRun.** Load F1 and F2 for the same entity with equal USD 100 totals; both remain independently retrievable. An F1 amendment leaves as-of-original F1 visible. Swapped period links or unknown legacy fiscal dates block cutover.
+
+
+## Candidate 121: future owner-local module boundary (design-only; NotRun)
+
+The live flat source `src/sovereign_treasury.rs` and its companion remain the sole active module. This preserves the proposed nested contract as an explicit future split, never an additional current module or runtime migration. Exact master path `rust/crates/domains/treasury/TREASURY-DESIGN.md` line 826; direct owner-local child documentation verified: public_funds/mod.rs, fiscal_operations/mod.rs, public_debt/mod.rs, reserves/mod.rs, intergovernmental/mod.rs. The migration is blocked until source, consumers and acceptance pass independently.
+
+Sovereign treasury root keeps public fund, fiscal, debt, reserve and intergovernmental observation descriptors distinct by period and scope, not one net amount.
+
+Proposed acceptance (NotRun): A fiscal operation observation and public debt record share label and amount but differ period and original IDs; reading returns typed separate references without settlement or official filing.
+
+Named existing case: `rust/crates/domains/treasury/TREASURY-ACCEPTANCE-157.md#q` (NotRun).
+
+### Ownership
+
+This file owns the sovereign treasury module surface contract for Treasury `sovereign_treasury`. The planned target `src/sovereign_treasury/mod.rs` appears in the [pinned master](../TREASURY-DESIGN.md) at source line 826.
+
+### Does not own
+
+This file does not own bank custody or payment execution, qualified source observations, Accounting recognition, Ledger posting, investment trades or regulatory decisions.
+
+### Invariants
+
+Preserve fiscal period, restricted fund and counterparty identities. A consolidation adjustment never edits source Books. Treasury does not make statutory appropriations or legal determinations; no remit, borrow or move money. Expose declared child interfaces: `fiscal_operations/`, `intergovernmental/`, `public_debt/`, `public_funds/`, `reserves/`. Import is inert and cannot approve or move money. Keep the [existing flat module](sovereign_treasury.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+qualified public mandates, Accounting and corporate scope evidence
+   ↓
+sovereign treasury module surface
+   ↓
+sovereign or consolidated cash evidence
+```
+
+Preserve original source identity and scoped operation; provider observation, external settlement, reconciliation, and durable accounting effect are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible sovereign treasury module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `FiscalPeriodUnknown`, `CounterpartyUnverified`, `RestrictedFunds`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `CountryOrEntityId`, `FiscalPeriod`, `Scope`, `SnapshotId`, `Currency`, `RestrictionRef`, `PairRef`, `OwnerReceipt`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [Q](../TREASURY-ACCEPTANCE-157.md#q) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

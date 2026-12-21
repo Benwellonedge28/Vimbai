@@ -18,3 +18,62 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 An offline receipt preview with accepted cash observation is not a statement of sync or posting; retry does not create new tender identity.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+# Ownership
+
+This file owns till records and qualified receipts.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 57 source observation at 2187ba166dcc (blob 9da654b5b9b6631eef187b68cf65e57c157ed2ca): POS has a dedicated architecture contract.
+Proposed qualified behavior: Scope terminal/token assignment and provider observation ID, reject repeated staged capture; status of till sync is not bank or stock confirmation.
+
+Observed pinned source `rust/crates/domains/payments/src/pos.rs:139` (`pub fn pos_devices(`): POS source exposes recorded devices in a list operation separate from transactions.
+
+Reconciliation rule: Keep device registration record and taking references distinct, and do not infer payment occurrence from an existing device record.
+
+# Integration
+
+```text
+authorized document, obligation or external payment evidence
+   ↓
+till records and qualified receipts
+   ↓
+qualified issuing, application and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified documents, evidence items or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic till device D exists and has no taking observations; report registered device only, no inferred sales or payment.
+
+Proposed acceptance IDs IRX07, IRX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

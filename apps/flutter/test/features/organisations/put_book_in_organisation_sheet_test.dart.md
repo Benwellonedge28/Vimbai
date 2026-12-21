@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Differentiate success, pending outcome and definitive refusal while retaining original Book/organization selection for pending.
+
+## Proposed acceptance (NotRun)
+
+After source-tested selection of O, return pending once. Verify the sheet is not dismissed as success, selection retained and one fake move call. Original confirmation resolves it without second move.

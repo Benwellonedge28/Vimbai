@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Unsupported required qualifier refuses before application invocation.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Keep client correlation and logical owner operation references in separate typed fields; normalize declared location fields without altering opaque caller identifiers or turning empty content into absent evidence.
+
+## Proposed acceptance (NotRun)
+
+Two benign requests share display correlation but have distinct operation references and an explicitly empty optional note on one request. Preserve both identities and the schema-defined empty note; no implicit collapse or owner call during normalization.

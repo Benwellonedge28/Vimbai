@@ -24,3 +24,12 @@ Map this capability to existing accounting modules before adding source files. V
 ## Controlling reconciliation — revision 103
 
 Attribute committed effects with explicit allocation and conservation. Accounting owns financial semantics only. Common owns reusable numerical primitives; Calculations is admissible only for evidenced unique pure compositions. Missing contracts block implementation rather than justify duplication. No new ledger or consumer-specific dispatch.
+
+
+## Implementation upgrade
+
+Separate projected contribution from verified margin even if amounts match, and require source-attributed cost for comparable dimensions.
+
+## Proposed acceptance (NotRun)
+
+Forecast USD30 and reported margin candidate USD30 use different cost source; missing verified source leaves actual margin unqualified while forecast stays visible.

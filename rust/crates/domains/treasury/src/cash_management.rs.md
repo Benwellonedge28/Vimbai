@@ -70,3 +70,62 @@ Serialize versioned source references, scope and exact typed units; unknown, wit
 ### Testing
 
 **Proposed; NotRun.** USD 100 available, EUR 100 restricted and USD 50 expected remain distinct. A pooled total or an internal status marked completed cannot report funds transferred or available. Additional module case: Replay unchanged list_accounts response at original scoped cut and compare strengthened qualification independently. Retain verified USD100, restricted EUR100 and expected USD50 in separate roles. Expected: Preserve local account labels and historical response while available, restricted, and forecasted roles require independent source evidence.
+
+
+## Candidate 121: future owner-local module boundary (design-only; NotRun)
+
+The live flat source `src/cash_management.rs` and its companion remain the sole active module. This preserves the proposed nested contract as an explicit future split, never an additional current module or runtime migration. Exact master path `rust/crates/domains/treasury/TREASURY-DESIGN.md` line 276; direct owner-local child documentation verified: accounts/mod.rs, balances/mod.rs, movements/mod.rs, transfers/mod.rs. The migration is blocked until source, consumers and acceptance pass independently.
+
+The cash management root remains a catalogue of source account references, balance edition, movements and transfer record metadata; no observed record qualifies as external settlement without separate owning evidence.
+
+Proposed acceptance (NotRun): Mock account A and B share name; transfer T has draft status with independent observation tied to U. Root reader retains A and B by original ID and reports T as draft, without new settlement or owner mutation.
+
+Named existing case: `rust/crates/domains/treasury/TREASURY-ACCEPTANCE-157.md#l` (NotRun).
+
+### Ownership
+
+This file owns the cash management module surface contract for Treasury `cash_management`. The planned target `src/cash_management/mod.rs` appears in the [pinned master](../TREASURY-DESIGN.md) at source line 276.
+
+### Does not own
+
+This file does not own bank custody or payment execution, qualified source observations, Accounting recognition, Ledger posting, investment trades or regulatory decisions.
+
+### Invariants
+
+Preserve currency and distinguish booked, restricted, independently available and hypothetical cash. Internal movements are plan/records only; no bank instructions or transfer execution. Aggregate lending and group pooling by explicit authority and accounting basis. Expose declared child interfaces: `accounts/`, `balances/`, `movements/`, `transfers/`. Import is inert and cannot approve or move money. Keep the [existing flat module](cash_management.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+qualified Banking balances and internal position evidence
+   ↓
+cash management module surface
+   ↓
+Treasury liquidity and planning review
+```
+
+Preserve original source identity and scoped operation; provider observation, external settlement, reconciliation, and durable accounting effect are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible cash management module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `AvailabilityUnknown`, `RestrictionUnverified`, `CurrencyMismatch`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `CashPositionId`, `Scope`, `AccountRef`, `Currency`, `RestrictionRef`, `ExactAmount`, `OwnerReceipt`, `AvailableStatus`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [L](../TREASURY-ACCEPTANCE-157.md#l) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep plugin bindings generator-owned and bind them once to the registry provided by the native window.
+
+## Proposed acceptance (NotRun)
+
+Regenerate bindings for locked dependencies in disposable fixture and compare type names and count. Check runtime registry use only on available macOS host; source enumeration does not qualify it.

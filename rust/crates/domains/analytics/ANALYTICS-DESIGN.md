@@ -4119,3 +4119,109 @@ Reporting presents and distributes authorised information.
 The most important immediate implementation priority is correcting the existing benchmarking, ratio, scorecard and Ledger Core analytical weaknesses before expanding into advanced predictive and prescriptive analytics.
 
 The repository inspection establishes that Analytics already has a functional starting point, but its existing analytical semantics require substantial correction. The proposed directory decomposition and migration decisions above are architectural recommendations, not verified existing implementations. A complete source, consumer and governance audit remains necessary before freezing this design at D4.
+
+
+---
+
+## Candidate 102: source-anchored implementation readiness
+
+# Ownership
+
+This file owns metric catalogue, comparability and authorized analytics reads.
+
+# Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/analytics/src/benchmarking.rs:105` (`pub fn benchmark_metrics(`): The analytics module exposes benchmark metrics separately from peer comparison and benchmark result operations.
+
+Revision 76 source evidence: Pinned source rust/crates/domains/analytics/ANALYTICS-DESIGN.md (blob 1744e8c92d8f0c86248716963080424a81ccaed3): Pinned master differentiates stock, flow and ratio aggregation and exact missing/estimated/observed states.
+
+Required behavior: Use immutable dataset/source references and exact calculations; typed query outcomes and scoped cache prevent fabricated actual or disclosure.
+
+Revision 55 source observation at 2187ba166dcc (blob 1744e8c92d8f0c86248716963080424a81ccaed3): Analytics contains a distinct benchmarking service.
+
+Proposed qualified behavior: Attach owner source cuts and visibility policy to published aggregates; identify compatibility ranking estimates and refuse overstated comparability.
+
+Revision 42 source observation at 2187ba166dcc (blob 1744e8c92d8f0c86248716963080424a81ccaed3): Compiled Analytics currently includes benchmarking; other proposed analytics are not inferred from design.
+Proposed protected behavior: Pin metric revision, cohort and source cut before computation, with audience-level release checks independent of access to raw data.
+
+Reconciliation rule: Each benchmark metric retains metric identity, observation cut and measured unit separately from peer comparison result and rating; a list metric is not proof of available peer data.
+
+# Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+metric catalogue, comparability and authorized analytics reads
+   ↓
+authorized scoped readers and projections
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible datasets, rows or editions. Apply explicit work and privacy budgets.
+
+# Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+# Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+# Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Given synthetic metrics M1 and M2 with matching labels but distinct units, list both IDs and leave benchmark comparison unavailable when peer source not observed.
+
+Proposed acceptance IDs BPX11, BPX14, BPX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs AR01, AR02, AR03, AR04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+AR76-01 (NotRun): Query with no authorized matching rows, an unimplemented source, and a verified measured zero in three passes. Expected: Distinct Empty, NotRun/Unsupported and ObservedZero outcomes; no fabricated dataframe or amount. AR76-03 (NotRun): A cash balance appears on successive days alongside daily revenue flows. Expected: Use ending balance once and add compatible revenue flows; don't sum daily cash stock as though it were revenue. AR76-04 (NotRun): Two branches have ratios 1/2 and 9/10, and a third has zero denominator. Expected: Aggregate qualified numerators/denominators to 10/12, not unweighted mean; zero denominator yields Undefined where applicable. AR76-06 (NotRun): Duplicate committed event arrives, then an authorized correction changes one partition. Expected: Apply one logical delta and one linked correction; move only qualified checkpoint and never replay financial posting.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+## Revision 42: authorized metrics and cohort release
+
+**MetricRequest.** Bind tenant/Book and permitted cohort visibility, normalized metric revision, calendar and interval, inclusion rule, stable source positions, unit and currencies, rounding and estimator. Never let caller-provided organization attributes expand readership. Resolve using current purpose and authorised cohort definition, then pin an input cut. Preserve raw unmatched peer observations but exclude them from qualified output until mapped with evidence. For a higher-is-better percentile over approved population use midrank: (count strictly below + half count equal) divided by population size, expressed in 0–100. Reverse the comparator for lower-is-better. Stable ties share rank; no eligible observations yields Undefined. Distance from target is separately named, and legacy above-100 output stays readable under its original type.
+
+**Release.** Cohort membership and specimen rows remain restricted. Policy provides minimum eligible size, allowed grouping/filter overlap and approved audience. Apply suppression before decoration; suppress group totals, counts, labels or derived deltas when they would reconstruct withheld rows. Keep a durable scoped release ledger for applicable overlap/budget checks; evaluate before publishing and spend budget atomically with release receipt. Retried exact results for the same authorized request reuse receipt; changed audience requires fresh checks. Unknown release inputs fail closed, never rerun against a broader cohort. Use canonical ordering and bounded resources; partial scan is Incomplete with authorized resume cursor. Store normalized query digest and aggregate evidence, not cleartext identities in logs. Recommendation labels do not imply operational control or financial authority. AR01–AR04 and AR11 are unrun fixtures.
+
+
+### Revision 76: Qualified query and report evidence
+
+Pinned source rust/crates/domains/analytics/ANALYTICS-DESIGN.md (blob 1744e8c92d8f0c86248716963080424a81ccaed3): Pinned master differentiates stock, flow and ratio aggregation and exact missing/estimated/observed states.
+
+Proposed: Use immutable dataset/source references and exact calculations; typed query outcomes and scoped cache prevent fabricated actual or disclosure.
+
+Acceptance: AR76-01 (NotRun): Query with no authorized matching rows, an unimplemented source, and a verified measured zero in three passes. Expected: Distinct Empty, NotRun/Unsupported and ObservedZero outcomes; no fabricated dataframe or amount. AR76-03 (NotRun): A cash balance appears on successive days alongside daily revenue flows. Expected: Use ending balance once and add compatible revenue flows; don't sum daily cash stock as though it were revenue. AR76-04 (NotRun): Two branches have ratios 1/2 and 9/10, and a third has zero denominator. Expected: Aggregate qualified numerators/denominators to 10/12, not unweighted mean; zero denominator yields Undefined where applicable. AR76-06 (NotRun): Duplicate committed event arrives, then an authorized correction changes one partition. Expected: Apply one logical delta and one linked correction; move only qualified checkpoint and never replay financial posting.
+
+### Revision 76: Comparable results and durable incremental processing
+
+A qualified query binds (tenant, Book, dataset/revision, metric/revision, source checkpoint vector, explicit population, exact units/basis, authorization revision, request digest). Registered query is not executed query. Report NotRun or Unsupported where no provider ran. A qualified query with complete evidence and no eligible rows returns Empty; verified exact zero remains a measured value. Missing, stale, forecast, undefined and unqualified inputs remain explicit even when charting. Never fill missing actuals with forecast or legacy empty rows.
+
+Add only compatible disjoint flows. Compute stock measures at the declared cut, not by adding snapshots across time. Retain numerator/denominator for qualified ratio aggregation; for 1/2 and 9/10 under compatible scope, the aggregate ratio is 10/12, subject to the declared rounding at presentation. Keep exact native currencies and use rate provenance and explicit cut for any approved conversion. Incomplete material components require limitations or explicit rejection.
+
+Stage downstream analytics from the original qualified owner event and version. Duplicate equivalent events apply once. Do not advance watermark over unresolved gaps, and use only affected partitions on owner corrections. Replay or rebuild is read-only toward source authority and must not repost. History, exact link identity and permission evidence are independent from aggregate numerical agreement.
+
+## Rev151: Analytics file-level implementation readiness
+
+The pinned Analytics map contains 1,637 Rust paths. This overlay adds the remaining 1,521 companions under their owning directories; existing source or design coverage is preserved. [Acceptance and compatibility](ANALYTICS-ACCEPTANCE-151.md) documents the overlapping benchmarking module roots and qualifies result completeness separately from computation and publication. No source or workflow changed; all proposed acceptance remains NotRun.

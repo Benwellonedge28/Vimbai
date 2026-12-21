@@ -18,3 +18,72 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3515. Pinned maintenance master lists docs/equipment/component-hierarchies.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Version parent/child edges and replacement relationships; check no cycles and only one active parent per qualified hierarchy scope; preserve retired component provenance.
+
+Proposed acceptance (NotRun): An office printer catalogue includes an old tray relation and new approved replacement; retain predecessor with its validity interval.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns component structure and effective scope.
+
+#### Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 3ab8ba30b0c1dc60ef4ad3ec59f14f6508d7a0f6): The design names component hierarchies separately.
+
+Proposed qualified behavior: Version parent/child edges and replacement relationships; check no cycles and only one active parent per qualified hierarchy scope; preserve retired component provenance.
+
+Revision 52 source observation at 2187ba166dcc (blob 3ab8ba30b0c1dc60ef4ad3ec59f14f6508d7a0f6): Component hierarchy is separately specified from equipment configuration.
+Proposed readiness behavior: Prevent cycles and historical reassignment of repaired component into wrong asset.
+
+#### Integration
+
+```text
+authorized operational facts and source evidence
+   ↓
+component structure and effective scope
+   ↓
+qualified operation, costing and accounting owners
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible lots, equipment, jobs or measured outputs. Enforce scoped resource budgets.
+
+#### Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+#### Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+#### Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+#### Testing
+
+Proposed acceptance IDs ASR04, ASR10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP07, OP09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

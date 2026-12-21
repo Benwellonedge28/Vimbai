@@ -88,3 +88,62 @@ Issued invoice ID, observation ID, original application receipt, exact amount/cu
 ### Testing
 
 **Proposed; NotRun.** Interrupt after payment row for USD 30 against a USD 100 invoice but before update. Keep USD 100 until owner application is confirmed; then USD 70, one payment row, and no assumed posting.
+
+
+## Candidate 127: future-split facade boundary (NotRun)
+
+Future invoice catalogue preserves draft/issued identity, original exact amounts and owner receipt references separately from actual issue, edit, posting or collection. Existing flat invoices.rs remains the sole active implementation root; existing public paths remain unchanged until separately reviewed migration.
+
+Exact direct children from the [owner master](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/invoicing/INVOICING-DESIGN.md#L500): creation/mod.rs, invoice.rs, invoice_header.rs, invoice_reference.rs, invoice_registry.rs, invoice_snapshot.rs, invoice_type.rs, invoice_version.rs, lifecycle/mod.rs, lines/mod.rs, totals/mod.rs, validation/mod.rs.
+
+**Proposed file-specific acceptance (NotRun).** I1/v1 issued historical record and I1/v2 proposed amendment remain distinct; no original revision or financial outcome changed.
+
+### Archived future module semantics retained; proposed only
+
+### Ownership
+
+This file owns the invoices module surface contract for Invoicing `invoices`. The planned target `src/invoices/mod.rs` appears in the [pinned master](../INVOICING-DESIGN.md) at source line 500.
+
+### Does not own
+
+This file does not own receipt execution, custody, issuing regulatory determinations, Taxation methodology, Accounting recognition, Ledger posting or access grants.
+
+### Invariants
+
+Keep draft, quote, proforma, issued invoice and business acceptance separate. Bind numbering to authorized scope and original issuance key. Frozen issued lines, amount/currency and IDs never silently change; amendments are append-only. Expose declared child interfaces: `creation/`, `invoice.rs`, `invoice_header.rs`, `invoice_reference.rs`, `invoice_registry.rs`, `invoice_snapshot.rs`, `invoice_type.rs`, `invoice_version.rs`, `lifecycle/`, `lines/`, `totals/`, `validation/`. Import is inert and cannot approve or move money. Keep the [existing flat module](invoices.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+qualified customer, exact source lines and authorized issuance
+   ↓
+invoices module surface
+   ↓
+immutable issued invoice and document views
+```
+
+Preserve original scoped source and exact evidence; observation, external settlement, accepted allocation and durable posting are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible invoices module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `IssuanceDenied`, `NumberConflict`, `LineEvidenceMissing`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `InvoiceId`, `CustomerId`, `BookScope`, `Edition`, `NumberingSeries`, `LineId`, `Amount`, `Currency`, `AuthorityRef`, `IssuedAt`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [K](../INVOICING-ACCEPTANCE-159.md#k) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

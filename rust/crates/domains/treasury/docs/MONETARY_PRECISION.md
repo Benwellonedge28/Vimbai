@@ -18,3 +18,66 @@ Treasury T1: one exact scoped cash observation and one named dated scenario at t
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 105: source-anchored implementation readiness
+
+# Ownership
+
+This file owns exact treasury amount and rates.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/treasury/src/cash_management.rs:172` (`pub fn calculate_liquidity(`): The liquidity calculation uses shared Money values for amount aggregation and formats the calculated ratio as a plain figure.
+
+Revision 56 source observation at 2187ba166dcc (blob 2e9fb7172d035cc20f897792f00d1597b1eb98ff): The design separates monetary precision from source ingestion.
+Proposed qualified behavior: Retain exact native amount and rate precision, record rounding policy and residual, and reject unsupported rates rather than infer parity.
+
+Reconciliation rule: Administrative calculated position records preserve original exact input amounts and classify dimensionless ratios separately from money and observed cash evidence.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+exact treasury amount and rates
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic position P carries ratio 2 and amount 2; preserve their different units, input provenance and absence of actual settlement evidence.
+
+Proposed acceptance IDs LQX05, LQX10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

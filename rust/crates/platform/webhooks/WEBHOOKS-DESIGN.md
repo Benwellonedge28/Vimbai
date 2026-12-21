@@ -2869,3 +2869,98 @@ Preserve existing owners, compatibility obligations and published interfaces. Tr
 See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
 
 **Batch 043 compatibility and cutover reconciliation.** Preserve original envelope lineage, committed fact, destination identity, scope, attempt and independent receipt class. An old delivery-only ACK is not new receiver proof. No post-revocation replay or migration to a broader projection under an original key. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
+
+
+# Ownership
+
+This file owns endpoint lifecycle, delivery and retry controls. The original design below is preserved from the repository.
+
+# Does not own
+
+This file does not own upstream sources, grant issuance, journal durability, or independent settlement.
+
+# Invariants
+
+Revision 65 source observation at 2187ba166dcc (blob 46e895a9b571d834480ba1b3e19d2498fad9e024): The master distinguishes durable attempts from business acknowledgment.
+
+Proposed qualified behavior: Require versioned scope and exact digest/destination on revalidation, and preserve independent attempts and receipts without inferring external effect.
+
+Revision 20, source observation at 2187ba166dcc (Git blob 46e895a9b571d834480ba1b3e19d2498fad9e024): The inherited scenarios do not qualify the pinned transport as a protected delivery implementation.
+
+Proposed protected behavior: Preserve existing subscription/attempt history. A separately enabled worker commits intent, validates current endpoint and disclosure, sends outside the transaction, and records an outcome conditionally against the held lease. Endpoint retirement stops unsent delivery. A prior disclosure cannot be claimed recalled.
+
+Preserve existing behavior and public names unless separate migration evidence qualifies a change.
+
+
+Revision 89 rollout: freeze legacy public status semantics. First add scoped stable identities and versioned evidence grades; introduce protected delivery with explicit selection. Shadow without sending, compare source coverage and classifications by identity, then activate by subscription. Rollback changes route selection only; retain original delivery identities and qualified receipts.
+Evidence grades: source committed, durable publication intent, published event, delivery prepared, sent/unknown, transport accepted, consumer received, consumer effect verified. Later grades need independent evidence; missing evidence cannot be derived from counters or HTTP status. Only the responsible domain may attest its business operation.
+Proposed contracts: resolve(scope, original_id, digest) -> Absent | Pending | Verified(evidence_ref) | Rejected(reason_ref) | Unknown. Advance a cursor using compare-and-set with scope, expected revision, assignment epoch, candidate contiguous end and references qualifying each position. Advance nothing on gaps or conflicting IDs. No new ID is generated for ambiguous issued work.
+Recovery order: validate current authority and cursor → reconcile original issue/effect → fence stale claim → resume from verified prefix. If retention removed indispensable proof, mark gap and require explicit recovery rather than guessing. Exactly-once business effects require the consumer’s atomic or independently idempotent mutation boundary.
+LogicalDeliveryKey = scope, immutable event ID, subscription ID and delivery generation. Attempt adds unique attempt ID and current claim epoch. Before transmission persist the sanitized intent and stable receiver key; a lost reply resolves by the original logical key. HTTP 2xx alone does not prove an external receiving system committed anything.
+Cutover must elect one active outbound sender for each delivery generation, including integrations historically dispatched from Events. Retain the alternate legacy path for compatibility but never send both. Dead-letter review and redelivery revalidate current authority before any new disclosure.
+Cross-crate ownership and handoffs are paired with the [neighbor design](../events/PLATFORM-EVENTS-DESIGN.md).
+Observed pinned source `rust/crates/platform/webhooks/src/webhooks.rs:261` (`*totals.entry(field(row, "status").to_string()).or_insert(0) += 1;`): The pinned totals function counts returned rows grouped by their stored status label.
+
+Reconciliation rule: Administrative attempt summary preserves stored status counts independently of final recipient receipt evidence; missing final evidence remains unresolved.
+
+# Integration
+
+```text
+scoped owner evidence
+   ↓
+rust/crates/platform/webhooks/WEBHOOKS-DESIGN.md
+   ↓
+authorized consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible records or exact quantity precision. Bound working sets by explicit per-scope budgets.
+
+# Determinism
+
+Freeze policy and evidence versions; order scoped effects by stable identity.
+
+# Resource safety
+
+Use Safe Rust and native concurrency in the implementation. Do not keep database locks during external lookups.
+
+# Errors
+
+Refusal, stale revision, conflict and unknown outcome have separate meanings.
+
+# Serialization
+
+Encode scoped producer, intent and audience identities, policy/version, digest, generation and independent receipt/outcome class.
+
+Protected representation: Persist intended event and projection digest, current endpoint revision, scoped outcome and independent receipt if available. Do not store credentials or customer data in delivery logs.
+
+Keep typed scope, exact values and immutable evidence identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Three synthetic observation metadata rows have two attempted labels and one pending. Report attempted 2, pending 1, verified final receipt unknown and no external call.
+
+Proposed acceptance IDs ECX04, ECX05, ECX14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IE14, IE15, IE16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Keep compatibility tests passing. Proposed cases are NotRun.
+
+Revision 89 acceptance register: proposed, not executed as part of baseline Rust tests.
+EV89-09 (NotRun). Given Receive a network timeout after handing off a webhook to a receiver without safe original-key retry. Expected: Preserve original attempt as uncertain. Record eligible reconciliation rather than a second network send.
+EV89-10 (NotRun). Given Receipts are legacy HTTP 302, HTTP 202 without business proof, then a verifiable receipt for a separate delivery. Expected: Legacy classification remains readable. 302 is not qualified acceptance; 202 proves transport acceptance only; verified processing qualifies only its matching delivery.
+EV89-11 (NotRun). Given Two planners prepare the same scoped delivery and a retry races a manual generation request. Expected: One logical original, separate physical attempts, and a new linked generation only after authorized redelivery validates.
+EV89-12 (NotRun). Given A strict destination lacks acknowledgment for event 33; event 34 arrives. Expected: Keep 34 blocked for that scope; a separate eligible destination proceeds; authorized skip needs durable evidence.
+EV89-13 (NotRun). Given Operator asks to redeliver an exhausted original after the destination is revoked. Expected: Do not transmit. Retain original and denial evidence without copying its protected payload to diagnostic output.
+EV89-14 (NotRun). Given Process exits after send and before persisting status, then stale worker reports success after takeover. Expected: Original key remains unresolved until valid proof. Stale worker cannot mark delivered; owner proof can reconcile it under current authority.
+EV89-16 (NotRun). Given Fresh deployment shadows old socket and webhook paths for the same event. Expected: One live legacy dispatch only. Shadow collects classified evidence but performs no external send and changes no production cursor.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+## Rev169: Webhooks file-level implementation readiness
+
+The pinned map contains 592 Rust paths. This overlay adds the remaining 503 colocated contracts and preserves original source and design content. [Acceptance and compatibility](WEBHOOKS-ACCEPTANCE-169.md) documents the qualified boundary; new acceptance is NotRun. Legacy source and workflows remain unchanged.

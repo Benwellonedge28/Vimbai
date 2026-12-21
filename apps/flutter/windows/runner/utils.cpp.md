@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Distinguish valid UTF-16-to-UTF-8 argument conversion from invalid input and empty supported output at the declared callable boundary.
+
+## Proposed acceptance (NotRun)
+
+Use one ordinary non-ASCII UTF-16 argument to verify exact UTF-8 output, then use an invalid code unit and observe the pinned empty-return behavior rather than displaying success based on length alone.

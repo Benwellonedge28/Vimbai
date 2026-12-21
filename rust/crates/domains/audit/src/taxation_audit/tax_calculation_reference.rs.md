@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In the tax calculation reference projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.
+**Proposed; NotRun.** Extend [G](../../../taxation/TAXATION-ACCEPTANCE-162.md#g) with this independently seeded, synthetic Audit assertion:
+
+Link two equal USD10 calculations to their distinct input revisions. Replay one read by original scoped ID and do not elevate the result to assessment, acceptance or posting.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In the tax calculation reference projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.

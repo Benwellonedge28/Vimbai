@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+A deterministic variance row requires fully qualified actuals and budget dimensions plus explicit sign/denominator convention. Preserve actual zero but do not compute a percentage for a zero planned amount unless a named policy says so.
+
+## Proposed acceptance (NotRun)
+
+Compare plan USD0 and qualified actual USD4; display exact USD4 difference and ratio unavailable under the fixture convention. Missing actual produces no qualified difference, not zero or USD4.

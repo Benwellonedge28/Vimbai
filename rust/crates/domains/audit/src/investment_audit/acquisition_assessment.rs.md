@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact acquisition assessment evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [D139-B](../../../investment/INVESTMENT-ACCEPTANCE-139.md#d139-b) with this independently seeded, synthetic Audit assertion:
+
+Record ten executions at USD4 and only six custody confirmations. USD40 cash evidence does not qualify acquisition of all ten; no source position or posting changes.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

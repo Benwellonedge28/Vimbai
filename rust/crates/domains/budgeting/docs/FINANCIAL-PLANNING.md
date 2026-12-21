@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Distinguish a projected input layout under prepare from an approved budget version or a realized financial position. A planning result keeps the exact accounting cut and named assumptions and does not write journals.
+
+## Proposed acceptance (NotRun)
+
+Run projected Revenue USD75 and Cost USD40 to model USD35 surplus. Replace the accounting cut with unavailable data while holding revenue unchanged and suppress qualified surplus if prerequisites are incomplete.

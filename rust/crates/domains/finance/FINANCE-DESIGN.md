@@ -2526,3 +2526,91 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 057 implementation handoff reconciliation.** Advisory quote or preview does not change invoice debt, cash balances or accounting; distinguish original and functional amounts. See [operation contracts](../../../../review/BATCH-057-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-057-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 042 reconciliation.** Added 8 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Finance owns advisory plans and projections, not rule-making, settlement or Ledger. Preserve exact base facts, assumptions, qualified computed results and scenario labels. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
+
+
+# Ownership
+
+This file owns finance authority and legacy claim services.
+
+# Does not own
+
+This file does not own external disbursement or neighboring authority.
+
+# Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob 6f12426771a31a62e644ba2540980a5b1ba318e0): Finance implements discounting, valuation and trade-finance advisory components.
+
+Proposed qualified behavior: Label scenarios by source cut, rate policy and currency; calculation or recommendation creates no loan, funding or settlement.
+
+Revision 41 source observation at 2187ba166dcc (blob 6f12426771a31a62e644ba2540980a5b1ba318e0): The compiled Finance crate exposes valuation, investment monitoring and decision tools.
+
+Proposed protected behavior: Keep recommendation distinct from authority approval, accounting recognition and external transaction observation. Do not change legacy output labels.
+
+Revision 36 source observation at 2187ba166dcc (blob 6f12426771a31a62e644ba2540980a5b1ba318e0): Finance exposes file, list and process functions through insurance_claims; its recorded approval is a local status update.
+Proposed protected behavior: Continue to serve legacy records without migrating approved status into a protected insurer decision. Unknown commit status recovers by original operation identity.
+
+Observed pinned source `rust/crates/domains/finance/src/personal_finance.rs:114` (`pub fn list_recurring(`): The personal finance module provides a separate listing entry point for recurring records.
+
+Reconciliation rule: Distinguish recurring administrative plan metadata from observed occurrence evidence and preserve the plan revision independently when listing.
+
+# Integration
+
+```text
+authorized policy, plan and financial evidence
+   ↓
+scoped insurance or pension authority
+   ↓
+authorized readers and financial consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible participants, effects or exact amount precision. Set per-scope resource budgets.
+
+# Determinism
+
+Freeze approved revisions and deterministic ordering at the entitled cut.
+
+# Resource safety
+
+Use Safe Rust with native bounded work. Never delete committed evidence to recover capacity.
+
+# Errors
+
+Distinguish missing, refused, conflict and unknown effect.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+Versioned scoped IDs, exact decimal quantities/Money and units, immutable calculation or observation cuts, typed result status and evidence references; legacy encoding remains distinct.
+
+Preserve original claim ID, legacy string amounts and raw status in a provenance-tagged import record.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): List synthetic recurring item R1 with three proposed scheduled dates and one observed occurrence reference; return plan and occurrence counts separately, never mark the remaining two as executed.
+
+Proposed acceptance IDs LQX07, LQX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IV03, IV06, IV14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IP02, IP04, IP05, IP06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+### Revision 77: Advice and forecast qualification
+
+**Status:** implementation design; acceptance BT77-13–14, BT77-16 NotRun. Preserve Legacy result shapes without presenting a legacy projection as newly qualified observation.
+
+- Forecast states preserve actual opening, expected and settled separately. Match dated cashflow occurrences to the specific financial source and stable schedule identity, and suppress only witnessed duplicate representation. Explicitly disclose scope gaps, stale evidence and missing costs. Revisions preserve old scenario outputs and bind each to calendar, term, calculation, assumption, currency and source-cut revisions.
+- In debt planning Finance advises. It neither grants credit, mutates liabilities, accepts offers nor transmits funds. Implicit zero fees, assumed settlement and float-derived approximations cannot qualify as exact financial outcomes. Delegated calculations return native values plus computation-basis evidence. Compare offers only on compatible dates, currency and basis, or present incomparable options with limitations. Model fees at exact times: up-front fees are not identical to end-of-term costs. Require real owner evidence before reporting actual payment, liability closure or increased current cash.
+- Implementation order: introduce compatibility fixtures and typed read-only inputs; add source/terms qualification and numerical-profile contracts; validate scenario assembly with fixed clocks and authorized source fixtures; then expose explicit compatibility versions. Output errors and statuses before activation; additive migration with reversible reads; no historic projection rewrite.
+
+## Rev166: Finance file-level implementation readiness
+
+The pinned map contains 896 Rust paths. This overlay adds the remaining 832 colocated contracts and preserves original source and design content. [Acceptance and compatibility](FINANCE-ACCEPTANCE-166.md) documents the qualified boundary; new acceptance is NotRun. Legacy implementation remains unchanged. No source or workflow changed.

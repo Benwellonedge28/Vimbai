@@ -20,3 +20,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Dispatch tracking success cannot replace consignee receipt of exact quantity.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../INVENTORY-DESIGN.md) line 3819. Pinned inventory master lists docs/TRANSPORT_INTEGRATION.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Reconcile source release and separately verified custody/receipt at destination, keep operational transport and rights distinct from Inventory positions.
+
+Proposed acceptance (NotRun): Ten notebook packs depart with source release receipt, seven destination units independently accepted; leave three unresolved.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns Inventory to Transport movement evidence relationship.
+
+#### Does not own
+
+This file does not own independent inventory, custody, authorization or financial action outside the stated lane.
+
+#### Invariants
+
+Revision 63 source observation at 2187ba166dcc (blob 666fbece4a45794ec18116b2ded2e0f378f1a015): Inventory has a dedicated Transport integration design.
+Proposed qualified behavior: Reconcile source release and separately verified custody/receipt at destination, keep operational transport and rights distinct from Inventory positions.
+
+#### Integration
+
+```text
+authorized shipment, custody or receipt evidence
+   ↓
+Inventory to Transport movement evidence relationship
+   ↓
+qualified transport, stock or commercial consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible shipments, legs or records. Use explicit resource budgets and resumable continuations.
+
+#### Determinism
+
+Pin stable identity, authority/version and actual temporal basis.
+
+#### Resource safety
+
+Use Safe Rust, bounded buffers, checked units and cancellation.
+
+#### Errors
+
+Distinguish refused, ambiguous, incomplete, stale and unknown outcomes.
+
+#### Serialization
+
+Encode scoped consignment/leg, quantities, condition and cut, independent evidence kind, exact source version and owner receipt.
+
+#### Testing
+
+Proposed acceptance IDs DLX01, DLX09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

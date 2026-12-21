@@ -122,3 +122,65 @@ Artifact and scoped inventory IDs, reopened byte evidence and per-relationship r
 ### Testing
 
 **Proposed; NotRun.** Bytes and counts match but one record points to the wrong tenant. Restore cannot qualify or replace live data.
+
+
+## Canonical future module surface reconciliation (NotRun)
+
+Planned companion `rust/crates/domains/data/src/backup/mod.rs.md` is reconciled into this existing flat module companion; the pinned active source remains the sole module root. Exact planned child design contracts: `definition.rs.md`, `dependencies.rs.md`, `execution/mod.rs.md`, `integrity/mod.rs.md`, `inventory.rs.md`, `manifest.rs.md`, `policy.rs.md`, `registry.rs.md`, `restore/mod.rs.md`, `retention.rs.md`, `scheduling.rs.md`, `snapshot.rs.md`, `strategies/mod.rs.md`. Expose thirteen backup interfaces; catalogue completion and independent content verification remain separate; no runtime cutover. No nested root is created; no implementation or compatibility migration is performed.
+
+### Preserved archived future design (NotRun)
+
+### Ownership
+
+This file owns the backup module surface contract for Data `backup`. The planned target `src/backup/mod.rs` appears in the [pinned master](../DATA-DESIGN.md) at source line 521.
+
+### Does not own
+
+This file does not own domain source mutations, Accounting outcomes, access rights, legal determinations or writer activation.
+
+### Invariants
+
+Verify actual archive content and cross-references before cutover. Backup job finished is not proof of recoverability; restore is not writer activation. Preserve original histories and ambiguous outcomes. Expose the mapped local interfaces: `definition.rs`, `dependencies.rs`, `execution/`, `integrity/`, `inventory.rs`, `manifest.rs`, `policy.rs`, `registry.rs`, `restore/`, `retention.rs`, `scheduling.rs`, `snapshot.rs`, `strategies/`. Loading a module does not activate permissions or change durable state. Keep the [existing flat module](backup.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+verified data snapshots and durable restore checkpoints
+   ↓
+backup module surface
+   ↓
+isolated restore and authorized activation owners
+```
+
+Preserve original scoped source and exact evidence; observed, staged, reviewed, restored or applied, and independently posted are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible backup module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `ArchiveIncomplete`, `CrosswalkMismatch`, `StaleWriter`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `archive_ref`, `manifest_edition`, `source_scope`, `restore_operation_id`, `writer_epoch`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [D03](../DATA-ACCEPTANCE-176.md#d03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+### File-specific proposed acceptance (NotRun)
+
+Toy archive A1 carries expected item count 2 but one referenced item unverified; restore qualification remains incomplete even when completion label is present.
+
+Original acceptance trace: `rust/crates/domains/data/DATA-ACCEPTANCE-176.md#d03`.

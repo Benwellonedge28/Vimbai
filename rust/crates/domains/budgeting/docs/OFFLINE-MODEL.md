@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Offline authorization and available amount are provisional historical claims; a resumed operation requires exact prior intent identity and current granted scope at the owner. Revoked access cannot be restored by earlier validation.
+
+## Proposed acceptance (NotRun)
+
+Capture USD8 plan reservation while offline and revoke the approved scope before reconnecting. Keep a private provisional history but do not publish, commit, or reduce current owner availability.

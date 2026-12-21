@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-19-A: Flag true without owner receipt remains projection
 - B107-19-B: Receipt from different Book cannot qualify even if same exact amount
+
+
+## Implementation upgrade
+
+A release with recognized evidence status still requires its journal, date and amount; missing fields remain review instead of inferring a posting.
+
+## Proposed acceptance (NotRun)
+
+Decode an otherwise confirmed release missing its journal and verify needsReview; then supply complete exact references and verify qualified projection without a store call.

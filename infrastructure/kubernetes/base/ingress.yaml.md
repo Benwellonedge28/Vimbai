@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md).
+
+
+## Implementation upgrade
+
+Rendered ingress dispatch target is configuration only and does not demonstrate backend health or owner effects.
+
+## Proposed acceptance (NotRun)
+
+Parse a synthetic rule and match exact Service name/port; when referenced Service absent fail static binding without calling ingress.

@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-09-A: Late B1 frame after B2 selection cannot update B2
 - B107-09-B: Socket loss labels last known snapshot stale until confirmed read
+
+
+## Implementation upgrade
+
+Separate recognized Book event hints from transport control frames and downstream business evidence. A resource change may prompt an authorized refresh, not direct financial changes.
+
+## Proposed acceptance (NotRun)
+
+Feed a control frame plus an eligible synthetic Book resource event. Parser returns no event for the control frame and a resource change for the Book event; neither itself emits a ledger posting or owner receipt.

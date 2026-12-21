@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Use one owner operation identity linked to two exact revisioned budget adjustments and one durable outcome. Internal allocation transfer is never a Treasury cash transaction even when source and destination names match bank accounts.
+
+## Proposed acceptance (NotRun)
+
+Move USD12 from plan line L1 to L2 at expected revisions; assert source drops and destination increases by USD12 in one event and Treasury activity stays empty. Inject stale destination version and assert neither changes.

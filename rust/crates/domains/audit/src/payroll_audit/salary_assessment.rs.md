@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In the salary assessment projection, verify the scoped outcome specified in Invariants without assigning a new authoritative state.
+**Proposed; NotRun.** Extend [D](../../AUDIT-ACCEPTANCE-150.md#d) with this independently seeded, synthetic Audit assertion:
+
+Match one USD850 net candidate to approved gross and deduction evidence; do not count one salary as complete population or infer that its payment settled.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In the salary assessment projection, verify the scoped outcome specified in Invariants without assigning a new authoritative state.

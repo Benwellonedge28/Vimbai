@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-04-A: Malformed 200 JSON gives legacy fallback but no evidence
 - B107-04-B: Response A after switching to B cannot change B
+
+
+## Implementation upgrade
+
+Preserve caller compatibility fallback for non-200, malformed or unavailable health responses without representing that fallback as an observation of readiness.
+
+## Proposed acceptance (NotRun)
+
+Return a fake non-200 followed by a valid profile under separate reads and verify fallback versus an explicitly observed profile; neither health read dispatches any owner mutation.

@@ -68,3 +68,62 @@ Serialize versioned source references, scope and exact typed units; unknown, wit
 ### Testing
 
 **Proposed; NotRun.** A position view with one unverified bank balance shows partial coverage. The report remains incomplete and cannot trigger movement or be counted as available liquidity. Additional module case: Replay unchanged list_var_results response at original scoped cut and compare strengthened qualification independently. Remove one coverage source and report incomplete status rather than qualified zero. Expected: Separate historical result label from sufficient independent input coverage, objective and horizon; absence of a verified calculation is not zero risk.
+
+
+## Candidate 121: future owner-local module boundary (design-only; NotRun)
+
+The live flat source `src/treasury_risk.rs` and its companion remain the sole active module. This preserves the proposed nested contract as an explicit future split, never an additional current module or runtime migration. Exact master path `rust/crates/domains/treasury/TREASURY-DESIGN.md` line 733; direct owner-local child documentation verified: exposures/mod.rs, measurement/mod.rs, stress_testing/mod.rs, monitoring/mod.rs. The migration is blocked until source, consumers and acceptance pass independently.
+
+Risk root exposes exposures, measurements, stress scenarios and observation coverage independently; hypothetical output never substituted for sourced observed state.
+
+Proposed acceptance (NotRun): Scenario and measured result share nominal value; one is supplied hypothetical and one observed with evidence reference. Reader returns two labeled results and no treasury operation.
+
+Named existing case: `rust/crates/domains/treasury/TREASURY-ACCEPTANCE-157.md#p` (NotRun).
+
+### Ownership
+
+This file owns the treasury risk module surface contract for Treasury `treasury_risk`. The planned target `src/treasury_risk/mod.rs` appears in the [pinned master](../TREASURY-DESIGN.md) at source line 733.
+
+### Does not own
+
+This file does not own bank custody or payment execution, qualified source observations, Accounting recognition, Ledger posting, investment trades or regulatory decisions.
+
+### Invariants
+
+Keep measured balances, scenario projections and exposure signals distinct. Preserve period/cutoff and delegate reusable math. An alert or crisis plan is inert; no automatic remittance, sanctions decision, risky proposal execution or change of authority. Expose declared child interfaces: `exposures/`, `measurement/`, `monitoring/`, `stress_testing/`. Import is inert and cannot approve or move money. Keep the [existing flat module](treasury_risk.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+approved assumptions and qualified historical cash facts
+   ↓
+treasury risk module surface
+   ↓
+Treasury forecasting and review
+```
+
+Preserve original source identity and scoped operation; provider observation, external settlement, reconciliation, and durable accounting effect are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible treasury risk module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `MethodUnavailable`, `AssumptionMissing`, `UnverifiedObservation`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `ScenarioId`, `SnapshotId`, `AssumptionEdition`, `AsOf`, `Currency`, `UncertaintyRef`, `ExposureStatus`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [P](../TREASURY-ACCEPTANCE-157.md#p) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

@@ -29,3 +29,12 @@ The service uses standard HTTP status codes:
 ## 6. Security
 - All endpoints (except `/health`) require a valid JWT token issued by the identity door (`/identity`).
 - Data is encrypted in transit via TLS.
+
+
+## Implementation upgrade
+
+Separate deployment architecture health from active domain readiness and the independent status of each optional dependency; catalogue size and a live listener cannot qualify service readiness.
+
+## Proposed acceptance (NotRun)
+
+In an offline fixture, calculation service and local gateway are up but optional bus unavailable. Show calculation routes ready only if probed, event route unavailable and gateway live.

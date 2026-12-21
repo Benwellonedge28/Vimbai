@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep Flutter's ephemeral generated configuration and supplied GTK/GLib/GIO dependencies explicit; do not turn missing host libraries into a successful bundle claim.
+
+## Proposed acceptance (NotRun)
+
+Resolve generated config and imported package target availability in a disposable Linux fixture. With one target absent, fail configuration for that target and do not substitute an unrelated library.

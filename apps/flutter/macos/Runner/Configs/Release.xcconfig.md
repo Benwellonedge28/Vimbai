@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Resolve Release Flutter inputs and the shared warning configuration as separate requirements, never treating a Debug settings result as Release evidence.
+
+## Proposed acceptance (NotRun)
+
+Select Release in a fixture and verify it loads Release Flutter include plus common warnings; replace it with a Debug include and flag the variant mismatch.

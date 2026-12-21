@@ -2293,3 +2293,12 @@ The purpose of `.github/workflows/` is not to implement Vimbai. Its purpose is t
 Adding another crate, financial domain, application, Book type, database provider or supported platform should require registering its applicable verification requirements—not rewriting the entire CI/CD architecture.
 
 One repository. One engineering constitution. Reusable verification. Immutable releases. Secure deployment. Independently verifiable evidence. No duplication of financial authority.
+
+
+## Implementation upgrade
+
+CI evidence keys every lane by exact candidate commit, changeset basis, runner/job and artifact where the lane builds one. The empty Go matrix skipped by ci-main.yml cannot certify a Go result. Flutter unit-test success is separate from the debug APK build and cannot qualify absent deliverable evidence. Hosted proof must not be inferred from static companion checks or prior candidate runs.
+
+## Proposed acceptance (NotRun)
+
+On one synthetic candidate, emit an empty Go matrix and an executed passing Flutter test step with no successful APK build. Record Go as NotRun, Flutter tests as Pass and APK build as unqualified; do not promote the artifact. A successful APK from an earlier candidate must not change the exact current result.

@@ -3833,3 +3833,225 @@ One operational contract management authority.
 One authoritative financial engine.
 
 No duplication. No competing financial ledger. No arbitrary permanent business capacity ceilings.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/contracts/CONTRACTS-DESIGN.md:1451](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/contracts/CONTRACTS-DESIGN.md#L1451).
+
+Observed source: Pinned owner master declares the acceptance directory. Original archived supplements are historical design proposals, not current file counts, runtime acceptance, signature authority or external legal decisions.
+
+Required boundary: An ordinary stationery supply contract keeps approved document edition, separately reported deliverable acceptance and independently issued contract outcome references independent. Coverage from a previous historical supplement or a document upload does not qualify the current edition.
+
+**File-specific proposed acceptance (NotRun):** Fictional document C@1 approved and deliverable receipt ties to C@1; C@2 changes delivery date and lacks review. Reader preserves C@1 acceptance history, C@2 unresolved, no new billing, signature, contract activation or legal conclusion.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns contract edition and obligation evidence.
+
+## Does not own
+
+This file does not own independent authority for funding, stock, payment, or publishing.
+
+## Invariants
+
+Revision 52 source observation at 2187ba166dcc (blob e3373ecf2ee8197f649da1a71629d54793b2f3fe): Dedicated Contracts directory is design-only.
+
+Proposed readiness behavior: Refuse billing for incomplete acceptance or unknown contractual basis; no change to performance obligations on document upload alone.
+
+Revision 33 source observation at 2187ba166dcc (blob e3373ecf2ee8197f649da1a71629d54793b2f3fe): The pinned Contracts directory contains a design only; Accounting has a separate legacy revenue-contract record.
+Proposed protected behavior: Freeze signed contract edition, approving parties, obligation IDs, currency, eligible consideration and effective terms. A change order becomes a reviewed revision with explicit effective scope; do not reorder historical obligations or silently apply revised prices to prior deliveries.
+
+## Integration
+
+```text
+approved project and contract evidence
+   ↓
+scoped commercial or accounting authority
+   ↓
+authorized project and financial consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible obligations, work packages or exact amounts. Bound work using explicit scope budgets.
+
+## Determinism
+
+Freeze source versions and deterministic evidence ordering before any effect.
+
+## Resource safety
+
+Use Safe Rust and bounded native concurrency. Restore projections without deleting durable owner evidence.
+
+## Errors
+
+Distinguish invalid, stale, incomplete, conflicting and unknown outcomes.
+
+## Serialization
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+Maintain stable obligation, milestone and consideration IDs, exact currency values and independent authorization/acceptance receipts.
+
+## Testing
+
+Proposed acceptance IDs OP05, OP06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs PRJ01, PRJ03, PRJ05, PRJ06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+
+#### Revision 79: Contract qualification through partial acceptance and close
+
+**Status:** planned, PC79 acceptance cases NotRun. This design does not claim that the Contracts crate exists at the pinned baseline.
+
+1. Contract domain stores qualified business facts, not legal opinions, payments or Accounting effects. Keep drafting, approved revision, execution, verified signatures, signed supporting artifacts and activation independent. Verification inputs bind exact digest, book, party/capacity, policy, applicable cut and audience. Activation requires current authority and applicable conditions; executed but not activated is a valid status. Changing price or terms requires fresh applicable authorization and cannot rewrite a historic edition.
+2. Bind an acceptance request to active revision and exact deliverable version, stable original operation, buyer/receiver authority, currency where relevant and amount or unit partition. Verify criterion-level, admitted source evidence. Persist acceptance application, consumed scope and durable outcome atomically using a revision fence. Retry with original scope and digest; same key with changed meaning conflicts. Record accepted, rejected, conditional and disputed quantities separately. Neither transport nor silence substitutes for proof. A qualified external rule may be referenced only via an authoritative witness.
+3. Produce a scoped eligible billing fact, not an issued invoice or recognition. Consumer resolves exact independently owned state using immutable owner receipts through durable intent/result links. Timeout does not permit creating a second billing action. Amendments and variations compare expected predecessor and require current approvals and evidence before activation; historical work and acceptances remain visible. Return typed incomplete, unauthorized, stale, conflict, unsupported and unknown outcomes rather than collapsing them into zero or false.
+4. Implementation starts with legacy fixtures and typed readers, then verify acceptance and activation transaction capabilities in isolated backend tests, then expose new writes. Reconcile identity links, exact native quantities, effect receipts and cut before migration. Closure checks every surviving obligation, dispute, acceptance and scope; a generated report or issued invoice is not evidence of payment. Archive preserves authorized historical reads but cannot restore old execution rights.
+## Ownership
+
+This section owns the Rev117 companion map across 29 Contracts intake, qualification, lifecycle and obligation families.
+
+## Does not own
+
+Contracts does not own outside legal determinations, payments, accounting, physical inventory, or grants.
+
+## Invariants
+
+Preserve prior Contracts master bytes and companion files. At pin `2187ba166dcc30a77bdfd54f24547caff9a3f0cb`, 349 planned Rust paths gain Markdown contracts; Contracts remains design-only. Prior companion designs are not overwritten.
+
+## Integration
+
+```text
+Contracts planned module inventory and adjacent authority behavior
+   ↓
+Contracts Rev117 implementation readiness
+   ↓
+Contracts implementers and acceptance reviewers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible contracts. Admission budgets apply to units of work, not business validity.
+
+## Determinism
+
+Resolve exact revisions, scope and authoritative evidence before activation, and retain original operation IDs for recovery.
+
+## Resource safety
+
+Use safe Rust and approved verification integrations; restrict private evidence and avoid transferring funds.
+
+## Errors
+
+Do not mark a protected action effective if conditions or the governing evidence remain unverified.
+
+## Serialization
+
+New contracts use versioned representations and leave existing published API and legacy sources unchanged.
+
+## Testing
+
+See [CONTRACTS-FOUNDATION-AND-OBLIGATIONS-ACCEPTANCE-117.md](CONTRACTS-FOUNDATION-AND-OBLIGATIONS-ACCEPTANCE-117.md) for 12 proposed scenarios. Existing adjacent tests do not qualify the unimplemented Contracts features.
+
+## Ownership
+
+This section owns the Rev118 companion map across 21 Contracts performance, change, dispute, termination and instrument families.
+
+## Does not own
+
+Contracts does not own outside legal determinations, payments, accounting, physical inventory, or grants.
+
+## Invariants
+
+Preserve prior Contracts master bytes and companion files. At pin `2187ba166dcc30a77bdfd54f24547caff9a3f0cb`, 333 planned Rust paths gain Markdown contracts; Contracts remains design-only. Prior companion designs are not overwritten.
+
+## Integration
+
+```text
+Contracts planned module inventory and adjacent authority behavior
+   ↓
+Contracts Rev118 implementation readiness
+   ↓
+Contracts implementers and acceptance reviewers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible contracts. Admission budgets apply to units of work, not business validity.
+
+## Determinism
+
+Resolve exact revisions, scope and authoritative evidence before activation, and retain original operation IDs for recovery.
+
+## Resource safety
+
+Use safe Rust and approved verification integrations; restrict private evidence and avoid transferring funds.
+
+## Errors
+
+Do not mark a protected action effective if conditions or the governing evidence remain unverified.
+
+## Serialization
+
+New contracts use versioned representations and leave existing published API and legacy sources unchanged.
+
+## Testing
+
+See [CONTRACTS-DELIVERY-AND-TRANSITIONS-ACCEPTANCE-118.md](CONTRACTS-DELIVERY-AND-TRANSITIONS-ACCEPTANCE-118.md) for 10 proposed scenarios. Existing adjacent tests do not qualify the unimplemented Contracts features.
+
+## Ownership
+
+This section owns the Rev119 Contracts planned-Rust crosswalk, operational contracts and recovery acceptance map.
+
+## Does not own
+
+Contracts does not own transfer, recognition, postings, platform authority mechanisms or legally operative decisions from other owners.
+
+## Invariants
+
+At `2187ba166dcc30a77bdfd54f24547caff9a3f0cb`, all 1,153 Rust paths found in the checked Contracts directory trees are covered by source or Markdown companions. This revision adds 363 companions without touching pre-existing source or prior designs. Coverage is not implementation.
+
+## Integration
+
+```text
+Contracts checked path inventory and owner-source behavior
+   ↓
+Contracts Rev119 implementation handoff
+   ↓
+Contracts implementers
+```
+
+## Scalability
+
+No semantic limit is imposed on valid Contracts data. Configure resource budgets independently of business meaning.
+
+## Determinism
+
+Authoritative mutation, resume and comparison use stable scoped identity, exact reviewed revision and evidence from the responsible owner.
+
+## Resource safety
+
+Use safe Rust and established verification integrations. No active configuration, source or workflows are changed by this bundle.
+
+## Errors
+
+Distinguish received, verified, applied, committed and unknown; do not infer an effect from transport.
+
+## Serialization
+
+Version new contracts without reinterpreting existing published API responses.
+
+## Testing
+
+See [CONTRACTS-RUNTIME-AND-CUTOVER-ACCEPTANCE-119.md](CONTRACTS-RUNTIME-AND-CUTOVER-ACCEPTANCE-119.md) for nine proposed unrun scenarios. Adjacent baseline tests do not qualify Contracts implementation.

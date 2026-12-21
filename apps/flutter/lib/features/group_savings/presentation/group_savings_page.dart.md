@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+A group detail reload reads group, members, contributions and payouts separately; each requires a shared active group/cycle generation or explicit unavailable status. Cycle advance captures the authorized previous cycle and is not proof a payout was made.
+
+## Proposed acceptance (NotRun)
+
+Confirm G cycle 2→3 and return a matching transition receipt with payouts unavailable. Show cycle 3 with payout status unknown and keep existing payout history scoped. A delayed group read from cycle 2 cannot overwrite current generation or report the advance as failed.

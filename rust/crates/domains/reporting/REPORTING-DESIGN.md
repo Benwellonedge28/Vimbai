@@ -3810,3 +3810,151 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 042 reconciliation.** Added 20 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Legacy report-shaped responses, render confirmations or schedule acknowledgments do not independently prove durable report creation or execution. Preserve response compatibility without upgrading its authority. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
 
 **Batch 104 reconciliation.** Distinguish generation, immutable publication, delivery and regulatory acknowledgment. Bind publication to the approved source cut, manifest and actual bytes. See [depth review](../../../../review/BATCH-104-REPORT-PUBLICATION-PERIOD-CLOSE.md).
+
+
+---
+
+## Candidate 99: source-anchored implementation readiness
+
+# Ownership
+
+This file owns the design for report editions, completeness, publication eligibility and delivery status.
+
+# Does not own
+
+This file does not own numerical methods, posting, policy grants or object storage.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/reporting/src/reports.rs:65` (`pub fn generate_report(payload: &Value) -> Result<Value, StoreError> {`): The legacy report generation entry point returns a response independently of schedule and distribution records.
+
+Revision 76 source evidence: Pinned source rust/crates/domains/reporting/REPORTING-DESIGN.md (blob 8f2ddade9300866c859edf346910ebaabbdc39e0): Pinned master separates generation, publication, distribution, approvals, and retained restatements.
+
+Required behavior: Make authorizations and exact artifact proof independently verifiable without fabricating Accounting or provider evidence.
+
+Revision 54 source observation at 2187ba166dcc (blob 8f2ddade9300866c859edf346910ebaabbdc39e0): The crate has separate legacy report, automation and distribution modules.
+
+Proposed protected behavior: An approved edition binds signed-off facts and byte digest; each destination needs separate delivery permission and receipt.
+
+Revision 53 source observation at 2187ba166dcc (blob 8f2ddade9300866c859edf346910ebaabbdc39e0): Report domain separates template, run, artifact and distribution records.
+
+Proposed protected behavior: Pin disclosure coverage and artifact bytes independently of approval, issue and actual delivery.
+
+Revision 42 source observation at 2187ba166dcc (blob 8f2ddade9300866c859edf346910ebaabbdc39e0): Reporting includes independent dashboard, automation, distribution and placeholder report paths.
+
+Proposed protected behavior: Version qualified input generations and distinguish computed, rendered, approved, published, delivery-attempted and confirmed.
+
+Revision 37 source observation at 2187ba166dcc (blob 8f2ddade9300866c859edf346910ebaabbdc39e0): Protected statutory controls and Treasury cuts are separate from the report layer; retained reporting master remains in place.
+
+Proposed protected behavior: Build report from complete scope, versioned classifications and individually qualified owners' cuts. Keep corrected editions linked without rewriting original distribution evidence.
+
+Current scope and qualified owner evidence are required before protected effects. History and independent authorities are not replaced by descriptive statuses.
+
+Reconciliation rule: Distinguish report request, immutable result edition, independently observed artifact, approval and delivery in owner architecture.
+
+# Integration
+
+```text
+authorized source cuts and treatment
+   ↓
+report composition and edition
+   ↓
+Documents and approved recipient delivery
+```
+
+# Scalability
+
+No semantic limit is imposed on the legitimate number of scoped records or operations supported by this design. Bound working-set size, staged bytes and concurrent tasks by explicit policy; unfinished work has an incomplete state.
+
+# Determinism
+
+Bind version, exact inputs and stable operation identity before effects; resolve equivalent retries to the original qualified result.
+
+# Resource safety
+
+Use bounded, restartable work. Clean up temporary state without deleting committed evidence; do not emit sensitive bytes in logs.
+
+# Errors
+
+Separate refusal, conflict, incomplete evidence and unknown outcome. Preserve existing caller compatibility and do not infer commit from timeout.
+
+# Serialization
+
+Bind scoped identity, typed measure and unit where relevant, exact source cut, schema version and distinct owner-proven receipts.
+
+Separate holder/control scope, precise decimal amount with currency, ownership revision, source cut and typed owner receipt.
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+Protected representation: Report includes publication status, basis, currency partitions or qualifying FX, member scope and explicit missing coverage.
+
+Use the declared versioned owner formats. Keep stable IDs, exact typed values and immutable evidence references; a projection is not a replacement for originals.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Given synthetic report request R with placeholder response and no bytes, preserve request and draft metadata only; no artifact, release or delivery receipt is asserted.
+
+Proposed acceptance IDs ASX08, ASX11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs GCX05, GCX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs AR08, AR13, AR14, AR15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs PF08, PF09, PF10, PF13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Use the detailed acceptance and compatibility cases below. Observe owner state independently and include one realistic refusal. Proposed cases remain NotRun.
+
+AR76-02 (NotRun): Two snapshots combine assets at 10:00 and liabilities at 10:05. Expected: Block qualified point-in-time statement or label mixed-cut partial view; record both cuts and missing compatible source. AR76-09 (NotRun): A generated report is reviewed, changes before approval, and publication is attempted. Expected: Old review/approval cannot authorize changed content. Keep generated, approved, published and independent assurance separate. AR76-10 (NotRun): A send targets two authorised recipients and provider confirms only one, with second reply unknown. Expected: Record exact individual outcomes. No complete delivery claim, and retries reconcile original request before re-sending. AR76-11 (NotRun): An issued report gets a source correction after period close. Expected: Create linked restatement with reason, rebased evidence and independent approval. Original edition and receipts remain readable.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+---
+
+## Revision 13: report edition, publication and delivery
+
+**Repository compatibility.** The [legacy generate and schedule helpers](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/reporting/src/reports.rs#L65) return placeholders; preserve their existing output shape and never infer an artifact or active schedule from them. The [automation path](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/reporting/src/automation.rs#L272) records a Book-scoped run and labels addressed output delivered. That is a stored run, not transport confirmation. The [distribution record](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/reporting/src/distribution.rs#L240) preserves recipient history, not proof of receipt. Preserve historical labels as legacy observations; do not silently reinterpret them as verified publication or delivery.
+
+**Request.** The prospective composition command binds a report type/revision, authoritative tenant/Book perimeter, exact cutoff, period and calendar version, basis/currency, scope of intended disclosure, selected template, evidence requirements and original operation identity. A group perimeter includes an explicit authorized list of member Books and separate source cut proofs; equal amounts or a common representative do not qualify a member. Resource budgets are explicit; if any page or member is absent, mark Incomplete with a reason visible only to authorized reviewers. Never aggregate unlike currencies without a versioned approved conversion basis. No report operation posts or adjusts a journal.
+
+| Transition | Authorized effect and independent check |
+|---|---|
+| Planned to Generated | Freeze the logical snapshot and evidence digest. Generate once per scoped original key with matching input digest; changed input conflicts. Record source coverage and ordered missing-source reasons. An incomplete projection cannot advance as Final. |
+| Generated to Approved | A separately qualified reviewer binds approval to exact edition, source evidence digest, approved disclosure policy revision and permitted audience class. Changing any bound field creates a new candidate. |
+| Approved to Published | Documents stages and verifies projected artifact bytes and media type; Reporting records immutable edition, byte digest and owner receipt after rechecking current policy and scope. If record and storage cannot share a transaction, leave unlinked staging private until qualified commit, and resume by original key. |
+| Published to Delivery pending | A separately authorized recipient decision per audience binds edition digest, delivery channel and current recipient identity. Freeze exact scope; do not derive recipients from old delivery logs. |
+| Delivery pending to Accepted or Unknown | Use a stable per-recipient attempt identity; qualify downstream acceptance separately, without claiming the recipient opened it. Loss after send is Unknown; look up that attempt by ID and do not blindly send a second copy. A revoked channel or recipient permission stops later attempts. |
+| Superseded | Retain the original issued edition and access rules. A later correction requires independent source basis and new approval; do not silently replace bytes, generate a duplicate financial effect or widen readership. |
+
+A scope revocation may block future retrieval without erasing owner history. Public or irreversible export already in another party's custody cannot be remotely recalled by revoking a local link; distinguish future access from past disclosure. For rendition rules see [Documents](../../platform/documents/VIMBAI-DOCUMENTS-DESIGN.md); for request, generation, retrieval and release checks see [access policy](../../platform/access-control/ACCESS-CONTROL-CONTRACT.md) and [Book acceptance](../../platform/books/PROFILE-ACCEPTANCE.md).
+
+
+---
+
+## Revision 42: verified report lifecycle
+
+**Inputs.** Request binds target Book, audience, source cut and owner receipts, template and measurement revisions, inclusion policy, unit/currency and artifact schema. Results use explicit Computed(value), ComputedEmpty, NotComputed, Incomplete, Withheld or Failed classes. A computed zero requires complete inputs and verified arithmetic; the nil dashboard layout, sample receipt URL, static rating and placeholder schedule remain compatibility only. Keep issuance cut and subsequent correction as distinct editions; late measurements cannot mutate previously issued bytes.
+
+**Boundaries.** Calculation produces candidate, rendering emits an identified artifact digest and media type, approval binds the exact digest, publication commits the active version under authorized audience, and delivery submits to a known channel under revalidated permission. Filing receipt needs independent authority; taxonomy check alone is not filing. Use edition- and recipient-scoped stable effect identities and atomic owner receipts. Retries resolve Unknown under original key. Do not re-send from a new identity when response is lost. A channel accepting bytes is separate from recipient readback. Keep approved projection and delivery history independent of future template edits. Prevent caches and queued sends from bypassing current scope. AR08, AR10 and AR13–AR16 are proposed fixtures.
+
+
+### Revision 76: Qualified query and report evidence
+
+Pinned source rust/crates/domains/reporting/REPORTING-DESIGN.md (blob 8f2ddade9300866c859edf346910ebaabbdc39e0): Pinned master separates generation, publication, distribution, approvals, and retained restatements.
+
+Proposed: Make authorizations and exact artifact proof independently verifiable without fabricating Accounting or provider evidence.
+
+Acceptance: AR76-02 (NotRun): Two snapshots combine assets at 10:00 and liabilities at 10:05. Expected: Block qualified point-in-time statement or label mixed-cut partial view; record both cuts and missing compatible source. AR76-09 (NotRun): A generated report is reviewed, changes before approval, and publication is attempted. Expected: Old review/approval cannot authorize changed content. Keep generated, approved, published and independent assurance separate. AR76-10 (NotRun): A send targets two authorised recipients and provider confirms only one, with second reply unknown. Expected: Record exact individual outcomes. No complete delivery claim, and retries reconcile original request before re-sending. AR76-11 (NotRun): An issued report gets a source correction after period close. Expected: Create linked restatement with reason, rebased evidence and independent approval. Original edition and receipts remain readable.
+
+### Revision 76: Reproducible report editions and truthful delivery
+
+Request identity binds authorized target audience, Book scope, report definition and template version, exact source cut and material request digest. A compatible snapshot requires the authoritative owners' exact cuts or explicit report limitations; a mixed 10:00/10:05 cut cannot pass as a single reconciled 10:00 statement. Keep amount basis and currency independently typed, and render a missing result as missing.
+
+Store the durable edition and actual artifact digest separately from generation attempts. Bind review and approval to exact edition, disclosed fields, requested audience and version. Publication records a distinct authoritative release event, and distribution is independently evidenced per recipient. The legacy sent log is not a provider confirmation; on lost reply, query original owner operation and exact artifact or delivery reference before resending. Current auth gates apply at data access, issuance, public/private publication, retrieval and drill-through. A user authorized to see aggregate does not automatically get every underlying receipt or private input.
+
+A source correction may create a linked restatement with newly qualified Accounting evidence and approved exact revision; preserve prior report bytes, disclosure decisions and receipts. Offline cached reads remain historical or provisional as applicable, not new issuance or regulator acceptance. Budget exhaustion and interrupted rendering retain explicit partial work, unable to qualify generated until exact durable output exists.
+
+## Rev155: Reporting file-level implementation readiness
+
+The pinned map contains 1,304 Rust paths. This overlay adds 1,197 colocated contracts for the selected scope and preserves original source and design content. [Acceptance and compatibility](REPORTING-ACCEPTANCE-155.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

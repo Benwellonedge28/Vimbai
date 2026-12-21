@@ -20,3 +20,12 @@ Reject incompatible scopes and policies; defer missing evidence rather than inve
 
 ## Implementation reconciliation
 Map this capability to existing accounting modules before adding source files. Verify dependency direction, feature preservation, upstream contract availability and tests. This document specifies required behavior, not verified implementation.
+
+
+## Implementation upgrade
+
+A funding restriction and release require separately qualified causal records, independent of cash receipts and expenditure forecasts.
+
+## Proposed acceptance (NotRun)
+
+For approved fund USD500, USD300 observed cash and USD100 qualified release, report each dimension independently; a forecast USD70 does not increase the release.

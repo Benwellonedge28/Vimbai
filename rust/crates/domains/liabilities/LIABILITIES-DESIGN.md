@@ -1649,3 +1649,84 @@ The dedicated Liabilities crate is architecturally justified, but its creation m
 
 The repository inventory and selected source portions were inspected at the pinned commit, including the Actuarial, Contracts and Financial Instruments design introductions. The complete source audit, full design-document reconciliation and per-file implementation contracts remain necessary before this specification can be frozen at D4.
 
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/liabilities/LIABILITIES-DESIGN.md:11](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/liabilities/LIABILITIES-DESIGN.md#L11).
+
+Observed source: The pinned master places liability lifecycle, debt schedules, settlement allocation and reconciliation with Liabilities, separate from Ledger and Accounting ownership.
+
+Required boundary: An obligation, proposed allocation, observed settlement and independent posting receipt must remain separately identified and scoped to the exact liability and currency; a matching amount alone cannot be considered paid or posted. No duplicate financial effects on recovery.
+
+**File-specific proposed acceptance (NotRun):** Toy liability L has balance USD100, proposed allocation USD40, and a settlement receipt for different obligation M. Expected L retains confirmed balance USD100 and proposed allocation separately; neither payment nor posting inferred, NotRun.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns obligation and liability specification.
+
+## Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+## Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob 98138de81585551ba67c2315772b5b2cda4d46e6): The domain directory has a design but no Rust crate manifest.
+Proposed qualified behavior: Do not claim implementation; obligations keep immutable terms revisions and precise components; settlement/application/posting need owner evidence, not passage of a due date.
+
+## Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+obligation and liability specification
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+## Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+## Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+## Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+## Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+## Testing
+
+Proposed acceptance IDs LQX07, LQX08, LQX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+
+
+#### Revision 82: Evidence-qualified liability obligations and debt conversion
+
+**Status:** planned; CE82 acceptance cases NotRun. The Liabilities implementation-at-pin is design-only.
+
+1. Identify Book, authoritative debtor/creditor, instrument, obligation occurrence, exact currency and amount basis, terms revision, evidence cut and original operation. Keep offer, contracted obligation, drawdown observed, recognized carrying amount and posted receipt independent. Expose distinct absent, unsupported, verified zero and unknown. Pin calculation, calendar and benchmark profile to the effective terms; if the identified reset evidence is unavailable, report affected interval incomplete.
+2. For a USD 100 repayment allocated 10 fee, 20 interest and 70 principal, conserve every native component and decrease principal only by 70. Require exact independently verified owner facts and both capacity/revision fences under an atomic effect plus outcome boundary; without it decline qualified writes. Recover missing result via original operation and reject changed material input. No debt record initiates payment. Keep proposed waiver and lender-authorized waiver separate, and preserve earlier measurement history under immutable versions.
+3. Discharge evidence, observed cash, recognized changes and posted effects are independent. When considering a debt-for-equity conversion require qualified extinguished debt amount, authorized issuance and separately committed Ownership and ledger evidence under one correlation identity. Material partial evidence remains pending, never fabricated completion. Use separate recoverable intents when domain owners cannot share a transaction. Before implementing writes, pass backend recovery and owner-identity cutover tests; do not replace incompatible legacy views with inferential guesses.
+
+### Rev137: Liabilities measurement, settlement and compatibility
+
+[Acceptance and implementation gates](LIABILITIES-ACCEPTANCE-137.md): 442 remaining parsed Rust targets now have companion designs. This does not change code, approve owner policy or complete runtime acceptance.

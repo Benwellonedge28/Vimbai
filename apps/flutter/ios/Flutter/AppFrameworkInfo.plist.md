@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Preserve typed framework bundle metadata and the declared minimum OS independently of deployment targets controlled by the project.
+
+## Proposed acceptance (NotRun)
+
+Parse the plist and compare its bundle fields and minimum OS to the expected framework input. Do not infer app-level runtime compatibility from a successful plist decode.

@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-24-A: Wrong Book evidence refused despite health passing.
 - B108-24-B: Authorized retry reads one original outcome; no new journal is inferred.
+
+
+## Implementation upgrade
+
+Sync startup readiness and qualified owner application cannot be inferred from transport availability.
+
+## Proposed acceptance (NotRun)
+
+Synthetic probe healthy while independent replicated-time checkpoint is unavailable; show ready transport and unknown apply state without any deployment.

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Changing customer already clears the selected original invoice in the page. Require a fresh matching selection and freeze the selected original invoice, customer and amount throughout an in-flight request; a financial credit does not create cash or stock receipts.
+
+## Proposed acceptance (NotRun)
+
+Select C1/I9 and then change to C2. Submit a linked return without a fresh C2 invoice and assert no post. For a fresh matched return with valid owner journal evidence, show a credit and no money-out confirmation; a late C1 response cannot be rendered under C2.

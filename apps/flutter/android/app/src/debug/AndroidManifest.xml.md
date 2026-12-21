@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Treat the debug overlay as scoped variant input rather than the base application manifest; merged release is an independent result.
+
+## Proposed acceptance (NotRun)
+
+Inspect merged manifests in an offline Android fixture and confirm the debug file contributes only to the debug variant; any class or package reference in the shared manifest is independently resolved.

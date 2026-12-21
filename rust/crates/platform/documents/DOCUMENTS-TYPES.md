@@ -994,3 +994,63 @@ There should be no arbitrary hardcoded limits on document types, custom fields, 
 
 Vimbai should ultimately become a universal business record and document infrastructure, not merely accounting software. It should allow an organisation to preserve its entire operational, financial, legal and institutional history within a coherent, sovereign, offline-first system.
 
+
+
+# Ownership
+
+This file owns document format tags and metadata contract.
+
+# Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+# Invariants
+
+Revision 43 source observation at 2187ba166dcc (blob eca6d4393abd42902ea3a4d4b9e744e271e1764f): Type catalogue is distinct from runtime extension selection.
+Proposed protected behavior: Distinguish claimed name/MIME from verified format and admitted parser revision; unsupported type stays unavailable for processing, not reclassified by filename.
+
+Observed pinned source `rust/crates/platform/documents/src/documents.rs:529` (`pub fn documents_held_counted(`): Document counter groups existing live records by document type and status with compatibility defaults.
+
+Reconciliation rule: Keep original explicitly recorded document type separate from a display fallback; counts by known type do not establish classification of missing types.
+
+# Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+document format tags and metadata contract
+   ↓
+authorized scoped readers and projections
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible documents, frames or scoped records. Apply explicit decoded-byte, processing and privacy budgets.
+
+# Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+# Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+# Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+# Serialization
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic document D1 has type other explicitly while D2 lacks a type; qualified count view preserves both distinction and original values.
+
+Proposed acceptance IDs DX01, DX07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+

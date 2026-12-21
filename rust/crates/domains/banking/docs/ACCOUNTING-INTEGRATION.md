@@ -18,3 +18,62 @@ Banking B1: a synthetic account statement scope, exact cutoff and separately qua
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns Accounting interpretation handoff.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob 7e6a778c7fb3191f9c2dbecdce6375deaddfdd69): The design separates bank observations from Accounting authority.
+Proposed qualified behavior: Send evidence references and independently qualified settlement, never imply categorization/posting from a feed status.
+
+Observed pinned source `rust/crates/domains/banking/src/reconciliation.rs:445` (`pub fn adjustment_journal<G: Graph + ?Sized>(`): Reconciliation source exposes adjustment journal handling as a separate function from list operations.
+
+Reconciliation rule: A read-side adjustment record cannot substitute for independently confirmed journal evidence; retain the original observation and evidence reference separately.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+Accounting interpretation handoff
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic adjustment J cites a statement line but has no durable journal receipt; display the adjustment and keep posting unresolved.
+
+Proposed acceptance IDs LQX03, LQX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

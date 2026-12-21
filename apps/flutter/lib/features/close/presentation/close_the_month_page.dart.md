@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Each close check must retain its own success or unavailable evidence; failed supplier read cannot become a zero supplier imbalance.
+
+## Proposed acceptance (NotRun)
+
+Fake healthy journal and trial balance with supplier-control failure. Inspect explicitly unavailable supplier row and ensure no qualified close signal from the other two reads.

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The pinned page posts an add request then reloads currencies. In the upgraded page show Added only if same-Book reread actually contains the normalized chosen code; an incomplete or failed reread leaves an unresolved request, not look-alike success or auto-repeat.
+
+## Proposed acceptance (NotRun)
+
+Choose EUR in Book A. Acknowledge POST but reread only USD, then assert EUR is not confirmed, no second POST occurs, and the view remains unresolved. Return a same-Book qualified EUR on a later reread and confirm; return EUR from another Book and still withhold confirmation.

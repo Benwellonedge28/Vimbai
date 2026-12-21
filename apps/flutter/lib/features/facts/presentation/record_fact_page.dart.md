@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The page currently chooses rehearsal versus post over the same field values and assigns an async answer to the current widget. Snapshot active form revision and mode; edits invalidate an old rehearsal and only a matching owner entry may be displayed as posted.
+
+## Proposed acceptance (NotRun)
+
+Rehearse USD40, edit the draft to USD41 before the earlier answer returns, and verify the rehearsal never appears beside USD41. Post USD41 and return a projection-only acknowledgment; preserve the draft and do not display confirmation or clear it.

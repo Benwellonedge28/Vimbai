@@ -24,3 +24,12 @@ Map this capability to existing accounting modules before adding source files. V
 ## Controlling reconciliation — revision 103
 
 Capitalize only eligible evidenced costs; completion transfers carrying amount, not duplicate expense. Accounting owns financial semantics only. Common owns reusable numerical primitives; Calculations is admissible only for evidenced unique pure compositions. Missing contracts block implementation rather than justify duplication. No new ledger or consumer-specific dispatch.
+
+
+## Implementation upgrade
+
+WIP closing arithmetic requires independently evidenced opening, additions and completed transfer; an expected transfer cannot retire the related cost layer.
+
+## Proposed acceptance (NotRun)
+
+Owner shows USD60 opening plus USD140 additions and proposes USD150 completion. Until accepted transfer, preserve provisional split; after verified acceptance show USD150 transferred and USD50 closing with conserved source IDs.

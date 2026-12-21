@@ -86,3 +86,65 @@ Carry query/execution ID, result shape, plan edition, exact coverage, source cut
 ### Testing
 
 **Proposed; NotRun.** At one complete cutoff, a grouped query has no groups and scalar COUNT is 0. Inject a missing required partition: neither output qualifies and no posted ledger data changes.
+
+
+## Canonical future module surface reconciliation (NotRun)
+
+Planned companion `rust/crates/domains/data/src/warehouse/mod.rs.md` is reconciled into this existing flat module companion; the pinned active source remains the sole module root. Exact planned child design contracts: `dimensions/mod.rs.md`, `facts/mod.rs.md`, `loading/mod.rs.md`, `model.rs.md`, `namespace.rs.md`, `optimisation/mod.rs.md`, `registry.rs.md`. Expose seven warehouse metadata interfaces retaining grain and qualified publication identity; staged output is not active. No nested root is created; no implementation or compatibility migration is performed.
+
+### Preserved archived future design (NotRun)
+
+### Ownership
+
+This file owns the warehouse module surface contract for Data `warehouse`. The planned target `src/warehouse/mod.rs` appears in the [pinned master](../DATA-DESIGN.md) at source line 385.
+
+### Does not own
+
+This file does not own domain source mutations, Accounting outcomes, access rights, legal determinations or writer activation.
+
+### Invariants
+
+Do not normalize missing or rejected amounts to zero. Query NotRun, executed with no rows and verified numeric zero are different, with exact row-level accounting. Expose the mapped local interfaces: `dimensions/`, `facts/`, `loading/`, `model.rs`, `namespace.rs`, `optimisation/`, `registry.rs`. Loading a module does not activate permissions or change durable state. Keep the [existing flat module](warehouse.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+authorized source batch and approved transformation edition
+   ↓
+warehouse module surface
+   ↓
+qualified warehouse query and reviewed consumers
+```
+
+Preserve original scoped source and exact evidence; observed, staged, reviewed, restored or applied, and independently posted are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible warehouse module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `IncompleteCoverage`, `TransformUnqualified`, `QueryNotExecuted`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `source_batch_id`, `row_id`, `transform_edition`, `quality_kind`, `query_execution_ref`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [D02](../DATA-ACCEPTANCE-176.md#d02) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+### File-specific proposed acceptance (NotRun)
+
+Toy warehouse prior edition W1 is published; W2 has equal row count but one absent field. Preserve active W1 and explicit absent field in W2 without release.
+
+Original acceptance trace: `rust/crates/domains/data/DATA-ACCEPTANCE-176.md#d02`.

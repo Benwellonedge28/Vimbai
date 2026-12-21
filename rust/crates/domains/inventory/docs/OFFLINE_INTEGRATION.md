@@ -18,3 +18,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Device lacking qualified grant cannot turn draft into acknowledged issue.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../INVENTORY-DESIGN.md) line 3853. Pinned inventory master lists docs/OFFLINE_INTEGRATION.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Keep offline scan and custody transfer provisional with original operation; no availability or disclosure qualification before current Book/owner receipt.
+
+Proposed acceptance (NotRun): A grocery stocktake saved offline contains observation X; no owner receipt yet, so it stays provisional and unavailable for committed stock.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns local observations before owner acceptance.
+
+#### Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot change custody, settle funds or post a journal.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob d12fd7553543bef54634ca3870fa6dd5947128a0): Design separates Offline integration.
+Proposed qualified behavior: Keep offline scan and custody transfer provisional with original operation; no availability or disclosure qualification before current Book/owner receipt.
+
+#### Integration
+
+```text
+authorized component, measurement or custody evidence
+   ↓
+local observations before owner acceptance
+   ↓
+qualified asset, inventory or accounting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified components or history. Use explicit budgets, continuation and no silent truncation.
+
+#### Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+#### Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+#### Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+#### Testing
+
+Proposed acceptance IDs ASR03, ASR14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

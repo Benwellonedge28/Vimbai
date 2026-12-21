@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The pinned reconciling dialog transmits optional notes without a matchedEntryId and refreshes after a success response. In the upgraded page, a notes-only action may acknowledge annotation but must not display a verified reconciliation without authorized transaction-to-entry matching evidence and a refreshed owner result for the same connection.
+
+## Proposed acceptance (NotRun)
+
+Enter notes on transaction T1 and simulate a successful annotations-only response; require notes shown with unmatched state. Then inject a confirmed match for B2 into a pending refresh of B1/T1 and ensure it cannot appear as the current match or count in totals.

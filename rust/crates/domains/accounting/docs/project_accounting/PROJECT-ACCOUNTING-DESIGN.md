@@ -24,3 +24,12 @@ Map this capability to existing accounting modules before adding source files. V
 ## Controlling reconciliation — revision 103
 
 Use stable project dimension identities and effective hierarchy membership; no task management. Accounting owns financial semantics only. Common owns reusable numerical primitives; Calculations is admissible only for evidenced unique pure compositions. Missing contracts block implementation rather than justify duplication. No new ledger or consumer-specific dispatch.
+
+
+## Implementation upgrade
+
+Give project views independent progress, approved financial evidence and durable accounting outcome editions; neither task completion nor a local save alone establishes recognition.
+
+## Proposed acceptance (NotRun)
+
+Project marks seven units complete and only five owner-accepted. Display both, and withhold recognized status until the exact authorized accounting outcome arrives.

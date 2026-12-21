@@ -1,0 +1,51 @@
+# Ownership
+
+This file owns **recognition source** for `jurisdiction/political`. Planned target `src/political/recognition_source.rs` appears in the [pinned design](../../JURISDICTION-DESIGN.md) at source line 541; no existing source is replaced.
+
+# Does not own
+
+This file does not own legal or regulatory decisions, tax rules, licensing, Tenancy, security policy, financial recognition or posting.
+
+# Invariants
+
+Record the declared geography, country or territorial relationship from the source perspective; containment, recognition and sovereignty are separate assertions. Carry recognition source as a typed element of the political boundary; distinguish absent data, explicit values and failed qualification.
+
+A recognition source reference retains source and edition rather than using the most recently published description.
+
+# Integration
+
+```text
+qualified territorial registers or legacy records
+   ↓
+recognition source
+   ↓
+reference resolvers
+```
+
+Accept qualified input and return a versioned result or typed issue. Link source evidence without turning a successful lookup into a business decision.
+
+# Scalability
+
+No semantic limit is imposed on valid recognition source inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by source namespace, edition and stable reference. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: page candidate lists without exposing unrelated private context. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `UnknownCode`, `Ambiguous`, `SourceUnverified`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `namespace`, `referenceId`, `edition`, `originalCode`, `sourcePerspective`, `validity`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): A source with two editions for code 012 resolves E1 when pinned, and E2 is not substituted.
+
+Apply [J1](../../ACCEPTANCE-148.md#j1) once implemented. Assert recognition source behaviour against its fixture including the applicable typed failure. Current result: **NotRun**.

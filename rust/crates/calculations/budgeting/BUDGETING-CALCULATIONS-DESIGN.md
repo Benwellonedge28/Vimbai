@@ -276,3 +276,66 @@ See `reconciliation/SOURCE-RECONCILIATION-118.md`. Eight files retrieved to EOF;
 ## Revision 119 — Budgeting targeted source review
 
 See `reconciliation/SOURCE-RECONCILIATION-119.md` for corrected variance bridge, forecast conservation, explicit model and uncertainty requirements. Existing interfaces remain protected; no implementation or finding closure.
+
+
+---
+
+## Candidate 103: source-anchored implementation readiness
+
+# Ownership
+
+This file owns pure planning calculation policies.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/budgeting/src/budget.rs:66` (`pub struct BudgetItem {`): The budget calculation module declares BudgetItem as a typed input record independent of output summaries.
+
+Revision 55 source observation at 2187ba166dcc (blob 4117a1800d1180b2c200cdc9ddc30f90c3bdd1bd): Calculation crate provides cash, master, flexible and forecasting modules separately.
+Proposed qualified behavior: Methods are pure/versioned; scenario amounts carry exact units or declared statistical approximation and no ledger or reserve authority.
+
+Reconciliation rule: Keep budget line item identity, amount, input edition and comparison period in calculation provenance; no calculated variance establishes actual spending or approval.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+pure planning calculation policies
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Compare two synthetic budget item records with equal amounts but distinct input revisions; preserve both source IDs and actual coverage independently.
+
+Proposed acceptance IDs BPX05, BPX10, BPX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

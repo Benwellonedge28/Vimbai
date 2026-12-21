@@ -18,3 +18,62 @@ Banking B1: a synthetic account statement scope, exact cutoff and separately qua
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns institution relationship evidence.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob 81951e7113c983c643dbb1cf8c0e71d263d174aa): The design treats relationship data apart from payment or account authority.
+Proposed qualified behavior: Version ownership and authorized contacts; historical rating doesn't bind access or continuity of migrated account reference.
+
+Observed pinned source `rust/crates/domains/banking/src/relationship.rs:118` (`pub fn list_relationships(`): Relationship listing filters stored company ID and optional status label.
+
+Reconciliation rule: Keep historical relationship records linked to their own company and status revisions rather than merging by institution label.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+institution relationship evidence
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Two synthetic relationship records have same institution name but distinct IDs; each retains its own status revision.
+
+Proposed acceptance IDs LQX11, LQX12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

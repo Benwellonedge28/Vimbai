@@ -37,3 +37,93 @@ Change target owner before barrier and assert no activated writer. Record build/
 
 - B105-03-A: Perform read-only qualified plan with known endpoint IDs; compare target contents and route before and after.
 - B105-03-B: Target changes after plan: activation fenced; route continues to source and staged data not served.
+
+
+---
+
+## Candidate 107: source-anchored implementation readiness
+
+# Ownership
+
+This file owns verification fixture and assertions in [`rust/apps/store-move/tests/cutover.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/tests/cutover.rs). Start at the pinned review anchor **fn place**, line 13; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own production behavior, rollout authorization, or a guarantee beyond its exercised fixture. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+# Invariants
+
+Observed pinned source `rust/apps/store-move/tests/cutover.rs:44` (`fn a_plan_says_what_would_move_and_whether_the_destination_is_empty() {`): The existing fixture distinguishes plan description from destination state before a move.
+
+Separate accepted input, owner result and projected status; keep existing reader/adapter compatibility. File-specific preservation: Keep exact public interfaces and ownership; do not add a duplicate authority or compatibility fallback.
+
+Reconciliation rule: A plan read result retains proposed source and destination identities and observed destination classification, without claiming a real transfer occurred.
+
+# Integration
+
+```text
+provider input or owner evidence
+   ↓
+rust/apps/store-move/tests/cutover.rs
+   ↓
+qualified view or downstream adapter
+```
+
+# Scalability
+
+No semantic limit is imposed on provider result size or supported workload cardinality by this design. Existing limits remain visible compatibility behavior; meter window, output, and retry work explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Canonicalize fixture ordering and clock inputs; concurrent assertions must not depend on scheduling order.
+
+# Resource safety
+
+Bound fixture construction, isolation and expected owner readback; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Distinguish unavailable provider, unsupported shape, incomplete data and an explicit refusal.
+
+# Serialization
+
+Use test-only data and deterministic fixture encoding; do not change production serialization.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): With synthetic planned source A and destination B with unknown instead of explicit empty state, present plan metadata and destination unknown, actual migration NotRun.
+
+A missing fixture is NotRun or Blocked, never a passing test. Compare unchanged legacy output with an unavailable provider or incomplete cut; verify no false success. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+# F0596 · rust/apps/store-move/tests/cutover.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/tests/cutover.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/tests/cutover.rs.md)
+
+Source Git blob: 8a7a3a6c53053ec005b0bdc4420ffec4ad8303e1. Companion SHA-256: 03d6bc7c4bcd65e315fac973872008cb263790a92d1f22ef213529735e8bba2f.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/Cargo.toml): vimbai_store_move. Review type: test. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [fn place, L13](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/tests/cutover.rs#L13)
+- [fn an_account, L21](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/tests/cutover.rs#L21)
+- [fn seed, L32](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/tests/cutover.rs#L32)
+
+Local test declarations located: 5; not executed by this card.
+
+### Implementation boundary
+
+**Preserve:** Keep exact public interfaces and ownership; do not add a duplicate authority or compatibility fallback.
+
+**View and provider compatibility:** Treat the descriptor/alias as a view or routing hint, not authority. Exercise unchanged legacy route, hidden unsupported action, current authorized scope and wrong-profile denial.
+
+**Evidence required:** Freeze the observed or intended assertion, fixture seed, candidate and target profile. Compare both the baseline and changed results; an expected refusal requires a no-effect owner check when applicable.
+
+[Shared Books contract](../../../crates/platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Cutover accepts explicit validated mapping from each flat legacy owner to one canonical expanded owner, preserving old read/receipt links until new layout independently matches. Missing aliases or child gaps are blockers, not drop-on-import.
+
+## Proposed acceptance (NotRun)
+
+Migrate one historical Budget Register version with date, Book and explicit zero actual basis. Block cutover when an alias loses its Book mapping; restore approved map and compare original receipt references and exact bytes before selecting expanded owner.

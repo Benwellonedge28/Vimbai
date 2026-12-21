@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact inventory ownership evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [D](../../../inventory/INVENTORY-ACCEPTANCE-160.md#d) with this independently seeded, synthetic Audit assertion:
+
+Ten owned eligible and three consigned units share a location. Identify all physically observed but only ten as owned; ownership evidence cannot release or reserve stock.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

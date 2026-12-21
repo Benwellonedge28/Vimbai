@@ -20,3 +20,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Quarantined batch is physically counted and cannot be picked as unrestricted.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../../INVENTORY-DESIGN.md) line 3898. Pinned inventory master lists docs/architecture/quality-model.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Record independent observations and results under scoped rule, unsafe/unknown cannot qualify for release or sell.
+
+Proposed acceptance (NotRun): Two paper lots have identical descriptions but one lacks current quality evidence; classify missing evidence as unknown, not released.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns inspections and condition transitions.
+
+#### Does not own
+
+This file does not own effects or source facts outside its lane; no observation alone confirms title, payment or accounting.
+
+#### Invariants
+
+Revision 61 source observation at 2187ba166dcc (blob cdc1132ed18adbf04add3224fb570c2655db9a58): The pinned Inventory architecture names quality-model separately.
+Proposed qualified behavior: Record independent observations and results under scoped rule, unsafe/unknown cannot qualify for release or sell.
+
+#### Integration
+
+```text
+authorized scoped stock and receipt evidence
+   ↓
+inspections and condition transitions
+   ↓
+qualified movement, custody or reporting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified stock positions or history. Apply explicit budgets and never silently truncate.
+
+#### Determinism
+
+Pin stable identity, version, eligibility, units and ordering.
+
+#### Resource safety
+
+Use Safe Rust, exact checked quantities, bounded reads and scoped cancellation.
+
+#### Errors
+
+Distinguish invalid, incomplete, unauthorized, conflict and unknown outcome.
+
+#### Serialization
+
+Encode scoped item/location/owner and source identity, exact units and cut; keep physical, commercial and financial effect classes distinct.
+
+#### Testing
+
+Proposed acceptance IDs STX01, STX06, STX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

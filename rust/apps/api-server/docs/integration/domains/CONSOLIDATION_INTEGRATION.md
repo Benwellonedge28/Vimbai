@@ -20,3 +20,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 A foreign entity or differing cut cannot silently disappear from totals.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+When approved member scope is complete but fiscal cuts differ, emit the reconciliation blocker without dropping, translating or eliminating the unmatched balances; approved policy reference remains attached to the draft.
+
+## Proposed acceptance (NotRun)
+
+Member A's USD100 is June and member B's USD100 is May; report cut mismatch and isolated balances rather than a zero consolidated adjustment. No member ledger changes.

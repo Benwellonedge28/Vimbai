@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-06-A: Without with-database profile assert no database fixture ran and file fixture did.
 - B108-06-B: Worker once returns success, but absent observed job result remains NotVerified.
+
+
+## Implementation upgrade
+
+Database compatibility profile is explicit and default omission is not successful database readiness.
+
+## Proposed acceptance (NotRun)
+
+Render with and without with-database, compare selected services, and mark required DB fixture NotRun in the omitted variant.

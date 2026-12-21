@@ -86,3 +86,66 @@ Asset/method IDs, period and exact before/charge/residual.
 ### Testing
 
 **Proposed; NotRun.** USD1000 cost and USD100 residual cannot depreciate below 100; asset remains active unless separately retired.
+
+
+## Reconciled future split — documentation only (NotRun)
+
+Pinned active flat source `rust/crates/domains/assets/src/depreciation.rs` remains sole present module. No source relocation or parallel module is authorized. Preserve existing exports and all predecessor bytes.
+
+Exact plan: [rust/crates/domains/assets/ASSETS-DESIGN.md:341](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/assets/ASSETS-DESIGN.md#L341).
+
+Keep reported depreciation schedule, explicit residual basis, estimate changes, and accumulated amount references distinct.
+
+Exact verified immediate companions: `rust/crates/domains/assets/src/depreciation/accumulated.rs.md`, `rust/crates/domains/assets/src/depreciation/cessation.rs.md`, `rust/crates/domains/assets/src/depreciation/commencement.rs.md`, `rust/crates/domains/assets/src/depreciation/corrections.rs.md`, `rust/crates/domains/assets/src/depreciation/depreciable_amount.rs.md`, `rust/crates/domains/assets/src/depreciation/engine.rs.md`, `rust/crates/domains/assets/src/depreciation/estimate_changes.rs.md`, `rust/crates/domains/assets/src/depreciation/method_selection.rs.md`, `rust/crates/domains/assets/src/depreciation/methods/mod.rs.md`, `rust/crates/domains/assets/src/depreciation/partial_period.rs.md`, `rust/crates/domains/assets/src/depreciation/residual_value.rs.md`, `rust/crates/domains/assets/src/depreciation/rounding_reconciliation.rs.md`, `rust/crates/domains/assets/src/depreciation/schedules/mod.rs.md`, `rust/crates/domains/assets/src/depreciation/useful_life.rs.md`.
+
+Original acceptance trace: `rust/crates/domains/assets/ASSETS-ACCEPTANCE-171.md#a02`. Proposed isolated acceptance (NotRun): Two mock equipment schedules share current-period amount but different partial-period cut and revised residual metadata. Reader preserves both without silently substituting an earlier schedule.
+
+## Preserved archived future-split contract (NotRun)
+
+### Ownership
+
+This file owns the depreciation module surface contract for Assets `depreciation`. The planned target `src/depreciation/mod.rs` appears in the [pinned master](../ASSETS-DESIGN.md) at source line 341.
+
+### Does not own
+
+This file does not own Inventory movements, biological processes, equipment control, payment execution, Accounting recognition or ledger posting.
+
+### Invariants
+
+Keep computed schedule distinct from authoritative accounting or book closure. Preserve exact amount and basis lineage, residual rules and superseding revisions. Expose the mapped local interfaces: `accumulated.rs`, `cessation.rs`, `commencement.rs`, `corrections.rs`, `depreciable_amount.rs`, `engine.rs`, `estimate_changes.rs`, `method_selection.rs`, `methods/`, `partial_period.rs`, `residual_value.rs`, `rounding_reconciliation.rs`, `schedules/`, `useful_life.rs`. Importing the module commits nothing and changes no authority. Keep the [existing flat module](depreciation.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+qualified cost and versioned measurement inputs
+   ↓
+depreciation module surface
+   ↓
+asset measurement and Accounting review
+```
+
+Preserve original scoped source and exact evidence; proposed, registered, measured, recognized, settled, and independently posted are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible depreciation module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `BasisUnqualified`, `PeriodMismatch`, `ValuationMissing`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `measurement_edition`, `period_id`, `carrying_basis`, `exact_money`, `method_ref`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [A02](../ASSETS-ACCEPTANCE-171.md#a02) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

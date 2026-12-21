@@ -2898,3 +2898,18 @@ It shall remain offline-first, sovereign, modular, extensible, secure, resource-
 Vimbai must not maintain separate versions of the same financial formula for Personal, Household, Company, Government, Accounting, Investment, Treasury and Valuation.
 
 One authoritative mathematical foundation. Many independent consumers. No duplicated financial engines. No silent mathematical errors. No compromise to Ledger Core integrity.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/financial_math/FINANCIAL-MATH-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/financial_math/FINANCIAL-MATH-DESIGN.md#L2900). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: An exact rate operand retains the rate convention and distinguishes explicit zero from absence; unsupported precision is not an exact result. See [D143-A](FINANCIAL-MATH-ACCEPTANCE-143.md#d143-a) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): D143-A: synthetic 100 basis points remains fraction 1/100 and explicit zero remains present; missing basis reports incomplete input rather than defaulting to a period.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev143: Financial Math file-level contracts
+
+[Acceptance and implementation gates](FINANCIAL-MATH-ACCEPTANCE-143.md): all 519 mapped Rust targets have colocated companion designs. Existing Common, Calculations and Treasury behavior is preserved; runtime acceptance is NotRun.

@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In the transfer pricing evidence projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.
+**Proposed; NotRun.** Extend [D](../../../taxation/TAXATION-ACCEPTANCE-162.md#d) with this independently seeded, synthetic Audit assertion:
+
+Equal comparables under synthetic incompatible method editions cannot support one conclusion. Retain separate provenance and require supervised review; no actual tax determination.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In the transfer pricing evidence projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.

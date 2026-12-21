@@ -4660,3 +4660,98 @@ Departmental shall manage organisational subdivisions and departmental responsib
 This separation will allow Vimbai to support a household employing one domestic worker, a small enterprise employing ten people, a manufacturing company employing thousands, or an international institution administering a geographically distributed workforce.
 
 The same foundational Human Resources engine shall support new jurisdictions, employment arrangements, industries and workforce structures without fundamental architectural redesign.
+
+
+## Candidate 121: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/domains/human_resources/HUMAN-RESOURCES-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/human_resources/HUMAN-RESOURCES-DESIGN.md#L158). The repository master assigns employment evidence to Human Resources, while Payroll and Accounting own separate outcomes. The archived path count describes planned scope and is not reconciliation or execution evidence.
+
+Reconciliation rule: An accepted offer, effective assignment, and observed worked-time record are distinct. Preserve the employment edition and original time evidence across later approved corrections. See [D](HUMAN-RESOURCES-ACCEPTANCE-153.md#d) (NotRun).
+
+File-specific proposed acceptance (NotRun): Synthetic worker W has assignment A1 and seven hours observed under A1; later an independently approved correction references A1 but adds one hour after payroll cutoff. The original approved cut remains seven hours and a linked correction record is separate; no pay or access is created.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+## Ownership
+
+This file owns workforce assignments and approved time.
+
+## Does not own
+
+This file does not own identity authentication, access grants, external payments or authoritative posting.
+
+## Invariants
+
+Revision 59 source observation at 2187ba166dcc (blob afe9af5a30a4f8db4cbcd383129e4b8860ff9401): The directory has a master design, not an implemented crate, and the master explicitly says Payroll consumes revision-bound HR evidence.
+
+Proposed qualified behavior: Keep approved time, terms, benefits and department assignment cut immutable; planned HR records cannot authorize or claim posting, payment or identity grants.
+
+Revision 38 source observation at 2187ba166dcc (blob afe9af5a30a4f8db4cbcd383129e4b8860ff9401): Dedicated directory is design-only; leave records live in Payroll benefits.
+Proposed protected behavior: Freeze effective assignment, policy and period at approval; emit evidence ID, not wages, access or posting.
+
+## Integration
+
+```text
+authorized workforce and department evidence
+   ↓
+scoped administration and qualification
+   ↓
+Payroll, Costing and Accounting consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible personnel, departments or revisions. Use explicit memory and work budgets.
+
+## Determinism
+
+Freeze effective and recorded cuts, units, source versions and stable ordering.
+
+## Resource safety
+
+Use bounded native Safe Rust concurrency and no external waits under write locks.
+
+## Errors
+
+Distinguish unknown effect, stale revision, conflicting operation key, incomplete evidence and refusal.
+
+## Serialization
+
+Encode versioned worker and employment identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Versioned scoped IDs and effective/revision cuts. Preserve exact decimal strings with their currency or time unit, and explicit missing and withheld states where applicable.
+
+## Testing
+
+Proposed acceptance IDs WFX01, WFX06, WFX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs WF01, WF02, WF03, WF04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+
+---
+
+### Revision 38: approved workforce evidence
+
+**Identity and time.** Scope is tenant, Book and employer. Worker is an opaque domain identifier distinct from Identity principal. AssignmentVersion carries department, optional position, half-open effective interval, immutable source revision and supersession link. Check same-scope references at one cut; allow one primary assignment at any instant. Secondary allocations require explicit weights and cannot double-charge time. HR owns assignment evidence, not grants. A TimeSubmission carries original operation key, worker, assignment revision, start/end instants, local timezone context, exact duration, and evidence refs. Reject reversed or ambiguous intervals and overlapping payable time before approval. Distinguish elapsed quantity from policy-qualified payable quantity; no assumed working-day conversion.
+
+**Leave and posting.** Compute exact balance as opening plus approved accruals less approved use plus linked adjustments. Treat missing or malformed opening as incomplete, not zero. Use a declared time unit and policy-specific conversion; no intermediate rounding. Negative availability is disallowed unless an explicit approved plan rule permits and bounds it. Offline submission remains draft. Approve only with current scoped permission and matching source revisions; atomically commit projected balance, movement and receipt against expected version. Same key and digest returns original authorized receipt, changed bytes conflict, lost response is Unknown until original receipt lookup. Do not hold locks across external waits.
+
+**Handoff and migration.** Payroll consumes an approved immutable cut and selects pay rules; corrections after close create linked adjustments. Accounting interprets ledger effects and durable receipt proves posting. Payment is separate external evidence. Preserve prior source records and aliases; only migrate qualification after full history and opening evidence readback. Scope-restricted workforce IDs and documents never accompany public cost summaries. Qualify concurrency and isolated restore before writer activation. WF01–WF04 and WF10–WF11 are design tests, not runtime evidence.
+
+
+#### Revision 84: Recruitment-to-employment evidence and scoped offboarding
+
+**Status:** planned; HD84 acceptance cases NotRun. Human Resources has design documents, not a compiled crate at this pin.
+
+- Separate recruitment, published opportunity, candidate application, restricted evidence, qualified human decision, exact offer acceptance, employment and subsequent onboarding. No automatic hiring or rejection. Selection uses authorized job-related criteria with explicit incomplete evidence and accountable human decisions. Purpose and audience apply to all access and export; a withdrawn candidate cannot be processed for that purpose unless a separately documented ground applies, and a retention hold is not disclosure authority.
+- Bind applicant/employer scope, original operation identity, offer digest, current responsible authorization, exact assignment and effective date. A revision changing pay cannot reuse older acceptance. Commit durable employment creation and outcome together under qualified backend; equivalent retry reuses outcome, changed meaning conflicts, uncertainty queries original identity. Human Resources must not issue identities, grants or payroll. Track equipment return, access revocation, final payroll and employment end as separate authoritative receipts.
+- Workload partitions conserve the approved whole: 60/40 across two departments does not count one worker or hour twice. Use exact data and effective cuts to transfer assignments. Migration verifies worker, employer and department relations even if counts and totals agree. Preserve old receipts/versions and do not reacquire access when restoring archives. Implement typed privacy-aware readers and scoped fixture verification before new writes.
+
+### Rev153: Human Resources file-level implementation readiness
+
+The pinned map contains 1,692 planned Rust paths. This overlay adds the remaining 1,536 colocated implementation contracts. [Acceptance and authority migration](HUMAN-RESOURCES-ACCEPTANCE-153.md) keeps employment, time, benefits, payroll, Accounting and access effects distinct. The crate remains design-only. No source or workflow changed; all new acceptance is NotRun.

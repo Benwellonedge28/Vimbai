@@ -3536,3 +3536,66 @@ Outstanding work and limitations: All existing Store Move application files were
 The central architectural requirement is that Store Move shall move Vimbai's information without changing its financial meaning, compromising its security, losing its history or duplicating the components that already govern it.
 
 `apps/store-move/` owns migration coordination. `adapters/database/` owns storage mechanics. `crates/runtime/` owns execution infrastructure. `ledger-core/` remains the authoritative financial recording and integrity engine.
+
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns store migration ownership and source cut.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Observed pinned source `rust/apps/store-move/src/lib.rs:20` (`pub enum Store {`): The store-move library declares a typed Store representation for source and destination metadata.
+
+Revision 50 source observation at 2187ba166dcc (blob 80b02aef71eab0f66ab6d6aee5ca24ba99381e73): Dedicated migration application is separate from normal runtime.
+Proposed readiness behavior: Qualified migration requires exact complete source scope and recipient validation, not totals or success exit alone.
+
+Reconciliation rule: Keep source and destination identities, snapshot references and independently observed comparison outcome distinct in administrative migration records; defined store kinds cannot imply completion.
+
+# Integration
+
+```text
+qualified release inputs and intended environment
+   ↓
+store migration ownership and source cut
+   ↓
+operations and release evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible deployment profiles, versions or evidence. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock a source snapshot and destination declaration with comparison unavailable; report source/destination metadata and migration verification unresolved without moving data.
+
+Proposed acceptance IDs DR05, DR06, DR10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

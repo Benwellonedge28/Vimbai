@@ -44,4 +44,6 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact impairment assessment evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [D139-C](../../../investment/INVESTMENT-ACCEPTANCE-139.md#d139-c) with an isolated fixture for this Audit assertion. This replaces the prior inventory-count example, which did not test this responsibility.
+
+Extend the independently evidenced same-basis valuation comparison with a synthetic Accounting impairment claim. A recognized USD100 carrying amount and eligible USD80 recoverable amount for the same holding, currency and cutoff support checking a USD20 claimed decrease under the fixture. If USD80 is only a scenario, refers to another holding, or comes from a different cutoff, mark the claim Unverified, not zero or posted. Retain the original amounts and records. Audit does not determine Accounting treatment or post an adjustment.

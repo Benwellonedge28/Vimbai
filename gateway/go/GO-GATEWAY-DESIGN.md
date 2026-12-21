@@ -4078,3 +4078,12 @@ See [repository adoption and verification](../../review/BATCH-118-REPOSITORY-ADO
 **Batch 043 compatibility and cutover reconciliation.** During candidate comparison, characterize each supported alias, method, path rewrite and version independently with echo fixture and protected-owner view. Preserve omitted versus explicit strip behavior as held by the qualified generation. Readiness and proxy success do not authorize or prove downstream effects. [Implementation gates](../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
 
 **Batch 109 reconciliation.** Extend to each exact gateway file; scope routing, authorization, retries, advisory events and durable owner outcomes independently. See [depth review](../../review/BATCH-109-GATEWAY-ENGINE-PACKET.md).
+
+
+## Implementation upgrade
+
+Require a route-level operational result model that can report local gateway refusal, forwarding accepted, uncertain owner outcome and qualified owner completion without collapsing them into transport HTTP status.
+
+## Proposed acceptance (NotRun)
+
+Exercise four synthetic route results and compare provider call counters and receipt fields. A forwarded accepted result has no receipt; after verified original completion, exact same receipt is shown without replaying the business call.

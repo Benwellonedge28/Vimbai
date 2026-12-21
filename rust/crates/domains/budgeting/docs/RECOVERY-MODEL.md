@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Pinned transaction-before-balance sequencing requires an explicit interrupted-write compatibility state. Recovery uses exact scoped owner reference to distinguish orphaned journal event from a complete committed state; balance equality alone is insufficient.
+
+## Proposed acceptance (NotRun)
+
+Record an appropriation transaction and interrupt before updating balance. After recovery, verify original key yields one qualified atomic outcome or one named repair blocker, never a second transaction sent from the same intent.

@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In the withholding tax assessment projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.
+**Proposed; NotRun.** Extend [F](../../../taxation/TAXATION-ACCEPTANCE-162.md#f) with this independently seeded, synthetic Audit assertion:
+
+A USD6 withholding observation has no matched remittance or application. Verify observation only; a receipt for another payer/payee cannot establish either omitted fact.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In the withholding tax assessment projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.

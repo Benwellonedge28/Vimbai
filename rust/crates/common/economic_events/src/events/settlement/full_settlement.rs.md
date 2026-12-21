@@ -1,0 +1,51 @@
+# Ownership
+
+This file owns the full settlement contract in Economic Events `events/settlement`. Planned Rust target: `src/events/settlement/full_settlement.rs`. See pinned [Economic Events design](../../../ECONOMIC-EVENTS-DESIGN.md) at pinned source line 618. This is not an implemented target at the pin.
+
+# Does not own
+
+This file does not own Accounting recognition, Ledger Core integrity, Ledger Services confirmation, platform Events transport, legal title, custody or movement of money, or operational procedures. Underlying sources remain governed by their respective owners.
+
+# Invariants
+
+Require zero qualified residual and all required independent applications. Every effect must preserve authoritative scope and source edition. Observation, acceptance, financial recognition, settlement and durable posting are distinct.
+
+Qualified zero residual and independently verified applications are both required before recording full settlement.
+
+# Integration
+
+```text
+Confirmed external settlement evidence
+   ↓
+full settlement
+   ↓
+Settlement descriptors
+```
+
+Use explicit approved inputs and preserve qualification and source identity separately. A message acknowledgement proves neither occurrence nor applied domain outcome.
+
+# Scalability
+
+No semantic limit is imposed on valid events/settlement records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin event/schema edition, scope and temporal basis. Order by qualified event source, component and original owner revision. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Minimize source retention and validate bounded inputs. These contracts observe business records only and cannot perform underlying operations.
+
+# Errors
+
+Use typed EvidenceMissing / WrongEvidenceKind / ScopeMismatch / IncompleteCoverage outcomes. Keep committed state and earlier qualified evidence unchanged when admission fails.
+
+# Serialization
+
+Version boundary fields `event_id`, `obligation_ref`, `leg_ref`, `amount`, `disposition`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): For USD22.50 of accepted obligations, a payment observation of USD22.50 without application is not full settlement. A qualified application for all USD22.50 in the matched original scope yields zero remaining.
+
+Shared acceptance context: See [D141-D](../../../ECONOMIC-EVENTS-ACCEPTANCE-141.md#d141-d) (NotRun). Vary qualification by independently supported quantities and owner receipt; notice or proposal cannot become completed or posted. Include one explicit violation of the file-level invariant and compare scoped outcomes.

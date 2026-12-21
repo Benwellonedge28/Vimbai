@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Exhausted scope quota causes zero owner calls.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Record reservation and execution separately. A reserved work unit is released exactly once on pre-dispatch cancellation and must not create an owner outcome; a later request must acquire its own reservation.
+
+## Proposed acceptance (NotRun)
+
+Admit one inert task under a one-slot budget, cancel before dispatch, then submit another. Slot counts are 1, 0, 1; canceled request has no owner invocation or result.

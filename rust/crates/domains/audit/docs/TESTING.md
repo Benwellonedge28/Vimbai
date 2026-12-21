@@ -25,3 +25,66 @@ If a durable effect may already exist, resolve its original operation and author
 Setup drops one evidence item and oracle catches fixture incompleteness before executing the approval assertion.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+---
+
+## Candidate 99: source-anchored implementation readiness
+
+# Ownership
+
+This file owns assurance verification and negative fixtures.
+
+# Does not own
+
+This file does not own independent Book access, external settlement or ledger effects outside its scope.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/audit/src/engagement.rs:267` (`pub fn audit_report(`): The engagement owner exposes a read-side audit report summary that counts finding states.
+
+Revision 54 source observation at 2187ba166dcc (blob 9b4ce254b6d4b203b5adb1a98e1a54052e630aaf): The design defines the Audit testing lane.
+Proposed protected behavior: Record exact run description and observed receipt, compare original and retry state, and distinguish missing owners or environment from a successful result.
+
+Reconciliation rule: Test summary provenance separately from sample and review outcome, including both explicit empty and unavailable evidence sets.
+
+# Integration
+
+```text
+authorized scoped source evidence
+   ↓
+assurance verification and negative fixtures
+   ↓
+qualified assurance and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on evidence units or historical editions. Charge explicit resource budgets.
+
+# Determinism
+
+Freeze versioned assumptions, scope, units and stable ordering.
+
+# Resource safety
+
+Use bounded Safe Rust and do not hold mutation locks while waiting for other owners.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Bind scoped identity, typed measure and unit where relevant, exact source cut, schema version and distinct owner-proven receipts.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Exercise two report fixtures with zero findings, first with known complete procedure population and second missing coverage evidence; results distinguish empty observed list from incomplete qualification.
+
+Proposed acceptance IDs ASX05, ASX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

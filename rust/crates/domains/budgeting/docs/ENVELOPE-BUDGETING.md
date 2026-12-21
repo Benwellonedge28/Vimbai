@@ -18,3 +18,66 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 102: source-anchored implementation readiness
+
+# Ownership
+
+This file owns scoped envelope limits.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/budgeting/src/budget_register.rs:35` (`pub struct Line {`): The budget register defines typed line records as an explicit part of its data model.
+
+Revision 55 source observation at 2187ba166dcc (blob 85fa94a99bd4a8fa667e867044049e39b9057882): The design identifies envelope budgeting explicitly.
+Proposed qualified behavior: Freeze an approved guard per envelope and purpose; enforce at commit with one total for consumed plus held; model no sweep of held commitments without authorization.
+
+Reconciliation rule: An envelope view preserves line identifier and exact planned allocation basis independently from observed expense and approval metadata.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+scoped envelope limits
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock envelope with two line IDs and equal planned amounts, only one with independently observed expense; display both plan amounts and separate actual coverage.
+
+Proposed acceptance IDs BPX02, BPX03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

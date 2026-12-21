@@ -18,3 +18,68 @@ Offline O1: two authorized synthetic replica generations with a common original 
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/platform/offline-sync/docs/subsystems/AUTHORITY_BINDING.md:8](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/offline-sync/docs/subsystems/AUTHORITY_BINDING.md#L8).
+
+Observed source: The pinned owner narrative states the quoted contract boundary. Existing bytes remain unchanged; archived requirements and proposed cases are design-only, not runtime proof.
+
+Required boundary: Original actor, device and Book scope remain distinct from current external qualification; transport status cannot infer current owner authority.
+
+**File-specific proposed acceptance (NotRun):** A toy operation submitted under D1 later revoked at D2 remains pending with generic refusal; no protected apply or scope disclosure. OF05/OF07 proposed NotRun.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns binding owner decisions to sync scope.
+
+## Does not own
+
+This file does not own independent stock, settlement or ledger effects outside its declared authority.
+
+## Invariants
+
+Revision 49 source observation at 2187ba166dcc (blob b0313cac5d05b9901e8b83d12ad34100254cd359): Authority binding has an explicit design separate from device transport.
+Proposed protected behavior: Bind tenant, Book, active membership, device, lease epoch and action before each protected effect.
+
+## Integration
+
+```text
+authorized scoped operation and replica evidence
+   ↓
+binding owner decisions to sync scope
+   ↓
+authorized Book and financial effect consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible queued operations, streams or replica revisions. Apply explicit bounded work budgets.
+
+## Determinism
+
+Freeze policy, source cut and exact ordering.
+
+## Resource safety
+
+Use bounded Safe Rust; never hold store locks during external I/O.
+
+## Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+## Serialization
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+## Testing
+
+Proposed acceptance IDs OF05, OF07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

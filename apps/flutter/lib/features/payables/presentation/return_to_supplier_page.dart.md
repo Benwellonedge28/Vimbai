@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+A supplier return submission has a distinct original-order link, financial return reference and stock/custody timeline. A manual vendor/order entry is not qualified until the owning service confirms the relationship; no return journal implies cash arrived.
+
+## Proposed acceptance (NotRun)
+
+Submit R4 with supplier A and an order not qualified for that supplier; capture an owner refusal and retain all fields with no confirmed return. After a valid credit receipt, show financial credit only and keep stock/cash confirmations absent until separately evidenced.

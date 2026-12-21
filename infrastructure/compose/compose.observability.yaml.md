@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-07-A: Metrics qualify only from allowed live targets and observed synthetic probe.
 - B108-07-B: Collector up with no trace export returns NotObserved for traces.
+
+
+## Implementation upgrade
+
+Declaring Collector, Prometheus and Grafana makes services available for configuration, not reachable or ready.
+
+## Proposed acceptance (NotRun)
+
+Render base plus observability with inert images; verify expected telemetry targets and mounts without contacting any target or reporting service health.

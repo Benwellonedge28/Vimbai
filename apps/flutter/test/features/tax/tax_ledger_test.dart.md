@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Display each fictional tax ledger's observed balance and qualified application as distinct evidence without making filing or legal assertions.
+
+## Proposed acceptance (NotRun)
+
+Test one account with exact USD90 due and USD30 observed but no verified application. Keep USD90 shown, display observation separately, and do not label filed, paid or accepted.

@@ -37,3 +37,119 @@ Advance clock and rotate; previous token denied and original outcome retained. R
 
 - B105-21-A: Previously expired session retains original deadline and reason.
 - B105-21-B: Originally unexpired reference remains archival, with no new active session from copying.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/platform/identity/src/session.rs:97](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/identity/src/session.rs#L97).
+
+Observed source: Pinned source declares session audit-event categories separate from session state and actual runtime outcome.
+
+Required boundary: Session audit report distinguishes historical event category, originally referenced session identity and independently supplied current validity. A recorded event does not reinstate session or grant access. Historical TA04/TA11 remain NotRun.
+
+**File-specific proposed acceptance (NotRun):** A fictional audit-summary record has expired/revoked-category marker and unknown present status; preserve historical record and unknown current authorization. No live session access or change.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/crates/platform/identity/src/session.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/identity/src/session.rs). Start at the pinned review anchor **const MICROS_PER_MINUTE**, line 12; an anchor is not a verified runtime effect.
+
+## Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+## Invariants
+
+Revision 74 source evidence: Pinned source rust/crates/platform/identity/src/session.rs (blob 70f9c11d6ffa02ad8438b25a28f34e837a110852): Session APIs expose open, validate, revoke, revoke_all and prune; the pinned master notes previous lifecycle and rotation support.
+
+Required behavior: Preserve existing session compatibility while qualified protected decisions bind current account status and revocation evidence.
+
+Revision 45 source observation at 2187ba166dcc (blob 70f9c11d6ffa02ad8438b25a28f34e837a110852): Module models absolute/idle lifetime and audit outcomes.
+
+Proposed protected behavior: Define authority time cutoff and preserve cause of revocation without keeping credential bytes in evidence.
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+## Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/platform/identity/src/session.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+## Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+## Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+## Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+## Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+## Serialization
+
+Keep scope, canonical effect digest, authority revision and proof type distinct. Exclude secrets and raw claims from evidence projections.
+
+Persist only required policy/actor references; do not encode raw credentials or infer scope from labels.
+
+## Testing
+
+Proposed acceptance IDs TA04, TA11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+IA74-02 (NotRun): An account is suspended while a legacy session is still within expiry. Expected: Qualified authorization rechecks current account/session evidence and blocks protected access; preserve legacy history. IA74-12 (NotRun): Policy or assignment changes after an effective permission projection was cached. Expected: Current protected request revalidates authoritative revisions and does not reuse old permit or assume no risk.
+
+
+---
+
+
+
+
+---
+
+## F1676 · rust/crates/platform/identity/src/session.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/identity/src/session.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/identity/src/session.rs.md)
+
+Source Git blob: 70f9c11d6ffa02ad8438b25a28f34e837a110852. Companion SHA-256: 5019e2dac8b1f445ca4cc8cea01686069fa16a34ab2b3cc1bf012222977adf3c.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/identity/Cargo.toml): vimbai_sso. Review type: source module. Static source verified; runtime NotRun.
+
+#### Review anchors
+
+- [const MICROS_PER_MINUTE, L12](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/identity/src/session.rs#L12)
+- [struct SessionPolicy, L15](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/identity/src/session.rs#L15)
+- [fn default, L30](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/identity/src/session.rs#L30)
+
+#### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.
+
+
+#### Revision 74: Identity and permission qualification
+
+Pinned source rust/crates/platform/identity/src/session.rs (blob 70f9c11d6ffa02ad8438b25a28f34e837a110852): Session APIs expose open, validate, revoke, revoke_all and prune; the pinned master notes previous lifecycle and rotation support.
+
+Proposed: Preserve existing session compatibility while qualified protected decisions bind current account status and revocation evidence.
+
+Acceptance: IA74-02 (NotRun): An account is suspended while a legacy session is still within expiry. Expected: Qualified authorization rechecks current account/session evidence and blocks protected access; preserve legacy history. IA74-12 (NotRun): Policy or assignment changes after an effective permission projection was cached. Expected: Current protected request revalidates authoritative revisions and does not reuse old permit or assume no risk.

@@ -1,0 +1,51 @@
+# Ownership
+
+This file owns the uninstall preparation contract for Local Runtime `installation`. The planned target `src/installation/uninstall_preparation.rs` appears in the [pinned master](../../LOCAL-RUNTIME-DESIGN.md) at source line 685.
+
+# Does not own
+
+This file does not own Book authority, domain effects, Accounting recognition, posting, cryptographic primitives or arbitrary remote execution.
+
+# Invariants
+
+Node start, ready dependencies and current writer authority are separate. First run cannot silently initialize over an existing Book or assume a full runtime profile. For uninstall preparation, carry installation data with immutable identity, effective scope and version. Evidence from each owner advances only its own outcome.
+
+Uninstall preparation may inventory retained application records but cannot label removal as completed.
+
+# Integration
+
+```text
+approved profile configuration and local runtime context
+   ↓
+uninstall preparation
+   ↓
+scoped ready state and API composition
+```
+
+Preserve original scoped source and exact evidence; observed, staged, reviewed, restored or applied, and independently posted are distinct.
+
+# Scalability
+
+No semantic limit is imposed on eligible uninstall preparation work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `ProfileUnsupported`, `StoreUnavailable`, `AuthorityUnverified`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `instance_id`, `profile_edition`, `activated_store_id`, `capability_ref`, `readiness_kind`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): A mock removal proposal lists two Books and one report; listing changes none of their records and says preparation only.
+
+Apply [L01](../../LOCAL-RUNTIME-ACCEPTANCE-176.md#l01) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

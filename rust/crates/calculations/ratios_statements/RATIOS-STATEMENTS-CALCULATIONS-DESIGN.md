@@ -336,3 +336,66 @@ Pinned source commit: `77fab4aae4704665ce848f2b9cacdaf500b8b285`. Repository con
 
 ## Status
 Ratios Statements 16/16 retrieved; total 159/179 (88.8%); 14/16 packages retrieved. Tax 11 and Tax Reporting 9 remain. OVL-059, 065, 069, 071, 073, 116, 148, 210 remain open; 0/300 closed. No Rust tests run; no repository edits.
+
+
+---
+
+## Candidate 103: source-anchored implementation readiness
+
+# Ownership
+
+This file owns pure statement/report transformations.
+
+# Does not own
+
+This file does not own independent Book access, external settlement or ledger effects outside its scope.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/ratios_statements/src/comparative.rs:15` (`pub struct PeriodData {`): The comparative calculation module uses a typed period-data record independently from computed comparison output.
+
+Revision 53 source observation at 2187ba166dcc (blob ffd1d7ef182e5a805d10caa0ea38add5b32aaee0): Crate includes multiple calculation, comparison and reporting views.
+Proposed protected behavior: Qualified interpretation requires pinned entity/group cuts, exact currencies, typed data quality and owner-specific publication status.
+
+Reconciliation rule: Record each comparison period identity and exact input reference independently; equal results do not qualify same source cuts.
+
+# Integration
+
+```text
+authorized dated ownership and financial evidence
+   ↓
+pure statement/report transformations
+   ↓
+qualified entity and group report consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible holders, group members or accounting editions. Charge explicit resource budgets.
+
+# Determinism
+
+Freeze versioned assumptions, scope, units and stable ordering.
+
+# Resource safety
+
+Use bounded Safe Rust and do not hold mutation locks while waiting for other owners.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Separate holder/control scope, precise decimal amount with currency, ownership revision, source cut and typed owner receipt.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Compare mock periods with equal values and different source dates; preserve both input references and no verified economic comparability absent compatible basis.
+
+Proposed acceptance IDs GCX05, GCX11, GCX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

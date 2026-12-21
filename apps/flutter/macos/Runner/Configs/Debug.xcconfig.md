@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Resolve the Debug Flutter include and common warnings independently so a missing warnings file is not dismissed as a successful configuration.
+
+## Proposed acceptance (NotRun)
+
+Inspect Xcode fixture settings for Debug and both declared includes. Omitting Warnings.xcconfig produces an unresolved include rather than inheriting an unrelated Release file.

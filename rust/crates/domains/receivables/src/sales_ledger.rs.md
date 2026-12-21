@@ -88,3 +88,62 @@ Carry obligation, debtor and Book IDs, applied/reversed exact values and currenc
 ### Testing
 
 **Proposed; NotRun.** USD 100 due plus USD 30 observed stays USD 100 due until applied, then USD 70. A confirmed USD 5 reversal restores USD 75 once. Two proposed reversals for the final USD 25 cannot both be accepted.
+
+
+## Candidate 120: future owner-local module boundary (design-only; NotRun)
+
+The live flat source `src/sales_ledger.rs` and its companion remain the sole active module. This preserves the proposed nested contract as an explicit future split, never an additional current module or runtime migration. Exact master path `rust/crates/domains/receivables/RECEIVABLES-DESIGN.md` line 834; direct owner-local child documentation verified: debtor_transaction.rs, transaction_identity.rs, transaction_reference.rs, movement_definition.rs, movement_registry.rs, movements/mod.rs, balances/mod.rs, projections/mod.rs. The migration is blocked until source, consumers and acceptance pass independently.
+
+Sales ledger reader retains original invoice, movement/reference identity and supplied committed status as distinct evidence, and does not interpret an imported receipt or staged request as proof of settlement.
+
+Proposed acceptance (NotRun): Two synthetic invoices I1 and I2 share total; a movement record references I1, a receipt only I2. Reader reports distinct records and original links without silently matching or changing either.
+
+Named existing case: `rust/crates/domains/receivables/RECEIVABLES-ACCEPTANCE-158.md#b` (NotRun).
+
+### Ownership
+
+This file owns the sales ledger module surface contract for Receivables `sales_ledger`. The planned target `src/sales_ledger/mod.rs` appears in the [pinned master](../RECEIVABLES-DESIGN.md) at source line 834.
+
+### Does not own
+
+This file does not own billing/issue authority, bank observations, provider settlement, Accounting recognition, Ledger posting, grants or external collection. It never moves money.
+
+### Invariants
+
+External receipt, approved application, balance movement and posting are independent. Conserve receipt as applied plus unapplied per currency; operations reference original allocation/credit on reversal. No duplicate application or forced cross-currency matching. Expose declared child interfaces: `balances/`, `debtor_transaction.rs`, `movement_definition.rs`, `movement_registry.rs`, `movements/`, `projections/`, `transaction_identity.rs`, `transaction_reference.rs`. Import is inert and cannot approve or move money. Keep the [existing flat module](sales_ledger.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+qualified receipts and approved allocation request
+   ↓
+sales ledger module surface
+   ↓
+receivables movement and independent Accounting intake
+```
+
+Preserve original scoped source and exact evidence; observation, external settlement, accepted allocation and durable posting are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible sales ledger module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `ReceiptUnverified`, `AlreadyApplied`, `AllocationExceedsBalance`, `OutcomeUnknown`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `ReceiptId`, `OpenItemId`, `AllocationId`, `SourceParty`, `Currency`, `Applied`, `Unapplied`, `Revision`, `OwnerReceipt`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [B](../RECEIVABLES-ACCEPTANCE-158.md#b) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

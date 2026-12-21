@@ -2759,3 +2759,18 @@ The Internationalisation crate shall enable Vimbai to communicate in the user's 
 Adding another language, dialect, writing system, numbering system or locale should ordinarily mean extending verified linguistic data rather than rewriting Vimbai.
 
 One Internationalisation foundation. Every supported language. Every supported culture. One authoritative financial engine. No duplication of financial authority.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/internationalisation/INTERNATIONALISATION-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/internationalisation/INTERNATIONALISATION-DESIGN.md#L15). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: A search-view text equivalence is not identity equality; preserve original sequences and logical order separately. See [I2](ACCEPTANCE-148.md#i2) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): I2: compare precomposed and decomposed synthetic accented label records; search equivalence may hold while the source byte strings and record IDs remain distinct.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev148: Internationalisation file-level readiness
+
+The mapped tree now has 546 colocated Rust companions. No source, manifest, dataset or workflow changed. [Acceptance cases](ACCEPTANCE-148.md) remain NotRun.

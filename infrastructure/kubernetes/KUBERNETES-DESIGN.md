@@ -3695,3 +3695,76 @@ It shall support deployments ranging from a small independently operated cluster
 Adding new domains should expand Vimbai's capabilities without requiring fundamental Kubernetes restructuring.
 
 Most importantly, infrastructure failures, workload replacements, scaling operations, software upgrades and cluster recovery must never weaken Vimbai's authoritative financial guarantees.
+
+
+---
+
+## Candidate 101: source-anchored implementation readiness
+
+# Ownership
+
+This file owns cluster composition and deployment evidence.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Observed pinned source `infrastructure/kubernetes/base/kustomization.yaml:12` (`kind: Kustomization`): The Kubernetes base configuration is explicitly a Kustomization with a resource inventory.
+
+Revision 50 source observation at 2187ba166dcc (blob 334658adcb71979db735d446d123787b0b16852d): Base uses external PostgreSQL under ADR-007; some deployment references are supplied by operators.
+Proposed readiness behavior: Delivery checks must examine rendered dependencies, image IDs and exact owner checks, not YAML syntax or pod readiness alone.
+
+Reconciliation rule: Preserve declared base resource identity and overlay edition separately from observed applied resources; static composition never proves deployment completed.
+
+# Integration
+
+```text
+qualified release inputs and intended environment
+   ↓
+cluster composition and deployment evidence
+   ↓
+operations and release evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible deployment profiles, versions or evidence. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Given mock base and overlay inventories with changed labels but no deployment receipt, report declarations and render qualification only, runtime deployment NotRun.
+
+Proposed acceptance IDs DR01, DR02, DR03, DR05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+## Revision 50: deployment and recovery qualification
+
+**Release identity.** Freeze commit, role-to-image digests and architecture, rendered overlays and dependency references, target identity, schema generation, storage capability and approval. A static check, build, deployment request, rollout status and owner-effect smoke readback are different phases. Set Pass only after exact evidence ran for that phase. Missing cluster config or unavailable backend is NotRun/Blocked, never a successful rollout. Workloads must resolve the operator-provided ServiceAccount, approved secret references and authorised database routes from the actual pod scope. Preserve ADR-007 and distinguish legacy Neo4j Compose from a qualified hosted profile. Do not execute a fallback database or leak credentials in diagnostics.
+
+**Operate.** Verify actual deployed digest and target namespaces for each rendered workload. Separate liveness, admission/readiness, worker store/lease compatibility, telemetry availability and financial proof. Use controlled synthetic health/read-only fixtures; external effect qualification needs separate scoped owner receipts. Bound queue growth and drain old writers before new epoch. Default-deny policies admit only approved routes, telemetry traces are redacted before export and obsolete dashboards cannot obscure missing signals. Explicitly track configuration generation and platform-specific/runtime prerequisites.
+
+**Recovery.** Take a consistent authorised backup, hash actual bytes and prove isolated reopen from manifest plus exact scoped ledger/control/outbox cuts and receipts. Measure recovered cut and elapsed recovery under declared failure model, not merely archive age or metadata. Keep recovered site read-only until operator approval and writer fences. Roll back code only if old writer preserves current schema and immutable committed effects. Otherwise retain authorised reads, keep old writer fenced and recover forward; never discard receipts or use rollback as compensation. DR01–DR12 are synthetic acceptance fixtures and no deployment or production data mutation is authorised by this design.

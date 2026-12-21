@@ -18,3 +18,66 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Price adoption changes the draft only; no stock issue, tax registration or ledger commitment is implied.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+---
+
+## Candidate 99: source-anchored implementation readiness
+
+# Ownership
+
+This file owns issuing versus posting and receivable control.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/invoicing/src/billing.rs:136` (`pub fn list_plans(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {`): Plan lookup belongs to the billing module and provides a separate operation from invoice documents.
+
+Revision 57 source observation at 2187ba166dcc (blob 8779422c9aadfc4eaed3fd04441f4e25e5c17aed): The design separates Invoicing ownership.
+Proposed qualified behavior: Invoicing owns commercial documents; balancing, open items, settlement, posting and reporting must keep their own decisions and projections.
+
+Reconciliation rule: Keep billing plan metadata and invoice edition records separate and do not allow a list of plans to confer issuance authority.
+
+# Integration
+
+```text
+authorized document, obligation or external payment evidence
+   ↓
+issuing versus posting and receivable control
+   ↓
+qualified issuing, application and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified documents, evidence items or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Read a plan edition with one priced item but no issued invoice reference; return plan metadata without creating or qualifying any invoice.
+
+Proposed acceptance IDs IRX01, IRX02 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

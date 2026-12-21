@@ -68,3 +68,62 @@ Fixed cost, contribution, exact scalar/rounded quantity and status.
 ### Testing
 
 **Proposed; NotRun.** USD80 fixed and 10 contribution →8 units; zero contribution is infeasible, not zero units.
+
+
+---
+
+## Candidate 110: planned canonical flat-root migration design
+
+# Ownership
+
+This file owns the cvp module surface contract for Costing `cvp`. Planned target `src/cvp/mod.rs` appears in the [pinned master](../COSTING-DESIGN.md) at source line 1937.
+
+Future planned module rust/crates/domains/costing/src/cvp/mod.rs represented here in the existing flat source companion; no parallel root or runtime migration. [Pinned master](../COSTING-DESIGN.md) line 1937.
+
+# Does not own
+
+This file does not own Common Money, the pure Cost Accounting formulas, Inventory movement authority, Accounting recognition, Ledger posting, settlement or Book/tenant grants.
+
+# Invariants
+
+No-feasible solution, undefined ratio, exact zero and missing evidence are distinct. Require comparable cost, mix, price and capacity assumptions. Never post a projected margin or present it as a verified realized result. Declare only these mapped child interfaces: `analysis/`, `contribution_profile.rs`, `cvp_assumptions.rs`, `cvp_model.rs`, `cvp_request.rs`, `cvp_result.rs`, `fixed_cost_reference.rs`, `multi_product/`, `scenarios/`, `variable_cost_reference.rs`. Registration does not execute work. The [current flat Rust module](cvp.rs) must remain the only root until an atomic layout migration. Implement children under it first; activating `src/cvp/mod.rs` alongside the flat root is invalid. Preserve all public exports and fixtures during any later move.
+
+Reconciliation rule: The flat CVP source remains active; planned facade separates scenario input revision, supplied analysis and missing result, without promoting forecast to actuals. Exact direct child designs: `analysis/mod.rs.md`, `contribution_profile.rs.md`, `cvp_assumptions.rs.md`, `cvp_model.rs.md`, `cvp_request.rs.md`, `cvp_result.rs.md`, `fixed_cost_reference.rs.md`, `multi_product/mod.rs.md`, `scenarios/mod.rs.md`, `variable_cost_reference.rs.md`.
+
+# Integration
+
+```text
+approved exact costs and scenario inputs
+   ↓
+cvp module surface
+   ↓
+decision review
+```
+
+Resolve existing owner evidence without guessing and record typed result/provenance before exposing output.
+
+# Scalability
+
+No semantic limit is imposed on legitimate cvp module surface inputs. Use admitted bounded work, deterministic continuations for large scopes, and explicit incomplete status when progress stops.
+
+# Determinism
+
+Pin tenant, Book, currency, method and source revisions before execution. Order equal candidates by stable scoped IDs; use an explicit, invariant-preserving tie rule for residuals rather than iteration order.
+
+# Resource safety
+
+Use safe Rust, checked exact arithmetic via owners, operational budgets and redacted evidence. Release write guards before remote lookups; cooperative cancellation must not discard committed effects.
+
+# Errors
+
+`UndefinedContribution`, `Infeasible`, `UnqualifiedScenario`, `BudgetExceeded` are typed where applicable. Never convert missing source, ambiguity, unknown commit or a resource ceiling into a verified zero or success.
+
+# Serialization
+
+Version `ScenarioId`, `AssumptionsRevision`, `CostBasis`, `Currency`, `SalesMix`, `Feasibility`, `Metrics`. Carry exact Money as an accepted lossless format and preserve explicit currency, measurements and nullable status. Distinguish absent, unknown, invalid and measured zero.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Fixture S2 predicted break-even with no actual; ten exact child contracts, preserve forecast label and no actual mutation.
+
+Use [L](../COSTING-ACCEPTANCE-149.md#l) and the invariant above. Assert the exact source identity and result and verify no unintended business writes; **NotRun** for this planned module.

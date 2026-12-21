@@ -44,4 +44,8 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** At Rev176 R, verify the exact contribution accuracy evidence and independent status. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal.
+**Proposed; NotRun.** Extend [P02](../../../pensions/PENSIONS-ACCEPTANCE-164.md#p02) with this independently seeded, synthetic Audit assertion:
+
+An independently accepted USD80 fund receipt against USD100 deducted leaves USD20 unmatched. Match exact member and cut once, refusing another member's equal receipt.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.

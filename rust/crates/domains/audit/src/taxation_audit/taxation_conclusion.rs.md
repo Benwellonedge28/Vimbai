@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In the taxation conclusion projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.
+**Proposed; NotRun.** Extend [H](../../../taxation/TAXATION-ACCEPTANCE-162.md#h) with this independently seeded, synthetic Audit assertion:
+
+One mandatory procedure is qualified and another's population unavailable. Report incomplete and enumerate the uncovered item; no overall pass from absence of an exception.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In the taxation conclusion projection verify: Maintain the source owner’s lifecycle distinctions. No owner state changes when inspecting the result.

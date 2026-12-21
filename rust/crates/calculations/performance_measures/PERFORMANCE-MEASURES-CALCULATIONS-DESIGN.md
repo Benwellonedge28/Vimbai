@@ -308,3 +308,66 @@ Pinned source commit: 77fab4aae4704665ce848f2b9cacdaf500b8b285. Repository conte
 | tests.rs | 82fca7b88f2332549a67ad10b495ecbd999680b9 | Preserve tests; detailed test review and execution pending. |
 
 Fixtures: opening 100 x 10 plus purchase 100 x 14, sale 120: FIFO cost 1280 closing 1120; weighted average cost 1440 closing 960; both conserve 2400. Three equally weighted perspective scores 90,80,70 yield 80, not 60. Missing cost differs from zero cost. No recognition, posting or policy in Calculations. Inventory costing remains protected pending canonical API and consumer equivalence; no deletion authorised. OVL-065,066,069,073,079,080,116,210 remain open. Performance Measures 8/8; overall 143/179; 0/300 findings closed. No Rust tests or repository edits.
+
+
+---
+
+## Candidate 103: source-anchored implementation readiness
+
+# Ownership
+
+This file owns performance measurement policies.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/performance_measures/src/inventory.rs:108` (`pub struct ValuationResult {`): The inventory calculation module declares valuation result separately from request and input purchase/sale records.
+
+Revision 55 source observation at 2187ba166dcc (blob 3f40ab2fecb4d706af972ea2b7924170b1bffeda): The crate describes scorecard, profit, FX, controls and valuation as calculations.
+Proposed qualified behavior: Label analytical outputs, basis and source versions; neither control score nor simulated profit advances an operative state.
+
+Reconciliation rule: Retain inventory quantity basis, method identifier and source record cut with result metadata; calculation cannot establish physical inventory or posted valuation.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+performance measurement policies
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Compare two mock valuation results with equal amounts but different lot references; preserve distinct provenance and no stock acceptance or posting qualification.
+
+Proposed acceptance IDs BPX09, BPX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

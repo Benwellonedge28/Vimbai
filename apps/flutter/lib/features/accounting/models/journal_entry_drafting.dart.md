@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-26-A: KeepAsDraft serializes old token without post
 - B107-26-B: Post intent with lost response remains unresolved until exact receipt
+
+
+## Implementation upgrade
+
+The drafting helper owns mapping intent to legacy status only: changing from keepAsDraft to post may change status but must retain the supplied ID, date, line amounts, source module and normalized reference. Null returned status remains a held draft for compatibility, without inferring the engine committed anything.
+
+## Proposed acceptance (NotRun)
+
+Call buildJournalEntry twice with identical ID J1, date and two exact balanced lines, changing only intent. Compare encodings: status draft versus posted is the only changed field, and whitespace-only reference has no nonempty token. Decode a server payload with null status; isHeldAsDraft is true and no transport/cache/ledger receipt is produced by the helper.

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Preserve automatic-versus-selected rule provenance when recalculating on a changed form; the same explicit discount must not be represented both as rule output and as user-entered fixed amount.
+
+## Proposed acceptance (NotRun)
+
+After the source-tested Loyalty selection sends discount_rules, switch to fixed 100 and revise the subtotal; assert one exact discount_amount and no stale rule array, then switch back and confirm the fixed field is absent.

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Separate whole-run aggregate and individually qualified payslip coverage; partial per-person fetch cannot silently produce a complete payroll result.
+
+## Proposed acceptance (NotRun)
+
+Use source two-person run with net 9550.00; return Tendai 6200.00 and a controlled missing Rudo detail. Preserve run net and people count but disclose incomplete payslips and no payment/settlement assertion.

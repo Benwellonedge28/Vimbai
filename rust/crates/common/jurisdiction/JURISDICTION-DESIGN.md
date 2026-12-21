@@ -2524,3 +2524,18 @@ Jurisdiction shall be one of Vimbai's foundational reference infrastructures, en
 The proposed package name, directory hierarchy, identity contracts, registry model and dependency boundaries are architectural decisions introduced in this design. They are not claims that these implementations already exist.
 
 The ultimate objective is for `vimbai_jurisdiction` to provide universal jurisdictional reference infrastructure across every documented geographical, legal, regulatory, economic and historical environment, without duplicating Taxation, Compliance, Currency, Accounting, Security, Tenancy or Ledger Core.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/jurisdiction/JURISDICTION-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/jurisdiction/JURISDICTION-DESIGN.md#L2526). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: A literal territory code requires its reference register and edition, never an inferred legal outcome. See [J1](ACCEPTANCE-148.md#j1) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): J1: code 012 appears under synthetic registers A and B; unqualified query returns ambiguity and a qualified query retains the leading zero and explicitly selected edition.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev148: Jurisdiction file-level readiness
+
+The mapped tree now has 508 colocated Rust companions. No source, manifest, dataset or workflow changed. [Acceptance cases](ACCEPTANCE-148.md) remain NotRun.

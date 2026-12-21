@@ -3282,3 +3282,91 @@ Preserve existing owners, compatibility obligations and published interfaces. Tr
 See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
 
 **Batch 042 reconciliation.** Added 68 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Platform Identity proves principal/admission evidence, not legal party, tenant membership, grant or financial entitlement. Maintain legacy capability boundaries until a versioned migration qualifies. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/platform/identity/PLATFORM-IDENTITY-DESIGN.md:185](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/identity/PLATFORM-IDENTITY-DESIGN.md#L185).
+
+Observed source: Pinned master distinguishes verified economic relationships from platform access.
+
+Required boundary: A platform identity status, an economic-subject relationship descriptor and a separately qualified current Book-scope decision have independent owner references and editions. Missing matching Book evidence prevents protected handoff; archive IA74 tests remain proposed, no actual credential processing or access change.
+
+**File-specific proposed acceptance (NotRun):** Two synthetic principal descriptors share a display label; one has economic relationship observation but the owner-supplied Book-scope result is absent. The relationship remains recorded and the protected action blocked, no account/session/financial state change.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns platform authentication ownership.
+
+## Does not own
+
+This file does not own durable journal effects, external payments or unrelated scope grants.
+
+## Invariants
+
+Revision 74 source evidence: Pinned source rust/crates/platform/identity/PLATFORM-IDENTITY-DESIGN.md (blob 654aeb960978125dbedeb00ce7b143cac72e8053): The pinned design separates current session authority, authentication facts and account recovery from economic identity and Books decryption.
+
+Required behavior: Strongly type current status and outcome, avoiding inferred grants from an authenticated account, known role or archived credential.
+
+Revision 45 source observation at 2187ba166dcc (blob 654aeb960978125dbedeb00ce7b143cac72e8053): Contains platform-specific identity design separate from domain identity.
+Proposed protected behavior: Separate factor enrollment, active session and recovery proof; restrict recovery from granting business write permissions.
+
+## Integration
+
+```text
+verified scoped authority evidence
+   ↓
+platform authentication ownership
+   ↓
+authorized effect and evidence owners
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible scopes, grants or evidence history. Apply bounded work budgets.
+
+## Determinism
+
+Pin immutable revisions and deterministic decision inputs.
+
+## Resource safety
+
+Use bounded Safe Rust work; never log credentials or wait on remote dependencies under write locks.
+
+## Errors
+
+Distinguish denied, incomplete, stale, unavailable and unknown effect.
+
+## Serialization
+
+Keep scope, canonical effect digest, authority revision and proof type distinct. Exclude secrets and raw claims from evidence projections.
+
+## Testing
+
+Proposed acceptance IDs TA11, TA12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+IA74-01 (NotRun): An account recovery operation is interrupted after the owner consumes its validated proof. Expected: Original scoped operation returns its recorded result or stays unresolved. No second effect or restoration of unrelated access. IA74-02 (NotRun): An account is suspended while a legacy session is still within expiry. Expected: Qualified authorization rechecks current account/session evidence and blocks protected access; preserve legacy history. IA74-04 (NotRun): An economic representative is verified but has no Book permission. Expected: The relationship is recorded; protected operations still require current Tenancy, Access Control and Security evidence.
+
+
+---
+
+
+
+
+#### Revision 74: Identity and permission qualification
+
+Pinned source rust/crates/platform/identity/PLATFORM-IDENTITY-DESIGN.md (blob 654aeb960978125dbedeb00ce7b143cac72e8053): The pinned design separates current session authority, authentication facts and account recovery from economic identity and Books decryption.
+
+Proposed: Strongly type current status and outcome, avoiding inferred grants from an authenticated account, known role or archived credential.
+
+Acceptance: IA74-01 (NotRun): An account recovery operation is interrupted after the owner consumes its validated proof. Expected: Original scoped operation returns its recorded result or stays unresolved. No second effect or restoration of unrelated access. IA74-02 (NotRun): An account is suspended while a legacy session is still within expiry. Expected: Qualified authorization rechecks current account/session evidence and blocks protected access; preserve legacy history. IA74-04 (NotRun): An economic representative is verified but has no Book permission. Expected: The relationship is recorded; protected operations still require current Tenancy, Access Control and Security evidence.
+
+#### Revision 74: Scoped identity, session and recovery outcome
+
+Keep (issuer, namespace, principal_id, credential_reference, session_reference, account_revision, policy_revision, authentication_cut) distinct from the separately qualified economic subject, tenant membership and permission. Authentication evidence describes facts, not a resource grant. A current protected decision checks account and session validity, explicit revocation, evidence freshness and final Security enforcement even where old credentials have remaining lifetime.
+
+Use a stable scoped recovery operation and durable owner outcome. Separate validated proof, proof consumed, credentials changed, authenticated session established and unrelated Book/key recovery. If an operation's reply disappears, reconcile authoritative state by that original identity without consuming proof again. Keep older evidence scoped for authorised history; neither restored snapshot nor reusable credential material grants privileges. Bind external linking to verified exact issuer/subject relationships; display equality cannot choose or merge identities.

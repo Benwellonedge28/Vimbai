@@ -13,3 +13,97 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md).
+
+
+---
+
+## Candidate 101: source-anchored implementation readiness
+
+# Ownership
+
+This file owns the stated deployment or operator artifact and its declared inputs in [`infrastructure/monitoring/grafana/dashboards/vimbai-overview.json`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/infrastructure/monitoring/grafana/dashboards/vimbai-overview.json). Start at the pinned review anchor **first non-blank line; semantic anchor review needed**, line 1; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own release approval, data ownership, or backend durability proof.
+
+# Invariants
+
+Observed pinned source `infrastructure/monitoring/grafana/dashboards/vimbai-overview.json:8` (`"title": "Request Rate (req/s)",`): The hyphenated dashboard definition declares a request-rate panel with a unit label.
+
+Revision 50 source observation at 2187ba166dcc (blob c59e579cde01b4aa5ba7968425e5da3ddc8ddb4c): An alternate overview path coexists in source.
+
+Proposed readiness behavior: Bind imported dashboard UID and version; unknown selected path unresolved until actual deployed readback.
+
+Separate accepted input, owner result and projected status; keep existing reader/adapter compatibility. File-specific preservation: Verify rendered resources, workload identity and approval for the exact deployment; render is not rollout.
+
+Reconciliation rule: Preserve declared metric name, display unit and independent observation window; an empty response cannot be interpreted as a measured zero request rate.
+
+# Integration
+
+```text
+provider input or owner evidence
+   ↓
+infrastructure/monitoring/grafana/dashboards/vimbai-overview.json
+   ↓
+qualified view or downstream adapter
+```
+
+# Scalability
+
+No semantic limit is imposed on provider result size or supported workload cardinality by this design. Existing limits remain visible compatibility behavior; meter window, output, and retry work explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Pin artifact, environment, configuration and precedence. Do not assume timing or completion order.
+
+# Resource safety
+
+Bound bounded rollout/restore work and retained history; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Distinguish unavailable provider, unsupported shape, incomplete data and an explicit refusal.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+Preserve native manifest or command format, opaque IDs and exact artifact digest.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Render mock request-rate panel with absent sample and another with explicit sample zero; first unavailable, second observed zero with its window.
+
+Proposed acceptance IDs DR03, DR09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Verify plan/apply separation and a safe stop when compatibility evidence is unavailable. Compare unchanged legacy output with an unavailable provider or incomplete cut; verify no false success. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+# F0430 · infrastructure/monitoring/grafana/dashboards/vimbai-overview.json
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/infrastructure/monitoring/grafana/dashboards/vimbai-overview.json) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/infrastructure/monitoring/grafana/dashboards/vimbai-overview.json.md)
+
+Source Git blob: c59e579cde01b4aa5ba7968425e5da3ddc8ddb4c. Companion SHA-256: 69e73a005bff494a5c3facad6311dc1d2637ee68937f711c49757ca5c06df0e0.
+
+Review type: deployment artifact. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [first non-blank line; semantic anchor review needed, L1](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/infrastructure/monitoring/grafana/dashboards/vimbai-overview.json#L1)
+
+### Implementation boundary
+
+**Preserve:** Verify rendered resources, workload identity and approval for the exact deployment; render is not rollout.
+
+**View and provider compatibility:** Treat the descriptor/alias as a view or routing hint, not authority. Exercise unchanged legacy route, hidden unsupported action, current authorized scope and wrong-profile denial.
+
+**Evidence required:** Compare effective resources, identity, rollout/rollback and verified image/config digest in an isolated target. A manifest render is not deployment evidence.
+
+[Shared Books contract](../../../../rust/crates/platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

@@ -68,3 +68,63 @@ Forecast/revision, period and dimension IDs, exact actual/baseline/difference, n
 ### Testing
 
 **Proposed; NotRun.** USD 0 approved baseline and USD 15 verified actual gives USD 15 absolute variance and undefined relative variance. An additional USD 5 local entry cannot change that verified result.
+
+
+---
+
+## Candidate 109: planned canonical flat-root migration design
+
+# Ownership
+
+This file owns the rolling forecast module surface contract for Budgeting `rolling_forecast`. The planned target `src/rolling_forecast/mod.rs` appears in the [pinned master](../BUDGETING-DESIGN.md) at source line 1824.
+
+The future planned module rust/crates/domains/budgeting/src/rolling_forecast/mod.rs is represented here in the existing source companion; no parallel root is introduced. Exact pinned master [placement](../BUDGETING-DESIGN.md) line 1824.
+
+# Does not own
+
+This file does not own statutory mandates, Accounting recognition, Ledger posting, Treasury settlement, source records, grants or reusable mathematical formulas.
+
+# Invariants
+
+Delegate reusable math to Calculations/Statistics/Actuarial. Do not run arbitrary executable expressions. Preserve scenario edition, uncertainty and freeze as-of cutoff; no future data in backtests or fabricated confidence. Plans and forecasts never become actuals. Expose declared child interfaces: `actual_incorporation.rs`, `forecast_baseline_comparison.rs`, `incremental_forecast_refresh.rs`, `period_append.rs`, `period_expiry.rs`, `remaining_period_projection.rs`, `rolling_forecast.rs`, `rolling_forecast_definition.rs`, `rolling_forecast_evidence.rs`, `rolling_forecast_history.rs`, `rolling_frequency.rs`, `rolling_horizon.rs`, `rolling_period.rs`, `rolling_policy.rs`. Importing them does not authorize a mutation. Keep the [existing flat module](rolling_forecast.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+Reconciliation rule: Preserve forecast edition and explicit as-of cut in historical summaries, separating projected records from supplied observed results. Existing flat module remains sole implementation root until reviewed atomic cutover with stable public names and response semantics. Direct child designs (not source): [actual_incorporation.rs.md](rolling_forecast/actual_incorporation.rs.md), [forecast_baseline_comparison.rs.md](rolling_forecast/forecast_baseline_comparison.rs.md), [incremental_forecast_refresh.rs.md](rolling_forecast/incremental_forecast_refresh.rs.md), [period_append.rs.md](rolling_forecast/period_append.rs.md), [period_expiry.rs.md](rolling_forecast/period_expiry.rs.md), [remaining_period_projection.rs.md](rolling_forecast/remaining_period_projection.rs.md), [rolling_forecast.rs.md](rolling_forecast/rolling_forecast.rs.md), [rolling_forecast_definition.rs.md](rolling_forecast/rolling_forecast_definition.rs.md), [rolling_forecast_evidence.rs.md](rolling_forecast/rolling_forecast_evidence.rs.md), [rolling_forecast_history.rs.md](rolling_forecast/rolling_forecast_history.rs.md), [rolling_frequency.rs.md](rolling_forecast/rolling_frequency.rs.md), [rolling_horizon.rs.md](rolling_forecast/rolling_horizon.rs.md), [rolling_period.rs.md](rolling_forecast/rolling_period.rs.md), [rolling_policy.rs.md](rolling_forecast/rolling_policy.rs.md).
+
+# Integration
+
+```text
+approved scenario inputs and pure calculation owners
+   ↓
+rolling forecast module surface
+   ↓
+budget projections and decision review
+```
+
+Require qualified scope, current independent authority and owner evidence; report source outcomes without conflating budget, recognition and posting.
+
+# Scalability
+
+No semantic limit is imposed on eligible rolling forecast module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `Infeasible`, `CycleDetected`, `IntervalUnavailable`, `UnqualifiedActual`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `ScenarioId`, `InputSnapshot`, `AssumptionEdition`, `ModelEdition`, `Cutoff`, `Interval`, `ResultKind`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Forecast F1 cut C1 remains historical when F2 cut C2 arrives; observed result absent. Verify flat/planned response descriptors preserve F1/C1 and F2/C2 separately and observed result missing, with no budget/ledger effect.
+
+
+Apply [E](../BUDGETING-ACCEPTANCE-154.md#e) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

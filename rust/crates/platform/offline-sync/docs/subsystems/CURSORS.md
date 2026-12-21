@@ -18,3 +18,62 @@ Offline O1: two authorized synthetic replica generations with a common original 
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns scoped continuation tokens.
+
+# Does not own
+
+This file does not own independent stock, settlement or ledger effects outside its declared authority.
+
+# Invariants
+
+Revision 49 source observation at 2187ba166dcc (blob b17f6d25eed0b0d907040598078d5af69f5c4d7a): Cursor design is separate from pull implementation.
+Proposed protected behavior: Bind scope, permission epoch, stream cut and last durable sequence; reject expired cursor rather than starting elsewhere silently.
+
+Observed pinned source `rust/crates/platform/offline-sync/src/sync.rs:834` (`"book_seq": book_seq(graph, book_id),`): Pull output exposes the current Book sequence separately from the limited list of returned entries.
+
+Reconciliation rule: An observed cursor page distinguishes last returned sequence and reported source high-water; the cursor cannot skip unseen administrative rows.
+
+# Integration
+
+```text
+authorized scoped operation and replica evidence
+   ↓
+scoped continuation tokens
+   ↓
+authorized Book and financial effect consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible queued operations, streams or replica revisions. Apply explicit bounded work budgets.
+
+# Determinism
+
+Freeze policy, source cut and exact ordering.
+
+# Resource safety
+
+Use bounded Safe Rust; never hold store locks during external I/O.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): For source high-water 10 and page ending at 6, show last returned 6, high-water 10 and incomplete 7–10 coverage; no source changes occur.
+
+Proposed acceptance IDs OF07, OF10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

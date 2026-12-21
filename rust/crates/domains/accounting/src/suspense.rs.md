@@ -68,3 +68,64 @@ Item and approved destination IDs, original effect, exact cleared and residual M
 ### Testing
 
 **Proposed; NotRun.** USD 100 item and USD 60 authorized clear remain USD 100 until posting verification, then USD 40. Replay cannot clear twice; another same-date item is independent.
+
+
+---
+
+## Candidate 111: planned canonical flat-root migration design
+
+# Ownership
+
+This file owns the planned `src/suspense/mod.rs` responsibility in the [Accounting design](../ACCOUNTING-DESIGN.md). Separate discrepancy observation, suspense posting, investigation, clearance and viewing of residual.
+
+The Rust file is not present at the pinned baseline. [Current suspense.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/accounting/src/suspense.rs): The current clear route checks period and target account, then posts a pair of lines. Its default reference uses date, account and amount; qualified clearance also needs the underlying unresolved item identity.
+
+Future planned module rust/crates/domains/accounting/src/suspense/mod.rs represented here in existing flat source companion; no parallel root or runtime migration. [Pinned master](../ACCOUNTING-DESIGN.md) line 1453.
+
+# Does not own
+
+This file does not own authoritative ledger posting, receipts, exact-money primitives, domain evidence origination, policy publication, external payments, or user authorization.
+
+# Invariants
+
+Separate discrepancy observation, suspense posting, investigation, clearance and viewing of residual. Inputs carry the relevant `InvestigationId, EffectId, AccountId, ApprovalRevision, Money` in an authorized Book scope. Evaluate scope and the exact source revision before changing local workflow state. Expose qualified output and unresolved evidence separately. Preserve existing route and source IDs through cutover.
+
+Reconciliation rule: Suspense facade composes unresolved facts, candidate explanation and verified clearance as distinct typed records. Exact direct child designs: `classification.rs.md`, `clearance.rs.md`, `investigation.rs.md`, `recognition.rs.md`, `reporting.rs.md`, `unresolved_items.rs.md`.
+
+# Integration
+
+```text
+Verified unresolved balance and linked clearance approval
+   ↓
+Accounting suspense/mod
+   ↓
+Suspense position or accounting intent
+```
+
+For a posting path, prepare or recover the original Ledger Services effect. Read-only paths never submit effects.
+
+# Scalability
+
+No semantic limit is imposed on in-scope history. Stream or page on a stable evidence cut using configurable resource budgets; a partial or truncated population is never complete.
+
+# Determinism
+
+Use supplied cutoff and policy revision with stable scoped identities for ordering and replay. Reject alias collisions and ambiguous evidence instead of resolving them by input order.
+
+# Resource safety
+
+Use safe Rust, bounded per-page state and resumable cursors. Preserve durable checkpoints and reconcile ambiguous submit results by original identity before any retry.
+
+# Errors
+
+Distinguish: Unknown original residual, excessive clearing or stale approval. Reject invalid or unauthorized inputs before side effects; classify missing evidence as pending rather than false or zero. Do not report an unknown commit as rejected.
+
+# Serialization
+
+Version the applicable `InvestigationId, EffectId, AccountId, ApprovalRevision, Money` envelope; use Common exact-money encoding and explicit currency on every amount. Preserve absent, unknown and zero separately and maintain existing wire keys until an approved compatibility migration.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic USD50 open and observed partial clearance USD20 retain USD30 unresolved and original cut intact.
+
+Run [ACC105-13](../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-13) plus a module-specific test for the following rule: Separate discrepancy observation, suspense posting, investigation, clearance and viewing of residual. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.

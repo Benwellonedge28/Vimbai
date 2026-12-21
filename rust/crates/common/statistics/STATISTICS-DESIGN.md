@@ -3573,3 +3573,12 @@ It shall enable Vimbai to become mathematically sophisticated without requiring 
 It shall support an individual analysing household expenditure on an offline mobile device and international institutions analysing billions of economic observations through the same authoritative mathematical foundation.
 
 One statistical engine. One authoritative implementation per mathematical operation. Universal quantitative analysis. Explicit uncertainty. Reproducible results. Safe Rust. Offline-first operation. No duplicated Actuarial. No duplicated Financial Mathematics. No duplicated Accounting. No duplicated Ledger Core.
+
+
+## Implementation upgrade
+
+Keep the existing Common standard-normal entry points and their backend/edition visible to legacy consumers; Statistics contracts may qualify a separate business-statistics result only after unit, support, tolerance and exact input provenance checks. The presence of mapped companion paths or a passing Common baseline fixture cannot establish proposed Statistics acceptance.
+
+## Proposed acceptance (NotRun)
+
+Use the pinned existing Common checks for CDF at zero and saturation, PDF reference height and put-call parity as compatibility observations only. Separately evaluate proposed D146-H with an unsupported or mismatched domain/unit in the new interface; it must not silently fall back to a qualified Common value. Proposed Statistics behavior remains NotRun.

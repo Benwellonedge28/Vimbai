@@ -68,3 +68,65 @@ Opaque subject/request references, state and applicable hold/owner receipt metad
 ### Testing
 
 **Proposed; NotRun.** Deleting a request record alone leaves disposition unverified. A held request stays pending and suppresses new ordinary disclosure when already revoked; clearing hold still requires owner evidence.
+
+
+## Canonical future module surface reconciliation (NotRun)
+
+Planned companion `rust/crates/domains/compliance/src/privacy/mod.rs.md` is reconciled into this existing flat module companion; the pinned active source remains the sole module root. Exact planned child design contracts: `breaches/mod.rs.md`, `consent/mod.rs.md`, `data_subjects/mod.rs.md`, `impact_assessments/mod.rs.md`, `privacy_compliance_assessment.rs.md`, `privacy_jurisdiction.rs.md`, `privacy_profile.rs.md`, `privacy_requirement.rs.md`, `processing/mod.rs.md`, `retention/mod.rs.md`, `rights/mod.rs.md`, `transfers/mod.rs.md`. Preserve privacy request metadata and hold evidence while keeping qualified owner execution external. No nested root is created; no implementation or compatibility migration is performed.
+
+### Preserved archived future design (NotRun)
+
+### Ownership
+
+This file owns the privacy module surface contract for Compliance `privacy`. The planned target `src/privacy/mod.rs` appears in the [pinned master](../COMPLIANCE-DESIGN.md) at source line 1410.
+
+### Does not own
+
+This file does not own law, regulator action, independent Audit assurance, offensive security activity, financial decisions, Accounting or Ledger effects, or Access Control permissions.
+
+### Invariants
+
+Separate request received, identity/authority verified, approved processing and complete owner execution. Consent withdrawn persists as history; retention hold and audience checks independently gate disposition. Avoid exposing subject existence or data. No external notices or deletion in fixtures. Expose mapped local interfaces: `breaches/`, `consent/`, `data_subjects/`, `impact_assessments/`, `privacy_compliance_assessment.rs`, `privacy_jurisdiction.rs`, `privacy_profile.rs`, `privacy_requirement.rs`, `processing/`, `retention/`, `rights/`, `transfers/`. Importing them does not activate policy or perform an external action. Keep the [existing flat module](privacy.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+authorized privacy case and source-system receipts
+   ↓
+privacy module surface
+   ↓
+reviewed subject rights and disclosure control
+```
+
+Preserve original scoped source and exact evidence; approved policy, observed evidence, regulatory acceptance, payment and posted effects are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible privacy module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `AuthorityMissing`, `RetentionHeld`, `OutcomeUnknown`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `RequestId`, `SubjectRef`, `Scope`, `Purpose`, `GrantRef`, `HoldRef`, `OwnerReceipt`, `Outcome`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [N](../COMPLIANCE-ACCEPTANCE-162.md#n) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+### File-specific proposed acceptance (NotRun)
+
+Toy request R1 has approved preparation and a retention hold but no completion receipt; retain Held status and original consent history without deleting or disclosing data.
+
+Original acceptance trace: `rust/crates/domains/compliance/COMPLIANCE-ACCEPTANCE-162.md#n`.

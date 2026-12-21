@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Represent extraction value, field evidence and processing state independently; an extracted numeric zero is not a missing unreadable field or confirmed record.
+
+## Proposed acceptance (NotRun)
+
+Decode a task with one exact zero field and another explicitly unavailable field. Review shows zero for the former and missing for the latter; task remains unqualified for posting.

@@ -2085,3 +2085,88 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 056 implementation handoff reconciliation.** Recheck current scoped authority on admission; offline roles and previously issued decisions are not durable budget capacity. See [operation contracts](../../../../review/BATCH-056-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-056-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 044 implementation handoff reconciliation.** An eligible current signed receipt establishes an owning outcome, not that every actor may view it. Recheck exact action scope and field release separately from qualified device/adoption state. See [operation contracts](../../../../review/BATCH-044-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-044-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+
+---
+
+## Candidate 101: source-anchored implementation readiness
+
+# Ownership
+
+This file owns role and attribute grant evaluation.
+
+# Does not own
+
+This file does not own durable journal effects, external payments or unrelated scope grants.
+
+# Invariants
+
+Observed pinned source `rust/crates/platform/access-control/rbac/src/lib.rs:16` (`pub mod role;`): Existing role-access library declares role definitions independently from assignments and store modules.
+
+Revision 74 source evidence: Pinned source rust/crates/platform/access-control/ACCESS-CONTROL-DESIGN.md (blob 06f06ecde6dd5876c8ed156ad322125b439cf7aa): The pinned master scopes RBAC and ABAC separately and makes authorization composition conditional on existing Security authority.
+
+Required behavior: Keep permission evidence, required obligations and final protective enforcement distinct. No competing authorization crate is designed in this batch.
+
+Revision 45 source observation at 2187ba166dcc (blob 06f06ecde6dd5876c8ed156ad322125b439cf7aa): Compiled RBAC and ABAC are separate components.
+Proposed protected behavior: Use grants, evaluated conditions and fulfilled obligations as independent authoritative facts, and report unresolved conditions without dispatch.
+
+Reconciliation rule: Master design keeps role catalog metadata, attribute rules and supplied decisions distinct; a role descriptor is not independent proof of permission for a document.
+
+# Integration
+
+```text
+verified scoped authority evidence
+   ↓
+role and attribute grant evaluation
+   ↓
+authorized effect and evidence owners
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible scopes, grants or evidence history. Apply bounded work budgets.
+
+# Determinism
+
+Pin immutable revisions and deterministic decision inputs.
+
+# Resource safety
+
+Use bounded Safe Rust work; never log credentials or wait on remote dependencies under write locks.
+
+# Errors
+
+Distinguish denied, incomplete, stale, unavailable and unknown effect.
+
+# Serialization
+
+Keep scope, canonical effect digest, authority revision and proof type distinct. Exclude secrets and raw claims from evidence projections.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic role R and recorded deny D reference the same document; administrative overview retains both and reports denial without equating role existence and access.
+
+Proposed acceptance IDs TA04, TA05, TA08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+IA74-06 (NotRun): One user has an inherited grant and an explicit applicable scoped deny. Expected: Deny wins with scoped explanation. A separate policy or scope not applicable to this action must not be repurposed. IA74-07 (NotRun): A new sensitive action is registered next to a historic wildcard permission. Expected: Existing grants cannot expand to it until an explicit qualified compatibility policy is approved. IA74-09 (NotRun): Evaluation includes supported false, absent, stale, wrong-type and non-authoritative attributes. Expected: Keep states distinct; unresolved mandatory conditions cannot result in executable permission. IA74-10 (NotRun): Conditional rule returns compatibility allowed and an unsatisfied approval obligation. Expected: Keep existing response shape; qualified dispatch stays pending until satisfied current obligation and final Security decision.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+### Revision 74: Identity and permission qualification
+
+Pinned source rust/crates/platform/access-control/ACCESS-CONTROL-DESIGN.md (blob 06f06ecde6dd5876c8ed156ad322125b439cf7aa): The pinned master scopes RBAC and ABAC separately and makes authorization composition conditional on existing Security authority.
+
+Proposed: Keep permission evidence, required obligations and final protective enforcement distinct. No competing authorization crate is designed in this batch.
+
+Acceptance: IA74-06 (NotRun): One user has an inherited grant and an explicit applicable scoped deny. Expected: Deny wins with scoped explanation. A separate policy or scope not applicable to this action must not be repurposed. IA74-07 (NotRun): A new sensitive action is registered next to a historic wildcard permission. Expected: Existing grants cannot expand to it until an explicit qualified compatibility policy is approved. IA74-09 (NotRun): Evaluation includes supported false, absent, stale, wrong-type and non-authoritative attributes. Expected: Keep states distinct; unresolved mandatory conditions cannot result in executable permission. IA74-10 (NotRun): Conditional rule returns compatibility allowed and an unsatisfied approval obligation. Expected: Keep existing response shape; qualified dispatch stays pending until satisfied current obligation and final Security decision.
+
+### Revision 74: Typed permission contributions and protective enforcement
+
+RBAC owns scoped role and assignment evidence. ABAC owns typed conditions, effects and referenced obligations. Tenancy establishes the institutional boundary, Platform Identity supplies authenticated principal evidence, Domain Identity supplies economic identity evidence, and Security applies final protective decision. Use an expected-revision envelope binding principal, tenant, Book, resource, action, relevant role/rule revisions, authoritative evidence cut and exact operation. Cache age and permission metadata are never standing protection against a changed authority revision.
+
+For qualified role evaluation, explicit applicable denies survive inheritance. Wildcard scope is pinned to approved catalog semantics; adding a sensitive action must not silently expand history. For attributes, preserve Present(false/zero), Absent, Null, Stale, Invalid, WrongType and UnknownSource distinctly. Money uses exact authorised values and independently qualified conversion. Unsupported required providers and budget exhaustion produce indeterminate outcomes, not a permit.
+
+Keep legacy wire compatibility, including the existing ABAC allowed/blocked/effect and obligations fields. A result containing an outstanding approval is not executable permission even when compatibility allowed is true. Keep consent, protected membership, Security policy and final execution proof independently checked; do not instantiate a competing permission composer or a new authorization crate as part of this handoff.

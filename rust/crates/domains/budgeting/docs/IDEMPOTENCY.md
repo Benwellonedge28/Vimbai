@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Bind original operation identity to exact Book, expected revision, typed parameters and durable outcome. A request collision cannot be treated as successful replay merely because its amount is equal.
+
+## Proposed acceptance (NotRun)
+
+Run T1 for USD20 to destination D1. Replay identical content and see same receipt. Reuse T1 for equal USD20 to D2 and require conflict without changing either destination.

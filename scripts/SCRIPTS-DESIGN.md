@@ -3817,3 +3817,66 @@ Adding another financial domain should not require another deployment script. Ad
 Scripts shall orchestrate. XTASK shall analyse and verify the repository. Infrastructure shall define deployment. Application components shall execute business capabilities. Ledger Core shall preserve financial truth.
 
 No operational convenience, deployment failure, restoration procedure, automation error or infrastructure change shall be permitted to weaken Vimbai's authoritative financial guarantees.
+
+
+---
+
+## Candidate 108: source-anchored implementation readiness
+
+# Ownership
+
+This file owns qualifying maintenance and release scripts.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Observed pinned source `scripts/preflight.sh:2` (`# Everything CI will check, run before you push.`): The preflight script documents a local checking purpose, independently of observed hosted CI results.
+
+Revision 50 source observation at 2187ba166dcc (blob e04ee1b74b08662691cfccab22fc091444a539ce): Repository ships deploy, preflight, offline bundle and legacy Neo4j commands.
+Proposed readiness behavior: Do not treat old maintenance scripts as authoritative Postgres recovery; validate target and writer fencing before effect.
+
+Reconciliation rule: Keep script inventory, documented check scope and locally observed invocation result independent from hosted CI outcomes; a script name alone establishes no execution.
+
+# Integration
+
+```text
+qualified release inputs and intended environment
+   ↓
+qualifying maintenance and release scripts
+   ↓
+operations and release evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible deployment profiles, versions or evidence. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock script metadata checked statically, no invoking logs and no hosted result; show documented check scope and both execution states NotRun.
+
+Proposed acceptance IDs DR01, DR06, DR10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

@@ -18,3 +18,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Split 10 into 4+6 conserves the amount; incompatible origin lineage refuses merge.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../../INVENTORY-DESIGN.md) line 3892. Pinned inventory master lists docs/architecture/batch-model.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Preserve original lot lineage through splits/repack receipt and detect missing descendants without leaking scope.
+
+Proposed acceptance (NotRun): Original paper lot contains twelve packs, two child receipts cover five and six; leave one unit's lineage unresolved.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns batch identity and concurrent split.
+
+#### Does not own
+
+This file does not own effects or source facts outside its lane; no observation alone confirms title, payment or accounting.
+
+#### Invariants
+
+Revision 61 source observation at 2187ba166dcc (blob c6a3d261159033c94da70fefa5e5f103c78eeed3): The pinned Inventory architecture names batch-model separately.
+Proposed qualified behavior: Preserve original lot lineage through splits/repack receipt and detect missing descendants without leaking scope.
+
+#### Integration
+
+```text
+authorized scoped stock and receipt evidence
+   ↓
+batch identity and concurrent split
+   ↓
+qualified movement, custody or reporting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified stock positions or history. Apply explicit budgets and never silently truncate.
+
+#### Determinism
+
+Pin stable identity, version, eligibility, units and ordering.
+
+#### Resource safety
+
+Use Safe Rust, exact checked quantities, bounded reads and scoped cancellation.
+
+#### Errors
+
+Distinguish invalid, incomplete, unauthorized, conflict and unknown outcome.
+
+#### Serialization
+
+Encode scoped item/location/owner and source identity, exact units and cut; keep physical, commercial and financial effect classes distinct.
+
+#### Testing
+
+Proposed acceptance IDs STX07, STX11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

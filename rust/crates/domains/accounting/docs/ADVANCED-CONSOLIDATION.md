@@ -29,3 +29,12 @@ Pin control perimeter, effective dates, currency and snapshot; eliminate recipro
 Acceptance fixture (not executed): Reciprocal 100-unit internal balance eliminates once; independent Books unchanged.
 
 The consolidated master and authoritative dependency contracts control conflicting earlier wording. Missing upstream interfaces remain explicit gaps.
+
+
+## Implementation upgrade
+
+Consolidation adjustments must carry exact member evidence and policy editions; matched arithmetic does not qualify a different underlying scope.
+
+## Proposed acceptance (NotRun)
+
+Two entities each have USD100 matching totals but one underlying member record was replaced by another account identity. Reject consolidated parity, preserve existing edition and both member ledgers.

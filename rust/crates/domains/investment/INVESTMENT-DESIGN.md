@@ -2339,3 +2339,108 @@ The proposed crate must consolidate those responsibilities without duplicating e
 I inspected the actual repository inventory and selected source portions, including the introductory sections of the relevant Actuarial, Market Data, Valuation, Financial Instruments and Ownership designs. The complete source audit, full design-document reconciliation, repository instruction review and individual file contracts remain outstanding.
 
  
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/investment/INVESTMENT-DESIGN.md:52](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/investment/INVESTMENT-DESIGN.md#L52).
+
+Observed source: Pinned owner master explicitly states Investment functionality is supplied across existing domains. Exact pinned tree contains the owner design only; archived revision preserves Finance compatibility and separates observed events from settlement and posting.
+
+Required boundary: Investment design compatibility metadata must preserve existing Finance routes and original portfolio observation references, never silently promote model or legacy status to independently evidenced custody or ledger effect; catalogue reads perform no trade or movement.
+
+**File-specific proposed acceptance (NotRun):** A synthetic portfolio holding observation and legacy report share amount but carry distinct source edition references; only one includes supplied custody-evidence pointer. Show independent evidence grades with unresolved coverage for the other and do not alter positions, place a trade or post.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns investment holdings, exposure and portfolio observation design.
+
+## Does not own
+
+This file does not own securities execution, external settlement, statutory verification or authoritative journal posting.
+
+## Invariants
+
+Revision 71 source evidence: Pinned source rust/crates/domains/investment/INVESTMENT-DESIGN.md (blob 2ca77d45258da21df05ac1e796b904defad665e5): The pinned tree describes future owner files but has no Investment Cargo package. The design separates order, execution, settlement, and ledger effects.
+
+Required behavior: Make future owner integrations independently evidenced and replayable without executing or custodying securities or producing unverified return measures.
+
+Revision 41 source observation at 2187ba166dcc (blob 2ca77d45258da21df05ac1e796b904defad665e5): Dedicated directory contains design only; Finance owns the current portfolio compatibility routes.
+Proposed protected behavior: Require custody/source evidence for positions and explicit settlement/application lineage. Observed quantity or draft acquisition never authorizes securities trades.
+
+## Integration
+
+```text
+authorized observations and versioned assumptions
+   ↓
+investment holdings, exposure and portfolio observation design
+   ↓
+qualified financial, risk and reporting consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible positions, observations or exact monetary precision; charge explicit per-scope resource budgets.
+
+## Determinism
+
+Pin authorized observation cut, model revision and ordering; do not merge missing, stale or withheld input into zero.
+
+## Resource safety
+
+Use bounded native Safe Rust work; no remote wait under mutation locks.
+
+## Errors
+
+Distinguish unsupported, incomplete, indeterminate, refused and unknown committed outcome.
+
+## Serialization
+
+Versioned scoped IDs, exact decimal quantities/Money and units, immutable calculation or observation cuts, typed result status and evidence references; legacy encoding remains distinct.
+
+## Testing
+
+Proposed acceptance IDs IV01, IV02, IV03, IV04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+IR71-01 (NotRun): A broker order has a partial fill, unsettled remainder and no custodial confirmation. Expected: Order, observed fill, settled holdings and ledger effects stay distinct; only proved quantity enters each stage. IR71-06 (NotRun): Two otherwise equal input series have different contribution timing and fee treatment. Expected: Performance must retain declared method, exact flows and period; results do not substitute TWR for MWR or gross for net. IR71-15 (NotRun): Client loses reply after an observed settlement or authorized position allocation is recorded. Expected: Recover original operation receipt and do not duplicate position, settlement or ledger effects.
+
+
+---
+
+
+
+
+
+---
+
+### Revision 41: qualified portfolio observation and valuation
+
+**Scope and identity.** Current Investment directory is a design, not a deployed portfolio service. Keep Finance's existing portfolio compatibility behavior. A qualified Book-scoped instrument key is the approved stable identifier, venue/custody namespace and contract version; never key by display code. Holdings are observations pinned to an entitled custodian/source cut. An observed external execution, a reconciled position, modeled performance and a posted journal are independent. No security-order placement or custody.
+
+**Projection contract.** Input includes authorized Book, immutable position cut, exact quantities and units, price currency/unit and multiplier, quote source ID and revision, effective event time, receipt time, quality and coverage flags. Missing units, sources, authorization or price mark the position incomplete; keep unqualified values separate. Resolve eligibility as known by the declared cut; require approved freshness policy and priority order. Equal-priority inconsistent quotes block qualification; corrections create new revision, never replace old bytes. Multiply exact quantity, multiplier and quoted unit price. Sum native currencies separately; cross-currency total requires explicit same-policy base/counter quotes, each observed and effective at eligible cuts. No implicit identity conversion except same validated currency. Treat zero denominator as Undefined and unavailable observations as Missing, not zero gain. Stage pure estimate before considering any downstream custody or accounting effect.
+
+**Isolation, replay and migration.** Page authorized sorted projected holdings by unique stable key and cut; throttle on resource budget with a resumable cursor. Use Safe Rust, no remote waits under store locks. Apply an independent external observation only with current authority plus exact scoped source identity and digest; same bytes replay original authorized receipt, changed bytes conflict, timeouts resolve original operation status. Projection is immutable per cut; adopting an amendment requires explicit new edition. Import legacy figures and IDs as compatibility evidence only; do not seed missing provenance from local status or move recorded positions as part of migration. RQ-style receipt principles apply; IV01–IV06 and IV12–IV14 remain proposed.
+
+
+#### Revision 71: Investment and risk evidence
+
+Pinned source rust/crates/domains/investment/INVESTMENT-DESIGN.md (blob 2ca77d45258da21df05ac1e796b904defad665e5): The pinned tree describes future owner files but has no Investment Cargo package. The design separates order, execution, settlement, and ledger effects.
+
+Proposed: Make future owner integrations independently evidenced and replayable without executing or custodying securities or producing unverified return measures.
+
+Acceptance: IR71-01 (NotRun): A broker order has a partial fill, unsettled remainder and no custodial confirmation. Expected: Order, observed fill, settled holdings and ledger effects stay distinct; only proved quantity enters each stage. IR71-06 (NotRun): Two otherwise equal input series have different contribution timing and fee treatment. Expected: Performance must retain declared method, exact flows and period; results do not substitute TWR for MWR or gross for net. IR71-15 (NotRun): Client loses reply after an observed settlement or authorized position allocation is recorded. Expected: Recover original operation receipt and do not duplicate position, settlement or ledger effects.
+
+#### Revision 71: Position, settlement and performance interfaces
+
+Bind a recorded observation to `(tenant, book, portfolio, account, instrument, owner_reference, source_observation_id, operation_id, input_digest, effective_cut, recorded_cut)`. For positions and cash, state separately whether it is an intent, observed external execution, pending settlement, verified custody/cash movement or recorded accounting effect. Qualified settlement requires the relevant external owner's exact instrument, units, trade, currency and confirmed legs. A partial fill cannot consume more than the ordered amount; a partial settlement cannot mark remaining units settled. No API here places a securities order, moves custody or posts directly.
+
+Version lot policy and allocation quantities when applying partial disposal. Retain dates, costs, source versions and exact residual units; failed verification preserves the original rather than silently moving a lot to another account. When contact with the owner fails after recording an effect, look up the prior stable operation and evidence instead of writing a duplicate. Scope and version must pass on the exact authoritative mutation boundary.
+
+Record as-of valuation and reporting currencies separately, and qualify FX, provider observation, price type and staleness. Existing legacy zero-return fields are not proof of actual 0% returns. For supported performance calculations bind valuation series, dated flows, fee policy and explicit method (including TWR versus MWR); retain missing values, unstable calculations and reference mismatches. An issued report is reproducible from immutable cuts and owner receipts. The planned owner directory is design-only at this pin.
+
+### Rev139: Investment positions, performance and evidence
+
+[Acceptance and implementation gates](INVESTMENT-ACCEPTANCE-139.md): the remaining 581 mapped Rust targets have colocated contracts. These specifications preserve the existing owner implementations; runtime acceptance is NotRun.

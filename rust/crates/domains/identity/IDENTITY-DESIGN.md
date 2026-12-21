@@ -2331,3 +2331,75 @@ Vimbai Identity should establish trust through verifiable evidence, not through 
 Keep the expanded Domain Identity master authoritative for its own requirements and reconcile both document lineages before consolidation. Preserve original and eligible aliases without broadening access.
 
 See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns historical domain identity design reconciliation.
+
+# Does not own
+
+This file does not own independent authority decisions or unrelated financial effects.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/identity/src/lib.rs:9` (`pub mod kyc;`): This domain identity library declares a local financial profile module separate from platform identity implementation.
+
+Pinned source rust/crates/domains/identity/IDENTITY-DESIGN.md (blob 86403a57154de6372967cc4b16ca9b8410af8ca9): The original domain Identity design is still present beside its newer refinement. Both are preserved in-place.
+
+Required behavior: Treat the planned credential-oriented sections as economic evidence, preserving source wording/history and using Platform Identity for authentication.
+
+Reconciliation rule: The financial profile record retains its own source edition and cannot substitute for independently supplied platform identity or Book authorization outcome.
+
+# Integration
+
+```text
+authorised owner request
+   ↓
+historical domain identity design reconciliation
+   ↓
+authorised evidence consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified identities, grants, assertions or retained revisions. Page by stable scope and enforce explicit memory and work budgets.
+
+# Determinism
+
+Freeze scope, evidence cut, versions, owner evidence and stable ordering. Use exact amounts and versioned rounding or conversion policy.
+
+# Resource safety
+
+Safe Rust only. Use checked resources and bounded pages. Cancellation must preserve prior authoritative effects and their receipts.
+
+# Errors
+
+Distinguish validation, unauthorized scope, conflict, insufficient capacity, unsupported and unknown outcome. Do not expose protected details or infer success from missing evidence.
+
+# Serialization
+
+Version persisted or exchanged evidence. Bind scope, principal/subject identity, evidence type, revision and original operation reference. Do not serialize credentials; transient state has no independent wire format.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic profile P and access decision D both reference subject S; preserve distinct record classes and actual supplied deny status.
+
+IA74-04 (NotRun): An economic representative is verified but has no Book permission. Expected: The relationship is recorded; protected operations still require current Tenancy, Access Control and Security evidence. IA74-05 (NotRun): A profile marked verified by legacy document threshold is migrated without primary verification evidence. Expected: Retain historical status and source but don't upgrade assurance. Missing evidence remains explicit.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+### Revision 74: Identity and permission qualification
+
+Pinned source rust/crates/domains/identity/IDENTITY-DESIGN.md (blob 86403a57154de6372967cc4b16ca9b8410af8ca9): The original domain Identity design is still present beside its newer refinement. Both are preserved in-place.
+
+Proposed: Treat the planned credential-oriented sections as economic evidence, preserving source wording/history and using Platform Identity for authentication.
+
+Acceptance: IA74-04 (NotRun): An economic representative is verified but has no Book permission. Expected: The relationship is recorded; protected operations still require current Tenancy, Access Control and Security evidence. IA74-05 (NotRun): A profile marked verified by legacy document threshold is migrated without primary verification evidence. Expected: Retain historical status and source but don't upgrade assurance. Missing evidence remains explicit.

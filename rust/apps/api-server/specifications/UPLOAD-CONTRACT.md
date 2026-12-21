@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Loss of final chunk produces no visible revision.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Do not promote staged data to a final edition until exact declared byte coverage is confirmed by the owner; retain retry checks per chunk and original upload scope.
+
+## Proposed acceptance (NotRun)
+
+Upload two of three inert chunks, replay chunk one, and finish. Assert exactly two unique chunks stored, incomplete status, and no finalized edition; adding final chunk under same upload can qualify only with owner readback.

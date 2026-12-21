@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Label test discovery and actual test execution separately; the presence of the default Runner test source is not functionality verification.
+
+## Proposed acceptance (NotRun)
+
+In a configured Xcode fixture, verify RunnerTests target discovers the named test method, then report NotRun if the simulator lane is unavailable. Compile-only discovery cannot count as a passed app behavior test.

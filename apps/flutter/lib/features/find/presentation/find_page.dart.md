@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The page guards successful searches with _asked but its failure branch checks only mounted. A stale failed query must not clear the spinner or show an error for a newer search; opening an entry still needs a qualified current-Book detail read.
+
+## Proposed acceptance (NotRun)
+
+Start query rent, then wages. Reject rent after wages starts and verify no obsolete error or false loading completion; return wages hits and open one via a fresh exact-ID detail read. If that current read is unavailable, display failure rather than synthesize details from a hit.

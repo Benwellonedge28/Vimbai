@@ -18,3 +18,66 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 102: source-anchored implementation readiness
+
+# Ownership
+
+This file owns scoped import schemas and exports.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/budgeting/src/rolling_forecast.rs:163` (`pub fn forecast_by_id(`): The rolling forecast owner exposes single forecast lookup by identified record.
+
+Revision 55 source observation at 2187ba166dcc (blob 90180454ca8a224b54a4b008dbf14728cedeb1d7): The design addresses external compatibility.
+Proposed qualified behavior: Stage with explicit alias, period and currency mappings. Ambiguity or duplicate semantic IDs prevents activation; export authority is separate.
+
+Reconciliation rule: Export/import metadata preserves forecast identity, original scenario edition and observation date without using labels as identifiers or assigning approval status.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+scoped import schemas and exports
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Import two mock forecast record references with the same title and distinct source IDs; retain both origins and unresolved approval.
+
+Proposed acceptance IDs BPX11, BPX12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

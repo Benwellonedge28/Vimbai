@@ -15,3 +15,66 @@ AP operational reconciliation stays distinct from bank/payment observations, Acc
 Mixed denominations without qualified rate refuse aggregation and never assume parity.
 
 Use synthetic scoped records and compare the responsible owner before/after independently of transport. Read-only operations must not dispatch a business write. Keep the new profile disabled until acceptance plus refusal/compatibility evidence pass for the exact candidate.
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns supplier amount conservation.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/payables/src/purchases_ledger.rs:99` (`fields.insert("balance".into(), wire(&after));`): The transaction record includes a derived amount encoded using the Common exact wire helper.
+
+Revision 57 source observation at 2187ba166dcc (blob 479ccad886f40500dba5487d012823e54803176d): The design records a monetary invariant lane.
+Proposed qualified behavior: Track exact face, credits, applications and residual by original currency; reject negative remaining unless typed credit, and never mix without approved rates.
+
+Reconciliation rule: Keep exact amount and currency as distinct typed fields in payable record diagnostics, never combining totals from incomparable currency basis.
+
+# Integration
+
+```text
+authorized document, obligation or external payment evidence
+   ↓
+supplier amount conservation
+   ↓
+qualified issuing, application and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified documents, evidence items or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Provide two synthetic creditor records with equal nominal values but distinct currencies; readback retains exact amounts and separate totals, combined value unavailable.
+
+Proposed acceptance IDs IRX03, IRX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

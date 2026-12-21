@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Preserve generated plugin target and bundled-library lists independently and qualify against the same Flutter dependency snapshot.
+
+## Proposed acceptance (NotRun)
+
+Compare generated lists for a fixed snapshot, verify imported targets exist at configuration time and fail explicitly if any declared bundle library is missing.

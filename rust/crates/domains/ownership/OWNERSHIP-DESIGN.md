@@ -1726,3 +1726,92 @@ However, it must be established through consolidation rather than duplication.
 
 The actual repository inventory and selected source portions were inspected, including the introductions of the Actuarial, Contracts and Financial Instruments designs. I have not yet completed the full source audit, reviewed every related design document in full, reconciled all repository instructions or verified every proposed file contract.
 
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/ownership/OWNERSHIP-DESIGN.md:19](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/ownership/OWNERSHIP-DESIGN.md#L19).
+
+Observed source: Pinned master expressly delegates adjacent owner responsibilities and describes independent Ownership representation.
+
+Required boundary: Preserve independently supplied registered-title, beneficial-interest, custody and Book-role reference types for exact edition; a projected percentage is neither permission nor legal determination and no read operation effects a transfer.
+
+**File-specific proposed acceptance (NotRun):** Two synthetic ownership registry rows cite the same share class/quantity but separate registered-title and beneficial-interest layer descriptors. Reader does not sum layers as additional outstanding units or grant a Book role.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns ownership interests, legal transfer scope and evidence snapshots.
+
+## Does not own
+
+This file does not own independent authority for funding, stock, payment, or publishing.
+
+## Invariants
+
+Revision 53 source observation at 2187ba166dcc (blob 2629777632ca7f8d1e1322320286073e273033fa): Dedicated Ownership directory is design-only at pin.
+
+Proposed protected behavior: Maintain observed equity, legal ownership, control and Book role separately; no access rule from ownership percentage alone.
+
+Revision 34 source observation at 2187ba166dcc (blob 2629777632ca7f8d1e1322320286073e273033fa): The pinned Ownership directory has this design and no Rust implementation; Equity has compatibility share records.
+Proposed protected behavior: Track legal and beneficial interests separately from permissions and from accounting equity. An approved transfer binds source and destination holders, exact class and quantity, register revision and effective cut. No archived identity or financial journal grants ownership or Book membership by implication.
+
+## Integration
+
+```text
+approved governance and register evidence
+   ↓
+scoped equity and ownership authority
+   ↓
+authorized governance and financial consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible obligations, work packages or exact amounts. Bound work using explicit scope budgets.
+
+## Determinism
+
+Freeze source versions and deterministic evidence ordering before any effect.
+
+## Resource safety
+
+Use Safe Rust and bounded native concurrency. Restore projections without deleting durable owner evidence.
+
+## Errors
+
+Distinguish invalid, stale, incomplete, conflicting and unknown outcomes.
+
+## Serialization
+
+Separate holder/control scope, precise decimal amount with currency, ownership revision, source cut and typed owner receipt.
+
+Use typed holder/ultimate-interest IDs and immutable ownership version; disclose only approved minimum subject fields.
+
+## Testing
+
+Proposed acceptance IDs GCX01, GCX06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs EQ02, EQ06, EQ07, EQ11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+
+
+#### Revision 82: Layered ownership and conserved lot movements
+
+**Status:** planned; CE82 acceptance cases NotRun. Ownership implementation-at-pin is design-only.
+
+1. Require stable subject, object, instrument/class, Book, quantity and layer: registered title, beneficial attribution, custody and access are independent. One nominee holding of 100 with beneficial allocations of 30 and 70 is not 200 actual outstanding units. Economic interests never grant access; check disclosure at export and drill-through. Public or restricted views must preserve historical meanings without leaking private identities.
+2. Bind original operation to source and destination lots, authoritative scope, current effective restriction and exact quantity. An 80-unit restriction on 100 units leaves only 20 eligible for movement. Both lot sides and effect receipt commit under expected version gate. Allocate equal exact fractions using declared rounding remainder only at an approved boundary, observing native conservation. Unknown result queries the original operation; changing terms requires different approval.
+3. Attest historical date cuts using exact owner/lot relationships, not quantities alone. Stage migration until all evidence and active restrictions are mapped, retaining original aliases and read-only history. Issued, outstanding, legally attributed, economically attributed, voting and potential dilution each use explicit compatible bases. No transfer initiated from a mere proposed or displayed right.
+
+### Rev138: Ownership register, rights and evidence
+
+[Acceptance and implementation gates](OWNERSHIP-ACCEPTANCE-138.md): the remaining 471 mapped Rust targets have colocated contracts. These specifications preserve the existing owner implementations; runtime acceptance is NotRun.

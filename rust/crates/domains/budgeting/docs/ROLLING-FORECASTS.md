@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Pinned update_actual accepts caller-provided amounts, defaulting missing input to zero; do not publish that compatibility path as posted Actual. Bind an authoritative period calculation to exact Accounting receipt/version and preserve the issued predecessor forecast.
+
+## Proposed acceptance (NotRun)
+
+Call model actual update for P2 with no amount and ensure protected view remains forecast only. Apply a verified exact observed USD0 for P2, then roll to P3; retain the original forecast edition and attach the named observation separately.

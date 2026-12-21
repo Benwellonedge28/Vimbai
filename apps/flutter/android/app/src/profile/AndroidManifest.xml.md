@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Verify the profile overlay is referenced only by the profile variant and that profile output is not inferred from an identical-looking debug overlay.
+
+## Proposed acceptance (NotRun)
+
+Resolve the profile variant and inspect manifest merge provenance for the tracked profile XML. Merging debug while labelling output profile fails evidence even if overlay contents match.

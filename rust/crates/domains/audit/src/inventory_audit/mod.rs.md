@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In a synthetic composition fixture, import each previously qualified child (`count_observation.rs`, `count_reconciliation.rs`, `inventory_completeness.rs`, `inventory_conclusion.rs`, `inventory_condition.rs`, `inventory_cutoff.rs`, `inventory_existence.rs`, `inventory_ownership.rs`, `inventory_population.rs`, `inventory_valuation_reference.rs`, `obsolete_inventory_assessment.rs`, `physical_count_plan.rs`, `test_count.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.
+**Proposed; NotRun.** Extend [C](../../../inventory/INVENTORY-ACCEPTANCE-160.md#c) with this independently seeded, synthetic Audit assertion:
+
+Compose count, custody and accepted inventory views without merging stages. Resolve 10 ordered, 9 dispatched, 8 arrived and 7 accepted with original child identities.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In a synthetic composition fixture, import each previously qualified child (`count_observation.rs`, `count_reconciliation.rs`, `inventory_completeness.rs`, `inventory_conclusion.rs`, `inventory_condition.rs`, `inventory_cutoff.rs`, `inventory_existence.rs`, `inventory_ownership.rs`, `inventory_population.rs`, `inventory_valuation_reference.rs`, `obsolete_inventory_assessment.rs`, `physical_count_plan.rs`, `test_count.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.

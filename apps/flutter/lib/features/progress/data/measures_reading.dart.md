@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+MeasureRow decoding retains an optional value and problem; preserve validated unit and source evidence for each row rather than treating absent/malformed values as zero. A leading row may carry an error but may not display an invented amount.
+
+## Proposed acceptance (NotRun)
+
+For the same approved report interval, send leading money value '0', leading percent value null with a named problem, and a money row with invalid text. Assert exact zero appears only on the first, the second retains problem without value, and the third is invalid; leading order remains source order.

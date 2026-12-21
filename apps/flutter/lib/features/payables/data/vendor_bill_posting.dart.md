@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Require accepted vendor and bill identities with exact original currency amount and closing/request rate text; absence or mismatch of returned journal ID keeps posting unresolved, and a due date is a bill attribute not a settlement date.
+
+## Proposed acceptance (NotRun)
+
+Submit bill VB1 EUR100.000001 with user-supplied rate 1.234567 and due date D. Preserve original currency/rate and bill number in captured request. Simulate matching total but blank journal ID; require unresolved posting with no inference of payment on D.

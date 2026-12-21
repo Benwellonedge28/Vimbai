@@ -2276,3 +2276,173 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 045 implementation handoff reconciliation.** Exact report artifact custody, authorized read and explicit distribution permission are separate. Correcting or superseding an artifact cannot conceal prior delivery or bypass approval for a newly named audience. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 112 reconciliation.** Separate original media custody, derivative preview, review, scoped attachment and any later journal effect. See [depth review](../../../../review/BATCH-112-IMPORT-CAPTURE-EXPORT-PACKET.md).
+
+
+---
+
+## Candidate 102: source-anchored implementation readiness
+
+# Ownership
+
+This file owns the design for document custody, allowed rendition and export package bytes.
+
+# Does not own
+
+This file does not own business treatment, approval grants or ledger effects.
+
+# Invariants
+
+Observed pinned source `rust/crates/platform/documents/src/documents.rs:367` (`pub fn list_documents(`): The Documents owner exposes an explicit list function independent of preview, upload and correction operations.
+
+**Revision 101: retention, search, format profiles and staged recovery.** Preserve issued editions, exact typed fields and current access decisions across editing, indexing, portability and rendering. A search index only yields candidates. Recheck current scope before returning any hit, snippet, facet or continuation. Keep placeholder extraction separate from reviewed fields, and expose which source range was actually searched.
+
+**Protect originals and disclosures:** hold applicability and current edition must be rechecked before irreversible disposal. A release is not disposal approval. Redaction creates a separate edition and is verified on the actual output, including auxiliary text and metadata. An archive with correct member count and matching bytes may still fail relationship equivalence. Separate stage, restore qualification and active rollover; a failed check leaves serving state unchanged.
+
+**Build order:** typed fields and rendering profiles → draft collaboration and edition anchors → provenance and verification → permission-safe index/search → retention/hold/archive/redaction → portable profiles and accessibility → bounded diagnostics. Document contracts consume owner authorization, proof and provider results; they never mint them. The named format profiles are implementation interfaces, not statements of current licensing, legal compliance or conformance certification.
+
+**Revision 100: versioned document ingest, review, issue and delivery.** Separate immutable document edition, content reference and metadata. A filename, checksum, template preview, OCR output or queued delivery proves only its own observation. A qualified document is bound to complete bytes and scoped owner receipt; issue binds an approved exact edition and numbering allocation; publication and delivery each require independent evidence.
+
+**Migration and ownership:** retain legacy document-service shapes, type tokens, duplicate behavior, limits, soft-delete and placeholder extraction in their compatibility boundary. Stage new provider-backed paths alongside them. Preserve original document/edition IDs, content and attachments and compare independently verified bytes and owner relationships before promotion. Use Current Security/Access Control and Tenancy outcomes for scope, Offline Sync for replication, Storage adapters for durability, and the originating domain for business/financial meaning.
+
+**Build sequence:** foundation and ports → registry, schema and classification → ingest/content and attachment readback → template/composition/render → versioned approval/numbering/issuance → extraction review and audience-bound delivery. Test cancelled and lost-reply paths using original operations. No resource exhaustion, missing part or provider acceptance may silently promote grade. These are design contracts; the new source files are not present at this pin.
+
+Revision 64 source observation at 2187ba166dcc (blob 32258891844eb91d8d1ea168ddf99a44f4ff95ae): Documents provides uploads, views, linking and a compatibility OCR route in a single pinned documents module.
+
+Proposed qualified behavior: Establish original and derivative evidence, provenance and scope, distinct approval and recipient disclosure receipts. Placeholder OCR cannot qualify records.
+
+Revision 43 source observation at 2187ba166dcc (blob 32258891844eb91d8d1ea168ddf99a44f4ff95ae): Current document implementation carries bytes as base64, uses extension classification and produces placeholder OCR.
+
+Proposed protected behavior: Require decoder-verified evidence, versioned separate derivatives and per-recipient disclosure; document existence does not authorize sharing.
+
+Revision 20, source observation at 2187ba166dcc (Git blob 32258891844eb91d8d1ea168ddf99a44f4ff95ae): The preserved design is supplemented by the current module's decoded-bytes and OCR evidence distinctions.
+
+Proposed protected behavior: Use AwaitingBytes, BytesVerified, ExtractionPending, CandidatesReady, Reviewed and Revoked states under scope and expected revision. Interrupted upload or offline capture remains provisional. Authorization must be rechecked for previews, extracted text, attachments and exports. Move extracted draft values to the owning domain only with explicit review, preserving lineage.
+
+Treat checksum, authorized projection, prepared bytes and released package as distinct facts. Revocation blocks future release, not historical audit.
+
+Reconciliation rule: Each document listing entry retains exact record identity, edition and observed artifact provenance; a list result cannot establish rendered or externally accepted document.
+
+# Integration
+
+```text
+qualified scoped projection
+   ↓
+document rendition and custody
+   ↓
+authorized publication and delivery
+```
+
+# Scalability
+
+No semantic limit is imposed on the legitimate number of scoped records or operations supported by this design. Bound working-set size, staged bytes and concurrent tasks by explicit policy; unfinished work has an incomplete state.
+
+# Determinism
+
+Bind version, exact inputs and stable operation identity before effects; resolve equivalent retries to the original qualified result.
+
+# Resource safety
+
+Use bounded, restartable work. Clean up temporary state without deleting committed evidence; do not emit sensitive bytes in logs.
+
+# Errors
+
+Separate refusal, conflict, incomplete evidence and unknown outcome. Preserve existing caller compatibility and do not infer commit from timeout.
+
+# Serialization
+
+Encode scoped document/page, exact quantities and provenance, independent evidence kind, exact source version and owner receipt.
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+Protected representation: Represent receipt image content, text spans, exact proposed Money and redacted exports independently. Do not overwrite the source revision on correction.
+
+Use the declared versioned owner formats. Keep stable IDs, exact typed values and immutable evidence references; a projection is not a replacement for originals.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): List two synthetic document IDs with same title but distinct editions and only one with observed artifact evidence; preserve both and mark missing artifact unresolved.
+
+**Revision 101 proposed acceptance register.** New scenarios below are NotRun.
+
+- **DOC101-01 (NotRun).** Given: Export a typed exact amount and documents with absent, null, withheld and explicit zero fields. Expected: Exact decimal round-trips; each field state remains distinct and unsupported required meaning prevents qualification.
+
+- **DOC101-02 (NotRun).** Given: A provider renders five of six expected pages but returns a downloadable prefix. Its internal completion signal is positive. Expected: Mark incomplete and do not publish as final. Confirm layout and reading order only from the actual complete artifact.
+
+- **DOC101-03 (NotRun).** Given: A file decodes under its format profile but the recipient adapter would round a mandatory exact decimal field. Expected: Reject qualified conversion or return a clearly scoped loss report; do not mutate original amounts.
+
+- **DOC101-04 (NotRun).** Given: Two editors change the same reviewed amount from one draft base and a separate annotation was anchored to the old edition. Expected: Surface a reviewable merge conflict, keep original unchanged, and treat the old annotation anchor separately from the new edition.
+
+- **DOC101-05 (NotRun).** Given: Two required signers return results attached to different editions, and the offline reader cannot obtain a live status required by policy. Expected: No full-grade result; preserve version mismatch and unknown live status without marking valid or invalid beyond checked facts.
+
+- **DOC101-06 (NotRun).** Given: A Book member loses access between search pages. A stale index still has text, highlighted terms and counts. Expected: Reauthorize continuation. Refuse or omit restricted rows, snippets and counts; the old index never restores visibility.
+
+- **DOC101-07 (NotRun).** Given: An approved candidate for disposal receives a durable hold just before the storage operation. A later release arrives without disposal approval. Expected: Prevent disposal at commit guard. Release does not itself grant disposal; preserve original record and new decision history.
+
+- **DOC101-08 (NotRun).** Given: A portable restore has the expected number of members and valid observed bytes, but an attachment points to another document edition. Expected: Fail exact lineage equivalence; keep stage isolated and serving originals untouched.
+
+- **DOC101-09 (NotRun).** Given: A derivative looks redacted on screen but restricted text remains in its accessible text layer or metadata. Expected: Fail derivative verification and block publication; preserve the authorized original separately.
+
+- **DOC101-10 (NotRun).** Given: An exported invoice passes its declared mapping checks but has no external acceptance or delivery receipt. Expected: Return scoped format/mapping result only. Do not claim delivery, filing, settlement or ledger posting.
+
+- **DOC101-11 (NotRun).** Given: A localized rendition visually formats the correct underlying amount, but tagged output reads a table's values before row headings. Expected: Preserve canonical value and mark accessibility incomplete; valid PDF syntax is not conformance evidence.
+
+- **DOC101-12 (NotRun).** Given: A backend acknowledgement is lost, and the diagnostic observer has no permission to inspect private recipient details. Expected: Report unknown with safe correlation and reconcile original operation. No duplicated write or sensitive trace data.
+
+**Revision 100 proposed acceptance register.** Existing tests are regression evidence; these scenarios are NotRun.
+
+- **DOC100-01 (NotRun).** Given: A Book contains two document IDs referring to identical bytes, and a separate Book's attachment shares the same content reference. Expected: Preserve identity, edition and permissions separately; never use matching content as authority to disclose the other attachment.
+
+- **DOC100-02 (NotRun).** Given: The repository commits a document and its exact content link, but the upload response is lost. Expected: Re-read the original scoped operation and return the matching receipt. Do not create a second instance on retry.
+
+- **DOC100-03 (NotRun).** Given: A proposed definition references an unavailable parent edition; the existing definition still resolves. Expected: Keep the proposed revision staged and reject activation without changing existing resolution.
+
+- **DOC100-04 (NotRun).** Given: An authorized reclassification restricts a previously visible attachment, while a stale index and preview still exist. Expected: Current access check prevents search, preview and link disclosure; old render success does not grant read or export.
+
+- **DOC100-05 (NotRun).** Given: A required amount has explicit zero in one edition and is absent, redacted or null in others. Expected: Preserve all states and reject any nonqualifying required value. No silent default or false financial validation.
+
+- **DOC100-06 (NotRun).** Given: A valid preview exists, but a later final render is interrupted and input edition changes. Expected: Preview remains marked preview. No final issued artifact, and an approval scoped to the prior edition cannot carry over.
+
+- **DOC100-07 (NotRun).** Given: A file's suffix suggests PDF, but the bounded selected parser does not confirm the format. Expected: Preserve legacy suffix classification as compatibility metadata only. Qualified ingestion refuses unsupported/contradictory media.
+
+- **DOC100-08 (NotRun).** Given: Resuming an upload repeats an exact verified chunk, then sends changed bytes into an already accepted range. Expected: Exact repeat is idempotent. Conflicting overlap is refused and no durable complete document is advertised.
+
+- **DOC100-09 (NotRun).** Given: Two issuers each allocate display number 42 in distinct series; one reply is lost. Expected: The namespace keeps the allocations distinct. Read original operation to recover the issued number without allocating again.
+
+- **DOC100-10 (NotRun).** Given: Edition A is issued and approved. Editing it creates edition B and an existing retrieval makes A readable under current authority. Expected: Preserve A and its approval unchanged. B remains separate and requires applicable approval/issue evidence; no silent publishing.
+
+- **DOC100-11 (NotRun).** Given: A provider returns placeholder OCR with a number; a later scoped review corrects that field using original source evidence. Expected: Persist both observation and reviewed value with exact source/engine provenance. Never promote placeholder text to a verified accounting fact.
+
+- **DOC100-12 (NotRun).** Given: A delivery provider accepts a package for an authorized recipient but never returns delivery receipt. Expected: Show accepted, not delivered; retain exact audience and edition and retry only through the original request contract.
+
+Proposed acceptance IDs DOX04, DOX06, DOX07, DOX12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs DX01, DX04, DX05, DX06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IE07, IE08, IE09, IE10, IE11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Use the detailed acceptance and compatibility cases below. Observe owner state independently and include one realistic refusal. Proposed cases remain NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+---
+
+## Revision 13: scoped renditions and export package
+
+The [document path](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/documents/src/documents.rs#L145) derives a checksum from submitted content bytes; [scoped download](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/documents/src/documents.rs#L260) reads a held record. Retain those legacy paths. A checksum or document link does not establish disclosure eligibility, schema completeness, file publication or recipient delivery.
+
+Input: approved Book projection, edition ID and owner evidence, current actor and recipient/channel scope, requested container profile, and authorized field/attachment identity set. Separate three kinds: an on-screen authorized projection, an explicitly requested export of permitted records, and an immutable issued rendition. Retain canonical source bytes under their owner; generate a derivative for restricted disclosure. Never zip the original package and attempt to hide fields only in the viewer.
+
+Stages: qualify access before source reads; compute permitted projection before rendering; render isolated bytes; recursively enumerate entries and embedded representations using the approved export profile; verify serialized content, permitted inventory, exact amount representation and digest; recheck scope and intended recipient at release; write an immutable scoped package receipt. If any format cannot prove removal of unapproved content or metadata, refuse it rather than deliver partial success. Restricted values must not appear in filename, thumbnail, metadata, preview/search index, links, comments, earlier versions, totals that reveal a restricted component, or nested attachments. Do not include unrelated raw logs or source workbooks by default.
+
+In a delayed export current authorization must still hold when the package becomes downloadable and when it is fetched. Cache by the exact audience/scope, edition, projection and policy revision; on mismatch do not serve shared bytes as a shortcut. Scope denied, artifact missing and publication incomplete are distinct for authorized operators but must not disclose other Books' existence to an unauthorized actor. On failure before release retain only policy-permitted private diagnostics; no link becomes visible. For cross-owner transitions see [Reporting](../../domains/reporting/REPORTING-DESIGN.md).
+
+
+---
+
+## Revision 43: bytes, derivatives, authorized release
+
+**Identity.** Record stable scoped DocumentId plus immutable content version/digest, decoded length, declared extension, verified format verdict and parser-policy version. Duplicate content within the same scope may reuse physical storage only with matching integrity, retention and authorization; never disclose the existence of other scoped copies. Create OCR, preview and redaction as separate immutable derivatives pinned to original digest and processing version. A permitted derivative must not contain restricted identifiers in metadata or links. Treat digest as integrity evidence, not a permission token or verified issuer.
+
+**Release and restore.** Build recipient-specific manifest from authorized representation, excluding both restricted content and side channels such as filename, thumbnail, OCR text and counts that imply hidden attachment membership. Recheck current purpose and actor/recipient authorization before final release and resume. Reading a shared package never enrolls writer or imports content by itself. Preserve legacy receipt and visible history without upgrading source status. Restore in isolation, read back bytes and manifest, apply deletion and privacy decisions, then separately authorize writer activation. Old readers unable to preserve new receipts stay fenced. DX01, DX04–DX06, DX08, DX12 and DX14 are proposed fixtures, not release qualification.

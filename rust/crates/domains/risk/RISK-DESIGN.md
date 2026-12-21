@@ -2675,3 +2675,97 @@ The repository inspection confirms that this should be a consolidation and expan
 
 Verification limitation: I enumerated the complete `rust/crates/` directory and inspected the actual market risk manifest and introductory portions of the relevant source files, Actuarial design and Statistics design. I have not completed the full source audit, read the entire related design documents, verified every consumer or storage contract, or executed tests. The package name and expanded directory structure are architectural proposals. No repository files were modified.
 
+
+
+## Candidate 117: archive-exact Risk requirements and historical NotRun acceptance
+
+The pinned predecessor remains byte-exact above. The following is design provenance only. No source implementation, live financial acts or qualified acceptance runs are supplied. Historical fixtures are proposed NotRun.
+
+### Ownership
+
+This file owns risk policy, scenarios and qualified result composition.
+
+### Does not own
+
+This file does not own securities execution, external settlement, statutory verification or authoritative journal posting.
+
+### Invariants
+
+Revision 71 source evidence: Pinned source rust/crates/domains/risk/RISK-DESIGN.md (blob 05c3cf5d3160e31f78660d9d6f374fd0dbe8f55d): The pinned Risk directory has only design documents, and its proposed design separates risk capacity, assessment, exposure and treatment.
+
+Required behavior: Keep metric applicability, versions, context, uncertainty and limits explicit. Resist promotion of legacy sample output to qualified decisions.
+
+Revision 41 source observation at 2187ba166dcc (blob 05c3cf5d3160e31f78660d9d6f374fd0dbe8f55d): Dedicated Risk directory contains design only; Treasury has compiled exposure and stress services.
+Proposed protected behavior: Separate observed exposure, approved model run and policy decision; unknown inputs never become zero-risk or verified compliance.
+
+### Integration
+
+```text
+authorized observations and versioned assumptions
+   ↓
+risk policy, scenarios and qualified result composition
+   ↓
+qualified financial, risk and reporting consumers
+```
+
+### Scalability
+
+No semantic limit is imposed on eligible positions, observations or exact monetary precision; charge explicit per-scope resource budgets.
+
+### Determinism
+
+Pin authorized observation cut, model revision and ordering; do not merge missing, stale or withheld input into zero.
+
+### Resource safety
+
+Use bounded native Safe Rust work; no remote wait under mutation locks.
+
+### Errors
+
+Distinguish unsupported, incomplete, indeterminate, refused and unknown committed outcome.
+
+### Serialization
+
+Versioned scoped IDs, exact decimal quantities/Money and units, immutable calculation or observation cuts, typed result status and evidence references; legacy encoding remains distinct.
+
+### Testing
+
+Proposed acceptance IDs IV07, IV08, IV09, IV10, IV11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+IR71-09 (NotRun): Available market history has one gap and stale exposure used by an earlier example risk result. Expected: Qualified risk requires appropriate data and model. Sample-shaped result, insufficient history and finalized estimate stay distinct. IR71-10 (NotRun): VaR and expected shortfall are produced for different windows, currencies or confidence levels. Expected: Refuse direct comparison/aggregation. Retained results state exact horizon, confidence, assumptions and limits. IR71-12 (NotRun): Approved limit version changes and an older risk evaluation returns after a position revision changes. Expected: Reject old precondition for protected usage; record stale evaluation historically without treating it as current permission.
+
+
+---
+
+
+
+---
+
+## Revision 41: risk evidence qualification
+
+**Model boundary.** A protected run specifies immutable traceable exposures, complete reconciliation cutoff, Book scope, scenario/model ID and revision, accounting/valuation basis where relevant, declared units, confidence, horizon, estimator and explicit approximation/precision policy. Admit only authorized and complete observations for qualified execution. Incomplete or stale cases may create a labeled scenario with missing evidence and cannot produce regulatory clearance, loan approval, trading authorization or posted accounting effects. Compatibility tables, heuristic flags and fixed example forecasts stay on old interfaces, without promotion into approved model output.
+
+**Contract.** Validate finite domain values first, including probabilities within [0,1], nonnegative weights where method forbids shorts, normalized basis where required, currency dimensions, nonzero denominators and model parameter restrictions. For covariance, require aligned series or approved missing-data policy, symmetrical positive semidefinite input within declared reproducible tolerance, and consistent return periods. Project variance as weighted covariance, distinguish numerical near-zero with explicit tolerance from missing matrix. Declare sample population and model risk; record seed and deterministic aggregation when simulation is used. Use bounded Safe Rust work with cancellation and explicit Indeterminate on incomplete search; never synthesize model fit as success. For IRR, validate permitted rate domain and exact residual, show multiple brackets or unproved uniqueness, and avoid producing a result if the configured numerical budget cannot qualify it.
+
+**Handoff and release.** Return pure candidate + completeness, warnings, rounding basis, frozen input digests and version. Risk decides applicability, Accounting interprets recognition, Ledger Services verifies posting, custodian evidence proves separately observed settlement. Do not expose restricted raw exposure rows in generic reports; derive authorized views at pinned cuts. Corrections append new editions and preserve earlier provenance, even if reported totals agree. IV01–IV15 are defined acceptance fixtures, not runtime qualification.
+
+
+### Revision 71: Investment and risk evidence
+
+Pinned source rust/crates/domains/risk/RISK-DESIGN.md (blob 05c3cf5d3160e31f78660d9d6f374fd0dbe8f55d): The pinned Risk directory has only design documents, and its proposed design separates risk capacity, assessment, exposure and treatment.
+
+Proposed: Keep metric applicability, versions, context, uncertainty and limits explicit. Resist promotion of legacy sample output to qualified decisions.
+
+Acceptance: IR71-09 (NotRun): Available market history has one gap and stale exposure used by an earlier example risk result. Expected: Qualified risk requires appropriate data and model. Sample-shaped result, insufficient history and finalized estimate stay distinct. IR71-10 (NotRun): VaR and expected shortfall are produced for different windows, currencies or confidence levels. Expected: Refuse direct comparison/aggregation. Retained results state exact horizon, confidence, assumptions and limits. IR71-12 (NotRun): Approved limit version changes and an older risk evaluation returns after a position revision changes. Expected: Reject old precondition for protected usage; record stale evaluation historically without treating it as current permission.
+
+### Revision 71: Risk model, exposure and limits interfaces
+
+An assessment request binds `(tenant, book, portfolio_scope, exposure_snapshot, measure, model_revision, data_cut, horizon, confidence, currency, assumptions_reference)`. Independently check scope/data completeness, compatible units, data freshness and model applicability. Record reproducibility fields, random seed where applicable, partial or insufficient evidence, and exact metric definition. Model output is measured or scenario-specific under its declared basis, never a prediction guarantee or observed loss.
+
+Gross and net exposure, contingent and potential positions remain typed separately. Do not assume netting or diversification without qualified scope, offset/correlation evidence and approved methodology. The legacy calculation accepts correlation without using it, applies a fixed multiplier and returns hardcoded confidence levels; keep it backward compatible without qualifying it as interchangeable with requested risk methods.
+
+Separate advisory result, governing limit, reservation, verified breach and approved exception. Protected limit operations pin both exposure and policy revisions and commit effects once by scoped identity, never authorizing from a stale report. Completion of treatment does not prove independent effectiveness or close residual exposure without qualified evidence. Risk owns assessment, not trades, payment, actuarial mathematics, Security authorization or accounting entries. The scope here is software contract design and synthetic test cases, not investment recommendations.
+
+## Rev171: Risk file-level implementation readiness
+
+The pinned map contains 755 Rust paths. This overlay adds 629 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](RISK-ACCEPTANCE-171.md) documents the qualified boundary; new acceptance is NotRun. Specialist paths remain out of this batch. No source or workflow changed.

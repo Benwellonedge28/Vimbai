@@ -44,4 +44,10 @@ Version `AuditSubject`, `SourceOwner`, `AssertionId`, `MovementOrEventRef`, `Evi
 
 # Testing
 
-**Proposed; NotRun.** NotRun. An Inventory plan shows 10 dispatched and only 7 accepted; verify acceptance for 7 only. A label saying settled cannot qualify the remaining 3 or create any movement or journal. In a synthetic composition fixture, import each previously qualified child (`deferred_tax_assessment.rs`, `income_tax_assessment.rs`, `indirect_tax_assessment.rs`, `tax_audit_scope.rs`, `tax_calculation_reference.rs`, `tax_obligation_reference.rs`, `tax_payment_assessment.rs`, `tax_reconciliation.rs`, `tax_registration_reference.rs`, `tax_return_assessment.rs`, `taxation_conclusion.rs`, `transfer_pricing_evidence.rs`, `withholding_tax_assessment.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.
+**Proposed; NotRun.** Extend [H](../../../taxation/TAXATION-ACCEPTANCE-162.md#h) with this independently seeded, synthetic Audit assertion:
+
+Compose current rule coverage, taxpayer-scoped occurrence and unavailable obligation population. Return incomplete with the distinct results; importing the module performs no filing or provider activity.
+
+Record the frozen scope, original owner evidence and observed disposition. Audit must not mutate the source records, make payments, or post adjustments.
+
+Retain the separate pre-existing module or projection fixture: In a synthetic composition fixture, import each previously qualified child (`deferred_tax_assessment.rs`, `income_tax_assessment.rs`, `indirect_tax_assessment.rs`, `tax_audit_scope.rs`, `tax_calculation_reference.rs`, `tax_obligation_reference.rs`, `tax_payment_assessment.rs`, `tax_reconciliation.rs`, `tax_registration_reference.rs`, `tax_return_assessment.rs`, `taxation_conclusion.rs`, `transfer_pricing_evidence.rs`, `withholding_tax_assessment.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.

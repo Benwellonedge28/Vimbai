@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Do not interpret failed member-Book refresh as all organization Books absent; flag cached data stale rather than offering duplicate move actions.
+
+## Proposed acceptance (NotRun)
+
+Load Org O with Book A, fail a later list refresh and observe explicit failure plus cached A. Move UI must not present A as proven outside O based only on the failed read.

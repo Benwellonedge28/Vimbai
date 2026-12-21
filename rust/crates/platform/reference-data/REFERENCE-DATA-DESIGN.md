@@ -2899,3 +2899,18 @@ Reference datasets shall be independently extensible, verifiable, versioned, rec
 The crate shall preserve the independence of every existing financial and operational authority.
 
 One reference-data infrastructure. Every supported jurisdiction. Every supported currency. Every supported language. Historical reproducibility. Independent semantic ownership. No duplication. One authoritative Ledger Core.
+
+
+## Candidate 121: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/platform/reference-data/REFERENCE-DATA-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/reference-data/REFERENCE-DATA-DESIGN.md#L174). Pinned master assigns reference dataset releases and provenance to Reference Data while Currency, Market Data and Accounting retain rate semantics, selection and treatment.
+
+Reconciliation rule: Reference-data catalog observations retain release identity and provenance independently of selected financial semantics; the archived Rev170 path total is historical design scope, not evidence all contracts or runtime tests are qualified.
+
+File-specific proposed acceptance (NotRun): Synthetic dataset release A and B contain equal displayed exchange-rate text but different provenance editions. Catalog report retains both release identities without selecting financial treatment or counting those designs as implemented.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev170: Reference Data file-level implementation readiness
+
+The pinned map contains 719 Rust paths. This overlay adds the remaining 719 colocated contracts and preserves original source and design content. [Acceptance and compatibility](REFERENCE-DATA-ACCEPTANCE-170.md) documents the qualified boundary; new acceptance is NotRun. Reference Data remains design-only. No workflow changed.

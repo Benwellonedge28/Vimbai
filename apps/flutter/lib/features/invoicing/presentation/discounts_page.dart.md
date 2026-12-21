@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The page saves the rule, reloads its table and obtains an illustrative quote for total 1000. Treat saved rule visibility and the illustrative quote as independent: an example failure does not mean a rule save failed, and a successful example is not an invoice price.
+
+## Proposed acceptance (NotRun)
+
+Save R1 successfully and reread it, then refuse the sample quote. Verify R1 remains shown with Example unavailable and there is no second save. Return a sample later and label it with example amount/date, without replacing any recorded invoice.

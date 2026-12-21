@@ -86,3 +86,62 @@ Run IDs, exact driver and allocated/unallocated Money.
 ### Testing
 
 **Proposed; NotRun.** 100.01 equally gives 33.34/33.34/33.33 under stable IDs; permutation unchanged and zero basis holds full amount.
+
+
+---
+
+## Candidate 110: planned canonical flat-root migration design
+
+# Ownership
+
+This file owns the basis apportionment module surface contract for Costing `basis_apportionment`. Planned target `src/basis_apportionment/mod.rs` appears in the [pinned master](../COSTING-DESIGN.md) at source line 899.
+
+Future planned module rust/crates/domains/costing/src/basis_apportionment/mod.rs represented here in the existing flat source companion; no parallel root or runtime migration. [Pinned master](../COSTING-DESIGN.md) line 899.
+
+# Does not own
+
+This file does not own Common Money, the pure Cost Accounting formulas, Inventory movement authority, Accounting recognition, Ledger posting, settlement or Book/tenant grants.
+
+# Invariants
+
+Delegated arithmetic conserves input: assigned plus explicit unassigned (including any rounding residual) equals pool amount per currency. A driver is dimension-qualified and nonnegative for proportional allocation. Cycles cannot run unless the selected calculation contract explicitly supports the method. Declare only these mapped child interfaces: `apportionment_basis.rs`, `apportionment_evidence.rs`, `apportionment_execution.rs`, `apportionment_registry.rs`, `apportionment_request.rs`, `apportionment_result.rs`, `apportionment_revision.rs`, `apportionment_rule.rs`, `bases/`, `validation/`. Registration does not execute work. The [current flat Rust module](basis_apportionment.rs) must remain the only root until an atomic layout migration. Implement children under it first; activating `src/basis_apportionment/mod.rs` alongside the flat root is invalid. Preserve all public exports and fixtures during any later move.
+
+Reconciliation rule: The flat basis apportionment source remains active; planned child contracts separate basis descriptors, supplied driver and calculation outputs, without selecting unsupported basis. Exact direct child designs: `apportionment_basis.rs.md`, `apportionment_evidence.rs.md`, `apportionment_execution.rs.md`, `apportionment_registry.rs.md`, `apportionment_request.rs.md`, `apportionment_result.rs.md`, `apportionment_revision.rs.md`, `apportionment_rule.rs.md`, `bases/mod.rs.md`, `validation/mod.rs.md`.
+
+# Integration
+
+```text
+scoped pool balances and qualified dated driver observations
+   ↓
+basis apportionment module surface
+   ↓
+allocation reconciliation and cost object projections
+```
+
+Resolve existing owner evidence without guessing and record typed result/provenance before exposing output.
+
+# Scalability
+
+No semantic limit is imposed on legitimate basis apportionment module surface inputs. Use admitted bounded work, deterministic continuations for large scopes, and explicit incomplete status when progress stops.
+
+# Determinism
+
+Pin tenant, Book, currency, method and source revisions before execution. Order equal candidates by stable scoped IDs; use an explicit, invariant-preserving tie rule for residuals rather than iteration order.
+
+# Resource safety
+
+Use safe Rust, checked exact arithmetic via owners, operational budgets and redacted evidence. Release write guards before remote lookups; cooperative cancellation must not discard committed effects.
+
+# Errors
+
+`InvalidDriver`, `UndefinedBasis`, `CycleUnsupported`, `ConservationMismatch`, `BudgetExceeded` are typed where applicable. Never convert missing source, ambiguity, unknown commit or a resource ceiling into a verified zero or success.
+
+# Serialization
+
+Version `PoolSnapshotId`, `DriverObservationId`, `RuleRevision`, `Currency`, `InputAmount`, `AssignedAmount`, `ResidualAmount`. Carry exact Money as an accepted lossless format and preserve explicit currency, measurements and nullable status. Distinguish absent, unknown, invalid and measured zero.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Fixture B1 missing driver and B2 observed zero driver remain separately labeled; ten direct contract children, no implicit allocated amount.
+
+Use [E](../COSTING-ACCEPTANCE-149.md#e) and the invariant above. Assert the exact source identity and result and verify no unintended business writes; **NotRun** for this planned module.

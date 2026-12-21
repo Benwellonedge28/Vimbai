@@ -2768,3 +2768,18 @@ The `vimbai_calendar` crate shall become Vimbai's universal temporal foundation,
 * Deterministic and historically reproducible calculations.
 
 Calendar shall own temporal computation throughout Vimbai, while Accounting owns financial recognition, Ledger Core owns financial recording invariants, and the remaining crates retain their respective institutional responsibilities.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/calendar/CALENDAR-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/calendar/CALENDAR-DESIGN.md#L2770). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: Nominal civil date arithmetic and effective adjusted result are distinct; clamp is explicit and the selected convention is retained. See [D140-A](CALENDAR-ACCEPTANCE-140.md#d140-a) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): D140-A: fixture 2024-01-31 stepped one month returns 2024-02-29 for Clamp and InvalidDay for Reject; the half-open interval excludes the end date.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev140: Calendar arithmetic, versions and activation
+
+[Acceptance and implementation gates](CALENDAR-ACCEPTANCE-140.md): the remaining 468 mapped Rust targets have colocated contracts. These specifications preserve existing Common implementations; runtime acceptance is NotRun.

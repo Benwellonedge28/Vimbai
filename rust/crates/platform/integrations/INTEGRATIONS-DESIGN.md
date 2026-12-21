@@ -3561,3 +3561,146 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 043 compatibility and cutover reconciliation.** During transport or provider migration, bind data types/qualifiers and consent to exact source and destination generations. Do not treat shipped GraphQL representative sample data as authoritative provider facts. Preserve original pending receipt resolvers; never reroute unknown effects to a newly approved destination. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
 
 **Batch 112 reconciliation.** Treat GraphQL samples as samples and certify provider capabilities and imported observation coverage independently. See [depth review](../../../../review/BATCH-112-IMPORT-CAPTURE-EXPORT-PACKET.md).
+
+
+# Ownership
+
+This file owns provider-independent connector intake and provenance. The original design below is preserved from the repository.
+
+# Does not own
+
+This file does not own upstream sources, grant issuance, journal durability, or independent settlement.
+
+# Invariants
+
+Revision 65 source observation at 2187ba166dcc (blob fe0677b36a241fe01bf4af9ac9b85179ebb63b16): The pinned master specifies separate ingestion, staging, publication, streaming and connector capabilities.
+
+Proposed qualified behavior: Preserve legacy sample data as unqualified. Authoritative business effects require owning storage receipts and outbound scope needs explicit recipient authorization.
+
+Revision 43 source observation at 2187ba166dcc (blob fe0677b36a241fe01bf4af9ac9b85179ebb63b16): Compiled Integrations exposes GraphQL sample facade; broader connectors are design contracts.
+
+Proposed protected behavior: Require negotiated provider version and independently verified input/output evidence; no synthetic response can authorize a financial event.
+
+Revision 20, source observation at 2187ba166dcc (Git blob fe0677b36a241fe01bf4af9ac9b85179ebb63b16): Preserve the previous capability catalogue; sample GraphQL, legacy feed and protected evidence are distinct.
+
+Proposed protected behavior: Separate transport capture, byte verification, interpretation and authority review. Before committing an adapter cut, account for every row or byte region, bind explicit ownership and parser version, and reconcile all prior results. Compatibility fixtures may remain available but can never satisfy a qualified port.
+
+Preserve existing behavior and public names unless separate migration evidence qualifies a change.
+
+Observed pinned source `rust/crates/platform/integrations/src/graphql.rs:4` (`//! The service is a facade, and it was a facade when it shipped: every query answered fixed sample rows, the arguments`): The shipped GraphQL facade explicitly describes fixed sample rows rather than backed by live records.
+
+Reconciliation rule: Report sample records and qualified owner-backed reads as incompatible evidence classes; labels from the facade may not become authoritative state.
+
+# Integration
+
+```text
+scoped owner evidence
+   ↓
+rust/crates/platform/integrations/INTEGRATIONS-DESIGN.md
+   ↓
+authorized consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible records or exact quantity precision. Bound working sets by explicit per-scope budgets.
+
+# Determinism
+
+Freeze policy and evidence versions; order scoped effects by stable identity.
+
+# Resource safety
+
+Use Safe Rust and native concurrency in the implementation. Do not keep database locks during external lookups.
+
+# Errors
+
+Refusal, stale revision, conflict and unknown outcome have separate meanings.
+
+# Serialization
+
+Encode scoped producer, intent and audience identities, policy/version, digest, generation and independent receipt/outcome class.
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+Protected representation: Keep an authenticated provider identifier, scoped connection, original envelope digest, canonical evidence digest and versioned cursor independently.
+
+Keep typed scope, exact values and immutable evidence identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Fixture sample catalogue count 7 and owner record count unavailable shows sample 7, qualified count unknown, not a confirmed result.
+
+Proposed acceptance IDs ECX03, ECX09, ECX14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs DX07, DX09, DX10, DX11, DX12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IE01, IE04, IE06, IE12, IE13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Keep compatibility tests passing. Proposed cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+## Revision 20: import evidence and restart protocol
+
+These are proposed owner contracts. Compatibility adapters may still produce
+sample data, partial outcomes, or legacy statuses. No such status is a valid
+substitute for a protected receipt.
+
+| Object | Required identity and authority |
+|---|---|
+| Intake | Integrations binds tenant, Book, registered connection, import operation, exact source size and byte digest, version of encoding and parser profile. Offline capture remains provisional until authorized promotion. |
+| Artifact | Documents verifies the original bytes and owns an immutable versioned reference. Its byte receipt says nothing about the statement’s completeness or a receipt’s amount. |
+| Item | Banking or another receiving domain owns the observation. Use a verified provider item ID in its account namespace when supplied. Otherwise use the immutable artifact digest and occurrence locator within that artifact; cross-artifact similarity is review evidence, not automatic deduplication. |
+| Cut receipt | The domain publishes the complete bounded statement interval, scoped currency, coverage digest, immutable result digest, and continuation checkpoint after all required items reconcile. |
+| Finance result | Accounting determines treatment. Ledger Services must independently verify any committed journal. The import operation cannot initiate a transfer or declare settlement. |
+
+1. Check the source binding and current actor before staging. Charge explicit
+   byte, item, memory and concurrent-work budgets. Resume only recognized
+   offsets under the same immutable source and parser profile. Reject a digest
+   conflict rather than trying a different parser silently.
+2. Enumerate every source item or unparsed region. Per-item dispositions are
+   Staged, Accepted, VerifiedDuplicate, Invalid, Conflict, and Unknown.
+   A duplicate requires equal semantic digest at a qualified identity. A
+   changed item is preserved as a correction candidate, not a mutation of the
+   old accepted bytes. Unknown is resolved at the original owning key.
+3. Store restartable chunks privately with version checks. Before publication,
+   verify ordered coverage including gaps, scope, currency, direction,
+   required metadata, exact arithmetic and independent boundary evidence.
+   Use a stable coverage manifest covering item identity, locator and outcome;
+   its digest does not replace authoritative item records. A worker restart or
+   cancellation cannot promote a partial cut.
+4. Atomically make the qualified cut visible and advance the durable checkpoint
+   under the expected predecessor. Late or competing submissions have no
+   write effect unless independently accepted as another explicit revision.
+   Return the original receipt when its commit occurred but the response was
+   lost. Authorization at readback is current, not frozen at intake.
+5. Notify through a scoped durable intent after qualified visibility. Retain
+   transport receipt and consumer acknowledgement separately. Notification or
+   parser success does not authorize accounting. Keep the legacy sample and
+   existing historical results readable; do not relabel them as qualified.
+
+
+## Revision 65: scoped integration receipts and repeat-safe consumer effects
+
+Keep compatibility GraphQL behavior labeled as sample data. Legacy mutations can answer without a write, filters may not be applied and unknown exchange conversions can use 1.0. No qualified rate, money movement, business mutation or accounting result may rely on these fields. Paths explicitly marked planned are documentation only. Existing facade may remain while one deliberate transition migrates incompatible flat and directory module paths.
+
+### Interfaces and state evidence
+
+SourceEnvelope carries tenant/Book, original source authority and identity namespace, object/row revision, digest, event time and recorded cut, schema and mapping versions, and exact amount/currency where applicable. ImportIntent seals expected population, plan revision, stable identity, scope and mapping digest. Keep initial capture, staging, validated subset, authorized submission and owner-accepted effect separate. Scope verification, sparse source gaps and parse issues aren't recoverable by assuming zero. In a batch requiring atomic admission, one unresolved record blocks qualified publication. Per-partition progress requires exact scope and coverage; a local total or partial ACK cannot certify a whole cut.
+
+EventPublicationReceipt attests original committed fact or recoverable intent, never every subscriber's state. Outbox entry and event concern a scoped owner operation/digest. Share atomic intent and effect only where one authoritative storage transaction is available. Across stores, expose durable committed source facts and idempotent reconciliation. DeliveryIntent binds event ID, current audience/subscription/delivery generation, exact visible payload digest and authorised provider/target. Attempt ID is a separate child identifier. A transport ACK, verified recipient delivery and independently confirmed business processing are separate typed outcomes. In a duplicate delivery the consumer's own durable guard must prevent double business effects; don't promise arbitrary remote exactly-once.
+
+### Safe commit, scope and recovery
+
+1. Authorize scope before fetching external facts, metadata or documents. Use explicit supported provider/schema and immutable evidence. Process in Safe Rust with budgets for decoded input, record attempts, bytes and CPU, with safe diagnostic redaction; exhaustion cannot masquerade as complete. Do not hold write locks across remote dependency calls.
+2. Use durable scoped original operation ID and versioned canonical digest across API retry/restart. Same request yields original qualified owner receipt, conflicting request is refused. A timeout after possible local or remote commit remains Unknown until authorised lookup by original identity. Do not invent a new ID, alternate provider, fresh value or inferred rollback. Worker claim and lease generation must pass expected revision guard before writes or checkpoint advancement; previous worker cannot publish.
+3. Before any authorized send recheck current consent, purpose, allowed destination and exact byte/recipient edition. Prepared, queued and submitted aren't delivered. Revocation prevents release and suppresses data in logs or rejected responses. Changing destination or fallback channel cannot inherit prior authorization. Recover exact artifact content and audience rather than treating equal string or hash in another scope as sufficient.
+4. Activation after restore requires scoped source identity/cut, full eligible record and effect receipt verification plus explicit writer generation change. Record readback failure, incomplete import or no-effect in safe typed form and leave old authority active where parity is unresolved. Vimbai records evidence only; no holding, transferring or collecting money. The ECX fixtures specify cases but are **NotRun**; baseline tests do not qualify proposed provider/event behaviors.
+
+## Rev169: Integrations file-level implementation readiness
+
+The pinned map contains 833 Rust paths. This overlay adds the remaining 788 colocated contracts and preserves original source and design content. [Acceptance and compatibility](INTEGRATIONS-ACCEPTANCE-169.md) documents the qualified boundary; new acceptance is NotRun. Legacy source and workflows remain unchanged.

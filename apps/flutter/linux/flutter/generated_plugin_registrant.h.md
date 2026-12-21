@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep declaration and generated implementation signatures aligned and retain generator ownership of both outputs.
+
+## Proposed acceptance (NotRun)
+
+Typecheck the call from a minimal translation unit with the generated header and matching GTK Flutter types; link to matching registrant where SDK is available, or keep linkage unverified.
