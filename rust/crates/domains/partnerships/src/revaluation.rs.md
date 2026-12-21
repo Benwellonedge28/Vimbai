@@ -131,3 +131,64 @@ Version `change_id`, `interest_revision`, `effective_interval`, `valuation_ref`,
 ### Testing
 
 Apply [P04](../PARTNERSHIPS-ACCEPTANCE-165.md#p04) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/partnerships/src/revaluation.rs` to the master-planned future façade `rust/crates/domains/partnerships/src/revaluation/mod.rs` (master `rust/crates/domains/partnerships/PARTNERSHIPS-DESIGN.md:1073`). The current flat module remains the single active implementation. Current source SHA-256: `71d9057512834fa8a1e44307785be19a8130164a437b79b996e7d399dc09747c`, predecessor design SHA-256: `c5bfb572cf315b067287ce0632869bfc2582b163e8426f71db2d56d70c48be90`. The current owner contract describes: Propose exact difference from eligible asset and qualified valuation editions; Accounting interprets and owner posts.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 5 of 5 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `revaluation.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `revalue` (L32), `list_revaluations` (L134), `get_revaluation` (L149).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+revaluation flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`revaluation_registry.rs.md`](revaluation/revaluation_registry.rs.md) (SHA-256 `fae8b27ad2e6bb7b4a8f6a8254d98929d426a59341fca0fd3e828f61ebdbd1d6`).
+- [`revaluation_request.rs.md`](revaluation/revaluation_request.rs.md) (SHA-256 `64aead83c3c9ca15ed4559789d49f9409f4ca89dffeb32250ec8efd5ee7b81da`).
+- [`revaluation_context.rs.md`](revaluation/revaluation_context.rs.md) (SHA-256 `c3537f5c22112fc993bf6210aaaef490869481005c031bf0fe583674b5562b12`).
+- [`revaluation_date.rs.md`](revaluation/revaluation_date.rs.md) (SHA-256 `ea032fc867713fa4a02f3df831b60ae2ba647f696c2543d144e1af75860a65ed`).
+- [`revaluation_snapshot.rs.md`](revaluation/revaluation_snapshot.rs.md) (SHA-256 `f156f28241661f6ff74005c6451d117b9a9d1b53a23ec5fa1baaa0c85137af42`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-8831 (NotRun).** Compare the pinned `revalue` declaration at source line 32 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `ups_and_downs_are_totalled_apart_and_netted_on_the_report`, `an_asset_at_its_old_value_is_reported_as_a_decrease_of_nothing`, `goodwill_raises_a_reserve_only_under_raise_and_raise`, `the_listing_filters_by_partnership`, `a_revaluation_the_caller_does_not_hold_is_an_error_body` No source migration, build, or runtime acceptance was performed.

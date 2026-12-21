@@ -145,3 +145,63 @@ Version `CreditorId`, `ObligationId`, `SourceDocumentRef`, `BookScope`, `SourceR
 ### Testing
 
 Apply [A](../PAYABLES-ACCEPTANCE-159.md#a) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/payables/src/purchases_ledger.rs` to the master-planned future façade `rust/crates/domains/payables/src/purchases_ledger/mod.rs` (master `rust/crates/domains/payables/PAYABLES-DESIGN.md:560`). The current flat module remains the single active implementation. Current source SHA-256: `8a2044fd884c20a1167d3fa3bde73cda336ac1ac73a7dcb58641ca67d5f93637`, predecessor design SHA-256: `dda6a5df625851f38114c789715e98c7779bd4ac1eb2f99abe58e73811d23d2a`. The current owner contract describes: Project exact purchase obligation and separate observed settlement evidence; retain links to original owner receipts.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 4 of 4 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `purchases_ledger.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `record_transaction` (L67), `purchases_control_summary` (L107), `list_creditors` (L164), `creditor_account` (L217), `purchases_reconcile` (L305), `due_plan` (L754), `due_plan_of_book` (L852).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+purchases_ledger flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`purchases_context.rs.md`](purchases_ledger/purchases_context.rs.md) (SHA-256 `b26a8d6701275c19f530dd6e2019d636751bca351f6742115692fb02ff6697dc`).
+- [`creditor_transaction_reference.rs.md`](purchases_ledger/creditor_transaction_reference.rs.md) (SHA-256 `747c1f4719c64beeaaffdf4c61a5caa68b8400f049374ae09028c2cba199334c`).
+- [`movement_classification.rs.md`](purchases_ledger/movement_classification.rs.md) (SHA-256 `fdd308a2af5ecd6227a58b88938df221ecea0f33881bec563dbc8349be8e573a`).
+- [`transaction_history.rs.md`](purchases_ledger/transaction_history.rs.md) (SHA-256 `ff4bc636eb9c3e02b2e3e58f94125e66ae8a33eac59162b4cab0d468377944ff`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-8836 (NotRun).** Compare the pinned `record_transaction` declaration at source line 67 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_suppliers_account_lists_what_was_billed_and_paid_with_the_balance_each_left`, `an_account_closes_at_the_balance_the_creditors_list_reports`, `an_account_is_ordered_by_day_even_when_it_was_recorded_out_of_order`, `a_transaction_without_a_date_is_kept_and_sorts_first`, `a_discount_on_the_account_is_shown_as_moving_nothing`, `a_supplier_is_named_from_their_own_entries_and_falls_back_to_the_identifier`, `a_supplier_with_nothing_on_the_books_answers_an_empty_account_rather_than_failing`, `an_account_without_a_supplier_is_refused`, `a_creditors_balance_is_the_replay_of_its_own_transactions`, `the_control_account_is_the_movements_and_its_closing_figure_agrees_with_the_replay`, `an_as_at_date_keeps_only_the_transactions_up_to_that_day`, `reconciling_compares_the_two_and_counts_a_cent_as_agreed`, `a_discount_is_recorded_but_moves_nothing`, `a_transaction_is_stamped_with_the_balance_it_leaves_behind`, `a_purchase_invoice_adds_to_what_is_owed`, `a_transaction_without_a_creditor_is_refused`, `a_payment_clears_the_oldest_bill_first_so_the_open_bill_is_the_newest`, `a_part_paid_oldest_bill_is_late_by_what_is_left_of_it`, `a_bill_falling_due_this_week_is_due_soon_and_a_later_one_can_wait`, `a_bill_with_no_due_date_is_reported_apart_and_never_as_due_today`, `a_supplier_owed_nothing_is_not_in_the_plan`, `a_discount_does_not_clear_a_bill_because_it_moves_nothing`, `the_most_urgent_supplier_is_listed_first`, `a_due_date_that_is_not_a_date_is_refused_rather_than_stored`, `a_bill_recorded_with_its_terms_is_read_back_by_the_plan` No source migration, build, or runtime acceptance was performed.

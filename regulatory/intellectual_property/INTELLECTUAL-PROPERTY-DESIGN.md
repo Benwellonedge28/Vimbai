@@ -1,0 +1,51 @@
+# Ownership
+
+This file owns the proposed intellectual property requirements family design contract at `regulatory/intellectual_property/INTELLECTUAL-PROPERTY-DESIGN.md`. Master inventory line 1443 names this exact path. Purpose: Specify intellectual property scope, data contract, lifecycle and integration boundaries. Canonical owner or reference: Regulatory governance (proposed). This design is a draft, not governing approval or an implemented file.
+
+# Does not own
+
+This file does not own legal interpretation or determination, policy approval, security/identity mechanisms, capability activation, jurisdiction identity, tax calculation, Workflow execution, financial accounting or ledger effects. Domain and authoritative references remain owned by their existing components. No external action, filing, communication, funds movement, permission or legal status follows from document existence.
+
+# Invariants
+
+Bind work/component or mark, claimed right or licence, edition, qualification and scope as distinguishable source-supported fields on each family record. Lifecycle is Draft → SourceLocated → ReviewPending → ExternallyQualified or Unresolved, with expiry and supersession retained. A family aggregate remains incomplete when a required child or reviewed scope is missing; no implicit authorization.
+
+Common boundary: stable scoped references retain distinct source edition, legal effective time and recording time, qualification state, review and supersession evidence. Missing, stale, conflicting and unreviewed remain explicit; only independently reviewed owner evidence may qualify a record, never directory or label presence.
+
+# Integration
+
+```text
+independently sourced corporate requirement/evidence reference and proposed regulatory review record
+   ↓
+intellectual property requirements family design documentation boundary
+   ↓
+Compliance; Workflow; relevant domain owner (consume typed evidence; authority remains with existing owners)
+```
+
+The producer supplies references, not confidential source contents. The consumer receives evidence and explicit qualification status; no action, permission or financial effect is executed by this contract. Proposed regulatory governance coordinates reference review while each authoritative component retains its responsibility.
+
+# Scalability
+
+No semantic limit is imposed on eligible scoped intellectual property requirements family design records. Iterate stable IDs and revisions with configured page/work budgets. Partial coverage remains explicit; do not silently drop entries, reuse approval for another entity/activity, or treat a partial set as complete.
+
+# Determinism
+
+Snapshot exact source reference, entity, jurisdiction, activity, record revision, effective and recorded time and applicable review evidence before projection. Stable retrieval order uses scoped ID and revision; changed evidence yields a new unqualified edition until independently reviewed. Do not silently replace history.
+
+# Resource safety
+
+Use safe, bounded record processing, cancellation and scoped evidence references; preserve previously qualified history when incomplete. Classification: Internal; publish only approved nonconfidential content. Confidential evidence stays outside Git. No live regulated operations, real personal information, credentials, signing/crypto procedures, policy enforcement, external communications or payment execution.
+
+# Errors
+
+Distinguish unresolved source, scope mismatch, unsupported edition, missing review, stale/expired, conflict and truncated coverage. A missing authoritative reference, unknown status or exception never becomes authorization. Return stable reason/status metadata without private source contents or determinations.
+
+# Serialization
+
+Proposed versioned evidence envelope: stable record ID, source reference and edition, entity/jurisdiction/activity scope, effective interval, recording time, qualification status, review/approval reference, supersession reference. Subject-specific fields: work/component or mark, claimed right or licence, edition, qualification and scope. Unknown and absent are distinct; preserve exact Money and currency when already supplied by the owner. No secret, personal payload, governing approval or runtime action material in this design.
+
+# Testing
+
+**Proposed isolated acceptance (NotRun):** Toy family design assessment contains software licence claim and trademark application; both recorded separately with missing independent status. Preserve both original IDs and their individual evidence states; report incomplete rather than qualifying the whole family.
+
+Master acceptance requirement: Versioned; source and approval references; reject unresolved references; no implicit authorization. Verify original source scope and qualification, preserved prior references, explicit mismatch or pending result, and absence of unintended state change. No official legal evidence, runtime implementation, hosted CI, governing owner approval or feature acceptance is claimed; static document checks only.

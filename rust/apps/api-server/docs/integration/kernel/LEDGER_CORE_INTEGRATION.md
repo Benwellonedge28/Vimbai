@@ -18,3 +18,50 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 One-cent unequal lines cannot qualify posting.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+# Ownership
+
+This file owns Typed API handoff to the authoritative Ledger Core validation boundary.
+
+# Does not own
+
+This file does not own Money arithmetic implementation, journal validation or append, access policy, receipt issuance, or accounting semantics.
+
+# Invariants
+
+Keep Book and currency scope, exact line values and operation identity intact; do not round or adjust an unequal journal at the API. Legacy aliases cannot bypass the typed validation contract.
+
+# Integration
+
+```text
+admitted journal request
+    ↓
+API Ledger Core integration
+    ↓
+Ledger Core validation interface
+```
+
+# Scalability
+
+No semantic limit is imposed on journal line count or exact monetary scale; finite configured execution budgets may defer work but cannot change its meaning.
+
+# Determinism
+
+The same input sequence and owner version yield the same validation request identity; preserve line ordering and exact typed amounts.
+
+# Resource safety
+
+Stream or page large validation inputs within explicit resource budgets; do not silently omit lines. Cancellation before successful handoff conveys no owner effect.
+
+# Errors
+
+Separate malformed input, mismatched scope, invalid journal, resource exhaustion and ambiguous handoff outcome.
+
+# Serialization
+
+Versioned request includes Book ID, operation ID, currency and exact line amount representation, line IDs/order and schema revision. No floating point rounding.
+
+# Testing
+
+NotRun: a synthetic USD journal has debit 1.01 and credit 1.00. Owner rejects unequal lines; API does not adjust or report committed. Equal lines alone still do not prove posting.

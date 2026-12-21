@@ -128,3 +128,67 @@ File-specific proposed acceptance (NotRun): Toy master budget M1 rev2 references
 
 
 Apply [F](../BUDGETING-ACCEPTANCE-154.md#f) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/budgeting/src/master_budget.rs` to the master-planned future façade `rust/crates/domains/budgeting/src/master_budget/mod.rs` (master `rust/crates/domains/budgeting/BUDGETING-DESIGN.md:801`). The current flat module remains the single active implementation. Current source SHA-256: `3c068e5bf52c2988a7a743d9d6586f56716402d868c902ac17cc3425b5dce98c`, predecessor design SHA-256: `4ccb5731b1b8d4fddb234bdbee52b2124dd537f36484c20a3d44f56ba8036c38`. The current owner contract describes: Consolidate qualified components at common cut and valuation basis, net out only documented overlap.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 8 of 8 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `master_budget.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `prepare` (L61), `create_budget` (L79), `monitor` (L135), `analyze` (L152), `detailed_variance` (L232), `forecast` (L309), `rolling_forecast` (L386).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+master_budget flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`master_budget.rs.md`](master_budget/master_budget.rs.md) (SHA-256 `1a510dbde76d1009d3e70a9f58820f5f7eb0650cdd7d718f376b6beaf7b7fea5`).
+- [`master_budget_definition.rs.md`](master_budget/master_budget_definition.rs.md) (SHA-256 `c5840d2d404026300e1beede4b3035db5a2e24398fe20874c8f3dc02f8533464`).
+- [`component_budget.rs.md`](master_budget/component_budget.rs.md) (SHA-256 `36f26c77e3e873688fb2b7d9748f79f02e6a1e7565106efc966638ab41eca303`).
+- [`component_registry.rs.md`](master_budget/component_registry.rs.md) (SHA-256 `27d206b8ca4d304186d41d07ab6b55900f111e7be479df6efa922c6b959ef7ae`).
+- [`component_dependency.rs.md`](master_budget/component_dependency.rs.md) (SHA-256 `936cf9d1b9f5dbdba284cd50f6581a8ac5190c061defb0adc12fb59c5894bf61`).
+- [`budget_dependency_graph.rs.md`](master_budget/budget_dependency_graph.rs.md) (SHA-256 `3e8cb161a68610267e0d7e228d768d771660ec2c7079ef2891234ba5e12fbda7`).
+- [`dependency_cycle_detection.rs.md`](master_budget/dependency_cycle_detection.rs.md) (SHA-256 `18a2b86f8443004df1ce1514a5ccf843490824ef25bead9a94801c782ab5a1dd`).
+- [`master_budget_execution.rs.md`](master_budget/master_budget_execution.rs.md) (SHA-256 `d07974ab354636f09d155e08e13e5f29d2147ec47fcba3f777847e2d2d6c74c1`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4738 (NotRun).** Compare the pinned `prepare` declaration at source line 61 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `the_prepared_summary_walks_from_revenue_to_ebitda`, `an_account_without_an_actual_is_measured_at_ninety_five_percent_of_budget`, `a_budget_inside_five_percent_is_on_track`, `a_variance_against_a_nil_budget_is_nil_rather_than_a_division`, `a_line_more_than_ten_percent_out_is_lifted_out_as_significant`, `an_underspend_is_favourable_and_the_net_reports_it_as_negative`, `a_forecast_grows_the_sum_of_the_history_by_the_default_rate`, `a_seasonal_factor_lands_on_the_quarter_its_period_falls_in`, `the_rolling_forecast_bends_revenue_and_expenses_in_opposite_directions`, `a_rolling_forecast_without_a_date_is_refused_rather_than_dated_by_the_clock` No source migration, build, or runtime acceptance was performed.

@@ -133,3 +133,64 @@ Version `pool_id`, `cycle_id`, `participant_scope`, `payout_revision`, `owner_ef
 ### Testing
 
 Apply [P06](../PARTNERSHIPS-ACCEPTANCE-165.md#p06) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/partnerships/src/groups.rs` to the master-planned future façade `rust/crates/domains/partnerships/src/groups/mod.rs` (master `rust/crates/domains/partnerships/PARTNERSHIPS-DESIGN.md:1482`). The current flat module remains the single active implementation. Current source SHA-256: `34060f4a0ee50f4107a952843af76d4922874ec9ccb8185cd4cf73ac1dae170d`, predecessor design SHA-256: `3d2644e4cf08382914af7ea2e64c8994f8616d4cd966c572d0a5fe0c07c6303f`. The current owner contract describes: Group stable scoped partner IDs by effective affiliation; group presence does not grant access.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 5 of 5 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `groups.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `create_group` (L45), `list_groups` (L77), `get_group` (L99), `add_member` (L108), `list_members` (L174), `contribute` (L184), `list_contributions` (L230), `advance_cycle` (L250), `list_payouts` (L270).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+groups flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`group_registry.rs.md`](groups/group_registry.rs.md) (SHA-256 `85b66831e7e1f9a7ac2e925a04899d76f6eb237bb7148da3a0bfc172a68beaed`).
+- [`group_reference.rs.md`](groups/group_reference.rs.md) (SHA-256 `3f3cd32ca25aed50a7e7bb8c6e9b41343f7d2b9150a93071519120730f914dd0`).
+- [`group_definition.rs.md`](groups/group_definition.rs.md) (SHA-256 `bfc6be39b1185b7c91e710655e3b40a7c3bef4e6b33f99b4f0cc5f14e7c40b20`).
+- [`group_status.rs.md`](groups/group_status.rs.md) (SHA-256 `cf2510c5b9d47d46fd4cd093725e414ff2a958a238b01be94d3db165a3c626b2`).
+- [`group_agreement.rs.md`](groups/group_agreement.rs.md) (SHA-256 `ff9ae8e7d755b4b570b16d66f463fb6499490258e790a5537dffb88b8732706e`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-8830 (NotRun).** Compare the pinned `create_group` declaration at source line 45 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_new_group_starts_empty_and_on_its_first_cycle`, `a_frequency_the_group_does_not_meet_at_is_refused_before_anything_is_written`, `a_member_without_an_amount_takes_the_groups_and_the_count_is_recounted`, `a_contribution_raises_the_pool_and_carries_the_cycle_the_group_is_on`, `a_contribution_from_a_member_the_group_does_not_hold_is_refused`, `advancing_a_cycle_moves_it_on_by_one_and_answers_where_it_landed`, `a_group_the_caller_does_not_hold_is_a_miss`, `a_listing_narrows_to_the_status_asked_for`, `contributions_narrow_to_a_cycle_when_one_is_asked_for`, `the_pool_is_the_pool_plus_what_was_paid_in` No source migration, build, or runtime acceptance was performed.

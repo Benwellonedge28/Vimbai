@@ -145,3 +145,67 @@ Version `PoolSnapshotId`, `DriverObservationId`, `RuleRevision`, `Currency`, `In
 File-specific proposed acceptance (NotRun): Fixture B1 missing driver and B2 observed zero driver remain separately labeled; ten direct contract children, no implicit allocated amount.
 
 Use [E](../COSTING-ACCEPTANCE-149.md#e) and the invariant above. Assert the exact source identity and result and verify no unintended business writes; **NotRun** for this planned module.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/costing/src/basis_apportionment.rs` to the master-planned future façade `rust/crates/domains/costing/src/basis_apportionment/mod.rs` (master `rust/crates/domains/costing/COSTING-DESIGN.md:899`). The current flat module remains the single active implementation. Current source SHA-256: `e575808ce53924f79e82e5b772e648de221ac8d2ce9dc759c8adb899a33dd037`, predecessor design SHA-256: `436f03a451f9c6dcac51770d305c1ae6d008e9e56acc4dd89be055c4d0414666`. The current owner contract describes: Normalize approved weights and eligible target scope; use exact allocation and document rounding residual.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 8 of 8 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `basis_apportionment.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `create_rule` (L63), `rules` (L78), `apportion` (L125), `results` (L191).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+basis_apportionment flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`apportionment_rule.rs.md`](basis_apportionment/apportionment_rule.rs.md) (SHA-256 `1a3b39f04034ebb246a7c54028f4e27dd0b8f9d606b3e031a3b2b65801fb8a72`).
+- [`apportionment_basis.rs.md`](basis_apportionment/apportionment_basis.rs.md) (SHA-256 `969dae42e4aef82f7972674c90287ef9d13855699ece7648c04558ae7df1eab1`).
+- [`apportionment_request.rs.md`](basis_apportionment/apportionment_request.rs.md) (SHA-256 `56c354861d9f2e6efbd3ebdc34af5e183d1110087e51d9ccdfdbc981bd766888`).
+- [`apportionment_result.rs.md`](basis_apportionment/apportionment_result.rs.md) (SHA-256 `234b9e995a1fa8ffed6b4d3693d18bf02584e4f120d25dee45337900c07bf585`).
+- [`apportionment_registry.rs.md`](basis_apportionment/apportionment_registry.rs.md) (SHA-256 `8e1ef66879c83e4fc80f9dfeb77798e7441b6aecbb94bd698e0772925a421178`).
+- [`apportionment_execution.rs.md`](basis_apportionment/apportionment_execution.rs.md) (SHA-256 `178c6fbd001688510aa474c47e13a6dc7a205f4d4b7e403c901f385d498c7bdb`).
+- [`apportionment_revision.rs.md`](basis_apportionment/apportionment_revision.rs.md) (SHA-256 `559c3dd3eb3137563a2f4a4c91d0f7d9658b5dd1375727bffd8f54531c4c3c7e`).
+- [`apportionment_evidence.rs.md`](basis_apportionment/apportionment_evidence.rs.md) (SHA-256 `23fa679d89892791f21485f7bd2d8d3a74f991bdc1649fa42923c21e45135844`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-5170 (NotRun).** Compare the pinned `create_rule` declaration at source line 63 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `rent_follows_the_floor_area_of_each_centre`, `a_third_of_a_cent_is_not_lost_between_the_parts`, `a_basis_of_zero_leaves_the_cost_unapportioned_rather_than_inventing_a_share`, `a_centre_without_a_figure_for_the_basis_is_named_with_a_zero_share`, `a_rule_states_which_basis_a_cost_follows_and_is_kept_in_the_callers_book`, `results_are_listed_within_the_book_and_narrowed_by_cost_type` No source migration, build, or runtime acceptance was performed.

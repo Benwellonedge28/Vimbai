@@ -131,3 +131,67 @@ Carry FundId, RestrictionEdition, ExactPosition, DurableEffect with schema versi
 ### Testing
 
 [ACC103-07 acceptance](../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/accounting/src/fund_accounting.rs` to the master-planned future façade `rust/crates/domains/accounting/src/fund_accounting/mod.rs` (master `rust/crates/domains/accounting/ACCOUNTING-DESIGN.md:1320`). The current flat module remains the single active implementation. Current source SHA-256: `f3ca7886c4c74134b324d94c3be9c42154c4c9c1b9cc3eb87302c2a670682087`, predecessor design SHA-256: `e03951c20a33aa52553c61234675c6f64bd1aa13cc611d318eac891a38ef9a44`. The current owner contract describes: Bind fund, restriction, exact amount and source evidence; distinguish transfers from newly recognized resources.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 8 of 8 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `fund_accounting.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `net_assets` (L27), `totals` (L32), `create_fund` (L51), `list_funds` (L81), `record_transaction` (L106), `list_transactions` (L157).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+fund_accounting flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`fund.rs.md`](fund_accounting/fund.rs.md) (SHA-256 `a22671719a76ebaa0d4ad727c1abb29d0634677a156eb486e03891902569c8fe`).
+- [`restricted_funds.rs.md`](fund_accounting/restricted_funds.rs.md) (SHA-256 `b53d805a8f36ee3d622ee5ce3d8f8ec7a40a172ca9eabe3363779c2ab3097698`).
+- [`unrestricted_funds.rs.md`](fund_accounting/unrestricted_funds.rs.md) (SHA-256 `d03a0c80cb0a6a4087691c12421347630b174a59c3463bad1aad53a97aeddfeb`).
+- [`endowments.rs.md`](fund_accounting/endowments.rs.md) (SHA-256 `e849748f17be32db69de7aca51d27802151f178b609a8dbc3414fafb988b8357`).
+- [`mod.rs.md`](fund_accounting/grants/mod.rs.md) (SHA-256 `88e6630437bca9065e7e5752094ec2935ca93959b78b79c758ec108287099796`).
+- [`interfund_transactions.rs.md`](fund_accounting/interfund_transactions.rs.md) (SHA-256 `3f6a0011865d1d24cfac235d3e18878540446eba6fa6b0ce44ad75923c58a58f`).
+- [`fund_balances.rs.md`](fund_accounting/fund_balances.rs.md) (SHA-256 `f8142bf2724bc29ca2998f6db7c649268de60c42eab9f3b266620fbdfa8c5e9e`).
+- [`reporting.rs.md`](fund_accounting/reporting.rs.md) (SHA-256 `4aa34f9957d1b65f461de81eb875af168f5d2f35453c6487cc35eb6401c140ed`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4302 (NotRun).** Compare the pinned `net_assets` declaration at source line 27 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `net_assets_are_the_balance_plus_income_less_expenses`, `totals_split_the_transactions_by_direction`, `a_fund_is_created_with_its_net_assets_derived`, `a_transaction_leaves_the_balance_alone_and_rederives_the_rest`, `a_movement_past_double_size_keeps_every_digit`, `a_transaction_against_an_unknown_fund_is_refused`, `a_company_totals_its_funds_separately` No source migration, build, or runtime acceptance was performed.

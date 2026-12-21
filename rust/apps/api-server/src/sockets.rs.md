@@ -180,3 +180,64 @@ Apply [A05](../API-SERVER-ACCEPTANCE-175.md#a05) plus the named invariant. Check
 ### Distinct planned acceptance A05 (NotRun)
 
 Synthetic socket catalogue inspection preserves nine direct descriptors, checkpoint Partial and current owner qualification Unknown. No qualified continuation, channel access, connection, content or transmission.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/apps/api-server/src/sockets.rs` to the master-planned future façade `rust/apps/api-server/src/sockets/mod.rs` (master `rust/apps/api-server/API-SERVER-DESIGN.md:3615`). The current flat module remains the single active implementation. Current source SHA-256: `abe2217d186b3966c7f13fe9d0cca7fc7bceb044ee9e013249cf4c253a1a2c65`, predecessor design SHA-256: `b1e14790cbb865ac14e89e0ef8ed3df2b7afee8cb779f74f915a941a822b7dd1`. The current owner contract describes: Authorize each protected subscription and validate current actor route and scope before delivery.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 5 of 5 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `sockets.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `socket` (L24).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+sockets flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`websocket_endpoint.rs.md`](sockets/websocket_endpoint.rs.md) (SHA-256 `ffcf308b08bf1a1b7b498be2e25a3c45a5999fb4ed822a2d5ed3c33d7aab299d`).
+- [`connection_context.rs.md`](sockets/connection_context.rs.md) (SHA-256 `e91e3ce65cf1374ca4c74769c083e57de4085ee0e0fa70c04f65a074c249534f`).
+- [`upgrade_validation.rs.md`](sockets/upgrade_validation.rs.md) (SHA-256 `57e9c20b1c21b66e9d0090bffa95e6364f06fd258650d56a1ea03832ecc4a808`).
+- [`connection_authentication.rs.md`](sockets/connection_authentication.rs.md) (SHA-256 `448656bc896fa42fbfaee45c70a6b1bcd66e40e52d10b7fc83a88e52e94af41e`).
+- [`connection_authorization.rs.md`](sockets/connection_authorization.rs.md) (SHA-256 `2f956acdd39ee56812700ad8398d543d5ac321554f4b6308a8142e7fcdf64a6e`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-1905 (NotRun).** Compare the pinned `socket` declaration at source line 24 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_client_message_is_carried_in_the_shape_the_shipped_service_sent`, `a_message_is_carried_to_every_socket_on_the_channel_and_no_other` No source migration, build, or runtime acceptance was performed.

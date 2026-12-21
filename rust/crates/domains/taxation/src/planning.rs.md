@@ -133,3 +133,63 @@ Version `PolicyEdition`, `JurisdictionRefs`, `ScenarioId`, `EffectivePeriod`, `C
 ### Testing
 
 Apply [D](../TAXATION-ACCEPTANCE-162.md#d) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/taxation/src/planning.rs` to the master-planned future façade `rust/crates/domains/taxation/src/planning/mod.rs` (master `rust/crates/domains/taxation/TAXATION-DESIGN.md:2167`). The current flat module remains the single active implementation. Current source SHA-256: `005b1a1fe898cdb4f7f213a58a7c3930eb09d78a35caa69faafab7f5884ade83`, predecessor design SHA-256: `839b6fb3c67f26b3f8d80140b9d479b8a854e8a71a81a17379fd9be234b26266`. The current owner contract describes: Classify hypothetical scenarios independently of obligations, recording input scope, edition, exclusions and uncertainty.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 4 of 4 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `planning.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `create_strategy` (L55), `list_strategies` (L63), `plan` (L125).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+planning flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`planning_context.rs.md`](planning/planning_context.rs.md) (SHA-256 `3e593e93a980f1237d924a18bde7b4cf5f97f8be6d1c70942da56c5d6da0c94b`).
+- [`tax_plan.rs.md`](planning/tax_plan.rs.md) (SHA-256 `f38677fba004191975ab993108614e0366beaa4162d10db1659b3a871144e044`).
+- [`tax_strategy.rs.md`](planning/tax_strategy.rs.md) (SHA-256 `e78b68b0483532e8460c7ed0a6ae76f100a5b39f93bf7d16fb3f404fb8309525`).
+- [`planning_assumption.rs.md`](planning/planning_assumption.rs.md) (SHA-256 `54a27b7296b2c4b94473d5fe179b5e368e1deb1ce9e8bf8a2b07890ea35c5c46`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-9422 (NotRun).** Compare the pinned `create_strategy` declaration at source line 55 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_strategy_is_stored_with_the_identifier_it_came_with`, `a_strategy_named_without_an_identifier_is_given_one`, `the_plan_rounds_its_figures_to_the_cent`, `savings_larger_than_the_bill_plan_no_refund`, `a_strategy_that_costs_nothing_states_no_return_and_is_not_advised`, `only_a_low_or_medium_risk_strategy_that_returns_more_than_it_costs_is_advised`, `a_plan_without_a_company_is_refused`, `the_listed_strategies_come_back_newest_first_with_a_count` No source migration, build, or runtime acceptance was performed.

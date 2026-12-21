@@ -145,3 +145,78 @@ Version `SourceOwner`, `SubjectScope`, `EventId`, `ExchangeEdition`, `Projection
 ### Testing
 
 Apply [G](../EVENTS-ACCEPTANCE-156.md#g) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/platform/events/src/events.rs` to the master-planned future façade `rust/crates/platform/events/src/events/mod.rs` (master `rust/crates/platform/events/PLATFORM-EVENTS-DESIGN.md:2464`). The current flat module remains the single active implementation. Current source SHA-256: `3601afe296fb08c4bae98cb870f6cb01a335422697203b4c2b2237adbaa6397e`, predecessor design SHA-256: `aae3096d5c076e3cdc75ce95b31fa2d72a011f32b243c2f79c30c506cece4f8d`. The current owner contract describes: Carry term edition, original operation ID and owning provenance; event delivery does not establish financial effect.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 19 of 19 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `events.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `EVENT` (L34), `SUBSCRIPTION` (L36), `DELIVERY` (L38), `EVENT_TYPES` (L41), `PRIORITIES` (L81), `publish` (L244), `publish_by_type` (L319), `bus_subscribe` (L342), `bus_subscriptions` (L384), `get_subscription` (L394), `delete_subscription` (L403), `bus_events` (L414), `bus_event` (L442), `event_deliveries` (L451), `event_types` (L468), `metrics` (L478), `trigger_journal_entry` (L496), `trigger_budget_variance` (L526), `trigger_transaction_flagged` (L553), `trigger_approval_requested` (L580), `health` (L607).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+events flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`event_published.rs.md`](events/event_published.rs.md) (SHA-256 `0f2b4e7c56c68e066847a4e117a5bdc37472294b2c96c816c153ff36b9f20728`).
+- [`event_rejected.rs.md`](events/event_rejected.rs.md) (SHA-256 `d72dae4a081bd5e85791e8ae03f9faffc1e5281a76eaa5a5746e5591174b1454`).
+- [`subscription_created.rs.md`](events/subscription_created.rs.md) (SHA-256 `100ea90930a199e13fa3de9a45ae7e3e078d96cf76b836a1465559c3a66d7bd0`).
+- [`subscription_activated.rs.md`](events/subscription_activated.rs.md) (SHA-256 `152b9b3554fc7c29d5c11d52fdc7de113230bfbf22990fad0e99ae5544fbf25e`).
+- [`subscription_revoked.rs.md`](events/subscription_revoked.rs.md) (SHA-256 `93bcfa2763533f1641f83922a268bb850338540e4652eb95f2bc203714c7890b`).
+- [`delivery_scheduled.rs.md`](events/delivery_scheduled.rs.md) (SHA-256 `4d50c5eda180796d9e885a0962ebac0f18e62508b16c59b9d9eca2abee124fd6`).
+- [`delivery_attempted.rs.md`](events/delivery_attempted.rs.md) (SHA-256 `76166758c5f8026088a1c68dcd921f0091712b44f1313b09d881f8cd2ba964d4`).
+- [`delivery_acknowledged.rs.md`](events/delivery_acknowledged.rs.md) (SHA-256 `e4d7593ad8559014775ce42a5fda4c34821ebd30c770a14ce5a90bebaa9c46b9`).
+- [`delivery_failed.rs.md`](events/delivery_failed.rs.md) (SHA-256 `7ef1e4f6d5f7b2d952b30c3727ba8671a8037745c995f65292b6546b98e3d469`).
+- [`delivery_quarantined.rs.md`](events/delivery_quarantined.rs.md) (SHA-256 `fb8c64fe5ae50c04b97c0503d18eeb4e23ed42483bef48a33e97bbb6c3e0767f`).
+- [`consumer_registered.rs.md`](events/consumer_registered.rs.md) (SHA-256 `097a6951668c2968b1fd2a9aa302a63cf20642646437f0284fa4a3d7fe0a65cc`).
+- [`consumer_disconnected.rs.md`](events/consumer_disconnected.rs.md) (SHA-256 `36c2864cfbc7bfd7b11e0fb3be54884b43ab2f748cf6b90ecd3b8525f038e338`).
+- [`checkpoint_committed.rs.md`](events/checkpoint_committed.rs.md) (SHA-256 `e4e000305c27705d8aef01c2b7ec1bdac5df4628dea6ead0b9a7c01082e06aba`).
+- [`replay_started.rs.md`](events/replay_started.rs.md) (SHA-256 `c54fbde70a55afa8772bb33d26f58c5a6c1d7e209dd621b463bf882577d71678`).
+- [`replay_completed.rs.md`](events/replay_completed.rs.md) (SHA-256 `50d51cfeea5d3e3d321b734d23f10ecb301a9abd88997334224817191ef02ab1`).
+- [`transport_degraded.rs.md`](events/transport_degraded.rs.md) (SHA-256 `3f84d256bcda850fc227767187ac3c92f64fadab90b98f0be1f069a495ee5de6`).
+- [`transport_recovered.rs.md`](events/transport_recovered.rs.md) (SHA-256 `90833eb1c05800e881a01f01d659c51d1ef51071f056ed46db429e3d7f5efe32`).
+- [`stream_created.rs.md`](events/stream_created.rs.md) (SHA-256 `1010acc8861795a66623528efce79f51fae4993af6b89e8250a3352473c66cec`).
+- [`publication_binding.rs.md`](events/publication_binding.rs.md) (SHA-256 `b32a5ba3a6d7b2ead309d5fb76adf8ee80544748757a213c0fe51347fda0bc52`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-10169 (NotRun).** Compare the pinned `EVENT` declaration at source line 34 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `publishing_stores_the_event_and_tells_the_subscriber`, `a_failed_delivery_is_recorded_and_the_publish_still_stands`, `only_enabled_subscribers_of_that_type_are_told`, `a_subscription_must_name_a_type_the_bus_can_carry`, `the_trigger_endpoints_raise_priority_on_the_shipped_thresholds` No source migration, build, or runtime acceptance was performed.

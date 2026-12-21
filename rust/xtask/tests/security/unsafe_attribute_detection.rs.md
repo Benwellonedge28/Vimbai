@@ -1,0 +1,48 @@
+# Ownership
+
+This file owns the proposed test-only contract for XTASK static safety attribute coverage evidence fixture. Exact planned fixture module: `rust/xtask/tests/security/unsafe_attribute_detection.rs`. [Owner master](../../XTASK-DESIGN.md) line 3384; SHA-256 `7a2870f3b2e23f48c62a4a9b7b19aa5e76964db722a7abc84d8d3a853e428bea`. Review baseline f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 with design overlays 136 and 138–143.
+
+# Does not own
+
+It does not own live authentication, authorization, entitlement decisions, cryptographic processing, credentials, attack generation, active configuration, sending requests, opening connections, changing state or running a test. Only mock evidence and owner-reported decision references are in scope. The independently authoritative component retains its actual decision.
+
+# Invariants
+
+Fixture record: `RustAttributeFixture{fixture_source_ref,declared_attribute_refs,examined_attribute_refs,parser_revision}`. All references are fake opaque identities or symbolic report labels. The case is specifically “fixture named safety-relevant annotation omitted parser report”; expected fixture disposition: expected analysis coverage incomplete. Distinguish a failed eligibility or evidence assertion from an observed real permission decision, and never infer a permitted operation from missing evidence.
+
+# Integration
+
+```text
+isolated fake fixture records and declared owner contract
+    ↓
+rust/xtask/tests/security/unsafe_attribute_detection.rs proposed documentary test
+    ↓
+independent fixture assertion report
+```
+
+# Scalability
+
+No semantic limit is imposed on the number of distinct fixture identities and declared cases. Scope, profile and input revision remain explicit across batches; resource limits on test observations do not alter the expected classification.
+
+# Determinism
+
+The same read-only fixture data and declared owner report revisions produce the same expected result: expected analysis coverage incomplete. No wall-clock value, real service state or network content is needed. Unknown evidence remains independently represented.
+
+# Resource safety
+
+Inert synthetic metadata only. No actual credential, URL, sensitive record, command, live target, bypass payload, file access, traffic or resource exhaustion is needed. Temporary test evidence, if implemented later, must remain within a fixture-owned scope and have separately attributable cleanup; no shared or production resources.
+
+# Errors
+
+A fixture with “fixture named safety-relevant annotation omitted parser report” must expose its specific discrepancy in the assertion report. Preserve invalid, stale, conflicting and absent evidence separately; it may not be reported as a successful protected operation. Test harness setup failure is distinct from the expected fixture outcome.
+
+# Serialization
+
+Propose a versioned test evidence envelope containing `RustAttributeFixture{fixture_source_ref,declared_attribute_refs,examined_attribute_refs,parser_revision}`, synthetic fixture revision, expected assertion tag, optional observed report and `NotRun` initial disposition. Preserve opaque fake identities and exact revision labels. Do not serialize actual credentials, content or attack inputs.
+
+# Testing
+
+- `APPS144-RUST-XTASK-TESTS-SECURITY-UNSAFE-ATTRIBUTE-DETECTION-RS` — **NotRun (proposed isolated synthetic test)**: fixture named safety-relevant annotation omitted parser report; expected: expected analysis coverage incomplete.
+- Round-trip the mock evidence envelope without losing fixture identity, source revision, explicit absence or expected-versus-observed distinction.
+
+No live requests, test implementation or execution are included. Implementation, policy and actual security qualifications remain held pending responsible owner review and separate executed evidence.

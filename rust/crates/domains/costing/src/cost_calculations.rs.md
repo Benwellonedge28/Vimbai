@@ -145,3 +145,72 @@ Version `MethodId`, `MethodEdition`, `InputEvidence`, `ExactInputs`, `Currency`,
 File-specific proposed acceptance (NotRun): Fixture Q1 lacks calculation result while Q2 returns exact zero; thirteen direct children preserve each outcome and unchanged existing imports.
 
 Use [X](../COSTING-ACCEPTANCE-149.md#x) and the invariant above. Assert the exact source identity and result and verify no unintended business writes; **NotRun** for this planned module.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/costing/src/cost_calculations.rs` to the master-planned future façade `rust/crates/domains/costing/src/cost_calculations/mod.rs` (master `rust/crates/domains/costing/COSTING-DESIGN.md:1848`). The current flat module remains the single active implementation. Current source SHA-256: `54f16345fbde58802daff6e40d245c18985d693c12314cf95040b6b73f51c989`, predecessor design SHA-256: `e9499695691e81d89c4098645c244e527a3bc07b9927c7e1521937e745ceaeac`. The current owner contract describes: Pass exact typed bounded operands and allocation policy to calculation owner. Keep source costs and provenance in Costing.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 13 of 13 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `cost_calculations.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `create_calculation` (L132), `calculations` (L178), `breakdown` (L211), `summary` (L245).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+cost_calculations flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`cost_calculation_request.rs.md`](cost_calculations/cost_calculation_request.rs.md) (SHA-256 `d9b4b3c028ec26d09ad0ba7ed358ea2d8dcc46b7c6743c1c769e926b1a43f050`).
+- [`cost_calculation_result.rs.md`](cost_calculations/cost_calculation_result.rs.md) (SHA-256 `0615d619559294f3bc78a8d5932c8c0bc555c8210ba204282ec067ae60fed82b`).
+- [`calculation_method_reference.rs.md`](cost_calculations/calculation_method_reference.rs.md) (SHA-256 `2fa4c6ebfbd7cf1f50e32988624901bec8e468dd8f5a3d50b7b587cb8f8afafd`).
+- [`calculation_registry.rs.md`](cost_calculations/calculation_registry.rs.md) (SHA-256 `94daa292b0e50378c04a6732da93fbc6fa8e0f095bf52ea37cdb6edf884d35b0`).
+- [`calculation_input.rs.md`](cost_calculations/calculation_input.rs.md) (SHA-256 `0d9cd05f45a30b61466284918c84f3a65582dc3950ff9e9c4e56999134f2d6af`).
+- [`calculation_output.rs.md`](cost_calculations/calculation_output.rs.md) (SHA-256 `402c7366f4e84566bb838195b49c49507ab2f035c5f9edb025f1465b37aab3bf`).
+- [`calculation_context.rs.md`](cost_calculations/calculation_context.rs.md) (SHA-256 `2d1c11834ee0c3c9cfa8d5e6790464ca2de9d217513933e04bd9382a0ff981ba`).
+- [`calculation_execution.rs.md`](cost_calculations/calculation_execution.rs.md) (SHA-256 `52e99e3502edc3b62eb1a666d8ddb1a7f3eb312d02507827f1367d663be0d288`).
+- [`calculation_version.rs.md`](cost_calculations/calculation_version.rs.md) (SHA-256 `f5219e963f41c48a621cdfb6969970c72dc3c9bb6cc26f408b83ae435d068799`).
+- [`calculation_trace.rs.md`](cost_calculations/calculation_trace.rs.md) (SHA-256 `24b4112eb7c8917e696ee543dd414bee2a7ab9cf6639c8485510e04b1483e854`).
+- [`calculation_snapshot.rs.md`](cost_calculations/calculation_snapshot.rs.md) (SHA-256 `a9d666bc6a0e5155353175b1b61e6e4d74d9f5b2265470bb46a0833827c222e2`).
+- [`calculation_validation.rs.md`](cost_calculations/calculation_validation.rs.md) (SHA-256 `edb442f886bc355b615fdab42423d31ffd013924c33783ffc28ce214efb38b3d`).
+- [`calculation_reconciliation.rs.md`](cost_calculations/calculation_reconciliation.rs.md) (SHA-256 `2e75331f84a639e94f7f4f069c861591920358572cf6864d968ffdbe0181988f`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-5199 (NotRun).** Compare the pinned `create_calculation` declaration at source line 132 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_calculation_totals_its_components_exactly`, `a_long_component_is_not_rounded_on_its_way_through`, `a_zero_quantity_still_has_a_unit_cost`, `a_calculation_needs_a_product_and_a_company`, `a_breakdown_groups_the_components_by_cost_type`, `a_breakdown_of_someone_elses_calculation_is_not_found`, `a_summary_with_nothing_in_it_reports_zeros_not_an_error`, `a_summary_sums_the_companys_calculations_only` No source migration, build, or runtime acceptance was performed.

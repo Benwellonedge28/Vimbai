@@ -18,3 +18,50 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Equal balances alone cannot certify verified history.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+# Ownership
+
+This file owns API representation of a scoped ledger cut, proof reference and independent verification request/response.
+
+# Does not own
+
+This file does not own Proof generation or verification algorithms, assertion of completeness without owner evidence, financial posting, or access authorization.
+
+# Invariants
+
+Do not treat numerical balance equality as history verification. Scope and cut identity must match proof and verification result; unsupported proof versions remain unqualified.
+
+# Integration
+
+```text
+API admitted ledger verification request
+    ↓
+API ledger verification binding
+    ↓
+authoritative verification service
+```
+
+# Scalability
+
+No semantic limit is imposed on ledger cuts or proof references; finite configured execution budgets may defer work but cannot change its meaning.
+
+# Determinism
+
+Same cut, scope, proof reference, and verifier revision identify the same verification attempt; never substitute a different cut.
+
+# Resource safety
+
+Bound in-flight proofs and response pages with explicit budgets; avoid logging proofs or unrelated record information. Cancel safely without claiming verified status.
+
+# Errors
+
+Distinguish missing evidence, cut mismatch, unsupported version, verifier unavailable, and verifier-reported failure.
+
+# Serialization
+
+Versioned request includes Book reference, exact cut identity, proof version/reference and verifier revision; outcome includes evidence reference and typed qualification.
+
+# Testing
+
+NotRun: two synthetic cuts share the same balances but different history identities; proof for cut A cannot qualify cut B. Missing independent proof leaves B unverified.

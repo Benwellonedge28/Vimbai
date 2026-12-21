@@ -127,3 +127,57 @@ Local test declarations located: 5; not executed by this card.
 **Evidence required:** Freeze the observed or intended assertion, fixture seed, candidate and target profile. Compare both the baseline and changed results; an expected refusal requires a no-effect owner check when applicable.
 
 [Shared Books contract](../../../crates/platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.
+
+ 
+# Ownership
+
+This file owns the proposed coordinated decomposition and existing public compatibility boundary for `rust/apps/store-move/tests/cutover.rs`; it preserves the preceding design bytes. The current [flat source](cutover.rs) SHA-256 `b6b956e122fc44f924431b2d651dd34a0401d5fd016deffa8043d1593ea32c14` remains active. [Master proposal](../STORE-MOVE-DESIGN.md#L3049) (lines 3049–3056) explicitly names future child paths; Existing cutover.rs integration test harness and five pinned tests (plan, occupied destination refusal, receipt, rehearsal, unsupported destination); proposed nested files are not automatically assumed registered.. 6 child contracts are documented, with exact identities below. The design does not authorize implementation migration.
+
+- [`rust/apps/store-move/tests/cutover/occupied_destination.rs.md`](cutover/occupied_destination.rs.md) SHA-256 `9ff41997b95a14ee08dd9502fb4946b2487a333c25110e7960c9a6a404c6e8bb`
+- [`rust/apps/store-move/tests/cutover/staging_isolation.rs.md`](cutover/staging_isolation.rs.md) SHA-256 `ac38ab9111c29fde0b66302b0bd5498ebaf84dc6f3af72406e3ed8d8b0244199`
+- [`rust/apps/store-move/tests/cutover/source_fencing.rs.md`](cutover/source_fencing.rs.md) SHA-256 `562d4f741059b41ca2a7225e63c5c60162c31169087f72bc54da8b373c04e08e`
+- [`rust/apps/store-move/tests/cutover/final_verification.rs.md`](cutover/final_verification.rs.md) SHA-256 `a147286e66882cac19b4400d9be3924da54a1ed845f2615aaebac4e5d2f8b371`
+- [`rust/apps/store-move/tests/cutover/concurrent_activation.rs.md`](cutover/concurrent_activation.rs.md) SHA-256 `c3aed29f2498f861f93ec9a41665dad04a9c3fe4ab055e90915f08ee962e51e8`
+- [`rust/apps/store-move/tests/cutover/destination_readiness.rs.md`](cutover/destination_readiness.rs.md) SHA-256 `16d93f0444bb07373b3ae38080b7721dde18e21e3aebceb8623c8a4c86d269dd`
+
+# Does not own
+
+This document does not own a competing active `mod.rs`, automatic test registration, source moves, actual publishing, live migration, deployment decisions or declarations of runtime success. Any eventual source refactor must coordinate the flat root and new paths in one reviewed implementation change while preserving the existing public behavior and test entry point.
+
+# Invariants
+
+Only one active source root and one authoritative implementation/test entry point exist. The original document bytes and source are preserved. Each planned child is identified by exact path, scope and digest. Prior approval of a design does not establish future runtime acceptance. Retain all public signatures and current test identities until the coordinated compatibility run proves parity.
+
+# Integration
+
+```text
+existing cutover flat source and existing caller / test fixture
+    ↓
+future coordinated leaf contracts (design-only)
+    ↓
+one preserved public interface / registered test harness
+```
+
+# Scalability
+
+No semantic limit is imposed on legitimate scoped fixture records and child references. Explicit budgets bound staging, comparison and cancellation; incomplete work cannot qualify migration.
+
+# Determinism
+
+Pin original source digest, exact child design digests, consumer fixture inputs and expected output; preserve existing semantic ordering and recorded compatibility expectations. Change of any input requires new evidence.
+
+# Resource safety
+
+Future Safe Rust and isolated test fixtures; preserve source, old docs and prior complete state. No network, live store or active repository writes are performed by these contracts.
+
+# Errors
+
+A missing child, source drift, duplicate active root, changed public behavior, incomplete harness registration or missing acceptance evidence leaves migration unqualified. Report the discrepancy and retain original scope.
+
+# Serialization
+
+Record exact source and child hashes, versioned original public-interface references, fixture IDs and distinct NotRun/Blocked/Fail/Pass outcomes. Preserve original bytes, status and original operation identity. Do not infer operational commitment.
+
+# Testing
+
+**Proposed; NotRun.** MIG145-cutover-root: compare a complete manifest of the 6 exact child contracts to a candidate missing only `rust/apps/store-move/tests/cutover/destination_readiness.rs.md`; report incomplete closure. Even when restored, candidate source/public interface and test harness parity must be validated with the same pinned original fixtures before any actual migration. Existing source and predecessor document SHA-256 `652a028ab61d607c52d82aba2ecaedf6c8d47b54befbbce05e9ae4d6ceac18ef` are retained.

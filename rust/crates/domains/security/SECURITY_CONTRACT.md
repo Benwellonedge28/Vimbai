@@ -118,3 +118,62 @@ This is a review candidate for the existing PR. It does not replace the Revision
 ### Authority review correction (still subject to approval)
 
 The reviewed boundary is: Accounting defines intent and policy; Access Control supplies entitlement; Security qualifies protective admission; Ledger Core validates the canonical financial effect, without storage; the qualified execution layer and persistence adapter alone record and attest durable commit. Ledger Services coordinates and verifies the owner's result. Workflow status is not an authoritative approval. Test the distinction by giving the same authorized valid effect a prepared guard and then, separately, an independent durable receipt. Only the second can produce Posted; a lost reply must resolve through the original operation ID. A displayed receipt, stored state label or log line alone cannot serve as the second proof. Fixture not executed.
+
+
+### Owner-review clarification: decision, independent authority evidence and result (Proposed; NotRun)
+
+Preserve the established independent owners and historical compatibility. Security decision evidence and authority/scope revision references are administrative facts; neither replaces Identity's authenticated-subject evidence, Tenancy's organisational/Book scope facts, nor Access Control's grant records. Accounting owns financial interpretation; Ledger Core owns mathematical validation of the canonical effect; qualified execution/persistence owners attest durable results; Ledger Services coordinates and verifies the owner's result. Preserve transaction and result identity references without replacing the owning records. A Security decision cannot attest a payment, journal write, disclosure or durable result. No new entitlement, role, custody, accounting or posting authority is introduced by this clarification.
+
+Evidence status records distinguish explicit denial, indeterminate assessment, stale or unavailable source evidence and unknown independent owner outcome. Missing outcome is not rejection, rollback or success. Display labels and documentary statements are not equivalent to an independent result. Historic metadata retains original scope and source edition even when a newer edition exists; it does not confer current access. Consent, disclosure purpose and redaction markers remain scoped references from the responsible owners. Evidence projections contain only permitted minimum metadata, never credentials, raw claims or underlying private records. Do not substitute absence or zero for withheld content.
+
+Proposed isolated acceptance (NotRun): a mock decision descriptor D1 is supplied with an absent independent ledger-result pointer; D2 is supplied with a different original result descriptor, and a third example has an explicitly denied assessment. The reader preserves decision versus independently reported outcome, including unknown versus denied, without causing any external effect. Two synthetic authority descriptors with identical display label but distinct original Book/scope editions remain separate. Two fictional consent-review rows with different audience references show separate coverage and a redacted marker, never protected content. No policy computation, credential processing, permission issuance, posting or actual disclosure is performed.
+
+All existing contract text and approval gates remain intact. This clarification does not approve the Revision 45 archived governing draft, supersede any approved policy, change any live authority or establish production readiness. The accountable owner must review the exact proposed document bytes and approve separately; further architectural review, compatibility and acceptance execution remain NotRun.
+
+<!-- Standard ten-section synopsis, owner-approved formatting only; not a superseding policy. -->
+
+# Ownership
+
+This file owns the existing Security protected-operation contract documentation, with independent scope, decision, and outcome evidence boundaries. The following standard-format synopsis preserves all prior contract bytes, authority review corrections and acceptance gates; it is not a replacement or additional governing rule.
+
+# Does not own
+
+This file does not own Identity-owned account evidence, Access Control grant records, Tenancy scope, Ledger posting and result evidence, Accounting semantics, actual authorization or privacy-policy changes. Existing approval and release gates continue to govern.
+
+# Invariants
+
+An administratively recorded protective decision does not prove a protected effect, independent ledger outcome or current access. Historical scope and source editions survive supersession. Consent and classification references remain owner-supplied facts, not inferred permissions.
+
+# Integration
+
+```text
+Independently supplied scoped review and result references
+   ↓
+Security contract documentary evidence view
+   ↓
+Authoritative owner review and qualified downstream evidence readers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible scope, decision and result evidence references. Enforce configured bounded documentary inspection and explicit incomplete coverage; no live protected-operation procedure is specified here.
+
+# Determinism
+
+Fix original scope, source edition, reference identity and reported independent status. Preserve distinct historical versions; a matching display label cannot substitute for independent outcome evidence.
+
+# Resource safety
+
+Keep confidential evidence and credentials outside this documentation. Retain only permitted minimum metadata, safe bounded reads and explicit redaction or withheld status. No external service request or protected effect is authorized.
+
+# Errors
+
+Separate explicit denial, stale or unavailable source, indeterminate review and unknown independent owner outcome; never infer rollback, success or permission from absence. Keep compatibility gates and historical error semantics intact.
+
+# Serialization
+
+Versioned scoped references, original authority and source edition, review disposition, independent result reference and evidence-completeness/redaction markers. Unknown, withheld, absent and zero remain distinct; no newly executable policy or wire interface.
+
+# Testing
+
+Proposed documentary acceptance (NotRun): mock D1 has no independent ledger outcome; mock D2 has a separately supplied original result reference; D3 is explicitly denied. Preserve three distinct observations. Same-label scope references remain distinct by original edition. No operational acceptance, protected provider qualification or governing approval is asserted.

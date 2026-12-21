@@ -147,3 +147,64 @@ Version `ReceiptId`, `OpenItemId`, `AllocationId`, `SourceParty`, `Currency`, `A
 ### Testing
 
 Apply [B](../RECEIVABLES-ACCEPTANCE-158.md#b) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/receivables/src/sales_ledger.rs` to the master-planned future façade `rust/crates/domains/receivables/src/sales_ledger/mod.rs` (master `rust/crates/domains/receivables/RECEIVABLES-DESIGN.md:834`). The current flat module remains the single active implementation. Current source SHA-256: `e7b76c3ff6d0e26b7f59f89839337b009aab64a3403186047af91f6025558def`, predecessor design SHA-256: `8d1a339a0476b7b77d0b09816d1f11a606ea73915c170071218c6712cb601431`. The current owner contract describes: Project owner-qualified invoice and receipt evidence to scoped receivables view without posting.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 5 of 5 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `sales_ledger.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `add_debtor_transaction` (L64), `control_summary` (L98), `debtor_balance` (L156), `list_debtors` (L184), `reconcile` (L197).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+sales_ledger flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`debtor_transaction.rs.md`](sales_ledger/debtor_transaction.rs.md) (SHA-256 `138f1ffec373b9c4315e970d2862a1224cbe835e23f4193d1823fe2c8f5e58dc`).
+- [`transaction_identity.rs.md`](sales_ledger/transaction_identity.rs.md) (SHA-256 `1e98b4e9ef4cc54959cb51cc44fefe64f9506d02ac5dc57d69e52117048fb415`).
+- [`transaction_reference.rs.md`](sales_ledger/transaction_reference.rs.md) (SHA-256 `4883de022c4376bdf61ed72c26cd79beecf611eeef8786e4790ef9145c832b87`).
+- [`movement_definition.rs.md`](sales_ledger/movement_definition.rs.md) (SHA-256 `d97c171da178a693d1cf3db9017690cdd0e9650f4c39260455f8f2a32df5c7ab`).
+- [`movement_registry.rs.md`](sales_ledger/movement_registry.rs.md) (SHA-256 `cf164b057dfb4d3e42a9f2835391d40a9b5f3292c05cde6a60908bd065bbf521`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-9224 (NotRun).** Compare the pinned `add_debtor_transaction` declaration at source line 64 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_debtors_balance_is_the_replay_of_its_own_transactions`, `the_control_account_is_the_movements_and_its_closing_figure_agrees_with_the_replay`, `an_as_at_date_keeps_only_the_transactions_up_to_that_day`, `reconciling_compares_the_two_and_counts_a_cent_as_agreed`, `a_type_that_neither_adds_nor_takes_away_moves_nothing`, `a_transaction_is_stamped_with_the_balance_it_leaves_behind` No source migration, build, or runtime acceptance was performed.

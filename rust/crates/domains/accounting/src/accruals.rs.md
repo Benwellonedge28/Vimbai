@@ -185,3 +185,67 @@ For persisted own-state and interoperable results use an explicitly versioned sc
 File-specific proposed acceptance (NotRun): A synthetic accrual estimate E1 and observed receipt R1 reference the same obligation independently; assert named child set and no newly inferred journal or replacement of prior result.
 
 Use the [ACC104-01 acceptance case](../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-01) for the end-to-end boundary. Add module-level checks for this specific rule: Route accrual, deferral, prepayment and reversal commands by obligation identity; a future directory root must replace the flat module without adding a second compiled root. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/accounting/src/accruals.rs` to the master-planned future façade `rust/crates/domains/accounting/src/accruals/mod.rs` (master `rust/crates/domains/accounting/ACCOUNTING-DESIGN.md:914`). The current flat module remains the single active implementation. Current source SHA-256: `c08c10c3f99a8603ded2f3d60b47d8f56cb7603ed484fd0a6fcb55d0ce0a8a24`, predecessor design SHA-256: `74bf9277ad67b7a6f13e58b8863a9d3e5f573ef26ccb67564ac55f39b8b327dd`. The current owner contract describes: Build accrued proposal from exact obligation basis, covered dates and prior receipts; reversal separate.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 8 of 8 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `accruals.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `committed_accrual` (L99), `record_accrual` (L157), `committed_accrual_reversal` (L418), `reverse_accrual` (L439), `list_accruals` (L494), `committed_prepayment` (L688), `record_prepayment` (L703), `committed_prepayment_release` (L1098), `release_prepayment` (L1116), `list_prepayments` (L1630).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+accruals flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`recognition.rs.md`](accruals/recognition.rs.md) (SHA-256 `010a8b51ce4124132e8cd47beb6b8a9592f88e1f255fa58b5de2e6edf5df1cfd`).
+- [`measurement.rs.md`](accruals/measurement.rs.md) (SHA-256 `d04653af280a0186490ac70930177d366271e612a585609a7a666d2abf85e30d`).
+- [`schedules.rs.md`](accruals/schedules.rs.md) (SHA-256 `45aa66610902f371a75b7d2ba1a5afc3c2cf064adae4bf38a5eb49e6fa5324a0`).
+- [`mod.rs.md`](accruals/accrued_income/mod.rs.md) (SHA-256 `ea9cd8a7bbce2c539a50ec21583c3ceecc5d3394579ff06c9919bddc0d208c0b`).
+- [`mod.rs.md`](accruals/accrued_expenses/mod.rs.md) (SHA-256 `127511e0dc3e70345c4578749952426b4905409af8c02ba0915586f092f6c235`).
+- [`mod.rs.md`](accruals/prepayments/mod.rs.md) (SHA-256 `a21c09a4c910d33f3fb7ea3fdf2b513f660d4c693e978f88ea6509a518da8a49`).
+- [`mod.rs.md`](accruals/deferred_income/mod.rs.md) (SHA-256 `a1fac9ebe897288242fe4233c5ce541b955034a69d994a60e58c8eba458052c4`).
+- [`mod.rs.md`](accruals/lifecycle/mod.rs.md) (SHA-256 `13f341fba9a2681a58fff07ccf8c09d95734c386cf70e8c7004ede1958d35d63`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4268 (NotRun).** Compare the pinned `committed_accrual` declaration at source line 99 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `an_accrual_charges_the_month_and_owes_the_cost`, `reversing_an_accrual_undoes_it_without_editing_it`, `the_same_estimate_cannot_be_taken_back_twice`, `the_same_month_of_the_same_cost_cannot_be_accrued_twice`, `an_accrual_of_nothing_and_a_missing_month_are_refused`, `a_closed_month_is_refused_for_an_accrual`, `a_book_without_an_accrual_account_says_which_one_is_missing`, `a_year_paid_up_front_is_an_asset_and_the_money_is_recorded_leaving`, `the_months_are_split_exactly_and_add_back_to_what_was_paid`, `releasing_a_month_makes_its_share_a_cost`, `the_same_month_cannot_be_released_twice`, `a_month_outside_the_cover_has_nothing_to_release`, `a_prepayment_without_months_or_a_reference_is_refused`, `what_is_still_to_be_used_is_stated_on_each_prepayment` No source migration, build, or runtime acceptance was performed.

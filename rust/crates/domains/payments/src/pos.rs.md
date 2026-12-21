@@ -147,3 +147,63 @@ Version `DeviceId`, `TransactionId`, `OperationId`, `BookScope`, `SessionRef`, `
 ### Testing
 
 Apply [R](../PAYMENTS-ACCEPTANCE-158.md#r) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/payments/src/pos.rs` to the master-planned future façade `rust/crates/domains/payments/src/pos/mod.rs` (master `rust/crates/domains/payments/PAYMENTS-DESIGN.md:622`). The current flat module remains the single active implementation. Current source SHA-256: `7e0de6067a08b628dd10d3c5d222080ee1a9aad2f93ddfd9826e3f2378738fab`, predecessor design SHA-256: `91d5756c3844a0d68f96debf44031d373eea944c412384394b0aa5b7c06b8370`. The current owner contract describes: Capture scoped original POS observation and exact amount as reconciliation evidence without custody or movement.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 4 of 4 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `pos.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `DEVICE` (L34), `TAKING` (L36), `DEVICE_STATES` (L39), `TAKING_KINDS` (L41), `PAYMENT_METHODS` (L43), `SYNC_STATES` (L45), `pos_register_device` (L100), `pos_devices` (L139), `pos_device` (L163), `pos_set_status` (L175), `pos_ingest` (L224), `pos_batch` (L267), `pos_transactions` (L294), `pos_transaction` (L340), `pos_mark_synced` (L353), `pos_inventory_sync` (L387), `pos_reconcile_inventory` (L405), `pos_sales_summary` (L419), `pos_webhook` (L498), `pos_metrics` (L569).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+pos flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`pos_context.rs.md`](pos/pos_context.rs.md) (SHA-256 `a49c72c5feebbc1b0093e3508b20010e4776d75faefbff10faf48583fea417b4`).
+- [`pos_registry.rs.md`](pos/pos_registry.rs.md) (SHA-256 `1a4c070cbe0538d48b6fe12c507f112c1e83802f95820c5bdb2cac5c79447ea7`).
+- [`pos_transaction.rs.md`](pos/pos_transaction.rs.md) (SHA-256 `3f869035377dc8f8eaba8fc968abec2912b5ced297a10337608ce2c0c718b31a`).
+- [`pos_capabilities.rs.md`](pos/pos_capabilities.rs.md) (SHA-256 `d62fd36e506481c9bd5db92c42c03af5d7c34ec075be64f045d01b338711e227`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-8840 (NotRun).** Compare the pinned `DEVICE` declaration at source line 34 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_till_is_registered_offline_and_only_once`, `a_device_state_nobody_agreed_on_is_stored_as_given`, `a_replayed_taking_cannot_double_the_takings`, `the_summary_adds_the_takings_up_and_nets_the_refunds_and_voids`, `the_three_outside_systems_are_read_in_their_own_units`, `inventory_reconciles_to_nothing_found_because_it_compares_nothing` No source migration, build, or runtime acceptance was performed.

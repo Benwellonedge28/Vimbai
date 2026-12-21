@@ -145,3 +145,66 @@ Version `SubscriptionId`, `PlanEdition`, `OccurrenceId`, `LineageRef`, `UsageWin
 ### Testing
 
 Apply [M](../INVOICING-ACCEPTANCE-159.md#m) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/invoicing/src/billing.rs` to the master-planned future façade `rust/crates/domains/invoicing/src/billing/mod.rs` (master `rust/crates/domains/invoicing/INVOICING-DESIGN.md:952`). The current flat module remains the single active implementation. Current source SHA-256: `f90ef6b2606fd978d2347db7d45ff196d4237c41838cfd07512d8662824952cd`, predecessor design SHA-256: `46093fce473c167b1c257a556b01c5c45caf2204723688cec203282242665e24`. The current owner contract describes: Bind exact Money inputs, source document and scope, then stage invoice calculation; no payment or posting implication.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 7 of 7 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `billing.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `PLAN` (L23), `SUBSCRIPTION` (L26), `TIER_PRICES` (L30), `create_plan` (L100), `list_plans` (L136), `subscribe` (L143), `subscriptions_for_company` (L190), `preview_upgrade` (L205).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+billing flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`billing_engine.rs.md`](billing/billing_engine.rs.md) (SHA-256 `a9b83870f8a7ec76597131a71261f4b018503ecdb3eb71cd91cd01b6093c0a73`).
+- [`billing_context.rs.md`](billing/billing_context.rs.md) (SHA-256 `102404cba2382956e17830d2d2e8eda283a730569e0ed355024c191272dd5036`).
+- [`billing_contract.rs.md`](billing/billing_contract.rs.md) (SHA-256 `715bfa63b64b669a6ca37c4a1607c465d201a4cda8d391239eb6472fb24744ee`).
+- [`billing_policy.rs.md`](billing/billing_policy.rs.md) (SHA-256 `fc6f55c6f9c3e49980721c5840d44998613874a50f7a38285d5ab45df4a39c5a`).
+- [`billing_account.rs.md`](billing/billing_account.rs.md) (SHA-256 `ca5ca2498b70dd0c3af04eeeb5a74ed7480968133cd6fd15d6e141d2a81190b0`).
+- [`billing_period.rs.md`](billing/billing_period.rs.md) (SHA-256 `7e831bedba2bfc50f0b2ac2d50986116cd8325a5146702ec2a8002b6fc6e027b`).
+- [`billing_cycle.rs.md`](billing/billing_cycle.rs.md) (SHA-256 `7f0bf55cb084f6c2506a457a702598b4a954956cb6e981c3d8f2c451e6abce37`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-8386 (NotRun).** Compare the pinned `PLAN` declaration at source line 23 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_plan_keeps_what_it_is_given_and_defaults_its_limits`, `a_subscription_takes_the_plans_tier_and_runs_its_cycle`, `another_books_plan_cannot_be_subscribed_to`, `an_upgrade_is_quoted_from_the_fixed_table_and_the_days_left`, `an_upgrade_can_decline_to_prorate` No source migration, build, or runtime acceptance was performed.

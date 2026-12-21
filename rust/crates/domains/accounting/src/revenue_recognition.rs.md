@@ -131,3 +131,73 @@ Carry ContractEdition, ObligationId, RecognizedDelta, Operation, Receipt with sc
 ### Testing
 
 [ACC103-03 acceptance](../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/accounting/src/revenue_recognition.rs` to the master-planned future façade `rust/crates/domains/accounting/src/revenue_recognition/mod.rs` (master `rust/crates/domains/accounting/ACCOUNTING-DESIGN.md:953`). The current flat module remains the single active implementation. Current source SHA-256: `fbea251b66c03ce15a951800f72fc4e2751f93cd186ce84e2b8448efc5d56e91`, predecessor design SHA-256: `32b06b4716525235ae5836a8b6d686364e23e6d3dcd4e2970f5a50cf1c280c91`. The current owner contract describes: Bind exact obligations, satisfaction, prior receipts and qualified policy; propose eligible delta only.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 14 of 14 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `revenue_recognition.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `Obligation` (L49), `allocate_price` (L93), `recognise` (L109), `create_contract` (L145), `recognise_revenue` (L195), `list_contracts` (L314), `revenue_summary` (L332), `required_amount` (L360), `scope` (L371), `money` (L375), `contract_of` (L380), `entry_lines` (L402).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+revenue_recognition flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`contract.rs.md`](revenue_recognition/contract.rs.md) (SHA-256 `56bdb222bec9b75800ffc8fb3d87413dacb9b26aae3cc89c8ca398aab6a2fa9f`).
+- [`contract_combination.rs.md`](revenue_recognition/contract_combination.rs.md) (SHA-256 `ec6ae73cff0b170b1c9532efc38a4144cb245a1f54a8fbb4212ad83204a195af`).
+- [`performance_obligation.rs.md`](revenue_recognition/performance_obligation.rs.md) (SHA-256 `5744861c684af2b3eaf93d7efdc4778846fbbf7af2d7c0251aaa3aeb2f17986c`).
+- [`transaction_price.rs.md`](revenue_recognition/transaction_price.rs.md) (SHA-256 `2f06bf2853ea8745cd588a184bf4cace9f149ff84e6f4a569171c8585e558ba9`).
+- [`variable_consideration.rs.md`](revenue_recognition/variable_consideration.rs.md) (SHA-256 `11ebcd75686af33a05796c2febba21fa027abe4194cd3eaf3486b9dfab3a479c`).
+- [`allocation.rs.md`](revenue_recognition/allocation.rs.md) (SHA-256 `bde19b98adc6cdc5a03be5889d4a6d18e602f23c1bccf28e0af45d50fe97c4ef`).
+- [`mod.rs.md`](revenue_recognition/recognition/mod.rs.md) (SHA-256 `58596d9ddfc614dc50c5fa085d4df5cc8a1caf941bb14d8c2847c54d89c56faa`).
+- [`mod.rs.md`](revenue_recognition/contract_balances/mod.rs.md) (SHA-256 `88edd26c47e6e003b5c718d8af73743c1e2a3bf3152abd2935863416fdf7d0cd`).
+- [`modifications.rs.md`](revenue_recognition/modifications.rs.md) (SHA-256 `a7ece2c681fded88cac4d1ca92e0b2120d3a045e653cd58ab54ed339f001ce2f`).
+- [`refunds.rs.md`](revenue_recognition/refunds.rs.md) (SHA-256 `52774839e57ed5793298c2826dee295ef9d70211c5005ea8d1eecdce48c7df95`).
+- [`warranties.rs.md`](revenue_recognition/warranties.rs.md) (SHA-256 `c241f6ad4258e5401409467d746c0b3f7e66e1ca7ea738c1fc9731d8c2ffb8e9`).
+- [`principal_agent.rs.md`](revenue_recognition/principal_agent.rs.md) (SHA-256 `e49cf7bb1cec577f8c0d71d39f99260d6b7b437d1947f9b638fb530f03d44325`).
+- [`posting.rs.md`](revenue_recognition/posting.rs.md) (SHA-256 `870270bdbaa87f69dfd54050dcd00fc1510f7553d5cca23e2b90a77606c3cc7c`).
+- [`disclosures.rs.md`](revenue_recognition/disclosures.rs.md) (SHA-256 `ad1cd35901b9aa24e6681d6aeae9788508b9389397347ce4df79042f0f397f4e`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4313 (NotRun).** Compare the pinned `Obligation` declaration at source line 49 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `allocation_splits_the_price_by_relative_standalone_value`, `an_obligation_without_a_standalone_price_keeps_the_price_it_was_given`, `recognition_stops_at_what_the_obligation_is_worth`, `a_call_with_no_amount_recognises_the_obligation_in_full`, `creating_a_contract_records_its_price_and_what_is_deferred`, `recognising_writes_the_contract_back_with_what_is_left_deferred`, `a_contract_past_double_size_keeps_every_digit`, `an_obligation_that_does_not_exist_is_refused`, `recognised_revenue_moves_from_the_customer_to_sales`, `only_what_was_earned_now_is_posted`, `the_same_recognition_twice_is_refused_rather_than_counted_twice`, `a_recognition_dated_in_a_closed_month_is_refused_in_words`, `a_book_with_nowhere_to_put_the_debt_says_so`, `the_day_can_be_said_and_is_the_day_the_entry_carries` No source migration, build, or runtime acceptance was performed.

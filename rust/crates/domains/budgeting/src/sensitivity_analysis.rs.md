@@ -128,3 +128,66 @@ File-specific proposed acceptance (NotRun): Toy analysis descriptor H1 reference
 
 
 Apply [E](../BUDGETING-ACCEPTANCE-154.md#e) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/budgeting/src/sensitivity_analysis.rs` to the master-planned future façade `rust/crates/domains/budgeting/src/sensitivity_analysis/mod.rs` (master `rust/crates/domains/budgeting/BUDGETING-DESIGN.md:1997`). The current flat module remains the single active implementation. Current source SHA-256: `7d6b4ffb93f902bd0fdb7b540f2af2cd52754556bc684201685910ef38110ae6`, predecessor design SHA-256: `28130a16bb970ffb60759bac269e399037cfc04ae080b33adefa5d11ae0e77e6`. The current owner contract describes: Change one named assumption, pin baseline and all other inputs and record exact delta.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 7 of 7 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `sensitivity_analysis.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `analyze` (L73), `list_analyses` (L163).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+sensitivity_analysis flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`sensitivity_analysis.rs.md`](sensitivity_analysis/sensitivity_analysis.rs.md) (SHA-256 `77bcf718a82552598654e5751cb28fd5e64f59c03924b783bae276e443d4df30`).
+- [`sensitivity_request.rs.md`](sensitivity_analysis/sensitivity_request.rs.md) (SHA-256 `68a763ecda398819b481e4391ab0e862534f4db1a54ad38faff3b4ac0c7b4310`).
+- [`sensitivity_target.rs.md`](sensitivity_analysis/sensitivity_target.rs.md) (SHA-256 `7d2e9cd78b759741ff48c10d199822da7e6acefe2d15fef933281c3341000889`).
+- [`sensitivity_variable.rs.md`](sensitivity_analysis/sensitivity_variable.rs.md) (SHA-256 `7d65cbf29e14f03ee68db2d51a608fbaa00d66e38b8265924a9ec3e518e82240`).
+- [`sensitivity_baseline.rs.md`](sensitivity_analysis/sensitivity_baseline.rs.md) (SHA-256 `d63e0aa062c9f96e8e786a987c846113aac47009fd87e64c0120f29dd8925fd9`).
+- [`sensitivity_range.rs.md`](sensitivity_analysis/sensitivity_range.rs.md) (SHA-256 `d5e9caa6b83be3ab9b0bc6ab9ce99881a45914cb94b0b703b3ef4414a3983940`).
+- [`sensitivity_step.rs.md`](sensitivity_analysis/sensitivity_step.rs.md) (SHA-256 `ecd466172e8d2f81049281f94f97541785e52e5015c89c4e7adc6820f1922e7b`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4798 (NotRun).** Compare the pinned `analyze` declaration at source line 73 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `every_variable_is_swept_across_every_step`, `a_revenue_step_moves_a_profit_target_by_six_tenths`, `a_cost_step_moves_a_profit_target_the_other_way`, `a_step_that_leaves_the_target_where_it_was_has_no_elasticity`, `the_most_sensitive_variable_is_the_one_that_moves_the_target_most_on_average`, `the_sweep_needs_a_target_and_a_base_to_measure_against`, `the_listing_is_by_company` No source migration, build, or runtime acceptance was performed.

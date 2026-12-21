@@ -134,3 +134,72 @@ Apply [A](../AUDIT-ACCEPTANCE-150.md#a) and check the engagement module surface 
 Toy engagement E1 scope revision 1 is approved; unconfirmed revision 2 request arrives. Keep revision 1 authoritative and revision 2 pending without creating another engagement.
 
 Original acceptance trace: `rust/crates/domains/audit/AUDIT-ACCEPTANCE-150.md#a`.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/audit/src/engagement.rs` to the master-planned future façade `rust/crates/domains/audit/src/engagement/mod.rs` (master `rust/crates/domains/audit/AUDIT-DESIGN.md:612`). The current flat module remains the single active implementation. Current source SHA-256: `8f160f6bab55270e3676a6a1f531c4d5fa9d4e78dfbc5d297591b116a6d7e1ec`, predecessor design SHA-256: `c6cbf49e899a35e684b5c3ba57c8643088ecca4d258870e0cf42c25ad357b570`. The current owner contract describes: This file owns closure admission for a pinned engagement and reviewer decision.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 13 of 13 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `engagement.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `STATES` (L27), `AUDIT_TYPES` (L30), `SEVERITIES` (L33), `audit_types` (L68), `create_engagement` (L76), `list_engagements` (L127), `move_engagement` (L152), `add_finding` (L184), `remediate_finding` (L238), `audit_report` (L267).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+engagement flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`engagement.rs.md`](engagement/engagement.rs.md) (SHA-256 `402ade6fd02142a46933188095441bc01ca4d267e6b4eaefe8febebff7bba0a8`).
+- [`engagement_definition.rs.md`](engagement/engagement_definition.rs.md) (SHA-256 `ee1fb815d167f17ea14160aaa722a93b902ca45f94b7f46a5d11e99cf3940007`).
+- [`engagement_type.rs.md`](engagement/engagement_type.rs.md) (SHA-256 `a26a03017c8b33b2a11f184968fcfb50101e43bc590b4f0351d326e7a438fea2`).
+- [`engagement_registry.rs.md`](engagement/engagement_registry.rs.md) (SHA-256 `91449ca00ebac952397202da3004e745b1b00a9463fbead69981cfb35af63daf`).
+- [`engagement_version.rs.md`](engagement/engagement_version.rs.md) (SHA-256 `8b05a38b87dcfbce0be59d4a2acde0be6bcfd04c5ad036f5409b1b5b1f345c8e`).
+- [`engagement_terms.rs.md`](engagement/engagement_terms.rs.md) (SHA-256 `140e7f1e35bcc25645dea76d0739e3502dedf8912813371065f0e3eb9f4aa247`).
+- [`engagement_letter.rs.md`](engagement/engagement_letter.rs.md) (SHA-256 `900cb9afaaa7fcf994b8e4103f1079bd2e4e04b3a3960a338c53dea3c0b772cf`).
+- [`engagement_objective.rs.md`](engagement/engagement_objective.rs.md) (SHA-256 `6a5160c019f75360deb387000ebdeebae62dc7064fa9fa489e760a7d98785ba4`).
+- [`engagement_scope.rs.md`](engagement/engagement_scope.rs.md) (SHA-256 `bfa43b371875e60b50fc23a2dc61ec630a608671c5d7998f53d0829b7ed01716`).
+- [`engagement_period.rs.md`](engagement/engagement_period.rs.md) (SHA-256 `d8213297586e8bcc2d70ae017f62b6244283518f435beccd133936d02856fe4f`).
+- [`engagement_budget.rs.md`](engagement/engagement_budget.rs.md) (SHA-256 `9735a4eaff8517ca6ab7376e0f834ef3ecaddcb7f96bb8bb6a153d5cfd251ea5`).
+- [`engagement_team.rs.md`](engagement/engagement_team.rs.md) (SHA-256 `3cef8feb80879be24b5abdd4ab22e024c040902f6ef515a3b6da453ca58e8b97`).
+- [`engagement_status.rs.md`](engagement/engagement_status.rs.md) (SHA-256 `d3c851c1f99bd12f5afff825c80699e84e1aa8ebd625b3a4988dd12c542f4345`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4406 (NotRun).** Compare the pinned `STATES` declaration at source line 27 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `an_engagement_starts_planned_with_no_findings`, `a_family_that_is_not_one_of_the_four_is_refused`, `a_summary_only_takes_when_the_engagement_is_completed`, `a_state_that_is_not_one_of_the_four_is_refused`, `a_finding_defaults_to_medium_and_is_answered_by_its_id`, `a_finding_is_remediated_by_its_own_id`, `the_report_counts_the_four_severities_but_totals_every_finding`, `the_listing_narrows_by_state_and_family`, `the_families_are_named_by_the_service` No source migration, build, or runtime acceptance was performed.

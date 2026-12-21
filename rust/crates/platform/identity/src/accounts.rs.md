@@ -136,3 +136,63 @@ Local test declarations located: 16; not executed by this card.
 **Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
 
 [Shared Books contract](../../books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.
+
+ 
+# Ownership
+
+Batch143 master-ownership clarification for **existing** flat module root `rust/crates/platform/identity/src/accounts.rs`; source SHA-256 4320dc334a81445eec13ad47e9d52c7ae52de9c72af1fb1a85dba8e4d2d4d8d1, existing companion predecessor SHA-256 a4064441c2307f9ea922ed0c92875cb6becd50d3206ba52eef7c50506822c4b5. The pinned PLATFORM-IDENTITY-DESIGN.md lines 331–335 expressly retain accounts.rs as the module root declaring nested modules, prohibit competing accounts/mod.rs, and apply same rule to claims.rs and recovery.rs. This owner-local companion remains the flat root contract; child documentary placements are planned without modifying Rust.
+
+Direct nested design references verified in composed preview:
+
+- [accounts/account.rs.md](accounts/account.rs.md)
+- [accounts/account_profile.rs.md](accounts/account_profile.rs.md)
+- [accounts/account_reference.rs.md](accounts/account_reference.rs.md)
+- [accounts/account_registry.rs.md](accounts/account_registry.rs.md)
+- [accounts/account_revision.rs.md](accounts/account_revision.rs.md)
+- [accounts/account_status.rs.md](accounts/account_status.rs.md)
+- [accounts/identifiers/mod.rs.md](accounts/identifiers/mod.rs.md)
+- [accounts/management/mod.rs.md](accounts/management/mod.rs.md)
+- [accounts/queries/mod.rs.md](accounts/queries/mod.rs.md)
+- [accounts/registration/mod.rs.md](accounts/registration/mod.rs.md)
+
+# Does not own
+
+No competing root mod.rs, runtime declarations, credential values, verification procedures, actual authorization or operational identity effect. Existing compatibility and all old design bytes remain unchanged.
+
+# Invariants
+
+Flat source root retained; nested companions are documentary. Synthetic account update refers to superseded account identity while a historical session cites original record. Do not overwrite historical identity; new revision requires owner outcome and no membership or authority inferred. Authority, result receipts and historical record identities remain distinct.
+
+# Integration
+
+```text
+existing accounts.rs flat root and original record evidence
+    ↓
+planned nested documentary contracts
+    ↓
+Platform Identity owner/evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on legitimate record references for operational account identity, contact-channel record references, registration and lifecycle separation. Read bounded references with explicit incomplete coverage.
+
+# Determinism
+
+Preserve original source identities, versions, recorded source position and result evidence; migration does not reinterpret historical records or upgrade authority.
+
+# Resource safety
+
+Safe Rust when implemented, synthetic opaque references only; no actual credential operations, private source values or live processing.
+
+# Errors
+
+Unknown or contradictory references remain explicit; missing child coverage does not establish migration completed, authentication qualified or restored account.
+
+# Serialization
+
+Use approved existing typed metadata primitives, not new active formats. Preserve source record IDs, revisions, status and opaque evidence citations.
+
+# Testing
+
+Proposed EXT143-FLAT-accounts (NotRun). Fixture: existing accounts.rs is retained byte-identical, all canonical children documented, no competing accounts/mod.rs. Expected: the exact module-root ownership remains consistent with master and prior contracts; actual source/module compilation and feature testing remain NotRun. Synthetic account update refers to superseded account identity while a historical session cites original record. Do not overwrite historical identity; new revision requires owner outcome and no membership or authority inferred.
