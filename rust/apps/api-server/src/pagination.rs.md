@@ -144,3 +144,62 @@ Apply [A03](../API-SERVER-ACCEPTANCE-175.md#a03) plus the named invariant. Check
 ### Distinct planned acceptance A03 (NotRun)
 
 Given six inert interface descriptions, with a supplied empty page record explicitly incomplete and its independently supplied continuation reference present, preserve all six descriptions and the incomplete marker. The canonical flat module remains active; there is no query, continuation execution, data read or new root.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/apps/api-server/src/pagination.rs` to the master-planned future façade `rust/apps/api-server/src/pagination/mod.rs` (master `rust/apps/api-server/API-SERVER-DESIGN.md:3491`). The current flat module remains the single active implementation. Current source SHA-256: `a6c16cee0ff629120f416b4501ca738e652c5dbe6c1cd0743c2dbbbaf448beee`, predecessor design SHA-256: `270367a953e1c35f69a9bc97d59f4359e843bd9b84ea1a0ca1df70d6bb6a3d76`. The current owner contract describes: Bind opaque token to current authorization, exact cut, query shape and stable order; fail explicit on invalid or expired tokens.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 3 of 3 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `pagination.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `MAX_PAGE` (L40), `DEFAULT_PAGE` (L43), `guard` (L117).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+pagination flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`pagination_request.rs.md`](pagination/pagination_request.rs.md) (SHA-256 `891173605a8822a345d4c98de94e30127a3d10a9449155afe0acbd778ec4be57`).
+- [`pagination_policy.rs.md`](pagination/pagination_policy.rs.md) (SHA-256 `bfec1b6076cc4b4bc0f7539f8e6910a727b40d4abaf0fea3f355eb7cc64ffe5b`).
+- [`pagination_response.rs.md`](pagination/pagination_response.rs.md) (SHA-256 `e09303ce96edeef47eb0909b9914b008a72132fe14bd86c7afcd7be6a9fdd6c4`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-1904 (NotRun).** Compare the pinned `MAX_PAGE` declaration at source line 40 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_cursor_round_trips_and_nothing_else_does`, `a_cursor_from_before_the_seek_still_pages_by_count`, `an_answer_past_the_cursor_is_told_from_the_top_of_the_list`, `a_query_parameter_is_read_from_a_raw_string` No source migration, build, or runtime acceptance was performed.

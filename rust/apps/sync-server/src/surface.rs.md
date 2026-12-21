@@ -114,3 +114,65 @@ Local test declarations located: 2; not executed by this card.
 **Evidence required:** Record the actual caller and current accepted input, return type and side effects for this file-specific anchor. Validate compatible result and a bounded refusal case before any replacement.
 
 [Shared Books contract](../../../crates/platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.
+
+
+# Ownership
+
+This file owns a byte-preserving future façade mapping for the existing flat SURFACE, serves and outside interface and its ten direct child documentary contracts. No competing mod.rs is created. Exact proposed source role appears at [Sync Server master](../SYNC-SERVER-DESIGN.md#L824), line 824. Master lines 820–845 and 3610–3623 require coordinated reorganisation of the existing flat [`rust/apps/sync-server/src/surface.rs`](surface.rs) with no competing implementation. Current source SHA-256 `e34aa50e720975a354bdeadc3896fedb5da651d1c09c41dbaa26297091af9365`; no source changes are made here.
+
+Exact declared direct child contracts:
+
+- [`rust/apps/sync-server/src/surface/manifest_binding.rs.md`](surface/manifest_binding.rs.md) SHA-256 `b059603cfdb1314ea1db81732eb3309c4f7e1616d429978d4d1553cabe928714`
+- [`rust/apps/sync-server/src/surface/operation_registry.rs.md`](surface/operation_registry.rs.md) SHA-256 `753e7c34513a83b101f1daead07d78495f50788b000bd877e9534f9aa1b56c3c`
+- [`rust/apps/sync-server/src/surface/route_capabilities.rs.md`](surface/route_capabilities.rs.md) SHA-256 `b0022feff9c0180e4eec871db9aa65a55d1a98263c9dacd07d17a3883bc21239`
+- [`rust/apps/sync-server/src/surface/method_capabilities.rs.md`](surface/method_capabilities.rs.md) SHA-256 `82efa3622c160317cbcde9763dac22e24cb52e9b299fc881cc2db2a26513117a`
+- [`rust/apps/sync-server/src/surface/allowed_operations.rs.md`](surface/allowed_operations.rs.md) SHA-256 `027c357839aeb08c5d1076b37fb23922fbf63bdd419ed99360caf99b43afc649`
+- [`rust/apps/sync-server/src/surface/denied_operations.rs.md`](surface/denied_operations.rs.md) SHA-256 `c9de2feace4cb415e882aab08f3e72ef28a74cef128890c44a0d602bb2735654`
+- [`rust/apps/sync-server/src/surface/surface_validation.rs.md`](surface/surface_validation.rs.md) SHA-256 `9ac1599aaab2fb2d04549bb595804b70e6f055cf844d6831de35b084102d247a`
+- [`rust/apps/sync-server/src/surface/refusal.rs.md`](surface/refusal.rs.md) SHA-256 `136978539a5fdc26bd8d12d9f330027c7bbfa38040ea743287a9d2fd9a174eb0`
+- [`rust/apps/sync-server/src/surface/compatibility.rs.md`](surface/compatibility.rs.md) SHA-256 `14477e8e803eded03a2476643bebb7f47f5dde4b16d42e685f275049e8981e63`
+- [`rust/apps/sync-server/src/surface/categories/mod.rs.md`](surface/categories/mod.rs.md) SHA-256 `1e7c80d854b61a2e2d962363d3dceb5f54df8bedba73ddb81c7e640068a27dc1`
+
+# Does not own
+
+This file does not own registry mutation, routing execution, access/identity decisions, cryptographic operations, private records, runtime authorization or the current public flat-module boundary. Authoritative owners retain all real outcomes.
+
+# Invariants
+
+Preserve opaque original owner identity, scope, revision and observation evidence. Remove precisely the categories child reference while leaving nine direct leaf references; closure remains incomplete. Restore same reference without claiming source migration or runtime acceptance. Structural presence is not proof of actual permission, qualified security, transport success or financial posting.
+
+# Integration
+
+```text
+owner-supplied surface descriptor and synthetic scoped result
+    ↓
+rust/apps/sync-server/src/surface.rs future documentary boundary
+    ↓
+existing Sync Server compatibility interface or qualified evidence consumer
+```
+
+The current flat source remains the active implementation until coordinated future source refactor and compatibility qualification.
+
+# Scalability
+
+No semantic limit is imposed on legitimate scoped descriptor/observation records. Bound actual fixture work with explicit partial status; retain original identities and release resources.
+
+# Determinism
+
+Pin scope, owner registry edition, original record identity and fixture inputs. Equivalent input yields equivalent proposed correlation; absence remains distinct from explicit refusal, and historical evidence cannot be silently reused for a changed revision.
+
+# Resource safety
+
+Safe Rust when implemented. Isolated synthetic fixtures, opaque record IDs only; no credentials, live networking, state mutation or actual permission decisions. Bounded work, cancellation and cleanup preserve incomplete status.
+
+# Errors
+
+Distinguish missing observation, mismatched scope, version conflict, invalid metadata and incomplete work; retain affected original IDs. Do not infer successful access from a structural descriptor or missing denial.
+
+# Serialization
+
+Use versioned scoped owner references, source identities, revision, observation status and explicit completeness. Do not persist credentials, private record contents or live operational payloads. Unknown, absent, malformed and explicit negative evidence remain distinct.
+
+# Testing
+
+**Proposed; NotRun.** SYNC145-surface-rust-apps-sync-server-src-surface: Remove precisely the categories child reference while leaving nine direct leaf references; closure remains incomplete. Restore same reference without claiming source migration or runtime acceptance. Repeat the identical pinned fixture and compare scope, original identity and evidence distinction. No runtime, authorization or migration acceptance is claimed.

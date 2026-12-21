@@ -142,3 +142,63 @@ Source Git blob: c0f58670583816fc347bc4f043481436e6b6b823. Companion SHA-256: 70
 **Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
 
 [Shared Books contract](../../books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.
+
+ 
+# Ownership
+
+Batch143 master-ownership clarification for **existing** flat module root `rust/crates/platform/identity/src/claims.rs`; source SHA-256 92e0cdae5cf19965d3cc792c3052930d1628f4f47fdd1272395acf1dd19b98fb, existing companion predecessor SHA-256 37f0339704ad0276baf1e050664993f4d9cc6d41a1158f88b4f16c6f865420ce. The pinned PLATFORM-IDENTITY-DESIGN.md lines 331–335 expressly retain accounts.rs as the module root declaring nested modules, prohibit competing accounts/mod.rs, and apply same rule to claims.rs and recovery.rs. This owner-local companion remains the flat root contract; child documentary placements are planned without modifying Rust.
+
+Direct nested design references verified in composed preview:
+
+- [claims/claim.rs.md](claims/claim.rs.md)
+- [claims/claim_mapping.rs.md](claims/claim_mapping.rs.md)
+- [claims/claim_provenance.rs.md](claims/claim_provenance.rs.md)
+- [claims/claim_registry.rs.md](claims/claim_registry.rs.md)
+- [claims/claim_source.rs.md](claims/claim_source.rs.md)
+- [claims/claim_type.rs.md](claims/claim_type.rs.md)
+- [claims/claim_validity.rs.md](claims/claim_validity.rs.md)
+- [claims/external/mod.rs.md](claims/external/mod.rs.md)
+- [claims/standard/mod.rs.md](claims/standard/mod.rs.md)
+- [claims/validation/mod.rs.md](claims/validation/mod.rs.md)
+
+# Does not own
+
+No competing root mod.rs, runtime declarations, credential values, verification procedures, actual authorization or operational identity effect. Existing compatibility and all old design bytes remain unchanged.
+
+# Invariants
+
+Flat source root retained; nested companions are documentary. Synthetic two external issuers supply same group/subject display label. Preserve issuer-scoped distinct claim references; no local role or account equivalence inferred. Authority, result receipts and historical record identities remain distinct.
+
+# Integration
+
+```text
+existing claims.rs flat root and original record evidence
+    ↓
+planned nested documentary contracts
+    ↓
+Platform Identity owner/evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on legitimate record references for issuer-scoped identity claim metadata and explicitly separate validation/authority outcomes. Read bounded references with explicit incomplete coverage.
+
+# Determinism
+
+Preserve original source identities, versions, recorded source position and result evidence; migration does not reinterpret historical records or upgrade authority.
+
+# Resource safety
+
+Safe Rust when implemented, synthetic opaque references only; no actual credential operations, private source values or live processing.
+
+# Errors
+
+Unknown or contradictory references remain explicit; missing child coverage does not establish migration completed, authentication qualified or restored account.
+
+# Serialization
+
+Use approved existing typed metadata primitives, not new active formats. Preserve source record IDs, revisions, status and opaque evidence citations.
+
+# Testing
+
+Proposed EXT143-FLAT-claims (NotRun). Fixture: existing claims.rs is retained byte-identical, all canonical children documented, no competing claims/mod.rs. Expected: the exact module-root ownership remains consistent with master and prior contracts; actual source/module compilation and feature testing remain NotRun. Synthetic two external issuers supply same group/subject display label. Preserve issuer-scoped distinct claim references; no local role or account equivalence inferred.

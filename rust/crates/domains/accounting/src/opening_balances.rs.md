@@ -165,3 +165,65 @@ Carry SourceCut, AccountMap, Position, EffectReference with schema version, scop
 ### Testing
 
 [ACC102-05 acceptance](../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/accounting/src/opening_balances.rs` to the master-planned future façade `rust/crates/domains/accounting/src/opening_balances/mod.rs` (master `rust/crates/domains/accounting/ACCOUNTING-DESIGN.md:1444`). The current flat module remains the single active implementation. Current source SHA-256: `b7781941b25283eddd6d726a6bab5b5072d22276ad05554abf80ea7885d45901`, predecessor design SHA-256: `1620e89a4b1f745703395ce1d852faad3f1208c62b8703f421d108bab7952989`. The current owner contract describes: Qualify import identity, effective date, source cut, mapping and control totals before posting proposal; original owner resolves lost outcomes.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 6 of 6 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `opening_balances.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `committed_opening_balance` (L227), `post_opening_balances` (L246), `opening_balances` (L378).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+opening_balances flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`preparation.rs.md`](opening_balances/preparation.rs.md) (SHA-256 `bd887f6a7aa4e8b80fbf5a9f19f600d42c07b015dd92678b1d92014be6b3ecdc`).
+- [`account_mapping.rs.md`](opening_balances/account_mapping.rs.md) (SHA-256 `ae9fccbcbca99889c9dce6d493ed41f18217b0be39b2e912a4c5b7661f10b471`).
+- [`validation.rs.md`](opening_balances/validation.rs.md) (SHA-256 `91be08eed448b6cb203b2c58c09323e7c2855c863bb70fcb97fdb6084bbdb4f7`).
+- [`supporting_evidence.rs.md`](opening_balances/supporting_evidence.rs.md) (SHA-256 `484ad5dd48e7b431a2eddf10e3371062c0f97ecd78adbd6789e4d20749555f36`).
+- [`posting.rs.md`](opening_balances/posting.rs.md) (SHA-256 `49629277392aa3fd4ec9ac58f6661c22e07da7b253e8480ef9a5a6560ba0ff69`).
+- [`reconciliation.rs.md`](opening_balances/reconciliation.rs.md) (SHA-256 `7b27339788c267f96cb521d9d395699522a544412252b4429a263ea8f12f4551`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4306 (NotRun).** Compare the pinned `committed_opening_balance` declaration at source line 227 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `what_a_business_already_had_and_owed_opens_its_books`, `an_opening_set_that_does_not_balance_is_refused_and_names_the_difference`, `there_is_one_first_day_so_a_second_set_is_refused`, `an_account_the_chart_does_not_keep_is_refused_by_name`, `a_line_that_states_both_sides_or_neither_is_refused`, `an_account_stated_twice_is_refused_because_one_figure_means_one_net`, `an_opening_set_with_no_lines_or_no_day_states_nothing`, `a_books_first_day_is_read_back_and_an_empty_one_says_so_plainly` No source migration, build, or runtime acceptance was performed.

@@ -145,3 +145,62 @@ Version `SessionRef`, `Scope`, `SubscriptionRef`, `EventId`, `Cursor`, `QueueBud
 ### Testing
 
 Apply [E](../EVENTS-ACCEPTANCE-156.md#e) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/platform/events/src/realtime.rs` to the master-planned future façade `rust/crates/platform/events/src/realtime/mod.rs` (master `rust/crates/platform/events/PLATFORM-EVENTS-DESIGN.md:1429`). The current flat module remains the single active implementation. Current source SHA-256: `3ea37e20da87b55bbbb12c7135631a5ebeedde98240779ff52782090caa79445`, predecessor design SHA-256: `b02c1912331997f7c98fc462a3f59d33b96a668ed24a4b992002491530e66d3a`. The current owner contract describes: Page scoped observations with qualified cursor and coverage; declare gaps never silently advance.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 3 of 3 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `realtime.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `DELIVERY` (L39), `BROADCAST` (L42), `DEDUPE_WINDOW` (L45), `book_channel` (L48), `normalise` (L65), `ingest` (L135), `broadcast` (L184), `channel_stats` (L218), `health` (L258).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+realtime flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`realtime_event.rs.md`](realtime/realtime_event.rs.md) (SHA-256 `f93525ac5504676bd40a9839cd49da33d13aef3c7ab900380c6726655b14e094`).
+- [`realtime_context.rs.md`](realtime/realtime_context.rs.md) (SHA-256 `cbddfe77e9162942141d9d702714a86e0572580b3244c8fa075d97098e8597cf`).
+- [`realtime_message.rs.md`](realtime/realtime_message.rs.md) (SHA-256 `97710792449f0d84b96ef740b65813794fd9db3dc027a1e94e245483f9908e40`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-10201 (NotRun).** Compare the pinned `DELIVERY` declaration at source line 39 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_book_is_read_from_the_payload_then_the_event_then_its_metadata`, `the_message_a_client_sees_is_shaped_once`, `only_the_books_own_listeners_are_reached`, `the_same_event_delivered_twice_is_carried_once`, `the_window_of_what_was_seen_is_bounded`, `an_event_with_no_book_is_dropped_rather_than_guessed_at`, `a_broadcast_is_counted_and_the_statistics_agree`, `one_books_counts_are_not_anothers` No source migration, build, or runtime acceptance was performed.

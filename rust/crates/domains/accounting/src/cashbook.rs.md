@@ -199,3 +199,66 @@ Carry CashSource, ReportCut, ExactPosition, MatchStatus with schema version, sco
 ### Testing
 
 [ACC102-07 acceptance](../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/accounting/src/cashbook.rs` to the master-planned future façade `rust/crates/domains/accounting/src/cashbook/mod.rs` (master `rust/crates/domains/accounting/ACCOUNTING-DESIGN.md:1030`). The current flat module remains the single active implementation. Current source SHA-256: `52a37be14798444f4a4a276fb355b0ca14709d5a6a17a6bbfb1a37a7c54c6a8a`, predecessor design SHA-256: `3267b5b700ba056530a8c554ea7ac8cbd7f02d8b5877716334e0550f1d3743d3`. The current owner contract describes: Build scoped ordered view from qualified cut and owner receipts, distinguishing pending, posted and reversed movements.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 7 of 7 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `cashbook.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `create_account` (L56), `list_accounts` (L189), `get_account` (L217), `update_account` (L226), `account_by_code` (L271), `create_entry` (L307), `entry_fields` (L323), `list_entries` (L370), `get_entry` (L418), `post_entry` (L427), `void_entry` (L444), `summary` (L468), `create_reconciliation` (L536), `list_reconciliations` (L589), `get_reconciliation` (L615), `complete_reconciliation` (L624), `outstanding_items` (L666), `create_cash_flow_entry` (L707), `list_cash_flow` (L733), `cash_flow_summary` (L806), `cash_position` (L848), `cash_position_history` (L899), `created_or_null` (L948).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+cashbook flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`receipts.rs.md`](cashbook/receipts.rs.md) (SHA-256 `7fddfb9c979177c9496c01d84808c229bf10aa3fcbc5ce64e5ce93b98c24f317`).
+- [`payments.rs.md`](cashbook/payments.rs.md) (SHA-256 `e5c975b2296bbb576443cddb185c8d63e13358c3f6af75895fb3011565281d27`).
+- [`transfers.rs.md`](cashbook/transfers.rs.md) (SHA-256 `2b645259b8e517c3f23cacce4e42b4a9d5369961a5fc54c57e1c3f0a7f54cc1f`).
+- [`petty_cash.rs.md`](cashbook/petty_cash.rs.md) (SHA-256 `91b83cfb089abddd727d6b1cf6769c500edb324ac0b4198d97c52d681da4e512`).
+- [`cash_equivalents.rs.md`](cashbook/cash_equivalents.rs.md) (SHA-256 `3329c37d34e60bad1415332daa16ef1965a51891f8a2893131b478c4b34d2f16`).
+- [`balances.rs.md`](cashbook/balances.rs.md) (SHA-256 `770d8d9b256f203422fc5bd12e061385bce75899080566cb5294a2d390023661`).
+- [`reconciliation.rs.md`](cashbook/reconciliation.rs.md) (SHA-256 `869f8e62d0d4cc31569b9cdd591d28ab613429ce8f3009bc68c4524643c2d12f`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4273 (NotRun).** Compare the pinned `create_account` declaration at source line 56 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_new_account_opens_at_its_opening_balance_whatever_else_was_sent`, `an_account_code_may_only_be_used_once`, `a_debit_raises_the_account_and_a_credit_lowers_it`, `a_foreign_entry_is_converted_before_it_touches_the_balance`, `the_summary_counts_only_posted_entries_but_counts_every_entry`, `a_void_reverses_the_balance_and_can_be_reversed_twice`, `a_reconciliation_takes_the_statement_balance_plus_its_adjustments`, `completing_a_reconciliation_reconciles_the_entries_it_names`, `the_cash_flow_summary_keeps_variance_and_net_change_the_way_they_were`, `the_cash_position_groups_by_type_and_currency`, `the_history_runs_from_zero_one_day_at_a_time`, `a_page_size_and_a_filter_read_from_a_query_string_are_honoured` No source migration, build, or runtime acceptance was performed.

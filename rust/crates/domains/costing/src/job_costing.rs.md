@@ -147,3 +147,68 @@ Version `ObjectId`, `ComponentId`, `QuantityUnit`, `SourceRevision`, `MethodRevi
 File-specific proposed acceptance (NotRun): Fixture J1 reported complete but allocation pending; twelve child contracts preserve complete work separately from allocation state.
 
 Use [H](../COSTING-ACCEPTANCE-149.md#h) and the invariant above. Assert the exact source identity and result and verify no unintended business writes; **NotRun** for this planned module.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/costing/src/job_costing.rs` to the master-planned future façade `rust/crates/domains/costing/src/job_costing/mod.rs` (master `rust/crates/domains/costing/COSTING-DESIGN.md:1075`). The current flat module remains the single active implementation. Current source SHA-256: `560b921be858be22f74920f25f2ca146de7944250ff15c9236dfdf5989975593`, predecessor design SHA-256: `060caf2f4e4680d4794564f7743ed90e3ec633275185d36ebba4df300a3589d6`. The current owner contract describes: Bind job, authorized underlying costs and exact cut to immutable projection, separate from journal.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 9 of 9 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `job_costing.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `vimbai_cost_accounting` (L19), `create_job` (L34), `jobs` (L64), `add_cost` (L88), `profitability` (L128).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+job_costing flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`job_cost_object.rs.md`](job_costing/job_cost_object.rs.md) (SHA-256 `65455f4ed9f656d0382aa3302eb75957046fa205776d5d478f7e1a6648091470`).
+- [`job_cost_register.rs.md`](job_costing/job_cost_register.rs.md) (SHA-256 `f04dcf2198b6cfc37819962f58bfb6206cae6cbc554cc8e5efb8728fc772ca02`).
+- [`job_cost_sheet.rs.md`](job_costing/job_cost_sheet.rs.md) (SHA-256 `2fcd44e696ac0e7aa13e21707cbae728ff68a7b41acd39233d324bff827626ee`).
+- [`job_cost_entry.rs.md`](job_costing/job_cost_entry.rs.md) (SHA-256 `ecaa9e6d88923fd7b32bdd271ec01f83f249d70e47e8e925a6586795dc89a413`).
+- [`job_cost_assignment.rs.md`](job_costing/job_cost_assignment.rs.md) (SHA-256 `94be78b51bd32045f98d2c95983d05e6e3a1f1a57c2aca7a26c3872362b44b4e`).
+- [`job_cost_accumulation.rs.md`](job_costing/job_cost_accumulation.rs.md) (SHA-256 `80e8859b8fff7fe453a9b53df52ea954710a5da69ebe78491ddc6c5d5550e313`).
+- [`job_cost_estimate.rs.md`](job_costing/job_cost_estimate.rs.md) (SHA-256 `7f532b217f53c75c2cf262b1f6b174658c520ff2219ef2e9f31a2e85e2bdfd9a`).
+- [`job_cost_revision.rs.md`](job_costing/job_cost_revision.rs.md) (SHA-256 `f791a7cdf42360b97815305c8f2a1ebee5ff05585bb1d7bda94a7b15ef867071`).
+- [`job_cost_snapshot.rs.md`](job_costing/job_cost_snapshot.rs.md) (SHA-256 `c7d1e3e568e7e1e65eb7cc2fa36ad733d6fcdb617863023ef25ca56980f14479`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-5267 (NotRun).** Compare the pinned `vimbai_cost_accounting` declaration at source line 19 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_new_job_starts_with_its_contract_as_profit`, `charging_a_cost_moves_the_jobs_running_total`, `a_cost_cannot_be_charged_to_a_job_outside_the_book`, `profitability_sums_the_companys_jobs` No source migration, build, or runtime acceptance was performed.

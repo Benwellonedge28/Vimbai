@@ -128,3 +128,67 @@ File-specific proposed acceptance (NotRun): Toy record A1 period P2 has review r
 
 
 Apply [C](../BUDGETING-ACCEPTANCE-154.md#c) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/budgeting/src/appropriation_control.rs` to the master-planned future façade `rust/crates/domains/budgeting/src/appropriation_control/mod.rs` (master `rust/crates/domains/budgeting/BUDGETING-DESIGN.md:1206`). The current flat module remains the single active implementation. Current source SHA-256: `1e994323adda0c30d542d206a5fa64f5aafc4ca0871c48e79aa0798298d29c6e`, predecessor design SHA-256: `7d51d4304151b586a38e986d65851a3c6bbb46608431fc3180e55bc83fbcbb4a`. The current owner contract describes: Check exact available scope and qualified budget cut before returning advisory or authorized decision evidence.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 8 of 8 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `appropriation_control.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `create` (L57), `list` (L95), `transact` (L124), `check` (L201).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+appropriation_control flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`appropriation.rs.md`](appropriation_control/appropriation.rs.md) (SHA-256 `c063a891426be2fb9c8a7e1e490fddafc54894f90bd819ce0dca91f6a45f213a`).
+- [`appropriation_definition.rs.md`](appropriation_control/appropriation_definition.rs.md) (SHA-256 `98d31476348df10170211dfc519af2c8035c600c16ae6462a1c2c9078fbd57af`).
+- [`appropriation_registry.rs.md`](appropriation_control/appropriation_registry.rs.md) (SHA-256 `61b6df187e39ab3e4535ba3a8c905c978524c7865d178732f157550365607ce5`).
+- [`appropriation_authority.rs.md`](appropriation_control/appropriation_authority.rs.md) (SHA-256 `191031af0ecf009c110d129d1a77cbc24f2d58f18d9b94be77d0ac0e159ebba9`).
+- [`appropriation_scope.rs.md`](appropriation_control/appropriation_scope.rs.md) (SHA-256 `a39ce76ad69e9be0430bf8d8b2c24ce9cd4e8b6f3229c049579206a1ef24a60c`).
+- [`appropriation_period.rs.md`](appropriation_control/appropriation_period.rs.md) (SHA-256 `96aa4c19e18beca5a8858e69ca2b8417acd769fe37faf34444a0887d1ca335a7`).
+- [`appropriation_currency.rs.md`](appropriation_control/appropriation_currency.rs.md) (SHA-256 `3e167b7e2d6ae31abaaba235997a0a79bbbb8ddb0a04131d06f1a245b1b42aed`).
+- [`appropriation_status.rs.md`](appropriation_control/appropriation_status.rs.md) (SHA-256 `5ab153134a32bd9c44d8b6cdb4580f45ff9eb894ff0a0972c78f4789dba76728`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4675 (NotRun).** Compare the pinned `create` declaration at source line 57 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `the_available_figure_is_derived_when_the_appropriation_is_created`, `spending_converts_a_commitment_into_actual_spend`, `exhausting_the_budget_marks_it_and_it_stays_marked`, `an_unknown_transaction_type_is_not_found`, `a_large_appropriation_stays_exact` No source migration, build, or runtime acceptance was performed.

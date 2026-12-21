@@ -203,3 +203,69 @@ Carry CalendarEdition, PeriodId, ExpectedState, OwnerDecision with schema versio
 ### Testing
 
 [ACC102-12 acceptance](../ACCOUNTING-DESIGN.md) (NotRun). Cover this file’s exact invariant with qualifying and failing fixtures, checking typed result, scope/edition, and any actual owner outcome rather than a display status.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/accounting/src/periods.rs` to the master-planned future façade `rust/crates/domains/accounting/src/periods/mod.rs` (master `rust/crates/domains/accounting/ACCOUNTING-DESIGN.md:877`). The current flat module remains the single active implementation. Current source SHA-256: `ceb92dd2325923b93ced931ec87e5f09a20f54562e5c6e402b4aad7bc46e50f3`, predecessor design SHA-256: `39dc856d86306ab051664b8d8205bafec54ede79519b9f062fa0ecb441129ab5`. The current owner contract describes: Bind exact Book, effective date and period generation at proposal and recheck using effect boundary before commit.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 10 of 10 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `periods.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `vimbai_common` (L24), `period_of` (L39), `last_day_of` (L47), `closed_months` (L65), `close_period` (L91), `list_periods` (L135), `protected_period_listing` (L141), `reopen_period` (L180), `prepare_protected_change` (L236), `first_day_after` (L250), `refusal_for` (L264).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+periods flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`calendar.rs.md`](periods/calendar.rs.md) (SHA-256 `eaa788b9f55692b1a1388c312c4529cba73248e9a51c5540ed8ca52ce522e858`).
+- [`fiscal_year.rs.md`](periods/fiscal_year.rs.md) (SHA-256 `2eb7328594ef46e0c65440a298a2b6aeb8b68cb08c0bcc946151bca7609e1fe0`).
+- [`custom_period.rs.md`](periods/custom_period.rs.md) (SHA-256 `26769f4e557f9d4f287a63963658bb12acc2c9a3edcfc12261b61e9ea017fab3`).
+- [`lifecycle.rs.md`](periods/lifecycle.rs.md) (SHA-256 `d83b5c9a4473526d7058684748d076c93df859f1819ab19dee2ae2fadc628275`).
+- [`status.rs.md`](periods/status.rs.md) (SHA-256 `21fdd789cc6aa5ba38c5b9468067df732b2016e5ba729c8bb7d2083390c55f42`).
+- [`restrictions.rs.md`](periods/restrictions.rs.md) (SHA-256 `02dc4b80330d4e0a1d78623a0b0473b0a844d291d9a54703684c53c70b823bff`).
+- [`adjustment_periods.rs.md`](periods/adjustment_periods.rs.md) (SHA-256 `c2ccaeef733cff67d33c1daf8ee398b6bd71c54ce08f9936cf403620faf58a6f`).
+- [`reopening.rs.md`](periods/reopening.rs.md) (SHA-256 `6c36114be5a2f2ba1accf3bf0889508f61b7cb033190de2746c6ec107b6d51ae`).
+- [`mod.rs.md`](periods/close/mod.rs.md) (SHA-256 `ba68efccfd6a363368b256e1f6474110494555f787fced78e5062bf8720fd136`).
+- [`mod.rs.md`](periods/year_end/mod.rs.md) (SHA-256 `bf26599764aba28dd9b8315bb0de96a075de315630f30c04b763ad749a195401`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4307 (NotRun).** Compare the pinned `vimbai_common` declaration at source line 24 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_date_reads_as_the_month_it_falls_in`, `closing_a_month_is_remembered_and_the_open_books_begin_the_day_after`, `the_year_turns_over_without_reading_as_december_of_the_same_year`, `closing_the_same_month_twice_is_refused_rather_than_recorded_twice`, `a_month_that_has_not_started_cannot_be_closed`, `a_period_that_is_not_a_month_is_refused_with_the_shape_to_write`, `a_close_without_a_day_is_refused`, `an_entry_dated_in_a_closed_month_is_refused_and_the_sentence_names_the_way_out`, `nothing_is_closed_until_something_is_closed`, `a_closed_month_can_be_reopened_and_then_a_late_entry_belongs_in_it`, `reopening_says_what_it_needs_and_refuses_a_month_that_was_never_closed`, `reopening_the_same_month_twice_is_refused_the_second_time` No source migration, build, or runtime acceptance was performed.

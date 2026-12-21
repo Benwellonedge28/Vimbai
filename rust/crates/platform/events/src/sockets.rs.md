@@ -208,3 +208,63 @@ Version `SessionRef`, `Scope`, `SubscriptionRef`, `EventId`, `Cursor`, `QueueBud
 ### Testing
 
 Apply [E](../EVENTS-ACCEPTANCE-156.md#e) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/platform/events/src/sockets.rs` to the master-planned future façade `rust/crates/platform/events/src/sockets/mod.rs` (master `rust/crates/platform/events/PLATFORM-EVENTS-DESIGN.md:1475`). The current flat module remains the single active implementation. Current source SHA-256: `c421867b20b98762a756aecd99874a341e3b582a23dd924879b37e31040cbc75`, predecessor design SHA-256: `13699654b37333eb29f2a72fd5420f94fa2769ce644003ea24de7af116aa39b0`. The current owner contract describes: Bind current session and approved subscription; recheck permission before disclosures.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 4 of 4 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `sockets.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `Hub` (L33), `new` (L39), `open` (L44), `close` (L55), `send` (L63), `channels` (L82), `total` (L91), `RelayState` (L107), `as_str` (L119), `Relay` (L131), `set` (L138), `state` (L150), `failed` (L160), `recovered` (L170), `received` (L177), `took_one` (L182), `last_error` (L186), `hub` (L195), `relay` (L200).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+sockets flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`socket_hub.rs.md`](sockets/socket_hub.rs.md) (SHA-256 `d3007f6baad06321dfeaa39950c0e342e6f0628bd7d30747504e2959bd0fdad6`).
+- [`socket_identity.rs.md`](sockets/socket_identity.rs.md) (SHA-256 `7e48e1c46f6b7ff79f4f41f1004483b33b97248367291e0758fe4d7c7f9485ab`).
+- [`socket_registry.rs.md`](sockets/socket_registry.rs.md) (SHA-256 `b3a5e5a9a84f8c53aa7ac628ec164e5f992445c7ffb80752b48f9f4941130b11`).
+- [`socket_context.rs.md`](sockets/socket_context.rs.md) (SHA-256 `8fbce3f0ce322cf0a0d8cbfa5fd789fea3e83e6693ad01e8f940d4fd6e9109da`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-10209 (NotRun).** Compare the pinned `Hub` declaration at source line 33 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_message_reaches_only_the_sockets_of_its_own_channel`, `every_socket_on_a_channel_is_written_to_and_counted`, `a_closed_socket_stops_being_counted_and_stops_receiving`, `a_peer_that_has_gone_is_dropped_on_the_next_write_rather_than_failing_it`, `the_relay_reports_what_it_is_doing`, `one_hub_is_shared_by_the_whole_process` No source migration, build, or runtime acceptance was performed.

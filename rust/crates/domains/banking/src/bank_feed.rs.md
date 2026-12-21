@@ -147,3 +147,69 @@ Version `SourceRef`, `ImportId`, `RowId`, `AccountRef`, `ExternalRecordId`, `Exa
 File-specific proposed acceptance (NotRun): Fixture B1 contains observed raw row, normalized candidate, receipt absent and incomplete feed gap; manifest has 14 unique planned direct children while existing caller behavior remains unchanged and no posting is inferred.
 
 Apply [B](../BANKING-ACCEPTANCE-157.md#b) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/banking/src/bank_feed.rs` to the master-planned future façade `rust/crates/domains/banking/src/bank_feed/mod.rs` (master `rust/crates/domains/banking/BANKING-DESIGN.md:968`). The current flat module remains the single active implementation. Current source SHA-256: `e5cc4e19d71b8e8ae420ae1507ddc224706bd5aab79428572a6523525d086ba5`, predecessor design SHA-256: `39909801cc92a901adb771dee65454483a70c88d0c966297ae6c598b34b1687a`. The current owner contract describes: Adopt provider-signed or otherwise qualified source observations under stable account, Book, event ID and original digest; never post from ingestion alone.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 10 of 10 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `bank_feed.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `create_connection` (L88), `list_connections` (L146), `get_connection` (L160), `delete_connection` (L169), `import_transaction` (L233), `import_batch` (L278), `Mt940Line` (L320), `parse_mt940` (L346), `import_mt940` (L393), `list_feed_transactions` (L445), `get_feed_transaction` (L479), `update_transaction_status` (L490), `link_transaction` (L515), `start_sync` (L540), `sync_history` (L577), `get_sync` (L596), `account_balance` (L611), `create_feed_rule` (L636), `list_feed_rules` (L676), `update_feed_rule` (L693), `delete_feed_rule` (L748), `matched_rule` (L812), `apply_rules` (L822), `handle_webhook` (L863), `statistics` (L905).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+bank_feed flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`bank_feed.rs.md`](bank_feed/bank_feed.rs.md) (SHA-256 `d350af688814082cd364dbdb65a5a81b8369064b3ecaf02d893351dc3f23649b`).
+- [`feed_definition.rs.md`](bank_feed/feed_definition.rs.md) (SHA-256 `087de2325924541e42b052b905d24a4e6f100be5c067cad47f5278f8ab37d89d`).
+- [`feed_registry.rs.md`](bank_feed/feed_registry.rs.md) (SHA-256 `613c643717ad3151746356b7a946bc5700d0bbc401e906846cd6db48c3f71f17`).
+- [`feed_connection.rs.md`](bank_feed/feed_connection.rs.md) (SHA-256 `9ff2880483ffdfa06bdae17ff85f97b037319cec18b90b8c145488d0394a23a1`).
+- [`feed_transaction.rs.md`](bank_feed/feed_transaction.rs.md) (SHA-256 `9084f0333e3573f9a321a7b379055942aec636663980b668ec62d0f14349a7c1`).
+- [`feed_batch.rs.md`](bank_feed/feed_batch.rs.md) (SHA-256 `c4bbdc17ed0fe2b30cbd53fd43cb4cc77488a4908b68ea8aa17151c7034b4bdf`).
+- [`feed_cursor.rs.md`](bank_feed/feed_cursor.rs.md) (SHA-256 `fa8575fb0d786917131028d63bac37e121444de1beae1c4f039e909f647a108f`).
+- [`feed_watermark.rs.md`](bank_feed/feed_watermark.rs.md) (SHA-256 `ab26e4ada12a9cf645271087a3b930c558aa8c5ac5fdc25fdb25fde9f4bda657`).
+- [`feed_status.rs.md`](bank_feed/feed_status.rs.md) (SHA-256 `79d9b4ebfd8c4e40d2e4431f4dbe284243f06f6ff1850c29d590c9c685518f2e`).
+- [`feed_history.rs.md`](bank_feed/feed_history.rs.md) (SHA-256 `ea80314cae1fd6921bfa890fb11e604443a2ed32651e02cb15999e170c9a2221`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4634 (NotRun).** Compare the pinned `create_connection` declaration at source line 88 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_transaction_arrives_cleared_unless_the_feed_says_pending`, `the_same_external_id_on_two_connections_is_two_transactions`, `an_amount_band_is_measured_against_the_absolute_amount`, `the_highest_priority_matching_rule_wins`, `a_rule_that_is_asleep_never_matches`, `a_transaction_with_no_merchant_still_satisfies_a_merchant_pattern`, `an_mt940_line_carries_its_date_reference_and_signed_amount`, `a_debit_in_an_mt940_statement_is_marked_as_one`, `an_mt940_transaction_is_only_closed_by_its_narrative`, `the_balance_answer_says_it_is_a_placeholder`, `a_status_the_service_does_not_know_is_refused`, `the_reconciliation_rate_is_a_percentage_of_what_arrived`, `a_webhook_for_an_unknown_provider_is_refused`, `a_webhook_that_is_not_plaid_transactions_imports_nothing` No source migration, build, or runtime acceptance was performed.

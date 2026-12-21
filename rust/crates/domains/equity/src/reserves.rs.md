@@ -127,3 +127,64 @@ Version `distribution_id`, `approval_edition`, `entitlement_cutoff`, `exact_mone
 ### Testing
 
 Apply [E03](../EQUITY-ACCEPTANCE-171.md#e03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/equity/src/reserves.rs` to the master-planned future façade `rust/crates/domains/equity/src/reserves/mod.rs` (master `rust/crates/domains/equity/EQUITY-DESIGN.md:725`). The current flat module remains the single active implementation. Current source SHA-256: `d0e997eaa159900b3abeabe0c18c975f8c5be14a7fab28df45025ebc0925977f`, predecessor design SHA-256: `ec7338c373653ae272db4622253daaea53684d4eeb655945bbd1333b08430ef7`. The current owner contract describes: Classify exact reserve scope and approved effective transfer policy; separate interim plan and confirmed journal facts.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 5 of 5 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `reserves.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `allocation_source_account` (L55), `utilization_destination_account` (L64), `create_reserve` (L87), `allocate_to_reserve` (L131), `utilize_reserve` (L196), `list_reserves` (L265), `get_reserve` (L280), `reserve_history` (L289).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+reserves flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`reserve_definition.rs.md`](reserves/reserve_definition.rs.md) (SHA-256 `cb181a9f9b5188fed984cff42e4aafbf027a7054c308d53acbd3c82b2d2ff61c`).
+- [`registry.rs.md`](reserves/registry.rs.md) (SHA-256 `643ccfc177910a569fdfae5fdfe2b0cc32bb031496a2e01cfbfea550aa6c2964`).
+- [`reserve_classification.rs.md`](reserves/reserve_classification.rs.md) (SHA-256 `5cb52115b1be70ed47a07d95bee57a97932a7138f54815aa03cef9e1a0d753bb`).
+- [`reserve_position.rs.md`](reserves/reserve_position.rs.md) (SHA-256 `356926e574ec1e6c922eb94aa6f907258f2216aa650e486912d97019df6957ad`).
+- [`restrictions.rs.md`](reserves/restrictions.rs.md) (SHA-256 `01175963a0c0e5c24ae162fa654c24553030f808107faef1ae57c58b22fa93f0`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-7081 (NotRun).** Compare the pinned `allocation_source_account` declaration at source line 55 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_reserve_opens_at_its_initial_balance_with_the_entry_that_created_it`, `an_empty_reserve_opens_with_no_entry_at_all`, `allocating_adds_to_the_balance_and_debits_the_named_source`, `allocating_from_retained_earnings_debits_retained_earnings`, `utilizing_takes_from_the_balance_and_credits_bank_for_capital_purposes`, `any_other_purpose_credits_dividend_payable`, `utilizing_more_than_the_balance_is_refused_and_writes_nothing`, `a_balance_below_the_minimum_is_still_utilizable` No source migration, build, or runtime acceptance was performed.

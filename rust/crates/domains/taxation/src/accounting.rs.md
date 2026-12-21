@@ -131,3 +131,61 @@ Version `TaxFactRef`, `RecognitionPolicy`, `JournalIntent`, `LedgerReceipt`, `Sc
 ### Testing
 
 Apply [G](../TAXATION-ACCEPTANCE-162.md#g) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/taxation/src/accounting.rs` to the master-planned future façade `rust/crates/domains/taxation/src/accounting/mod.rs` (master `rust/crates/domains/taxation/TAXATION-DESIGN.md:1713`). The current flat module remains the single active implementation. Current source SHA-256: `ec6a4dbcbac362f0013f354cc1770e41a19f09dc25b56436a4b14f3806054f0c`, predecessor design SHA-256: `61cde9ed2f66d0fea4b7e4daf1b0a8754f194ddc9e20ee2754697eb050748f07`. The current owner contract describes: Produce authorized versioned assessment facts with exact Money, tax class, rule and period; Accounting owns posting classification.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 2 of 2 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `accounting.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `create_rate` (L62), `list_rates` (L90), `get_rate` (L116), `update_rate` (L124), `create_registration` (L140), `list_registrations` (L162), `calculate` (L208), `calculate_batch` (L246), `create_return` (L298), `list_returns` (L337), `file_return` (L361), `pay_return` (L375), `record_withholding` (L391), `list_withholding` (L414), `summary_report` (L440), `vat_by_jurisdiction` (L499), `deferred_tax` (L572), `liability_schedule` (L606).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+accounting flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`tax_accounting_context.rs.md`](accounting/tax_accounting_context.rs.md) (SHA-256 `f466bdaef74c3054a0b46ff5413a4446097a2e476a8ae743212766e518d8c528`).
+- [`tax_accounting_requirements.rs.md`](accounting/tax_accounting_requirements.rs.md) (SHA-256 `3f646ced8d304895b2bbd65b3a1970e9f7585ad64c74c3249104fd737442c6f3`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-9412 (NotRun).** Compare the pinned `create_rate` declaration at source line 62 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_sale_with_no_registered_rate_is_taxed_at_the_default`, `a_registered_rate_is_used_instead_of_the_default`, `a_net_amount_is_taxed_on_top`, `a_return_is_measured_from_its_transactions`, `an_adjustment_is_added_to_what_is_due`, `a_withheld_amount_is_worked_out_when_it_is_not_stated`, `a_stated_withheld_amount_is_kept_as_sent`, `the_vat_breakdown_puts_everything_that_is_not_a_sale_on_the_paid_side`, `deferred_tax_splits_assets_from_liabilities`, `only_a_filed_return_is_outstanding`, `a_batch_answers_once_per_transaction` No source migration, build, or runtime acceptance was performed.

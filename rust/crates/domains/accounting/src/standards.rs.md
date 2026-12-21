@@ -131,3 +131,71 @@ Version `FrameworkId, EditionId, PurposeId, AuthorityRef, EffectiveRange` with c
 ### Testing
 
 Run [ACC106-07](../ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md#acc106-07) and a focused positive/negative fixture for the file rule: Expose standards registry, policy configuration and assessment contracts while preserving current routes and independent rule publication authority. Assert which approved revision and evidence produced the decision and that no unqualified journal or filing occurred. These are proposed tests, not baseline behavior.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/accounting/src/standards.rs` to the master-planned future façade `rust/crates/domains/accounting/src/standards/mod.rs` (master `rust/crates/domains/accounting/ACCOUNTING-DESIGN.md:446`). The current flat module remains the single active implementation. Current source SHA-256: `b6e3d38515663de64f89ece47d9a461fed56dc91da44d369e4ff7ea9918bd47c`, predecessor design SHA-256: `42a3a70449596c0f6e5b526f8a13209a17bdfb4c1d08f95f6f467c6a2683dafa`. The current owner contract describes: Resolve configured profile and effective edition, preserve exact policies in reports/plans.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 12 of 12 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `standards.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `list_standards` (L127), `get_standard` (L148), `compare_standards` (L155), `standard_categories` (L202), `standard_requirements` (L221), `disclosure_requirements` (L226), `measurement_guide` (L244), `configure_organization` (L326), `get_configuration` (L336), `update_configuration` (L345), `activate_standard` (L401), `deactivate_standard` (L419), `account_mappings` (L439), `add_account_mapping` (L453), `create_policy` (L478), `list_policies` (L513), `policy_for_area` (L535), `run_compliance_check` (L557), `compliance_history` (L628), `reporting_currency` (L643).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+standards flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`registry.rs.md`](standards/registry.rs.md) (SHA-256 `4f0343fa56c91bb540947d5ca828a8c8dfe555a145ae49648b40d51646d73deb`).
+- [`framework.rs.md`](standards/framework.rs.md) (SHA-256 `19c2ad4d45fc687afed56a7fb3eb4b61bf5ce82a6a0e02752e737f19ab838042`).
+- [`applicability.rs.md`](standards/applicability.rs.md) (SHA-256 `4c36123b2efbba6fe01d7e765169da0cafa545c688398b5fed06178a36927fea`).
+- [`effective_dates.rs.md`](standards/effective_dates.rs.md) (SHA-256 `b44939389ef5faec5411707fcbf7bc88009423096b1863de1fb0a31f04c97b5e`).
+- [`versioning.rs.md`](standards/versioning.rs.md) (SHA-256 `fb220f247de808f08964904dc5db67db420ae2113ada9c2dfeb9ca46e1918fc4`).
+- [`jurisdiction.rs.md`](standards/jurisdiction.rs.md) (SHA-256 `98860764795f2e6d9a0963fd6a9370f59825330f91d9d09d24d32f4acaf30968`).
+- [`transitions.rs.md`](standards/transitions.rs.md) (SHA-256 `0a2edd43ad9778f871ec5d8186558718f6adfe776e0704b0d1b118a517a4edf3`).
+- [`interpretation.rs.md`](standards/interpretation.rs.md) (SHA-256 `2ec8ad05ccd16c3d96fe6de9ef53b066e8e5513a5ee8ede37c2149f0c1cf7d39`).
+- [`module-requirements.rs.md`](standards/module-requirements.rs.md) (SHA-256 `8ab4def416d6db27eabe1b68072d2c615d4c88222038be3bfb16800364accfe3`).
+- [`mod.rs.md`](standards/compliance/mod.rs.md) (SHA-256 `e6afcad0407c5cfd04320f99dbd40baabd46dd56629833dfc5324a01f511fc1a`).
+- [`mod.rs.md`](standards/frameworks/mod.rs.md) (SHA-256 `9bf434dea19fe03c69a3ad519cee4f10df439e7e284e8d5af0b56229c66fcf68`).
+- [`mod.rs.md`](standards/validation/mod.rs.md) (SHA-256 `1b695a84bed97e18dd54d4d86374859b4e3ef83eb74d09873624a3b77169045a`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4315 (NotRun).** Compare the pinned `list_standards` declaration at source line 127 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `the_catalogue_keeps_every_standard_it_shipped`, `standards_are_listed_and_narrowed`, `an_unknown_standard_is_refused_but_its_requirements_are_empty`, `the_comparison_finds_what_only_one_standard_holds`, `the_requirements_and_disclosures_come_from_the_catalogue`, `the_measurement_guide_follows_the_standard`, `configuring_an_organization_replaces_its_configuration`, `activating_a_standard_the_organization_already_has_changes_nothing`, `activating_a_new_standard_stores_it_beside_the_others`, `a_compliance_check_passes_every_requirement_until_told_otherwise`, `a_second_check_replaces_the_first_history`, `a_standard_with_no_requirements_records_no_checks`, `a_policy_is_replaced_per_area_and_standard`, `an_account_mapping_takes_its_standard_from_the_path`, `a_policy_for_an_area_that_was_never_written_is_refused` No source migration, build, or runtime acceptance was performed.

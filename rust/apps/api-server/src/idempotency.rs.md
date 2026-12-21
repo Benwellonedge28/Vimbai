@@ -144,3 +144,67 @@ Apply [A04](../API-SERVER-ACCEPTANCE-175.md#a04) plus the named invariant. Check
 ### Distinct planned acceptance A04 (NotRun)
 
 Given ten inert interface descriptions, a supplied original operation O1 and reported outcome Unknown despite a response observation, preserve all ten descriptors and the Unknown status. No middleware execution, operation creation or receipt lookup occurs; the flat module remains active.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/apps/api-server/src/idempotency.rs` to the master-planned future façade `rust/apps/api-server/src/idempotency/mod.rs` (master `rust/apps/api-server/API-SERVER-DESIGN.md:3398`). The current flat module remains the single active implementation. Current source SHA-256: `2eda737db09bd636a8012a8fbd8568c9b3066bba1b35d08ff6b0a613c2d915e7`, predecessor design SHA-256: `e43313f5e04214fb1a4a370cd7a9318b3e52de1422edbdcd51e08443631878b6`. The current owner contract describes: Bind tenant/Book, operation, canonical digest and identity to original durable outcome; resolve unknown responses separately.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 8 of 8 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `idempotency.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `CLAIM` (L41), `guard` (L50), `guard_with_query` (L55), `CLAIM_LIFETIME_SECONDS` (L350).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+idempotency flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`middleware.rs.md`](idempotency/middleware.rs.md) (SHA-256 `c1efa9ae46e54a644b3b525dac217f3981f4f5e0e730d071431a8497e0eac323`).
+- [`request_key.rs.md`](idempotency/request_key.rs.md) (SHA-256 `c65646ba4d63c037ddd027f4030bb01689040235699feca796762a64e537766e`).
+- [`operation_identity_binding.rs.md`](idempotency/operation_identity_binding.rs.md) (SHA-256 `b5025d82e3b3cb3d04deac593c4c30886a57cf48bcbc3c54d4764308a0af654d`).
+- [`request_fingerprint.rs.md`](idempotency/request_fingerprint.rs.md) (SHA-256 `1df0cf7593c41c823a87d679070c616fb11a8ac4d6144ae393ee860443d312f4`).
+- [`scope_binding.rs.md`](idempotency/scope_binding.rs.md) (SHA-256 `bc90d52487e027ccea6f13399b68341944dea14c35b565cc7624cee9774ec612`).
+- [`claim_binding.rs.md`](idempotency/claim_binding.rs.md) (SHA-256 `09accfc7a09c8a170aaab961fd30599907149086f67dc725a506df2e636d5d89`).
+- [`replay_binding.rs.md`](idempotency/replay_binding.rs.md) (SHA-256 `3d8b1d0538e19bba1db8513a00815c54b2b55ae5a522070dcae78af932885d96`).
+- [`response_receipt.rs.md`](idempotency/response_receipt.rs.md) (SHA-256 `cca1abdb22788d2a073328b6d4f02f4a681dfab927be1e34e4f341917be614e2`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-1902 (NotRun).** Compare the pinned `CLAIM` declaration at source line 41 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: No local test function was identified by the source inventory; trace existing consumers and test targets before cutover. No source migration, build, or runtime acceptance was performed.

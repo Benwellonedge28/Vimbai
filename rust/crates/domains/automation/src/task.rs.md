@@ -192,3 +192,69 @@ Version `ScheduleId`, `OccurrenceId`, `Scope`, `Zone`, `ClockBasis`, `Definition
 ### Testing
 
 Apply [L](../AUTOMATION-ACCEPTANCE-163.md#l) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/automation/src/task.rs` to the master-planned future façade `rust/crates/domains/automation/src/task/mod.rs` (master `rust/crates/domains/automation/AUTOMATION-DESIGN.md:667`). The current flat module remains the single active implementation. Current source SHA-256: `6aa6b0cec13bac45dc3a4d97103f6e235200584bcc07b670b1d83f4aea19a584`, predecessor design SHA-256: `618a4777ebd7ba49cba842f5f082f22da93acb564f70b93b0ee41c9b3a3c23b9`. The current owner contract describes: Keep stable task identity and pinned input revisions through retry; staged task does not authorize effect.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 10 of 10 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `task.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `TaskDefinition` (L12), `from_request` (L32), `TaskRequest` (L55), `from_value` (L86).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+task flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`task_definition.rs.md`](task/task_definition.rs.md) (SHA-256 `b053a592b7bc6b31e9f685373a9d3b3e345792290fac81a2812e85dab2528941`).
+- [`task_request.rs.md`](task/task_request.rs.md) (SHA-256 `e13fa520a6c98349b7b00e79ed19013325bbb4e367ac76f744359cba52aad184`).
+- [`task_type.rs.md`](task/task_type.rs.md) (SHA-256 `f33ac313aba2f4f9ca14ee90337420c01f2a2ab1c47f6008b45bf4a6f35edbab`).
+- [`task_descriptor.rs.md`](task/task_descriptor.rs.md) (SHA-256 `d718b2809d916b96fcd10898ba38a5898e1c79e36e5bf59a6dc7df0d17d90e54`).
+- [`task_instance.rs.md`](task/task_instance.rs.md) (SHA-256 `1d27508d4b9533e129d5ef1638c35a40d2cd6ebab1baa856c50ad2564319d0ad`).
+- [`task_parameters.rs.md`](task/task_parameters.rs.md) (SHA-256 `9f7a441c0f262328bf45e1e04bb5f2223ce046fbd0a04e34ddf703043878ac23`).
+- [`task_requirements.rs.md`](task/task_requirements.rs.md) (SHA-256 `28d0b1d0d1a68738295815cd8d76e92b4dcfc6b0c7e271e22088a5840ceff528`).
+- [`task_policy.rs.md`](task/task_policy.rs.md) (SHA-256 `05a574c60ac9753affb356e8b7f421b8f3240d55bfef6411cb9775c9bfcaecc5`).
+- [`task_revision.rs.md`](task/task_revision.rs.md) (SHA-256 `dc3a86554b564b4bd77e0338ea0eae64732728eafed6abaa33efed766bfcb14b`).
+- [`task_validation.rs.md`](task/task_validation.rs.md) (SHA-256 `9fc74d0ff42ea58ececb8663576b1e4b1806e9e97cfd74a1d782c5ab164be53c`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4602 (NotRun).** Compare the pinned `TaskDefinition` declaration at source line 12 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: No local test function was identified by the source inventory; trace existing consumers and test targets before cutover. No source migration, build, or runtime acceptance was performed.

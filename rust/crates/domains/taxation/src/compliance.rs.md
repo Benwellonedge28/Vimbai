@@ -127,3 +127,62 @@ Version `PolicyEdition`, `Scope`, `ActorRef`, `IssuerRef`, `SourceRevision`, `Ap
 File-specific proposed acceptance (NotRun): Three synthetic requirements each cite different owner evidence and scope; one missing outcome remains unknown, preserve direct child set and unchanged current flat source and no actual compliance action.
 
 Apply [H](../TAXATION-ACCEPTANCE-162.md#h) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/taxation/src/compliance.rs` to the master-planned future façade `rust/crates/domains/taxation/src/compliance/mod.rs` (master `rust/crates/domains/taxation/TAXATION-DESIGN.md:2124`). The current flat module remains the single active implementation. Current source SHA-256: `25a06eddac10cab8151a755df282cde59ad4d265faf399dbccf935fc17c2b36e`, predecessor design SHA-256: `e8bf4559745ba9545956d73ebc4df8b8f3d3d647d5a1b4f62d08a3c884022cda`. The current owner contract describes: Evaluate scoped evidence against explicitly declared edition, distinguish prepared from acknowledged filing, no assumed submission.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 3 of 3 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `compliance.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `create_obligation` (L57), `list_obligations` (L85), `file_obligation` (L102), `summary` (L137).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+compliance flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`tax_compliance_context.rs.md`](compliance/tax_compliance_context.rs.md) (SHA-256 `97607bafcdc48330f12ce25ea048d403f223bf1707f49ddee4f9070b7afc1467`).
+- [`compliance_requirement.rs.md`](compliance/compliance_requirement.rs.md) (SHA-256 `0b120dcbf15d03d6b4f43773dddbf105ba8c48684e7d543923660759ec030591`).
+- [`compliance_assessment.rs.md`](compliance/compliance_assessment.rs.md) (SHA-256 `60ce840afdd937030be2ebf22172171d8ba34ba010488e7359222860474d8f60`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-9413 (NotRun).** Compare the pinned `create_obligation` declaration at source line 57 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `an_obligation_arrives_pending_whatever_the_caller_said`, `an_obligation_without_a_type_or_a_due_date_is_refused`, `the_list_is_ordered_by_due_date_and_filters_on_status`, `filing_without_a_figure_settles_what_was_due`, `filing_a_stated_figure_uses_it`, `another_companys_obligation_answers_as_a_missing_one`, `a_company_with_nothing_due_scores_a_hundred`, `the_upcoming_list_holds_the_next_thirty_days_and_the_overdue_ones`, `a_missing_company_is_refused_rather_than_summarising_everything` No source migration, build, or runtime acceptance was performed.

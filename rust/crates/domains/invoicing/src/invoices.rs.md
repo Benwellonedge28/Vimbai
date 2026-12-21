@@ -147,3 +147,66 @@ Version `InvoiceId`, `CustomerId`, `BookScope`, `Edition`, `NumberingSeries`, `L
 ### Testing
 
 Apply [K](../INVOICING-ACCEPTANCE-159.md#k) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/invoicing/src/invoices.rs` to the master-planned future façade `rust/crates/domains/invoicing/src/invoices/mod.rs` (master `rust/crates/domains/invoicing/INVOICING-DESIGN.md:500`). The current flat module remains the single active implementation. Current source SHA-256: `29bc0d9aeb358d23a212bfe2b7515f80fcbced6dec0eaec8c8f7db9b637def22`, predecessor design SHA-256: `07089374edf1c32c52e9af0b5820bc44ec9576c7417a6b4bbfe02087ec867ddc`. The current owner contract describes: Separate draft and issued exact revision with single owner decision; retain stable line IDs and original source provenance.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 7 of 7 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `invoices.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `CUSTOMER` (L33), `INVOICE` (L35), `PAYMENT` (L37), `STATUSES` (L40), `INVOICE_DATE_KEY` (L46), `customer_known` (L50), `create_invoice_customer` (L131), `invoice_customers` (L167), `invoice_customer` (L177), `update_invoice_customer` (L191), `delete_invoice_customer` (L208), `create_invoice` (L232), `invoices` (L343), `invoice` (L348), `update_invoice` (L359), `delete_invoice` (L404), `record_invoice_payment` (L419), `invoice_payments` (L478).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+invoices flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`invoice.rs.md`](invoices/invoice.rs.md) (SHA-256 `7e52fda3d2e308b1328a1ada7af4802f63415c672ab63823001a75fcb0988504`).
+- [`invoice_registry.rs.md`](invoices/invoice_registry.rs.md) (SHA-256 `2290130eaba421baa3ae3c9bbce9b985ef19cb0a61116d08ef7dd90a223d33fd`).
+- [`invoice_header.rs.md`](invoices/invoice_header.rs.md) (SHA-256 `bc1bdf1822a195fac2cf3bf6ded3ae12c9a72e369d0ca1667448d9e66697417e`).
+- [`invoice_reference.rs.md`](invoices/invoice_reference.rs.md) (SHA-256 `738b27519b2c5beef812e45da35c481fd56890ea3ffcf98bcaa9214b4f8c51f0`).
+- [`invoice_type.rs.md`](invoices/invoice_type.rs.md) (SHA-256 `30297930e8bb0b334e449fd93723aabe80457f7ef78a6f730cb2b0abd3ad8d6d`).
+- [`invoice_version.rs.md`](invoices/invoice_version.rs.md) (SHA-256 `db8501d83837ce1bd359067aeaac4be4a1b0cd2162ec61d8d9e4df38461a40f9`).
+- [`invoice_snapshot.rs.md`](invoices/invoice_snapshot.rs.md) (SHA-256 `cd6ae9754ef5ae96dcca827f58702eb21e6e5149497bb83c22fff24e313e2cb1`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-8388 (NotRun).** Compare the pinned `CUSTOMER` declaration at source line 33 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `an_invoice_keeps_the_money_it_was_raised_in_and_the_rate`, `a_rate_that_is_not_a_rate_is_refused_when_the_invoice_is_raised`, `a_customer_is_known_by_one_identifier`, `an_invoice_must_bill_a_customer_and_match_its_lines`, `a_payment_is_recorded_and_settles_the_invoice_it_covers`, `a_discount_is_taken_off_what_the_customer_owes_and_never_more_than_the_invoice`, `a_discount_of_the_whole_invoice_is_refused_because_nothing_is_left_to_bill`, `a_discount_below_nothing_is_refused_rather_than_becoming_a_surcharge`, `a_discount_can_be_changed_afterwards_and_what_is_owed_moves_with_it`, `raising_an_invoice_gives_the_compulsory_discount_and_says_where_it_came_from`, `a_discount_given_by_hand_is_recorded_beside_the_rules_that_came_off` No source migration, build, or runtime acceptance was performed.

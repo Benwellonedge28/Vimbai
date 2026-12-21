@@ -145,3 +145,67 @@ Version `ObservationId`, `SourceRef`, `InstrumentId`, `OperationId`, `Amount`, `
 File-specific proposed acceptance (NotRun): Fixture EUR0 observed and USD0 observed remain distinct by currency, no conversion evidence inferred; exact eight children and existing imports unchanged.
 
 Apply [F](../BANKING-ACCEPTANCE-157.md#f) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/banking/src/currency.rs` to the master-planned future façade `rust/crates/domains/banking/src/currency/mod.rs` (master `rust/crates/domains/banking/BANKING-DESIGN.md:2067`). The current flat module remains the single active implementation. Current source SHA-256: `73450c1121e1300eaad82981db7080406162bdb20abf7b0400d213c8c83b4b02`, predecessor design SHA-256: `5e173c933a6769bfd80d26a3263339ac18ef999015a44c9bc7fa26fac010a12b`. The current owner contract describes: Bind exact currency metadata and meaning to observation cut, treat rate proof as separately owned.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 8 of 8 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `currency.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `list_currencies` (L250), `get_currency` (L268), `create_currency` (L279), `update_currency` (L328), `deactivate_currency` (L349), `list_exchange_rates` (L366), `get_latest_rates` (L385), `rate_as_at` (L399), `get_exchange_rate` (L429), `create_exchange_rate` (L455), `update_exchange_rate` (L487), `historical_rates` (L514), `convert_currency` (L556), `convert_batch` (L582), `triangulate` (L628), `format_amount` (L694), `validate_transaction` (L746), `create_rate_alert` (L801), `currency_stats` (L825).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+currency flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`banking_currency_reference.rs.md`](currency/banking_currency_reference.rs.md) (SHA-256 `5de740f4329cf19f614d6e588bf896471eab074d27a985647e0422f8fbc96ec3`).
+- [`account_currency_configuration.rs.md`](currency/account_currency_configuration.rs.md) (SHA-256 `c131f87e3fe94b80237b2ee45b8efafd87c88fca4deb2ae85b5f658675956416`).
+- [`supported_currency_profile.rs.md`](currency/supported_currency_profile.rs.md) (SHA-256 `bc46656ae9b64901384afb06f36201e518fca93d980a50349d337b05b8943835`).
+- [`currency_availability.rs.md`](currency/currency_availability.rs.md) (SHA-256 `2dc156cb718ecb317a575074fdfa67233463a8f4f94a4e1310cd0be5dba85562`).
+- [`currency_validation.rs.md`](currency/currency_validation.rs.md) (SHA-256 `d154fa84d10e12067ba079c1e6c99709c1a17f4f00bfbd206335cae617be5797`).
+- [`currency_precision_reference.rs.md`](currency/currency_precision_reference.rs.md) (SHA-256 `232e2f74ccc64cce8e4f930f18394244de4169ce39937cc7523e44ee380692e6`).
+- [`currency_registry_reference.rs.md`](currency/currency_registry_reference.rs.md) (SHA-256 `66159ed712cef81fbf5eef6bce0f5f76005bc57d5aa61748403d826a4146980a`).
+- [`legacy_currency_adapter.rs.md`](currency/legacy_currency_adapter.rs.md) (SHA-256 `d4a4a3634f33a1304fa37653bae0c317446daacbe7ddfdf63a799d4b5e5ea161`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4642 (NotRun).** Compare the pinned `list_currencies` declaration at source line 250 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_fresh_book_deals_in_the_default_currencies`, `a_pair_without_a_stated_rate_is_answered_through_usd`, `an_unstated_pair_with_no_inverse_is_refused_by_name`, `a_conversion_rounds_to_the_targets_decimal_places`, `a_larger_amount_keeps_every_digit_it_was_sent_with`, `thousands_are_separated_the_way_the_shipped_formatter_wrote_them`, `the_newest_rate_for_a_pair_is_the_one_a_conversion_uses`, `the_same_currency_converts_at_parity`, `a_rate_alert_is_answered_without_being_kept`, `a_direction_the_service_does_not_watch_is_refused`, `the_seeded_defaults_are_the_fifteen_the_service_started_with`, `a_currency_named_by_its_code_takes_the_decimal_places_that_money_actually_has` No source migration, build, or runtime acceptance was performed.

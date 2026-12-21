@@ -145,3 +145,71 @@ Version `OperationId`, `TaskId`, `Scope`, `RunId`, `CapabilityEdition`, `Expecte
 ### Testing
 
 Apply [N](../AUTOMATION-ACCEPTANCE-163.md#n) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/automation/src/engine.rs` to the master-planned future façade `rust/crates/domains/automation/src/engine/mod.rs` (master `rust/crates/domains/automation/AUTOMATION-DESIGN.md:1207`). The current flat module remains the single active implementation. Current source SHA-256: `2ec548d16da4ea0741425947d198b010a1a42f141c4e92685a065142c90c3b00`, predecessor design SHA-256: `587ffa13f3d707c5fd3576d8424410e2edaf94b72ce3102573eb99e1d7879475`. The current owner contract describes: Capture immutable qualified trigger and exact intent; dispatch only after current admission.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 12 of 12 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `engine.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `EngineError` (L16), `status_code` (L27), `message` (L34), `Trigger` (L50), `Metrics` (L56), `to_json` (L67), `Engine` (L81), `new` (L88), `with_defaults` (L93), `tasks` (L101), `list_tasks` (L105), `get_task` (L113), `create_task` (L120), `create_from_value` (L128), `update_task` (L144), `delete_task` (L165), `set_enabled` (L175), `trigger` (L187), `complete_execution` (L224), `fail_execution` (L238), `cancel_execution` (L251), `cancel_execution_at` (L262), `cancel_task` (L274), `running` (L285), `executions_for` (L291), `task_types` (L310), `metrics` (L314).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+engine flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`automation_engine.rs.md`](engine/automation_engine.rs.md) (SHA-256 `3e450096d46c0ca15f5fedde52d6fe7c9b1bc58bd2aa8de975859bea48b60af3`).
+- [`engine_context.rs.md`](engine/engine_context.rs.md) (SHA-256 `2fc4ba7ff7597cbf1399007750cfaee4b386ef8d2cd5d666585b00c869012411`).
+- [`engine_configuration.rs.md`](engine/engine_configuration.rs.md) (SHA-256 `59fa47aeea4c89dab34ec9152880dad449219da93243782a4083c3ed4142cdf8`).
+- [`engine_command.rs.md`](engine/engine_command.rs.md) (SHA-256 `fe4a48f8aa467d6fbb8daa34d8fe953cfac37324bcf6d8407a07a7ab7f7b201a`).
+- [`engine_event.rs.md`](engine/engine_event.rs.md) (SHA-256 `22d32c6a3239d6bf7f4d2c34d08c418335b5a1dfd2b699194e279506c01f2990`).
+- [`engine_state.rs.md`](engine/engine_state.rs.md) (SHA-256 `a7364d27354ccb03daeef86ef6e8c03d4162c2e4bf02d956ad79661823069a98`).
+- [`engine_transition.rs.md`](engine/engine_transition.rs.md) (SHA-256 `1175dca57675f5d1fac08d3da0c14cfed80e805ee33fe6fca62eb9ced906059a`).
+- [`engine_decision.rs.md`](engine/engine_decision.rs.md) (SHA-256 `612376b0daa80484a8b798935e0c67fb844e5acadb9f9241b5fcd3ee8f1c1fe7`).
+- [`engine_effect.rs.md`](engine/engine_effect.rs.md) (SHA-256 `866e3d8214ac64e26df257e2dc6cab764bef66e188867c9f6d4d2c5799708b33`).
+- [`engine_result.rs.md`](engine/engine_result.rs.md) (SHA-256 `8a74f85084f506ce02edde5cadf1ef70db6474f4362821c140756b1499144cd5`).
+- [`engine_error.rs.md`](engine/engine_error.rs.md) (SHA-256 `4fcd4a63e95e1ba9dbdde235d5b449b55961596d4e1a665b7deab29acecd185b`).
+- [`engine_recovery.rs.md`](engine/engine_recovery.rs.md) (SHA-256 `284caa0e3a67a3992129cae949276bb32c256536cfe82157cf5c61488994b73f`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4531 (NotRun).** Compare the pinned `EngineError` declaration at source line 16 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: No local test function was identified by the source inventory; trace existing consumers and test targets before cutover. No source migration, build, or runtime acceptance was performed.

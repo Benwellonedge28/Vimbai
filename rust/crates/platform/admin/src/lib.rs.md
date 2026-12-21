@@ -68,3 +68,50 @@ Keep existing public module name and separate legacy labels from new qualified s
 ### Testing
 
 **Proposed; NotRun.** Compare an inert catalogue reference with an independently qualified observation without taking administrative action.
+
+
+# Ownership
+
+This file owns the Admin crate façade coordination contract for proposal and independent owner-result reference types. Existing canonically placed design retained at `rust/crates/platform/admin/src/lib.rs.md` instead of creating mirrored candidate `rust/crates/platform/admin/docs/components/LIB-CONTRACT.md`.
+
+# Does not own
+
+This file does not own actual identity/credential processing, operational authority, access grants, financial effects, personal data, production migration, or runtime qualification. The source owners remain independently authoritative and must supply exact evidence.
+
+# Invariants
+
+Admin coordinates scoped observations and proposals only; neither catalogue discovery nor administrative request grants privileges or establishes durable effect. Preserve prior edition and qualified evidence identity independently; document and transport state are not actual authority.
+
+# Integration
+
+```text
+scoped admin proposal and independent owner outcome
+    ↓
+Admin library interoperability façade
+    ↓
+authorized administrative read model
+```
+
+# Scalability
+
+No semantic limit is imposed on valid scoped reference records. Process with explicit resource budgets and completeness; do not silently truncate or reinterpret missing evidence as verified.
+
+# Determinism
+
+Pin scope, version, source revision and exact original scoped identity. Stable result order and owner attribution remain reproducible across review; conflicts or unknown status are explicit rather than arrival-order preference.
+
+# Resource safety
+
+Use inert synthetic references. Retain no personal, private or credential payload; no actual operation or grant occurs during documentary qualification. Cancel bounded work without losing old evidence.
+
+# Errors
+
+Distinguish missing, conflicting, stale or scope-mismatched source evidence, unsupported version, incomplete review and unavailable owner outcome. Do not infer success from missing or unverified observation.
+
+# Serialization
+
+Version a scoped reference envelope containing `proposal_ref, owner_scope_ref, expected_revision, external_outcome_ref, disposition`. Maintain original identity, immutable revision and typed status; unknown and absent are not a qualified result.
+
+# Testing
+
+Proposed synthetic acceptance (NotRun): Synthetic request has proposal accepted for review but actual owner outcome absent; façade reports pending/unknown rather than successful administrative effect. Preserve prior version and independently compare the described state transitions. No real identity data or actual operation used.

@@ -128,3 +128,66 @@ File-specific proposed acceptance (NotRun): An inert review fixture contains bas
 
 
 Apply [E](../BUDGETING-ACCEPTANCE-154.md#e) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/budgeting/src/scenario_budget.rs` to the master-planned future façade `rust/crates/domains/budgeting/src/scenario_budget/mod.rs` (master `rust/crates/domains/budgeting/BUDGETING-DESIGN.md:1849`). The current flat module remains the single active implementation. Current source SHA-256: `3a5b73b3ec2f53f246d32ee57fbd31975a823e88d4a7ad83411e5db6cdc25cd8`, predecessor design SHA-256: `663a7ff31902b168bfbe795cee0a0a25d2e6c1b158e331df48202f08cfd5f656`. The current owner contract describes: Pin parent plan, scenario ID, assumption revision and scope before publishing derived forecast.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 7 of 7 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `scenario_budget.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `ScenarioBudgetRequest` (L45), `ScenarioResult` (L54), `ScenarioBudgetOutput` (L63), `analyze_scenarios` (L88), `scenario_budget_from_json` (L129).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+scenario_budget flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`scenario_budget.rs.md`](scenario_budget/scenario_budget.rs.md) (SHA-256 `2de26bf1753560a4817f3dad36d2d3410b8c9808a1e929ca327c9b9c30fc4387`).
+- [`scenario_budget_definition.rs.md`](scenario_budget/scenario_budget_definition.rs.md) (SHA-256 `b93c89ef2ccf9894c6785f1abfe8809c0378c815ef361596a355f5030e38ee44`).
+- [`scenario_budget_baseline.rs.md`](scenario_budget/scenario_budget_baseline.rs.md) (SHA-256 `731d11fa52bbcbb3c87a21d1fb8818e03a5d0231eb2d53fad0fcc08640bb16c0`).
+- [`scenario_assumption_set.rs.md`](scenario_budget/scenario_assumption_set.rs.md) (SHA-256 `d2265e3910d7aaac72eff847eb46b5afd714d7e7232963e3a7cde9fc1a653183`).
+- [`scenario_budget_line.rs.md`](scenario_budget/scenario_budget_line.rs.md) (SHA-256 `7b211fe39a6738f85f5a7665763e7fe263ca811d53b8b5bdf2e485e5fd352e7c`).
+- [`scenario_budget_execution.rs.md`](scenario_budget/scenario_budget_execution.rs.md) (SHA-256 `90fa84b58fabc7aa5b6bbb3cacb56eca885f3fb19b72fbf64900d835ea798ec4`).
+- [`scenario_budget_comparison.rs.md`](scenario_budget/scenario_budget_comparison.rs.md) (SHA-256 `1b17da7a09b50486021465edd04046082ad17df040785326b479201cb0aa24f6`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4783 (NotRun).** Compare the pinned `ScenarioBudgetRequest` declaration at source line 45 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `revenue_flexes_but_expenses_do_not`, `most_likely_mirrors_the_base`, `margins_are_percentages_rounded_to_two_places`, `zero_revenue_never_divides`, `wide_spread_is_medium_risk`, `narrow_spread_is_low_risk`, `a_budget_past_double_precision_flexes_exactly`, `the_door_reads_the_published_shape` No source migration, build, or runtime acceptance was performed.

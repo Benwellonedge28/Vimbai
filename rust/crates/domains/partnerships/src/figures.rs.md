@@ -131,3 +131,72 @@ Version `period_ref`, `allocation_edition`, `input_receipt_refs`, `residual_rule
 ### Testing
 
 Apply [P03](../PARTNERSHIPS-ACCEPTANCE-165.md#p03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/partnerships/src/figures.rs` to the master-planned future façade `rust/crates/domains/partnerships/src/figures/mod.rs` (master `rust/crates/domains/partnerships/PARTNERSHIPS-DESIGN.md:1822`). The current flat module remains the single active implementation. Current source SHA-256: `9f7b50acac71fd093f7ed84fdc4b131dedd4d80870e93efebb9d437d0fce6e68`, predecessor design SHA-256: `bf35af9fbe6838888fd3cc59123beba1512aa6def619490f13b0f17451b03e64`. The current owner contract describes: Compute exact scoped partner shares under admitted ratios and common currency; reconcile residues explicitly.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 13 of 13 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `figures.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `partner_contribution` (L15), `total_capital` (L21), `partners_of` (L30), `group_pool_after` (L42).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+figures flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`contribution_total.rs.md`](figures/contribution_total.rs.md) (SHA-256 `67af7356d1732ba3c68a6f41330f1827d6641a2dfaacf689f1e83e939a141af4`).
+- [`commitment_total.rs.md`](figures/commitment_total.rs.md) (SHA-256 `1b4e25b6a3e409cf764cc0ecfd58b1561c2474dc9e17eec87ac35f9d3a221f28`).
+- [`entitlement_total.rs.md`](figures/entitlement_total.rs.md) (SHA-256 `cda590f46c5913c35aca4933a55ffcb8bbfff5d5270a28e33be683270ff698c4`).
+- [`ratio_validation.rs.md`](figures/ratio_validation.rs.md) (SHA-256 `0a25c81e48c87de1a41fc5b202159e674c220c1541bf4338d649d8f44e4d0d48`).
+- [`proportional_allocation.rs.md`](figures/proportional_allocation.rs.md) (SHA-256 `feaf745602c35c45ebb595f63bfc18620bc1aed2e8c11618e1e7e221d3e153c2`).
+- [`residual_allocation.rs.md`](figures/residual_allocation.rs.md) (SHA-256 `2a48d71fa1b09505e43301cbc267b488dd32e0234bd72380f447b574cbe50e5c`).
+- [`sacrificing_ratio.rs.md`](figures/sacrificing_ratio.rs.md) (SHA-256 `2deadbcb2fabaedd8041a35abc7850fa2e1c17d1c951187017282c52ae52d998`).
+- [`gaining_ratio.rs.md`](figures/gaining_ratio.rs.md) (SHA-256 `fcd781f3decf426e4d8f93895b951de82c66fd89697ce229910f6caf3a5a4071`).
+- [`time_weighted_allocation.rs.md`](figures/time_weighted_allocation.rs.md) (SHA-256 `690e4b3b646c90a10ca1c261365f0fdd915c38cf8eb5d71d71f6d905157b3213`).
+- [`capital_deficiency.rs.md`](figures/capital_deficiency.rs.md) (SHA-256 `9f69c4ba53b615d135f16925b6e190a6ea9c3ec96a298a20bd2b1ac1ab33b2d2`).
+- [`settlement_total.rs.md`](figures/settlement_total.rs.md) (SHA-256 `d49a8cddea37c21ccabd7e88e77a401bcce6ef706e341879f9c990b6d8b03aa0`).
+- [`group_pool_binding.rs.md`](figures/group_pool_binding.rs.md) (SHA-256 `4ca3f6131915e9f42fcb2ac3d03ac7f433dbc0c85b1c832442a3178143832f2c`).
+- [`reconciliation.rs.md`](figures/reconciliation.rs.md) (SHA-256 `ae6036e25a112b647e81fbe5349c9dda399288d9fc87e8da4c919adf73bfab6a`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-8829 (NotRun).** Compare the pinned `partner_contribution` declaration at source line 15 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `contributions_add_up_exactly`, `a_contribution_that_is_not_an_amount_is_refused` No source migration, build, or runtime acceptance was performed.

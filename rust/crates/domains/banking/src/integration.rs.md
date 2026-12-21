@@ -145,3 +145,72 @@ Version `ConnectionId`, `AccountScope`, `ProviderRef`, `ConsentRef`, `GrantEditi
 File-specific proposed acceptance (NotRun): Fixture C1 has descriptor, pending disconnect request and provider capability observed; review 13 exact direct integration children plus independent provider facade references, preserve current caller imports, no actual disconnect or network activity.
 
 Apply [G](../BANKING-ACCEPTANCE-157.md#g) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+<!-- Proposed façade reconciliation; predecessor bytes preserved. -->
+
+# Ownership
+
+This file owns the documentary mapping of the current flat module `rust/crates/domains/banking/src/integration.rs` to the master-planned future façade `rust/crates/domains/banking/src/integration/mod.rs` (master `rust/crates/domains/banking/BANKING-DESIGN.md:1027`). The current flat module remains the single active implementation. Current source SHA-256: `2e6fa82859cb904b44e119bf354df5bf053b279c8ee2e4bb8e8e3e2b0bb55ec7`, predecessor design SHA-256: `c53ab5d724076398c03eb6ec852b83fe3dbf7cdda24bc76ccaa4243b060bee51`. The current owner contract describes: Recheck provider grant, Book and scope before qualified handoff. External provider receipt is not financial commit.
+
+The future façade is specified here in place, rather than adding a duplicate `mod.rs.md` beside active flat source. Exact master direct-child design closure: 13 of 13 paths present, inspected and hashed below. This is a proposed migration façade contract, not permission to move source or release runtime behavior.
+
+# Does not own
+
+This file does not own an additional implementation of the module, actual migration or authority change. Preserve the existing owner and all established cross-crate boundaries. Detailed semantics remain in the current flat contract and linked child contracts; the façade coordinates names and stable interface compatibility only.
+
+# Invariants
+
+- One active Rust module path for the existing family. Do not register both flat `integration.rs` and nested `mod.rs` as competing modules; code remains unchanged until the actual implementation migration has its own review and tests.
+- Baseline source anchors (observed public or crate-visible declarations, not an assertion of exhaustive call-site compatibility): `connect` (L51), `list_connections` (L98), `sync` (L107), `list_connection_transactions` (L134), `reconcile_bank_transaction` (L158), `disconnect` (L194), `balance_of` (L213), `amount_text` (L230).
+- Every required direct child is explicitly accounted for. Parent routing may only expose reviewed child interfaces and must preserve existing exported meanings and record identities. A child document's presence is not evidence of execution.
+
+# Integration
+
+```text
+existing callers and authoritative owner inputs
+    ↓
+integration flat-to-planned façade mapping
+    ↓
+reviewed future child contracts and unchanged owner outputs
+```
+
+Exact planned direct children, under the eventual implementation directory:
+
+- [`banking_connection.rs.md`](integration/banking_connection.rs.md) (SHA-256 `900212ed2196e349606501b0be535836406f4ef5b6ee5dcfe54ba10ce7211e03`).
+- [`connection_definition.rs.md`](integration/connection_definition.rs.md) (SHA-256 `5637761b5a0fc5355fed81e9f336f4b7db1766e8ab31f6d192af80e30301918a`).
+- [`connection_registry.rs.md`](integration/connection_registry.rs.md) (SHA-256 `78290313813a2707273f5d06b07832db4307db8d31d6e5e281b17fea5ba4265b`).
+- [`connection_capability.rs.md`](integration/connection_capability.rs.md) (SHA-256 `ad05135552e46a75b4744db3d82fbfd468f50a84cbcc08167e620c7c4cefda2c`).
+- [`connection_status.rs.md`](integration/connection_status.rs.md) (SHA-256 `4911f24ba9683cdeb6dcd44e7758e23f143b7747f2b8ea1498f52d19429be2c6`).
+- [`connection_health.rs.md`](integration/connection_health.rs.md) (SHA-256 `614574f6f97b604869613cf686ff7d946845c2ad7a168c8fbb17bbd400398f83`).
+- [`connection_lifecycle.rs.md`](integration/connection_lifecycle.rs.md) (SHA-256 `153c95d9a31b5c2d5e5f6b6925fef4694a346a047bb573f3f6d4b3771fd8d5d5`).
+- [`connection_history.rs.md`](integration/connection_history.rs.md) (SHA-256 `bf0711336a202c2899ac0eb11c30bb3389897d70978e1febc0c53cab1514c36c`).
+- [`account_discovery.rs.md`](integration/account_discovery.rs.md) (SHA-256 `fa88dbad505fffdd8ba3d85bc53c8cb32ade4fbfc23b34d30b9d60ff36a49bb6`).
+- [`account_linking.rs.md`](integration/account_linking.rs.md) (SHA-256 `4b14cf50752d97450a718fd00147ffa387398dbc7554bf68ddfd815cdccb9255`).
+- [`connection_sync.rs.md`](integration/connection_sync.rs.md) (SHA-256 `84dae2aa4d0f642c682cfcf1b29dfec06285afb8ef0eb90c9d06bd1c0b40653f`).
+- [`connection_disconnect.rs.md`](integration/connection_disconnect.rs.md) (SHA-256 `5b1b9d6f13a0c2804c31f6fab952ac142c0ef203dff4c2cfce77aa852ba49c34`).
+- [`legacy_integration_adapter.rs.md`](integration/legacy_integration_adapter.rs.md) (SHA-256 `e5a95ac7331d63a7df89f6b83d2ead026c6bea75faf54968a78d50c7f5129a42`).
+
+# Scalability
+
+No semantic limit is imposed on valid module records or calls by this façade mapping. Existing observed physical budgets remain compatibility evidence rather than new semantic requirements; configurable work budgets, checked arithmetic and explicit incompleteness must preserve the module-specific child semantics.
+
+# Determinism
+
+Pin the existing source and contract revision, child digest set, caller inputs and owner outcome evidence before comparing a future façade. Maintain stable interface names and exact scoped operation identities; no arrival-order tie-break or silent default may change an existing meaning.
+
+# Resource safety
+
+Use only Safe Rust for future implementation. Keep the current module and linked owned child contracts unchanged during this documentary handoff. No active refactor, source move, backend change, external effect or operations are part of this specification. Run a separate dependency/build and resource-safety review before switching any module registration.
+
+# Errors
+
+Report missing child, unresolved existing export, changed signature, ambiguous route, conflicting owner or unavailable qualification separately. Do not treat a missing implementation or incomplete test as success. Keep the existing path selected if any future migration prerequisite remains unresolved.
+
+# Serialization
+
+The documentary façade mapping binds `current_source_path`, `source_sha256`, `planned_facade_path`, exact direct-child path/digest records, and versioned compatibility evidence. The future implementation must maintain existing wire/data representations until an explicitly reviewed versioned transition; no schema change is implied by moving declarations.
+
+# Testing
+
+**Proposed EXT142-FACADE-4650 (NotRun).** Compare the pinned `connect` declaration at source line 51 and all inventoried caller-visible names against the eventual nested façade in an isolated implementation candidate. Check the module-specific behavior described above and the exact child acceptance cases independently; preserve current public paths and qualified outputs, detect missing or duplicated exports, and assert only one Rust module registration is active. Existing local test names observed: `a_disconnected_account_is_not_swept`, `a_second_connection_to_the_same_account_is_refused`, `a_connection_opens_against_an_account_it_can_be_asked_about`, `a_sync_of_a_disconnected_account_is_refused`, `a_sync_records_its_moment_on_the_connection`, `a_transaction_is_only_reconciled_through_its_own_connection`, `reconciling_a_transaction_marks_it_reconciled_for_both_doors`, `disconnecting_keeps_the_connection`, `the_transactions_of_one_connection_are_paged` No source migration, build, or runtime acceptance was performed.
