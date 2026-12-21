@@ -37,3 +37,52 @@ Missing source prevents qualified report, denied no row/count. Record build/prof
 
 - B104-01-A: Legacy request returns existing shape and no report artifact receipt.
 - B104-01-B: Protected runner accepts a command but aborts before release: polling returns Scheduled or Failed, never Published.
+
+
+## Reconciled implementation contract: Generated plus placeholder is request echo, not report publication
+
+### Ownership
+
+This file owns Own proposed distinction tests for the fixed date trial balance request and related legacy scheduler echo.
+
+### Does not own
+
+This file does not own filesystem publication, email send, live scheduler, authorizations, or financial posting.
+
+### Invariants
+
+Pinned fixture returns generated and placeholder true with synthetic timestamp ID, and schedule fixture returns active and placeholder true. These pairs preserve legacy output but do not demonstrate an artifact, delivered report or a scheduler run.
+
+### Integration
+
+~~~text
+Fixed trial_balance and cash_flow request fixtures with no file or external provider
+   ↓
+Generated plus placeholder is request echo, not report publication
+   ↓
+Reporting ID/status consumers and artifact-bound readiness tests
+~~~
+
+### Scalability
+
+Use two deterministic inert route tests and independent absence checks rather than polling a service
+
+### Determinism
+
+Freeze request as-of and form IDs; distinguish generated response from a separate versioned durable artifact receipt
+
+### Resource safety
+
+No actual generation, export, schedule creation or recipient delivery outside isolated test harness
+
+### Errors
+
+Missing artifact receipt means not evidenced, distinct from report generation failure
+
+### Serialization
+
+Preserve booleans, IDs and legacy status strings; a new qualified publication status requires a new evidence field/version
+
+### Testing
+
+**Proposed; NotRun.** Extend the archived protected-publication boundary with a no-artifact test: generated+placeholder and active+placeholder remain verbatim, neither establishes publication or auto-run. NotRun.

@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Cancel after commit keeps original result resolvable.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+A cancellation racing a confirmed result stops additional local waiting, not the already confirmed owner's effect; a cancellation observed before admission must cause no owner invocation.
+
+## Proposed acceptance (NotRun)
+
+Cancel fixture before handoff and assert zero invocations. Cancel a second fixture after fake commit but before reply and assert original result remains discoverable once with no inverse action.

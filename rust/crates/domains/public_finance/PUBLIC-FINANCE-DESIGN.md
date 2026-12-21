@@ -4808,3 +4808,110 @@ The same engine should support a small rural authority, a municipality, a minist
 Public Finance shall provide the statutory and institutional intelligence of government financial management, while Vimbai's existing financial domains provide the authoritative calculations, transactions, accounting, treasury operations and financial recording.
 
 This separation is essential to making Vimbai a universal financial infrastructure rather than a collection of disconnected sector-specific accounting systems.
+
+
+## Candidate 121: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/domains/public_finance/PUBLIC-FINANCE-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/public_finance/PUBLIC-FINANCE-DESIGN.md#L166). The master separates public fiscal authority and fiscal accountability from Budgeting, Treasury and Accounting. Archived target counts are planning coverage, not completed qualification or a jurisdiction-specific legal conclusion.
+
+Reconciliation rule: A fiscal report projection carries the fiscal year, institution and separate amount/currency basis; reported availability is not a statutory mandate or treasury receipt. See [G](PUBLIC-FINANCE-ACCEPTANCE-152.md#g) (NotRun).
+
+File-specific proposed acceptance (NotRun): Two fictional institutional reports contain USD100 available and EUR100 restricted at the same cut. Preserve two currency buckets and the distinct basis labels; neither the display nor a matching amount creates a disbursement, mandate or ledger posting.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+## Ownership
+
+This file owns statutory authority and public finance close target design.
+
+## Does not own
+
+This file does not own reusable budget arithmetic, ledger posting, clearance, report rendering or external transfers.
+
+## Invariants
+
+Revision 70 source evidence: Pinned source rust/crates/domains/public_finance/PUBLIC-FINANCE-DESIGN.md (blob 6eb73fd5ad2436aabd08a7981132303a6c29a08a): The pinned tree holds only the design and defines separate Public Finance, Budgeting, Treasury and Accounting authorities.
+
+Required behavior: Implement qualified statutory decisions independently of capacity, cash and posting. No law or statutory conclusion is supplied by this design.
+
+Revision 37 source observation at 2187ba166dcc (blob 6eb73fd5ad2436aabd08a7981132303a6c29a08a): Pinned directory is design-only; working compatibility paths are in Budgeting, Treasury, and Accounting.
+Proposed protected behavior: Statutory authorization, allocation, cash release, expenditure recognition, fund restriction and published evidence are independent. Do not register a new ledger authority.
+
+## Integration
+
+```text
+signed institutional instrument and approved evidence
+   ↓
+public finance authority and accountable owner handoffs
+   ↓
+qualified Budgeting, Treasury, Accounting and Reporting consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on institution, fund, instrument or exact amount cardinality. Enforce authorization and per-scope resource budgets.
+
+## Determinism
+
+Freeze legal revision, cut, currency and tie-breaking order; replay only with the original scope and identity.
+
+## Resource safety
+
+Use Safe Rust and bounded native concurrency. No external waits under write locks.
+
+## Errors
+
+Distinguish incomplete, refused, stale version, insufficient authority, unsupported atomicity and unknown commit.
+
+## Serialization
+
+Signed authority revision, effective cut, source digest and owner-specific receipt.
+
+## Testing
+
+Proposed acceptance IDs PF01, PF02, PF04, PF06, PF09, PF13, PF14, PF15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+PF70-01 (NotRun): A proposed spending plan and a separate approved appropriation for the same programme are available. Expected: Only qualified approval creates statutory authority. A planning record and approval receipt never imply cash or ledger posting. PF70-05 (NotRun): A capital-restricted receipt arrives while unrelated operating expenditure has capacity but no eligible funds. Expected: Do not authorise prohibited use or assume unrestricted cash; expose restricted source and reason. PF70-08 (NotRun): Payment request and bank confirmation arrive in stages after accounting recognised an obligation. Expected: Respect cash, payment and posted states independently. Request is not settlement; cash confirmation is not journal proof.
+
+
+---
+
+
+
+
+---
+
+### Revision 37: statutory control and fiscal evidence handoff
+
+**Status and ownership.** The directory has no working Rust crate at the pinned source. Continue serving the Budgeting, Treasury and Accounting compatibility APIs. Protected authority requires an identified instrument, institutional approval and scoped evidence; this contract specifies state/evidence, not what any jurisdiction requires. Public Finance owns legal-instrument records and warrant applicability; Budgeting owns qualified reservation and consumption under those records; Treasury owns cash and debt evidence; Accounting owns financial effects; Ledger Services verifies durable posting. Reporting composes editions only from eligible evidence. No Vimbai custody or money movement.
+
+**Inputs.** Cut = (tenant, Book, institution, fiscal period, basis, classification revision, as-of sequence). Controlled slice adds fund, programme, appropriation line, currency, authority revision and allotment revision. Publish typed draft/enacted/suspended/expired/superseded instruments, with inclusive start and exclusive end, approval checks, explicit spending kind and supersession links. Do not reuse the legal identifier as an operation key or accept bare source titles as authorization. Commands are Reserve, ReleaseReservation, ConsumeReservation, RecordRefund, AmendAuthority, TransferAuthority (virement), and Close. Each carries expected slice revision(s), original operation identity and canonical digest, interpreted effective date, typed positive exact amount (except Close), and verified authority reference. A source transaction reference is required where there is an existing movement to apply or reverse. Validate trusted scope, state, version and exact decimal/currency before any mutation. Use actor role evaluated against current authorization and approval delegation, not from a caller label.
+
+**Amounts and effects.** Per slice, enforce available = allotted − reserved-open − net-consumed; allotted cannot exceed currently enacted authority, and each balance must remain nonnegative. Running balance is bounded by evidence, not compile-time data limits. Consumption of a named reservation decreases its open amount and increases consumed by equal amounts; prevents commit-and-spend double deduction. Uncommitted direct expenditure is outside the protected initial path, not silently allowed. Release cannot exceed the originating reservation's open balance. Refund means independently verified return/credit as defined for the jurisdiction; cap it by the linked consumed amount less prior refunds. If reinstatement is allowed by the effective instrument and period, decrease net-consumed once. Otherwise record refund without releasing spending authority; that record is available for Accounting and reporting but does not increase current allotment. Expenditure/commitment ledger effects remain independent; no accounting publication on budget receipt alone.
+
+**Amendment and concurrency.** Authoritative revisions are append-only. No decrease below reserved + consumed and no retroactive ordinary mutation in a closed slice. A virement changes equal amounts in two same-currency slices only under an approval permitting both, preserving the aggregate; require ordered stable keys and an atomic transaction across both slices. Cross-authority/backend operation without qualified atomic domain fails closed before effects. Apply an atomic expected-version compare, movement, resulting projection and scoped idempotency receipt; no separate POST after the accepted effect. Replay same operation with identical digest returns original receipt after current read authorization; different digest conflicts. On ambiguous network or process failure query the original key and owner effect; no new key, automatic reversal or negative balance. Process bounded work with native Safe Rust; do not await external evidence while holding state locks.
+
+**Cash, debt and published reports.** Warrant/cleared balance is independent of authorized spending. An offline draft does not reserve funds or permit disbursement. Qualified account/debt summaries group by currency and cut; explicit conversion reference, timestamp, rate, basis and rounding required for combined presentation. Distinguish debt balances, service schedules, external movements, applied settlement, and posted effects. Fiscal positions are versioned by entity, period, classification and basis, not country alone. Ratios are optional qualified projections with comparable numerator/denominator and a positive denominator; unknown or withheld is not zero. Signed edition pins complete source coverage plus scope, currency and effective cut. Late corrections form a new edition linked to the original. Nothing inferred from a matching total grants publication or modifies old published bytes.
+
+**Migration and rollout.** Inventory aliases, Book membership, controlled slice keys, preserved legacy statuses and original payload digests. Compare dimension and period coverage plus complete authorized movement history, not totals only. Where transactions survived but summary failed, preserve both, flag ambiguity and obtain owner decision at a chosen cut. Keep only recoverable prior fiscal years as evidence; explicitly show missing years. Replay protected fixtures against both legacy view and protected view, preserving legacy shape and recording intentional semantic differences. Next qualify concurrent changes, crash readback and isolated restore; activate protected writes only after all owner evidence exists. If rollback cannot preserve newly committed receipts, fence legacy writers, keep authorized read access and repair forward. PF01–PF15 remain design fixtures until run against the selected backing store.
+
+
+#### Revision 70: Fiscal control evidence
+
+Pinned source rust/crates/domains/public_finance/PUBLIC-FINANCE-DESIGN.md (blob 6eb73fd5ad2436aabd08a7981132303a6c29a08a): The pinned tree holds only the design and defines separate Public Finance, Budgeting, Treasury and Accounting authorities.
+
+Proposed: Implement qualified statutory decisions independently of capacity, cash and posting. No law or statutory conclusion is supplied by this design.
+
+Acceptance: PF70-01 (NotRun): A proposed spending plan and a separate approved appropriation for the same programme are available. Expected: Only qualified approval creates statutory authority. A planning record and approval receipt never imply cash or ledger posting. PF70-05 (NotRun): A capital-restricted receipt arrives while unrelated operating expenditure has capacity but no eligible funds. Expected: Do not authorise prohibited use or assume unrestricted cash; expose restricted source and reason. PF70-08 (NotRun): Payment request and bank confirmation arrive in stages after accounting recognised an obligation. Expected: Respect cash, payment and posted states independently. Request is not settlement; cash confirmation is not journal proof.
+
+#### Revision 70: Fiscal authority, cash and accountability protocol
+
+Bind a fiscal authority request to `(institution, tenant, book, fiscal_period, fund, vote, programme, purpose, currency, instrument_revision, warrant_revision, request_operation_id, immutable_digest)`. Validate the instrument, approved conditions and exact effective and recorded cuts before generating authority evidence. Public Finance decides the statutory scope and references Security for current authority; Budgeting supplies independent capacity effects, Treasury supplies available cash and settlement observations, Accounting decides recognition, and Ledger Services supplies durable financial posting evidence. One receipt cannot be substituted for another.
+
+Before a transfer, check both scopes and revisions and verify permitted purposes, currencies and envelope. Atomic balance movement is owned by Budgeting; a Public Finance approval or a lost transport reply does not prove it happened. Cash and cross-institution transfers require their own observations; consolidation eliminates a matching pair only in a consolidated projection, never by editing the original institutions' books. Preserve balances per currency unless explicitly converting for a qualified reporting view.
+
+An unused balance cannot activate next year's authority. Carry-forward binds prior and next fiscal year and competent authority, preserving original figures. Migration compares exact vote, fund, purpose and receipt relations under immutable historical cuts. Report generation, review, certification and independent assurance are separate. The domain remains design-only at the repository pin; these are contracts, not claims of current implementation or jurisdiction-specific legal advice.
+
+### Rev152: Public Finance file-level implementation readiness
+
+The repository-pinned Public Finance map contains 1,859 Rust paths. This overlay adds 1,749 missing colocated implementation contracts and retains previously documented paths. The crate is design-only. [Acceptance and ownership reconciliation](PUBLIC-FINANCE-ACCEPTANCE-152.md) separates statutory authority, Budgeting consumption, Accounting recognition, Treasury evidence and durable posting. No source or workflow was changed. Proposed acceptance remains NotRun.

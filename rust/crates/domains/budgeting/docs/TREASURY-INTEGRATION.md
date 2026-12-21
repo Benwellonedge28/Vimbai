@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Treat Treasury liquidity projection and actual settlement receipt as separate records attached to different operations from budget capacity. Do not derive authorization from available cash.
+
+## Proposed acceptance (NotRun)
+
+A qualified forecast shows USD200 cash but remaining budget capacity USD10; spending request USD11 still refuses. Later confirmed unrelated Treasury settlement must not modify budget capacity or attest approval.

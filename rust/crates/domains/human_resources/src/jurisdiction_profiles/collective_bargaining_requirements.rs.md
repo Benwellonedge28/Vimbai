@@ -1,0 +1,47 @@
+<!-- Collective Bargaining Requirements; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the collective bargaining requirements contract for Human Resources `jurisdiction_profiles`. Planned target `src/jurisdiction_profiles/collective_bargaining_requirements.rs` appears in the [pinned master](../../HUMAN-RESOURCES-DESIGN.md) at source line 2767. No Rust crate exists here at this pin. The pinned owner design declares `src/jurisdiction_profiles/collective_bargaining_requirements.rs` at line 2767.
+
+# Does not own
+
+This file does not own authentication, access grants, Departmental structure, monetary Payroll calculations, Accounting recognition, Ledger posting, settlement or legal and medical decisions.
+
+# Invariants
+
+Keep contractor, volunteer and employee relationships distinct according to qualified records, not inferred legal status. Adopt changes prospectively unless independently approved with explicit historical effect. Store permit and jurisdiction verification as owner references, not a decision about legal permission. Carry collective bargaining requirements as an explicit scoped element of the jurisdiction profiles contract. Retain declared source and distinction between requested, approved, accepted and incomplete.
+
+# Integration
+
+~~~text
+authorized contract, profile and governing terms references
+   ↓
+Collective Bargaining Requirements
+   ↓
+employment and qualified payroll intake
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible collective bargaining requirements inputs. Admit work using configured operational budgets, preserve scoped continuations and report incomplete results rather than dropping rows.
+
+# Determinism
+
+Pin authorized scope, employment and assignment, time basis, cutoff, exact source revision and policy edition. Order stable scoped IDs and reconcile original operation identity; no ambient current date or source replacement may rewrite a verified result.
+
+# Resource safety
+
+Use safe Rust and checked exact amounts through Common. Bound memory, duration and I/O; cancel cooperatively. Reduce protected worker and candidate data at source and release local guards before independent owner lookup.
+
+# Errors
+
+Return `TermsUnavailable`, `ContractConflict`, `JurisdictionUnresolved`, `BudgetExceeded` where applicable. Missing evidence and uncertain outcomes do not become zero, authorized or posted.
+
+# Serialization
+
+Version `ContractRef`, `WorkerId`, `TermsEdition`, `WorkerCategory`, `EffectiveInterval`, `JurisdictionRef`, `AcceptanceRef`. Keep explicit duration/zone, stable scoped subjects, exact amounts with currency where relevant, and independent receipt categories; distinguish absent, invalid and measured zero.
+
+# Testing
+
+**Proposed; NotRun.** NotRun. A fixed-term contract extension is offered but not accepted. The previous effective end remains operative, and a pending offer cannot qualify worked time under the later period. In the collective bargaining requirements projection, assert the precise module-specific invariant above and that no owner state is mutated by inspecting this result.

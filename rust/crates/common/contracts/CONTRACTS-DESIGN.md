@@ -3523,3 +3523,18 @@ The foundation shall support individuals, households, communities, enterprises, 
 It shall preserve the distinction between agreed terms, actual economic occurrences, financial measurements, legal determinations, accounting recognition and authoritative financial recording.
 
 One authoritative contractual foundation. Universal rights and obligations. Complete historical traceability. Offline-first operation. Safe Rust. No duplicated actuarial mathematics. No duplicated accounting engine. No duplicated Ledger Core.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/contracts/CONTRACTS-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/contracts/CONTRACTS-DESIGN.md#L3525). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: Contract identity and clause edition require exact source relationships; matching import counts are not sufficient to qualify the reference mapping. See [D145-G](COMMON-CONTRACTS-ACCEPTANCE-145.md#d145-g) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): D145-G: an isolated catalogue has two rows but one refers to a different party and clause edition; retain the old snapshot and mark the candidate mapping incomplete.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev145: Common Contracts file-level contracts
+
+[Acceptance and implementation gates](COMMON-CONTRACTS-ACCEPTANCE-145.md): all 801 mapped Rust targets have colocated companion designs. Existing Common and Accounting behavior is preserved; runtime acceptance is NotRun.

@@ -31,3 +31,71 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-01-A: Sync candidate must bind exact route-catalog digest in its build evidence.
 - B108-01-B: Worker without HTTP listener remains qualified only if synthetic worker execution succeeds independently.
+
+
+## Implementation upgrade
+
+Runtime artifact path follows selected build binary and stable application entrypoint.
+
+## Proposed acceptance (NotRun)
+
+Statically bind two supported fake binary names to output path and ensure missing expected artifact does not masquerade as a successful build.
+
+
+---
+
+## Candidate 106: canonical companion reconciliation
+
+# Ownership
+
+This file owns Rust service image build.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Exact source observation at [pinned file](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/infrastructure/docker/Dockerfile.rust#L21): The Rust build recipe explicitly includes routing catalog input beyond the Rust directory; package/bin choice and catalog identity remain part of build provenance.
+
+Revision 50 source observation at 2187ba166dcc (blob 1ecd8a76cf8360be0b9486fe54afca73aa18c285): Shared Rust Dockerfile is distinct from gateway and web images.
+Proposed readiness behavior: Record selected binary/build target, runnable non-root profile and exact image digest; worker execution is not an HTTP probe by default.
+
+# Integration
+
+```text
+qualified release inputs and intended environment
+   ↓
+Rust service image build
+   ↓
+operations and release evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible deployment profiles, versions or evidence. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Compare inert build plans with equal package and bin but different catalog digest; record distinct candidate evidence and require a fresh matching artifact verification.
+
+Proposed acceptance IDs DR02, DR06, DR12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

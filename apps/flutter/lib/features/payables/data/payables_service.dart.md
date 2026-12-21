@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The local reducing-movement check accepts outstandingBefore null and only checks an available snapshot. No missing snapshot can authorize a reduction; a qualified move must obtain owner authority for exact remaining balance, and reducing requests must omit due_date.
+
+## Proposed acceptance (NotRun)
+
+For an apparent balance USD40, send a USD30 reduction and have owner respond with current balance USD20 and refusal; the prior balance remains read-only and there is no paid or credited confirmation. An attempted reduction including a due date serializes no due_date and cannot bypass owner verification.

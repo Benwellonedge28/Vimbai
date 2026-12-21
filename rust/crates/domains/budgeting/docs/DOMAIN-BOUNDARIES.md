@@ -18,3 +18,62 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns Budgeting's owners and ports.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Revision 55 source observation at 2187ba166dcc (blob abdc390df1472ea9c6346f66efb515e1e4b3ea44): The owner contract separates plans from actuals, account authorization and expenditure.
+Proposed qualified behavior: Budgeting consumes receipts and cut attestations; mandate each authority validates its own scope and cannot borrow another owner's state label.
+
+Observed pinned source `rust/crates/domains/budgeting/src/budget_register.rs:208` (`pub fn get_budget<G: Graph + ?Sized>(`): Budget lookup retrieves one persisted budget and converts it into its published response shape.
+
+Reconciliation rule: Budget record lookup returns plan metadata and source identity, not independent evidence of financial commitment or settlement.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+Budgeting's owners and ports
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic retrieval finds budget B with a planned amount and no ledger receipt; qualified view reports plan only, no actual expenditure recorded.
+
+Proposed acceptance IDs BPX03, BPX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

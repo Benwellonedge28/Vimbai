@@ -21,3 +21,52 @@ IntercompanyMatchIncomplete never substitutes unilateral proof. Distinguish oper
 ## Acceptance fixture TRUST6-033-A1
 
 Receivable posted without counterpart payable; no certified elimination. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reciprocal group legs and elimination scope
+
+### Ownership
+
+This file owns qualification of a matched pair and separately proposed consolidation elimination.
+
+### Does not own
+
+This file does not own mutating each member's ledger or transferring funds.
+
+### Invariants
+
+Legacy matcher checks exact amount without currency and updates both records before elimination creation. Qualified matching pins entity and reciprocal counterparty, source leg identities, group boundary and same-currency or approved translation basis; equal amounts alone cannot match. Recover intermediate pair state before confirmed group elimination; do not revise member balances.
+
+### Integration
+
+~~~text
+Reciprocal member evidence and approved consolidation cut
+   ↓
+Reciprocal group legs and elimination scope
+   ↓
+Group consolidation views
+~~~
+
+### Scalability
+
+Page candidate legs by eligible group and stream a complete, deduplicated set.
+
+### Determinism
+
+Record both precise leg IDs and approved currency basis; row order never selects among conflicting pairs.
+
+### Resource safety
+
+Guard two-leg matching; a partial update remains unresolved until readback. Use exact amounts and reversible proposed eliminations.
+
+### Errors
+
+ReciprocalLegMismatch, CurrencyBasisMissing, PairEffectUnknown.
+
+### Serialization
+
+Group/member/leg IDs, currency basis and pair revision, separate match and elimination receipts.
+
+### Testing
+
+**Proposed; NotRun.** Two USD 75 legs linked to the wrong entity fail despite equal totals. EUR 75 cannot match USD 75 by equality; first-leg-only write does not qualify.

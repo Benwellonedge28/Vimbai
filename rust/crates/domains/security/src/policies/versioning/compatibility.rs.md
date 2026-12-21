@@ -19,3 +19,97 @@ PolicyCompatibilityNotQualified refuses unexplained widened access. Distinguish 
 ## Acceptance fixture TRUST12-073-A1
 
 Candidate parses same grammar but expands Book scope; no live cutover. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/security/src/policies/versioning/compatibility.rs:5](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/security/src/policies/versioning/compatibility.rs#L5).
+
+Observed source: Pinned source declares predecessor qualification entry point; source shape does not verify a particular lineage.
+
+Required boundary: Version compatibility report preserves exact prior and proposed edition references, with externally supplied lineage status separate from activation.
+
+**File-specific proposed acceptance (NotRun):** Two fabricated candidates have same current display label but distinct/missing predecessor references. Keep separate and unresolved, no policy update.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/crates/domains/security/src/policies/versioning/compatibility.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/policies/versioning/compatibility.rs). Start at the pinned review anchor **fn require_predecessor**, line 5; an anchor is not a verified runtime effect.
+
+## Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+## Invariants
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+## Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/policies/versioning/compatibility.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+## Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+## Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+## Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+## Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+## Serialization
+
+Persist only required policy/actor references; do not encode raw credentials or infer scope from labels.
+
+## Testing
+
+Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+
+
+
+---
+
+## F1444 · rust/crates/domains/security/src/policies/versioning/compatibility.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/policies/versioning/compatibility.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/policies/versioning/compatibility.rs.md)
+
+Source Git blob: 47b3ae971149959bb5f6532737f6c1844e32ed3c. Companion SHA-256: 6d9a3e1ccdd861af7d7e4b87a37bce74238a0f41b70fba501dd7d6ee036eede2.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: source module. Static source verified; runtime NotRun.
+
+#### Review anchors
+
+- [fn require_predecessor, L5](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/policies/versioning/compatibility.rs#L5)
+- [fn revision_changed, L15](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/policies/versioning/compatibility.rs#L15)
+
+Conventional test candidates, not confirmed coverage: [compatibility.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/tests/compatibility.rs).
+
+#### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: FX presentation distinguishes zero from missing basis
+
+### Ownership
+
+This file owns Own the local Flutter fX presentation distinguishes zero from missing basis boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The page's figure uses net sign and zero when choosing gained wording, and a missing row reference falls back to the date. Keep the existing readable fallback while qualifying identifiable FX observations by independent date, currency and basis instead of inventing gain or source identity.
+
+### Integration
+
+~~~text
+Synthetic FX result rows, exact units and coverage
+   ↓
+FX presentation distinguishes zero from missing basis
+   ↓
+Read-only FX difference view
+~~~
+
+### Scalability
+
+Render visible rows at a fixed cut and retain a partial-status badge if a bounded result is incomplete.
+
+### Determinism
+
+Distinguish zero net, nonzero positive and negative; never derive reference identity from formatted dates.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Keep exact amounts, labels and basis references separate; a blank reference is not rewritten into an owner reference.
+
+### Testing
+
+**Proposed; NotRun.** Render zero net, missing basis, and a gain with no reference, verifying different status and a display-only date fallback.

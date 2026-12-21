@@ -3540,3 +3540,73 @@ The following repository resources were inspected at commit `0f033a6eac9284fe972
 Outstanding work and limitations: The proposed directory structure, additional deployment profiles, CLI commands, configuration schema and platform bindings are design decisions, not existing repository features. I have not completely reread every previous design document, every applicable ADR, all repository governance files or every dependent crate during this inspection. The individual supporting documents have been specified but not separately authored. No source code has been modified, no tests have been executed, and D4 readiness has not been certified.
 
 The central architectural decision is that `apps/local-runtime/` shall be Vimbai's independent local application host, while `crates/runtime/` remains its universal execution infrastructure. Both shall use the same authoritative financial, security, storage and application components without duplication.
+
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns embedded/local installation and restore.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Observed pinned source `rust/apps/local-runtime/src/main.rs:209` (`fn default_data_dir() -> PathBuf {`): The local runtime declares a helper for selecting its default data directory.
+
+Revision 50 source observation at 2187ba166dcc (blob 409e050551414473bef0c1d32379c5810b290451): Local runtime architecture is distinct from hosted Postgres.
+Proposed readiness behavior: Validate air-gapped and target ABI boot and restore exact record/key scope independently.
+
+Reconciliation rule: Expose selected data-directory identity and observed record availability as separate startup metadata, without treating a path choice as proof of existing data or readiness.
+
+# Integration
+
+```text
+qualified release inputs and intended environment
+   ↓
+embedded/local installation and restore
+   ↓
+operations and release evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible deployment profiles, versions or evidence. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock startup with an explicitly selected empty directory and no verified record snapshot; report selected path reference and record coverage unknown.
+
+Proposed acceptance IDs DR07, DR10, DR12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+## Rev147: Local Runtime file-level readiness
+
+[Acceptance and compatibility gates](../../crates/runtime/RUNTIME-ACCEPTANCE-147.md): 32 previously uncovered mapped Rust targets now have colocated designs. These do not change implementation or deployment. Runtime acceptance remains NotRun.
+
+## Rev176: Local Runtime file-level implementation readiness
+
+The pinned map contains 729 Rust paths. This overlay adds 695 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](LOCAL-RUNTIME-ACCEPTANCE-176.md) documents the qualified boundary; new acceptance is NotRun. Existing source and prior designs stay unchanged.

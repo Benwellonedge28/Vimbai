@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Keep explicit shock unit, baseline and output horizon with each sensitivity; result serialization identifies denominators and unavailable cases rather than substituting zero for an undefined ratio.
+
+## Proposed acceptance (NotRun)
+
+Compare synthetic base cost USD100 to scenario USD120 for a 10% approved quantity increase and expect elasticity 2. Replace base cost by zero and require undefined elasticity while keeping forecast amounts.

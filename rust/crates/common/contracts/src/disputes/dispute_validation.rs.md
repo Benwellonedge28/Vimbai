@@ -1,0 +1,47 @@
+<!-- Contracts dispute validation contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the dispute validation contract in Common Contracts `disputes`. Planned Rust target: `src/disputes/dispute_validation.rs`. See pinned Common Contracts design at source line 1155. This is not an implemented target at the pin.
+
+# Does not own
+
+This file does not own legal interpretation, contract execution or negotiations, identity authentication, access rights, Economic Event occurrence, Accounting recognition, Ledger posting or money movement. The dedicated Contracts domain remains the owner of its operational workflow; no policy approval, external dispatch, physical control, or financial effect.
+
+# Invariants
+
+Check qualified party, scope and decision edition. Preserve approved scope, exact term version and qualified evidence. A declared right or obligation does not prove acceptance, performance, payment or posted journal.
+
+# Integration
+
+~~~text
+Approved dispute terms and owner decisions
+   ↓
+Contracts dispute validation contract
+   ↓
+Contract dispute descriptors
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid disputes records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin method and input version, scope and temporal basis. Order by effective time, recorded edition and stable supersession or dispute ID. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Stage scoped dated changes without mutating historical reference or automatically carrying out remedies.
+
+# Errors
+
+Use typed StaleRevision / PrecedenceConflict / Disputed / ScopeMismatch outcomes. Preserve original inputs and report error or qualified approximate results separately.
+
+# Serialization
+
+Version boundary fields `dispute_ref`, `scope`, `party_ref`, `stage`, `qualification`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+**Proposed; NotRun.** **Amendments, restrictions and disputes (NotRun).** An authorized later amendment changes scope for a future period. Historical readers still see original terms at their recorded cutoff. One disputed obligation does not suspend unrelated obligations, and an approved limited termination preserves evidenced surviving terms. Apply only independently verified owner disposition, no automatic remedy, refund or accounting adjustment. Verify the dispute validation result tracks its own scoped evidence; an unavailable owner result stays unresolved.

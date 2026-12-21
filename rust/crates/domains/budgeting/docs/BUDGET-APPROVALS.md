@@ -18,3 +18,62 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns approval against immutable revision.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Revision 55 source observation at 2187ba166dcc (blob f885b182ad5a8d49e498fd38b7bc7d5bdd019146): The design identifies budget approval as a named operation.
+Proposed qualified behavior: Compare exact revision and approver entitlement at commit; approved plan remains immutable when a draft changes and approval receipt uses stable ID.
+
+Observed pinned source `rust/crates/domains/budgeting/src/activity_based_budget.rs:161` (`pub fn approve_budget(`): Current activity budget routine stores an approved status label against a budget identifier.
+
+Reconciliation rule: Historical approval display must retain the budget edition and independently recorded approval reference; a local status label alone cannot qualify evidence for a changed edition.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+approval against immutable revision
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic budget B revision 1 has recorded status approved but no independent reference; B revision 2 is newer and both remain distinguishable, approval evidence unresolved.
+
+Proposed acceptance IDs BPX01, BPX04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

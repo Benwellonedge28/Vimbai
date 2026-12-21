@@ -31,3 +31,54 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-11-A: Reachability fails after qualified B1 load and stale display survives
 - B107-11-B: Revoked B1 remains refused despite saved selection
+
+
+## Distinguish reading the notice from accepting the Book
+
+### Ownership
+
+This file owns invitation row display and refresh, including accepted membership with data not yet ready.
+
+### Does not own
+
+This file does not own acceptance itself, notification read timestamps, alert closure or membership issuance.
+
+### Invariants
+
+Passive inbox read cannot invoke acceptance; owner membership and device availability are separate facts.
+
+### Integration
+
+~~~text
+owner inbox and membership snapshots
+   ↓
+Books page invitation row
+   ↓
+status and explicit Accept action
+~~~
+
+### Scalability
+
+Page snapshots and coalesce refreshes per Book without merging unrelated rows.
+
+### Determinism
+
+Use a fixed owner membership revision with separately scoped local readiness.
+
+### Resource safety
+
+Allow one in-flight explicit Accept per row; refresh never submits an acceptance.
+
+### Errors
+
+Pending, accepted but locally unavailable, and unknown remain distinct.
+
+### Serialization
+
+Keep notification-read state separate from owner membership and alert closure fields.
+
+### Testing
+
+Proposed; NotRun. Mark a notice read while owner membership is Pending. Accept call count stays zero and the row continues to show pending without an alert closure.
+
+Provenance: pinned owner source, line 455; original design case `rust/crates/platform/books/PROFILE-ACCEPTANCE.md#IN75-10`.

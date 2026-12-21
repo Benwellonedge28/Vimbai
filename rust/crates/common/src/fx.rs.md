@@ -27,3 +27,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../review
 
 - B103-04-A: Two eligible USD→EUR quotes on same day at 0.82 and 0.84 with same precedence produce Conflict regardless of order.
 - B103-04-B: The 0.80 Monday quote known at the cut is retained if Tuesday 0.81 is recorded after the cut, assuming both satisfy max age.
+
+
+## Tied effective-date FX observations
+
+### Ownership
+
+This file owns deterministic directional rate eligibility and explicit tie behavior.
+
+### Does not own
+
+This file does not own approving sources, market instructions, or posting financial effects.
+
+### Invariants
+
+Legacy in_force chooses the max eligible date for a pair. A qualified selection also checks supplied source admission and exact edition, retains provenance, and stops on conflicting rate observations at the same chosen date absent authorized tie precedence. No inversion or triangulation without explicit caller-supplied qualified rule.
+
+### Integration
+
+~~~text
+Pinned directional rate table and cutoff
+   ↓
+Tied effective-date FX observations
+   ↓
+Treasury and calculation inputs
+~~~
+
+### Scalability
+
+Filter a stream under a fixed revision; a partial page cannot prove unique eligible observation.
+
+### Determinism
+
+Pin policy, source eligibility and effective instant/day; input row order cannot resolve conflicts.
+
+### Resource safety
+
+Keep rate selection pure and exact; do not fetch or invent missing market inputs.
+
+### Errors
+
+RateCoverageIncomplete, RateTieConflict, NoEligibleRate.
+
+### Serialization
+
+Rate row identity, oriented pair, exact rate, source edition and effective cutoff.
+
+### Testing
+
+**Proposed; NotRun.** Two admitted same-day USD/EUR observations disagree; both input orders produce the same conflict. A later effective day cannot qualify for the current cut.

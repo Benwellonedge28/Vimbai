@@ -23,3 +23,52 @@ WorkflowRevisionConflict preserves prior state and valid parallel independent in
 Same instance receives competing end states; exactly one transition and full provenance.
 
 Record exact input revisions and independently observed before/after owner state. Without executed evidence, keep this fixture NotRun.
+
+
+## Frozen parallel join obligations and outcome receipt frontier
+
+### Ownership
+
+This file owns task graph routing and exact prerequisites for an instance join.
+
+### Does not own
+
+This file does not own operator eligibility or the underlying ledger and work effects.
+
+### Invariants
+
+Legacy complete_task reads live definition for routing and accepts a supplied action into stored task status. Qualified instances pin a graph revision; at a split freeze the selected required predecessor set. Join only when each selected predecessor has its required verified result or an authorized terminal skip; timeouts remain incomplete. Editing a definition creates a new revision, not a retroactive path change.
+
+### Integration
+
+~~~text
+Approved immutable graph and step receipts
+   ↓
+Frozen parallel join obligations and outcome receipt frontier
+   ↓
+Workflow join and successor scheduling
+~~~
+
+### Scalability
+
+Record predecessor contributions in bounded pages; partial enumeration cannot satisfy join.
+
+### Determinism
+
+Stable instance, split, selected predecessors and graph revision fix routing independent of event order.
+
+### Resource safety
+
+Use checked input/action mapping and guarded duplicate admission; do not trust arbitrary status strings.
+
+### Errors
+
+BranchCoverageUnknown, OutcomeMissing, GraphRevisionMismatch.
+
+### Serialization
+
+Instance/graph/join ids, required predecessor outcome set, dispositions and receipt identities.
+
+### Testing
+
+**Proposed; NotRun.** Two selected paths X and Y: X confirms, Y times out. Join stays waiting with one confirmed result, regardless of callback order or later graph edit.

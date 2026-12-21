@@ -18,3 +18,62 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Same field name with changed measurement unit fails equivalence.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+# Ownership
+
+This file owns qualifying legacy forms.
+
+# Does not own
+
+This file does not own independent accounting, settlement, disclosure or consumer effects outside its lane.
+
+# Invariants
+
+Revision 65 source observation at 2187ba166dcc (blob e964f88413820e33c24558e0db4a67ab094b7cb5): The pinned design gives this subject its own component contract.
+Proposed qualified behavior: Keep illustrative rates/data marked while new channels require provenance; no compatibility ACK proves persistence.
+
+Observed pinned source `rust/crates/platform/integrations/src/graphql.rs:82` (`Err(said) => errors.push(json!({"message": said, "path": [field.name.clone()]})),`): The existing facade can include a field-specific error alongside independently answered fields.
+
+Reconciliation rule: Preserve field-level completeness separately from operation-wide response availability in the compatibility adapter.
+
+# Integration
+
+```text
+authorized scoped connector or event evidence
+   ↓
+qualifying legacy forms
+   ↓
+qualified consumer or delivery boundary
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible observations or deliveries. Bound storage, processing and retransmission explicitly without silent truncation.
+
+# Determinism
+
+Pin stable identity, effective policy, payload type, version and ordering.
+
+# Resource safety
+
+Use Safe Rust, checked bounds, backpressure and active generation fencing.
+
+# Errors
+
+Distinguish invalid, unauthorized, conflict, incomplete and unknown outcome.
+
+# Serialization
+
+Encode scoped producer, intent and audience identities, policy/version, digest, generation and independent receipt/outcome class.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Catalogue query yields label successfully and unavailable count error; report label present and count unresolved, not a complete response or fabricated zero.
+
+Proposed acceptance IDs ECX06, ECX09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

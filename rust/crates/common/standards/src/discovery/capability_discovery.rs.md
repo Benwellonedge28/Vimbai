@@ -1,0 +1,47 @@
+<!-- Capability discovery in standards; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the capability discovery rule and qualification boundary within discovery. The pinned owner design declares `src/discovery/capability_discovery.rs` at line 813.
+
+# Does not own
+
+This file does not own regulation, approval or verification of legal compliance, copyrighted source text, Accounting recognition or posting.
+
+# Invariants
+
+A reference identifies a publication and edition; name similarity or catalogue presence is not authority or adoption. Keep absent and ambiguous IDs distinct. For capability discovery, bound the discovery record to its stable identifier, edition and explicit scope. Unknown and missing source data cannot become authoritative defaults. Capability C is declared in a manifest and one component lacks verification; expose declared C without presenting its coverage as verified.
+
+# Integration
+
+~~~text
+verified publisher identity and controlled catalogue records
+   ↓
+Capability discovery in standards
+   ↓
+standards catalogue and common consumers
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible capability discovery work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `AuthorityUnverified`, `UnknownEdition`, `AmbiguousReference`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `authority_ref`, `standard_id`, `edition_ref`, `semantic_owner`, `reference_kind`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** Capability C is declared in a manifest and one component lacks verification; expose declared C without presenting its coverage as verified.

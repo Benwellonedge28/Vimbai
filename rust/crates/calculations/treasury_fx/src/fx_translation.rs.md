@@ -27,3 +27,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../rev
 
 - B103-09-A: Two raw outputs of 0.005 at scale 2 HalfEven produce rounded lines 0.00 + 0.00, aggregate 0.01, signed delta −0.01.
 - B103-09-B: A report that claims line sum 0.01 for those rounded lines fails acceptance even though aggregate is 0.01.
+
+
+## Fx translation compatibility and qualified results
+
+### Ownership
+
+This file owns the source-backed compatibility requirements and scoped output semantics of fx translation. The pinned source anchor is `rust/crates/calculations/treasury_fx/src/fx_translation.rs`, line 8. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other owner state, an external provider operation, Accounting approval, or execution of an investment, purchase, settlement, posting, or filing.
+
+### Invariants
+
+Preserve legacy observations as distinct compatibility behavior. translate_financials chooses rates by monetary flag, returns detail classification and separately computes modeled translation adjustment. A synthetic fallback or incomplete basis must be identifiable and cannot become a qualified externally owned effect.
+
+### Integration
+
+~~~text
+Typed synthetic cases with explicit effective cutoff and evidence version
+   ↓
+Fx translation compatibility and qualified results
+   ↓
+Scoped fx translation compatibility harness and independently qualified result reader
+~~~
+
+### Scalability
+
+No semantic limit is imposed on valid inputs. Process exact values according to an explicit work budget; surface incomplete scope without hiding rows.
+
+### Determinism
+
+Use versioned input, exact units, deterministic ordering and an explicit legacy-versus-qualified policy. Use the caller-supplied cutoff and preserve exact decimals.
+
+### Resource safety
+
+Use safe Rust and bounded memory. Run only synthetic compatibility fixtures; do not dispatch external orders or modify independently owned records.
+
+### Errors
+
+Keep absent basis, unsupported unit, qualified exact zero and source unavailability distinct; retain the original compatibility outcome.
+
+### Serialization
+
+Keep the existing supported wire shape; qualify scope, owner provenance and exact units independently from the legacy projection.
+
+### Testing
+
+**Proposed; NotRun.** Pin this synthetic compatibility case: Same item as monetary vs nonmonetary at different rates, adjustment fixture proves only documented items contribute. Compare the qualified projection without applying an external effect; preserve any legacy fallback as explicitly unqualified.

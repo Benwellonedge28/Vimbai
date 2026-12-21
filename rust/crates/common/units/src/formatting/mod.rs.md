@@ -1,0 +1,47 @@
+<!-- Src Formatting module boundary; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns composition of the named formatting module interfaces, including `canonical_notation.rs`, `compound_notation.rs`, `engineering_notation.rs`, `quantity_format.rs`, `scientific_notation.rs`, `unit_format.rs`. The pinned owner design declares `src/formatting/mod.rs` at line 869.
+
+# Does not own
+
+This file does not own another crate’s authority, runtime effects from module import, or implementation of its child modules.
+
+# Invariants
+
+Expose visible names/candidates without rebinding stored unit identity. Preserve original input with explicit unresolved or ambiguous status. Export the declared local interfaces: `canonical_notation.rs`, `compound_notation.rs`, `engineering_notation.rs`, `quantity_format.rs`, `scientific_notation.rs`, `unit_format.rs`. Imports are inert. Expose each previously verified child interface only in its declared role: `canonical_notation.rs`, `compound_notation.rs`, `engineering_notation.rs`, `quantity_format.rs`, `scientific_notation.rs`, `unit_format.rs`. Importing the group dispatches no work.
+
+# Integration
+
+~~~text
+versioned unit registry or legacy inputs
+   ↓
+Src Formatting module boundary
+   ↓
+unit and alias resolvers
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid formatting public surface inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by namespace, stable identity and eligible edition. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: bounded candidate lookup; original label retained as noncanonical data. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `UnknownUnit`, `AmbiguousUnit`, `DefinitionConflict`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `namespace`, `unitId`, `definitionRevision`, `sourceRef`, `validity`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+**Proposed; NotRun.** Alias and edition (NotRun). Two synthetic regional “basket” units are 9 kg and 12 kg. No region yields both qualified candidates; explicit selection of the second makes 2 baskets equal 24 kg. In a synthetic composition fixture, import each previously qualified child (`canonical_notation.rs`, `compound_notation.rs`, `engineering_notation.rs`, `quantity_format.rs`, `scientific_notation.rs`, `unit_format.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.

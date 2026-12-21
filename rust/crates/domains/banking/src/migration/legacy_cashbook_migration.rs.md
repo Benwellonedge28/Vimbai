@@ -1,0 +1,47 @@
+<!-- Preserve stable legacy account identity across cuts; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns Compatible migration evidence or blocked.
+
+# Does not own
+
+This file does not own Executing payments, handling credentials, external network actions, grants or journal mutation.
+
+# Invariants
+
+Equal totals with wrong account identity fail.
+
+# Integration
+
+~~~text
+Original refs and validated scoped mapping
+   ↓
+Preserve stable legacy account identity across cuts
+   ↓
+Authorized administrative or historical monitoring views
+~~~
+
+# Scalability
+
+Page scoped native evidence under one immutable covered cut.
+
+# Determinism
+
+Pin original references, native amounts and effective/read versions.
+
+# Resource safety
+
+Retain explicit gaps; no action or disclosure from unqualified state.
+
+# Errors
+
+ScopeDenied, EvidenceIncomplete, OutcomeUnknown.
+
+# Serialization
+
+Carry separate observation and durable outcome evidence with exact owner references.
+
+# Testing
+
+**Proposed; NotRun.** Two historical feeds total the same amount but map to different accounts. Cutover blocks on original identity mismatch, while legacy reads stay unchanged.

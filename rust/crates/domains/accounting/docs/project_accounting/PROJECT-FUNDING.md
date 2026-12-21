@@ -24,3 +24,12 @@ Map this capability to existing accounting modules before adding source files. V
 ## Controlling reconciliation — revision 103
 
 Funding receipt is not automatically revenue; evaluate conditions and restrictions. Accounting owns financial semantics only. Common owns reusable numerical primitives; Calculations is admissible only for evidenced unique pure compositions. Missing contracts block implementation rather than justify duplication. No new ledger or consumer-specific dispatch.
+
+
+## Implementation upgrade
+
+Keep approved funding ceiling, received observation and eligible allocation distinct; reversal attaches to the owner allocation rather than altering funding history.
+
+## Proposed acceptance (NotRun)
+
+Ceiling USD100, independently received USD50 and qualified application USD20; report all three separately and preserve USD50 after reversing USD20 application under same receipt history.

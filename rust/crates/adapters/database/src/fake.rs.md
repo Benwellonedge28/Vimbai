@@ -19,3 +19,52 @@ TestBackendCannotQualifyProduction cannot certify durability. Distinguish operat
 ## Acceptance fixture TRUST6-008-A1
 
 Injected exception covered by mock proves classification only, no portable durability claim. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Inert provider receipt-failure fixture evidence
+
+### Ownership
+
+This file owns deterministic simulated outcomes and provenance of test evidence.
+
+### Does not own
+
+This file does not own qualifying real provider durability or handling production records.
+
+### Invariants
+
+Legacy FakeGraph queues statements and fixture rows. New synthetic fault scenarios must explicitly model the transition before/after durable effect and retain fixture-only provenance. A replay test demonstrates logical behavior under its model, not filesystem, SQLite or PostgreSQL guarantees.
+
+### Integration
+
+~~~text
+Synthetic operation and configured failure phase
+   ↓
+Inert provider receipt-failure fixture evidence
+   ↓
+Provider contract tests and test reports
+~~~
+
+### Scalability
+
+Bound fixture scripts and fail explicitly on exhaustion so an empty fallback cannot accidentally pass.
+
+### Determinism
+
+Freeze inputs, fault phase and operation IDs; scripted order must reproduce one application.
+
+### Resource safety
+
+Use inert stores only, no real connections or business writes.
+
+### Errors
+
+FixtureScriptExhausted, UnexpectedEffectCount, ProviderQualificationNotRun.
+
+### Serialization
+
+Fixture version, scripted phase, observed logical effect count and simulated receipt status.
+
+### Testing
+
+**Proposed; NotRun.** Simulated commit then lost reply resolves original effect once; provider qualification remains NotRun even if fake test passes.

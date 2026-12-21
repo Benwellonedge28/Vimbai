@@ -19,3 +19,52 @@ AdministrativeScopeMismatch blocks effects. Distinguish operation failure from u
 ## Acceptance fixture TRUST8-125-A1
 
 Administrator from different org yields no target mutation. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Admin category catalogue projection
+
+### Ownership
+
+This file owns Preserve the existing category labels and expose that the static list only describes the supported classification vocabulary.
+
+### Does not own
+
+This file does not own Enabling features, running maintenance, access control, workflows, or granting authority.
+
+### Invariants
+
+The checked categories function builds its response from FEATURE_CATEGORIES; the presence of a category does not prove any feature is available, active, or deployed.
+
+### Integration
+
+~~~text
+Static category vocabulary and optional descriptive edition
+   ↓
+Admin category catalogue projection
+   ↓
+Local administrative catalogue reader
+~~~
+
+### Scalability
+
+Return the bounded static set for the existing interface; expose future expanded vocabulary under an explicit version.
+
+### Determinism
+
+Canonical ordering follows the existing constant; a new edition must not silently reclassify historic records.
+
+### Resource safety
+
+No provider calls, bodies, secrets or live administrative effects are needed to read this list.
+
+### Errors
+
+Future unknown or absent classifications must not be converted to a feature outcome.
+
+### Serialization
+
+Preserve the existing category response fields and exact labels; version any additional metadata separately.
+
+### Testing
+
+**Proposed; NotRun.** Capture the existing static category order and labels, then compare a category with zero observed features and a feature of unknown status; neither is enabled.

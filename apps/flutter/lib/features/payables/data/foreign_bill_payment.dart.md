@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The legacy find returns null for no bill and non-200 alike. Scope-qualified callers require distinction among absent, ambiguous, other currency and lookup unavailable states; only a uniquely matched foreign bill with eligible balance can define the FX basis.
+
+## Proposed acceptance (NotRun)
+
+Return two eligible B8 rows for the same vendor with conflicting foreign currency and assert no qualified pick. Compare a completed lookup with no B8 to an unavailable lookup; only the first verifies absence, and neither invokes recordDifference.

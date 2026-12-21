@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+recordPayment checks a local outstanding amount before POST; that snapshot is not authoritative across concurrent payments. Require positive exact inputs, a current invoice identity and an independently returned allocation receipt before treating the amount as applied.
+
+## Proposed acceptance (NotRun)
+
+For an invoice shown as USD40 outstanding, request USD30 while a concurrent USD20 is allocated. The owner refuses the stale request and outstanding remains USD20; the UI must not reduce it below zero. Negative USD1 must cause no POST.

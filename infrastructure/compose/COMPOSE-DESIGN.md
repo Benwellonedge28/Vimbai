@@ -3389,3 +3389,66 @@ Vimbai Compose should become a comprehensive single-host deployment foundation, 
 An individual, company, community, government or international organisation should be able to deploy an appropriately configured Vimbai installation without rewriting the financial engine, creating industry-specific containers or surrendering control of its financial infrastructure.
 
 The same authoritative Ledger Core must preserve its financial guarantees regardless of whether Vimbai operates directly on a device, through Compose, within Kubernetes or across independently operated federated installations.
+
+
+---
+
+## Candidate 101: source-anchored implementation readiness
+
+# Ownership
+
+This file owns Compose profile lifecycle.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Observed pinned source `infrastructure/compose/compose.yaml:16` (`name: vimbai`): The base Compose configuration declares a project name and a service inventory.
+
+Revision 50 source observation at 2187ba166dcc (blob 67f1e08058c462e8610f32de216456e961d7a5b2): Base, development, test and observability profiles are separate files.
+Proposed readiness behavior: Describe which profile is supported for deployment and explicitly reject incompatible backend combinations before effects.
+
+Reconciliation rule: Treat project identity and declared service inventory as static design evidence; the same project name cannot prove running instances, health or qualified store readiness.
+
+# Integration
+
+```text
+qualified release inputs and intended environment
+   ↓
+Compose profile lifecycle
+   ↓
+operations and release evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible deployment profiles, versions or evidence. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Parse two mock Compose project snapshots with identical project name and different declared service lists; show separate configuration editions and runtime NotRun.
+
+Proposed acceptance IDs DR01, DR03, DR07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

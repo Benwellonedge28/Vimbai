@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep UTF-converted launch arguments distinct from the Flutter data path and preserve the GUI message loop status.
+
+## Proposed acceptance (NotRun)
+
+In a disposable launcher fixture, supply a non-ASCII argument and a known data directory and assert the Dart project sees the same argument. A failed host window launch is not a successful Flutter session.

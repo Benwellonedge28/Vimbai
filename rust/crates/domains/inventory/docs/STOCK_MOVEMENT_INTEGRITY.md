@@ -18,3 +18,52 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Interrupted commit exposes neither half of new movement; old position remains readable.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Count correction applies frozen discrepancy only
+
+### Ownership
+
+This file owns authorized count delta and intervening movement lineage.
+
+### Does not own
+
+This file does not own authorizing counts or posting financial entries.
+
+### Invariants
+
+Compute delta from expected and counted at same cut. Preserve qualified movements after cut and apply only the delta to current quantity. An identity or scope mismatch reopens review; never write observed count as latest absolute stock.
+
+### Integration
+
+~~~text
+Qualified count evidence and later movements
+   ↓
+Count correction applies frozen discrepancy only
+   ↓
+Stock movement history
+~~~
+
+### Scalability
+
+Page fixed lot/bin frontier and flag gaps.
+
+### Determinism
+
+Pin exact unit, cutoff and original correction.
+
+### Resource safety
+
+Don't overwrite independently accepted movements.
+
+### Errors
+
+CutoffMismatch, LaterHistoryUnresolved, ReplayConflict.
+
+### Serialization
+
+Count/lot IDs, expected/observed amount, latest frontier and delta.
+
+### Testing
+
+**Proposed; NotRun.** Expected 10, counted 8, +3 arrives: 13 before approval, 11 after applying −2, not 8.

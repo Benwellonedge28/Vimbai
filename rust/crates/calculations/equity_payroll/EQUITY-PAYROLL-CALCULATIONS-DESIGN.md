@@ -293,3 +293,74 @@ See `reconciliation/SOURCE-RECONCILIATION-122.md` (relative to Calculations root
 ## Revision 123 — source reconciliation
 
 partnership_changes: admission, retirement and death are domain lifecycle operations; eight-character ID truncation must not become authoritative identity. partnership_closure: creditor.paid.unwrap_or(creditor.amount) substitutes full obligation when paid amount missing; require explicit unknown vs zero vs full settlement. Revaluation and goodwill policy belong to Accounting/Partnerships. payroll_accounting: preserve process_payroll and JSON wrapper, move accounting methodology to Accounting and payroll evidence to Payroll. share_capital: bonus shares, rights acceptance and dividend journal construction belong to Equity/Ownership/Accounting; exact share counts and Money, no lossy count conversion. share_registry: share classes, issue, buyback and journal construction outside pure calculations; preserve public interfaces pending migration. lib: preserve exports. EPS and pension roll-forward specialist candidates remain protected pending canonical equivalence.
+
+
+---
+
+## Candidate 103: source-anchored implementation readiness
+
+# Ownership
+
+This file owns pure equity and partner math.
+
+# Does not own
+
+This file does not own independent Book access, external settlement or ledger effects outside its scope.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/equity_payroll/src/share_registry.rs:30` (`pub struct ClassSummary {`): The share-registry calculation module declares class summary as a distinct typed output record.
+
+Revision 59 source observation at 2187ba166dcc (blob 6beab8b03914750a0cd0154b1f39cc831d4bd235): The calculation crate has separate payroll, payroll_accounting and pension modules.
+
+Proposed qualified behavior: Pack exact inputs and named policy versions with results; never upgrade illustrative calculations to an approved run, posted item or external payment.
+
+Revision 53 source observation at 2187ba166dcc (blob 6beab8b03914750a0cd0154b1f39cc831d4bd235): Crate contains exact/specialized business calculators with compatibility shapes.
+Proposed protected behavior: Keep contributor-side quantities and approved policy as explicit inputs; calculation does not authorize issue or distribution.
+
+Reconciliation rule: Preserve class identity and edition independently from capital amount representation and any owner-issued share registry evidence.
+
+# Integration
+
+```text
+authorized dated ownership and financial evidence
+   ↓
+pure equity and partner math
+   ↓
+qualified entity and group report consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible holders, group members or accounting editions. Charge explicit resource budgets.
+
+# Determinism
+
+Freeze versioned assumptions, scope, units and stable ordering.
+
+# Resource safety
+
+Use bounded Safe Rust and do not hold mutation locks while waiting for other owners.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Encode versioned worker and employment identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Separate holder/control scope, precise decimal amount with currency, ownership revision, source cut and typed owner receipt.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Input synthetic class summaries C1 and C2 with same displayed amount and different source IDs; preserve both and no issued-share status inferred.
+
+Proposed acceptance IDs WFX10, WFX11, WFX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs GCX01, GCX07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

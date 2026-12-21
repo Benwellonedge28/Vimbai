@@ -37,3 +37,52 @@ Terminate connection after possible commit and query original result; no second 
 
 - B110-03-A: Concurrent synthetic writes in two Books preserve each expected sequence independently.
 - B110-03-B: Ledger rows verified but one required non-ledger state unavailable: full-service recovery remains uncertified.
+
+
+## Postgres active leases versus idle retention
+
+### Ownership
+
+This file owns pool admission, epoch-bound client reuse and retirement.
+
+### Does not own
+
+This file does not own financial permissions or atomicity proof from a healthy socket.
+
+### Invariants
+
+Legacy connect sets capacity and with manages reusable clients. A qualified pool counts in-flight acquisition plus active leases separately from idle retained clients. On generation rotation do not serve new requests with old leases; reject or drain across explicit policy. Discard clients with unresolved transaction state instead of placing them in idle pool.
+
+### Integration
+
+~~~text
+Provider generation and scoped lease requests
+   ↓
+Postgres active leases versus idle retention
+   ↓
+Storage operations and resource monitoring
+~~~
+
+### Scalability
+
+Use independent active and idle capacities, bounded waits and exact release accounting; a quota is not a semantic record limit.
+
+### Determinism
+
+Pin leases to store/epoch and original operation; cleanup releases exactly once regardless of cancellation order.
+
+### Resource safety
+
+Sanitize provider errors and keep tainted clients out of the reusable set.
+
+### Errors
+
+PoolBusy, StalePoolEpoch, ClientStateUnknown.
+
+### Serialization
+
+Generation and lease IDs, active/idle counts, acquisition disposition and safe error taxonomy.
+
+### Testing
+
+**Proposed; NotRun.** With two active slots and one idle quota, third request cannot open a client until an active slot releases; epoch rotation prevents reuse of an older idle client.

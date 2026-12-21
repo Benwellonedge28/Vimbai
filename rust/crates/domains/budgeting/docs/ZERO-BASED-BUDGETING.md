@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+A package may collect and prioritize decision items without approving spend. Qualification demands exact package version and justification per item; neither ordering nor old approvals carry across changed content.
+
+## Proposed acceptance (NotRun)
+
+Add item I2 USD12 to a draft after approval of unrelated I1 USD8. I2 appears in draft with its own justification but cannot be consumed through I1's approval or count as journal/actual.

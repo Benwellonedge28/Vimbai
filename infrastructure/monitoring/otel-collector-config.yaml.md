@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md).
+
+
+## Implementation upgrade
+
+Trace and metric pipelines reference explicit processor and exporter roles; one pipeline's success does not qualify another.
+
+## Proposed acceptance (NotRun)
+
+Offline-parse both pipeline paths, remove synthetic metric exporter from its registry, and require metric readiness fail independently of valid trace references.

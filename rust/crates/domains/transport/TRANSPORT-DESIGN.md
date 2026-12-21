@@ -4198,3 +4198,52 @@ I have also consolidated overlapping responsibilities, replaced the proposed ind
 The repository was inspected at commit `334d4cda4484029fcb7ffbea7570813c8f456b80`. Inspection was targeted rather than exhaustive. The proposed package name, directory hierarchy and new contracts remain design decisions requiring reconciliation. No repository files have been modified.
 
 Vimbai Transport should enable an individual operating one kombi and an international transportation network to use the same underlying architecture without compromising financial correctness, sovereignty, operational safety or the authority of Ledger Core.
+
+
+## Late telemetry fills history without rewinding current view
+
+### Ownership
+
+This file owns qualified observation ordering and history repair.
+
+### Does not own
+
+This file does not own authorizing movement, issuing device trust or expanding location disclosure.
+
+### Invariants
+
+Keep observed and received times separate. Dedupe by installation epoch and original source sequence; changed payload conflicts. A late qualified observation can fill gap, never rolls back newer current view. Revocation applies to disclosure even if capture authorized.
+
+### Integration
+
+~~~text
+Qualified scoped observation
+   ↓
+Late telemetry fills history without rewinding current view
+   ↓
+Fleet coverage and history
+~~~
+
+### Scalability
+
+Page frozen ranges with visible gaps.
+
+### Determinism
+
+Use original installation/epoch and sequence, not arrival order.
+
+### Resource safety
+
+Protect precise positions under current scope.
+
+### Errors
+
+ObservationIdentityConflict, CoverageIncomplete, ScopeDenied.
+
+### Serialization
+
+Installation/sequence, observed/received times, visibility and coverage.
+
+### Testing
+
+**Proposed; NotRun.** Late 8 fills gap 7–9, 9 remains current. Retry 8 adds nothing and foreign scope sees no location.

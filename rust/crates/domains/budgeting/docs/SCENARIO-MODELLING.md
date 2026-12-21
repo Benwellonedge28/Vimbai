@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+An editable rule and a frozen executed scenario are separate entities linked by exact revision. Parameter equality changes no active plan or attached actual evidence.
+
+## Proposed acceptance (NotRun)
+
+Execute scenario under rule R1, then edit its rule to R2 without changing the numeric value. Reload the earlier result and verify R1 provenance remains and no active budget amount changed.

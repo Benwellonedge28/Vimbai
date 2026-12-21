@@ -1,0 +1,53 @@
+# Ownership
+
+This file owns the simulated response contract for Integrations `simulation`. The planned target `src/simulation/simulated_response.rs` appears in the [pinned master](../../INTEGRATIONS-DESIGN.md) at source line 2201.
+
+Exact planned placement: [pinned master](../../INTEGRATIONS-DESIGN.md) at source line 2201; design contract only, not source implementation or execution assertion.
+
+# Does not own
+
+This file does not own ledger posting, Accounting meaning, transport-layer authority, custody, arbitrary remote execution or workflow engines.
+
+# Invariants
+
+Simulated and observed results are different; no live external calls, arbitrary execution or third-party contacts in tests. Existing legacy GraphQL fixture results remain marked only as compatibility evidence. For simulated response, record transport, receiver processing and owner effect separately, using the same scoped original operation. No independent effect can be inferred from status labels.
+
+Reconciliation rule: A simulated response preserves original hypothetical request reference and synthetic outcome status distinct from real receipt evidence.
+
+# Integration
+
+```text
+approved synthetic observations and closed fixture interfaces
+   ↓
+simulated response
+   ↓
+integration verification and operators
+```
+
+Preserve original scoped source and exact evidence; staged, admitted, transport acknowledged, receiver processed, and independently applied are distinct.
+
+# Scalability
+
+No semantic limit is imposed on eligible simulated response work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `SimulatedOnly`, `UnavailableEvidence`, `NotRun`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `evidence_kind`, `fixture_id`, `request_edition`, `expected_owner_status`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): A fictional fixture request R1 returns simulated success; display simulated result and no applied outcome.
+
+Apply [I06](../../INTEGRATIONS-ACCEPTANCE-169.md#i06) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

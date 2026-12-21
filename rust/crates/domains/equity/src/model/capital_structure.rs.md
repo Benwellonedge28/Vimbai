@@ -1,0 +1,47 @@
+<!-- Preserve authorized and issued distinction; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns preserve authorized and issued distinction for ClassCut, authorized units and independent issuance receipt.
+
+# Does not own
+
+This file does not own rights issuance, cash execution, Ledger posting or access grants.
+
+# Invariants
+
+Calculation reads the chosen cut and does not issue shares
+
+# Integration
+
+~~~text
+Scoped ClassCut, authorized units and independent issuance receipt
+   ↓
+Preserve authorized and issued distinction
+   ↓
+Authorized capital structure review
+~~~
+
+# Scalability
+
+Index scoped capital structure at a fixed owner cut and use bounded, restorable pages.
+
+# Determinism
+
+Freeze stable scoped identifiers, evidence revisions and original operation digest.
+
+# Resource safety
+
+Verify Book and source authority before joining; do not disclose unrelated records.
+
+# Errors
+
+EvidenceMissing or RevisionConflict retains prior capital structure unchanged.
+
+# Serialization
+
+Versioned scope, ClassCut, authorized units and independent issuance receipt, recorded cut and explicit qualification outcome.
+
+# Testing
+
+**Proposed; NotRun.** 100 authorized and 60 issued yields 40 unissued.

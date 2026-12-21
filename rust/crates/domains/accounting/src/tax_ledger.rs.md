@@ -19,3 +19,52 @@ TaxLedgerCutIncomplete leaves no finalized aggregate. Distinguish operation fail
 ## Acceptance fixture TRUST8-032-A1
 
 Missing committed receipt cannot be counted as 0 or presumed posted. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Retain exact tax ledger movement and show unqualified metadata
+
+### Ownership
+
+This file owns Posted tax-account cut projection.
+
+### Does not own
+
+This file does not own Determining applicable law or paying authority.
+
+### Invariants
+
+Pinned ledger uses actual posted movement and rate only as descriptive evidence; do not calculate obligation from display rate or infer external settlement.
+
+### Integration
+
+~~~text
+Exact posted tax-account entries
+   ↓
+Retain exact tax ledger movement and show unqualified metadata
+   ↓
+Authorized reporting
+~~~
+
+### Scalability
+
+Page immutable journal ranges with coverage.
+
+### Determinism
+
+Freeze calendar and policy revision.
+
+### Resource safety
+
+Do not expose unapproved source.
+
+### Errors
+
+CoverageIncomplete, UnverifiedSettlement.
+
+### Serialization
+
+Opening and signed movements with journal receipt IDs.
+
+### Testing
+
+**Proposed; NotRun.** Same reported figure with inconsistent journal IDs fails; no runtime pass without configured backend.

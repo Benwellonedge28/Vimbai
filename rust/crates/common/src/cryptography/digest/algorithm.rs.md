@@ -1,0 +1,57 @@
+# Ownership
+
+This file owns the planned `src/cryptography/digest/algorithm.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Encode the identifier of an approved established digest algorithm; unknown identifiers are unsupported, not defaulted.
+
+No Rust implementation exists at the planned path at the baseline.
+
+Exact repository placement verified against [pinned master](../../../COMMON-DESIGN.md) line 368 for `rust/crates/common/src/cryptography/digest/algorithm.rs`. Planned design only, not implementation evidence.
+
+# Does not own
+
+This file does not own postings, business formulas, regulatory policy, access control, persistence or provider selection. It owns no new cryptographic algorithms.
+
+# Invariants
+
+Encode the identifier of an approved established digest algorithm; unknown identifiers are unsupported, not defaulted. Validate applicable `AlgorithmId, ByteStreamIdentity, Digest, VerificationOutcome` against caller-declared units and policy before producing a value. Keep exact, approximate and compatibility outcomes distinct. Do not replace a safe compatibility entry point without parity.
+
+Reconciliation rule: A digest algorithm descriptor retains declared identifier and supported-policy status; unknown identifier is not defaulted or treated as successful verification.
+
+# Integration
+
+```text
+Admitted bytes and approved digest provider
+   ↓
+Common cryptography/digest/algorithm
+   ↓
+Interoperable integrity result
+```
+
+No platform or domain crate is required by this primitive. Pass contextual policy explicitly rather than loading it implicitly.
+
+# Scalability
+
+No semantic limit is imposed on admitted mathematical magnitude or total history. Enforce configured digit, byte and work limits at boundaries and report exhaustion ahead of expensive allocation or precision loss.
+
+# Determinism
+
+For identical admitted representation and context return identical logical value or typed failure. Stable ties use the declared ordering, and system clocks, locale and output formatting cannot alter exact primitive semantics.
+
+# Resource safety
+
+Use safe Rust and established libraries. Reject hazardous input sizes before construction, separate approximation/error metadata, and support bounded streaming when applicable.
+
+# Errors
+
+Distinguish `UnsupportedAlgorithm, MalformedDigest or IncompleteStream` and disallowed implicit defaults. Return sanitized field or type context; failed validation never becomes a numeric zero, empty scope or exact financial value.
+
+# Serialization
+
+Version applicable `AlgorithmId, ByteStreamIdentity, Digest, VerificationOutcome` and preserve explicit unit, original precision metadata and exact canonical representation. Keep absent, null and zero distinct at the qualified boundary; document compatibility conversion explicitly.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Two inert integrity result descriptors name algorithm labels A and unknown B; keep declared-supported and unsupported status separate. Neither label establishes authenticity or verified artifact.
+
+Case trace: [cm111-03](../../../COMMON-PRIMITIVES-ACCEPTANCE-111.md#cm111-03).
+
+Run [CM111-03](../../../COMMON-PRIMITIVES-ACCEPTANCE-111.md#cm111-03) with focused positive/negative cases on the file rule: Encode the identifier of an approved established digest algorithm; unknown identifiers are unsupported, not defaulted. Validate invariance on readback and compatibility. New behavior remains NotRun.

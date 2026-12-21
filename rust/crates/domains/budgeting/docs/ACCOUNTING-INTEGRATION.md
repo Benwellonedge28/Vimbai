@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Preserve separately qualified accounting basis, receipt and adjustments when constructing variance facts. Budgeting never edits source recognition or classification.
+
+## Proposed acceptance (NotRun)
+
+Import verified accrual USD25 for P1 and a separate correcting USD-5 entry for P2. P1 stays USD25, P2 shows scoped correction, neither source record changes when a budget scenario is recomputed.

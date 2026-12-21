@@ -9,3 +9,52 @@ Pinned source: [rust/crates/calculations/cost_accounting/src/standard_cost.rs](h
 **Acceptance and floor.** Per-unit4600/999 to two decimals, units0 and variance positive/negative/zero.
 
 Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../review/BATCH-098-CALCULATIONS-COVERAGE.md).
+
+
+## Standard cost legacy behavior and qualified evidence
+
+### Ownership
+
+This file owns the standard cost interface compatibility and its qualified result evidence in this module. The pinned source anchor is `rust/crates/calculations/cost_accounting/src/standard_cost.rs`, line 15. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other crates’ authoritative state, external execution or universal rollout approval.
+
+### Invariants
+
+Preserve pinned observable compatibility. Standards multiply price/rate by quantity/hours/activity; per-unit rounds with Common py_round2 and nonpositive unit guard; variance standard−actual. Keep provenance and qualified result state explicit.
+
+### Integration
+
+~~~text
+Scoped owner inputs and pinned module behavior
+   ↓
+Standard cost legacy behavior and qualified evidence
+   ↓
+Standard cost result reader and synthetic compatibility harness
+~~~
+
+### Scalability
+
+No semantic limit is imposed on scoped rows. Return capacity or incomplete state rather than silently truncate.
+
+### Determinism
+
+Freeze input edition, identity, applicable units and deterministic ordering at the owner boundary.
+
+### Resource safety
+
+Use safe Rust and bounded work; preserve prior authoritative records on error, stop or unavailable dependencies.
+
+### Errors
+
+Distinguish missing evidence, incompatible inputs, incomplete coverage and dependency unavailable.
+
+### Serialization
+
+Retain the current wire shape for compatibility; keep qualification and provenance explicit and distinguish missing from verified zero.
+
+### Testing
+
+**Proposed; NotRun.** Per-unit4600/999 to two decimals, units0 and variance positive/negative/zero. Verify legacy compatibility separately and do not report an effect absent owner evidence.

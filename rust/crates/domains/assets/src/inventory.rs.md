@@ -37,3 +37,115 @@ Known quantity with absent approved cost value cannot produce certified financia
 
 - B114-16-A: Replay both eligible lots retains exact quantities and prices.
 - B114-16-B: Unreleased quarantine cannot silently move to sellable valuation.
+
+
+## Reconciled implementation contract: Historical valuation and exact stock ownership evidence
+
+### Ownership
+
+This file owns Inventory valuation projection using qualified layers, unit and ownership evidence.
+
+### Does not own
+
+This file does not own Inventory acceptance, custody change, selling, warehouse operations or ledger posting.
+
+### Invariants
+
+Pinned inventory_valuation uses floating purchase quantities/costs and sorts by date only. Keep legacy display, but protected valuation requires exact units and currency, a stable layer tie-breaker, and owned evidence; supplier-owned custody remains outside the owned result.
+
+### Integration
+
+~~~text
+Inventory layer and Assets ownership evidence
+   ↓
+Historical valuation and exact stock ownership evidence
+   ↓
+Asset valuation projection reader
+~~~
+
+### Scalability
+
+Require bounded streams and stable layer order before accumulation
+
+### Determinism
+
+Pin as-of cut and order equal dates by owner sequence then stable reference
+
+### Resource safety
+
+Never silently coerce a lossy or incomplete layer into exact owned inputs
+
+### Errors
+
+InsufficientLayers, UnqualifiedOwnership, QuantityPrecisionLoss or CurrencyMismatch with no asset mutation
+
+### Serialization
+
+Retain layer IDs, unit/currency, quantities, exact amounts and ownership revision
+
+### Testing
+
+**Proposed; NotRun.** Same date opening 1 unit costing USD4 versus admitted new layer 1 unit costing USD6 preserves owner ordering for FIFO; supplier-owned third unit with same serial stays outside owned totals even if its price is equal.
+
+
+## Reconciled future split — documentation only (NotRun)
+
+Pinned active flat source `rust/crates/domains/assets/src/inventory.rs` remains sole present module. No source relocation or parallel module is authorized. Preserve existing exports and all predecessor bytes.
+
+Exact plan: [rust/crates/domains/assets/ASSETS-DESIGN.md:500](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/assets/ASSETS-DESIGN.md#L500).
+
+Keep reported valuation basis and cost-layer descriptors distinct from physical stock, movement and Accounting owner outcomes.
+
+Exact verified immediate companions: `rust/crates/domains/assets/src/inventory/acquisition_cost.rs.md`, `rust/crates/domains/assets/src/inventory/conversion_cost.rs.md`, `rust/crates/domains/assets/src/inventory/cost_layers.rs.md`, `rust/crates/domains/assets/src/inventory/cost_of_goods_sold.rs.md`, `rust/crates/domains/assets/src/inventory/methods/mod.rs.md`, `rust/crates/domains/assets/src/inventory/negative_stock_policy.rs.md`, `rust/crates/domains/assets/src/inventory/opening_inventory.rs.md`, `rust/crates/domains/assets/src/inventory/overhead_allocation.rs.md`, `rust/crates/domains/assets/src/inventory/realizable_value/mod.rs.md`, `rust/crates/domains/assets/src/inventory/valuation_engine.rs.md`, `rust/crates/domains/assets/src/inventory/valuation_reconciliation.rs.md`.
+
+Original acceptance trace: `rust/crates/domains/assets/ASSETS-ACCEPTANCE-171.md#a03`. Proposed isolated acceptance (NotRun): Two fictional inventory valuation records share total but different lot/cut identifiers, one lacks stock reconciliation reference. Reader preserves metadata without stock or ledger mutation.
+
+## Preserved archived future-split contract (NotRun)
+
+### Ownership
+
+This file owns the inventory module surface contract for Assets `inventory`. The planned target `src/inventory/mod.rs` appears in the [pinned master](../ASSETS-DESIGN.md) at source line 500.
+
+### Does not own
+
+This file does not own Inventory movements, biological processes, equipment control, payment execution, Accounting recognition or ledger posting.
+
+### Invariants
+
+Physical transfer, maintenance status, sale, verified proceeds and derecognition are independently evidenced. Inventory ownership remains separate. Expose the mapped local interfaces: `acquisition_cost.rs`, `conversion_cost.rs`, `cost_layers.rs`, `cost_of_goods_sold.rs`, `methods/`, `negative_stock_policy.rs`, `opening_inventory.rs`, `overhead_allocation.rs`, `realizable_value/`, `valuation_engine.rs`, `valuation_reconciliation.rs`. Importing the module commits nothing and changes no authority. Keep the [existing flat module](inventory.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+authorized physical action and owner handoff evidence
+   ↓
+inventory module surface
+   ↓
+asset status and disposition reconciliation
+```
+
+Preserve original scoped source and exact evidence; proposed, registered, measured, recognized, settled, and independently posted are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible inventory module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `PhysicalEventUnverified`, `ExitUnqualified`, `ProceedsUnverified`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `asset_id`, `estate_ref`, `physical_event_ref`, `settlement_ref`, `disposal_edition`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [A03](../ASSETS-ACCEPTANCE-171.md#a03) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

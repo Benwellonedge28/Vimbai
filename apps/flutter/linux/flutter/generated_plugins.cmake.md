@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Treat generated target and bundled-library lists as distinct outputs under one declared dependency lock state.
+
+## Proposed acceptance (NotRun)
+
+Regenerate with fixed dependencies into disposable fixture and compare declared targets/libraries. A missing target or expected bundled library must fail configuration consistency.

@@ -330,3 +330,76 @@ Pinned source commit: 77fab4aae4704665ce848f2b9cacdaf500b8b285. Persistent conte
 
 ## Gates
 Preserve existing interfaces and features pending canonical API, independent numerical tests and consumer migration. OVL-059,065,066,069,071,073,116,148,210 remain open. Group Accounting 11/11, IFRS 4/9, Reporting 8/10; overall 101/179 retrieved. 0/300 closed. No changes outside Calculations design archive. Next: IFRS instruments, lease_accounting, revenue, share_based, lib; Reporting analysis and lib.
+
+
+---
+
+## Candidate 103: source-anchored implementation readiness
+
+# Ownership
+
+This file owns pure group accounting outcomes.
+
+# Does not own
+
+This file does not own independent Book access, external settlement or ledger effects outside its scope.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/group_accounting/src/consolidation.rs:121` (`pub struct ConsolidationRequest {`): The group calculation module declares a consolidation request separately from its result structure.
+
+Revision 53 source observation at 2187ba166dcc (blob 262eae5164e084bd03abcf786643bb4d9f2997fe): Compiled group calculations include consolidation, divestiture and acquisition pathways.
+Proposed protected behavior: Pin effective control perimeter and exact translation basis, do not treat pure diagnostic as publication or posting.
+
+Reconciliation rule: Retain member identity, source statement edition and currency basis independently for each submitted calculation row; result cannot imply member ledger mutation.
+
+# Integration
+
+```text
+authorized dated ownership and financial evidence
+   ↓
+pure group accounting outcomes
+   ↓
+qualified entity and group report consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible holders, group members or accounting editions. Charge explicit resource budgets.
+
+# Determinism
+
+Freeze versioned assumptions, scope, units and stable ordering.
+
+# Resource safety
+
+Use bounded Safe Rust and do not hold mutation locks while waiting for other owners.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Separate holder/control scope, precise decimal amount with currency, ownership revision, source cut and typed owner receipt.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Compare two mock consolidation requests differing only one member source edition; preserve distinct request provenance and no changes to member-ledger state.
+
+Proposed acceptance IDs GCX06, GCX11, GCX12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+## Revision 53: qualified group cut and ownership evidence
+
+**Membership and control.** Freeze immutable group ID and consolidation edition with effective member/control intervals, scoped authorizations per Book, declared reporting basis, exact entity trial balance cuts and currency conversion evidence. Distinguish equity units/class, economic interest, legal control, holder identity and actor permissions. Validate effective dates and ownership changes with responsible owner. No percentage creates a Book grant, no display name identifies party, and reporting overlay must not write member ledgers. If required members or FX evidence missing, retain allowed native statements and mark incomplete. Time and membership snapshots are authoritative facts, not caller labels.
+
+**Movements.** Corporate, partnership, fund and restricted cash flows are distinct. Freeze record date/approved terms, scoped holder or partner and exact values. Prove receipt/application separately from declaration or forecast. For reciprocal eliminations match same approved entity pair, counterpart references, currency/FX basis, amount, direction and cut, with explicit exact residual or review. Do not infer matches from equal totals. Compute group-only adjustments and authorised role-specific NCI/goodwill evidence under same cut. Do not convert an elimination into constituent journal or cash. Pledge, realised/received, restricted application and settled obligation must remain independent, as do derived math, approved recognition and durable posting.
+
+**Release and recovery.** Qualified edition includes precise source cuts, complete authorised member coverage, cross-report validation, exact artifact digest and approved audience. Hold if any member, rule or proof unresolved; release requires current authorization and recipient evidence separately. Corrections and scope changes produce linked editions rather than replacing published content. Record operation keys with canonical digest and typed immutable receipts; recover Unknown with original owner lookup rather than repost. Qualified imports distinguish historical status from proven financial effects and cannot activate authority on restored balances alone. GCX01–GCX13 are synthetic design fixtures and not implementation results.

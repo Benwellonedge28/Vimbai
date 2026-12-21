@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep unpaid versus paid source evidence explicit; a selected account is not sufficient to display settlement when response is pending.
+
+## Proposed acceptance (NotRun)
+
+Preserve existing unpaid payload with blank paid_from and money_account. In separate paid-path fixture use BANK-1 but return draft accepted only, then assert no paid label or final ledger receipt.

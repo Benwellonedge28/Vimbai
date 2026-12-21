@@ -19,3 +19,98 @@ ConcurrencyEvidenceIncomplete not a commit witness. Distinguish operation failur
 ## Acceptance fixture TRUST11-045-A1
 
 Log says approved but writer receipt unavailable; unresolved. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/security/src/concurrency_security/verification.rs:8](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/security/src/concurrency_security/verification.rs#L8).
+
+Observed source: Pinned source declares effect-equivalence result boundary, separate from verified owner outcome.
+
+Required boundary: Effect comparison summary retains original operation and external outcome reference identities separately from reported equivalence; equal display labels are not authoritative receipt.
+
+**File-specific proposed acceptance (NotRun):** Two fabricated summaries report same display effect label but distinct or absent owner references. Keep equivalence unknown and no duplicate commitment.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/crates/domains/security/src/concurrency_security/verification.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/concurrency_security/verification.rs). Start at the pinned review anchor **fn same_effect**, line 8; an anchor is not a verified runtime effect.
+
+## Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+## Invariants
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+## Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/concurrency_security/verification.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+## Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+## Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+## Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+## Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+## Serialization
+
+Persist only required policy/actor references; do not encode raw credentials or infer scope from labels.
+
+## Testing
+
+Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+
+
+
+---
+
+## F1174 · rust/crates/domains/security/src/concurrency_security/verification.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/concurrency_security/verification.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/concurrency_security/verification.rs.md)
+
+Source Git blob: 0c96341b1a79a4bcc39127975976ab00b9642488. Companion SHA-256: 28b3266d59bc275dbb7149d43b97fa8fbf33fdc8a330e77abf9e75990d28b57c.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: source module. Static source verified; runtime NotRun.
+
+#### Review anchors
+
+- [fn same_effect, L8](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/concurrency_security/verification.rs#L8)
+- [mod tests, L29](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/concurrency_security/verification.rs#L29)
+- [fn a_confirmation_cannot_report_another_effect_or_an_unposted_entry, L34](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/concurrency_security/verification.rs#L34)
+
+Local test declarations located: 1; not executed by this card.
+
+#### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

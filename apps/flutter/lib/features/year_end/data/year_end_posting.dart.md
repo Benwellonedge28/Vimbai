@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Profit-direction display is derived only from returned result and never determines whether an entire close is durable.
+
+## Proposed acceptance (NotRun)
+
+Decode positive and negative signed result strings from synthetic read with distinct period IDs. Preserve signed amounts and distinguish presentation from a verified original close receipt.

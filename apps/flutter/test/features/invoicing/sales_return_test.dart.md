@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+A journal-entry-looking response ID is separate from a qualified refund or durable effect; preserve engine refusal wording without converting a pending return to settled.
+
+## Proposed acceptance (NotRun)
+
+Fake response carries the test's journal ID je-9 and accepted return amount but no durable effect or refund receipt. Render pending effect and not refunded; a refusal still displays the source reason and shows no new entry.

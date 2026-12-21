@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Midstream replacement does not change bytes sent under older admitted revision.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Separate an exact pinned artifact range from actually emitted coverage; a terminal transport status is insufficient if coverage has a gap or a different edition.
+
+## Proposed acceptance (NotRun)
+
+Request bytes 0–29 of inert edition E. Mock returns 0–19 then closes; report partial coverage not complete. Same-length E2 bytes cannot complete E.

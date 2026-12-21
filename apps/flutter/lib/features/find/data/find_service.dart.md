@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The search request trims q and decodes entries/accounts lists. Qualification requires same-Book query echo or equivalent owner response identity and known coverage; malformed lists are not verified no results. Search hits are scoped discovery references, never authoritative journal detail.
+
+## Proposed acceptance (NotRun)
+
+Search q 'rent' in Book A and compare verified complete empty arrays with a response lacking the entries collection entirely. Require distinct no results versus unknown coverage outcomes, and ensure no navigation or accounting write happens from either service response.

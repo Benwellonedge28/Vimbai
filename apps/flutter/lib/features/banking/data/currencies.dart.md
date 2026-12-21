@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+CurrencyBook accepts both list and currencies wrapper shapes, omits only explicitly inactive compatibility rows, and tests held codes case-insensitively. The upgraded owner-qualified decoder must distinguish an explicitly empty supported collection from an unsupported reply shape while retaining safe view-only behavior of the legacy decoder.
+
+## Proposed acceptance (NotRun)
+
+Decode [] and an object with currencies:[] as valid empty collections; decode an object with no currency collection as unqualified rather than verified empty. Decode active USD plus inactive EUR and prove holds('usd') is true while holds('EUR') is false and no new currency activation is invoked.

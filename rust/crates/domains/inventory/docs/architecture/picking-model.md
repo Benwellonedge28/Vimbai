@@ -18,3 +18,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Scanning similar SKU at same bin does not fulfill required picked unit.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../../INVENTORY-DESIGN.md) line 3888. Pinned inventory master lists docs/architecture/picking-model.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Confirm picking under active reservation and current batch disposition. A pick list doesn't release goods or adjust valuation.
+
+Proposed acceptance (NotRun): A pick sheet records eight packs but no accepted dispatch; show picked evidence without stock release or valuation change.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns stock picking allowances.
+
+#### Does not own
+
+This file does not own effects or source facts outside its lane; no observation alone confirms title, payment or accounting.
+
+#### Invariants
+
+Revision 61 source observation at 2187ba166dcc (blob 7da133da43dfea5ba05c73401bf5f068c1a0be6a): The pinned Inventory architecture names picking-model separately.
+Proposed qualified behavior: Confirm picking under active reservation and current batch disposition. A pick list doesn't release goods or adjust valuation.
+
+#### Integration
+
+```text
+authorized scoped stock and receipt evidence
+   ↓
+stock picking allowances
+   ↓
+qualified movement, custody or reporting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified stock positions or history. Apply explicit budgets and never silently truncate.
+
+#### Determinism
+
+Pin stable identity, version, eligibility, units and ordering.
+
+#### Resource safety
+
+Use Safe Rust, exact checked quantities, bounded reads and scoped cancellation.
+
+#### Errors
+
+Distinguish invalid, incomplete, unauthorized, conflict and unknown outcome.
+
+#### Serialization
+
+Encode scoped item/location/owner and source identity, exact units and cut; keep physical, commercial and financial effect classes distinct.
+
+#### Testing
+
+Proposed acceptance IDs STX02, STX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

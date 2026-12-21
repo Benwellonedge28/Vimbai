@@ -57,3 +57,52 @@ Advance one balance after review; old plan makes no new posting. Record build/pr
 
 - B114-04-A: EUR100 originally carried USD120 revalues to USD130 on approved rate with no cash movement.
 - B114-04-B: Attempt with unsupported missing quote or closed period yields no qualified effect.
+
+
+## Keep prior carrying-value evidence and policy
+
+### Ownership
+
+This file owns Qualified unrealized revaluation intent.
+
+### Does not own
+
+This file does not own Settling cash or selecting a market rate.
+
+### Invariants
+
+Closed-month refusal and dated account evidence stay independent of conversion; same numeric amount with wrong rate source fails.
+
+### Integration
+
+~~~text
+Scoped account snapshot and qualified rate
+   ↓
+Keep prior carrying-value evidence and policy
+   ↓
+Ledger and Accounting report
+~~~
+
+### Scalability
+
+Page covered currency/account rows.
+
+### Determinism
+
+Pin closing rate and effective cut.
+
+### Resource safety
+
+No implicit conversion.
+
+### Errors
+
+RateMissing, ClosedPeriod.
+
+### Serialization
+
+Native and book Money, source rate and receipt.
+
+### Testing
+
+**Proposed; NotRun.** Configured backend compares correct totals and source IDs, not value only.

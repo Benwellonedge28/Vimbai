@@ -37,3 +37,52 @@ Estimated run without receipt produces no qualified posting proposal. Record bui
 
 - B115-01-A: Gross100, employee deductions15, employer costs8 produces costs108, net payable85 and withheld/employer liabilities23, with zero cash movement.
 - B115-01-B: Run loses reply after verified posting; identical authorized retry resolves same owner receipt and no new journal.
+
+
+## Closed payroll adjustment and posting recovery
+
+### Ownership
+
+This file owns Accounting recognition of qualified original-linked delta.
+
+### Does not own
+
+This file does not own changing timesheets, calculating payroll or paying.
+
+### Invariants
+
+Legacy post_run checks period and writes journal before projection. Protect original result and use separate adjustment with approved period and exact source link. Recover original durable receipt after lost reply, then repair projection without second posting.
+
+### Integration
+
+~~~text
+Approved Payroll correction and original receipt
+   ↓
+Closed payroll adjustment and posting recovery
+   ↓
+Ledger Services and Accounting register
+~~~
+
+### Scalability
+
+Page by stable run/adjustment IDs.
+
+### Determinism
+
+Pin original, delta and period decision revisions.
+
+### Resource safety
+
+Exact Money and original-owner readback; no remittance.
+
+### Errors
+
+ClosedPeriodBlocked, AdjustmentBasisMismatch, PostingUnknown.
+
+### Serialization
+
+Original and adjustment IDs, exact delta/currency and owner receipt.
+
+### Testing
+
+**Proposed; NotRun.** Original 24 hours at USD10 yields 240. Corrected 26 yields separate USD20 once and no paid claim.

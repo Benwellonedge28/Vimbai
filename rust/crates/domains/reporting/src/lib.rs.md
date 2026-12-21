@@ -37,3 +37,54 @@ Preview-capable reader cannot disseminate report. Record build/profile, exact in
 
 - B104-23-A: Legacy consumers keep reports, automation, distribution and dashboards surface.
 - B104-23-B: Legacy response-only operation cannot satisfy a caller requiring immutable publication receipt.
+
+
+## Report completeness at the crate boundary
+
+### Ownership
+
+This file owns the public compatibility boundary between report request, dashboard presentation and independently qualified report reads.
+
+### Does not own
+
+This file does not own source aggregation, financial qualification, issuance approval or document rendering.
+
+### Invariants
+
+Keep current dashboard nil placeholders as unknown and report-request success as request evidence only. A qualified aggregate becomes Complete only when every page is checked at one scoped snapshot. No non-reporting consumer may infer zero from absence of figures.
+
+### Integration
+
+~~~text
+Frozen report query and scoped source pages
+   ↓
+Report completeness at the crate boundary
+   ↓
+Dashboard and report API readers
+~~~
+
+### Scalability
+
+Page by stable snapshot cursor; a complete 501-row fixture must not stop after a legacy page cap.
+
+### Determinism
+
+Pin snapshot and query identity, and reject cursor reuse after the report filter changes.
+
+### Resource safety
+
+Drop incomplete materialization on cancellation without deleting a previous issued edition.
+
+### Errors
+
+IncompleteCoverage; ScopeChanged; QueryMismatch.
+
+### Serialization
+
+Carry interface revision, source cut, query ID, completeness state and distinct unknown versus explicit zero.
+
+### Testing
+
+**Proposed; NotRun.** A failed second page over 501 eligible records cannot publish a zero or complete dashboard. Resume at the original cut and obtain exactly 501; a fresh filter rejects the original cursor.
+
+Provenance: pinned owner source, line 23; original design case `rust/crates/domains/reporting/REPORTING-ACCEPTANCE-155.md#B`.

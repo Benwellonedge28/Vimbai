@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The pinned page falls back to null if FX bill lookup throws, which conflates unresolved scope with domestic bill; do not admit a domestic cash entry in that case. Keep exact cash evidence separate from the exchange-difference posting so a partial failure cannot replay money-out.
+
+## Proposed acceptance (NotRun)
+
+Open foreign bill VB3 and make the FX lookup unavailable. Assert no cash.record attempted. Retry to find a verified foreign bill, then allow cash receipt but reject FX posting; keep cash evidence and show FX unresolved without repeating the cash write.

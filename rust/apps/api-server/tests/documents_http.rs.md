@@ -37,3 +37,52 @@ Interrupt then resume exact original; owner publishes at most once. Record build
 
 - B112-12-A: Identical bytes in same scope yield one filed artifact and documented duplicate outcome.
 - B112-12-B: Deleted image unavailable to download while limited authorized history remains.
+
+
+## Documents evidence regression fixture
+
+### Ownership
+
+This file owns isolated documents outcome verification and compatibility. Retain the existing compatibility behavior at pinned source line 75.
+
+### Does not own
+
+This file does not own production owner behavior, external actions, rollout readiness or authorization.
+
+### Invariants
+
+Content search suggests scoped matches and must retain associated record identity and snapshot evidence.
+
+### Integration
+
+~~~text
+Pinned synthetic local owner and exact requested fixture scope
+   ↓
+Documents evidence regression fixture
+   ↓
+Independent UI or endpoint regression evidence
+~~~
+
+### Scalability
+
+Bound fixtures and preserve distinct evidence across configured batch sizes; no business semantic cardinality limit.
+
+### Determinism
+
+Freeze synthetic owner, exact input order, identity and checkpoint.
+
+### Resource safety
+
+Use local fixture-only substitutes and release handles; never write production or contact external destinations.
+
+### Errors
+
+Keep missing, rejected, partial, externally unobserved and successful states distinct.
+
+### Serialization
+
+Record exact typed inputs, declared basis, compatibility and expected versus observed results.
+
+### Testing
+
+**Proposed; NotRun.** Two synthetic files share an apparent caption but only one contains unique exact search term; return only its own ID and original scope.

@@ -1,0 +1,55 @@
+# Ownership
+
+This file owns **bidi controls** for `internationalisation/security`. Planned target `src/security/bidi_controls.rs` appears in the [pinned design](../../INTERNATIONALISATION-DESIGN.md) at source line 1990; no existing source is replaced.
+
+Exact repository placement verified against [pinned master](../../INTERNATIONALISATION-DESIGN.md) line 1990 for `rust/crates/common/internationalisation/src/security/bidi_controls.rs`. Planned design only, not implementation evidence.
+
+# Does not own
+
+This file does not own canonical Money, currency or unit definitions, jurisdiction, authentication, business records or posting.
+
+# Invariants
+
+Expose bounded diagnostic evidence about text handling without silently altering protected values or treating display equality as authorization. Carry bidi controls as a typed element of the security boundary; distinguish absent data, explicit values and failed qualification.
+
+Reconciliation rule: Bidirectional-control diagnostic descriptor records reported category and source span edition without rewriting original source bytes.
+
+# Integration
+
+```text
+original text and a qualified profile
+   ↓
+bidi controls
+   ↓
+presentation, search and accessibility views
+```
+
+Accept qualified input and return a versioned result or typed issue. Link source evidence without turning a successful lookup into a business decision.
+
+# Scalability
+
+No semantic limit is imposed on valid bidi controls inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by original scalar sequence, explicit span unit and algorithm edition. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: use checked spans and bounded transformations; do not expose sensitive text in diagnostics. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `InvalidEncoding`, `InvalidSpan`, `UnsupportedRule`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `sourceTextRef`, `rangeUnit`, `span`, `datasetEdition`, `algorithmEdition`, `derivedView`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Supply inert diagnostic label D1 for source edition E1 plus another record without label. Both original byte references remain unchanged; no inferred identity equality.
+
+Case trace: [i2](../../ACCEPTANCE-148.md#i2).
+
+Apply [I2](../../ACCEPTANCE-148.md#i2) once implemented. Assert bidi controls behaviour against its fixture including the applicable typed failure. Current result: **NotRun**.

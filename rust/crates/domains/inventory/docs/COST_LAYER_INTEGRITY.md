@@ -18,3 +18,52 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Unexplained residual of one minor unit blocks layer equivalence, even if quantities match.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Accepted returns restore original layer cost
+
+### Ownership
+
+This file owns scoped historical lot/issue basis on return.
+
+### Does not own
+
+This file does not own warehouse acceptance or processing refunds or posting.
+
+### Invariants
+
+Reinstate only historically traced qualified return units. Use original exact allocation, not current replacement price. When physical return qualifies but original layer does not, retain physical fact and unresolved valuation separately.
+
+### Integration
+
+~~~text
+Qualified return and original issue evidence
+   ↓
+Accepted returns restore original layer cost
+   ↓
+Costing and Accounting intake
+~~~
+
+### Scalability
+
+Stream lot slices with explicit uncovered basis.
+
+### Determinism
+
+Pin original lot, issue and currency across replay.
+
+### Resource safety
+
+Use Common exact Money and bounded eligible units.
+
+### Errors
+
+OriginalLayerUnverified, ReturnExceedsLayer, CurrencyMismatch.
+
+### Serialization
+
+Return and issue IDs, lot revision, exact units and prior cost.
+
+### Testing
+
+**Proposed; NotRun.** Return 2 historically issued at USD3 while current cost USD4: restore USD6 basis once and no inferred posting.

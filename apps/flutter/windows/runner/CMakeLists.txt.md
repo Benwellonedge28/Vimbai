@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Use the parent binary target name and separately supplied Flutter metadata for native compile definitions; host executable linkage does not prove data bundle completeness.
+
+## Proposed acceptance (NotRun)
+
+Inspect generated runner target in Windows fixture and verify target links both expected Flutter targets and uses supplied version fields. A missing wrapper dependency fails the host build.

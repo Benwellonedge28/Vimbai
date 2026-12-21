@@ -37,3 +37,52 @@ Drop reply after owner acceptance: original receipt resolves once. Record build/
 
 - B113-05-A: Credit fixture USD40 and qualified application USD15 leaves USD25 outstanding.
 - B113-05-B: Observation USD15 without completed qualified application leaves USD40 pending.
+
+
+## Reconciled implementation contract: Invoice-local paid status and exact balance do not attest actual movement
+
+### Ownership
+
+This file owns Own the source-backed invoicing http read-evidence fixture boundary.
+
+### Does not own
+
+This file does not own live calls, financial outcomes, authorizations, crypto, or any production effect.
+
+### Invariants
+
+Existing local synthetic order records40 toward invoice100 and shows outstanding60 with journal_posted false, then another60 gives paid and zero outstanding and two local rows; actual external funds or independent journal proof not shown.
+
+### Integration
+
+~~~text
+Fixed scoped invoice and existing local response fixture with recorded decimal amounts
+   ↓
+Invoice-local paid status and exact balance do not attest actual movement
+   ↓
+Invoice detail UI and evidence-aware read views
+~~~
+
+### Scalability
+
+Compare the two local receipt rows and original invoice ID, never poll a live provider
+
+### Determinism
+
+Preserve exact String amounts and deterministic identity when reading the same fixture at two scoped phases
+
+### Resource safety
+
+No payment submission, journal, funding, provider, outbound customer contact; all proposed fixtures local
+
+### Errors
+
+Distinguish acknowledged amount recording versus externally settled or posted; absence of receipt cannot authorize effect
+
+### Serialization
+
+Preserve paid_amount, outstanding, status and explicit owner honesty fields; do not replace receipt absence with false success
+
+### Testing
+
+**Proposed; NotRun.** A synthetic read after the existing fixture should compare two local observations and arithmetic paid100/remaining0 while leaving independent settlement and Ledger proof unqualified. NotRun

@@ -37,3 +37,169 @@ Change destination before dispatch to unapproved region and observe no send. Rec
 
 - B109-05-A: Declared HTTPS with this adapter returns unsupported with no alternative dispatch.
 - B109-05-B: Approved mock adapter accepts but no recipient acknowledgment leaves Accepted, not Delivered.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/apps/api-server/src/outbound.rs:15](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/apps/api-server/src/outbound.rs#L15).
+
+Observed source: Pinned outbound module declares an HTTP adapter type; declaration does not prove delivery or any approved destination.
+
+Required boundary: Keep adapter description distinct from transport acknowledgement and independently supplied owner outcome; no claim of successful application from adapter presence.
+
+**File-specific proposed acceptance (NotRun):** Toy outbound descriptor A1 Registered with delivery Unknown remains unresolved, without invoking adapter or constructing any request.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/apps/api-server/src/outbound.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/src/outbound.rs). Start at the pinned review anchor **struct PlainHttp**, line 15; an anchor is not a verified runtime effect.
+
+## Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+## Invariants
+
+Revision 51 source observation at 2187ba166dcc (blob 845fa3f52775a407d8930ccc81e8db91a76c4442): Current build reports HTTPS endpoint unreachable rather than having a TLS transport.
+
+Proposed readiness behavior: No downgrade to HTTP to satisfy HTTPS request; qualify transport independently of provider/consumer acknowledgement.
+
+Revision 20, source observation at 2187ba166dcc (Git blob 845fa3f52775a407d8930ccc81e8db91a76c4442): The pinned PlainHttp explicitly has no TLS client and reports HTTPS as unreachable.
+
+Proposed protected behavior: For protected delivery, require a qualified TLS-capable transport configured through an authorized destination policy, with no downgrade or silent redirect. Validate an approved destination before message release, bound connection, request and response resources, and cancel safely; timeouts after possible send remain Unknown.
+
+Separate accepted input, owner result and projected status; keep existing reader/adapter compatibility. File-specific preservation: Preserve route/status behavior and exact payload; verify direct/proxy equivalence and independent owner receipt.
+
+## Integration
+
+```text
+provider input or owner evidence
+   ↓
+rust/apps/api-server/src/outbound.rs
+   ↓
+qualified view or downstream adapter
+```
+
+## Scalability
+
+No semantic limit is imposed on provider result size or supported workload cardinality by this design. Existing limits remain visible compatibility behavior; meter window, output, and retry work explicitly and report a capacity or incomplete outcome.
+
+## Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+## Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+## Errors
+
+Distinguish unavailable provider, unsupported shape, incomplete data and an explicit refusal.
+
+## Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+Protected representation: Return transport class, safe code, attempt identifier, and classified failure. Never expose private addresses, secrets or raw provider response text to clients.
+
+Keep versioned provider fields, stable IDs and exact types. A placeholder or transport envelope is not a durable owner receipt.
+
+## Testing
+
+Proposed acceptance IDs GW05, GW10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IE14, IE15, IE16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Compare unchanged legacy output with an unavailable provider or incomplete cut; verify no false success. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+
+
+
+---
+
+## F0454 · rust/apps/api-server/src/outbound.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/src/outbound.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/src/outbound.rs.md)
+
+Source Git blob: 845fa3f52775a407d8930ccc81e8db91a76c4442. Companion SHA-256: d05acecd9ffc52ee1b3081442a971afe188f9aa2d6b9e2019ba90f6aa073c020.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/Cargo.toml): vimbai_api. Review type: source module. Static source verified; runtime NotRun.
+
+#### Review anchors
+
+- [struct PlainHttp, L15](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/src/outbound.rs#L15)
+- [fn post, L18](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/src/outbound.rs#L18)
+
+#### Implementation boundary
+
+**Preserve:** Preserve route/status behavior and exact payload; verify direct/proxy equivalence and independent owner receipt.
+
+**View and provider compatibility:** Treat the descriptor/alias as a view or routing hint, not authority. Exercise unchanged legacy route, hidden unsupported action, current authorized scope and wrong-profile denial.
+
+**Evidence required:** Record the actual caller and current accepted input, return type and side effects for this file-specific anchor. Validate compatible result and a bounded refusal case before any replacement.
+
+[Shared Books contract](../../../crates/platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.
+
+
+## Canonical future module surface reconciliation (NotRun)
+
+The planned companion `rust/apps/api-server/src/outbound/mod.rs.md` is reconciled here, retaining the pinned active flat implementation only. The direct planned child descriptors are `outbound_transport_binding.rs`, `outbound_request_context.rs`, `destination_validation.rs`, `transport_security_binding.rs`, `credential_binding.rs`, `deadline_binding.rs`, `response_budget.rs`, `outbound_outcome.rs`, `legacy_sender.rs`. No new nested root is created. Preserve existing public interface and compatibility until separately qualified migration.
+
+### Ownership
+
+This file owns the outbound module surface contract for Api Server `outbound`. The planned target `src/outbound/mod.rs` appears in the [pinned master](../API-SERVER-DESIGN.md) at source line 3876.
+
+### Does not own
+
+This file does not own Book rights, business rules, ledger posting, Accounting recognition, payment execution, credentials or arbitrary remote operations. It binds approved typed API inputs and outcomes only.
+
+### Invariants
+
+Only registered scoped exchange, with no arbitrary external destinations or commands. Transfer completion and outbox acknowledgement are not owner application. Recheck access at resume and delivery. Expose only mapped local interfaces: `credential_binding.rs`, `deadline_binding.rs`, `destination_validation.rs`, `legacy_sender.rs`, `outbound_outcome.rs`, `outbound_request_context.rs`, `outbound_transport_binding.rs`, `response_budget.rs`, `transport_security_binding.rs`. Imports perform no work and confer no authority. Keep the [existing flat module](outbound.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+authorized peer, document and delivery projection
+   ↓
+outbound module surface
+   ↓
+staged exchange and independently qualified application
+```
+
+Preserve original scoped source and exact evidence; received, staged, admitted, applied and independently posted are distinct.
+
+### Scalability
+
+No semantic limit is imposed on eligible outbound module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `TransferIncomplete`, `DestinationUnapproved`, `RevokedAudience`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `scope_ref`, `upload_id`, `original_operation_id`, `checkpoint`, `projection_edition`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [A05](../API-SERVER-ACCEPTANCE-175.md#a05) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.
+
+
+### Distinct planned acceptance A05 (NotRun)
+
+Synthetic catalogue inspection preserves nine direct descriptors, transport Accepted observation and independent owner effect Unknown. Missing required scope evidence keeps outbound outcome unqualified; no request, credential access or actual transmission.

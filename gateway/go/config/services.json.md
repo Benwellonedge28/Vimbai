@@ -19,3 +19,12 @@
 
 - B109-10-A: Synthetic route with preserved prefix reaches matching owner fixture only.
 - B109-10-B: Packaged engine and gateway have differing route manifest digests: hold cutover pending qualified compatibility.
+
+
+## Implementation upgrade
+
+Preserve the existing historical prefix policy for the two calculation-api costing aliases; catalogue entry describes route identity and does not certify backend readiness.
+
+## Proposed acceptance (NotRun)
+
+Read the absorption-costing and absorption-costing-statement routes under mock startup. Keep both distinct preserved prefixes while unavailable calculation backend reports not ready, not route missing.

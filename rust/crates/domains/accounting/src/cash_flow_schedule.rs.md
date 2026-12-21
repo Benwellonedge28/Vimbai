@@ -21,3 +21,52 @@ CashFlowScheduleOverlap blocks dual incompatible allocation. Distinguish operati
 ## Acceptance fixture TRUST7-037-A1
 
 Two applicable categories overlap; no duplicated cash movement. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Separate provided zero from absent scheduled flow
+
+### Ownership
+
+This file owns Exact schedule projection.
+
+### Does not own
+
+This file does not own Investment recognition, ledger or movement.
+
+### Invariants
+
+Legacy build entries enumerates inflow years and fills absent outflows with zero; standalone shape pads lists. Qualified projection preserves source coverage and explicitly marks omitted years.
+
+### Integration
+
+~~~text
+Frozen versioned project figures
+   ↓
+Separate provided zero from absent scheduled flow
+   ↓
+Accounting schedule consumers
+~~~
+
+### Scalability
+
+Stream ordered periods.
+
+### Determinism
+
+Pin cut and configured period mapping.
+
+### Resource safety
+
+No implied zero from unavailable source.
+
+### Errors
+
+MissingPeriod, UnitMismatch.
+
+### Serialization
+
+Amounts with presence marker and requested profile.
+
+### Testing
+
+**Proposed; NotRun.** USD100 expected pool, evidenced outbound USD80; unknown USD20 is unapplied, not fabricated.

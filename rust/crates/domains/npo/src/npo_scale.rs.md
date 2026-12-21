@@ -19,3 +19,52 @@ NpoScaleInputsIncomplete never maps to lowest class by default. Distinguish oper
 ## Acceptance fixture TRUST9-062-A1
 
 Exact boundary classifies once; missing denominator returns undetermined. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Recurring pledge receipt installments
+
+### Ownership
+
+NPO owns pledge schedule and the scoped observed-gift application history.
+
+### Does not own
+
+It does not own external funds transfers, payer custody or Accounting recognition/posting.
+
+### Invariants
+
+Keep historical recurring pledge behavior explicitly legacy: a due record can create a donation and receipt without independent cash evidence. A qualified route tracks due, observed, applied and receipt-issued separately. Match each actual receipt to the exact installment, donor scope, restriction and currency. Accept partial confirmed value only once, keep outstanding remainder, and keep overpayments unapplied for explicit review. Advancing the schedule may not erase older unpaid installments.
+
+### Integration
+
+~~~text
+Pledge installment and independently observed contribution
+   ↓
+NPO installment matching and receipt eligibility
+   ↓
+Restricted fund review and Accounting intake
+~~~
+
+### Scalability
+
+Use scoped installment pagination and exact outstanding totals; incomplete evidence cannot report full collection.
+
+### Determinism
+
+Use stable pledge/occurrence, original bank/gift evidence, classified restriction and amount/currency. Replaying the same evidence cannot create another receipt.
+
+### Resource safety
+
+Use safe Rust, minimal donor references and explicit privacy scope before emitting a receipt or report.
+
+### Errors
+
+ReceiptUnverified, RestrictionMismatch, DuplicateEvidence and ExcessUnapplied do not qualify full collection.
+
+### Serialization
+
+Carry installment ID, expected/observed/applied money, restriction revision and external evidence/workflow references separately from receipt issuance.
+
+### Testing
+
+**Proposed; NotRun.** Due USD100, independently observed USD30: keep USD70 outstanding and issue at most one receipt for USD30. A repeated observation adds no receipt. Schedule advancement does not erase the residual.

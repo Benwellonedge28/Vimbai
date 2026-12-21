@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep product name, bundle identifier and display copyright as separate metadata fields; changing a label must not silently rename an application identifier.
+
+## Proposed acceptance (NotRun)
+
+Parse the tracked configuration into three exact independent values. Edit only product name in a disposable fixture and verify the identifier remains unchanged.

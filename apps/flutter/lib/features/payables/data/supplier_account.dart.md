@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+SupplierAccount.headline uses legacy lines.isEmpty and balance.isZero convenience checks. A qualified account headline must identify coverage and as-of provenance; zero only qualifies for no balance due with a complete verified scope, not a settlement receipt.
+
+## Proposed acceptance (NotRun)
+
+Render supplier S1 with no line page and confirmed owner balance USD40; do not claim nothing on the account. Return an approved complete USD0 snapshot and say no balance due, without claiming a cash payment occurred.

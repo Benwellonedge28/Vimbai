@@ -19,3 +19,91 @@ PolicyRepositoryUnavailable does not use stale current record silently. Distingu
 ## Acceptance fixture TRUST12-068-A1
 
 Failed publication leaves prior active pointer and preserves candidate evidence where allowed. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+---
+
+## Candidate 104: source-anchored implementation readiness
+
+# Ownership
+
+This file owns the declarations and behavior scoped to this module in [`rust/crates/domains/security/src/policies/repositories.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/policies/repositories.rs). Start at the pinned review anchor **struct AuthorityRepository**, line 40; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own adjacent capabilities or a sibling crate’s authority. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/security/src/policies/repositories.rs:40` (`struct AuthorityRepository<'a, G: Graph + ?Sized> {`): Policy persistence boundary declares a distinct authority repository type rather than merging it with display projections.
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+Reconciliation rule: Administrative records preserve source repository and policy edition provenance independently of presentation labels; record existence cannot serve as a receipt.
+
+# Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/policies/repositories.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+# Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+# Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+# Serialization
+
+Persist only required policy/actor references; do not encode raw credentials or infer scope from labels.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic repository observations R1 and R2 share displayed policy name but cite distinct source editions; preserve separate references and no inferred publication.
+
+Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+# F1436 · rust/crates/domains/security/src/policies/repositories.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/policies/repositories.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/policies/repositories.rs.md)
+
+Source Git blob: 9e4e65c61659cf0a8c89040c79bf840c34e62d57. Companion SHA-256: 0852ca8b8eaa5cd007b1ef610d5fbe81790a2514378bcf84e11c505af1a862b3.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: source module. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [struct AuthorityRepository, L40](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/policies/repositories.rs#L40)
+- [fn for_configured_book, L48](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/policies/repositories.rs#L48)
+- [fn for_trusted_keys, L62](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/policies/repositories.rs#L62)
+
+### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

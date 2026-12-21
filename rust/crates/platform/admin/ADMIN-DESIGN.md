@@ -3995,3 +3995,18 @@ Admin manages the administrative state of Vimbai. It does not own all of Vimbai.
 Identity proves who is acting. Access-control determines permissions. Security establishes protective conditions. Tenancy establishes organisational boundaries. Books owns Book lifecycle. Monetisation determines commercial entitlements. Application coordinates execution. Ledger-core guarantees financial correctness.
 
 The administration crate shall bring these capabilities together through authorised administrative operations without duplicating or weakening any of them.
+
+
+## Candidate 121: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/platform/admin/ADMIN-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/admin/ADMIN-DESIGN.md#L3993). Pinned master states Admin owns administrative state, not all Vimbai operations.
+
+Reconciliation rule: An administrative descriptor or completed review is not owner execution evidence; archived Rev174 path count describes previous planned overlay, not qualified current implementation or full design verification.
+
+File-specific proposed acceptance (NotRun): Synthetic request A has an administrative review record but no independent owner outcome record and request B has both. The view distinguishes A unknown and B reported, without initiating any operation or claiming feature tests ran.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev174: Admin file-level implementation readiness
+
+The pinned map contains 829 Rust paths. This overlay adds 827 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](ADMIN-ACCEPTANCE-174.md) documents the qualified boundary; new acceptance is NotRun. Existing implementations stay unchanged. No source or workflow changed.

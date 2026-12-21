@@ -9,3 +9,52 @@ Pinned source: [rust/crates/calculations/cost_accounting/src/marginal.rs](https:
 **Acceptance and floor.** Variable30 fixed10 units3 yields40 and variable/unit10; price10 cost6 units5 fixed8 gives contribution20 profit12.
 
 Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../review/BATCH-098-CALCULATIONS-COVERAGE.md).
+
+
+## Marginal legacy behavior and qualified evidence
+
+### Ownership
+
+This file owns the marginal interface compatibility and its qualified result evidence in this module. The pinned source anchor is `rust/crates/calculations/cost_accounting/src/marginal.rs`, line 22. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other crates’ authoritative state, external execution or universal rollout approval.
+
+### Invariants
+
+Preserve pinned observable compatibility. marginal_cost_item sums variable/fixed with positive unit guard; income_statement subtracts variable and fixed; contribution_analysis and forecast_profit use price less variable unit cost. Keep provenance and qualified result state explicit.
+
+### Integration
+
+~~~text
+Scoped owner inputs and pinned module behavior
+   ↓
+Marginal legacy behavior and qualified evidence
+   ↓
+Marginal result reader and synthetic compatibility harness
+~~~
+
+### Scalability
+
+No semantic limit is imposed on scoped rows. Return capacity or incomplete state rather than silently truncate.
+
+### Determinism
+
+Freeze input edition, identity, applicable units and deterministic ordering at the owner boundary.
+
+### Resource safety
+
+Use safe Rust and bounded work; preserve prior authoritative records on error, stop or unavailable dependencies.
+
+### Errors
+
+Distinguish missing evidence, incompatible inputs, incomplete coverage and dependency unavailable.
+
+### Serialization
+
+Retain the current wire shape for compatibility; keep qualification and provenance explicit and distinguish missing from verified zero.
+
+### Testing
+
+**Proposed; NotRun.** Variable30 fixed10 units3 yields40 and variable/unit10; price10 cost6 units5 fixed8 gives contribution20 profit12. Verify legacy compatibility separately and do not report an effect absent owner evidence.

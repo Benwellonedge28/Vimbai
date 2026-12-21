@@ -2988,3 +2988,18 @@ Vimbai shall preserve the distinction between economic reality, evidence, measur
 The foundation shall support future economic activities without requiring fundamental architectural redesign.
 
 One authoritative economic event foundation. Universal economic semantics. Continuous financial processing. Complete historical traceability. No duplicated accounting engines. No duplicated Ledger Core.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/economic_events/ECONOMIC-EVENTS-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/economic_events/ECONOMIC-EVENTS-DESIGN.md#L2990). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: Occurrence identity includes producer and Book scope, while civil event date cannot be interpreted as a particular instant without qualified Calendar evidence. See [D141-A](ECONOMIC-EVENTS-ACCEPTANCE-141.md#d141-a) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): D141-A: two synthetic Books each contain producer reference 8; preserve two event keys and retain date-only kind without inferred UTC timestamp.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev141: Economic Events file-level contracts
+
+[Acceptance and implementation gates](ECONOMIC-EVENTS-ACCEPTANCE-141.md): all 546 mapped Rust targets have colocated companion designs. Existing Common and platform behavior is preserved; runtime acceptance is NotRun.

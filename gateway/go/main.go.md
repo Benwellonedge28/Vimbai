@@ -19,3 +19,12 @@
 
 - B109-11-A: Two prefixes sharing target retain separate rewrite policy.
 - B109-11-B: Timed-out synthetic write requires original outcome lookup without a second effect.
+
+
+## Implementation upgrade
+
+A request-body replay buffer is not an idempotency guarantee. Refuse an automatic second write invocation after an uncertain first write unless the owner supports reconciliation under its original operation.
+
+## Proposed acceptance (NotRun)
+
+Mock owner records a document then returns a retryable failure. Gateway returns unknown with original operation reference; mock write count remains one while independent lookup confirms original record.

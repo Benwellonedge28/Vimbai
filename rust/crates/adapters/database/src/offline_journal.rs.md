@@ -37,3 +37,54 @@ Restart after provisioning then reconcile once by original receipt. Record build
 
 - B111-11-A: Identical staging across interrupted reply returns same pending identity.
 - B111-11-B: Altered digest for original slot conflicts and leaves pending data unchanged.
+
+
+## Concurrent provisional staging against one checkpoint
+
+### Ownership
+
+This file owns one device stream’s guarded pending-row plan and receipt classification.
+
+### Does not own
+
+This file does not own resolution of application-level conflicts across devices or financial posting.
+
+### Invariants
+
+A fresh submission requires the exact held predecessor, next sequence and an unused pending slot. Equal sequence with different content is not a replay.
+
+### Integration
+
+~~~text
+Protected offline staging input and held checkpoint
+   ↓
+Concurrent provisional staging against one checkpoint
+   ↓
+Transactional device queue writer
+~~~
+
+### Scalability
+
+Bound work to the current device checkpoint and relevant retained row, not queue history length.
+
+### Determinism
+
+A repeated same sequence and submission keeps the pending creation absent; two distinct contenders depend on the current predecessor not arrival-time estimates.
+
+### Resource safety
+
+Do not discard the losing caller’s local draft or overwrite the retained winner; clock and checkpoint must remain coherent.
+
+### Errors
+
+Diverged sequence or predecessor yields conflict, not a transport success or posting result.
+
+### Serialization
+
+Persist the scoped pending ID, sequence, previous checkpoint and provisional state without converting any of them to settlement.
+
+### Testing
+
+Proposed; NotRun. Stage two different values under the same device, lease, predecessor and next sequence. Only the winner gets a new pending row; the caller keeps the other draft for review and neither creates a protected financial effect.
+
+Provenance: pinned owner source, line 236; original design case `rust/crates/platform/offline-sync/OFFLINE-SYNC-ACCEPTANCE-167.md#S05`.

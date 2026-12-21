@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Close report draft count versus qualified posting
+
+### Ownership
+
+This file owns Classify known drafts and preserve the difference between unknown and verified posting evidence.
+
+### Does not own
+
+This file does not own Actually closing periods, posting or retrying journals, or inferring owner acceptance.
+
+### Invariants
+
+Current drafts check counts exact status draft and labels all remaining entries posted; a non-draft status or absent status is not proof of a posted record. Preserve distinctions and require positive evidence for posted labels.
+
+### Integration
+
+~~~text
+Synthetic journal entries, evidence classes and comparison coverage
+   ↓
+Close report draft count versus qualified posting
+   ↓
+Read-only close checklist and copy
+~~~
+
+### Scalability
+
+Bound read/scan to qualified fixture coverage; a partial snapshot is not all checked.
+
+### Determinism
+
+Use explicit status mapping and same-cut receipts; a missing status never becomes posted through absence.
+
+### Resource safety
+
+No content writes; avoid unnecessary materialization of complete history and preserve cancellation.
+
+### Errors
+
+Unknown list, unknown status, missing receipt and known draft must all remain diagnostically distinct.
+
+### Serialization
+
+Keep legacy CloseItem and text for existing consumers; store independent classification or grade for qualified labels.
+
+### Testing
+
+**Proposed; NotRun.** Supply one draft, one explicitly posted item with qualified receipt, and one record with no status. Check counted draft and decline the all-posted assertion after removing only the draft.

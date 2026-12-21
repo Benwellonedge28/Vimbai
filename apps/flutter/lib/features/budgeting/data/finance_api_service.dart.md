@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+getBudgetVarianceAnalysis currently substitutes exact zero for a missing value in its per-item actuals map. Retain the legacy wire shape where required but in the qualified variance path only explicit zero under the matching budget item, Book and period is observed zero; missing actuals must be surfaced as incomplete rather than sent as actual zero.
+
+## Proposed acceptance (NotRun)
+
+For two booked lines at USD40 and USD60, provide exact actual 0 for the first and omit the second. Assert the qualified result labels the first as observed zero and the second missing, with no complete variance total. Provide a B2 observation using a matching item ID and verify it is still missing for the B1 query.

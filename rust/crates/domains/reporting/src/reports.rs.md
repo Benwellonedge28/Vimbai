@@ -37,3 +37,111 @@ Two equal-input runs match; later journal cannot mutate first issued view. Recor
 
 - B104-19-A: Legacy active schedule response produces no durable occurrence or protected publication.
 - B104-19-B: Source advances during render: the result remains pinned to the admitted cut or refuses, never mixing both cuts.
+
+
+## Preview generation requires an acyclic definition and completed render
+
+### Ownership
+
+This file owns report preview generation and qualification of its produced artifact.
+
+### Does not own
+
+This file does not own ledger interpretation, approval, issuance or dispatch.
+
+### Invariants
+
+Legacy generated returns a placeholder URL and no document. Protected preview validates the pinned report definition and rejects dependency cycles before accessing data; successful preview carries immutable definition and artifact references but no approval.
+
+### Integration
+
+~~~text
+Validated report definition, authorized input references and selected scope
+   ↓
+Preview generation requires an acyclic definition and completed render
+   ↓
+Preview UI and owner review
+~~~
+
+### Scalability
+
+Bound definition graph and render budgets; resource exhaustion is not an empty verified result.
+
+### Determinism
+
+Pin definition revision, graph order and supplied cutoff; retry does not mint a new approved edition.
+
+### Resource safety
+
+Reject protected preview before source reads on invalid definition scope; keep unpublished artifacts inaccessible.
+
+### Errors
+
+DependencyCycle, DefinitionUnqualified, PreviewIncomplete.
+
+### Serialization
+
+Definition/revision, scoped input cut, artifact identity and preview state; keep unsupported legacy URL unqualified.
+
+### Testing
+
+**Proposed; NotRun.** An acyclic draft renders preview but not approval. A-to-B-to-A rejects before any source read and produces no artifact.
+
+
+## Candidate 121: future owner-local module boundary (design-only; NotRun)
+
+The live flat source `src/reports.rs` and its companion remain the sole active module. This preserves the proposed nested contract as an explicit future split, never an additional current module or runtime migration. Exact master path `rust/crates/domains/reporting/REPORTING-DESIGN.md` line 940; direct owner-local child documentation verified: report_request.rs, report_identity.rs, report_instance.rs, report_registry_binding.rs, generation/mod.rs, composition/mod.rs, lifecycle/mod.rs, retrieval/mod.rs. The migration is blocked until source, consumers and acceptance pass independently.
+
+Report root preserves report identity, edition, generation, lifecycle and retrieval descriptors as distinct administrative evidence; static catalogue import does not render, publish or retrieve protected content.
+
+Proposed acceptance (NotRun): Two fictitious report records share title but one stores earlier edition and missing artifact pointer, the other newer completed-reference edition. Reader separates them and never assembles or publishes an artifact.
+
+Named existing case: `rust/crates/domains/reporting/REPORTING-ACCEPTANCE-155.md#b` (NotRun).
+
+### Ownership
+
+This file owns the reports module surface contract for Reporting `reports`. The planned target `src/reports/mod.rs` appears in the [pinned master](../REPORTING-DESIGN.md) at source line 940.
+
+### Does not own
+
+This file does not own source mutations, Accounting recognition, Ledger posting, settlement, provider delivery, access grants, document engine or pure mathematics.
+
+### Invariants
+
+Pin scope, cutoff and source coverage. NotRun, incomplete, measured zero and complete empty are distinct; never output qualified complete totals from a partial query. Permission and policy filters apply before selection or paging. Expose only declared child interfaces: `composition/`, `generation/`, `lifecycle/`, `report_identity.rs`, `report_instance.rs`, `report_registry_binding.rs`, `report_request.rs`, `retrieval/`. Import does not render, publish, transmit or grant access. Keep the [existing flat module](reports.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+### Integration
+
+```text
+qualified immutable datasets and authorized query
+   ↓
+reports module surface
+   ↓
+composed report candidate
+```
+
+Require qualified audience, exact owner evidence and stable edition; policy authorization, provider acknowledgments and durable outcome are separate states.
+
+### Scalability
+
+No semantic limit is imposed on eligible reports module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+### Errors
+
+Return `CoverageIncomplete`, `SourceUnavailable`, `CursorMismatch`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+### Serialization
+
+Version `ReportId`, `RunId`, `Scope`, `SourceSnapshot`, `Cutoff`, `Quality`, `Cursor`, `Completeness`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+### Testing
+
+Apply [B](../REPORTING-ACCEPTANCE-155.md#b) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

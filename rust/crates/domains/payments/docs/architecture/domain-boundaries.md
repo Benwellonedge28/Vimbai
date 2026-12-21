@@ -18,3 +18,66 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 External payment evidence alone cannot close an invoice, extinguish debt, or post a financial journal.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+---
+
+## Candidate 105: source-anchored implementation readiness
+
+# Ownership
+
+This file owns non-custodial functional scope.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/payments/src/lib.rs:11` (`pub mod pos;`): The current Payments library exposes the POS record module as its named source module.
+
+Revision 57 source observation at 2187ba166dcc (blob ec56c9aa9e760d9222161188603915ee624e092a): Payments design separates its domain boundaries.
+Proposed qualified behavior: No holding of funds, execution or transfer; evidence recording does not mutate invoice, accounting or bank owner state.
+
+Reconciliation rule: Taking record metadata, independent settlement observations and ledger-owned posting evidence remain separate responsibilities; package registration does not implement all effects.
+
+# Integration
+
+```text
+authorized document, obligation or external payment evidence
+   ↓
+non-custodial functional scope
+   ↓
+qualified issuing, application and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified documents, evidence items or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic taking record P is present but no independent settlement or posting evidence; owner view reports taking only.
+
+Proposed acceptance IDs IRX02, IRX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md).
+
+
+## Implementation upgrade
+
+Missing series coverage is not interchangeable with measured healthy service state.
+
+## Proposed acceptance (NotRun)
+
+Use an isolated rules fixture with observed down then a missing time series, and assert down and unknown coverage stay distinguishable; no real alerts or notifications.

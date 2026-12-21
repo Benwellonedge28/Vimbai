@@ -19,3 +19,52 @@ PostingEvidenceUnavailable cannot imply commit. Distinguish operation failure fr
 ## Acceptance fixture TRUST6-116-A1
 
 Equivalent requests from two different consumers return same scoped outcome, neither acquires privileged shortcut. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Kernel surface keeps integrity authority at Ledger Core
+
+### Ownership
+
+This file owns Consumer-independent service seams.
+
+### Does not own
+
+This file does not own Domain semantics, money transfer or duplicate validation authority.
+
+### Invariants
+
+Keep Ledger Services facade separate from durable integrity authority; independent original owner proof required before consumer claims effective posting.
+
+### Integration
+
+~~~text
+Scoped owner and entry intent
+   ↓
+Kernel surface keeps integrity authority at Ledger Core
+   ↓
+Ledger service consumers
+~~~
+
+### Scalability
+
+Bound scoped lookups and preserve cursor coverage.
+
+### Determinism
+
+Pin target entry and generation.
+
+### Resource safety
+
+No duplicate writers.
+
+### Errors
+
+UnverifiedOwner, OutcomeUnknown.
+
+### Serialization
+
+Service receipt reference and independently qualified outcome.
+
+### Testing
+
+**Proposed; NotRun.** Configured backend must prove original entry IDs, not only equal totals.

@@ -25,3 +25,66 @@ If a durable effect may already exist, resolve its original operation and author
 Receiving codec drops revision and custody identity: exact-mode export refuses.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+---
+
+## Candidate 101: source-anchored implementation readiness
+
+# Ownership
+
+This file owns audit import and export semantics.
+
+# Does not own
+
+This file does not own independent Book access, external settlement or ledger effects outside its scope.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/audit/src/compliance.rs:291` (`pub fn lineage(`): The compliance module returns lineage separately from version-history and event queries.
+
+Revision 54 source observation at 2187ba166dcc (blob 73f5d6ee6ddfbea9946b608ffe77c987985d6a19): The design separates external interoperability from Audit records.
+Proposed protected behavior: Validate schema/version and scope, scan unknown fields for lossless preservation, and do not upgrade imported outcome labels into local approved states.
+
+Reconciliation rule: Preserve external reference identity and observed relationship kind when exchanging lineage metadata; equal labels do not identify the same producer record.
+
+# Integration
+
+```text
+authorized scoped source evidence
+   ↓
+audit import and export semantics
+   ↓
+qualified assurance and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on evidence units or historical editions. Charge explicit resource budgets.
+
+# Determinism
+
+Freeze versioned assumptions, scope, units and stable ordering.
+
+# Resource safety
+
+Use bounded Safe Rust and do not hold mutation locks while waiting for other owners.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Bind scoped identity, typed measure and unit where relevant, exact source cut, schema version and distinct owner-proven receipts.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Import synthetic external refs X1 and X2 sharing a label; retain both with original producer namespaces and mark unknown relationship unresolved.
+
+Proposed acceptance IDs ASX08, ASX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Store source-currency partitions and explicit quote identity, direction and valuation date separately. A reporting currency total is a projection and must not overwrite a budget's native amounts or reset source capacity.
+
+## Proposed acceptance (NotRun)
+
+Use USD10 and EUR10 with approved EUR→USD rate 1.25; show separate originals and modeled USD22.50. Provide the same numeric rate in reverse direction without approved inversion and return no combined reporting amount.

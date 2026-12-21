@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Pass explicit household, accounting period and distinct submitted row families to the analysis request without converting exact supplied decimal strings or presenting malformed responses as calculated results.
+
+## Proposed acceptance (NotRun)
+
+Record outgoing analyze payload for household H and month M containing one exact decimal row under incomes and one under liabilities. Preserve both values and families; an unavailable or non-object reply yields failure, not synthetic zeros.

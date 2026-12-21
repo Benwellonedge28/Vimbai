@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Connecting configures a Book-specific account record and disconnecting only removes its Book connection; neither changes journal entries or proves external financial access. Confirm dialogs, acknowledgments and refresh must remain tied to the connection ID and captured Book, not the reusable display label.
+
+## Proposed acceptance (NotRun)
+
+Seed Books A and B each containing a bank connection labeled Current plus one historical entry. Disconnect A's connection after explicit confirmation and verify one A-scoped service request, unchanged A historical entry, and no B mutation. A late A refresh after switching to B must not remove or relabel B's connection.

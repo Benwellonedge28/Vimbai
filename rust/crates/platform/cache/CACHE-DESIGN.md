@@ -3672,3 +3672,66 @@ Vimbai must be able to operate without its cache. With its cache, it should oper
 Preserve existing owners, compatibility obligations and published interfaces. Treat the evidence packet as additional design and test requirements; do not enable behavior from documentation alone.
 
 See [repository adoption and verification](../../../../review/BATCH-118-REPOSITORY-ADOPTION.md). The existing design above is retained verbatim. These additions are proposed requirements, not runtime evidence or blanket supersession.
+
+
+# Ownership
+
+This file owns cache coherence and scoped derived views.
+
+# Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+# Invariants
+
+Revision 42 source observation at 2187ba166dcc (blob 0cae8498f24e516e1e76ef8e912527480a4e1026): Cache has compiled expiry/LRU compatibility implementation.
+Proposed protected behavior: Cache keys include rights and representation revisions. On revocation or unverifiable dependency, invalidate qualified reads before returning values.
+
+Observed pinned source `rust/crates/platform/cache/src/cache.rs:240` (`let hits = whole(&counts, "hits") as f64;`): Cache totals currently convert stored hit and miss counts to floating values for a display ratio.
+
+Reconciliation rule: Report exact measured hit and miss counts separately from a derived ratio and include a coverage indicator; zero observations are not a measured zero rate.
+
+# Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+cache coherence and scoped derived views
+   ↓
+authorized scoped readers and projections
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible datasets, rows or editions. Apply explicit work and privacy budgets.
+
+# Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+# Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+# Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+# Serialization
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): A fixture with two hits and three misses reports exact counts 2 and 3, ratio 40 percent; no-read fixture reports 0 and 0 with ratio not measured.
+
+Proposed acceptance IDs AR10, AR12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+## Rev170: Cache file-level implementation readiness
+
+The pinned map contains 1,018 Rust paths. This overlay adds the remaining 1,016 colocated contracts and preserves original source and design content. [Acceptance and compatibility](CACHE-ACCEPTANCE-170.md) documents the qualified boundary; new acceptance is NotRun. Legacy Cache source remains unchanged. No workflow changed.

@@ -38085,3 +38085,67 @@ regulatory/versioning/schema_versions/requirements.yaml
 - `regulatory/REGULATORY-TRANSPARENCY.md` — Master transparency specification.
 - `regulatory/REGULATORY-VERIFICATION.md` — Master verification specification.
 - `regulatory/VERSION` — Root governance, version or ownership metadata.
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [regulatory/REGULATORY-DESIGN.md:12](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/regulatory/REGULATORY-DESIGN.md#L12).
+
+Observed source: The pinned inventory is a declarative list of proposed files with owner and acceptance metadata, not evidence of an implementation or approved jurisdiction.
+
+Required boundary: An inventory edition must distinguish a planned path from an existing reviewed canonical record, conserve stable reference identity and label unverified source evidence. It must not establish real legal applicability or customer compliance.
+
+**File-specific proposed acceptance (NotRun):** Two fictional inventory entries refer to the same canonical requirement ID, one marked planned and one with a recorded source edition. Preserve the canonical ID, retain each planning reference separately and report the unsupported readiness claim without asserting permission. NotRun.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns organization-level regulatory evidence design.
+
+## Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot grant regulatory authority, file a return, settle funds or post a journal.
+
+## Invariants
+
+Revision 60 source observation at 2187ba166dcc (blob b761071148b8c61ddf8f6938fe69ed6d7a4de427): The file explicitly excludes accounting and tax computation and describes proposed paths rather than production authority.
+Proposed qualified behavior: Corporate requirements and applicability evidence are read-only inputs to operational decisions from independently authorized providers. Unknown blocks protected activity; no domain record mutation.
+
+## Integration
+
+```text
+authorized tax scope, rule or receipt evidence
+   ↓
+organization-level regulatory evidence design
+   ↓
+qualified determination, filing or Accounting consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on tax profiles, eligible periods or historical editions. Use explicit budgets, continuation and no silent truncation.
+
+## Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+## Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+## Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+## Serialization
+
+Encode versioned rule, fact and edition identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+## Testing
+
+Proposed acceptance IDs TFX12, TFX14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

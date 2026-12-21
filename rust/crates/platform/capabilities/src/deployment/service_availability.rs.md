@@ -1,0 +1,47 @@
+<!-- Service Availability; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the service availability contract for Capabilities `deployment`. The planned target `src/deployment/service_availability.rs` is declared in its pinned owner design, line 1684.
+
+# Does not own
+
+This file does not own Book profiles, identity, access grants, billing, domain execution, financial effects or runtime deployment.
+
+# Invariants
+
+A route, a health transport response or last-known cache is not proof of availability. Unknown must stay unknown; resource pressure does not revoke rights or mutate financial state. For service availability, pin provider, applicable version and dependency evidence. Report unsupported, unknown and degraded separately; acknowledgement or registration is not readiness.
+
+# Integration
+
+~~~text
+scoped health, resource and offline evidence
+   ↓
+Service Availability
+   ↓
+availability projection and local runtime
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible service availability work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `AvailabilityUnknown`, `StaleEvidence`, `BudgetExceeded`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `machine_id`, `provider_id`, `observed_at`, `health_revision`, `availability_kind`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** NotRun. An unexpected health response formerly defaulted to full layout. Preserve legacy presentation if needed, but mark provider readiness unknown and admit no protected effect on that evidence. In the service availability projection, verify the scoped outcome specified in Invariants without assigning a new authoritative state.

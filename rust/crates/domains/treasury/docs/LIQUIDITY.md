@@ -18,3 +18,66 @@ Treasury T1: one exact scoped cash observation and one named dated scenario at t
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 105: source-anchored implementation readiness
+
+# Ownership
+
+This file owns policy-bounded available cash and gap projections.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/treasury/src/cash_management.rs:226` (`pub fn list_liquidity_positions(`): Treasury provides a recorded liquidity position list distinct from the position calculation routine.
+
+Revision 56 source observation at 2187ba166dcc (blob ccb5bb75f994ad1ee30523a44b60ddcc3e95626d): Liquidity has a dedicated owner design.
+Proposed qualified behavior: Compute observed eligible balance and projected gap separately, verify cut and restrictions, and never aggregate mixed-currency balances without evidenced conversion.
+
+Reconciliation rule: Stored liquidity snapshots retain original observation period, contributing account identities and source coverage independently of displayed aggregates.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+policy-bounded available cash and gap projections
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic position P uses three listed accounts but completeness evidence missing; view retains P as snapshot and coverage unresolved.
+
+Proposed acceptance IDs LQX09, LQX14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

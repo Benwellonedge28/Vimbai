@@ -37,3 +37,52 @@ Requested PostgreSQL unavailable: fake and file receive zero mutation requests. 
 
 - B110-05-A: Missing configured Postgres blocks startup without alternate records.
 - B110-05-B: Connected database at wrong cut/schema never qualifies even if conventional health endpoint answers.
+
+
+## Hosted store selection and qualified readiness
+
+### Ownership
+
+This file owns explicit hosted provider selection and readiness classification.
+
+### Does not own
+
+This file does not own credentials, policy approval, or manufacturing a financial receipt.
+
+### Invariants
+
+The legacy selection names PostgreSQL when its variable is present and refuses Neo4j fallback. Keep configured, reachable, store identity verified and schema/write ready separate. Qualified startup verifies the intended store identity and schema before claiming Ready and never creates an empty substitute for an unavailable target.
+
+### Integration
+
+~~~text
+Deployment configuration and expected store identity
+   ↓
+Hosted store selection and qualified readiness
+   ↓
+Runtime readiness and admission gates
+~~~
+
+### Scalability
+
+Check readiness per deployment/store generation, not per mere configuration read.
+
+### Determinism
+
+Pin resolved deployment profile, registry revision and expected target identity before health evaluation.
+
+### Resource safety
+
+Reject missing or mismatching store selection; sanitize sensitive connection diagnostics.
+
+### Errors
+
+ProviderUnconfigured, StoreIdentityMismatch, SchemaUnready.
+
+### Serialization
+
+Profile and provider kind, expected target identity, schema generation and redacted result.
+
+### Testing
+
+**Proposed; NotRun.** Only a legacy Neo4j setting leaves hosted startup blocked; name-only Postgres or reachable wrong-store endpoint is not Ready.

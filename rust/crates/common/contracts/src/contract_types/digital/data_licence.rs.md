@@ -1,0 +1,51 @@
+# Ownership
+
+This file owns the data licence contract in Common Contracts `contract_types/digital`. Planned Rust target: `src/contract_types/digital/data_licence.rs`. See pinned [Common Contracts design](../../../CONTRACTS-DESIGN.md) at pinned source line 990. This is not an implemented target at the pin.
+
+# Does not own
+
+This file does not own legal interpretation, contract execution or negotiations, identity authentication, access rights, Economic Event occurrence, Accounting recognition, Ledger posting or money movement. The dedicated Contracts domain remains the owner of its operational workflow.
+
+# Invariants
+
+Keep approved permitted purpose and valid user scope. Preserve approved scope, exact term version and qualified evidence. A declared right or obligation does not prove acceptance, performance, payment or posted journal.
+
+Scope permission record by dataset ID, use and term; absence of restriction does not imply additional use authorization.
+
+# Integration
+
+```text
+Verified digital services and legal references
+   ↓
+data licence
+   ↓
+Administrative digital contracts
+```
+
+Require explicitly supplied input versions and conventions. Do not read ambient time, market rates or jurisdiction while computing.
+
+# Scalability
+
+No semantic limit is imposed on valid contract types/digital records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin method and input version, scope and temporal basis. Order by approved type profile and exact scoped term edition. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Minimize private references and restrict to descriptive administrative records; no implementation of underlying operations.
+
+# Errors
+
+Use typed ProfileUnsupported / MappingAmbiguous / QualificationMissing / ScopeDenied outcomes. Preserve original inputs and report error or qualified approximate results separately.
+
+# Serialization
+
+Version boundary fields `contract_ref`, `subject_ref`, `scope`, `terms_rev`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Dataset D1 is licensed for metrics during W. A report of same-title D2, a resale purpose, or a date after W must not qualify this declared licence.
+
+Shared acceptance context: See [D145-E](../../../COMMON-CONTRACTS-ACCEPTANCE-145.md#d145-e) (NotRun). Switch approved profile or known context without granting rights, receipt qualification or ownership. Include one explicit violation of the file-level invariant and compare scoped outcomes.

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Preserve selected side and original clearing reference across interrupted outcomes; choosing the opposite side is a distinct reviewed action, not a retry of prior evidence.
+
+## Proposed acceptance (NotRun)
+
+Use original SUS-2026-11-20-4000-500.00 fixture then lose response. Re-read same operation and retain one debit-side result; choosing opposite side while pending cannot overwrite or duplicate it.

@@ -19,3 +19,52 @@ NpvBasisIncompatible prevents ranking different units. Distinguish operation fai
 ## Acceptance fixture TRUST9-054-A1
 
 Valid zero-rate qualified case does not reuse legacy gate; differing currencies cannot compare without approved valuation. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Comparable investment cash-flow coverage
+
+### Ownership
+
+This file owns preconditions for ranking investment choices by comparable projections.
+
+### Does not own
+
+This file does not own approving investments, rate authority or numerical engine implementation.
+
+### Invariants
+
+Legacy compare can omit missing flow/rate and defaults residual to zero. Qualified ranking first reconciles known required components, assumptions, same comparison currency and valuation convention. A valid explicit zero rate may be evaluated; missing flows or residual eligibility make the projection incomplete, never simply last or tied.
+
+### Integration
+
+~~~text
+Versioned plan cash flows and comparable assumptions
+   ↓
+Comparable investment cash-flow coverage
+   ↓
+Finance decision-support ranking
+~~~
+
+### Scalability
+
+Use a stable evaluation manifest and expose unavailable cases even when ranked cases are paged separately.
+
+### Determinism
+
+Freeze horizon, valuation basis, exact amounts, component completeness and calculation edition; stable IDs order exact ties.
+
+### Resource safety
+
+Keep projection advisory, delegate math and refuse incompatible units.
+
+### Errors
+
+CashFlowIncomplete, BasisMismatch, RateUnavailable.
+
+### Serialization
+
+Scenario ID, evaluation cut, coverage state, cash-flow basis and ranked or unranked outcome.
+
+### Testing
+
+**Proposed; NotRun.** Equal projected USD 50 where one omits required disposal costs: complete case qualifies and incomplete case stays visible but outside ranking. Explicit approved zero rate differs from missing rate.

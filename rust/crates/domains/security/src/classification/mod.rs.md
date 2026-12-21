@@ -19,3 +19,88 @@ ClassificationProfileUnknown has no permissive fallback. Distinguish operation f
 ## Acceptance fixture TRUST12-025-A1
 
 Recognized legacy label without active mapping cannot satisfy required classification. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+# Ownership
+
+This file owns declared module wiring and exports in [`rust/crates/domains/security/src/classification/mod.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/mod.rs). Start at the pinned review anchor **mod assignments**, line 4; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own the business, storage, policy, or arithmetic guarantees delegated to its children. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+# Invariants
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+Observed pinned source `rust/crates/domains/security/src/classification/mod.rs:12` (`pub mod registry;`): Module root declares registry, migration, assignments and evidence child modules separately.
+
+Reconciliation rule: Public metadata view must keep registry definitions, assigned descriptors and comparison records as independent types and source editions.
+
+# Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/classification/mod.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+# Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Pin provider/config selection and registration ordering; reject ambiguity before exposing the composition.
+
+# Resource safety
+
+Bound dependency setup and startup cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+# Serialization
+
+Expose delegated versioned types; do not create a second serialization authority.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic label L appears in three record types; archive listing returns three distinct typed records rather than presenting one permission record.
+
+Check module exposure, missing/ambiguous dependency refusal, and supported provider composition. Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+---
+
+## F1130 · rust/crates/domains/security/src/classification/mod.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/mod.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/mod.rs.md)
+
+Source Git blob: 754076d8ec1b4846c3b017157a7e63a0b2fc8127. Companion SHA-256: 4ff0ac9efadd2bb313527ec055b4e0dbcb2edd63b2e71d85f967e2d20505fcce.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: module or composition root. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [mod assignments, L4](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/mod.rs#L4)
+- [mod clearance, L5](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/mod.rs#L5)
+- [mod compartments, L6](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/classification/mod.rs#L6)
+
+### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

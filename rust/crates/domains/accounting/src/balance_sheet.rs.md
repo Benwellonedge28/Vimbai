@@ -19,3 +19,52 @@ PositionCutInconsistent blocks certification. Distinguish operation failure from
 ## Acceptance fixture TRUST7-035-A1
 
 Assets at revision A and liabilities at later B cannot form certified statement. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Scope legacy tolerance separately
+
+### Ownership
+
+This file owns Exact classified financial position projection.
+
+### Does not own
+
+This file does not own Posting differences.
+
+### Invariants
+
+Legacy cent tolerance is not backend acceptance of exact identities nor permission to fill a difference.
+
+### Integration
+
+~~~text
+Independent covered positions
+   ↓
+Scope legacy tolerance separately
+   ↓
+Authorized readers
+~~~
+
+### Scalability
+
+Page by classification and account.
+
+### Determinism
+
+Pin period cut and exact profile.
+
+### Resource safety
+
+No inferred equity plug.
+
+### Errors
+
+UnexplainedDifference, CoverageIncomplete.
+
+### Serialization
+
+Exact group totals and owner refs.
+
+### Testing
+
+**Proposed; NotRun.** Same totals with mismatched account IDs fail qualification.

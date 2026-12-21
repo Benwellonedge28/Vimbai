@@ -18,3 +18,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Missing named serial prevents complete package, even if count equals expected.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../../INVENTORY-DESIGN.md) line 3889. Pinned inventory master lists docs/architecture/packing-model.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Distinguish scan from proof of contained quantities, close only when qualified count and carrier-acceptance evidence agree.
+
+Proposed acceptance (NotRun): Five notebook packs are listed but packing receipt covers four; retain incomplete packaging evidence.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns sealed manifests and package lineage.
+
+#### Does not own
+
+This file does not own effects or source facts outside its lane; no observation alone confirms title, payment or accounting.
+
+#### Invariants
+
+Revision 61 source observation at 2187ba166dcc (blob 78efbda35f0d3aac0929f69f89574fa5acf93775): The pinned Inventory architecture names packing-model separately.
+Proposed qualified behavior: Distinguish scan from proof of contained quantities, close only when qualified count and carrier-acceptance evidence agree.
+
+#### Integration
+
+```text
+authorized scoped stock and receipt evidence
+   ↓
+sealed manifests and package lineage
+   ↓
+qualified movement, custody or reporting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified stock positions or history. Apply explicit budgets and never silently truncate.
+
+#### Determinism
+
+Pin stable identity, version, eligibility, units and ordering.
+
+#### Resource safety
+
+Use Safe Rust, exact checked quantities, bounded reads and scoped cancellation.
+
+#### Errors
+
+Distinguish invalid, incomplete, unauthorized, conflict and unknown outcome.
+
+#### Serialization
+
+Encode scoped item/location/owner and source identity, exact units and cut; keep physical, commercial and financial effect classes distinct.
+
+#### Testing
+
+Proposed acceptance IDs STX03, STX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

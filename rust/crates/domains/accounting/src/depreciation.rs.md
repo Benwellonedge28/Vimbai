@@ -19,3 +19,52 @@ DepreciationAssetRevisionStale blocks eligibility. Distinguish operation failure
 ## Acceptance fixture TRUST7-041-A1
 
 Disposed asset and stale in-service assumptions cannot support new proposed charge. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Post only a qualified source asset-month charge
+
+### Ownership
+
+This file owns Depreciation posting intent.
+
+### Does not own
+
+This file does not own Calculating wear or editing asset register.
+
+### Invariants
+
+Asset register supplies charge; original asset/month identity resolves one posting, not duplicate charge.
+
+### Integration
+
+~~~text
+Verified asset register row
+   ↓
+Post only a qualified source asset-month charge
+   ↓
+Ledger and asset reporting
+~~~
+
+### Scalability
+
+Process scoped asset-month sets.
+
+### Determinism
+
+Pin original charge and period.
+
+### Resource safety
+
+No fresh operation on timeout.
+
+### Errors
+
+MissingCharge, OutcomeUnknown.
+
+### Serialization
+
+Asset, month, source and journal IDs.
+
+### Testing
+
+**Proposed; NotRun.** Lost reply for approved USD30 charge cannot produce second journal.

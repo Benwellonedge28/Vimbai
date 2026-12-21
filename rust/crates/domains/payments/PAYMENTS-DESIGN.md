@@ -3096,3 +3096,86 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 045 implementation handoff reconciliation.** Treat recorded tender, drawer count, refund observation and external settlement as distinct. Count or linked return alone never sends funds. No cash custody or movement is authorized by day close. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 113 reconciliation.** Retain non-custodial POS observation and compatibility sync without inferring transfer, stock or ledger effects. See [depth review](../../../../review/BATCH-113-SALE-STOCK-RECEIVABLES-PACKET.md).
+
+
+---
+
+## Candidate 107: source-anchored implementation readiness
+
+# Ownership
+
+This file owns payment observations and allocation scope.
+
+# Does not own
+
+This file does not own independent stock, settlement or ledger effects outside its declared authority.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/payments/src/lib.rs:11` (`pub mod pos;`): Payments root currently declares POS handling as a distinct source module.
+
+Revision 57 source observation at 2187ba166dcc (blob dfd443ee16a8e099bb1393f2ad7d92c378b8732c): Payments includes POS plus separate architecture for refunds, disputes and settlements.
+
+Proposed qualified behavior: Record externally sourced evidence with revision; no funds custody, payment initiation or automatic assumption that a charge, refund or posting happened.
+
+Revision 47 source observation at 2187ba166dcc (blob dfd443ee16a8e099bb1393f2ad7d92c378b8732c): Payments contains POS compatibility, not proof of provider settlement.
+Proposed protected behavior: Handle external observation, invoice allocation, clearing and posting independently with distinct stable keys.
+
+Reconciliation rule: Master design must separate current POS observation source behavior and proposed Payments contracts, and retain independently sourced settlement and ledger ownership.
+
+# Integration
+
+```text
+authorized commerce evidence and original operation
+   ↓
+payment observations and allocation scope
+   ↓
+qualified operations and accounting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible documents, parties or stock movements. Apply explicit bounded work budgets.
+
+# Determinism
+
+Freeze policy, source cut and exact ordering.
+
+# Resource safety
+
+Use bounded Safe Rust; never hold store locks during external I/O.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic taking record P is present in current POS but future settlement contract S remains design-only; implementation view reports source-backed P and S NotRun.
+
+Proposed acceptance IDs IRX08, IRX15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OS07, OS09, OS10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+### Revision 81: Non-custodial payment evidence, fee reconciliation and refunds
+
+**Status:** proposed; SP81 acceptance cases NotRun. POS sync is a transport/ingestion status only. No source routes or provider calls change in this handoff.
+
+- Establish immutable observations with independent source/provider identity, canonical Book/participant relation, exact original currency and amount, direction, digest and source cut. Equivalent replay returns original observation; conflicting same-key data remain quarantined and do not qualify another application. Scope-gate evidence preview and exports with minimal disclosures.
+- Provider USD 100 gross and USD 3 witnessed fee reconciles to independent USD 97 bank net only if relationship IDs and full coverage also match. Track terminal sync, provider evidence, bank settlement, open item applications, stock and ledger independently. Never treat coincidentally equal totals or transport receipts as evidence of effect.
+- Refunds record external observations and tentative internal requests only. Effective capacity accounts for prior confirmed refunds and unresolved claims. An unknown outcome keeps the reservation until original operation resolves; a proven no-effect outcome may release capacity. Provider confirmation does not mutate Receivables, Payables or the ledger by itself. When an application is reversed, refer to its exact original namespace and amount rather than treating the event as a new unlinked payment. Test concurrent application and restart against a transactional capability before qualified writes.
+
+## Rev158: Payments file-level implementation readiness
+
+The pinned map contains 1,062 Rust paths. This overlay adds the remaining 996 colocated contracts and preserves original source and design content. [Acceptance and compatibility](PAYMENTS-ACCEPTANCE-158.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

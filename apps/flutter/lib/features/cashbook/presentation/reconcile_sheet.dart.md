@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Distinguish invalid or blank statement amount from a valid explicit zero and keep local input apart from confirmed owner reconciliation.
+
+## Proposed acceptance (NotRun)
+
+Enter invalid text and verify zero reconcile calls, then submit explicit zero and inspect the exact amount argument to fake owner; a failed call does not return a completed reconciliation.

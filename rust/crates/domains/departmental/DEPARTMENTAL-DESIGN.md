@@ -4348,3 +4348,147 @@ The proposed `domains/departmental/` crate is justified by its distinct operatio
 However, the complete repository discovery required by `AGENTS.md` has not yet been completed. This document must consequently remain a proposed design until the remaining source, contracts, architectural decisions and consumers have been reconciled.
 
 The directory structure, package name, interfaces, events and 100 invariants above are proposed engineering requirements, not claims of existing implementation or established D4 readiness.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [DEPARTMENTAL-DESIGN.md](DEPARTMENTAL-DESIGN.md) line 364. The owner-local tree identifies the canonical master; its pinned narrative distinguishes department hierarchy and independently versioned reporting relationships; prior archive coverage totals are historical, not completion evidence.
+
+Required invariant: An administrative display-name change shall preserve department identity and previous reporting descriptions; two same-named departments shall not collapse into a shared record, and descriptions do not establish authority or financial effects.
+
+Proposed acceptance (NotRun): Construct synthetic Department-A revision 1 with label North and revision 2 label West, followed by Department-B revision 1 label West. Expect two independent identities and unchanged historical label North for Department-A revision 1; no staffing decision or posting is generated.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns department hierarchy and allocation scope.
+
+#### Does not own
+
+This file does not own identity authentication, access grants, external payments or authoritative posting.
+
+#### Invariants
+
+Revision 59 source observation at 2187ba166dcc (blob 4f96136da4eea0c107f31b6646a71d3ad2ab4791): The master has hierarchy, membership and allocation designs, but the directory has no crate manifest.
+
+Proposed qualified behavior: Give Payroll a versioned department reference and approved allocation, never retroactively change workforce history or establish permission from reporting membership.
+
+Revision 38 source observation at 2187ba166dcc (blob 4f96136da4eea0c107f31b6646a71d3ad2ab4791): Dedicated directory is design-only; departmental operations currently live in Accounting.
+Proposed protected behavior: Use stable DepartmentId and versioned parent and cost-center mappings. Reject cycles; department creation only suggests a chart mapping.
+
+#### Integration
+
+```text
+authorized workforce and department evidence
+   ↓
+scoped administration and qualification
+   ↓
+Payroll, Costing and Accounting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible personnel, departments or revisions. Use explicit memory and work budgets.
+
+#### Determinism
+
+Freeze effective and recorded cuts, units, source versions and stable ordering.
+
+#### Resource safety
+
+Use bounded native Safe Rust concurrency and no external waits under write locks.
+
+#### Errors
+
+Distinguish unknown effect, stale revision, conflicting operation key, incomplete evidence and refusal.
+
+#### Serialization
+
+Encode versioned worker and employment identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Versioned scoped IDs and effective/revision cuts. Preserve exact decimal strings with their currency or time unit, and explicit missing and withheld states where applicable.
+
+#### Testing
+
+Proposed acceptance IDs WFX08, WFX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs WF02, WF05, WF06, WF07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+---
+
+## Revision 38: effective departments and cost allocations
+
+**Update.** DepartmentId is permanent; version parent, display code and relationship to an authorized Accounting chart independently. Compare expected version and validate parent graph for same scope and cycles at the proposed effective cut. Append the change and durable receipt atomically; rename never deletes the identity or reproduces the chart. Historical reads pin effective and recorded cuts. Missing ancestor means incomplete rather than silently complete.
+
+**Allocate.** Freeze pool revision, exact currency amount, rule version, eligible departments and independently sourced nonnegative same-unit weights. Intersect explicit include set with active eligible destinations; absent allows any eligible, explicit empty allows none, exclusions win. Unknown input blocks qualification. All-zero base leaves the pool open. For positive base, compute exact shares, floor to approved currency quantum and assign residual units by descending exact remainder then ascending stable ID. Sum equals target quantized pool; permutation yields identical output. Reject input that cannot be legally quantized rather than silently rounding; corrections use linked approval instead of negative ordinary pool amounts.
+
+**Release and compatibility.** Preserve existing response shapes, retain allocation editions and original IDs, and never map legacy equal-share outputs to independently verified headcount. Recompute under authorized evidence, show differences and block cutover on unresolved mapping. Rerun creates immutable edition and an optional separately approved linked adjustment; cannot delete historical results. Bill approval emits candidate, never implies durable journal. Verify owner receipt by original effect ID before exposing Posted. Use bounded Safe Rust work and require atomic storage capability. WF05–WF09 and WF11 remain proposed acceptance tests.
+
+
+### Revision 84: Identity-preserving department changes and qualified allocation
+
+**Status:** planned; HD84 acceptance cases NotRun. Departmental is design-only; existing departmental handlers remain in Accounting.
+
+- Separate canonical identity from display code, name, placement and responsibilities. Rename under expected revision while retaining stable ID, prior aliases and historical evidence. Reparent a scoped entire affected subtree only after acyclicity, parent eligibility and overlap validation; fail without mutation if parent is descendant. Distinguish omitted field from explicit clear. Membership commitments do not constitute Book access, accounting transfers or work performed.
+- Pin cost pool, owner, currency, factor definition, measurement cut, version, beneficiary population and exact native evidence. Observed 3:1 headcounts allocate USD 120 as 90/30; suppress equal-share fallback unless explicitly authorized and disclosed. Verified zero denominator, missing inputs and qualified actual input are separate outcomes. Keep responsibility allocations exact, conserve native amount and define deterministic residual assignment. Compute through Costing; separately qualify approval, application and committed journal.
+- Commit each durable effect/reservable capacity and outcome with original operation under capability-tested version fences; if owners act independently use recoverable intent/receipt links and don't report full success while any material result is unknown. A legacy approved bill or generated journal is not posted. Restructures preserve predecessor identity/remittance, reconcile aliases, personnel and budget obligations, and publish successor mappings separately. Verify identity relationships via staged migration, not just aggregate values. Reporting requires scoped access to supporting payroll or candidate evidence.
+
+#### Ownership
+
+This section owns the Rev134 Departmental department structures, lifecycle, dated authority, responsibility centres, financial dimensions and budget coordination design extension.
+
+#### Does not own
+
+This extension does not own live vehicle control, authoritative operating permissions, funds custody or accounting.
+
+#### Invariants
+
+This revision adds 375 contracts beside planned Rust paths and one acceptance specification. 616 of 1093 checked planned Departmental Rust paths remain without a companion or tracked implementation. Original design and existing companions remain byte-preserved.
+
+#### Integration
+
+```text
+pinned Departmental operating plan and qualified evidence
+   ↓
+Rev134 Departmental design and acceptance
+   ↓
+implementers
+```
+
+#### Scalability
+
+No semantic limit is imposed on valid records; use scoped and bounded work budgets instead.
+
+#### Determinism
+
+Use immutable editions, explicit civil time resolution and qualified outcome receipts.
+
+#### Resource safety
+
+Use safe Rust; no runtime modules or workflow changes are part of this archive.
+
+#### Errors
+
+Separate candidate, authorization, commitment, execution and financial evidence; retries cannot invent outcomes.
+
+#### Serialization
+
+Use versioned typed IDs, time, units, receipt kind and precision. Do not alter existing wire formats.
+
+#### Testing
+
+See [DEPARTMENTAL-STRUCTURE-AND-AUTHORITY-ACCEPTANCE-134.md](DEPARTMENTAL-STRUCTURE-AND-AUTHORITY-ACCEPTANCE-134.md) for eight proposed unrun cases.
+
+## Rev135: departmental services, resources and performance
+
+See [acceptance and compatibility contracts](DEPARTMENTAL-SERVICE-RESOURCE-ACCEPTANCE-135.md). This additive design pass covers 403 planned files and does not implement or replace the pinned legacy Accounting behavior. New runtime cases are NotRun.
+
+## Rev136: Departmental authority, compatibility and validation
+
+[Acceptance and implementation gates](DEPARTMENTAL-AUTHORITY-COMPATIBILITY-ACCEPTANCE-136.md): 566 remaining parsed Rust targets now have companion designs. This does not change code, approve owner policy or complete runtime acceptance.

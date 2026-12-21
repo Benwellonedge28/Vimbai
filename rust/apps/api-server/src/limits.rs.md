@@ -37,3 +37,52 @@ Unparseable limit with a held queue causes no qualified dispatch; possible owner
 
 - B109-03-A: Synthetic full queue refuses with no business start.
 - B109-03-B: Mutation times out after start; client resolves original effect identity and performs no duplicate.
+
+
+## API admission deadlines and per-operation interruption outcomes
+
+### Ownership
+
+This file owns request resource admission and accurate interruption reporting.
+
+### Does not own
+
+This file does not own owner effect rollback or replacing per-item business outcomes with transport status.
+
+### Invariants
+
+Legacy middleware caps in-flight work and deadlines. A qualified administrative batch exposes each admitted item's independent result: no admission, durable applied, terminal denied or unknown after possible submit. Timeout must not be presented as reversal or blanket success. Resume only unresolved items through original owner inquiry.
+
+### Integration
+
+~~~text
+Scoped administrative work and durable operation states
+   ↓
+API admission deadlines and per-operation interruption outcomes
+   ↓
+API clients and reconciliation views
+~~~
+
+### Scalability
+
+Use bounded admission queues and per-scope fair budgets; release claim at cancellation without changing owner state.
+
+### Determinism
+
+Track original batch and item operation IDs plus order and decided cutoff.
+
+### Resource safety
+
+Prevent an abandoned client from causing repeated effects and protect denied item content.
+
+### Errors
+
+AdmissionRefused, DeadlineExceededBeforeSubmit, EffectUnknown.
+
+### Serialization
+
+Batch and item IDs, typed admission/effect states, safe reason and receipt references.
+
+### Testing
+
+**Proposed; NotRun.** Three requests give one applied, one denied and one response lost. Preserve all three statuses and look up only the unresolved result; do not automatically reapply.

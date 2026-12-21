@@ -1,0 +1,47 @@
+<!-- Internationalisation immutable snapshot contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns **immutable snapshot** for `internationalisation/performance`. Planned target `src/performance/immutable_snapshot.rs` appears in the pinned design at source line 2036; no existing source is replaced.
+
+# Does not own
+
+This file does not own canonical Money, currency or unit definitions, jurisdiction, authentication, business records or posting; no policy approval, external dispatch, physical control, or financial effect.
+
+# Invariants
+
+Measure the named profile or operation with pinned input, explicit budgets and repeatable isolated readers; no unreported truncation or mutation. Pin immutable snapshot before lookup and replay; a missing version cannot silently resolve to the newest edition.
+
+# Integration
+
+~~~text
+governed datasets and repeatable fixtures
+   ↓
+Internationalisation immutable snapshot contract
+   ↓
+historical and offline presentation readers
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid immutable snapshot inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by immutable provider snapshot and ordered source references. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: validate bounded datasets before activation; isolate readers without requiring live network. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `DatasetInvalid`, `VersionUnavailable`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `datasetId`, `snapshotId`, `sourceEdition`, `algorithmEdition`, `activationStatus`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+**Proposed; NotRun.** **Historical rendering (NotRun).** Concurrent readers retain their pinned editions during activation. A missing historical edition yields VersionUnavailable, and incomplete data never becomes ready. Verify the immutable snapshot result tracks its own scoped evidence; an unavailable owner result stays unresolved.

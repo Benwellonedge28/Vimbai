@@ -37,3 +37,52 @@ Fault under supported profile yields old coherent or verified new coherent state
 
 - B110-02-A: Busy checkpoint produces no published candidate.
 - B110-02-B: Archived fixture reopens without sidecars and all expected exact account and journal line identities remain.
+
+
+## SQLite standalone recovery and independent reopen
+
+### Ownership
+
+This file owns SQLite recovery qualification and required WAL context.
+
+### Does not own
+
+This file does not own promoting device write authority or certifying other providers.
+
+### Invariants
+
+Legacy isolated finalization checks integrity, checkpoint busy result and change to DELETE journaling. Qualified publication additionally captures expected scoped terminal receipts and independently reopens the resulting standalone file. Missing required WAL context, still-pinned readers or a stale snapshot stops promotion; finalization is not writer activation.
+
+### Integration
+
+~~~text
+Isolated restored SQLite file and expected snapshot cut
+   ↓
+SQLite standalone recovery and independent reopen
+   ↓
+Recovery controller and authorized readers
+~~~
+
+### Scalability
+
+Keep workload isolated and bound checkpoint waits; blocked completion remains resumable.
+
+### Determinism
+
+Pin restored generation and last committed receipt before cursor restart or archive publication.
+
+### Resource safety
+
+Never run recovery finalization on the active user writer store, and preserve original backup artifacts.
+
+### Errors
+
+WalRequired, CheckpointBusy, ScopedReopenMismatch.
+
+### Serialization
+
+Database generation, journal mode, checkpoint completion, exact scoped reopened terminal receipt.
+
+### Testing
+
+**Proposed; NotRun.** Required committed data exists only in WAL. Do not publish the standalone file until checkpoint plus independent reopen verifies expected records.

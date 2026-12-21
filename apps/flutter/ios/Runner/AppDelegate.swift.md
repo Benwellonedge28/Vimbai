@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep Flutter app-boot delegation and plugin registration tied to the declared lifecycle entry point; source presence alone cannot demonstrate a running iOS shell.
+
+## Proposed acceptance (NotRun)
+
+Use a simulator fixture or instrumented delegate to record one registration at the supported entry point and delegation to superclass. A compile-only check does not satisfy the runtime assertion.

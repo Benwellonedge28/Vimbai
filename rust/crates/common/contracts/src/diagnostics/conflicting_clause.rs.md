@@ -1,0 +1,47 @@
+<!-- Contracts conflicting clause contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the conflicting clause contract in Common Contracts `diagnostics`. Planned Rust target: `src/diagnostics/conflicting_clause.rs`. See pinned Common Contracts design at source line 1350. This is not an implemented target at the pin.
+
+# Does not own
+
+This file does not own legal interpretation, contract execution or negotiations, identity authentication, access rights, Economic Event occurrence, Accounting recognition, Ledger posting or money movement. The dedicated Contracts domain remains the owner of its operational workflow; no policy approval, external dispatch, physical control, or financial effect.
+
+# Invariants
+
+Retain governing edition and conflict context. Preserve approved scope, exact term version and qualified evidence. A declared right or obligation does not prove acceptance, performance, payment or posted journal.
+
+# Integration
+
+~~~text
+Qualified structural/evidence findings
+   ↓
+Contracts conflicting clause contract
+   ↓
+Contract acceptance diagnostics
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid diagnostics records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin method and input version, scope and temporal basis. Order by pinned fixture/contract edition and stable diagnostic identity. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Use isolated expected results and bounded synthetic workloads; no live owner actions.
+
+# Errors
+
+Use typed FixtureInvalid / SemanticMismatch / CutoffUnknown / NotRun outcomes. Preserve original inputs and report error or qualified approximate results separately.
+
+# Serialization
+
+Version boundary fields `diagnostic_ref`, `scope`, `kind`, `severity`, `disposition`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+**Proposed; NotRun.** **Validation and workload comparisons (NotRun).** For seeded synthetics, compare serial and parallel native validation and whole/streamed sets against reference result with identical authoritative scopes. Track no-coverage, rejected, indeterminate and qualified states separately before measuring responsiveness. Baseline existing tests and runtime proposed cases use distinct evidence categories. Verify the conflicting clause result tracks its own scoped evidence; an unavailable owner result stays unresolved.

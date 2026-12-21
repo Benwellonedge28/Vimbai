@@ -1,0 +1,56 @@
+# Ownership
+
+This file owns the planned `src/scheduling/optimisation/mod.rs` responsibility in the [Projects design](../../../PROJECTS-DESIGN.md). Compare candidate schedules against named objective and hard constraints, with explicit infeasible or incomplete results.
+
+Design-only at the pinned repository revision.
+
+
+Exact planned placement: [pinned master](../../../PROJECTS-DESIGN.md) at source line 1091; this is a design contract, not a source implementation or execution assertion.
+
+# Does not own
+
+This file does not own financial meaning, cost calculation, procurement execution, contract amendment, user authorization, payroll, payment or journal posting. Keep existing domain ownership and qualify imported evidence.
+
+# Invariants
+
+Compare candidate schedules against named objective and hard constraints, with explicit infeasible or incomplete results. Accept the applicable `ScheduleRevision, CalendarRef, DependencyCut, ActivityCut, AssumptionRef` only under current authorized Book/project scope. Preserve stable source IDs and expected revision, treat missing evidence as pending, and record original outcome identity on any state-changing path. Operational status does not certify financial treatment.
+
+Reconciliation rule: Schedule comparison presents objective scores only for candidates evaluated under the same named constraint edition; infeasible candidates cannot win by numeric score alone. Explicit child contracts: `crashing_scenario.rs`, `fast_tracking_scenario.rs`, `objective.rs`, `resource_levelling.rs`, `resource_smoothing.rs`, `schedule_compression.rs`, `solution_validation.rs`.
+
+# Integration
+
+```text
+Approved activity, calendars, dependencies and resource cuts
+   ↓
+Projects scheduling/optimisation/mod
+   ↓
+Deterministic schedule candidate or infeasibility
+```
+
+Delegate storage and native orchestration to their owners. An accepted Project fact may become input to a qualified financial decision; Projects never posts that decision just by returning a status.
+
+# Scalability
+
+No semantic limit is imposed on projects, work packages or historical scope. Page or stream stable graph/evidence inputs under configured workload budgets. Incomplete or truncated work does not prove complete coverage.
+
+# Determinism
+
+Use pinned revisions, exact units, declared calendars and explicit stable tie-breaks. Preserve accepted history when candidate plans are recalculated; observed time and effective business time are separately supplied.
+
+# Resource safety
+
+Use safe Rust and bounded iteration and allocations. Preserve cancel/retry checkpoints and use original operation identity to resolve unknown effects; avoid any unscoped queries or background authorization.
+
+# Errors
+
+Distinguish `IncompleteEvidence, CalendarMismatch or NoFeasibleSchedule` and InvalidInput. Reject unsupported modes and unauthorized scopes before mutation. When a state change could have applied, do not send a second operation under a new ID.
+
+# Serialization
+
+Version relevant `ScheduleRevision, CalendarRef, DependencyCut, ActivityCut, AssumptionRef` with Common exact quantity/date/money, scoped typed IDs and explicit observation/acceptance states. Keep absent, explicit null and zero separate. Do not serialize external secrets or emit sensitive evidence beyond authorized references.
+
+# Testing
+
+File-specific acceptance (NotRun): Given office schedule A with score 2 but an unmet room constraint and B score 4 with all constraints met, show A infeasible and B eligible, without activating either.
+
+Use [PRJ112-08](../../../PROJECTS-DELIVERY-ACCEPTANCE-112.md#prj112-08) and focused positive/negative tests of the specific file rule: Compare candidate schedules against named objective and hard constraints, with explicit infeasible or incomplete results. Assert exact references, revisions, outcome stages and absence of unauthorized financial effects. New behavior is NotRun.

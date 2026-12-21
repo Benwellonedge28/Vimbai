@@ -41,3 +41,52 @@ Record exact input revisions and independently observed before/after owner state
 
 - B105-15-A: Actor admin in O1 and member in O2 retains both distinct states.
 - B105-15-B: Duplicate display slugs survive without union; competing ownership edges block target activation.
+
+
+## Organisation attachment with expected predecessor and recoverable result
+
+### Ownership
+
+This file owns authorised affiliation transition on the Tenancy side.
+
+### Does not own
+
+This file does not own transferring Book ownership, remapping grants or admitting accounting effects.
+
+### Invariants
+
+Legacy attach checks administrator and Book owner then changes organisation ID. Qualified attach verifies both decisions at one expected predecessor and does not overwrite another affiliation. Detach verifies the expected relationship and never creates new grants. Original operation lookup recovers an unknown response; competing changes cannot both win.
+
+### Integration
+
+~~~text
+Organisation administrator evidence and current Book owner consent
+   ↓
+Organisation attachment with expected predecessor and recoverable result
+   ↓
+Books affiliation history and in-scope readers
+~~~
+
+### Scalability
+
+Resumable per-Book transitions, preserving multi-tenant isolation across batch requests.
+
+### Determinism
+
+Pin previous and proposed organisation IDs, ownership revision and operation identity.
+
+### Resource safety
+
+Guard concurrent changes and keep state unchanged on unresolved source or approval.
+
+### Errors
+
+AffiliationConflict, StaleRevision, UnverifiedConsent.
+
+### Serialization
+
+Scoped Book and organisation IDs, old/new revision, authorization links and original receipt.
+
+### Testing
+
+**Proposed; NotRun.** Attach commits and reply drops; lookup yields one relationship. Concurrent attach to a different organisation cannot silently supersede it.

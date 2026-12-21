@@ -37,3 +37,52 @@ Equal label with different payload creates no overwrite of pinned original. Reco
 
 - B112-08-A: Eligible image bytes/file digest qualify custody while placeholder remains unverified.
 - B112-08-B: Supported extension without verified bytes cannot issue a qualified byte receipt.
+
+
+## Decoded document custody before admission
+
+### Ownership
+
+This file owns custody of exact complete document bytes and dedupe result.
+
+### Does not own
+
+This file does not own OCR, approval or releasing incomplete upload.
+
+### Invariants
+
+Legacy upload digests supplied base64 text. Qualified custody requires complete decoded bytes, exact scoped operation and declared media checks. Equivalent encodings of identical bytes are not a different custody effect. Incomplete range may be resumed, never published, and foreign-scope dedupe cannot disclose existence.
+
+### Integration
+
+~~~text
+Versioned authorized upload manifest and decoded bytes
+   ↓
+Decoded document custody before admission
+   ↓
+Document custody and capture intake
+~~~
+
+### Scalability
+
+Stream bounded decoding and independent readback of full bytes.
+
+### Determinism
+
+Pin original scope, operation and decoded artifact identity.
+
+### Resource safety
+
+Reject malformed ranges without exposing names or titles.
+
+### Errors
+
+BlobIncomplete, DecodeFailed, UnsupportedMedia, ContentConflict.
+
+### Serialization
+
+Operation/artifact IDs, encoded/decoded lengths, content evidence and status.
+
+### Testing
+
+**Proposed; NotRun.** Two thirds of upload remain staged; completed equivalent legal encoding in same scope resolves one active artifact.

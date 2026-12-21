@@ -37,3 +37,113 @@ Unapproved source expense cannot be reclassified by registering similarly named 
 
 - B114-22-A: Rights with zero book residual retain original contract reference.
 - B114-22-B: Termination needs independent evidence even after last schedule release.
+
+
+## Reconciled implementation contract: Recover saved intangible revision and missing entry
+
+### Ownership
+
+This file owns Recover saved intangible revision and missing entry as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+Pinned compatibility path updates asset balances before creating the amortization entry. A qualified read must preserve the old amount/history and reconcile the original asset revision and period before reporting a charge; never infer posting.
+
+### Integration
+
+~~~text
+Assets owner evidence
+   ↓
+Recover saved intangible revision and missing entry
+   ↓
+Recover saved intangible revision and missing entry consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** A fictional USD10 charge updates the asset but the entry fails. A later read describes PendingEntry with the original operation; replay must not advance the balance a second time. No Ledger Services receipt means not posted.
+
+
+## Canonical flat-root reconciliation (NotRun)
+
+Pinned owner design: [ASSETS-DESIGN.md](../ASSETS-DESIGN.md) line 450.
+
+The current flat module remains canonical. Keep software, patent and other category descriptors separate from the underlying right evidence and never infer legal or financial recognition from a category tag.
+
+Complete direct planned children (documentation only): `recognition.rs`, `identifiable_rights.rs`, `software.rs`, `patents.rs`, `licences.rs`, `copyrights.rs`, `research.rs`, `development.rs`, `useful_life.rs`, `derecognition.rs`. No nested Rust root is added.
+
+Proposed acceptance (NotRun): Create two inert descriptors Intangible-A class software and Intangible-B class patent with the same display label Demo; omit right-evidence references. Expect two separate IDs and class descriptors while underlying rights and recognition remain unconfirmed.
+
+### Original planned module requirements (future, NotRun)
+
+#### Ownership
+
+This file owns the intangible assets module surface contract for Assets `intangible_assets`. The planned target `src/intangible_assets/mod.rs` appears in the [pinned master](../ASSETS-DESIGN.md) at source line 450.
+
+#### Does not own
+
+This file does not own Inventory movements, biological processes, equipment control, payment execution, Accounting recognition or ledger posting.
+
+#### Invariants
+
+Class, physical custody, economic ownership and recording scope are distinct. Use stable IDs and sourced classification; a reference or possession alone does not establish title. Expose the mapped local interfaces: `copyrights.rs`, `derecognition.rs`, `development.rs`, `identifiable_rights.rs`, `licences.rs`, `patents.rs`, `recognition.rs`, `research.rs`, `software.rs`, `useful_life.rs`. Importing the module commits nothing and changes no authority. Keep the [existing flat module](intangible_assets.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+#### Integration
+
+```text
+authorized asset purchase or ownership evidence
+   ↓
+intangible assets module surface
+   ↓
+asset register and measurement intake
+```
+
+Preserve original scoped source and exact evidence; proposed, registered, measured, recognized, settled, and independently posted are distinct.
+
+#### Scalability
+
+No semantic limit is imposed on eligible intangible assets module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+#### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+#### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+#### Errors
+
+Return `OwnershipUnverified`, `ClassUnsupported`, `ScopeMismatch`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+#### Serialization
+
+Version `asset_id`, `component_id`, `ownership_ref`, `class_edition`, `use_start`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+#### Testing
+
+Apply [A01](../ASSETS-ACCEPTANCE-171.md#a01) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

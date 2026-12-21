@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Match the generator-declared plugin registration signature to the regular Flutter registry type used by the native host.
+
+## Proposed acceptance (NotRun)
+
+Compile the native fixture with the generated header and the matching implementation; missing registry type or unresolved declaration is a build issue, not a runtime permission result.

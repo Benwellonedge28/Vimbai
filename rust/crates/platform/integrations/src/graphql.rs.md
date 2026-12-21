@@ -37,3 +37,52 @@ Unknown currency pair has no quoted rate, and no missing owner receipt is called
 
 - B112-14-A: Changing legacy filters may retain sample, but identified as LegacySample.
 - B112-14-B: Unknown qualified currency pair yields no conversion or mutation.
+
+
+## Qualified GraphQL fields and owner confirmation
+
+### Ownership
+
+This file owns field-level schema, scoped validation and qualification of projected results.
+
+### Does not own
+
+This file does not own modeling Ledger effects or invoking providers without operator intent and authority.
+
+### Invariants
+
+Legacy graphql_request parses and projects built-in responses. Qualified field dispatch requires an approved contract edition, the exact root operation and scoped field authorization. A successful local GraphQL shape or HTTP status cannot certify owner effects. Mixed-field errors preserve authorized siblings and must not expose denied field IDs or synthetic fixture values as live facts.
+
+### Integration
+
+~~~text
+Approved schema/operation and qualified owner adapter response
+   ↓
+Qualified GraphQL fields and owner confirmation
+   ↓
+Integration callers and conformance tests
+~~~
+
+### Scalability
+
+Use variable schema validation and per-query resource limits; paginate approved result sets without silent truncation.
+
+### Determinism
+
+Pin normalized approved operation and variables, schema edition, owner receipt and applicable scope.
+
+### Resource safety
+
+Use safe Rust and never dispatch unknown operations; mask protected field existence from unauthorised callers.
+
+### Errors
+
+SchemaEditionUnsupported, OwnerNotConfirmed, FieldScopeDenied.
+
+### Serialization
+
+Schema and operation revision, typed field path/error category plus qualified receipt references where available.
+
+### Testing
+
+**Proposed; NotRun.** Canned journal-created success with no Ledger Services receipt returns unverified, not posted. An allowed sibling still renders, while a denied field reveals no record identity.

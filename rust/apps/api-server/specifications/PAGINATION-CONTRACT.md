@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Revoked continuation yields zero rows and no newer snapshot.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+If a stable snapshot is no longer resumable, return explicit restart-required status and no rows; never continue using a replacement snapshot under the prior cursor even if its first key happens to match.
+
+## Proposed acceptance (NotRun)
+
+First page returns A,B from S1. Drop S1 and create S2 containing same leading items plus C. S1 continuation returns no items, explicit restart, and no S2 cursor; new request explicitly starts S2.

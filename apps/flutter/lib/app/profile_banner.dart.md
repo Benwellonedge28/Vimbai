@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The banner projects the actual list of unavailable named features from a supplied machine profile; it cannot claim entitlement or owner readiness from absence of a banner.
+
+## Proposed acceptance (NotRun)
+
+Supply two labeled features under a core profile omitting one, and assert singular unavailable wording for that label. Add the missing prefix and assert the banner hides itself without issuing a request.

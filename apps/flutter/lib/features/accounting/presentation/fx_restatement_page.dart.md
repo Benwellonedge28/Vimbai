@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The pinned page calls restate separately for each selected currency after accepting user-supplied closing rates. The upgraded page must freeze the selected Book, date, currency and rate at submission and expose each result independently rather than imply an atomic multi-currency success. A late result from an old Book may not update the active Book's page.
+
+## Proposed acceptance (NotRun)
+
+Submit EUR and GBP valuation requests with exact typed rates; simulate verified EUR result and GBP closed-period refusal. Assert two separate outcome entries, no all-succeeded message and no replay of EUR when handling the GBP error. Repeat with a pending B1 response, switch to B2, and assert it cannot append to B2's outcome list.

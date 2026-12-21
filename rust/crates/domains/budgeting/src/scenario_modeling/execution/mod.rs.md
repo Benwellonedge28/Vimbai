@@ -1,0 +1,47 @@
+<!-- Src Scenario Modeling Execution interface composition; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the own-module composition and compatible declared child surfaces `cycle_detection.rs`, `dependency_graph.rs`, `deterministic_execution.rs`, `execution_trace.rs`, `incremental_execution.rs`, `model_execution.rs`. The pinned owner design declares `src/scenario_modeling/execution/mod.rs` at line 1937.
+
+# Does not own
+
+This file does not own transferring child responsibility, replacing owner results or causing a write on import.
+
+# Invariants
+
+Delegate reusable math to Calculations/Statistics/Actuarial. Do not run arbitrary executable expressions. Preserve scenario edition, uncertainty and freeze as-of cutoff; no future data in backtests or fabricated confidence. Plans and forecasts never become actuals. Expose declared child interfaces: `cycle_detection.rs`, `dependency_graph.rs`, `deterministic_execution.rs`, `execution_trace.rs`, `incremental_execution.rs`, `model_execution.rs`. Importing them does not authorize a mutation. Verify the declared composition of these previously qualified child contracts: `cycle_detection.rs`, `dependency_graph.rs`, `deterministic_execution.rs`, `execution_trace.rs`, `incremental_execution.rs`, `model_execution.rs`. The containing module does not absorb or silently grant a sibling role.
+
+# Integration
+
+~~~text
+approved scenario inputs and pure calculation owners
+   ↓
+Src Scenario Modeling Execution interface composition
+   ↓
+budget projections and decision review
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible scenario modeling / execution module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `Infeasible`, `CycleDetected`, `IntervalUnavailable`, `UnqualifiedActual`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `ScenarioId`, `InputSnapshot`, `AssumptionEdition`, `ModelEdition`, `Cutoff`, `Interval`, `ResultKind`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** NotRun. A fixed-budget forecast is USD 100 with no confidence evidence. Report point estimate and IntervalUnavailable, not ±10%. Reject a cyclic scenario plan before evaluating any node. For this module, compare closure over `cycle_detection.rs`, `dependency_graph.rs`, `deterministic_execution.rs`, `execution_trace.rs`, `incremental_execution.rs`, `model_execution.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.

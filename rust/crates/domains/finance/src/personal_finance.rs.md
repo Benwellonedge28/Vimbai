@@ -19,3 +19,52 @@ PersonalFinanceCoverageIncomplete retains unknown inputs. Distinguish operation 
 ## Acceptance fixture TRUST9-057-A1
 
 Stale liability feed cannot make household appear debt-free. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Personal finance
+
+### Ownership
+
+This file owns Personal finance evidence projection and qualification only.
+
+### Does not own
+
+This file does not own Financing execution, trades, movement, legal rulings, external submission, access grants, or changing independent sources.
+
+### Invariants
+
+List authorized recurring records as planned occurrences, not completed receipt. USD50 expected against USD60 verified uncommitted cannot display as USD110 available.
+
+### Integration
+
+~~~text
+Scoped plan and qualified source assumptions
+   ↓
+Personal finance
+   ↓
+Authorized evidence, historical review, reconciliation and advisory consumers
+~~~
+
+### Scalability
+
+Page by stable scoped original keys and a qualified cutoff; expose incomplete coverage independent of measure.
+
+### Determinism
+
+Keep original identities, evidence roles, owner revisions, exact quantities and effective/recorded scope distinct.
+
+### Resource safety
+
+Safe Rust only; use bounded work and retained evidence; honor cancellation without any inferred business effects.
+
+### Errors
+
+ScopeMismatch, EvidenceIncomplete, VersionConflict, UnsupportedEdition or NotEvaluated.
+
+### Serialization
+
+Serialize versioned source references, scope and exact typed units; unknown, withheld, zero and unusable remain distinguishable.
+
+### Testing
+
+**Proposed; NotRun.** USD100 verified, USD40 already committed and USD50 forecast income yields USD60 verified uncommitted, not USD110. Additional module case: Replay unchanged list_recurring response at original scoped cut and compare strengthened qualification independently. Put USD50 forecast beside USD100 verified and USD40 committed; verify USD60 current eligible and conditional evidence separate. Expected: List authorized recurring records as planned occurrences, not completed receipt. USD50 expected against USD60 verified uncommitted cannot display as USD110 available.

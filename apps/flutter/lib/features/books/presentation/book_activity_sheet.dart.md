@@ -31,3 +31,52 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-15-A: Authorized event and absent label retains opaque actor ref
 - B107-15-B: Revoked access restricts cached activity without asserting that none ever existed
+
+
+## Reconciled implementation contract: Book activity snapshots preserve absent actor and missing coverage
+
+### Ownership
+
+This file owns Own the local Flutter book activity snapshots preserve absent actor and missing coverage boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The existing view shows an empty-state only after loading finishes without error and uses Somebody for an empty actor label. A display fallback is neither identity verification nor evidence that every activity page was read.
+
+### Integration
+
+~~~text
+Synthetic local activity rows with opaque subject references and pinned scope
+   ↓
+Book activity snapshots preserve absent actor and missing coverage
+   ↓
+Read-only activity sheet
+~~~
+
+### Scalability
+
+Bound visible history and flag missing pages instead of turning them into no activity.
+
+### Determinism
+
+Keep original Book and activity date cut; a display actor label cannot become a stable ID.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Retain current activity status and fallback labels; actor identifier and coverage remain independent.
+
+### Testing
+
+**Proposed; NotRun.** Render filtered empty-prefix and complete-empty fixtures separately, then show one row with absent actor label and an opaque reference without inferring identity.

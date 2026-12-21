@@ -31,3 +31,52 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-20-A: Complete posted 100+30−20=110 round-trips exactly
 - B107-20-B: Absent cash-book total leaves agreement unavailable
+
+
+## Reconciled implementation contract: Cash movement activity versus a net zero
+
+### Ownership
+
+This file owns Own the local Flutter cash movement activity versus a net zero boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+MovementVerdict uses zero net plus non-zero section net to distinguish stoodStill from nothingMoved. Offset within one section can yield zero section net despite activity. The qualified history must preserve gross observation or coverage before saying nothing moved.
+
+### Integration
+
+~~~text
+Synthetic signed cash observations and same-cut sections
+   ↓
+Cash movement activity versus a net zero
+   ↓
+Read-only cash flow statement
+~~~
+
+### Scalability
+
+Track bounded gross-observation coverage independently from net sections.
+
+### Determinism
+
+Compare exact signed amounts and pinned period; zero net never supplies input coverage.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Retain exact opening, closing, section nets and legacy verdict; independent activity or missing status belongs in a qualified view.
+
+### Testing
+
+**Proposed; NotRun.** In one section record exact 10 in and 10 out; net remains zero but show observed movement. With missing observations, show unknown rather than no movement.

@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-03-A: Malformed health leaves legacy menus and Unknown protected execution
 - B107-03-B: Known Core profile qualifies only its declared supported operations
+
+
+## Implementation upgrade
+
+Keep the compatibility everything-default for incomplete health metadata distinct from verified specific capabilities. The compatibility default does not prove service readiness.
+
+## Proposed acceptance (NotRun)
+
+Decode a versioned core health body listing one service prefix and show refusal for an omitted feature; decoding absent data can yield the existing everything fallback but must not qualify a readiness assertion.

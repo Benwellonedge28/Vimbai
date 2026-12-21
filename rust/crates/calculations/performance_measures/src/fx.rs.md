@@ -27,3 +27,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../rev
 
 - B103-10-A: Two dates queried against unchanged pinned static RATES do not certify either date; preserve legacy output surface.
 - B103-10-B: A qualified EUR result for USD 10.00 with authorized directed rate 0.82 is exactly EUR 8.20, without a posting or settlement receipt.
+
+
+## Fx legacy behavior and qualified evidence
+
+### Ownership
+
+This file owns the fx interface compatibility and its qualified result evidence in this module. The pinned source anchor is `rust/crates/calculations/performance_measures/src/fx.rs`, line 26. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other crates’ authoritative state, external execution or universal rollout approval.
+
+### Invariants
+
+Preserve pinned observable compatibility. rate_of uses embedded quote units per USD; convert uses to/from ratios and caller-supplied date behavior; hedge substitutes spot when forward_rate is zero. Keep provenance and qualified result state explicit.
+
+### Integration
+
+~~~text
+Scoped owner inputs and pinned module behavior
+   ↓
+Fx legacy behavior and qualified evidence
+   ↓
+Fx result reader and synthetic compatibility harness
+~~~
+
+### Scalability
+
+No semantic limit is imposed on scoped rows. Return capacity or incomplete state rather than silently truncate.
+
+### Determinism
+
+Freeze input edition, identity, applicable units and deterministic ordering at the owner boundary.
+
+### Resource safety
+
+Use safe Rust and bounded work; preserve prior authoritative records on error, stop or unavailable dependencies.
+
+### Errors
+
+Distinguish missing evidence, incompatible inputs, incomplete coverage and dependency unavailable.
+
+### Serialization
+
+Retain the current wire shape for compatibility; keep qualification and provenance explicit and distinguish missing from verified zero.
+
+### Testing
+
+**Proposed; NotRun.** Same-currency ratio 1, unsupported currency error, inverse displayed rates and omitted-forward hedge fallback all qualified separately. Verify legacy compatibility separately and do not report an effect absent owner evidence.

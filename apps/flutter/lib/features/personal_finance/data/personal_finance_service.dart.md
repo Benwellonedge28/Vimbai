@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Treat portfolio and recurring synchronization as read outcomes tied to the requested service surface; retain explicit exact amounts and distinguish completed empty response from an unavailable read, without initiating financial actions.
+
+## Proposed acceptance (NotRun)
+
+Use an owner read stub returning an exact decimal portfolio value and an empty recurring list; assert separate correct typed results. Fail the portfolio call and verify there is no replacement by an empty portfolio or auto-executed trade or recurring operation.

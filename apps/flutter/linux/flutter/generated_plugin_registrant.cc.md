@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Use the generated native registration units paired with the locked plugin metadata, rather than manually adjusting the generated list.
+
+## Proposed acceptance (NotRun)
+
+Regenerate into a disposable build fixture and compare scoped plugin registrations with compile-time package list. A missing generated registration blocks the comparison without implying a runtime startup success.

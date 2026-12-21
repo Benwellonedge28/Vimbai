@@ -25,3 +25,62 @@ If a durable effect may already exist, resolve its original operation and author
 Table rendition without header association fails qualification even when OCR works.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+# Ownership
+
+This file owns accessible purpose-bound document presentation.
+
+# Does not own
+
+This file does not own independent authority, storage, disclosure or financial action outside the stated lane.
+
+# Invariants
+
+Revision 64 source observation at 2187ba166dcc (blob 32b50ad21e0d766558d7775a9c4fd9fd84cbf870): The pinned Documents design places this topic in its own owner document.
+Proposed qualified behavior: Semantic text can reveal metadata/hidden content despite a visual mask; accessible exports must reflect authorized redacted derivative only.
+
+Observed pinned source `rust/crates/platform/documents/src/documents.rs:279` (`pub fn preview_document(`): Existing preview boundary returns image files and rejects previews for other MIME types.
+
+Reconciliation rule: Accessibility metadata distinguishes preview unavailable from content absent, preserving original document identity and representation status for readers.
+
+# Integration
+
+```text
+authorized source, page or recognition evidence
+   ↓
+accessible purpose-bound document presentation
+   ↓
+qualified document, review or downstream consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible source pages, evidence objects or revisions. Use explicit resource budgets and resumable continuations.
+
+# Determinism
+
+Pin stable identity, authority/version and actual temporal basis.
+
+# Resource safety
+
+Use Safe Rust, bounded buffers, checked units and cancellation.
+
+# Errors
+
+Distinguish refused, ambiguous, incomplete, stale and unknown outcomes.
+
+# Serialization
+
+Encode scoped document/page, exact quantities and provenance, independent evidence kind, exact source version and owner receipt.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic text document D has no supported preview; reader displays unavailable preview distinct from no stored document and retains D metadata.
+
+Proposed acceptance IDs DOX07, DOX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

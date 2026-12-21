@@ -27,3 +27,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../rev
 
 - B104-29-A: Exact share 0.09996 can display 10.0% but fails a 0.10 inclusive eligibility threshold; exact 0.10 passes.
 - B104-29-B: Restated segment definition with unchanged period causes a new report manifest and never changes prior approved bytes.
+
+
+## Segment reporting compatibility and qualified results
+
+### Ownership
+
+This file owns the source-backed compatibility requirements and scoped output semantics of segment reporting. The pinned source anchor is `rust/crates/calculations/ratios_statements/src/segment_reporting.rs`, line 10. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other owner state, an external provider operation, Accounting approval, or execution of an investment, purchase, settlement, posting, or filing.
+
+### Invariants
+
+Preserve legacy observations as distinct compatibility behavior. report_from_json expects company/year/array; qualifies >=10 percent revenue, abs profit over abs net aggregate, or assets before rounding; fallback IDs and zero absent/null optionals. A synthetic fallback or incomplete basis must be identifiable and cannot become a qualified externally owned effect.
+
+### Integration
+
+~~~text
+Typed synthetic cases with explicit effective cutoff and evidence version
+   ↓
+Segment reporting compatibility and qualified results
+   ↓
+Scoped segment reporting compatibility harness and independently qualified result reader
+~~~
+
+### Scalability
+
+No semantic limit is imposed on valid inputs. Process exact values according to an explicit work budget; surface incomplete scope without hiding rows.
+
+### Determinism
+
+Use versioned input, exact units, deterministic ordering and an explicit legacy-versus-qualified policy. Use the caller-supplied cutoff and preserve exact decimals.
+
+### Resource safety
+
+Use safe Rust and bounded memory. Run only synthetic compatibility fixtures; do not dispatch external orders or modify independently owned records.
+
+### Errors
+
+Keep absent basis, unsupported unit, qualified exact zero and source unavailability distinct; retain the original compatibility outcome.
+
+### Serialization
+
+Keep the existing supported wire shape; qualify scope, owner provenance and exact units independently from the legacy projection.
+
+### Testing
+
+**Proposed; NotRun.** Pin this synthetic compatibility case: Exactly10 qualifies vs9.99; offset total net zero no profit criterion; missing ID segment-1, missing required amount error. Compare the qualified projection without applying an external effect; preserve any legacy fallback as explicitly unqualified.

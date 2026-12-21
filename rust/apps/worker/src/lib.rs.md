@@ -37,3 +37,52 @@ Interrupt after possible owner acceptance and observe no duplicate mutation. Rec
 
 - B111-19-A: Concurrent claimants yield one current generation commits.
 - B111-19-B: Replacement after downstream post before finish resolves original effect and advances schedule once.
+
+
+## Worker terminal follow-ups recover independently
+
+### Ownership
+
+This file owns worker outcome plus recoverable notification and schedule follow-ups.
+
+### Does not own
+
+This file does not own delivering notices, granting access or confirming domain effects independently.
+
+### Invariants
+
+Baseline stores terminal execution, requests inbox creation, then advances scheduling; already-completed runs return before those follow-ups. Qualified design persists follow-up outcomes separately and uses terminal occurrence identity for each. Recover pending follow-up without rerunning completed domain steps.
+
+### Integration
+
+~~~text
+Terminal execution and current rule/recipient evidence
+   ↓
+Worker terminal follow-ups recover independently
+   ↓
+Worker reconciler and Notifications
+~~~
+
+### Scalability
+
+Page pending follow-ups by occurrence with independent retry budgets.
+
+### Determinism
+
+Derive separate stable keys for run acknowledgment and schedule advancement from exact occurrence and revision.
+
+### Resource safety
+
+Keep notification optional per policy and revalidate recipient before handoff.
+
+### Errors
+
+NotificationUnresolved, AdvanceRevisionConflict, FollowUpCoverageIncomplete.
+
+### Serialization
+
+Occurrence and terminal effect, separate notification/schedule IDs and statuses.
+
+### Testing
+
+**Proposed; NotRun.** Interrupt after terminal run write. Recover one authorized inbox effect and one schedule advance without repeating the completed domain step.

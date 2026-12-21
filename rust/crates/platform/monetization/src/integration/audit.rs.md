@@ -1,0 +1,49 @@
+# Ownership
+
+This file owns Commercial evidence references to authoritative Audit observations. The owning design declares this exact planned file. See [owning design](../../MONETIZATION-DESIGN.md) line 2097. It specifies a planned module contract, not runtime behavior.
+
+# Does not own
+
+This file does not own Audit findings, evidence qualification, access changes or financial conclusions. Independent authoritative components retain their responsibilities.
+
+# Invariants
+
+Retain Audit observation reference and scope; report an absent assessment as unknown, never equivalent to clean or approved.
+
+# Integration
+
+```text
+Audit observation reference
+    ↓
+integration/audit.rs
+    ↓
+Commercial evidence reader
+```
+
+Consume only declared owner-local records and independently provided typed observations. No import-time or implicit external action.
+
+# Scalability
+
+No semantic limit is imposed on the number of eligible scoped records. Use configured page and work budgets; continuation preserves source scope, edition and completeness without treating partial results as complete.
+
+# Determinism
+
+For the same scoped references, source edition, reported outcome and completeness marker, produce the same descriptive result; ordering uses stable source references, never display labels or arrival order.
+
+# Resource safety
+
+Use safe Rust and bounded record handling. Do not expose protected payloads, invoke other owners, or repeat uncertain effects. Cancelled reads preserve previously confirmed records.
+
+# Errors
+
+Report missing or unsupported independent evidence as typed unresolved status; invalid descriptors are separate from incomplete reads. Never infer success from omission or expose protected details.
+
+# Serialization
+
+Version the descriptive fields `audit_ref, record_ref, edition_ref, evidence_status` with source scope and explicit completeness. Preserve identity and historical editions; absent, unknown and confirmed status are distinct. Do not persist credentials or protected payloads.
+
+# Testing
+
+**Proposed acceptance (NotRun):** Toy commercial record R has Audit reference A but no assessment result. Return A reference and unknown assessment, no audit conclusion or record modification.
+
+No runtime or owner-approval evidence is implied by this design prerequisite.

@@ -19,3 +19,52 @@ QueryProfileUnsupported refuses broad fallback. Distinguish operation failure fr
 ## Acceptance fixture TRUST6-017-A1
 
 Two colliding tenant object IDs filtered to authorized tenant only. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Request page budgets versus dataset coverage
+
+### Ownership
+
+This file owns transport pagination request normalization and explicit bounded behavior.
+
+### Does not own
+
+This file does not own claiming a complete durable dataset or choosing a user's business quota.
+
+### Invariants
+
+Legacy query_page applies caller fallback and maximum. Qualified readers communicate actual applied budget, returned count and continuation independent of requested limit; never infer completeness from fewer rows if provider reports incomplete coverage. Invalid query fields should be classified before evaluating provider results.
+
+### Integration
+
+~~~text
+Query request and scoped resource policy
+   ↓
+Request page budgets versus dataset coverage
+   ↓
+Adapter paging contract and read clients
+~~~
+
+### Scalability
+
+Cap per-request work while allowing arbitrary total qualifying records over multiple scoped pages.
+
+### Determinism
+
+Pin applied budget policy revision to reported response metadata; use query identity and stable order to resume.
+
+### Resource safety
+
+Reject unsupported limits and avoid silent unlimited scans or cross-scope result leaks.
+
+### Errors
+
+InvalidPageBudget, PageBudgetExhausted, CoverageUnknown.
+
+### Serialization
+
+Effective page budget, returned count, terminal coverage reason and opaque continuation.
+
+### Testing
+
+**Proposed; NotRun.** At quota eight a nine-row result yields continuation and incomplete state; it cannot claim an eight-row dataset.

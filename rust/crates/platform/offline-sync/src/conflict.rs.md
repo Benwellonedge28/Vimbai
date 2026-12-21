@@ -59,3 +59,52 @@ Record exact input revisions and independently observed before/after owner state
 
 - B105-17-A: Eligible note stale revision follows explicit configured policy and records decision.
 - B105-17-B: Stale ledger family at same revision refuses; original immutable operation remains.
+
+
+## Recoverable conflicting offline edits
+
+### Ownership
+
+This file owns classifying conflicting proposals and preserving actionable evidence.
+
+### Does not own
+
+This file does not own deciding the domain result or merging financial operations.
+
+### Invariants
+
+Legacy plan permits configured last-write-wins families and runs batch versions in sequence. For protected records do not apply overwrite on conflict; retain both scoped proposed revisions and their exact common predecessor. Consecutive same-device changes may be linked only if authority and versions qualify. Explicit owner resolution references both proposals and produces new committed result independently.
+
+### Integration
+
+~~~text
+Same-scope draft versions and expected owner predecessor
+   ↓
+Recoverable conflicting offline edits
+   ↓
+Conflict review and owner resolution
+~~~
+
+### Scalability
+
+Page retained conflicting branches and prevent batch invariants from inferring omitted proposals.
+
+### Determinism
+
+Pin record family policy, expected revision and exact draft IDs; arrival order cannot authorize a losing write.
+
+### Resource safety
+
+Preserve both candidates with current read controls and use conditional apply at the domain owner only.
+
+### Errors
+
+ConflictNeedsReview, ProposalScopeMismatch, StalePredecessor.
+
+### Serialization
+
+Book and record ID, selected family policy, candidate/predecessor IDs and resolution state.
+
+### Testing
+
+**Proposed; NotRun.** Two protected edits from version 7 propose different amounts. Retain both pending and no qualified side effect until explicit authorized resolution.

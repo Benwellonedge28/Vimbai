@@ -18,3 +18,62 @@ Treasury T1: one exact scoped cash observation and one named dated scenario at t
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns scoped metrics and derived views.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob 0b7bdf8e83604ad7e6905cf721002d76877e66ca): The design separates analytics from accounting and release authority.
+Proposed qualified behavior: Return exact cut/freshness and methodology, distinguish assumed inflows and unknown restrictions, and never advance booked or paid status.
+
+Observed pinned source `rust/crates/domains/treasury/src/treasury_analytics.rs:131` (`pub fn kpi<G: Graph + ?Sized>(`): Analytics source defines a KPI function separately from its analyze function.
+
+Reconciliation rule: A calculated KPI artifact retains its source snapshot edition and observation coverage; identical numbers from changed snapshots are distinct results.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+scoped metrics and derived views
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Two synthetic KPI reports show value 10 from snapshot A and snapshot B; each retains its own input reference and neither proves coverage complete.
+
+Proposed acceptance IDs LQX03, LQX09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

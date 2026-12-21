@@ -353,3 +353,74 @@ Pinned source commit `77fab4aae4704665ce848f2b9cacdaf500b8b285`. All eleven tax 
 | `transfer_pricing.rs` | `b7fa7eca3254f93e3465b0ffe9451188eb66b5a9` | Missing comparable price defaults to transaction; fixed 5% threshold; explicit missing evidence. |
 
 Retain progressive bands, inclusive tax and compound tax as provisional specialist candidates. Protect R&D credit and capital gains until canonical equivalence is proven. Taxation owns jurisdiction, eligibility, rates, filing and payment policy; Accounting owns recognition; Risk owns classifications; Common owns exact Money, rounding, generic arithmetic and calendar. No changes to those components. Validate ordered nonoverlapping bands, explicit gaps, open-ended final band, rates and currency; distinguish missing from zero. Use explicit rounding stage and conserve band totals. Fixture: 7000 over seven months annualized proportionally = 12000, not 7000; reject zero period. Illustrative bands 0–10000 at 0%, 10000–20000 at 10%, excess at 20%: 25000 yields 2000. These are not statutory rates. Preserve existing interfaces until consumer migration and independent tests. OVL-061,062,069,078,116,154,210 remain open. No Rust tests executed. Next: nine tax_reporting files.
+
+
+---
+
+## Candidate 105: source-anchored implementation readiness
+
+# Ownership
+
+This file owns pure tax algorithm and method evidence.
+
+# Does not own
+
+This file does not own independent stock, settlement or ledger effects outside its declared authority.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/tax/src/lib.rs:15` (`pub mod filings;`): The tax calculation facade declares filing-related computations separately from the other calculation families and describes its scope as pure computation.
+
+Revision 60 source observation at 2187ba166dcc (blob b4d953fd6cbbeb075c802eda4759ff1ff474c87e): Tax calculations expose returns, statutory and other methods separately.
+
+Proposed qualified behavior: Admit exact, named, effective source rule to protected calculation; never make result a filing or recognition receipt.
+
+Revision 48 source observation at 2187ba166dcc (blob b4d953fd6cbbeb075c802eda4759ff1ff474c87e): Tax calculations cover progressive, capital gain, group and filing families.
+Proposed protected behavior: Use explicit approved policy inputs instead of baked-in compatibility defaults; pure calculation changes no balances.
+
+Reconciliation rule: Keep a prepared calculation result edition independent from filing record, acceptance receipt and payment observation; a named filing module cannot establish an external filing occurred.
+
+# Integration
+
+```text
+authorized tax and period evidence
+   ↓
+pure tax algorithm and method evidence
+   ↓
+qualified tax, compliance and accounting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible obligations, filings or exact amounts. Apply explicit bounded work budgets.
+
+# Determinism
+
+Freeze policy, source cut and exact ordering.
+
+# Resource safety
+
+Use bounded Safe Rust; never hold store locks during external I/O.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Encode versioned rule, fact and edition identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Provide mock calculation result labelled draft filing without authority acceptance or payment observation; preserve draft result and both external evidence fields unresolved.
+
+Proposed acceptance IDs TFX01, TFX02, TFX04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs TC01, TC04, TC08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

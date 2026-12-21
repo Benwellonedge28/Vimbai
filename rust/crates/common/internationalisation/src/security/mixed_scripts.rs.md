@@ -1,0 +1,55 @@
+# Ownership
+
+This file owns **mixed scripts** for `internationalisation/security`. Planned target `src/security/mixed_scripts.rs` appears in the [pinned design](../../INTERNATIONALISATION-DESIGN.md) at source line 1988; no existing source is replaced.
+
+Exact repository placement verified against [pinned master](../../INTERNATIONALISATION-DESIGN.md) line 1988 for `rust/crates/common/internationalisation/src/security/mixed_scripts.rs`. Planned design only, not implementation evidence.
+
+# Does not own
+
+This file does not own canonical Money, currency or unit definitions, jurisdiction, authentication, business records or posting.
+
+# Invariants
+
+Expose bounded diagnostic evidence about text handling without silently altering protected values or treating display equality as authorization. Carry mixed scripts as a typed element of the security boundary; distinguish absent data, explicit values and failed qualification.
+
+Reconciliation rule: Mixed-script diagnostic metadata carries declared class and original span reference; class presence alone neither validates nor invalidates identity.
+
+# Integration
+
+```text
+original text and a qualified profile
+   ↓
+mixed scripts
+   ↓
+presentation, search and accessibility views
+```
+
+Accept qualified input and return a versioned result or typed issue. Link source evidence without turning a successful lookup into a business decision.
+
+# Scalability
+
+No semantic limit is imposed on valid mixed scripts inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by original scalar sequence, explicit span unit and algorithm edition. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: use checked spans and bounded transformations; do not expose sensitive text in diagnostics. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `InvalidEncoding`, `InvalidSpan`, `UnsupportedRule`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `sourceTextRef`, `rangeUnit`, `span`, `datasetEdition`, `algorithmEdition`, `derivedView`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): A supplied diagnostic label mixed is associated with one opaque span and absent for another. Preserve both text identities and class statuses, no source modifications.
+
+Case trace: [i2](../../ACCEPTANCE-148.md#i2).
+
+Apply [I2](../../ACCEPTANCE-148.md#i2) once implemented. Assert mixed scripts behaviour against its fixture including the applicable typed failure. Current result: **NotRun**.

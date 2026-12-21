@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+BookStandSource delegates cash to CashBook, owed to Invoicing/Payables and profit to Accounting for a dated interval. Keep their authority, coverage and valuation basis distinct; one source's successful zero does not substitute for another's unavailable result or establish combined complete position.
+
+## Proposed acceptance (NotRun)
+
+Provide verified cash USD0, qualified payable USD20, unavailable invoice coverage and delayed dated income statement. Show or return only independently qualified fields, keep receivable coverage unavailable, and assert none uses the cash zero or forces a full net total.

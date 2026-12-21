@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+A customer credit is distinct from an invoice allocation; current comparison depends on exact canonical wire formatting and must not silently normalize absent amounts.
+
+## Proposed acceptance (NotRun)
+
+Decode canonical zero owed with known credit, then a fixture missing owed representation; only explicit canonical owed zero qualifies as the known credit case.

@@ -18,3 +18,62 @@ Banking B1: a synthetic account statement scope, exact cutoff and separately qua
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns unmatched bank and Book items at a cut.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob 805862f610294f509d18d3a3d33e40eea666f0c6): The design names outstanding items independently.
+Proposed qualified behavior: Record distinct age and observed direction, source/Book cut and classification; do not drop new items into a previously issued cut or mark settled by aging.
+
+Observed pinned source `rust/crates/domains/banking/src/reconciliation.rs:547` (`pub fn outstanding_items(`): Current report uses the first matching historical reconciliation and accepts but does not use requested as-at date.
+
+Reconciliation rule: A qualified report must indicate selected reconciliation edition and distinguish date-mismatched coverage from confirmed no outstanding items.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+unmatched bank and Book items at a cut
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Request synthetic date D2 against only reconciliation D1 containing no items; return incomplete D2 coverage rather than verified zero for D2.
+
+Proposed acceptance IDs LQX03, LQX15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

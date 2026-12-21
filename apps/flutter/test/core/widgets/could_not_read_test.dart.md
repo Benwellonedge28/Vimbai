@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## It names what could not be read and repeats the reason compatibility boundary
+
+### Ownership
+
+This file owns it names what could not be read and repeats the reason existing compatibility contract and its new synthetic qualification boundary. Retain the compatibility behavior at pinned source line 8.
+
+### Does not own
+
+This file does not own owner mutations, production work, or qualification of missing records.
+
+### Invariants
+
+Preserve the pinned it names what could not be read and repeats the reason behavior and existing return shape. Treat an observed result, an unavailable source and an unqualified partial result as distinct; compatibility does not supply missing owner evidence.
+
+### Integration
+
+~~~text
+Exact pinned synthetic scope, cutoff and local test input
+   ↓
+It names what could not be read and repeats the reason compatibility boundary
+   ↓
+Compatibility reader and independent outcome check
+~~~
+
+### Scalability
+
+Page bounded fixture data without inventing a semantic domain cap.
+
+### Determinism
+
+Freeze request scope and edition; preserve source ordering during comparisons.
+
+### Resource safety
+
+Use local fixtures and bounded work, with zero external effects.
+
+### Errors
+
+Keep unsupported scope, missing evidence, incomplete coverage and refused input distinct.
+
+### Serialization
+
+Retain pinned response shape and preserve numeric and identity provenance separately.
+
+### Testing
+
+**Proposed; NotRun.** Keep the existing it names what could not be read and repeats the reason fixture at a fixed scope, then remove one required mocked source from an otherwise matching result. Verify incomplete scope is labelled and does not become a completed empty result.

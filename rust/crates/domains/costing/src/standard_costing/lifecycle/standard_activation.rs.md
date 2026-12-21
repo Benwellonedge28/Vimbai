@@ -1,0 +1,47 @@
+<!-- Future activation cut; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns administrative evidence for future activation cut.
+
+# Does not own
+
+This file does not own payment execution, bookkeeping mutation, public acts, or original evidence authority.
+
+# Invariants
+
+applicable activation state and effective period required; old comparison remains historical
+
+# Integration
+
+~~~text
+Scoped source owner evidence and approved governing revision
+   ↓
+Future activation cut
+   ↓
+Authorized Costing administrative readers
+~~~
+
+# Scalability
+
+Page matching scoped evidence against fixed cut; report incomplete reads.
+
+# Determinism
+
+Pin source identity, dimensions, effective cut and applicable policy edition.
+
+# Resource safety
+
+Keep prior evidence immutable on conflict or cancellation with no inferred external effect.
+
+# Errors
+
+WrongScope, BasisMismatch, EvidenceMissing or Incomplete as applicable.
+
+# Serialization
+
+Versioned scoped identities, exact supplied values and explicit evidence status.
+
+# Testing
+
+**Proposed; NotRun.** Next-period new standard doesn't alter prior cost variance

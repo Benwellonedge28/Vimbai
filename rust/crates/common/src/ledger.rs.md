@@ -27,3 +27,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../review
 
 - B103-07-A: Invoice 40 and applicable receipt 15 from same complete cut yield 25 under the supplied movement version.
 - B103-07-B: Malformed applied receipt or missing party prevents certification; unrelated Book rows are not folded in; no extra posting.
+
+
+## Replay accumulator with complete disjoint coverage
+
+### Ownership
+
+This file owns exact signed accumulation over caller-qualified typed inputs.
+
+### Does not own
+
+This file does not own deciding which commercial movements qualify or changing their ledger state.
+
+### Invariants
+
+Preserve legacy replayed_balances text and zero fallback. Typed replay requires admitted currency, movement and stable scoped keys; bad amounts are not zero. Resumed pages must have disjoint verified coverage or report overlap, and no mixing currencies or party namespaces. Common applies caller-provided signed semantics only.
+
+### Integration
+
+~~~text
+Caller-qualified scoped movement stream
+   ↓
+Replay accumulator with complete disjoint coverage
+   ↓
+Consumer reconciliation summary
+~~~
+
+### Scalability
+
+Use paged resumable accumulators instead of requiring the set to fit memory; keep exact currency partitions.
+
+### Determinism
+
+Freeze caller movement policy identifier and ordered source cut so retries cannot double-add.
+
+### Resource safety
+
+Use safe Rust and reject incompatible partitions before arithmetic.
+
+### Errors
+
+MissingAmount, CurrencyMismatch, OverlapOrCoverageUnknown.
+
+### Serialization
+
+Movement scope and ID, sign policy, exact amount/currency, accumulator cutoff and coverage set.
+
+### Testing
+
+**Proposed; NotRun.** USD 12, -5 and 3 gives USD 10. Repeat overlapping second page does not add -5 twice; an EUR row remains separate.

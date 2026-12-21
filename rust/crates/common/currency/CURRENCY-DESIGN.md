@@ -1612,3 +1612,70 @@ Adding a currency shall be a reference-data operation, not a software engineerin
 The Repository Manager returned output-budget errors during larger source-reading requests. Consequently, I have not claimed to have completed a full repository audit.
 
 The existing currency implementation and directory structure are repository-grounded. The expanded architecture, interfaces and directory hierarchy are proposed designs that must undergo the remaining dependency and governance reconciliation before implementation.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/currency/CURRENCY-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/currency/CURRENCY-DESIGN.md#L24). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: Currency display scale does not overwrite canonical amount bytes; owner identity and requested presentation remain separately typed. See [C02](CURRENCY-ACCEPTANCE-172.md#c02) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): C02: 123.450001 renders 123.45 in the synthetic two-decimal view; decode canonical bytes and assert 123.450001 unchanged.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+## Ownership
+
+This file owns currency identity and quantum.
+
+## Does not own
+
+This file does not own durable journal effects, external payments or unrelated scope grants.
+
+## Invariants
+
+Revision 46 source observation at 2187ba166dcc (blob 5182f7e3b4c568b4928582775f023bce7c8ae712): Currency design is separate from the numerical Money type.
+Proposed protected behavior: Pin catalogue revision and distinguish ISO/custom identity, settlement quantum and calculation scale.
+
+## Integration
+
+```text
+verified scoped authority evidence
+   ↓
+currency identity and quantum
+   ↓
+authorized effect and evidence owners
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible scopes, grants or evidence history. Apply bounded work budgets.
+
+## Determinism
+
+Pin immutable revisions and deterministic decision inputs.
+
+## Resource safety
+
+Use bounded Safe Rust work; never log credentials or wait on remote dependencies under write locks.
+
+## Errors
+
+Distinguish denied, incomplete, stale, unavailable and unknown effect.
+
+## Serialization
+
+Keep exact decimal text, currency, input digest, cut and durable effect proof distinct; compatibility values cannot qualify as exact.
+
+## Testing
+
+Proposed acceptance IDs ML02, ML03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+### Rev172: Currency file-level implementation readiness
+
+The pinned map contains 294 Rust paths. This overlay adds 294 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](CURRENCY-ACCEPTANCE-172.md) documents the qualified boundary; new acceptance is NotRun. All identified mapped paths are now covered. This area remains design-only. No source or workflow changed.

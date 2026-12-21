@@ -1,0 +1,47 @@
+<!-- Policies / privacy policy binding; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the scoped privacy policy binding administrative record or status rule. Apply explicit purpose and current audience controls to privacy policy binding.
+
+# Does not own
+
+This file does not own source business mutations, Accounting recognition, Ledger commitment, settlement, identity grants or the independent consumer effect. Transport evidence cannot change those states. Reading or changing local metadata is not permission to send, deliver, publish, or contact a provider.
+
+# Invariants
+
+Evaluate only approved typed filter operations, with bounds and no arbitrary program or external probing. Apply authorization before metadata, matching and pagination. Expired grants cannot be reused to reveal protected source names or counts. Apply explicit purpose and current audience controls to privacy policy binding. Protected existence, aggregate and attachment metadata cannot leak after denial. This boundary outputs only a local administrative record, status or inert evidence reference. Retain rejection and stale decision as explicit states; no record is authority to run another operation.
+
+# Integration
+
+~~~text
+current scope and approved declarative filters
+   ↓
+Policies / privacy policy binding
+   ↓
+Authorized internal review or read-only status consumer; source context: authorized projection and access review
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible privacy policy binding work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `ScopeDenied`, `PolicyUnavailable`, `UnsupportedFilter`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `ActorRef`, `Scope`, `DecisionRef`, `SchemaRef`, `PolicyEdition`, `Projection`, `Cursor`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** Use inert fixtures to exercise this named rule: Apply explicit purpose and current audience controls to privacy policy binding. Assert the allowed administrative output and a violating alternative without communications, posting or any external action.

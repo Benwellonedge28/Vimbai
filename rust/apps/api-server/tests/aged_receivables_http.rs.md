@@ -37,3 +37,52 @@ Boundary invoice counted once; unapplied credit separately observed. Record buil
 
 - B113-06-A: Receipt recorded after selected cut does not reduce earlier due amount.
 - B113-06-B: Malformed as-of input gives typed no-result, not blank customer balances.
+
+
+## Reconciled implementation contract: Receivable age-band zero is exact within the cut, not missing evidence
+
+### Ownership
+
+This file owns Own the source-backed aged receivables http read-evidence fixture boundary.
+
+### Does not own
+
+This file does not own live calls, financial outcomes, authorizations, crypto, or any production effect.
+
+### Invariants
+
+Pinned cut 2026-11-25 has INV-1 owed300.000000 and 56 days late under 31_60, explicit zero for 61_90. Another invoice removed by local named allocation; do not promote omission or reminder text into external cash evidence.
+
+### Integration
+
+~~~text
+Synthetic scoped invoice and receipt history at named as_of cutoff
+   ↓
+Receivable age-band zero is exact within the cut, not missing evidence
+   ↓
+Aged receivables read models
+~~~
+
+### Scalability
+
+Use bounded as-of queries and signal incomplete coverage independently from zero
+
+### Determinism
+
+Assert named invoice, exact six-place age-band values and observed date cut under fixed fixture
+
+### Resource safety
+
+Keep dummy customer and no outreach or payment; use only local test contract
+
+### Errors
+
+Known empty band, unknown coverage and invalid date are distinct
+
+### Serialization
+
+Preserve explicit zero string for 61_90 in known fixture and exact 31_60 string; independent evidence status must not alter legacy DTO by implication
+
+### Testing
+
+**Proposed; NotRun.** Verify existing numerical and text output at fixed cut, then compare incomplete synthetic ownership evidence represented as unknown rather than reporting a complete zero. NotRun

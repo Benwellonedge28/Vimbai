@@ -19,3 +19,52 @@ LocalRuntimeProfileUnqualified cannot silently switch to hosted/demo. Distinguis
 ## Acceptance fixture TRUST9-025-A1
 
 Network disconnected with qualified local base runs bounded local capabilities; weak base refuses. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Local process readiness versus restored Book availability
+
+### Ownership
+
+This file owns runtime launch diagnostics and readiness of its owner store.
+
+### Does not own
+
+This file does not own introducing Book grants, performing sync or settling a ledger effect.
+
+### Invariants
+
+Legacy runtime binds and logs listening before local router construction. Qualified readiness requires the configured data directory's identified owner store, schema and restore state; don't equate port open with Book ready. A staged or partial restored directory stays staged/unavailable and never silently becomes a blank replacement.
+
+### Integration
+
+~~~text
+Local runtime profile, data directory and verified store evidence
+   ↓
+Local process readiness versus restored Book availability
+   ↓
+App readiness and authorized Book entry
+~~~
+
+### Scalability
+
+Use asynchronous startup checks, bounded waits and explicitly staged work without a synthetic empty success.
+
+### Determinism
+
+Bind requested profile and exact store identity to this process generation; keep readiness tied to its verified checkpoint.
+
+### Resource safety
+
+Retain restored input artifacts, avoid secret-bearing diagnostics and never activate write ownership from a directory alone.
+
+### Errors
+
+StoreUnavailable, RestoreStaged, RuntimeNotReady.
+
+### Serialization
+
+Runtime profile, generation and safe owner-store status, readiness reason and optional checkpoint.
+
+### Testing
+
+**Proposed; NotRun.** Restored directory opens without a qualified store: listener is up yet Book remains staged and no empty Book is created.

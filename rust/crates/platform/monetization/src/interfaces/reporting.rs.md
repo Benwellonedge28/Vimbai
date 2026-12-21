@@ -1,0 +1,47 @@
+<!-- Reporting; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the reporting contract for Monetization `interfaces`. The planned target `src/interfaces/reporting.rs` is declared in its pinned owner design, line 2102.
+
+# Does not own
+
+This file does not own member funds, customer Book records, identity, roles, accounting recognition, payment processing or Ledger Core posting.
+
+# Invariants
+
+Separate administrative views, evidence and grants. Notification delivery or support override does not prove payment or role; synthetic tests do not contact real processors. For reporting, pin the interfaces record, effective window and scope. Distinguish configuration, requested changes and verified owner outcomes.
+
+# Integration
+
+~~~text
+authorized commercial state and verified policy decisions
+   ↓
+Reporting
+   ↓
+book-scoped diagnostics and acceptance owners
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible reporting work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `AuthorizationDenied`, `UnverifiedEvidence`, `DeliveryUnknown`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `source_event_id`, `book_id`, `reason_code`, `policy_revision`, `delivery_ref`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** NotRun. Payment confirmed for Book A cannot grant paid service to Book B. A support viewer may see a scoped diagnostic but cannot change the state or export private payment data. In the reporting projection, verify the scoped outcome specified in Invariants without assigning a new authoritative state.

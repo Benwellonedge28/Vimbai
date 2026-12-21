@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Register plugins against the same native view created by the application and distinguish initial GTK startup from Flutter page readiness.
+
+## Proposed acceptance (NotRun)
+
+Bring up an isolated GTK fixture and observe one view/plugin binding to the created view, then shut down. Missing GTK display marks the lifecycle test NotRun, not proof of startup.

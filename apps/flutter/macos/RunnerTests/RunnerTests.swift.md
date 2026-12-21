@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep native test target compilation distinct from execution and assertions; retained default test source cannot qualify desktop product workflows.
+
+## Proposed acceptance (NotRun)
+
+Collect test target inventory before running an isolated native fixture; prove the intended test report names the target and run status, or mark NotRun when target execution is not available.

@@ -1,0 +1,47 @@
+<!-- Src Opinions Financial Statement module boundary; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns composition of the named financial statement module interfaces, including `adverse.rs`, `disclaimer.rs`, `qualified.rs`, `unmodified.rs`. The pinned owner design declares `src/opinions/financial_statement/mod.rs` at line 2629.
+
+# Does not own
+
+This file does not own another crate’s authority, runtime effects from module import, or implementation of its child modules.
+
+# Invariants
+
+Pin the evidence and review revision. Draft, review, approval, issue and amendment are distinct; an opinion does not itself post, certify untested systems or suppress an unresolved limitation. Expose only the mapped child interfaces from this root: `adverse.rs`, `disclaimer.rs`, `qualified.rs`, `unmodified.rs`. Importing them does not create an engagement or grant authority. Expose each previously verified child interface only in its declared role: `adverse.rs`, `disclaimer.rs`, `qualified.rs`, `unmodified.rs`. Importing the group dispatches no work.
+
+# Integration
+
+~~~text
+reviewed evidence and approved methodologies
+   ↓
+Src Opinions Financial Statement module boundary
+   ↓
+authorized opinion issuer
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible opinions / financial statement module surface inputs. Apply explicit budgets and snapshot-scoped cursors, report incomplete coverage, and never silently truncate an assurance result.
+
+# Determinism
+
+Pin scope, criteria and source revision; retain authoritative record times separately from asserted effective dates. Use stable scoped ordering and record method edition and seed where selection applies.
+
+# Resource safety
+
+Use safe Rust and cooperative cancellation, bounded collection/export resources, isolated fixtures and protected evidence references. Release local guards before owner lookups; secrets or private evidence must not leak through diagnostics.
+
+# Errors
+
+Return `ReviewMissing`, `ConclusionBlocked`, `ApprovalStale`, `LimitationUnresolved`, `BudgetExceeded` as applicable. Missing owner evidence, rejected authority and unknown state cannot become a pass.
+
+# Serialization
+
+Version `ConclusionId`, `EngagementRevision`, `LimitationRef`, `ReviewerId`, `ApprovalRef`, `Edition`, `Status`. Use lossless exact amount/currency, explicit time basis, original scoped identity and evidence status when applicable. Serialize references instead of confidential source material unless the destination is specifically qualified.
+
+# Testing
+
+**Proposed; NotRun.** NotRun. Approve edition R1, append materially different evidence for R2 and attempt issuance. R1 cannot approve R2; the draft stays blocked until qualified review. In a synthetic composition fixture, import each previously qualified child (`adverse.rs`, `disclaimer.rs`, `qualified.rs`, `unmodified.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.

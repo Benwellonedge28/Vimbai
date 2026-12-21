@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep named resource identifiers consistent with the actual compiled runner resource table; numeric identity is not inferred from icon file names.
+
+## Proposed acceptance (NotRun)
+
+Check the pinned resource script resolves IDI_APP_ICON to the declared numeric ID in an offline resource fixture. A missing or duplicate symbol fails resource mapping without changing source IDs.

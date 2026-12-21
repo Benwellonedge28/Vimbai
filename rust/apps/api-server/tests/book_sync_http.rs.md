@@ -19,3 +19,52 @@ BookSyncHttpIsolationRegression if local ack or foreign ID applies. Distinguish 
 ## Acceptance fixture TRUST8-019-A1
 
 Same local ID in different Books; only independently admitted one moves. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Book sync http compatibility fixture
+
+### Ownership
+
+This file owns the existing book sync http compatibility assertion and a distinct qualification contrast. Retain the existing compatibility behavior at pinned source line 110.
+
+### Does not own
+
+This file does not own production service behavior, source-of-truth writes, or deployment approval.
+
+### Invariants
+
+The existing scoped fixture expresses this compatibility expectation: “a book that has just been opened already has the clock work done for it.” Keep its native expected shape and comparison baseline separate from any new qualified owner result.
+
+### Integration
+
+~~~text
+Pinned synthetic fixture with explicit owner evidence status
+   ↓
+Book sync http compatibility fixture
+   ↓
+Compatibility assertion and readiness review
+~~~
+
+### Scalability
+
+No product limit is inferred from fixture size. Isolate the cases and report incomplete setup.
+
+### Determinism
+
+Freeze original fixture input, scope, expected shape and cutoff; schedule does not change comparison.
+
+### Resource safety
+
+Use isolated mock or local fixture data, bound I/O and do not execute provider effects.
+
+### Errors
+
+Distinguish incompatible fixture, missing owner data, comparison failure and NotRun.
+
+### Serialization
+
+Retain source fixture field identity and existing wire shape; no new production wire contract.
+
+### Testing
+
+**Proposed; NotRun.** Retain the original “a book that has just been opened already has the clock work done for it” case. Repeat the same pinned fixture against the compatible reader with an unavailable independent source; do not conflate a compatible response shape with qualified data completeness.

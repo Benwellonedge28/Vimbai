@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Balance-sheet sections retain full source grade
+
+### Ownership
+
+This file owns Own the local Flutter balance-sheet sections retain full source grade boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The UI has separate position verdict and section empty branches; the balance assertion must not use absence of display rows as proof that source coverage is complete. Zero-value hidden rows remain counted independently from missing sections.
+
+### Integration
+
+~~~text
+Synthetic Position with required assets, liabilities and equity grades
+   ↓
+Balance-sheet sections retain full source grade
+   ↓
+Local balance-sheet sections
+~~~
+
+### Scalability
+
+Render a bounded list of carrying rows and retain visible counts of intentionally hidden known-zero rows.
+
+### Determinism
+
+Pin the same position cut and preserve stable current/legacy ordering without comparing mismatched dates.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Keep Position and exact carrying values unchanged; any completeness grade is UI metadata.
+
+### Testing
+
+**Proposed; NotRun.** Give one known-zero asset row and an unavailable equity section at equal totals; verified nothing recorded must not appear. Re-run a complete equal fixture to verify normal presentation.

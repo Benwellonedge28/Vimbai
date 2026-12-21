@@ -18,3 +18,72 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3534. Pinned maintenance master lists docs/reliability/availability.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Compute uptime from qualified windows and dispositions, and keep uncertain downtime separate; full depreciation changes none of these fields.
+
+Proposed acceptance (NotRun): An office copier uptime report includes a missing interval; retain missing interval distinctly from confirmed availability.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns availability computation and source window.
+
+#### Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 2c6d78a161eaf669f8161f693ed47a10baae11ec): Availability has its own reliability design.
+
+Proposed qualified behavior: Compute uptime from qualified windows and dispositions, and keep uncertain downtime separate; full depreciation changes none of these fields.
+
+Revision 52 source observation at 2187ba166dcc (blob 2c6d78a161eaf669f8161f693ed47a10baae11ec): Dedicated availability design is separate from maintainability.
+Proposed readiness behavior: An empty or unobserved telemetry window is incomplete, not 100 percent uptime.
+
+#### Integration
+
+```text
+authorized operational facts and source evidence
+   ↓
+availability computation and source window
+   ↓
+qualified operation, costing and accounting owners
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible lots, equipment, jobs or measured outputs. Enforce scoped resource budgets.
+
+#### Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+#### Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+#### Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+#### Testing
+
+Proposed acceptance IDs ASR01, ASR11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP07, OP09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

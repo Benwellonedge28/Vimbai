@@ -15,3 +15,12 @@
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep delivery progress scoped to the original Book and device stream. Acknowledged authority work is distinct from confirmed replica application; stop after a failed application and retain the affected queue item.
+
+## Proposed acceptance (NotRun)
+
+Use two queued synthetic records for one stream. Application succeeds for the first and times out for the second; retain the first as confirmed and second outstanding. Recheck the second under its original identity and confirm there is no second ledger outcome for the first.

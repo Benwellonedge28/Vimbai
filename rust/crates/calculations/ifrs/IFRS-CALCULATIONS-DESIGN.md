@@ -381,3 +381,66 @@ Preserve existing interfaces and features pending canonical API, independent num
 - lib.rs (94617c9b8b772ae61e4735b145576c2aa7a3ace2): lease calculation/payment and provisions wrappers protected; no removal before consumer migration.
 
 See reconciliation/SOURCE-RECONCILIATION-127.md.
+
+
+---
+
+## Candidate 103: source-anchored implementation readiness
+
+# Ownership
+
+This file owns accounting measurement calculations boundary.
+
+# Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot change custody, settle funds or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/ifrs/src/interim.rs:33` (`pub struct InterimReportRequest {`): The interim calculation module defines a typed interim-report request independent of its output structures.
+
+Revision 58 source observation at 2187ba166dcc (blob 0899b69b8c45e6ba40b4dd536f2f75dd7b0ece49): The crate separates lease accounting, management, provisions and financial instrument methods.
+Proposed qualified behavior: Expose effective calculation profile and units separately from authority to choose policies or post; no real-world compliant issuance from design alone.
+
+Reconciliation rule: Preserve requested period, input edition and source identities in produced calculation metadata; computed interim view alone does not qualify independently reviewed statements.
+
+# Integration
+
+```text
+authorized component, measurement or custody evidence
+   ↓
+accounting measurement calculations boundary
+   ↓
+qualified asset, inventory or accounting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified components or history. Use explicit budgets, continuation and no silent truncation.
+
+# Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+# Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+# Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Provide two synthetic requests with equal numeric figures and different period IDs; preserve distinct period references and no reviewed report edition.
+
+Proposed acceptance IDs ASR05, ASR07, ASR08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

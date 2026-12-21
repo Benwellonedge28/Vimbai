@@ -18,3 +18,52 @@ Catalogue A1: an approved new price revision for one Book and a distinct authori
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Availability projection qualifies owner, freshness and sellable unit
+
+### Ownership
+
+This file owns presentation of qualified external availability distinct from listing visibility.
+
+### Does not own
+
+This file does not own owning or reserving stock, selecting stock movements or treating catalogue status as evidence of supply.
+
+### Invariants
+
+Keep visible active listing separately from available. To present sellable quantity, Inventory evidence must identify exact site, scoped item/variant, unit, cutoff and status. A stale cached observation may remain labelled stale when disclosure is allowed; unsupported or inaccessible availability is unknown, not zero or available.
+
+### Integration
+
+~~~text
+Visible offering and independently qualified Inventory snapshot
+   ↓
+Availability projection qualifies owner, freshness and sellable unit
+   ↓
+Commercial product views and Sales availability enquiry
+~~~
+
+### Scalability
+
+Resolve in bounded pages with independently checked coverage and freshness per item/site, never treating a missing page as zero stock.
+
+### Determinism
+
+Use pinned cutoff and exact unit/reference, not ingestion time or labels; distinguish unobserved from verified zero.
+
+### Resource safety
+
+Recheck read access on continuation and never create a reservation merely by reading availability.
+
+### Errors
+
+AvailabilityUnknown, SnapshotStale, InventoryScopeMismatch.
+
+### Serialization
+
+Offering and variant revision, site/unit and cutoff, availability state, optional qualified exact quantity.
+
+### Testing
+
+**Proposed; NotRun.** An active listing has cached quantity 10 but no current qualified Inventory snapshot: show unknown or labelled stale, never promise 10 sellable.

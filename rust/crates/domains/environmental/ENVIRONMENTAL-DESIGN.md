@@ -4205,3 +4205,90 @@ Design coverage is not equivalent to implementation or D4 readiness.
 
 Final design decision: Introduce `rust/crates/domains/environmental/` as an independent specialist domain, expand and reconcile existing environmental functionality, and preserve the authoritative responsibilities of the other 23 proposed components and existing Vimbai infrastructure.
 
+
+
+## Candidate 117: archive-exact Environmental requirements and historical NotRun acceptance
+
+The pinned predecessor remains byte-exact above. The following is design provenance only. No source implementation, live financial acts or qualified acceptance runs are supplied. Historical fixtures are proposed NotRun.
+
+### Ownership
+
+This file owns environmental metric and process evidence.
+
+### Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+### Invariants
+
+Revision 69 source evidence: Pinned source rust/crates/domains/environmental/ENVIRONMENTAL-DESIGN.md (blob e6bbc5f2d4d874449991cffec3e4f2b1b2afaf39): The pinned Environmental tree has a master design but no compiled crate. It explicitly distinguishes measured, below detection limit and missing observations.
+
+Required behavior: Keep method, observation kind, coverage and assurance independent and reproducible across revisions.
+
+Revision 54 source observation at 2187ba166dcc (blob e6bbc5f2d4d874449991cffec3e4f2b1b2afaf39): This pinned directory contains a design but no Rust implementation.
+
+Proposed protected behavior: Use observation IDs, versioned boundary/unit/factor references and cut completeness; distinguish declared, estimated, verified and missing quantities, never authorize a ledger effect.
+
+Revision 52 source observation at 2187ba166dcc (blob e6bbc5f2d4d874449991cffec3e4f2b1b2afaf39): Environmental directory contains design only.
+Proposed readiness behavior: Observe measured waste/material use and qualified conversion factors; modeled savings are not audited emission proof.
+
+### Integration
+
+```text
+authorized operational facts and source evidence
+   ↓
+environmental metric and process evidence
+   ↓
+qualified operation, costing and accounting owners
+```
+
+### Scalability
+
+No semantic limit is imposed on eligible lots, equipment, jobs or measured outputs. Enforce scoped resource budgets.
+
+### Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+### Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+### Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+### Serialization
+
+Bind scoped identity, typed measure and unit where relevant, exact source cut, schema version and distinct owner-proven receipts.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+### Testing
+
+Proposed acceptance IDs ASX10, ASX14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP02, OP04, OP11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+EC69-01 (NotRun): A site records exact zero, missing data and a result below its detection limit for distinct periods. Expected: Keep all three distinct in storage and reports; missing scope remains unverified and censored data preserves threshold. EC69-02 (NotRun): A factor is corrected in March for an activity observed in January, after original report issue. Expected: Original report remains reproducible; restatement references new version and both recorded and effective dates. EC69-06 (NotRun): A report covers two facilities; one has unresolved gaps despite a valid report checksum. Expected: Completeness records missing facility, and no independent assurance claim is emitted from valid checksums alone.
+
+
+---
+
+
+
+### Revision 69: Recovery evidence
+
+Pinned source rust/crates/domains/environmental/ENVIRONMENTAL-DESIGN.md (blob e6bbc5f2d4d874449991cffec3e4f2b1b2afaf39): The pinned Environmental tree has a master design but no compiled crate. It explicitly distinguishes measured, below detection limit and missing observations.
+
+Proposed: Keep method, observation kind, coverage and assurance independent and reproducible across revisions.
+
+Acceptance: EC69-01 (NotRun): A site records exact zero, missing data and a result below its detection limit for distinct periods. Expected: Keep all three distinct in storage and reports; missing scope remains unverified and censored data preserves threshold. EC69-02 (NotRun): A factor is corrected in March for an activity observed in January, after original report issue. Expected: Original report remains reproducible; restatement references new version and both recorded and effective dates. EC69-06 (NotRun): A report covers two facilities; one has unresolved gaps despite a valid report checksum. Expected: Completeness records missing facility, and no independent assurance claim is emitted from valid checksums alone.
+
+### Revision 69: Observations, factor selection and inventory editions
+
+**Observation contract.** A measurement binds `(tenant, book, facility, reporting_boundary_revision, source_id, observed_interval, recorded_cut, observation_revision, dimension, unit, observation_kind, evidence_ref)`. Represent measured exact zero, Missing, BelowDetectionLimit(threshold and method), Estimated and Disputed explicitly. A verified source digest is evidence of integrity only. Coverage is tested separately against the complete boundary inventory. For a partly covered date range, either produce a labeled partial result with gaps or reject qualification.
+
+**Factor resolution and exact reporting.** Select by pinned activity type, geography, methodology, period, unit and qualified source. Reject material ambiguity at equal priority, missing scope or incompatible dimensions. Respect effective and recorded cuts; publish later corrections as linked editions. For a synthetic 100 kWh sample with 0.40 kg/kWh original and 0.35 kg/kWh revised factors, preserve 40 kg and 35 kg and the exact input identities. A warming-equivalent result additionally needs the gas and independently identified conversion method and horizon. Do not add location and market totals together. Deduplicate within the scoped inventory, not globally across organizations.
+
+**Evidence and owner boundaries.** Preserve observation, factor, calculation receipt, report generation, publication and independent assurance as separate records. Accounting owns financial recognition, shared Units owns unit arithmetic, and Audit/qualified external roles own assurance. Use scoped evidence references where protected customer, facility or supplier material is needed. During migration, prove record and facility identities, scope mappings and receipt/link correctness, not just matching counts. This owner tree is design-only at the pin.

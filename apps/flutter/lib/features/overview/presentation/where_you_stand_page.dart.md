@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Overview cards keep result availability independent
+
+### Ownership
+
+This file owns Own the local Flutter overview cards keep result availability independent boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The screen uses per-reading state; a card read not available cannot be represented as the same thing as a verified zero from another card or reused to claim the combined overview is complete.
+
+### Integration
+
+~~~text
+Synthetic separate reading outcomes at a fixed local cut
+   ↓
+Overview cards keep result availability independent
+   ↓
+Local Where-you-stand overview cards
+~~~
+
+### Scalability
+
+Bound and render each supplied card independently without collapsing incomplete pages.
+
+### Determinism
+
+Preserve the exact source edition for each reading; a refresh does not import the old cut into a new caption.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Keep card labels and exact display values stable; store qualification as an independent local view state.
+
+### Testing
+
+**Proposed; NotRun.** Supply one complete zero card, one missing card and one delayed older reading after the cut changed. Show distinct statuses without overwriting newer scope.

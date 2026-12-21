@@ -2875,3 +2875,18 @@ Most importantly, it shall establish a permanent distinction between:
 Standards shall own standards reference infrastructure. Specialist components shall implement their respective requirements. Accounting shall own financial recognition and measurement. Ledger Core shall preserve authoritative financial recording invariants. Compliance and Audit shall assess the supporting evidence.
 
 This separation is essential if Vimbai is to become dependable global financial infrastructure rather than merely a financial application containing a catalogue of standards.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/standards/STANDARDS-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/standards/STANDARDS-DESIGN.md#L7). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: Publication, adoption, and effective edition labels remain separate; owner-local reference metadata cannot decide compliance. See [S02](STANDARDS-ACCEPTANCE-172.md#s02) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): S02: synthetic edition published June, adopted July and applicable August; July lookup preserves the preceding edition for applicable-reference view.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev172: Standards file-level implementation readiness
+
+The pinned map contains 507 Rust paths. This overlay adds 507 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](STANDARDS-ACCEPTANCE-172.md) documents the qualified boundary; new acceptance is NotRun. All identified mapped paths are now covered. This area remains design-only. No source or workflow changed.

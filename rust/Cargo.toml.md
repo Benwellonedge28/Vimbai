@@ -13,3 +13,12 @@
 **Acceptance (NotRun):** Given standard and opt-in feature graphs, compare actual selected packages and no-unsafe checks; a missing member or unqualified feature stops that lane without changing legacy feature defaults.
 
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
+
+
+## Implementation upgrade
+
+Record the exact selected workspace members and active features for each readiness run. The nested native workspace is outside the default calculation workspace; adding a member under it cannot silently increase the qualified scope of a previous default run.
+
+## Proposed acceptance (NotRun)
+
+Compare the selected member set for the root Rust workspace and a separately selected native workspace using their own pinned manifests. A default run may qualify offline-sync only when selected and must not claim the excluded native members; a missing expected member blocks that lane.

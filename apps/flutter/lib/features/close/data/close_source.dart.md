@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The journal source is a read contract separate from trial balance and supplier control; successful load of one cannot substitute for the others.
+
+## Proposed acceptance (NotRun)
+
+Set independent fake readers to journal success and trial balance failure. Confirm distinct evidence statuses and that reading journal issues neither close nor supplier mutations.

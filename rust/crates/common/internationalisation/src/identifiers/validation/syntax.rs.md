@@ -1,0 +1,47 @@
+<!-- Internationalisation syntax contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns **syntax** for `internationalisation/identifiers/validation`. Planned target `src/identifiers/validation/syntax.rs` appears in the pinned design at source line 603; no existing source is replaced.
+
+# Does not own
+
+This file does not own canonical Money, currency or unit definitions, jurisdiction, authentication, business records or posting; no policy approval, external dispatch, physical control, or financial effect.
+
+# Invariants
+
+Treat canonical tag, original spelling, alias, variety and historical status as distinct; resolve against a pinned dataset, preserving unknown or conflicting values. Check syntax without effects; identify the rejected element, compatible edition and reason before promotion.
+
+# Integration
+
+~~~text
+preferences and registered locale data
+   ↓
+Internationalisation syntax contract
+   ↓
+localized presentation
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid syntax inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by explicit preference and approved fallback ranking. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: bound chains, detect cycles and exclude private device preferences from diagnostics. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `UnsupportedLocale`, `InheritanceCycle`, `AmbiguousLocale`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `sourcePreference`, `originalTag`, `canonicalTag`, `datasetEdition`, `resolutionTrace`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+**Proposed; NotRun.** **Locale negotiation (NotRun).** An explicit supported locale supersedes defaults. An unsupported request records configured fallback with a trace; a fallback cycle blocks deployment. Verify the syntax result tracks its own scoped evidence; an unavailable owner result stays unresolved.

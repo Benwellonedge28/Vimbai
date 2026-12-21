@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Pinned variance maps spending by account key and substitutes zero for a missing key. A qualified actual snapshot must declare complete scoped period/dimension key coverage; absent is not zero unless owner coverage explicitly qualifies it.
+
+## Proposed acceptance (NotRun)
+
+For one chart account, supply two cost centres at USD5 and USD7 with distinct dimensions. Omit the second centre despite the account being present and assert incomplete actuals with no full variance.

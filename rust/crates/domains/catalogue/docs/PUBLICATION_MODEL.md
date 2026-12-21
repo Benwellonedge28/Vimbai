@@ -18,3 +18,52 @@ Catalogue A1: an approved new price revision for one Book and a distinct authori
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Catalogue publication and delivery evidence remain distinct
+
+### Ownership
+
+This file owns edition publication identity, approved audiences and per-edition event evidence.
+
+### Does not own
+
+This file does not own stock or sales effects, authorizing downstream disclosure, or delivering a bill.
+
+### Invariants
+
+Bind immutable edition and expected active pointer to approval. A committed publication event may be repeated but remains one edition event. A queued event does not confer audience permission: delivery audiences need current qualification, and refusal leaves prior published lineage intact.
+
+### Integration
+
+~~~text
+Validated scoped manifest and authorized publication decision
+   ↓
+Catalogue publication and delivery evidence remain distinct
+   ↓
+Catalogue edition readers and Events delivery
+~~~
+
+### Scalability
+
+Batch manifest verification with explicit completeness; event delivery can progress independently per recipient.
+
+### Determinism
+
+Bind edition, audience decision version and event identity; retries reuse original committed edition/event rather than recompute it.
+
+### Resource safety
+
+Recheck authorization at emission and delivery boundary; do not expose protected names after revocation.
+
+### Errors
+
+PublicationPointerChanged, AudienceRevoked, OriginalEventOutcomeUnknown.
+
+### Serialization
+
+Edition and predecessor, manifest version, original event ID, scoped audiences and separate delivery states.
+
+### Testing
+
+**Proposed; NotRun.** Deliver an edition event twice and revoke a subscriber after queueing: one event lineage, no protected disclosure or stock/financial effect.

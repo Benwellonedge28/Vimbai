@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep the host activity a FlutterActivity subclass with its declared package identity; this native shell does not implement a business operation.
+
+## Proposed acceptance (NotRun)
+
+Compile the tracked activity against its declared Flutter embedding and resolve its name from the merged manifest. A qualified launch on a configured emulator is separate from compilation.

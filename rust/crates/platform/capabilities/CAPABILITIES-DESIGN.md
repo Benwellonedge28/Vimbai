@@ -2886,3 +2886,91 @@ Adding new functionality shall ordinarily mean registering descriptors, provider
 The capability infrastructure must remain independent of concrete Book types, commercial prices, financial algorithms, operating systems and deployment models.
 
 One capability engine. Unlimited architectural extensibility. Independent domain ownership. Context-aware functionality. Offline-first operation. Sovereign deployment. One authoritative Ledger Core.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/platform/capabilities/CAPABILITIES-DESIGN.md:7](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/capabilities/CAPABILITIES-DESIGN.md#L7).
+
+Observed source: Pinned master describes a proposed capability infrastructure rather than proof of installed implementation.
+
+Required boundary: Catalogue descriptors retain exact capability identity, owner and provider edition separately from reported operational readiness; archived Rev168 path count is historic design scope and does not establish all contracts are qualified or runtime tested.
+
+**File-specific proposed acceptance (NotRun):** A stub capability registry lists C1 and C2 with equivalent display labels but independent provider editions. C1 has readiness observation and C2 lacks it. Report retains both identities and distinguishes observed and unresolved; no authority decision or capability action is performed.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns operational capability discovery and resolution.
+
+## Does not own
+
+This file does not own identity authentication, actor permissions, custody or authoritative posting.
+
+## Invariants
+
+Revision 51 source observation at 2187ba166dcc (blob bfe523b361fc4cbcc52ac2d5e4c7413b6b6c5dc6): Dedicated directory is design-only; route listings do not prove implementation.
+
+Proposed readiness behavior: Bind provider version, scope eligibility and current operational evidence; unsupported stays explicit, not stale discovery cache.
+
+Revision 39 source observation at 2187ba166dcc (blob bfe523b361fc4cbcc52ac2d5e4c7413b6b6c5dc6): Dedicated directory is design-only and is not a runtime authorization provider at the pin.
+Proposed protected behavior: Combine registered support, explicit commercial requirement, trusted access decision and owner's operational readiness. No positive input substitutes for a missing required input.
+
+## Integration
+
+```text
+authorized commercial entitlements and capability resolution
+   ↓
+scoped entitlement and capability resolution
+   ↓
+authorized Book, service and domain consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on Book profiles, plan revisions or capability registrations. Use explicit memory and work budgets.
+
+## Determinism
+
+Freeze effective and recorded cuts, units, source versions and stable ordering.
+
+## Resource safety
+
+Use bounded native Safe Rust concurrency and no external waits under write locks.
+
+## Errors
+
+Distinguish unknown effect, stale revision, conflicting operation key, incomplete evidence and refusal.
+
+## Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+Versioned scoped IDs and effective/revision cuts. Preserve exact decimal strings with their currency or time unit, and explicit missing and withheld states where applicable.
+
+## Testing
+
+Proposed acceptance IDs GW06, GW11, GW12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs ME02, ME07, ME09, ME10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+
+---
+
+### Revision 39: resolving availability without granting authority
+
+Capability identity is stable namespace/name plus negotiated schema version, not a pricing tier or deploy alias. Registry records owner, supported schemas, required evidence types and operation classification. Resolve authenticated Book/profile, installed implementation and operational readiness, scope-bound commercial policy (including explicitly not required), and current actor permission from their respective owners. Preserve distinctions between Unsupported, Unavailable, NoEntitlement, Denied and Indeterminate internally; externally redact the reason when it would reveal protected information. Unknown mandatory metadata is never permissive. Permits allow the caller to ask the domain owner; they are not durable acceptance or ledger evidence.
+
+Cache immutable decisions only under complete scope (including effect and actor where applicable), version, cutoff and shortest applicable expiry. At execution revalidate revision and expiry; stale events never upgrade permissions. Expired managed service cannot turn a previously valid local baseline into a paywall, but local authorization still applies. Admit native concurrent work under per-scope budgets; fail before side effects when any required authority cannot be reached. ME02, ME07, ME09 and ME10 are proposed validation cases.
+
+### Rev168: Capabilities file-level implementation readiness
+
+The pinned map contains 711 Rust paths. This overlay adds the remaining 711 colocated contracts and preserves original source and design content. [Acceptance and compatibility](CAPABILITIES-ACCEPTANCE-168.md) documents the qualified boundary; new acceptance is NotRun. This area remains design-only. No source or workflow changed.

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+This manual-amount path supplies original invoice reference and an optional exact tax amount rather than a list of tax names. Preserve that distinction; a missing optional field cannot prove a verified tax treatment or authorize allocation to another invoice.
+
+## Proposed acceptance (NotRun)
+
+Submit exact return gross USD12.000001 and explicit owner-qualified tax USD0.000001 against I9; verify unchanged amount strings and receipt references. An acknowledgment with another original invoice cannot qualify even when net and gross amounts agree.

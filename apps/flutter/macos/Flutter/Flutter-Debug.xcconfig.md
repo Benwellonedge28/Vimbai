@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep the ephemeral generated config as Debug input without claiming it is committed or interchangeable with a Release output.
+
+## Proposed acceptance (NotRun)
+
+In a disposable Xcode fixture, Debug resolves the expected Flutter generated include within ephemeral inputs. Remove it and report unresolved settings without declaring host readiness.

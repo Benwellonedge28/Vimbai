@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep the installed bundle layout and relative library location distinct from the generated build tree and third-party toolchain selection.
+
+## Proposed acceptance (NotRun)
+
+Configure an isolated Linux fixture and compare the installed app, lib and data relative paths. Remove a required generated input and mark configure or packaging incomplete rather than claiming an executable bundle.

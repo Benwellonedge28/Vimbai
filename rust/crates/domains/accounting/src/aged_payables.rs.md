@@ -37,3 +37,52 @@ Missing settlement page prevents certified total; 30-day boundary member appears
 
 - B114-11-A: Unlinked USD30 can allocate in legacy report but not reduce protected AP absent qualified application.
 - B114-11-B: Verified overpayment120 on bill100 preserves excess20 on that same supplier independently.
+
+
+## Keep qualified AP aging tied to source allocations
+
+### Ownership
+
+This file owns As-of exact supplier aging.
+
+### Does not own
+
+This file does not own Admitting supplier payment or cash.
+
+### Invariants
+
+Legacy bill-specific payment then oldest bill and own-date fallback are compatibility only. Qualified aging requires the AP allocation revision and distinguishes undated or unreadable date.
+
+### Integration
+
+~~~text
+Admitted bills and applied capacity receipts
+   ↓
+Keep qualified AP aging tied to source allocations
+   ↓
+AP review
+~~~
+
+### Scalability
+
+Page by stable supplier/bill IDs.
+
+### Determinism
+
+Freeze due-date policy and effective cut.
+
+### Resource safety
+
+No cross-currency netting.
+
+### Errors
+
+CoverageIncomplete, DateUnqualified.
+
+### Serialization
+
+Bill/date provenance and original receipt IDs.
+
+### Testing
+
+**Proposed; NotRun.** USD25 with independently allocated USD10 ages USD15; merely observed USD10 leaves USD25.

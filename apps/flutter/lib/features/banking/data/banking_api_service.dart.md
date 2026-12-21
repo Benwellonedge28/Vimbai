@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+syncTransactions currently checks an HTTP acknowledgment and returns void; it cannot prove any provider rows arrived, and getTransactions exposes finite offset pages. A qualified import view must retain request scope and independently named import/result evidence: empty first page, fetch refusal and completed import with zero records are distinct.
+
+## Proposed acceptance (NotRun)
+
+With a fake service, acknowledge a sync request for Book A and connection C but keep the provider result pending. Require requested status only. Later return completed result with explicit row count 0 plus an empty first page and show completed zero; return an empty first page alone for another operation and never infer completion.

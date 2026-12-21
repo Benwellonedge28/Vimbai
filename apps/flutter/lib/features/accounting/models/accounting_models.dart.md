@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-27-A: Large admissible decimal round-trips exactly
 - B107-27-B: Null, malformed and explicit zero remain three distinct observations
+
+
+## Implementation upgrade
+
+The declaration of AccountUpdate.currentBalance is a nullable exact-amount field, separate from JournalLine amounts and sync state. A scoped account update must preserve explicit exact zero as a supplied balance request and keep omitted balance as no change; decoding a legacy null must not create a zero balance adjustment or imply journal posting.
+
+## Proposed acceptance (NotRun)
+
+Construct otherwise identical metadata-only AccountUpdate and one with ExactAmount.zero. Pass each to a fake receiving port and assert the first has no balance-update intent while the second contains explicit exact zero under currentBalance. Neither creates a journal entry, and the metadata-only update leaves the prior measured balance USD17 unchanged.

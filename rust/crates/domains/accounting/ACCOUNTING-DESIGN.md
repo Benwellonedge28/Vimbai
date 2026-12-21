@@ -2015,3 +2015,166 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 114 reconciliation.** Do not double-charge accrual and bill; use current period and operation fence and retain independent cash and application evidence. See [depth review](../../../../review/BATCH-114-PURCHASE-PAYABLES-PACKET.md).
 
 **Batch 115 reconciliation.** Post stated payroll or reimbursement only at the authorized period boundary; preserve original and independent correction/settlement history. See [depth review](../../../../review/BATCH-115-PAYROLL-REIMBURSEMENT-PACKET.md).
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns fund accounting and general-ledger interpretation.
+
+# Does not own
+
+This file does not own reusable budget arithmetic, ledger posting, clearance, report rendering or external transfers.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/accounting/src/periods.rs:135` (`pub fn list_periods<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {`): The Accounting periods module exposes period listing separately from operation functions for closure and reopening.
+
+**Revision 103: independently verified subledgers and financial statement inputs.** Accounting owns recognition, classification, measurement treatment and group adjustments. Source domains supply approved scoped facts. Inventory and Costing retain movements and layer assignment, Payroll owns pay-run facts, Taxation owns configured rules/authority observations, Ownership owns legal registry facts, and Reporting owns composition/publication. Ledger Services coordinates original operation recovery, Ledger Core validates the effect, and the adapter alone establishes durable commit.
+
+**Recovery and cutover:** keep immutable source editions, application lifecycle, effective and recorded cuts and exact currency. A supplier note, received amount, claim, issued document, running aggregate or report render cannot establish a second authority fact. On uncertain commit resolve the original operation and its exact effect mapping, then repair dependent metadata when supported. Compare independently verified identities as well as Money before group consolidation or opening a new reporting edition; no balancing plugs or silently assumed zero. Keep legacy root public modules available and use one module root per path when implementing the proposed directory layout.
+
+**Build order:** receivables and contract balances → independent inspection of inventory/Payroll/Taxation/fund/equity facts → original-operation posting and correction → group-only adjustments → published reporting snapshots with exact explicit coverage. Stage and compare scoped old outputs without changing prior editions. Feature acceptance fixtures below are designs, not tests of implemented source.
+
+**Revision 102: fact-to-treatment-to-durable-effect readiness.** Apply universally across authorized consumers, across all supported Books, using registered policy rather than hardcoded caller or profile selection. Exact business facts and scope come from owner ports; Accounting owns interpretation, recognition and treatment; Common/Calculations supply reusable arithmetic; Ledger Services coordinates submission/readback; Core validates canonical effects and adapters prove atomic persistence. No policy label, uploaded document, provider acknowledgement, matching amount or generated report replaces the next owner's evidence.
+
+**Preserve existing surface:** the `facts.rs`, `ledger_book.rs`, `opening_balances.rs`, `cashbook.rs` and `periods.rs` roots already contain public behavior. Proposed siblings `src/<module>/mod.rs` and file modules are layout work, not compiled code. During implementation designate one Rust module root, keeping old exports through a compatibility facade or qualified explicit routing; never declare two competing roots or drop legacy shapes from reorganization. Preserve safe source-specific branches during migration, and make the stronger evidence path explicit.
+
+**Build order:** scoped fact vocabulary and owner ports → approved policy/period resolution → exact recognition and posting intent → durable receipt recovery and separate correction effects → opening-position cutover → cashbook and qualified queries. Stage exact account and supplier mapping and compare independent source and resulting owner effects before switching. If the original write outcome is unknown, resolve it using the original operation before creating, repairing or reapplying downstream metadata. Keep historical reports distinguishable from restatements.
+
+Revision 53 source observation at 2187ba166dcc (blob 537091d98d3de14aed769e547e80fb41e667c7ae): Accounting includes company equity, fund, intercompany and IFRS reporting modules.
+
+Proposed protected behavior: Constituent Books remain independent; group reporting overlay does not mutate their holdings or ledgers.
+
+Revision 46 source observation at 2187ba166dcc (blob 537091d98d3de14aed769e547e80fb41e667c7ae): Accounting contains statement, FX and period modules.
+
+Proposed protected behavior: Accounting chooses financial interpretation; Ledger Core validates and authoritative store commits. No cash movement inferred.
+
+Revision 37 source observation at 2187ba166dcc (blob 537091d98d3de14aed769e547e80fb41e667c7ae): Current fund accounting module computes fund net assets from balance, income and expenses; financial interpretation remains Accounting.
+Proposed protected behavior: Map qualified statutory control events to Accounting evidence without treating restriction, approval, or reservation as financial recognition. Refund and reversal use separate authorized accounting effects.
+
+Reconciliation rule: Preserve period identity and observed closure edition independently from report generation; reporting period selection cannot itself change period state.
+
+# Integration
+
+```text
+signed institutional instrument and approved evidence
+   ↓
+public finance authority and accountable owner handoffs
+   ↓
+qualified Budgeting, Treasury, Accounting and Reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on institution, fund, instrument or exact amount cardinality. Enforce authorization and per-scope resource budgets.
+
+# Determinism
+
+Freeze legal revision, cut, currency and tie-breaking order; replay only with the original scope and identity.
+
+# Resource safety
+
+Use Safe Rust and bounded native concurrency. No external waits under write locks.
+
+# Errors
+
+Distinguish incomplete, refused, stale version, insufficient authority, unsupported atomicity and unknown commit.
+
+# Serialization
+
+Separate holder/control scope, precise decimal amount with currency, ownership revision, source cut and typed owner receipt.
+
+Keep exact decimal text, currency, input digest, cut and durable effect proof distinct; compatibility values cannot qualify as exact.
+
+Keep stable relationships among fund, classification, journal, counterparty evidence and authoritative period.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock list period P with no verified closure evidence and a rendered report of P; retain open or unqualified closure and no inferred accounting lock.
+
+**Revision 103 proposed acceptance register.** New scenarios below are NotRun.
+
+- **ACC103-01 (NotRun).** Given: A USD 100 issued invoice receives USD 30 externally verified, but allocation is pending. Expected: Keep USD 100 due until committed allocation; afterwards return exactly USD 70 with original invoice and receipt retained.
+
+- **ACC103-02 (NotRun).** Given: A USD 100 receivable has a USD 15 approved allowance but no write-off authority. Expected: Preserve gross USD 100 and allowance USD 15 separately, and show applicable net as qualified only after owner proof. No clearance or payment is inferred.
+
+- **ACC103-03 (NotRun).** Given: USD 1,200 obligation has USD 500 recognized, later completes with USD 700 earned. Posting succeeds and updating the contract is interrupted. Expected: Exactly USD 700 new effect; re-read original operation and repair metadata without another journal. Draft total or obligation price alone is not recognized.
+
+- **ACC103-04 (NotRun).** Given: Three units received, two accepted and one quarantined, each USD 10. A sales view requests profit before accepted issue cost evidence is available. Expected: Recognize only eligible evidenced amounts/cut; known two accepted units USD 20 cannot be substituted for exact issued cost. Show missing cost explicitly.
+
+- **ACC103-05 (NotRun).** Given: An approved payroll original shows 24 hours at USD 10, then 26 hours are approved after period closure. Expected: Preserve original USD 240, prepare separate governed USD 20 adjustment, and do not claim settlement or rewrite original.
+
+- **ACC103-06 (NotRun).** Given: Tax calculation returns USD 30, filing authority has not accepted a submission, and a USD 30 provider observation exists. Expected: Report calculation, filing, settlement verification and ledger application separately. Neither early event can be promoted.
+
+- **ACC103-07 (NotRun).** Given: A grant of USD 500 has USD 300 received and USD 100 conditions fulfilled under approved policy; delivery acknowledgement is the only evidence left for the other conditions. Expected: Show pledge, receipt and justified release separately. The outstanding restriction is retained; no grant recognized purely from acknowledgement.
+
+- **ACC103-08 (NotRun).** Given: A USD 100 dividend is declared and local history shows a posted liability, but there is no verified payment receipt. Expected: Retain declaration and qualified payable effect; payment remains unknown and must not modify legal share records.
+
+- **ACC103-09 (NotRun).** Given: Two member Books carry equal numbers in different currencies; the group view has valid authorization on only one side. Expected: Keep incomparable or limited match, do not reveal restricted entity IDs, and do not adjust either member's independent ledger.
+
+- **ACC103-10 (NotRun).** Given: Qualified scope shows USD 85 revenue and USD 10 expenses; stock issue cost is unavailable and a render was generated. Expected: Show verified components, but not USD 75 qualified profit; publication and delivery remain separately unproved.
+
+**Revision 102 proposed acceptance register.** New scenarios below are NotRun.
+
+- **ACC102-01 (NotRun).** Given: Two domains send the same reference and numeric amount for two different scoped owner facts. Expected: Keep independent identities, policies and effect references. Match only actual scoped original IDs and equivalent content.
+
+- **ACC102-02 (NotRun).** Given: An invoice shows USD 100 outstanding and a verified USD 30 incoming cash observation arrives before authorized allocation. Expected: Retain separate observations; outstanding stays USD 100 until the verified allocation. After authorized application it is USD 70. Never book sale revenue a second time.
+
+- **ACC102-03 (NotRun).** Given: Nine of twelve ordered units were independently accepted; the supplier invoice states twelve and a payment provider reports received. Expected: Only accepted/supported facts qualify for the governed accounting decision; unresolved quantity stays explicit and provider status does not prove allocation or posting.
+
+- **ACC102-04 (NotRun).** Given: Ledger append commits but Accounting metadata persistence fails after response loss. Expected: Resolve original operation and verify exact durable receipt; repair metadata without a second journal or inferred rollback.
+
+- **ACC102-05 (NotRun).** Given: Opening debits and credits both total USD 500. A supplier balance was mapped to the wrong stable account ID. Expected: Block cutover despite exact totals. Preserve staged prior states and require verified source mapping and independent readback.
+
+- **ACC102-06 (NotRun).** Given: Two active policies give different treatment to the same fact at the effective date, with no declared precedence. Expected: Return ambiguity and send no protected intent. Historic edition remains readable and no reporting basis is silently substituted.
+
+- **ACC102-07 (NotRun).** Given: Two bank rows share reference, date and USD 20 amount and neither has a unique attachment. Expected: Return ambiguous, preserve exact residual and open discrepancy, and neither apply nor claim settlement.
+
+- **ACC102-08 (NotRun).** Given: An adjustment is recorded March 5 for February 28 economic effect. Expected: February as-known before March remains unchanged; a qualifying later effective view includes the correction with lineage.
+
+- **ACC102-09 (NotRun).** Given: One actor without independent approval tries to bypass a required second decision by changing the record label. Expected: Refuse the protected action; label or arithmetic success does not grant authority.
+
+- **ACC102-10 (NotRun).** Given: Original USD 120 receivable remains immutable. A USD 40 qualifying correction is recorded once; an earlier attempted adjustment has no receipt. Expected: Show USD 80 under later qualified cut without losing original USD 120 or counting pending adjustment.
+
+- **ACC102-11 (NotRun).** Given: An owner endpoint accepts the Accounting request but cannot yet supply scoped durable outcome evidence. Expected: Report pending/unknown; do not treat transport success as completed posting, and resolve with the original operation.
+
+- **ACC102-12 (NotRun).** Given: An open-period validation is completed before a concurrent close commits a newer period state. Expected: Protected write checks current version, declines stale request, and preserves original effective date; any adjustment needs explicit decision.
+
+- **ACC102-13 (NotRun).** Given: Revenue is USD 85 and confirmed other expenses USD 10, but cost of goods sold is unknown. Expected: Do not show USD 75 as verified profit. Retain verified component amounts, missing cost and incomplete reporting grade.
+
+Proposed acceptance IDs GCX05, GCX06, GCX11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs ML04, ML06, ML09, ML12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs PF05, PF07, PF11, PF12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+## Revision 104: Accruals, assets, FX and accounting close
+
+Preserve all prior runtime APIs and notes. This batch maps 193 previously uncovered module companions to the pinned implementation plan, including Cost Accounting, Dimensions, Chart, Continuous Accounting and Reliability. Migrate in order: pin chart and dimension revisions; qualify measurement inputs; separate intent from verified posting; reconcile projections and cutoff coverage; then enable governed close. Where a flat file currently implements a module, move the existing entry points to the new layout only after parity, preserving paths through compatibility exports and compiling only one root. Use the [Rev104 acceptance fixtures](ACCOUNTING-CUTOVER-ACCEPTANCE-104.md) before declaring cutover readiness. A posting with no close/receipt record is unresolved until it can be matched by original identity; do not repost it or mark completion from amount equality.
+
+
+## Revision 105: Evidence-qualified accounting, reporting and migration
+
+167 new companions finish the listed planned paths in the thirteen selected families. Keep both source and candidate ledgers intact while verifying stable IDs, currency totals, scoped date policies and original receipts. Move flat modules into the expanded structure only after runtime parity and retain legacy APIs without duplicate module roots. Standards and Principles are not reconciled by this batch. See [Rev105 acceptance](ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md) before cutover.
+
+
+## Revision 106: Evidence-qualified accounting principles and standards
+
+This batch adds 99 co-located companions. All 740 distinct source paths enumerated by the checked `src/<family>/` directory trees now have an existing source or a co-located companion in the cumulative handoff; this does not prove implementation availability or coverage of paths not in those trees.
+
+[Standards implementation at 2187ba1](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/accounting/src/standards.rs): configuration replacement deletes the old row before creating its successor; the compliance route defaults omitted validation rows to pass and replaces stored checks for the organization within the queried rows. Those legacy outcomes are not qualified evidence. Preserve compatibility explicitly; the new results must not inherit these defaults.
+
+Implementation order: add versioned rule and evidence types; qualify scope and precedence; compare the compatibility adapter and candidate views in isolation; create an immutable successor assessment and configuration, then publish only on expected revision and coverage; preserve old response fields separately from the qualified status. Before enabling the qualified path, pass the [Rev106 acceptance scenarios](ACCOUNTING-QUALIFICATION-ACCEPTANCE-106.md). Keep sources, current feature coverage and prior requirements intact.
+
+## Rev154: Accounting file-level implementation readiness
+
+The pinned map contains 822 Rust paths. This overlay adds 83 missing colocated contracts and preserves original source and design content. [Acceptance and compatibility](ACCOUNTING-ACCEPTANCE-154.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

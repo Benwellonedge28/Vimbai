@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+A posted month is only verified from owner coverage for the original proposal; an interrupted receipt must not advance the oldest-awaiting marker.
+
+## Proposed acceptance (NotRun)
+
+Submit source fixture 2026-10 for Laptop; mock returns unknown and later recovers exact original month receipt. Before recovery keep 2026-10 pending and do not move to November; after recovery record exactly one October effect.

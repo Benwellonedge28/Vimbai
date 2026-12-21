@@ -18,3 +18,62 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Two concurrent attempts in same series get separate numbers; identical displayed prefixes in different authorized scopes do not share allocation state.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+# Ownership
+
+This file owns scoped external invoice numbering.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 57 source observation at 2187ba166dcc (blob 3f7c6d726c64d6374f7f9fa9e20cee7a197a2e38): Numbering has a separate design.
+Proposed qualified behavior: Key series by issuer/scope/policy, atomically reserve under original issuance ID and retain voided reservations with audit proof instead of silently reusing.
+
+Observed pinned source `rust/crates/domains/invoicing/src/invoices.rs:232` (`pub fn create_invoice(`): Invoice creation has its own owner-local entry point.
+
+Reconciliation rule: Maintain draft identity separate from final number and unique numbering series edition, with duplicate series-number review before acceptance.
+
+# Integration
+
+```text
+authorized document, obligation or external payment evidence
+   ↓
+scoped external invoice numbering
+   ↓
+qualified issuing, application and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified documents, evidence items or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Two draft IDs request the same final number in one series edition; review rejects the competing number and preserves both draft records.
+
+Proposed acceptance IDs IRX01, IRX07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

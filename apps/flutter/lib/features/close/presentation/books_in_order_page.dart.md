@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Checklist summary keeps incomplete checks visible
+
+### Ownership
+
+This file owns Own the local Flutter checklist summary keeps incomplete checks visible boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The current summary branches inOrder, needsYou, or couldNotCheck. When attention and unknown checks coexist, the needs-you headline omits the unknown count. Qualified summary must keep both categories visible and never imply the full checklist ran.
+
+### Integration
+
+~~~text
+Synthetic CloseReport with mixed result states
+   ↓
+Checklist summary keeps incomplete checks visible
+   ↓
+Books-in-order Flutter check summary
+~~~
+
+### Scalability
+
+Count only supplied checks and show missing mandatory evidence separately.
+
+### Determinism
+
+Fix check identity and period; duplicate input cannot inflate the attention count.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Preserve per-item verdicts and existing report types; added coverage text is read-only.
+
+### Testing
+
+**Proposed; NotRun.** Supply one needs-you result and one could-not-check result; both remain visible. A missing mandatory result must not yield all clean.

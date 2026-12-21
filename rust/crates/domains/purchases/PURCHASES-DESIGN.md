@@ -3596,3 +3596,52 @@ The most significant implementation issue identified is the inconsistency betwee
 A complete audit of all neighbouring design sections, workspace consumers, financial posting pathways and governance documents remains necessary before implementation approval.
 
 The intended result is one universal purchasing infrastructure capable of handling acquisitions across every applicable Book, industry, currency, jurisdiction and deployment environment without duplicating Procurement, Payables, Accounting or Ledger Core.
+
+
+## Separate acquisition receipt from asset commissioning and digital issuance
+
+### Ownership
+
+This file owns qualification of goods or digital acquisition evidence and its typed handoff requests.
+
+### Does not own
+
+This file does not own physical commissioning, capitalization, issuing digital licences or granting access.
+
+### Invariants
+
+Keep acquisition acceptance distinct from physical receipt and financial recognition. A request to register an asset or issue a digital entitlement carries original purchase line identity and expected evidence edition. Capture separate receipts from each owner: asset registered is not commissioned or capitalized, and commercial invoice is not a digital grant.
+
+### Integration
+
+~~~text
+Qualified acquisition evidence and class-specific source terms
+   ↓
+Separate acquisition receipt from asset commissioning and digital issuance
+   ↓
+Assets, access-entitlement owner and Accounting intake
+~~~
+
+### Scalability
+
+Process mixed physical and digital line classes in bounded pages and report unknown outcomes per line, not a batch-level success.
+
+### Determinism
+
+Pin line scope, immutable purchase edition, typed target owner and original handoff operation; wrong owner or revision cannot qualify.
+
+### Resource safety
+
+Check current scope and do not promote handoff or repeat unknown effects without owner reconciliation.
+
+### Errors
+
+AcquisitionEvidenceUnqualified, OwnerReceiptMissing, EvidenceEditionMismatch.
+
+### Serialization
+
+Purchase and line IDs, acquisition class, edition, scope, original handoff identity and separate owner dispositions.
+
+### Testing
+
+**Proposed; NotRun.** One delivery record and one supplier invoice prove neither commissioning nor digital access; after register receipt only the physical asset registration state changes.

@@ -1,0 +1,47 @@
+<!-- Internationalisation validation contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns **validation** for `internationalisation/unicode/encoding`. Planned target `src/unicode/encoding/validation.rs` appears in the pinned design at source line 922; no existing source is replaced.
+
+# Does not own
+
+This file does not own canonical Money, currency or unit definitions, jurisdiction, authentication, business records or posting; no policy approval, external dispatch, physical control, or financial effect.
+
+# Invariants
+
+Operate on an editioned display/search view, keeping original scalars, ranges and provenance. Neither collation nor normalization authorizes identity joins. Check validation without effects; identify the rejected element, compatible edition and reason before promotion.
+
+# Integration
+
+~~~text
+original text and a qualified profile
+   ↓
+Internationalisation validation contract
+   ↓
+presentation, search and accessibility views
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid validation inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by original scalar sequence, explicit span unit and algorithm edition. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: use checked spans and bounded transformations; do not expose sensitive text in diagnostics. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `InvalidEncoding`, `InvalidSpan`, `UnsupportedRule`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `sourceTextRef`, `rangeUnit`, `span`, `datasetEdition`, `algorithmEdition`, `derivedView`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+**Proposed; NotRun.** **Original text fidelity (NotRun).** Precomposed and decomposed “é” may compare equal in a versioned search view; each original sequence, logical order and span remain recoverable; comparison does not join identities. Verify the validation result tracks its own scoped evidence; an unavailable owner result stays unresolved.

@@ -19,3 +19,96 @@ SecurityIsolationRegression on foreign scope exposure. Distinguish operation fai
 ## Acceptance fixture TRUST7-119-A1
 
 Matching requests with and without durable admission: only authorized native projection appears. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/security/tests/isolation.rs:15](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/security/tests/isolation.rs#L15).
+
+Observed source: Pinned test declaration describes report qualification boundary; it is not an executed test, live admission result or proof of isolation.
+
+Required boundary: Fixture report metadata retains observed test status and generic expected withheld category without user data or disclosure.
+
+**File-specific proposed acceptance (NotRun):** A synthetic test report references expected report gating but lacks actual run result; mark NotRun without revealing any Book or executing a read.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns verification fixture and assertions in [`rust/crates/domains/security/tests/isolation.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/tests/isolation.rs). Start at the pinned review anchor **fn native_reports_require_durable_book_admission**, line 15; an anchor is not a verified runtime effect.
+
+## Does not own
+
+This file does not own production behavior, rollout authorization, or a guarantee beyond its exercised fixture. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+## Invariants
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+## Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/tests/isolation.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+## Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+## Determinism
+
+Canonicalize fixture ordering and clock inputs; concurrent assertions must not depend on scheduling order.
+
+## Resource safety
+
+Bound fixture construction, isolation and expected owner readback; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+## Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+## Serialization
+
+Use test-only data and deterministic fixture encoding; do not change production serialization.
+
+## Testing
+
+A missing fixture is NotRun or Blocked, never a passing test. Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+
+
+
+---
+
+## F1567 · rust/crates/domains/security/tests/isolation.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/tests/isolation.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/tests/isolation.rs.md)
+
+Source Git blob: 69a83dc25caa3df8386d2be4b44252d8a21da42e. Companion SHA-256: 81177feec2bce2f2a5777ec167c3c03d390e0396835bbfa5abf55297c80afe7b.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: test. Static source verified; runtime NotRun.
+
+#### Review anchors
+
+- [fn native_reports_require_durable_book_admission, L15](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/tests/isolation.rs#L15)
+
+Local test declarations located: 1; not executed by this card.
+
+#### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Freeze the observed or intended assertion, fixture seed, candidate and target profile. Compare both the baseline and changed results; an expected refusal requires a no-effect owner check when applicable.
+
+[Shared Books contract](../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

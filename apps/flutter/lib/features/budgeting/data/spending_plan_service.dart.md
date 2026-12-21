@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+keep validates nonempty dates and compares their string representations; qualify YYYY-MM-DD as real calendar dates before comparing them, pin normalized account identity for duplicate detection, and retain the exact positive amounts and Book scope in the serialized request. Invalid dates or duplicate normalized accounts must not invoke a create call.
+
+## Proposed acceptance (NotRun)
+
+Submit valid dates 2026-05-01 through 2026-05-31 and USD1.000001 on one qualified account; assert one request carries that exact amount. Submit impossible 2026-02-30 and, separately, two lines with the same account after identifier normalization; assert both fail locally and the create count stays at one.

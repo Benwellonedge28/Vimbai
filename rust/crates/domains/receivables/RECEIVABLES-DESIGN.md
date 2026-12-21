@@ -3777,3 +3777,101 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 042 reconciliation.** Added 23 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). AR manages scoped obligations and applications, not financial settlement authority or outbound transfer. Preserve debtor/source identity, due terms, residual and acknowledged operations. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
 
 **Batch 113 reconciliation.** Keep credit, refund, payment observation, application and liability effect distinct; preserve original posted and historical classifications. See [depth review](../../../../review/BATCH-113-SALE-STOCK-RECEIVABLES-PACKET.md).
+
+
+---
+
+## Candidate 99: source-anchored implementation readiness
+
+# Ownership
+
+This file owns evidence of balances, application, allowance and recovery.
+
+# Does not own
+
+This file does not own adjacent domain decisions or independent ledger commitment.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/receivables/src/sales_ledger.rs:184` (`pub fn list_debtors(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {`): The receivable ledger exposes a distinct scoped debtor listing independently of provisions and bad debt records.
+
+Revision 57 source observation at 2187ba166dcc (blob a366ea3ed98ee5e41ef849318b86a381d814cad6): The crate separates sales control, debt recovery and provision functions.
+
+Proposed qualified behavior: Connect immutable invoice claims, exact applied state and Accounting/Ledger evidence through separate owners; do not use allowance as an adjustment to cash or amount owed.
+
+Revision 47 source observation at 2187ba166dcc (blob a366ea3ed98ee5e41ef849318b86a381d814cad6): Existing compiled receivables contain sales ledger and allowance modules.
+
+Proposed protected behavior: Preserve immutable issued obligation; separate allowance, write-off, receipt application and later recovery.
+
+Revision 24 source observation at 2187ba166dcc (blob a366ea3ed98ee5e41ef849318b86a381d814cad6): The pinned crate maintains debtor transactions and provisioning records as well as display reconciliation.
+
+Proposed protected behavior: A qualified receivable is recognized from an approved commercial edition and durable accounting evidence. Apply external receipts and credit notes only within their exact capacity and scoped currency. Allowance affects carrying estimates but not what the customer owes. Write-off and recovery require independent authorization and cannot silently reopen an old debt.
+
+Keep existing compatibility data and distinguish actual observations from proposed effects.
+
+Reconciliation rule: Preserve debtor list identity and source cut independently from credit estimation and application records; listing debtor does not imply all outstanding items are known.
+
+# Integration
+
+```text
+verified scope, exact values and owner evidence
+   ↓
+invoicing, receivables or accounting owner module
+   ↓
+authorized consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible record counts or amount precision. Bound staged working sets and concurrent operations.
+
+# Determinism
+
+Use immutable source revisions and deterministic ordering.
+
+# Resource safety
+
+Use Safe Rust and native concurrency; release allocations and transaction resources on failure.
+
+# Errors
+
+Distinguish invalid, refused, conflict, incomplete and unknown.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+Protected representation: Persist debtor, related invoice edition, allocation sequence and exact recognized, applied, unapplied, written-off and recovery values.
+
+Keep exact Money, scoped IDs and versioned receipt types.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Given two fake debtor rows and missing item evidence for one, list both debtors with independently qualified item completeness.
+
+Proposed acceptance IDs IRX02, IRX03, IRX12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OS07, OS10, OS12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IC06, IC11, IC12, IC13, IC14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Preserve existing compatibility tests; new readiness cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+### Revision 81: Evidence-qualified open items and receipt application
+
+**Status:** proposed; SP81 acceptance cases NotRun. Keep compatibility outputs independently labeled.
+
+- Use scoped (Book, debtor, native currency, invoice/instalment, receipt identity, original operation) and pin quantity, exact monetary values, policy and revisions. Register and verify a receipt independently of applying it. A verified unapplied USD 30 against a USD 100 invoice leaves USD 100 outstanding; only committed application changes it to USD 70. Where Accounting is the governing basis, obtain the separately committed posting witness before claiming posted status.
+- Under one transaction enforce evidence consumption, expected receipt and open-item capacity, holds and scope, then record applications and original outcome. If backend lacks the guarantee, decline qualified writes before effects; do not use local read then update as transactional proof. Equivalent replay returns original; changed digest conflicts; timeout triggers lookup of original operation. Reversal is linked and restores just the affected amount once, retaining original history.
+- Ageing uses explicit calendar/cut and pinned comparable basis. Undated and disputed amounts stay separate, and same-date ties use stable IDs. Introduce read-only typed projections and compatibility tests before enabling writers. During import, keep rows staged until identities, links, exact monetary values and coverage reconcile; totals alone cannot prove correct debtor mapping.
+
+## Rev158: Receivables file-level implementation readiness
+
+The pinned map contains 1,319 Rust paths. This overlay adds the remaining 1,252 colocated contracts and preserves original source and design content. [Acceptance and compatibility](RECEIVABLES-ACCEPTANCE-158.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

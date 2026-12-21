@@ -3572,3 +3572,126 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 042 reconciliation.** Added 31 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Distinguish delivery or list observations from committed business facts. Preserve legacy response shape and coverage limits without overstating completeness. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
 
 **Batch 111 reconciliation.** Keep persisted event, attempt, observed transport and acknowledged consumer effect distinct; advisory realtime hints cannot post. See [depth review](../../../../review/BATCH-111-WORKER-EVENT-SYNC-PACKET.md).
+
+
+# Ownership
+
+This file owns event ordering, lifecycle and end-to-end evidence. The original design below is preserved from the repository.
+
+# Does not own
+
+This file does not own upstream sources, grant issuance, journal durability, or independent settlement.
+
+# Invariants
+
+Revision 65 source observation at 2187ba166dcc (blob 9e033c9dad740249b8b8c75c785a9fa5d5255c5f): The master distinguishes producer, outbox, delivery/inbox and acknowledgment.
+
+Proposed qualified behavior: Specify effectively-once only with durable consumer guard, and no distributed transaction claim across independent owners.
+
+Revision 40 source observation at 2187ba166dcc (blob 9e033c9dad740249b8b8c75c785a9fa5d5255c5f): Current Events modules have stored event and broker/socket paths.
+
+Proposed protected behavior: Publish from committed owner event identity, retain independent subscriber transport outcomes and replay cursors. No ACK upgrades domain evidence.
+
+Revision 20, source observation at 2187ba166dcc (Git blob 9e033c9dad740249b8b8c75c785a9fa5d5255c5f): Keep existing event types and compatibility paths. The pinned publisher and realtime path cannot by themselves establish downstream application.
+
+Proposed protected behavior: Use durable outbox intent, scoped cursor, consumer admission and independently read outcome. Apply one consumer effect per event identity and consumer scope under a durable uniqueness check. Require a snapshot plus replay protocol at retention gaps. No event changes posting status without proof from the financial owner.
+
+Preserve existing behavior and public names unless separate migration evidence qualifies a change.
+
+
+Revision 89 rollout: freeze legacy public status semantics. First add scoped stable identities and versioned evidence grades; introduce protected delivery with explicit selection. Shadow without sending, compare source coverage and classifications by identity, then activate by subscription. Rollback changes route selection only; retain original delivery identities and qualified receipts.
+Evidence grades: source committed, durable publication intent, published event, delivery prepared, sent/unknown, transport accepted, consumer received, consumer effect verified. Later grades need independent evidence; missing evidence cannot be derived from counters or HTTP status. Only the responsible domain may attest its business operation.
+Proposed contracts: resolve(scope, original_id, digest) -> Absent | Pending | Verified(evidence_ref) | Rejected(reason_ref) | Unknown. Advance a cursor using compare-and-set with scope, expected revision, assignment epoch, candidate contiguous end and references qualifying each position. Advance nothing on gaps or conflicting IDs. No new ID is generated for ambiguous issued work.
+Recovery order: validate current authority and cursor → reconcile original issue/effect → fence stale claim → resume from verified prefix. If retention removed indispensable proof, mark gap and require explicit recovery rather than guessing. Exactly-once business effects require the consumer’s atomic or independently idempotent mutation boundary.
+Bind source commitment to outbox intent in one transaction where supported. For a separate Ledger store consume a verified committed-record feed and deduplicate by source ID plus occurrence. Record policy and immutable digest alongside accepted receipt. Event consumers that cannot implement durable deduplication must not qualify for effect-once behavior.
+Primary cuts: atomic or recoverable publication first; idempotent inbox and contiguous checkpoints second; authorized projection replay third. Check subscription eligibility after recovery and do not turn an offline local receipt into authoritative permission or applied proof.
+Cross-crate ownership and handoffs are paired with the [neighbor design](../webhooks/WEBHOOKS-DESIGN.md).
+Observed pinned source `rust/crates/platform/events/src/events.rs:487` (`"total_events": events.len(),`): The pinned metrics function derives total events from its locally retrieved record list.
+
+Reconciliation rule: A metric total identifies the sampled cutoff and whether the count is partial; it does not assert total historical events without complete coverage.
+
+# Integration
+
+```text
+scoped owner evidence
+   ↓
+rust/crates/platform/events/PLATFORM-EVENTS-DESIGN.md
+   ↓
+authorized consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible records or exact quantity precision. Bound working sets by explicit per-scope budgets.
+
+# Determinism
+
+Freeze policy and evidence versions; order scoped effects by stable identity.
+
+# Resource safety
+
+Use Safe Rust and native concurrency in the implementation. Do not keep database locks during external lookups.
+
+# Errors
+
+Refusal, stale revision, conflict and unknown outcome have separate meanings.
+
+# Serialization
+
+Encode scoped producer, intent and audience identities, policy/version, digest, generation and independent receipt/outcome class.
+
+Versioned scoped identifiers and revisions; encode operation identity, attempt identity and proof type separately. Preserve missing and unknown states without materializing protected payloads in logs.
+
+Protected representation: Represent event cut, producer, scope generation, payload digest, broker receipt and consumer receipt as separately verifiable facts.
+
+Keep typed scope, exact values and immutable evidence identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Fixture contains 1001 public catalogue event observations but a 1000-row sample: report 1000 sampled and incomplete, not 1000 historical total.
+
+Proposed acceptance IDs ECX02, ECX04, ECX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs RQ11, RQ12, RQ13, RQ14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IE15, IE17, IE18, IE19 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Keep compatibility tests passing. Proposed cases are NotRun.
+
+Revision 89 acceptance register: proposed, not executed as part of baseline Rust tests.
+EV89-01 (NotRun). Given Submit one committed source event twice with the same key and digest, then submit changed content with that key. Expected: Return the first publication receipt twice; changed content yields conflict and the logical event count remains one.
+EV89-02 (NotRun). Given Lose the process between source commitment and broker response. Expected: If outbox intent committed atomically it remains recoverable. Query by original ID. If using separate stores, use verified source feed rather than claiming a shared commit.
+EV89-03 (NotRun). Given Observe sequence 8 before 7 in a strict stream. Expected: Keep watermark 6. After qualified 7 and 8, advance to 8. Other streams continue.
+EV89-04 (NotRun). Given Transport accepts a delivery but consumer effect cannot be looked up. Expected: Show transport accepted and processing unknown. Do not issue an applied receipt or auto-retry under a fresh ID.
+EV89-05 (NotRun). Given A consumer provides a cumulative acknowledgement through 12 while 11 is unresolved. Expected: Keep durable prefix at 10 unless 11 is independently qualified or has an authorized skip.
+EV89-06 (NotRun). Given Crash a consumer after effect commit and before checkpoint; redeliver the same event. Expected: Resolve stable effect key, advance checkpoint once and do not apply the business effect twice. Changed digest is quarantined.
+EV89-07 (NotRun). Given Two workers race to advance the same checkpoint revision and one worker is fenced. Expected: At most the current qualified compare-and-set wins. Older worker does not advance or rewrite checkpoint.
+EV89-08 (NotRun). Given Replay a historical payroll event into a rebuilt projection and remove one source segment. Expected: No payment, email or ledger write is emitted. Missing coverage remains visible and cutover fails.
+EV89-09 (NotRun). Given Receive a network timeout after handing off a webhook to a receiver without safe original-key retry. Expected: Preserve original attempt as uncertain. Record eligible reconciliation rather than a second network send.
+EV89-10 (NotRun). Given Receipts are legacy HTTP 302, HTTP 202 without business proof, then a verifiable receipt for a separate delivery. Expected: Legacy classification remains readable. 302 is not qualified acceptance; 202 proves transport acceptance only; verified processing qualifies only its matching delivery.
+EV89-11 (NotRun). Given Two planners prepare the same scoped delivery and a retry races a manual generation request. Expected: One logical original, separate physical attempts, and a new linked generation only after authorized redelivery validates.
+EV89-12 (NotRun). Given A strict destination lacks acknowledgment for event 33; event 34 arrives. Expected: Keep 34 blocked for that scope; a separate eligible destination proceeds; authorized skip needs durable evidence.
+EV89-13 (NotRun). Given Operator asks to redeliver an exhausted original after the destination is revoked. Expected: Do not transmit. Retain original and denial evidence without copying its protected payload to diagnostic output.
+EV89-14 (NotRun). Given Process exits after send and before persisting status, then stale worker reports success after takeover. Expected: Original key remains unresolved until valid proof. Stale worker cannot mark delivered; owner proof can reconcile it under current authority.
+EV89-15 (NotRun). Given Device reconnects with local transport acknowledgment and no owner commit proof. Expected: Keep offline operation provisional and require owner evidence before handling financial effects.
+EV89-16 (NotRun). Given Fresh deployment shadows old socket and webhook paths for the same event. Expected: One live legacy dispatch only. Shadow collects classified evidence but performs no external send and changes no production cursor.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+---
+
+## Revision 40: durable publication and subscriptions
+
+**Envelope.** Require schema version, scope, immutable event ID, owner effect identity or a tagged notification-only source, stream sequence, versioned restricted classification, occurrence/recorded times, payload digest and replay pointers. Authoritative owner writes effect and outbox reference atomically; publish release resumes using original outbox identity. Do not emit an invented domain event for a queued or declined command. Authorization and disclosure apply independently to each destination. A scope label in the payload must match the verified envelope, never override it.
+
+**Delivery.** Keep independent transport attempted/accepted, consumer applied and user seen records. Consumer persists inbox key (consumer, scoped event identity, digest) atomically with local projection, then ACKs. Exact duplicate is replay; changed digest on same key is quarantined without dispatch. Keep ordering per declared stream, not global; gaps return resumable status or request snapshot if history expired. Broker/socket delivery may accelerate but never establishes exactly-once external effects. On reconnect, revalidate scope/session generation and replay from authorized cursor; return a redacted resync-required response on gaps, and do not show counts revealing other recipients. At outbound boundary enforce current permission and approved destination; maintain independent attempts and don't release payload on invalid scope or capability.
+
+**Alerts and inboxes.** Deduplicate alert by occurrence and rule revision. Overrides must be explicit, authorized, and appended with reason. Recipients resolve at delivery cut under current access and preferences; freeze qualifying identities for retry but recheck permission before every delivery attempt. A committed inbox record is not external delivery or seen evidence. Do not hold store locks while waiting for broker or network. Size and backlog budgets defer with checkpoint; durable retention and safe redelivery policy must outlast scheduled retries with explicit expiry outcome. RQ11–RQ16 are unrun design fixtures.
+
+## Rev156: Events file-level implementation readiness
+
+The pinned map contains 1,081 Rust paths. This overlay adds the remaining 961 colocated contracts and preserves original source and design content. [Acceptance and compatibility](EVENTS-ACCEPTANCE-156.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

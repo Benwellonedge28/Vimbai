@@ -297,3 +297,66 @@ Preserve existing interfaces and features pending canonical API, independent num
 - lib.rs (d44c243e2b413fed5e0630036d0ed3589c77b0e3): document, project, ESG and XBRL wrappers protected pending consumer migration.
 
 See reconciliation/SOURCE-RECONCILIATION-127.md.
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns pure reporting assembly and math.
+
+# Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/reporting/src/financial.rs:51` (`pub fn generate_financial_report(`): The reporting calculation package exposes financial report calculation separately from stored report services.
+
+Revision 42 source observation at 2187ba166dcc (blob b2b38800cf8b18d6a3330b224649360386982df9): Reporting Calculations expose financial, operational and filing calculators separately from domain publication.
+Proposed protected behavior: Return formula evidence plus provenance, not document creation, approval or regulatory completion.
+
+Reconciliation rule: Keep calculation output linked to supplied source cut and schema edition without inferring approval, publication, or durable financial effect.
+
+# Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+pure reporting assembly and math
+   ↓
+authorized scoped readers and projections
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible datasets, rows or editions. Apply explicit work and privacy budgets.
+
+# Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+# Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+# Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+# Serialization
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Send two mock report requests with equal result values and different source cuts; retain both input references and no published artifact indication.
+
+Proposed acceptance IDs AR08, AR13, AR14, AR16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

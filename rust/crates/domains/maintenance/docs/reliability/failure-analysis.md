@@ -18,3 +18,72 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3531. Pinned maintenance master lists docs/reliability/failure-analysis.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Keep time/condition, evidence provenance and cause confidence by component revision; no automatic physical disposal on fault classification.
+
+Proposed acceptance (NotRun): Two office printers have externally attested fault records but only one includes confirmed cause reference; keep other cause unknown.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns failure classification evidence.
+
+#### Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 12e318c18c04fac77333c4cd535ec408bddfb7a5): The design names failure analysis separately.
+
+Proposed qualified behavior: Keep time/condition, evidence provenance and cause confidence by component revision; no automatic physical disposal on fault classification.
+
+Revision 52 source observation at 2187ba166dcc (blob 12e318c18c04fac77333c4cd535ec408bddfb7a5): Failure analysis belongs to reliability docs.
+Proposed readiness behavior: Distinguish observed incident, hypothesis and verified cause; do not clear safety state from classifier output.
+
+#### Integration
+
+```text
+authorized operational facts and source evidence
+   ↓
+failure classification evidence
+   ↓
+qualified operation, costing and accounting owners
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible lots, equipment, jobs or measured outputs. Enforce scoped resource budgets.
+
+#### Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+#### Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+#### Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+#### Testing
+
+Proposed acceptance IDs ASR04, ASR09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP08, OP09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

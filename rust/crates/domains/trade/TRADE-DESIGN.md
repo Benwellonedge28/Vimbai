@@ -3169,3 +3169,97 @@ rust/crates/domains/trade/TRADE-DESIGN.md
 ```
 
 Target: A sovereign, secure, scalable, deterministic, offline-first and independently verifiable commercial trade domain, integrated with Vimbai's existing financial infrastructure without duplicating Ledger Core or other authoritative crates.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/trade/TRADE-DESIGN.md:1337](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/trade/TRADE-DESIGN.md#L1337).
+
+Observed source: Pinned owner master names Border clearance as a separate boundary. Original archive distinguishes administrative declaration, independently issued clearance documents and financial receipt evidence; no contact with authorities or legal ruling.
+
+Required boundary: An ordinary stationery consignment report retains separate declaration-document, independently issued clearance and receipt references at exact edition; transport arrival and administrative local status do not qualify external clearance or financial outcome.
+
+**File-specific proposed acceptance (NotRun):** Fictional stationery consignment C has arrival note, submitted declaration document reference and no independently issued clearance report. Reader shows all separate statuses with clearance and settlement unresolved, no external contact, release action or financial effect.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns trade case evidence, declaration versioning and clearance qualification.
+
+## Does not own
+
+This file does not own stock, ledger, disclosure or outside authority decisions assigned to another owner.
+
+## Invariants
+
+Revision 63 source observation at 2187ba166dcc (blob a8f371a37dcc21642c1c9042bc3818c178aa364a): Trade has standalone design and separate intended verification directory.
+
+Proposed qualified behavior: Join only qualified customs or trade owner evidence, never assume government clearance by logistics status or an internal exception record.
+
+Revision 52 source observation at 2187ba166dcc (blob a8f371a37dcc21642c1c9042bc3818c178aa364a): Trade directory is design-only; instrument compatibility remains in Finance.
+
+Proposed readiness behavior: Separate shipment, evidence review, confirmed instrument settlement and allocation; one local status cannot qualify all.
+
+Revision 32 source observation at 2187ba166dcc (blob a8f371a37dcc21642c1c9042bc3818c178aa364a): The Trade directory at the pin contains this design only; Finance retains its independent trade instrument service.
+Proposed protected behavior: Require authorized scope, immutable consignment and document editions, trusted declaration and clearance evidence, and approved qualification policy. Missing or stale evidence holds release for review. Trade instrument presentation, carrier movement, customs acceptance, financial liability and external settlement stay separate.
+
+## Integration
+
+```text
+authorized shipment or trade evidence
+   ↓
+scoped logistics, transport or trade interface
+   ↓
+authorized operational and financial consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible shipments, lines, legs or exact quantity precision. Bound staged work explicitly.
+
+## Determinism
+
+Freeze authority evidence versions and sort transitions by committed sequence and stable identity.
+
+## Resource safety
+
+Use Safe Rust and native concurrency. Recover original outcomes without discarding held evidence.
+
+## Errors
+
+Distinguish refusal, stale/conflicting evidence, incomplete coverage and unknown outcome.
+
+## Serialization
+
+Encode scoped consignment/leg, quantities, condition and cut, independent evidence kind, exact source version and owner receipt.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+Carry scoped declaration ID, evidence digests, clearance cut and explicitly blocked fields. Do not claim a current legal tariff under this design.
+
+## Testing
+
+Proposed acceptance IDs DLX12, DLX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP05, OP06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs LT06, LT07, LT08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+
+#### Revision 83: Trade clearance, landed cost and documentary settlement
+
+**Status:** planned; LT83 cases NotRun. Trade is design-only at the pin. Legacy Finance behavior remains compatibility evidence, not actual linked settlement.
+
+Model proposed declaration, submitted artifact, authority decision, conditional/partial release, receipt and financial results with independent typed states. Technical acknowledgement is not clearance. A verified release for seven units retains the three remaining under their own applicable hold. No module contacts authorities, instructs funds or issues independent legal conclusions. Bind every authority proof to exact quantity, shipment/route, issuer, version and effective time.
+
+Landed cost uses unique qualified components, exact native amounts and approved Costing allocation profile. For 70 goods, 10 freight and 5 handling with required duty unknown, show known 85 and incomplete, not final 85. Conserve allocation exactly per currency, keep duplicate sources barred, and check independently admitted rate/fees on translation. Corrections append revisions and Accounting independently determines recognition and posting.
+
+Documentary presentation, waiver, independently observed settlement, liability application and posting are different. Preserve legacy paid state without qualifying it. A confirmed amount of 60 against 100 reduces qualified open amount to 40 only after committed application. Save operation and material digest with durable outcome, check exact scope/evidence and resolve uncertainty by original ID. Record authorized disclosure independently; a source document link is not an access grant. Activate only after relationship, completeness, independent authority and replay tests.

@@ -9,3 +9,52 @@ Pinned source: [rust/crates/calculations/group_accounting/src/partnership.rs](ht
 **Acceptance and floor.** Equal split if no shares and residual positive; loss produces zero residual while salary/interest preserved.
 
 Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../review/BATCH-097-CALCULATIONS-COVERAGE.md).
+
+
+## Partnership legacy behavior and qualified evidence
+
+### Ownership
+
+This file owns the partnership interface compatibility and its qualified result evidence in this module. The pinned source anchor is `rust/crates/calculations/group_accounting/src/partnership.rs`, line 36. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other crates’ authoritative state, external execution or universal rollout approval.
+
+### Invariants
+
+Preserve pinned observable compatibility. allocate deducts salary and interest, floors residual at zero, uses equal share when all percentages zero and nonempty. Keep provenance and qualified result state explicit.
+
+### Integration
+
+~~~text
+Scoped owner inputs and pinned module behavior
+   ↓
+Partnership legacy behavior and qualified evidence
+   ↓
+Partnership result reader and synthetic compatibility harness
+~~~
+
+### Scalability
+
+No semantic limit is imposed on scoped rows. Return capacity or incomplete state rather than silently truncate.
+
+### Determinism
+
+Freeze input edition, identity, applicable units and deterministic ordering at the owner boundary.
+
+### Resource safety
+
+Use safe Rust and bounded work; preserve prior authoritative records on error, stop or unavailable dependencies.
+
+### Errors
+
+Distinguish missing evidence, incompatible inputs, incomplete coverage and dependency unavailable.
+
+### Serialization
+
+Retain the current wire shape for compatibility; keep qualification and provenance explicit and distinguish missing from verified zero.
+
+### Testing
+
+**Proposed; NotRun.** Equal split if no shares and residual positive; loss produces zero residual while salary/interest preserved. Verify legacy compatibility separately and do not report an effect absent owner evidence.

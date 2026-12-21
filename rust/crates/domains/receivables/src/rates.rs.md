@@ -37,3 +37,54 @@ Known historical pair does not qualify a later missing quote. Record build/profi
 
 - B113-16-A: 25 percent of USD80 yields USD20 proposal with no mutation.
 - B113-16-B: Legacy fallback not accepted as effective protected policy without binding evidence.
+
+
+## Provision rate basis qualification
+
+### Ownership
+
+This file owns the checked rate adapter for legacy provision calculations.
+
+### Does not own
+
+This file does not own FX quoting, contract amendment, policy approval or accounting postings.
+
+### Invariants
+
+Legacy rung converts invalid amounts to zero and substitutes a fallback for missing keys. Qualified projections must distinguish malformed, absent and approved explicit zero, and retain the historical governing policy edition for closed events. An approved fallback may apply only where that edition defines it.
+
+### Integration
+
+~~~text
+Provision age and approved ladder edition
+   ↓
+Provision rate basis qualification
+   ↓
+Doubtful and general provision readers
+~~~
+
+### Scalability
+
+Scan the configured ladder without a semantic limit on approved rules; reject resource-exhausted lookup as incomplete.
+
+### Determinism
+
+Bind exact age, governing ladder revision and effective policy date before lookup.
+
+### Resource safety
+
+Use exact decimal values and reject malformed input before multiplication; preserve legacy readback without promoting it.
+
+### Errors
+
+RateUnknown; InvalidRate; RuleEditionUnavailable.
+
+### Serialization
+
+Keep selected rung, exact percentage, explicit outcome and immutable governing edition alongside the source age.
+
+### Testing
+
+**Proposed; NotRun.** Record an item under R1 with an explicit zero rate. R2 supplies a positive rate but does not change historical R1. An absent rung without an approved fallback and a malformed rung both block qualification, with distinct reasons.
+
+Provenance: pinned owner source, line 29; original design case `rust/crates/domains/receivables/RECEIVABLES-ACCEPTANCE-158.md#D`.

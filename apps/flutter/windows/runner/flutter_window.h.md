@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep the native Flutter window interface and lifecycle hooks aligned with the corresponding implementation without owning plugin initialization in the declaration.
+
+## Proposed acceptance (NotRun)
+
+Compile a minimal fixture against the pinned header and matching types and verify declared lifecycle hooks resolve in the compiled translation unit. This does not prove window behavior.

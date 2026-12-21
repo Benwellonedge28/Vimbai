@@ -18,3 +18,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Duplicate message leaves one projected movement.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../INVENTORY-DESIGN.md) line 3846. Pinned inventory master lists docs/EVENTS_INTEGRATION.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Use original effect key under scoped stream version; event delivery not proof of stock issue, custody acceptance or accounting.
+
+Proposed acceptance (NotRun): Two deliveries of the same stock-record event identifier produce one observation and no independently unconfirmed issue.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns source events and effect proof.
+
+#### Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot change custody, settle funds or post a journal.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob fff15b8677cae793f3c78e98dd70c4b38ff8d0be): Design names Events integration explicitly.
+Proposed qualified behavior: Use original effect key under scoped stream version; event delivery not proof of stock issue, custody acceptance or accounting.
+
+#### Integration
+
+```text
+authorized component, measurement or custody evidence
+   ↓
+source events and effect proof
+   ↓
+qualified asset, inventory or accounting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified components or history. Use explicit budgets, continuation and no silent truncation.
+
+#### Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+#### Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+#### Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+#### Testing
+
+Proposed acceptance IDs ASR02, ASR03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

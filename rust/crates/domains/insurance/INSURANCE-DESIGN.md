@@ -2933,3 +2933,111 @@ I also inspected the introductory portions of the existing Actuarial, Contracts,
 
 However, their complete contents, every insurance-related consumer, storage schema, repository engineering instruction and cross-crate interface have not yet been audited. The expanded directory structure, package name and proposed interfaces are architectural decisions, not existing implementations.
 
+
+
+## Candidate 121: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/domains/insurance/INSURANCE-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/insurance/INSURANCE-DESIGN.md#L64). The pinned owner separates Insurance administration from Actuarial mathematics, Risk, Contracts, Accounting or Ledger Core. Historical archive target counts are planned scope, not completed coverage.
+
+Reconciliation rule: An original quote edition and a subsequent reviewed quote edition retain their own assumptions and cannot overwrite each other. The quote descriptor is not bound coverage. See [I02](INSURANCE-ACCEPTANCE-164.md#i02) (NotRun).
+
+File-specific proposed acceptance (NotRun): Two fictional quote editions Q1 and Q2 contain distinct amounts, while a separate policy descriptor has no observed bound status. Keep Q1 and Q2 readable and do not promote either to coverage, cash or a financial posting.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+## Ownership
+
+This file owns insurance policy, coverage and claims target design.
+
+## Does not own
+
+This file does not own external disbursement or neighboring authority.
+
+## Invariants
+
+Revision 68 source evidence: Pinned source rust/crates/domains/insurance/INSURANCE-DESIGN.md (blob d21c500615293ccf9dfa48a72ca464d02faf185c): The pinned owner tree names future Rust modules, but has no Insurance Cargo package. Legacy Finance claims implementation is referred to as a migration candidate.
+
+Required behavior: Capture canonical policy revisions, reserve limits once, and keep assessment, adjudication, payment and posting distinct.
+
+Revision 36 source observation at 2187ba166dcc (blob d21c500615293ccf9dfa48a72ca464d02faf185c): This directory has no Cargo manifest or Rust implementation at the pin. Finance owns the current claim compatibility routes.
+Proposed protected behavior: Qualify against an immutable policy revision in force at the incident cut; separate eligibility, quantified decision, liability, externally observed payment, and application.
+
+## Integration
+
+```text
+authorized policy, plan and financial evidence
+   ↓
+scoped insurance or pension authority
+   ↓
+authorized readers and financial consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible participants, effects or exact amount precision. Set per-scope resource budgets.
+
+## Determinism
+
+Freeze approved revisions and deterministic ordering at the entitled cut.
+
+## Resource safety
+
+Use Safe Rust with native bounded work. Never delete committed evidence to recover capacity.
+
+## Errors
+
+Distinguish missing, refused, conflict and unknown effect.
+
+## Serialization
+
+Retain proof references rather than raw medical or claimant documents.
+
+## Testing
+
+Proposed acceptance IDs IP01, IP02, IP03, IP04, IP05, IP06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+IPX01 (NotRun): Loss occurred before a later coverage endorsement was recorded. Expected: Evaluate under governing effective and recorded versions with explicit retroactive terms; both decisions remain reconstructible. IPX02 (NotRun): Three policies encode zero limit, explicitly uncapped limit and unknown limit. Expected: Zero pays none under a zero-cap fixture; uncapped uses remaining terms; unknown blocks qualification. Legacy zero meaning is preserved separately. IPX03 (NotRun): Two concurrent covered claims of USD60 compete against USD100 available aggregate. Expected: At most USD100 is reserved or approved; loser receives version conflict or explicit partial decision according to current rules. IPX05 (NotRun): Approval is USD850 but only USD300 authoritative cash confirmation is present. Expected: Show USD300 confirmed and USD550 outstanding. Approval, payment, and posting each require independent evidence.
+
+
+---
+
+
+
+
+
+---
+
+### Revision 36: protected claims contract
+
+This is a versioned target, not a claim about deployed behavior or jurisdictional rules. The compatibility path stays in Finance, including both HTTP mounts, the historical list/response shapes, the local status, and the legacy zero-limit interpretation. New Insurance authority is outside the compatibility path. Do not register an empty crate or move existing records just to mirror the proposed tree.
+
+**Command and result.** A protected adjudication receives the authorized Book and company scope, claim ID, expected claim version, original operation ID, immutable loss evidence references, immutable effective policy and endorsement versions, the risk/coverage selection, exact nonnegative Money in one settlement currency, approval reference if required, and policy-versioned valuation and rounding references. The service resolves the policy at the incident cut, does not trust the supplied policy revision alone, and verifies exclusions, policy conditions, active coverage and applicable aggregate erosion using entitled evidence. Preserve insurer and insured perspectives separately; no shared display field grants access to the other party's claim or policy.
+
+**Limit algebra.** Limit is Finite(nonnegative exact Money), ExplicitUnlimited, or Unknown. Unknown produces an incomplete candidate without an approvable amount. Finite zero produces zero, even without a deductible. Missing loss or deductible, with no explicit no-deductible rule, is incomplete. Reject negative inputs and mismatched currencies before effects; approved currency conversion is a separately auditable input. Apply only the ordered deductions specified by the immutable rule version: in IP01 that is cap then deductible then floor at zero, not a global insurance formula. For aggregate exhaustion, read usage with the same policy version and atomically reserve the qualified amount alongside approval so competing claims cannot reuse capacity. Release or correct by append, with original reservation reference. Any residual cents follow the frozen policy's rounding and deterministic tie-break, not ordering from a hash map or event arrival. Ratio is optional and undefined for a zero base; it never governs coverage.
+
+**Transitions.** Draft is offline and non-authoritative. Admitted records evidence but does not qualify coverage. Adjudicated records the rule result; approval records an authorized decision and any reservation. A denial includes a reviewable reason and changes no payment state. Accounting decides recognition of the liability or asset for the applicable perspective; only a verified durable ledger receipt proves posting. An external settlement observation carries provider identity, counterparty, currency, amount and stable reference; separately applying it to the obligation reduces the outstanding amount atomically. Partial application is permitted under policy, excess stays unapplied, duplicate observation cannot consume remaining balance, and reversal preserves the original. No Vimbai disbursement. Sensitive documents stay in authorized document storage; claim views expose only policy-approved projections.
+
+**Commit and recovery.** All changes carry owner-scoped operation key, canonical input digest, expected version and result receipt; commit state plus receipt together or reject with no effect. Verify authorization again before returning the original result on same-key replay. Same key/different bytes is Conflict. Timeout after possible commit is Unknown until owner lookup; never retry using a new key. Independent external or ledger failure is not an undo of a committed adjudication. Use a durable handoff and retry the owner effect by its own stable key. For scan/export, page the authorized filtered snapshot using an ordered stable ID tie-break and an opaque scope-bound cursor; resource exhaustion is an explicit resumable result.
+
+**Migration.** Inventory original keys, policy numbers, descriptions, stored amounts and statuses without changing bytes. Map stable IDs and restricted attachments separately. Preserve missing/ambiguous zero with original encoding and source digest; require explicit owner attestation before mapping to Finite(0) or ExplicitUnlimited. Legacy approved yields no migrated payout, approval authority, or booking evidence. Compare authorized old and new readers per scope and keep the legacy route until parity and cutover tests pass; after new protected effects exist, fall back to qualified read-only/forward repair if old writer cannot preserve them.
+
+
+#### Revision 68: Recovery evidence
+
+Pinned source rust/crates/domains/insurance/INSURANCE-DESIGN.md (blob d21c500615293ccf9dfa48a72ca464d02faf185c): The pinned owner tree names future Rust modules, but has no Insurance Cargo package. Legacy Finance claims implementation is referred to as a migration candidate.
+
+Proposed: Capture canonical policy revisions, reserve limits once, and keep assessment, adjudication, payment and posting distinct.
+
+Acceptance: IPX01 (NotRun): Loss occurred before a later coverage endorsement was recorded. Expected: Evaluate under governing effective and recorded versions with explicit retroactive terms; both decisions remain reconstructible. IPX02 (NotRun): Three policies encode zero limit, explicitly uncapped limit and unknown limit. Expected: Zero pays none under a zero-cap fixture; uncapped uses remaining terms; unknown blocks qualification. Legacy zero meaning is preserved separately. IPX03 (NotRun): Two concurrent covered claims of USD60 compete against USD100 available aggregate. Expected: At most USD100 is reserved or approved; loser receives version conflict or explicit partial decision according to current rules. IPX05 (NotRun): Approval is USD850 but only USD300 authoritative cash confirmation is present. Expected: Show USD300 confirmed and USD550 outstanding. Approval, payment, and posting each require independent evidence.
+
+#### Revision 68: Policy, claim and settlement evidence protocol
+
+**Policy scope.** Bind policy and claim identities to tenant, Book, insurer, insured interest and claimant role. A coverage evaluation request contains `(operation_id, immutable_request_digest, claim_id, policy_id, policy_revision, insured_interest, event_time, reporting_time, evidence_cut)`. Select the contract's declared trigger and distinguish effective and recorded time. If the necessary version or authority cannot be proven, return insufficient evidence rather than selecting the latest policy.
+
+**Cap, assessment and decision.** A qualified coverage limit is Capped(exact Money), Uncapped(with affirmative provenance) or Unknown(with reason). Capped zero is not Uncapped. Preserve legacy Finance behavior at legacy interfaces and migrate ambiguous records through scoped policy evidence; do not guess caps. Reserve both applicable sublimit and aggregate against an expected revision before committing a protected approval. Apply configured cost-sharing order exactly and retain calculation input versions. A claim estimate, assessment, authorised decision, payment instruction, actual cash confirmation, application and Ledger Services receipt are separate facts. Use a staged durable coordination journal if the authorities cannot share one transaction.
+
+**Partial settlement and replay.** Validate exact currency, amount, installment, beneficiary, claim and owner receipt before applying cash. For an approved amount of USD850 and verified application of USD300, report USD550 still outstanding. No new settlement identifier after a lost response: recover original owner receipt by scoped operation ID; unknown means unknown, not succeeded or failed. Appeals, reversals and recovery credits append records, preserving original evidence and restricting sensitive disclosure to authorised actors and fields.
+
+### Rev164: Insurance file-level implementation readiness
+
+The pinned map contains 866 Rust paths. This overlay adds the remaining 771 colocated contracts and preserves original source and design content. [Acceptance and compatibility](INSURANCE-ACCEPTANCE-164.md) documents the qualified boundary; new acceptance is NotRun. This area is design-only at the pin. No source or workflow changed.

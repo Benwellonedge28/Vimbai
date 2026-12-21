@@ -37,3 +37,111 @@ Equal numbers with different currencies are distinct typed values. Record build/
 
 - B112-18-A: Eligible direct rate suppresses inverse and cross candidates.
 - B112-18-B: Where direct missing, explicit inverse/cross path qualifies only with complete quote lineage and matching cut.
+
+
+## Reconciled implementation contract: Currency
+
+### Ownership
+
+This file owns Currency evidence projection and qualification only.
+
+### Does not own
+
+This file does not own Financing execution, trades, movement, legal rulings, external submission, access grants, or changing independent sources.
+
+### Invariants
+
+Historical Currency mappings remain scoped by original provider context where applicable; display conversions cannot make booked or restricted balances verified available.
+
+### Integration
+
+~~~text
+Independent original observations and reviewed relationship metadata
+   ↓
+Currency
+   ↓
+Authorized evidence, historical review, reconciliation and advisory consumers
+~~~
+
+### Scalability
+
+Page by stable scoped original keys and a qualified cutoff; expose incomplete coverage independent of measure.
+
+### Determinism
+
+Keep original identities, evidence roles, owner revisions, exact quantities and effective/recorded scope distinct.
+
+### Resource safety
+
+Safe Rust only; use bounded work and retained evidence; honor cancellation without any inferred business effects.
+
+### Errors
+
+ScopeMismatch, EvidenceIncomplete, VersionConflict, UnsupportedEdition or NotEvaluated.
+
+### Serialization
+
+Serialize versioned source references, scope and exact typed units; unknown, withheld, zero and unusable remain distinguishable.
+
+### Testing
+
+**Proposed; NotRun.** An account carries placeholder USD 0, observed USD 100 and a USD 20 restriction. Report each separately; do not assert spendable USD 80 without qualified bank availability and the defined basis. Additional module case: Replay unchanged list_currencies response at original scoped cut and compare strengthened qualification independently. Keep missing, exact zero and booked USD100 distinct from USD20 verified available. Expected: Historical Currency mappings remain scoped by original provider context where applicable; display conversions cannot make booked or restricted balances verified available.
+
+
+---
+
+## Candidate 110: planned canonical flat-root migration design
+
+# Ownership
+
+This file owns the currency module surface contract for Banking `currency`. The planned target `src/currency/mod.rs` appears in the [pinned master](../BANKING-DESIGN.md) at source line 2067.
+
+Future planned module rust/crates/domains/banking/src/currency/mod.rs represented here in the existing flat source companion; no parallel root or runtime migration. [Pinned master](../BANKING-DESIGN.md) line 2067.
+
+# Does not own
+
+This file does not own custody, payment initiation, funds transfers, financial instruments execution, Accounting recognition, posting or external settlement. It records qualified bank observations only.
+
+# Invariants
+
+Read and record only evidence; initiation, custody, execution and legally binding orders are out of scope. Distinguish authorization, instruction, clearing, booked, reversal and externally verified settlement. FX needs qualified direction and source; initial amount cannot prove conversion. Expose declared child interfaces: `account_currency_configuration.rs`, `banking_currency_reference.rs`, `currency_availability.rs`, `currency_precision_reference.rs`, `currency_registry_reference.rs`, `currency_validation.rs`, `legacy_currency_adapter.rs`, `supported_currency_profile.rs`. Import is inert and cannot approve or move money. Keep the [existing flat module](currency.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+Reconciliation rule: The existing flat currency source remains the active root; eight planned direct child contracts retain exact currency metadata, conversion reference and value provenance without implicit new financial effects. Exact direct child designs: `account_currency_configuration.rs.md`, `banking_currency_reference.rs.md`, `currency_availability.rs.md`, `currency_precision_reference.rs.md`, `currency_registry_reference.rs.md`, `currency_validation.rs.md`, `legacy_currency_adapter.rs.md`, `supported_currency_profile.rs.md`.
+
+# Integration
+
+```text
+authorized observations from bank/payment sources
+   ↓
+currency module surface
+   ↓
+settlement evidence and review
+```
+
+Preserve original source identity and scoped operation; provider observation, external settlement, reconciliation, and durable accounting effect are distinct.
+
+# Scalability
+
+No semantic limit is imposed on eligible currency module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `SettlementUnverified`, `QuoteMissing`, `SourceMissing`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `ObservationId`, `SourceRef`, `InstrumentId`, `OperationId`, `Amount`, `Currency`, `Direction`, `ValueDate`, `SettlementRef`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Fixture EUR0 observed and USD0 observed remain distinct by currency, no conversion evidence inferred; exact eight children and existing imports unchanged.
+
+Apply [F](../BANKING-ACCEPTANCE-157.md#f) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

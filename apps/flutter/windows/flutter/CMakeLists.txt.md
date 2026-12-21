@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep generated DLL/wrapper inputs and ICU data distinct and report unavailable ephemeral outputs rather than substituting different target artifacts.
+
+## Proposed acceptance (NotRun)
+
+Configure from matched generated metadata and inspect configured targets for DLL and data. Remove the DLL fixture while preserving data and confirm configuration/build cannot claim a usable Flutter runner.

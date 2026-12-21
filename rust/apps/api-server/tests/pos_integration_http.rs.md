@@ -37,3 +37,52 @@ Outage after source acceptance retains pending linkage without second sale. Reco
 
 - B113-04-A: Repeat identical batch retains each original observation without duplicate.
 - B113-04-B: Manual compatibility sync can mark the row but creates no independent evidence of inventory or journal.
+
+
+## Reconciled implementation contract: POS HTTP receipt proof: a synced marker does not attest the supplied journal
+
+### Ownership
+
+This file owns Own the offline isolated HTTP fixture that checks compatibility of POS taking state through the published route and its readback.
+
+### Does not own
+
+This file does not own actual journal posting, payment settlement, stock allocation, or any live POS connection.
+
+### Invariants
+
+The existing test name mentions Ledger but its assertions verify only synced state and journal_posted false. The request supplies a fabricated journal_entry_id and current handler writes null. In the proposed extension assert response AND persisted readback retain null journal identity, unchanged exact taking amount, and no independent Ledger receipt; a local sync status may not serve as proof of a journal.
+
+### Integration
+
+~~~text
+Synthetic MemoryGraph taking with device, transaction ID and supplied journal display string
+   ↓
+POS HTTP receipt proof: a synced marker does not attest the supplied journal
+   ↓
+Protected compatibility test consumers and future owner-proof verification
+~~~
+
+### Scalability
+
+Use one fixed Book and two exact taking IDs instead of generating or connecting to a real terminal
+
+### Determinism
+
+Use fixed dates and decimal text; compare direct and subsequently read JSON fields under identical graph state
+
+### Resource safety
+
+Use isolated MemoryGraph and inert dummy identifiers; no network, payment driver, or external POS call
+
+### Errors
+
+A null journal is no evidence, not merely an unknown format; HTTP 200 does not qualify owner proof
+
+### Serialization
+
+Do not change legacy fixture JSON encoding; compare exact JSON null to absence/error and check persisted taking amount from original row
+
+### Testing
+
+**Proposed; NotRun.** Under archived CSX11 and CSX12, call existing fixture handler with je-99, assert both synced acknowledgement and persisted null journal id, and prove no qualified owner outcome was minted.

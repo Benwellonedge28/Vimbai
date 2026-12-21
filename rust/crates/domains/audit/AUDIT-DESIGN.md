@@ -4439,3 +4439,124 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 059 implementation handoff reconciliation.** Preserve legacy labels and explicitly record evidence provenance for operative disposition and accountable posting. See [operation contracts](../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 058 implementation handoff reconciliation.** Use immutable scoped revisions and actor evidence, without unnecessary employee data or inferred posting, settlement or remittance. See [operation contracts](../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+
+---
+
+## Candidate 99: source-anchored implementation readiness
+
+# Ownership
+
+This file owns engagement scope, evidence review and opinion independence.
+
+# Does not own
+
+This file does not own execution in neighboring domains, external certification or publication authorization.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/audit/src/engagement.rs:127` (`pub fn list_engagements(`): The engagement owner provides an explicit scoped engagement collection function separate from finding and report operations.
+
+Revision 54 source observation at 2187ba166dcc (blob 9a9f5e0d9ff041f353af474871ba311a2481435c): The master separates audit opinions and findings from source-domain ownership.
+
+Proposed protected behavior: Qualified issuance requires a sealed basis, independent reviewer attestation and immutable edition receipt; no compatibility status may stand in for these.
+
+Revision 27 source observation at 2187ba166dcc (blob 9a9f5e0d9ff041f353af474871ba311a2481435c): The pin separates engagement, compliance and sampling modules; local completion flags and checksum results do not establish assurance.
+Proposed protected behavior: Freeze engagement scope, objective and planned procedure population before evidence intake. Qualify authenticity, completeness, authorization and review separately. No opinion is generated just because an engagement is Completed; release requires independent sign-off on exact edition and authorized recipients.
+
+Reconciliation rule: Keep engagement list provenance and count separate from a qualified audit population and distinguish open, complete and independently reviewed status at the owner boundary.
+
+# Integration
+
+```text
+authorized evidence owner
+   ↓
+scoped audit or compliance component
+   ↓
+authorized reviewer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible population or record counts. Apply explicit per-scope resource budgets.
+
+# Determinism
+
+Freeze evidence cut and procedure versions and sort by stable identity.
+
+# Resource safety
+
+Use Safe Rust with bounded native concurrency. Remove staged copies only in accordance with retention policy.
+
+# Errors
+
+Distinguish invalid, incomplete, refused, conflict and unknown.
+
+# Serialization
+
+Bind scoped identity, typed measure and unit where relevant, exact source cut, schema version and distinct owner-proven receipts.
+
+Persist engagement ID, revision, tested population cut, evidence refs, qualified exceptions and separately signed publication scope.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): List two synthetic engagements with one report-shaped response but no completed-review evidence; preserve two identities and only independently qualified completion.
+
+Proposed acceptance IDs ASX04, ASX05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs AU01, AU02, AU03, AU04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+## Revision 27: qualified evidence cut and findings workflow
+
+1. Freeze a scoped engagement and procedure version. For each source acquire the
+   expected capture interval, ordinal bounds, coverage counts and independently
+   authenticated evidence checkpoint. Authorize the permitted audit purpose
+   and hold only the values needed for it.
+2. Verify source authenticity and completeness as independent facts. Read
+   stable pages at the same cut; detect repeats, gaps, scope mismatches, and
+   missing or invalid checkpoint evidence. A compatible checksum over the
+   observed rows is not a complete-cut certificate. Stop on exhaustion with
+   a resumable cursor and the cut identity, never with a qualified verdict.
+3. Freeze the sample population and method before drawing. Execute the named
+   procedure against selected identities, record exceptions individually and
+   preserve NotRun/Blocked results. Deficiency and failed test linkage has an
+   immutable idempotency key. Resolve partially recorded history with the
+   original scoped test identity and never fabricate coverage.
+4. Compare the finding revision when changing workflow state. Separately
+   record action evidence, independent retest and closure sign-off. Report
+   limitations where evidence cannot qualify. A signed opinion identifies
+   exactly which engagement and version, tested population, unresolved
+   exceptions and reviewer decision it covers.
+5. Generate immutable edition bytes and verify them against the approved
+   projection. Recheck disclosure and consent scope at release, not just at
+   review. Keep sensitive artifacts under scoped access and approved
+   retention; immutable history does not require retaining raw personal data
+   indefinitely. Confirm relevant data-owner outcomes separately on privacy
+   requests and never infer full erasure from a local status.
+
+
+## Revision 54 implementation contract: qualified audit evidence and issue
+
+This is the proposed protected path. Preserve legacy endpoint names, defaults and outcome labels on the compatibility path. Prefix checksum verification does not establish that the expected final event is present; a legacy completed engagement is not an issued opinion.
+
+### Types and authority
+
+EvidenceRef carries tenant, Book, source-owner class, opaque source ID, source revision, observed cut, effective period, canonical content digest and admissibility. Keep source bytes at the owner. EngagementBasis binds engagement and plan revisions, policy revision, ordered assertions, procedure receipts and a manifest of both supporting and contradictory evidence. An IssueRequest carries scoped identity, expected revision, basis and approved conclusion digests and a stable operation ID. An IssueReceipt binds request digest, edition ID, immutable content digest, predecessor if any and durable commit receipt. Independently store signer generation and version all digest/schema rules. Audit owns assertions, evidence review and opinions, not remediation, access, accounting or financial posting.
+
+### Protocol and refusal
+
+1. Authorize purpose and scope before probing an evidence source. Pin the stable source cuts and collect ordered pages within a configured budget. Require the source's expected terminal proof; a missing page, mixed cut, duplicate audit-unit ID or absent end proof prevents a complete seal. Seal before drawing samples. Persist method version, seed provenance, source manifest digest and ordered selected IDs.
+2. Freeze the basis, preserving contradictory evidence and known limitations. Independent approval covers the basis and exact conclusion digests, assignment, policy generation and expiry. Approval does not confer release permission. New evidence, version conflict, reviewer conflict or revocation forces a new basis or review; it does not rewrite previous editions.
+3. Commit immutable edition, issue receipt and any authorized outbox intent atomically after rechecking authorization, independence and expected revision at the write fence. Similar-looking requests are not interchangeable. An identical retry returns the same receipt; changed payload with the same scope/key refuses. A lost acknowledgment is unknown until authoritative lookup under the same operation ID. Cancellation before commit drops staging; after commit cancellation cannot erase the edition. Distribution independently authorizes recipient, purpose and edition digest; publication alone does not mean delivery.
+4. Finding, remediation claim and qualified independent retest each carry a separate revision. A failed control test and its deficiency must commit atomically, or atomically store the test and a durable pending obligation whose later discharge uses one stable ID. Pending is not complete. A posted correction enters review only through the original scoped ledger receipt.
+5. Migrate with the original owner still active until the target maps exact historical IDs, issued editions, basis revisions and evidence edges. Equal counts do not clear an unmapped basis; leave the affected scope on the source. Revalidate grants and hold generation on recovery or before destructive disposition. Restore or export is not authorization to write or disclose.
+
+Use Safe Rust, bounded reads and checked counters; return a resumable checkpoint bound to scope and source cut when a budget is exhausted. Hold no mutation lock across remote reads or delivery. The ASX fixtures are **NotRun** until executed on the exact build and backend; verify scope, coverage, immutable issuance and delivery as separate observations.
+
+## Rev150: Audit file-level implementation readiness
+
+The pinned Audit map contains 1,738 Rust paths. This overlay covers the remaining 1,734 with colocated design contracts and preserves the four existing Rust modules. [Acceptance and migration](AUDIT-ACCEPTANCE-150.md) separates legacy observations from qualified assurance and documents the three overlapping module roots. No source or workflow was changed; proposed acceptance remains NotRun.

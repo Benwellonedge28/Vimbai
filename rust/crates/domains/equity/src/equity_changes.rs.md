@@ -19,3 +19,52 @@ EquityMovementCutIncomplete prevents qualified changes statement. Distinguish op
 ## Acceptance fixture TRUST8-069-A1
 
 Exclude one authorized reserve transfer: report shows incomplete despite current balances. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Equity statements distinguish declaration and posting
+
+### Ownership
+
+This file owns qualified presentation of statement events at period cut.
+
+### Does not own
+
+This file does not own approving declarations, moving funds or minting receipts.
+
+### Invariants
+
+Legacy statement aggregates transaction types. Qualified dividends use separate approved declaration, posted ledger and confirmed settlement application states. Later proof informs a new edition, never overwrites issued report.
+
+### Integration
+
+~~~text
+Declaration and independent owner receipts
+   ↓
+Equity statements distinguish declaration and posting
+   ↓
+Equity report review
+~~~
+
+### Scalability
+
+Page complete period coverage.
+
+### Determinism
+
+Pin company, declaration edition and receipt cutoff.
+
+### Resource safety
+
+No dispatch and protect private recipient details.
+
+### Errors
+
+PostingUnknown, SettlementUnverified, CoverageIncomplete.
+
+### Serialization
+
+Declaration/entity IDs and independent exact receipt categories.
+
+### Testing
+
+**Proposed; NotRun.** USD100 declared no posting receipt shows declared only; later evidence changes a successor, not original bytes.

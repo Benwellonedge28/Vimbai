@@ -15,3 +15,62 @@ Pinned backup metadata is not archive-byte integrity or proof of restoration. Qu
 Simulate lost acknowledgment after possible adoption; recovery preserves original ID and does not automatically replace the operation or advance checkpoint.
 
 Use synthetic scoped records and compare the responsible owner before/after independently of transport. Read-only operations must not dispatch a business write. Keep the new profile disabled until acceptance plus refusal/compatibility evidence pass for the exact candidate.
+
+
+# Ownership
+
+This file owns Data reconstruction and recovery controls.
+
+# Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+# Invariants
+
+Revision 42 source observation at 2187ba166dcc (blob 9977c9fc916afde78d09729e066c0093b9c8d3e4): Recovery documentation sits beside existing backup and warehouse modules.
+Proposed protected behavior: Isolated restore validates actual bytes, epoch and source membership before admitting a writer; restore missing coverage as incomplete.
+
+Observed pinned source `rust/crates/domains/data/src/backup.rs:93` (`pub fn backups(`): Backup reader filters existing recorded metadata by service and status.
+
+Reconciliation rule: Stored backup status and independently verified restore result remain distinct; a readback of one only establishes existence of the metadata record.
+
+# Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+Data reconstruction and recovery controls
+   ↓
+authorized scoped readers and projections
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible datasets, rows or editions. Apply explicit work and privacy budgets.
+
+# Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+# Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+# Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+# Serialization
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic backup row B says completed but no corresponding restore evidence is present; management view preserves B and reports restore evidence unknown.
+
+Proposed acceptance IDs AR06, AR09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

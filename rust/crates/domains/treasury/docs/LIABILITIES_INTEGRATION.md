@@ -18,3 +18,66 @@ Treasury T1: one exact scoped cash observation and one named dated scenario at t
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns obligation basis in Treasury views.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/treasury/src/debt_management.rs:58` (`pub fn list_loans<G: Graph + ?Sized>(`): Debt management provides a named read-side loan list boundary rather than a ledger-owned liability receipt.
+
+Revision 56 source observation at 2187ba166dcc (blob eeb160a19a7d60ba2bb000ae01a5f340af21fa94): The design includes Liabilities integration separately.
+Proposed qualified behavior: Use versioned obligation schedule and source receipt for application; release from future cash projection isn't settlement or liability extinguishment.
+
+Reconciliation rule: Treasury debt references preserve original loan record identity and edition, independently of Liabilities domain evidence and actual ledger posting receipt.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+obligation basis in Treasury views
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic loan record L is visible to Treasury with no corresponding independently supplied liability or posting receipt; preserve L and unresolved links.
+
+Proposed acceptance IDs LQX08, LQX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

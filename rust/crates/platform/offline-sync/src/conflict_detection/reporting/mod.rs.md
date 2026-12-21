@@ -1,0 +1,47 @@
+<!-- Src Conflict Detection Reporting module boundary; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns composition of the named reporting module interfaces, including `conflict_history.rs`, `conflict_projection.rs`, `conflict_report.rs`. The pinned owner design declares `src/conflict_detection/reporting/mod.rs` at line 1275.
+
+# Does not own
+
+This file does not own another crate’s authority, runtime effects from module import, or implementation of its child modules.
+
+# Invariants
+
+Distinguish equivalent delivery from concurrent inconsistent edits. Clock claims alone must not resolve protected conflicts, and absent records on partial replicas are not deletions. Expose only these mapped local interfaces: `conflict_history.rs`, `conflict_projection.rs`, `conflict_report.rs`. Importing the module changes no authority or durable state. Expose each previously verified child interface only in its declared role: `conflict_history.rs`, `conflict_projection.rs`, `conflict_report.rs`. Importing the group dispatches no work.
+
+# Integration
+
+~~~text
+validated replica histories and explicit resolution policy
+   ↓
+Src Conflict Detection Reporting module boundary
+   ↓
+conflict review or eligible owner application
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible conflict detection / reporting module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `ConflictUnresolved`, `IncompleteReplica`, `PolicyUnavailable`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `replica_id`, `base_revision`, `conflict_ref`, `policy_edition`, `qualified_outcome`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** NotRun. Two offline edits use the same base and conflicting values. Preserve both pending candidates and keep the protected owner result unchanged until explicit resolution. In a synthetic composition fixture, import each previously qualified child (`conflict_history.rs`, `conflict_projection.rs`, `conflict_report.rs`) from the owner module and compare its typed scope with the declared evidence. A child missing or from an incompatible scope must not silently reappear via a sibling export. Observe no service calls or owner writes when importing this module.

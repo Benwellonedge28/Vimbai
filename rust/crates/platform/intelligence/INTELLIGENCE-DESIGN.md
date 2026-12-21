@@ -2167,3 +2167,68 @@ Native. Sovereign. Distributed. Deterministic where required. Adaptive where per
 Its intelligence must enhance Vimbai without compromising the trusted financial infrastructure beneath it.
 
 Vimbai should be capable of understanding structured information, discovering relationships, anticipating consequences, constructing solutions, evaluating decisions, protecting itself and recovering from failures — without mandatory dependence on artificial intelligence models or external intelligence providers.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/platform/intelligence/INTELLIGENCE-DESIGN.md:94](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/intelligence/INTELLIGENCE-DESIGN.md#L94).
+
+Observed source: Pinned master assigns financial integrity to the existing ledger kernel, not derived Intelligence findings.
+
+Required boundary: A recommendation descriptor carries source cut, evidence class and completeness separately from any independently established financial effect. The Intelligence report does not authorize, post or move money.
+
+**File-specific proposed acceptance (NotRun):** Two mock derived financial findings show the same recommendation label; one references complete source observations and the other explicitly incomplete source data. Preserve the distinct evidence status and do not label either a posted transaction.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns explainable derived findings and recommendations.
+
+## Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+## Invariants
+
+Revision 42 source observation at 2187ba166dcc (blob c267a194f9514a33a0174e0cff6738d8d637766f): Directory is design-only at this commit.
+Proposed protected behavior: Expose source cut, rule version, evidence class and reason. A recommendation cannot make a ledger, payment or access decision or broaden collection scope.
+
+## Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+explainable derived findings and recommendations
+   ↓
+authorized scoped readers and projections
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible datasets, rows or editions. Apply explicit work and privacy budgets.
+
+## Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+## Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+## Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+## Serialization
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+## Testing
+
+Proposed acceptance IDs AR04, AR11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

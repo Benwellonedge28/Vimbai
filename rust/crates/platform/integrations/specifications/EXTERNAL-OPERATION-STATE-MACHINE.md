@@ -18,3 +18,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Lost post-submit response remains unresolved until positive owner proof or definite refusal evidence.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INTEGRATIONS-DESIGN.md](../INTEGRATIONS-DESIGN.md) line 2817. The pinned master names this formal specification; existing narrative differentiates refusal, submitted observation and unknown outcomes.
+
+Required invariant: Represent proposed intent, observed submission and independent owner result as distinct states; review a missing result without converting it to terminal refusal.
+
+Proposed acceptance (NotRun): Synthetic request X has observed provider acknowledgment and no owner outcome. Report acknowledged and effect unknown, retaining identity.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns external dispatch lifecycle and unknown outcome.
+
+#### Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+#### Invariants
+
+Revision 43 source observation at 2187ba166dcc (blob d25581f9f67d89b13c70fd2a2d30c93d514da02a): Existing state machine separates refusal, observed and unknown outcomes.
+Proposed protected behavior: Pin request identity/digest and provider version; timeout after possible dispatch is Unknown until positive evidence or authoritative refusal.
+
+#### Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+external dispatch lifecycle and unknown outcome
+   ↓
+authorized scoped readers and projections
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible documents, frames or scoped records. Apply explicit decoded-byte, processing and privacy budgets.
+
+#### Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+#### Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+#### Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+#### Serialization
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+#### Testing
+
+Proposed acceptance IDs DX11, DX15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

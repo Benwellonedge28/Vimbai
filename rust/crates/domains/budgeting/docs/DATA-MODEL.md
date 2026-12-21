@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Display account number is a legacy reporting key, not a unique multidimensional financial fact. Persist Book, budget version, period, dimension identity and source basis separately to prevent collapsing valid same-account lines.
+
+## Proposed acceptance (NotRun)
+
+Create two budget rows labelled account 4200 under cost centers A and B with amounts USD2 and USD4. Reload both exact identities; removing one under a later version cannot rewrite the original approved plan.

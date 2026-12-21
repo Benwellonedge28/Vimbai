@@ -55,3 +55,52 @@ Drop one identical original debit from mirror and adjust another line to balance
 
 - B104-18-A: Permuted exact duplicate lines pass pure multiset comparison.
 - B104-18-B: Swap in an equal amount from another account: exact reversal proof fails.
+
+
+## Line-preserving mirror evidence for reversals
+
+### Ownership
+
+This file owns pure exact comparison of original and proposed reversing movements.
+
+### Does not own
+
+This file does not own admitting financial authority, creating receipts or assigning replacement accounts.
+
+### Invariants
+
+Keep existing multiset mirror check; qualified reversal additionally receives an authorized mapping to original stable line identities at the original journal revision. Preserve repeated identical-value line multiplicity and currency; aggregate equality and wrong-account reuse do not qualify. Core supplies validation, never commits by this result alone.
+
+### Integration
+
+~~~text
+Original qualified movement set and proposed linked reversal
+   ↓
+Line-preserving mirror evidence for reversals
+   ↓
+Ledger Services admission decision
+~~~
+
+### Scalability
+
+Verify large linked sets with bounded indexed work, not dedupe-by-amount.
+
+### Determinism
+
+Freeze original identity and revision; reordering does not alter a valid line mapping.
+
+### Resource safety
+
+Use exact Money and no quote-rate assumptions, and leave original journal unchanged.
+
+### Errors
+
+MissingMirrorLine, OriginalLinkMismatch, CurrencyMismatch.
+
+### Serialization
+
+Original journal/line IDs, intended reversal mapping, exact movements and validation disposition.
+
+### Testing
+
+**Proposed; NotRun.** Two identical original debits need two separately linked reversal credits. Reusing the same source line twice fails even when the amount totals match.

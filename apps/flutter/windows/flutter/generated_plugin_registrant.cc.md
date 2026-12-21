@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Use the generator's registration list for the declared Flutter dependency snapshot, tied to the supplied registry instance.
+
+## Proposed acceptance (NotRun)
+
+Regenerate in disposable fixture and compare number and identities of plugin registration calls against locked dependencies. A different dependency snapshot must be reported separately rather than patched into the current generated baseline.

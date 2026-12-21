@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Treat JVM memory values as build configuration, not application data limits or installed-runtime guarantees; retain compatibility toggles across documented Gradle versions.
+
+## Proposed acceptance (NotRun)
+
+Using a properties parser fixture, confirm all JVM flags are retained in the configured text and distinct boolean keys stay distinct. An unknown property cannot silently replace an existing Kotlin or AndroidX setting.

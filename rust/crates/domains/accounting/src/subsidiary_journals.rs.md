@@ -37,3 +37,113 @@ Duplicate file reference counted once and missing receipt blocks reconciliation.
 
 - B114-08-A: Qualified USD20 vendor credit against USD100 open leaves USD80 without inferred cash movement.
 - B114-08-B: Legacy purchase-return record remains as historical but cannot qualify using sign assumptions opposed to its actual recorded journal.
+
+
+## Subsidiary purchase effect idempotency and exact source lineage
+
+### Ownership
+
+This file owns qualified subsidiary purchase recognition and repair of its projection.
+
+### Does not own
+
+This file does not own issuing supplier obligation evidence, moving cash or rewriting ledger lines.
+
+### Invariants
+
+Keep existing subledger compatibility. A qualified purchase operation joins stable accepted source fact and exact intent to Ledger Services receipt before marking posted. A changed amount or account under original identity is conflict, not new liability. Correct through separately authorized source edition and accounting reversal/amendment, retaining original relationships.
+
+### Integration
+
+~~~text
+Accepted purchase fact and exact posting receipt
+   ↓
+Subsidiary purchase effect idempotency and exact source lineage
+   ↓
+Subsidiary ledger and reconciliation
+~~~
+
+### Scalability
+
+Page purchases by stable owner cut with missing receipts explicitly separate from posted totals.
+
+### Determinism
+
+Freeze source ID, acceptance edition, authoritative posting intent and operation identity.
+
+### Resource safety
+
+Use exact Money and recovery read-back after interruption; do not replay a new journal to repair a failed view update.
+
+### Errors
+
+SourceIntentConflict, PostingReceiptMismatch, ProjectionUnresolved.
+
+### Serialization
+
+Scoped document/line and source evidence identities, exact intent and receipt lineage.
+
+### Testing
+
+**Proposed; NotRun.** Same eligible purchase twice returns one original receipt. Changing USD 20 to USD 25 under the same operation conflicts; no second liability appears.
+
+
+---
+
+## Candidate 111: planned canonical flat-root migration design
+
+# Ownership
+
+This file owns the planned `src/subsidiary_journals/mod.rs` responsibility in the [Accounting design](../ACCOUNTING-DESIGN.md). Route qualified commands through existing ledger intent boundary, never duplicate authoritative journal storage.
+
+The Rust file is not present at the pinned baseline.
+
+Future planned module rust/crates/domains/accounting/src/subsidiary_journals/mod.rs represented here in existing flat source companion; no parallel root or runtime migration. [Pinned master](../ACCOUNTING-DESIGN.md) line 657.
+
+# Does not own
+
+This file does not own authoritative ledger posting, receipts, exact-money primitives, domain evidence origination, policy publication, external payments, or user authorization.
+
+# Invariants
+
+Route qualified commands through existing ledger intent boundary, never duplicate authoritative journal storage. Inputs carry the relevant `JournalPurpose, SourceId, EffectId, BookScope, Lines` in an authorized Book scope. Evaluate scope and the exact source revision before changing local workflow state. Expose qualified output and unresolved evidence separately. Preserve existing route and source IDs through cutover.
+
+Reconciliation rule: The planned facade composes typed views with original source and effect IDs; it never duplicates authoritative records or executes transfers. Exact direct child designs: `adjustment_journal.rs.md`, `general_journal.rs.md`, `journal_classification.rs.md`, `payments_journal.rs.md`, `purchases_journal.rs.md`, `receipts_journal.rs.md`, `reconciliation.rs.md`, `registry.rs.md`, `returns_journal.rs.md`, `sales_journal.rs.md`.
+
+# Integration
+
+```text
+Approved economic facts
+   ↓
+Accounting subsidiary_journals/mod
+   ↓
+Ledger Services journal intent or confirmed outcome
+```
+
+For a posting path, prepare or recover the original Ledger Services effect. Read-only paths never submit effects.
+
+# Scalability
+
+No semantic limit is imposed on in-scope history. Stream or page on a stable evidence cut using configurable resource budgets; a partial or truncated population is never complete.
+
+# Determinism
+
+Use supplied cutoff and policy revision with stable scoped identities for ordering and replay. Reject alias collisions and ambiguous evidence instead of resolving them by input order.
+
+# Resource safety
+
+Use safe Rust, bounded per-page state and resumable cursors. Preserve durable checkpoints and reconcile ambiguous submit results by original identity before any retry.
+
+# Errors
+
+Distinguish: Unbalanced lines, wrong scope or divergent replay. Reject invalid or unauthorized inputs before side effects; classify missing evidence as pending rather than false or zero. Do not report an unknown commit as rejected.
+
+# Serialization
+
+Version the applicable `JournalPurpose, SourceId, EffectId, BookScope, Lines` envelope; use Common exact-money encoding and explicit currency on every amount. Preserve absent, unknown and zero separately and maintain existing wire keys until an approved compatibility migration.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic sales and return observations each refer to original source; missing owner receipt remains provisional while verified history persists.
+
+Run [ACC105-12](../ACCOUNTING-EVIDENCE-ACCEPTANCE-105.md#acc105-12) plus a module-specific test for the following rule: Route qualified commands through existing ledger intent boundary, never duplicate authoritative journal storage. Assert the affected records and evidence links, not just totals. New behavior remains NotRun.

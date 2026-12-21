@@ -3258,3 +3258,18 @@ Every calculation shall preserve its assumptions, mathematical methodology, unce
 The foundation shall remain independent of commercial insurance administration, pension administration, banking, investment execution, accounting recognition and authoritative ledger recording.
 
 One authoritative actuarial foundation. Universal mathematical coverage. Explicit uncertainty. No duplicated financial engines. No fabricated actuarial estimates. No compromise to Ledger Core integrity.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/actuarial/ACTUARIAL-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md#L17). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: The actuarial model identity includes its declared observation kind and assumptions; a missing datum cannot adopt a numeric zero merely because the legacy consumer has a zero fallback. See [D144-A](ACTUARIAL-ACCEPTANCE-144.md#d144-a) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): In the proposed owner suite D144-A, retain the original case and compare one synthetic model with a recorded zero to one with absent observation; the two input qualification statuses must differ and neither changes the legacy pension record.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev144: Actuarial file-level contracts
+
+[Acceptance and implementation gates](ACTUARIAL-ACCEPTANCE-144.md): all 733 mapped Rust targets have colocated companion designs. Existing Common and Calculations behavior is preserved; runtime acceptance is NotRun.

@@ -19,3 +19,98 @@ SyncScenarioCoverageIncomplete cannot settle unknown. Distinguish operation fail
 ## Acceptance fixture TRUST9-033-A1
 
 Drop response after possible apply then query original only and verify no duplicate. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/apps/sync-server/tests/sync_scenarios.rs:445](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/apps/sync-server/tests/sync_scenarios.rs#L445).
+
+Observed source: The pinned test declaration distinguishes resuming an interrupted original synchronization batch from creating a new operation.
+
+Required boundary: Fixture reports distinguish original operation identity, durable progress checkpoint and independent owner effects; interrupted or unknown state does not imply repeat, abort or posting success.
+
+**File-specific proposed acceptance (NotRun):** Synthetic batch B has checkpoint 2 of 3 and missing completion observation; expected original B retained with unresolved third record, no duplicate owner effect. No execution evidence, NotRun.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns verification fixture and assertions in [`rust/apps/sync-server/tests/sync_scenarios.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/sync-server/tests/sync_scenarios.rs). Start at the pinned review anchor **const PASSWORD**, line 22; an anchor is not a verified runtime effect.
+
+## Does not own
+
+This file does not own production behavior, rollout authorization, or a guarantee beyond its exercised fixture. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+## Invariants
+
+Separate accepted input, owner result and projected status; keep existing reader/adapter compatibility. File-specific preservation: Keep exact public interfaces and ownership; do not add a duplicate authority or compatibility fallback.
+
+## Integration
+
+```text
+provider input or owner evidence
+   ↓
+rust/apps/sync-server/tests/sync_scenarios.rs
+   ↓
+qualified view or downstream adapter
+```
+
+## Scalability
+
+No semantic limit is imposed on provider result size or supported workload cardinality by this design. Existing limits remain visible compatibility behavior; meter window, output, and retry work explicitly and report a capacity or incomplete outcome.
+
+## Determinism
+
+Canonicalize fixture ordering and clock inputs; concurrent assertions must not depend on scheduling order.
+
+## Resource safety
+
+Bound fixture construction, isolation and expected owner readback; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+## Errors
+
+Distinguish unavailable provider, unsupported shape, incomplete data and an explicit refusal.
+
+## Serialization
+
+Use test-only data and deterministic fixture encoding; do not change production serialization.
+
+## Testing
+
+A missing fixture is NotRun or Blocked, never a passing test. Compare unchanged legacy output with an unavailable provider or incomplete cut; verify no false success. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+
+
+
+---
+
+## F0601 · rust/apps/sync-server/tests/sync_scenarios.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/sync-server/tests/sync_scenarios.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/sync-server/tests/sync_scenarios.rs.md)
+
+Source Git blob: f2cfb62b64977009df718d300091ecf9b0c7f25f. Companion SHA-256: 9346c1693c45f20d6104b400169d13553ee91b7e418f72b327aab6c09ce1388c.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/sync-server/Cargo.toml): vimbai_sync. Review type: test. Static source verified; runtime NotRun.
+
+#### Review anchors
+
+- [const PASSWORD, L22](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/sync-server/tests/sync_scenarios.rs#L22)
+- [fn binary, L24](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/sync-server/tests/sync_scenarios.rs#L24)
+- [fn announced_port, L41](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/sync-server/tests/sync_scenarios.rs#L41)
+
+Local test declarations located: 7; not executed by this card.
+
+#### Implementation boundary
+
+**Preserve:** Keep exact public interfaces and ownership; do not add a duplicate authority or compatibility fallback.
+
+**View and provider compatibility:** Treat the descriptor/alias as a view or routing hint, not authority. Exercise unchanged legacy route, hidden unsupported action, current authorized scope and wrong-profile denial.
+
+**Evidence required:** Freeze the observed or intended assertion, fixture seed, candidate and target profile. Compare both the baseline and changed results; an expected refusal requires a no-effect owner check when applicable.
+
+[Shared Books contract](../../../crates/platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

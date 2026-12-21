@@ -18,3 +18,72 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3529. Pinned maintenance master lists docs/planning/resource-planning.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Record exact estimated parts, labour and cut; never assume Inventory release, Payroll approval or capitalization from resource forecast.
+
+Proposed acceptance (NotRun): A copier service estimate lists two hours labour, with no payroll or inventory evidence; retain estimate only.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns maintenance resource demand.
+
+#### Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 255a00b016f981b4e1507b10bf1b373a3feb369c): Resource planning is separated from execution.
+
+Proposed qualified behavior: Record exact estimated parts, labour and cut; never assume Inventory release, Payroll approval or capitalization from resource forecast.
+
+Revision 52 source observation at 2187ba166dcc (blob 255a00b016f981b4e1507b10bf1b373a3feb369c): Resource planning has a dedicated design.
+Proposed readiness behavior: Forecast availability is not stock reservation, labour acceptance or expense approval.
+
+#### Integration
+
+```text
+authorized operational facts and source evidence
+   ↓
+maintenance resource demand
+   ↓
+qualified operation, costing and accounting owners
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible lots, equipment, jobs or measured outputs. Enforce scoped resource budgets.
+
+#### Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+#### Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+#### Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+#### Testing
+
+Proposed acceptance IDs ASR04, ASR13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP03, OP08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

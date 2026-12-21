@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Cashbook display total availability
+
+### Ownership
+
+This file owns Show local cashbook classifications and the difference between missing position and a verified zero total.
+
+### Does not own
+
+This file does not own Do not create accounts, post movements, or perform transfers/API changes.
+
+### Invariants
+
+Current held null uses What each account holds while non-null uses the total and omits zero category values. Keep that label fallback; never treat missing position, an absent account scope or partial balances as a verified zero.
+
+### Integration
+
+~~~text
+Synthetic account list and independently supplied position coverage
+   ↓
+Cashbook display total availability
+   ↓
+Flutter local cash summary
+~~~
+
+### Scalability
+
+Show bounded local groups and explicit incomplete status without constructing unrelated activity history.
+
+### Determinism
+
+Retain category labels and exact values on a fixed position cut.
+
+### Resource safety
+
+Synthetic local tests only; existing buttons are not exercised by this read-model gate.
+
+### Errors
+
+Distinguish partial account data, no position, verified empty, and zero-valued buckets.
+
+### Serialization
+
+Keep cash, bank, savings and total fields intact; add separate status metadata rather than overloading omitted buckets.
+
+### Testing
+
+**Proposed; NotRun.** Render a missing position and an explicitly verified zero position over the same synthetic accounts; only the latter may display zero held in total.

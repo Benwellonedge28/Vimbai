@@ -18,3 +18,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Transfer cannot decrement origin and publish neither transit nor corresponding admitted state.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../INVENTORY-DESIGN.md) line 3803. Pinned inventory master lists docs/INVARIANTS.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Quantity, custody and posted carrying amount each follow separate owner evidence; cap any qualified reversal and detect duplicate ownership.
+
+Proposed acceptance (NotRun): Ten notebooks are physically counted and nine custody units independently confirmed; report mismatch, do not infer a posted adjustment.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns stock and fixed-asset boundary invariants.
+
+#### Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot change custody, settle funds or post a journal.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob 96defedf2f6d1b6eb45d12a59f451ef8675ee14d): Design contains an explicit invariant list.
+Proposed qualified behavior: Quantity, custody and posted carrying amount each follow separate owner evidence; cap any qualified reversal and detect duplicate ownership.
+
+#### Integration
+
+```text
+authorized component, measurement or custody evidence
+   ↓
+stock and fixed-asset boundary invariants
+   ↓
+qualified asset, inventory or accounting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified components or history. Use explicit budgets, continuation and no silent truncation.
+
+#### Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+#### Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+#### Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+#### Testing
+
+Proposed acceptance IDs ASR03, ASR16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

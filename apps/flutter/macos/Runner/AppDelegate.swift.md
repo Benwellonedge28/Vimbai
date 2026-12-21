@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Preserve native app lifecycle choices as separate observations from Flutter content and user data correctness.
+
+## Proposed acceptance (NotRun)
+
+Drive isolated desktop host lifecycle assertions for the methods actually implemented by the delegate and compare the observed return values to the pinned source. An unavailable windowing run remains unverified.

@@ -19,3 +19,52 @@ ShareClassVersionConflict retains old class revision. Distinguish operation fail
 ## Acceptance fixture TRUST8-076-A1
 
 Rename and alter voting ratio in one unapproved change: historical class remains interpretable and writer refuses. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Share class summary verifies exact holder linkage
+
+### Ownership
+
+This file owns class summary membership and register coverage.
+
+### Does not own
+
+This file does not own issuing units, grants or fund transfers.
+
+### Invariants
+
+Legacy totals class counters; qualified views verify each issuer/class/holder relationship under exact authorized register revision. Equal counts and totals cannot detect crossed allocation. Preserve old associations and block candidate cutover on mismatch.
+
+### Integration
+
+~~~text
+Authorized class register
+   ↓
+Share class summary verifies exact holder linkage
+   ↓
+Equity readers and migration review
+~~~
+
+### Scalability
+
+Page exact allocated relationships.
+
+### Determinism
+
+Pin issuer/class/holder IDs and cut.
+
+### Resource safety
+
+Expose discrepancies only to authorized review.
+
+### Errors
+
+HolderLinkMismatch, ClassCutIncomplete.
+
+### Serialization
+
+Register cut, class/holder IDs and exact units.
+
+### Testing
+
+**Proposed; NotRun.** Two 100-unit registers with 20 units crossed fail qualification and keep authoritative predecessor.

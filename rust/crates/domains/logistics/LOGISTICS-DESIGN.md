@@ -3722,3 +3722,52 @@ I inspected the complete domain directory inventory, the complete dependency-rul
 The proposed package name, directory structure, domain contracts, event names and implementation sequence are architectural proposals rather than verified existing implementations.
 
 The intended result is one universal, secure, concurrent, resilient, offline-first and independently verifiable logistics infrastructure capable of supporting worldwide distribution without duplicating Vimbai's existing operational and financial authorities.
+
+
+## Reverse shipment custody does not rewrite outbound history
+
+### Ownership
+
+This file owns separate reverse shipment and scope lineage.
+
+### Does not own
+
+This file does not own refund, restock, insurance or assigning financial treatment.
+
+### Invariants
+
+Missing/damage case alone does not change custody or close shipment. Reverse receipt separately names sender, receiver, original line and accepted units; preserve original outbound and incident histories and independent inventory disposition.
+
+### Integration
+
+~~~text
+Outbound trace and qualified reverse receipt
+   ↓
+Reverse shipment custody does not rewrite outbound history
+   ↓
+Exceptions and Inventory review
+~~~
+
+### Scalability
+
+Page recoverable partial returns and unresolved quantities.
+
+### Determinism
+
+Pin both original and reverse IDs plus exact cut.
+
+### Resource safety
+
+No automatic refunds, credits or restock.
+
+### Errors
+
+ReverseLineMismatch, ReturnReceiptUnqualified, ScopeDenied.
+
+### Serialization
+
+Original/incident/reverse IDs and exact quantity disposition.
+
+### Testing
+
+**Proposed; NotRun.** Missing carton opens case only. A different carton returned with authorized receipt keeps original history and no financial effect.

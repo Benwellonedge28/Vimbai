@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Budget variance tolerance versus incomplete coverage
+
+### Ownership
+
+This file owns Display existing comparison totals and tolerance list without implying all accounts were evaluated when coverage is incomplete.
+
+### Does not own
+
+This file does not own Account recognition, budget updates, source reads or financial actions.
+
+### Invariants
+
+Current page shows All items are within tolerance when itemsOutsideTolerance is empty. Add a qualification gate: the message needs full comparable coverage and the applied tolerance edition, not just an empty list.
+
+### Integration
+
+~~~text
+Synthetic budget comparison result with original report cutoff and tolerance coverage
+   ↓
+Budget variance tolerance versus incomplete coverage
+   ↓
+Flutter budget variance summary
+~~~
+
+### Scalability
+
+Use bounded visible rows and identify an intentionally partial result.
+
+### Determinism
+
+Do not order or compare mixed cuts/units as one complete view; preserve exact presented amounts.
+
+### Resource safety
+
+Keep simulation read-only and avoid fetching extra data to infer metadata.
+
+### Errors
+
+Show distinct loading, read error, no comparison, incomplete coverage, and verified no exceptions.
+
+### Serialization
+
+Retain existing totals and account-row formatting even when data is partial; new coverage state is opt-in.
+
+### Testing
+
+**Proposed; NotRun.** Render an empty exceptions list with one budget line awaiting actuals and verify no all-clear. Repeat with complete coverage and unchanged exact totals.

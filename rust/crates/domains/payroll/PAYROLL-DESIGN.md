@@ -3688,3 +3688,160 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 058 implementation handoff reconciliation.** Keep sealed run and correction separately addressable; approved payroll carries exact configured components, not posting or settlement evidence. See [operation contracts](../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 115 reconciliation.** Distinguish benefits and leave facts, computations, approved runs, posted liabilities and verified payment application without moving money. See [depth review](../../../../review/BATCH-115-PAYROLL-REIMBURSEMENT-PACKET.md).
+
+
+---
+
+## Candidate 102: source-anchored implementation readiness
+
+# Ownership
+
+This file owns payroll lifecycle and authority reconciliation. The original design below is preserved from the repository.
+
+# Does not own
+
+This file does not own upstream sources, grant issuance, journal durability, or independent settlement.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/payroll/src/benefits.rs:123` (`pub fn benefit_plans_offered(`): The payroll benefits module provides offered-plan listing separately from employee enrolment and leave accrual records.
+
+Revision 59 source observation at 2187ba166dcc (blob cfaf06f0e62824ca473d86d4f0afd72b8cb3629d): The master lays out run snapshots and immutable finalized records alongside legacy benefits and leave.
+
+Proposed qualified behavior: Freeze employer, worker population, input coverage and policy versions. Accounting posting, payroll funding and observed payment application are separate outcomes.
+
+Revision 38 source observation at 2187ba166dcc (blob cfaf06f0e62824ca473d86d4f0afd72b8cb3629d): Existing Payroll contains benefits and leave compatibility records.
+
+Proposed protected behavior: Take approved time snapshot by stable version; only Payroll selects pay rule and only Accounting prepares posting.
+
+Revision 36 source observation at 2187ba166dcc (blob cfaf06f0e62824ca473d86d4f0afd72b8cb3629d): Current Benefits stores offered plans and employee enrollments; Accounting posts payroll effects through a different module.
+
+Proposed protected behavior: Pension administration owns scheme membership and credited service; Payroll owns earnings and deduction inputs. No duplicated authority or automatic contribution application.
+
+Revision 19, source observation at 2187ba166dcc (Git blob cfaf06f0e62824ca473d86d4f0afd72b8cb3629d): The original design predates this pin and the implementation module remains benefits-only; keep its feature catalogue intact.
+
+Proposed protected behavior: Use immutable Draft, Calculated, Approved and PostingPending revisions; terminal Posted references the complete owner receipt. Settlement is a separate derived projection. Correction binds original receipt and has a new approved revision, distinct operation key and explicit cut; legacy history remains readable. No money is transmitted by Vimbai.
+
+Preserve existing behavior and public names unless separate migration evidence qualifies a change.
+
+Reconciliation rule: Administrative plan catalogue identity and edition remain independent from enrolment observations and payroll results; listed plan does not imply membership or deductions.
+
+# Integration
+
+```text
+scoped owner evidence
+   ↓
+rust/crates/domains/payroll/PAYROLL-DESIGN.md
+   ↓
+authorized consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible records or exact quantity precision. Bound working sets by explicit per-scope budgets.
+
+# Determinism
+
+Freeze policy and evidence versions; order scoped effects by stable identity.
+
+# Resource safety
+
+Use Safe Rust and native concurrency in the implementation. Do not keep database locks during external lookups.
+
+# Errors
+
+Refusal, stale revision, conflict and unknown outcome have separate meanings.
+
+# Serialization
+
+Encode versioned worker and employment identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Versioned scoped IDs and effective/revision cuts. Preserve exact decimal strings with their currency or time unit, and explicit missing and withheld states where applicable.
+
+Protected representation: Preserve approved Payroll evidence references but never copy beneficiary descriptions into general reporting.
+
+Protected representation: Persist immutable source identity, calculation digest, approver proof, cut, account resolution and journal attribution. Restrict employee-specific reads independently of aggregate payroll visibility.
+
+Keep typed scope, exact values and immutable evidence identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock plan B offered in catalogue with no observed enrolment or payroll record; show plan listing and both enrolment and deduction evidence unresolved.
+
+Proposed acceptance IDs WFX01, WFX03, WFX04, WFX05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs WF01, WF03, WF04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IP10, IP11, IP12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs PR01, PR03, PR04, PR13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Keep compatibility tests passing. Proposed cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+## Revision 19: protected run and correction protocol
+
+This protocol is proposed. The legacy benefits, payroll journal and calculation
+routes remain in place. No live payments, remittances or filings are performed.
+
+| Record | Required fields and owner |
+|---|---|
+| Run revision | Payroll owns immutable `(tenant, book, employer, run_id, revision)`, economic period, sorted employee-line IDs, exact currency amounts, calculation digest and predecessor digest if corrected. |
+| Approval | The policy/approval owner binds a valid decision to that exact revision digest, current policy generation and entitled actor. Access Control resolves grants; the payroll store does not mint grants from a label. |
+| Posting intent | Accounting owns a versioned intent containing approved revision, exact amounts by liability class, scoped account IDs, recognized posting date, period fence and optional original journal receipt for correction. |
+| Commit receipt | Qualified persistence commits balanced journal effects and operation identity as one durable unit; Ledger Services verifies receipt by Book, operation kind and operation ID. The Payroll display record is a projection, not the commit authority. |
+| Settlement evidence | External bank/provider evidence and its scoped allocation are independent of both the approval and journal. A known journal does not change a run to paid. |
+
+1. Resolve authorized scope before any read or write. Resolve employee identities
+   through the owning directory without admitting an unverified alias. Freeze
+   the exact amounts, currency, rule versions, rounding policy and source cut.
+2. Calculate and validate with Common exact values. Bind approval to the frozen
+   revision. Any changed input, eligible workforce, account map, or policy
+   requiring reapproval invalidates the pending intent. Do not silently refresh.
+3. Admit an operation under `(tenant, book, operation_kind, operation_id)`.
+   Hash a versioned canonical encoding of semantic inputs and excluding volatile
+   transport fields. Keep record order deterministic using stable line IDs.
+   A matching committed intent returns its original authorized result; a digest
+   mismatch returns Conflict. Missing or unavailable owner evidence is Unknown
+   unless the owner proves no application is possible.
+4. In one commit, compare the current period fence and claim operation identity,
+   validate final accounting invariants and persist effects plus receipt.
+   Serialize same-key submissions and competing period closures at the durable
+   owner. Keep CPU work and approvals outside the commit lock. If the store
+   cannot provide the primitive, refuse protected execution.
+5. Read back before labeling a run Posted. On a legacy partial write, quarantine
+   the run until its journal, amounts, scope and original identity are
+   corroborated. Rebuild a projection only; never mutate the old journal or
+   create a replacement based on a missing summary. Existing historic formats
+   remain readable and unchanged. Deduplicate migration by verified source
+   identity, not merely by date, reference or matching total.
+6. For corrections, preserve the original graph of effects. Use a new approval
+   and correction operation bound to the original receipt. Recognize a signed
+   delta or explicit reversal/replacement according to Accounting policy, not
+   both for the same cost. Validate the eligible open period at commit; an
+   authorized restatement publishes a new report edition and never rewrites old
+   posts or previously issued reports.
+
+
+## Revision 59: exact run and workforce handoff
+
+The file-level contracts for modules named in the master tree are **planned paths**, not Rust source, not implemented features and not new crates. Existing benefits/leave routes and Accounting posting remain available under their current compatibility contracts. Never use a legacy status as evidence of a financial effect it did not own.
+
+### Stable objects and authority
+
+- WorkforceInput is immutable for a run. Bind tenant, Book, employer, pay group, stable worker and contract revisions, effective/record dates, assigned department shares, approved time/absence/break evidence and benefit eligibility. Record source cut and completeness receipt. Human Resources owns approved employment inputs; Payroll consumes the snapshot but cannot update employment or issue an access grant. A shift is made of half-open actual instants with timezone/calendar version. Repeated wall time at offset change remains distinct. Use exact duration and retain a named policy basis for rounding or classification. A missing interval is incomplete, not zero.
+- RunIdentity uses employer/Book/pay group/pay period/class plus protected root operation ID; record immutable InputDigest and CalculationDigest. A regular run slot permits one active authoritative run. Worker results include exact line-level quantity, rate and currency, signed class (earning, employee deduction, employer contribution, noncash or adjustment) and issuer/rule reference. No unidentified rates, cross-currency aggregation or assumed on-time knowledge. Employee pay and employer cost are separately reportable. Approval binds exact run edition, source coverage, policy and authorized reviewer scope.
+- PayObligation records the exact approved recognized amount with independent Accounting decision and Ledger effect status. SettlementObservation is supplied by Banking/Payments under scoped external evidence. ApplicationReceipt separately identifies external amount applied to that obligation. Payslip issuance/disclosure is a separate, role-scoped document action. Payroll does not hold, send or advance money. A signed approval, delivered payslip, recorded funding or journal doesn't prove a worker has been paid.
+
+### Commit and recovery
+
+1. Prepare and compare expected scope, terms and policy revisions, appropriate period and approval; seal complete covered sources. Capture date and timezone generations, reject conflicting duplicates and serialize exact Common amounts with units. Before accepting an irreversible local effect, recheck current authorization and writer fence. Process independently in Safe Rust with bounded partitions; deterministic merges must preserve worker/row cardinality and signed totals. If expensive source reads are needed perform them outside mutation locks.
+2. Commit one immutable run result/proposed Accounting intent and receipt or no effect. An applied action is distinct from a staged action. Scope and operation digest form the stable key. An identical retry resolves to the existing authorized receipt, different bytes conflict, and lost replies remain unknown until authoritative lookup. Never repost because an acknowledgment or UI record was absent. Verify accounting-period and Security decision at the financial write barrier, not hours earlier when approved time was accepted.
+3. Correct by new separately approved revision with evidence and named applicable period. If 24 hours at USD 10 were finalized and 26 hours become qualified later, keep USD 240 and the original payslip; record new exact USD 20 gross delta before the independent deductions and Accounting decisions. Never rewrite closed time/cut. Effective assignment changes don't move prior payroll allocations. A disputed contribution, reimbursement or leave rule or missing rate holds the relevant qualified result, with no fabricated rule or confirmed external effect.
+4. For a USD 300 obligation and USD 120 externally verified payment, outstanding is USD 300 until authorized application; afterward it is USD 180. Before release of protected files/views, revalidate intended recipient and current scope and suppress all confidential metadata on rejection. A feed read or UI success cannot certify exact accounting, transfer or payout.
+5. Migrate through exact worker/contract mappings and immutable payslip/run/receipt evidence rather than equal row counts. A foreign contract or missing scope fails the affected cutover and keeps old authority. Version historical policy and change generation only after readback. Don't expose new scope from read-only restored records.
+
+The WFX cases are proposed and **NotRun**. Require independent observation of calculation coverage, durable result/no-effect, linked Ledger receipt and external payment application on the named build and backend before promotion.

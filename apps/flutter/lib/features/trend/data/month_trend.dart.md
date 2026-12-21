@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+YearTrend currently infers isWhole solely from unread count. A qualified annual total requires each of the exact intended period keys once, matching financial scope and coverage; an empty list or a duplicate month must not satisfy whole-year coverage.
+
+## Proposed acceptance (NotRun)
+
+Provide 12 readable month rows with one month repeated and one absent; require partial coverage despite 12 observations and unread=0. Provide all approved months once, including an observed zero month, and verify exact year sum, distinct from a silent sum of an empty list.

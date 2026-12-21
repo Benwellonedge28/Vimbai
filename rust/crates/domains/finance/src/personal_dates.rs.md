@@ -19,3 +19,52 @@ FinanceDateBasisAmbiguous refuses qualification. Distinguish operation failure f
 ## Acceptance fixture TRUST9-056-A1
 
 A date-only deadline remains the same calendar day in a second timezone. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Personal dates
+
+### Ownership
+
+This file owns Personal dates evidence projection and qualification only.
+
+### Does not own
+
+This file does not own Financing execution, trades, movement, legal rulings, external submission, access grants, or changing independent sources.
+
+### Invariants
+
+Keep original calendar/frequency context and legacy recurrence behavior; late or corrected event dates must not rewrite the captured original occurrence identifier.
+
+### Integration
+
+~~~text
+Scoped plan and qualified source assumptions
+   ↓
+Personal dates
+   ↓
+Authorized evidence, historical review, reconciliation and advisory consumers
+~~~
+
+### Scalability
+
+Page by stable scoped original keys and a qualified cutoff; expose incomplete coverage independent of measure.
+
+### Determinism
+
+Keep original identities, evidence roles, owner revisions, exact quantities and effective/recorded scope distinct.
+
+### Resource safety
+
+Safe Rust only; use bounded work and retained evidence; honor cancellation without any inferred business effects.
+
+### Errors
+
+ScopeMismatch, EvidenceIncomplete, VersionConflict, UnsupportedEdition or NotEvaluated.
+
+### Serialization
+
+Serialize versioned source references, scope and exact typed units; unknown, withheld, zero and unusable remain distinguishable.
+
+### Testing
+
+**Proposed; NotRun.** Lose acknowledgement after a durable plan revision; resuming by operation ID returns the saved revision without adding a duplicate. Additional module case: Replay unchanged advance response at original scoped cut and compare strengthened qualification independently. Advance current revision after capturing original evidence, then resolve original identity without reapplying. Expected: Keep original calendar/frequency context and legacy recurrence behavior; late or corrected event dates must not rewrite the captured original occurrence identifier.

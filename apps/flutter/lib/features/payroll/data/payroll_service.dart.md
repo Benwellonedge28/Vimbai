@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Deduction components sum exactly and a balanced proposed payroll preview is not a durable disbursement or journal.
+
+## Proposed acceptance (NotRun)
+
+Use synthetic fine-precision deductions including zero and assert exact computed total; fake preview must emit no posting or cash transfer call.

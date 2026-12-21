@@ -9,3 +9,52 @@ Pinned source: [rust/crates/calculations/performance_measures/src/controls.rs](h
 **Acceptance and floor.** Check 0/20, 1/20, 2/20, 3/20 and zero sample; bands and emitted labels stay distinct.
 
 Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../review/BATCH-096-CALCULATIONS-COVERAGE.md).
+
+
+## Controls legacy behavior and qualified evidence
+
+### Ownership
+
+This file owns the controls interface compatibility and its qualified result evidence in this module. The pinned source anchor is `rust/crates/calculations/performance_measures/src/controls.rs`, line 18. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other crates’ authoritative state, external execution or universal rollout approval.
+
+### Invariants
+
+Preserve pinned observable compatibility. test computes exception rate per Control; zero maps None, up to 5 percent Deficiency, up to 10 percent Significant, above Material; rates rendered as rounded percent. Zero sample has legacy fallback. Keep provenance and qualified result state explicit.
+
+### Integration
+
+~~~text
+Scoped owner inputs and pinned module behavior
+   ↓
+Controls legacy behavior and qualified evidence
+   ↓
+Controls result reader and synthetic compatibility harness
+~~~
+
+### Scalability
+
+No semantic limit is imposed on scoped rows. Return capacity or incomplete state rather than silently truncate.
+
+### Determinism
+
+Freeze input edition, identity, applicable units and deterministic ordering at the owner boundary.
+
+### Resource safety
+
+Use safe Rust and bounded work; preserve prior authoritative records on error, stop or unavailable dependencies.
+
+### Errors
+
+Distinguish missing evidence, incompatible inputs, incomplete coverage and dependency unavailable.
+
+### Serialization
+
+Retain the current wire shape for compatibility; keep qualification and provenance explicit and distinguish missing from verified zero.
+
+### Testing
+
+**Proposed; NotRun.** Check 0/20, 1/20, 2/20, 3/20 and zero sample; bands and emitted labels stay distinct. Verify legacy compatibility separately and do not report an effect absent owner evidence.

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+An explicit nonzero tax requires exact tax account before posting, while blank and invalid amount input cannot silently create a qualified effect.
+
+## Proposed acceptance (NotRun)
+
+Enter a nonzero six-place tax with no tax account and check no owner call. Add matching account and inspect exact amount and caller-selected account once using fake posting.

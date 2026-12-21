@@ -4185,3 +4185,69 @@ Common defines universal types. Ledger Core establishes financial correctness. S
 Wire shall ensure that information never loses its authoritative meaning merely because it crosses a technological boundary.
 
 For Vimbai, a financial amount recorded today should remain exactly representable, portable and independently verifiable decades into the future, regardless of changes in programming languages, devices, database engines, communication protocols or deployment infrastructure.
+
+
+---
+
+## Candidate 101: source-anchored implementation readiness
+
+# Ownership
+
+This file owns transport compilation and DTO ownership.
+
+# Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+# Invariants
+
+Observed pinned source `rust/crates/adapters/wire/src/http.rs:9` (`fn through(f: fn(&str) -> Result<String, String>, payload: &Value) -> Result<Value, String> {`): Wire HTTP helper forwards typed JSON through shared assurance functions and parses their returned shape.
+
+Revision 43 source observation at 2187ba166dcc (blob 3e07aca8badbd24ea91c0ce301e4de4718fc818b): Wire has HTTP and assurance seams separate from transport/application orchestration.
+Proposed protected behavior: Separate exact protected route from legacy lossy inputs; never infer data authorization from successful parsing or rendering.
+
+Reconciliation rule: A response contract distinguishes transport decoding from calculation provenance and actual owner outcome; matching JSON shape cannot establish matching source identity.
+
+# Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+transport compilation and DTO ownership
+   ↓
+authorized scoped readers and projections
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible documents, frames or scoped records. Apply explicit decoded-byte, processing and privacy budgets.
+
+# Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+# Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+# Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+# Serialization
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Two synthetic results have identical JSON amounts but different source calculation IDs; preserve provenance separately and neither asserts an actual payment.
+
+Proposed acceptance IDs DX07, DX10, DX12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+## Rev173: Wire file-level implementation readiness
+
+The pinned map contains 1,015 Rust paths. This overlay adds 1,012 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](WIRE-ACCEPTANCE-173.md) documents the qualified boundary; new acceptance is NotRun. The 17 HTTP descendants use a valid module-directory path without moving active source. No source or workflow changed.

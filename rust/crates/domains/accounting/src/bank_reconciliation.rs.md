@@ -77,3 +77,52 @@ Two same-value payments on same date yield two candidates rather than first matc
 
 - B115-06-A: Bank line USD85 linked to posted cash leg but absent employee allocation cannot certify any individual paid.
 - B115-06-B: Two same-amount claims remain distinct and only source-linked one qualifies.
+
+
+## Tie match to uniquely qualified evidence
+
+### Ownership
+
+This file owns Scoped statement comparison.
+
+### Does not own
+
+This file does not own Admitting cash, AP or posted journal.
+
+### Invariants
+
+Legacy matches posted cash and requires positive amount plus direction. If qualified candidate has multiple equal plausible references, keep ambiguity rather than make first-match evidence.
+
+### Integration
+
+~~~text
+Bank observation and posted cash references
+   ↓
+Tie match to uniquely qualified evidence
+   ↓
+Bank reconciliation review
+~~~
+
+### Scalability
+
+Bound reconciliation windows and page stable rows.
+
+### Determinism
+
+Freeze directions and revisions.
+
+### Resource safety
+
+Do not auto-allocate ambiguous rows.
+
+### Errors
+
+AmbiguousMatch, CoverageIncomplete.
+
+### Serialization
+
+Exact signed comparison, original rows and matched proof.
+
+### Testing
+
+**Proposed; NotRun.** Two USD30 statement rows sharing one ref do not auto-match first.

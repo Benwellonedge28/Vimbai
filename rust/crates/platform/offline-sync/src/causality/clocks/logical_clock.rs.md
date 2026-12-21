@@ -1,0 +1,47 @@
+<!-- Logical clock evidence contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the logical clock fixture-facing evidence and scoped result shape for offline-sync. The pinned owner design declares `src/causality/clocks/logical_clock.rs` at line 1161.
+
+# Does not own
+
+This file does not own external effects, evidence creation for other owners, or execution readiness.
+
+# Invariants
+
+Preserve monotonic logical observations for one mock replica without replacing independent wall-clock or applied owner status.
+
+# Integration
+
+~~~text
+Synthetic local records and fixed declared owner-observation fixtures
+   ↓
+Logical clock evidence contract
+   ↓
+The scoped evidence consumer and proposed regression harness
+~~~
+
+# Scalability
+
+Use provisioned processing budgets; show unfinished coverage rather than changing a prior qualified record.
+
+# Determinism
+
+Freeze the scoped observation and owner version before comparing; stable identifiers distinguish original and later evidence.
+
+# Resource safety
+
+Use bounded safe Rust fixtures with isolated in-process resources and no live provider calls.
+
+# Errors
+
+Distinguish unsupported input, incomplete coverage, conflicting result and unavailable source evidence.
+
+# Serialization
+
+Keep stable record identity, scope, observed edition and explicit outcome separate; unknown does not encode success.
+
+# Testing
+
+**Proposed; NotRun.** Preserve monotonic logical observations for one mock replica without replacing independent wall-clock or applied owner status.

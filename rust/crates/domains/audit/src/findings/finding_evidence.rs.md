@@ -1,0 +1,47 @@
+<!-- Qualify finding evidence in audit findings; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns finding evidence evidence, qualification and historical references in findings.
+
+# Does not own
+
+This file does not own external determinations, mutation of source-owner records, cash movement, operational action, access granting or Ledger posting.
+
+# Invariants
+
+Administrative evidence only: compare observed records and prove their scope; do not execute the referenced workflow. The source companion specifies: Severity requires criteria and observed impact; proposed, claimed implemented and independently verified remedies are different. An open or recurring issue must not disappear from aggregate counts. Finding evidence retains qualified owner, subject, edition, origin, applicable coverage and review result. Evidence known to exist is not automatically sufficient or disclosable. Keep this findings outcome distinct from downstream owner commitments.
+
+# Integration
+
+~~~text
+Qualified findings input for finding evidence
+   ↓
+Qualify finding evidence in audit findings
+   ↓
+Authorized audit findings reviewer
+~~~
+
+# Scalability
+
+Page finding evidence by stable authorized scope and recorded revision; expose incomplete results without implied qualification.
+
+# Determinism
+
+Compare the exact finding evidence evidence edition and original source reference at the pinned scope; keep earlier cuts reproducible.
+
+# Resource safety
+
+Use safe Rust contracts and minimal scoped references; do not disclose protected source detail or proceed with unavailable authority.
+
+# Errors
+
+UnavailableEvidence or ScopeConflict leaves prior finding evidence unchanged; NotRun remains distinct from a qualified or observed outcome.
+
+# Serialization
+
+Version `FindingId`, `SeverityEdition`, `Revision`, `ManagementActionRef`, `RetestRef`, `IndependentReviewer`, `Status`. Use lossless exact amount/currency, explicit time basis, original scoped identity and evidence status when applicable. Serialize references instead of confidential source material unless the destination is specifically qualified.
+
+# Testing
+
+**Proposed; NotRun.** Exercise Rev176 L against the named finding evidence evidence kind: Management marks a correction complete. A subsequent independent control retest still fails, so the finding remains open; informational severity remains counted.

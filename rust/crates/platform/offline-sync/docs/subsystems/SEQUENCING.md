@@ -18,3 +18,66 @@ Offline O1: two authorized synthetic replica generations with a common original 
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 107: source-anchored implementation readiness
+
+# Ownership
+
+This file owns per-device ordered submission.
+
+# Does not own
+
+This file does not own independent stock, settlement or ledger effects outside its declared authority.
+
+# Invariants
+
+Observed pinned source `rust/crates/platform/offline-sync/src/sync.rs:814` (`pub fn pull_entries(`): The entry retrieval function exposes record observations for synchronization history.
+
+Revision 49 source observation at 2187ba166dcc (blob b60df1940206aad91c20aab23b898c0d03f94b59): Sequencing has standalone design.
+Proposed protected behavior: Validate generation+sequence before append; gap cannot advance prefix and reordering cannot silently lose evidence.
+
+Reconciliation rule: Report explicit observed sequence and source cut per record and identify unresolved gaps; equal timestamps do not establish identical ordering.
+
+# Integration
+
+```text
+authorized scoped operation and replica evidence
+   ↓
+per-device ordered submission
+   ↓
+authorized Book and financial effect consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible queued operations, streams or replica revisions. Apply explicit bounded work budgets.
+
+# Determinism
+
+Freeze policy, source cut and exact ordering.
+
+# Resource safety
+
+Use bounded Safe Rust; never hold store locks during external I/O.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock ordered item references S1 and S3 with S2 absent; retain S1/S3 and mark middle sequence unobserved rather than complete.
+
+Proposed acceptance IDs OF02, OF05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

@@ -19,3 +19,54 @@ TaxJurisdictionUnsupported refuses different-default profile. Distinguish operat
 ## Acceptance fixture TRUST8-118-A1
 
 Absent jurisdiction deliberately returns no rate or effect. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Tax facade: transport acknowledgment and accepted filing
+
+### Ownership
+
+This file owns the public compatibility boundary for tax compliance status.
+
+### Does not own
+
+This file does not own authority acceptance, remittance or Ledger posting.
+
+### Invariants
+
+Validation, acknowledgement, accepted filing, paid and posted are distinct facts. Schema validity and transport ACK do not imply acceptance.
+
+### Integration
+
+~~~text
+tax return revision and submission evidence
+   ↓
+compliance facade
+   ↓
+scoped compliance readers
+~~~
+
+### Scalability
+
+Read receipts in stable pages by original submission; preserve incomplete coverage.
+
+### Determinism
+
+Freeze Book, taxpayer, jurisdiction, filing revision and evidence cutoff.
+
+### Resource safety
+
+Deny out-of-scope joins and keep read paths inert.
+
+### Errors
+
+ReceiptScopeMismatch differs from AcceptanceNotConfirmed.
+
+### Serialization
+
+Retain filing edition and separate references for validation, acknowledgement, acceptance, payment and posting.
+
+### Testing
+
+Proposed; NotRun. USD 10 validated return plus transport ACK remains acknowledged, neither accepted, paid nor posted.
+
+Provenance: pinned owner source, line 17; original design case `rust/crates/domains/taxation/TAXATION-ACCEPTANCE-162.md#E`.

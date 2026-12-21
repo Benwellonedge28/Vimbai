@@ -37,3 +37,91 @@ Preview valid fixture and invalid target produce no live writer or route change.
 
 - B105-02-A: Move committed but optional text file write fails: verify target remains staged and same-ID recovery supplies receipt.
 - B105-02-B: Rehearsal against an active destination is refused before writing, even if legacy switch is present.
+
+
+---
+
+## Candidate 107: source-anchored implementation readiness
+
+# Ownership
+
+This file owns declared module wiring and exports in [`rust/apps/store-move/src/main.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/src/main.rs). Start at the pinned review anchor **const USAGE**, line 12; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own the business, storage, policy, or arithmetic guarantees delegated to its children. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+# Invariants
+
+Observed pinned source `rust/apps/store-move/src/main.rs:12` (`const USAGE: &str =`): The utility source declares usage text as a distinct constant from command invocation result.
+
+Separate accepted input, owner result and projected status; keep existing reader/adapter compatibility. File-specific preservation: Keep exact public interfaces and ownership; do not add a duplicate authority or compatibility fallback.
+
+Reconciliation rule: Record documented usage edition and independently observed invocation outcome separately; presence of an option description does not establish supported migration completion.
+
+# Integration
+
+```text
+provider input or owner evidence
+   ↓
+rust/apps/store-move/src/main.rs
+   ↓
+qualified view or downstream adapter
+```
+
+# Scalability
+
+No semantic limit is imposed on provider result size or supported workload cardinality by this design. Existing limits remain visible compatibility behavior; meter window, output, and retry work explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Pin provider/config selection and registration ordering; reject ambiguity before exposing the composition.
+
+# Resource safety
+
+Bound dependency setup and startup cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Distinguish unavailable provider, unsupported shape, incomplete data and an explicit refusal.
+
+# Serialization
+
+Expose delegated versioned types; do not create a second serialization authority.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Read mock usage text identifying a utility mode and no invocation logs; record documented capability metadata only and execution NotRun.
+
+Check module exposure, missing/ambiguous dependency refusal, and supported provider composition. Compare unchanged legacy output with an unavailable provider or incomplete cut; verify no false success. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+# F0595 · rust/apps/store-move/src/main.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/src/main.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/src/main.rs.md)
+
+Source Git blob: 002205e1f418aba420c87d6516084c3cb336fb60. Companion SHA-256: c2132b7c90d9b5900a5a8675b6308f6bc31beb6584aff0c6e29c8de7fceff793.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/Cargo.toml): vimbai_store_move. Review type: module or composition root. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [const USAGE, L12](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/src/main.rs#L12)
+- [struct Asked, L32](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/src/main.rs#L32)
+- [fn asked, L42](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/store-move/src/main.rs#L42)
+
+### Implementation boundary
+
+**Preserve:** Keep exact public interfaces and ownership; do not add a duplicate authority or compatibility fallback.
+
+**View and provider compatibility:** Treat the descriptor/alias as a view or routing hint, not authority. Exercise unchanged legacy route, hidden unsupported action, current authorized scope and wrong-profile denial.
+
+**Evidence required:** Record the actual caller and current accepted input, return type and side effects for this file-specific anchor. Validate compatible result and a bounded refusal case before any replacement.
+
+[Shared Books contract](../../../crates/platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

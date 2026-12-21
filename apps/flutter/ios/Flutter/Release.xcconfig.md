@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Treat generated Flutter settings as required Release inputs and preserve Release identity independent of include text shared with Debug.
+
+## Proposed acceptance (NotRun)
+
+Resolve a local Release configuration and compare the generated settings source to the fixture. Reuse unavailable generated input and ensure configuration status is blocked rather than quietly marked valid.

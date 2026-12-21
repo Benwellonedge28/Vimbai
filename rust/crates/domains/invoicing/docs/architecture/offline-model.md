@@ -18,3 +18,66 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Separated devices without series authorization can stage two drafts but cannot issue duplicate legal numbers; reconnect returns explicit conflicts.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns offline invoice drafts and sync behavior.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/invoicing/src/invoices.rs:348` (`pub fn invoice(`): Individual invoice lookup returns a record at the invoicing owner boundary.
+
+Revision 57 source observation at 2187ba166dcc (blob d568236fd045d8479bc04f801c4a7279fca82c80): Offline operation has a distinct architecture.
+Proposed qualified behavior: Offline draft retains client intent and immutable basis; after reconnect validate scope and current issue eligibility, obtain number and durable receipt via authoritative writer.
+
+Reconciliation rule: Keep a locally saved draft reference distinct from an acknowledged owner invoice edition during offline review; stale labels may be displayed separately only with known provenance.
+
+# Integration
+
+```text
+authorized document, obligation or external payment evidence
+   ↓
+offline invoice drafts and sync behavior
+   ↓
+qualified issuing, application and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified documents, evidence items or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Save mock offline draft D1 with no owner-issued record and reconnect read returns original draft only; present local draft status without marking issued.
+
+Proposed acceptance IDs IRX01, IRX11, IRX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

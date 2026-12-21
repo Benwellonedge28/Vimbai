@@ -37,3 +37,54 @@ Concurrent duplicate produces one outcome; stale predecessor has no append. Reco
 
 - B111-12-A: Eligible synthetic write records one journal with one durable confirmation.
 - B111-12-B: Lost response and exact authorized retry returns original result without a second post.
+
+
+## Original confirmation lookup after lost reply
+
+### Ownership
+
+This file owns replay verification against current device and retained scoped confirmation evidence.
+
+### Does not own
+
+This file does not own transport acknowledgments, duplicate posting or issuance of new writer permission.
+
+### Invariants
+
+An authoritative replay requires exact confirmation identity, sequence and matching original journal evidence. An independently recovered record cannot be substituted if restored or from another scope.
+
+### Integration
+
+~~~text
+Original operation lookup and journal evidence
+   ↓
+Original confirmation lookup after lost reply
+   ↓
+Durable confirmation resolver
+~~~
+
+### Scalability
+
+Read bounded scoped confirmation and retained evidence records without scanning for an equal journal amount.
+
+### Determinism
+
+Resuming the same original submission uses the same sequence and expected evidence identities, not the time of retry.
+
+### Resource safety
+
+Refuse new posting on unresolved reconciliation and do not return a protected confirmation to a no-longer-admitted device.
+
+### Errors
+
+Distinguish changed or missing evidence from a confirmed replay and preserve provider lookup errors.
+
+### Serialization
+
+Keep original sequence, confirmation and journal evidence identifiers and recorded commit time; do not encode a transport ACK as confirmed.
+
+### Testing
+
+Proposed; NotRun. After losing the reply to a committed operation, resolve the original confirmation once without changing journal count; repeat with a matching amount but a different journal evidence ID and require refusal without a second posting.
+
+Provenance: pinned owner source, line 247; original design case `rust/crates/platform/offline-sync/OFFLINE-SYNC-ACCEPTANCE-167.md#S03`.

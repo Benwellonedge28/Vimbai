@@ -3601,3 +3601,91 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 046 implementation handoff reconciliation.** Pin the existing Banking compatibility behavior separately. Its automatic matcher uses a reference and one-cent tolerance across caller entries rather than only the account; its outstanding report reflects the last reconciliation. Neither result is qualified month coverage. New match confirmation must use explicitly scoped revisions and exact allocation, without retroactively replacing legacy output. See [operation contracts](../../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 112 reconciliation.** Do not equate imported, reported cleared or matched candidate with proven settlement, reconciliation or durable posting. See [depth review](../../../../review/BATCH-112-IMPORT-CAPTURE-EXPORT-PACKET.md).
+
+
+---
+
+## Candidate 107: source-anchored implementation readiness
+
+# Ownership
+
+This file owns external observations, matching and reconciliation.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/banking/src/lib.rs:28` (`pub mod reconciliation;`): Current Banking crate root declares relationship, feed, integration and reconciliation as distinct modules.
+
+Revision 56 source observation at 2187ba166dcc (blob 5601247e722108249673ec253c9aca5752205055): Banking splits feed, relationship, currency and reconciliation modules.
+Proposed qualified behavior: Separate ingest, independently verified settlement, matched, approved reconciliation and posted; receipt at one boundary cannot qualify another.
+
+Reconciliation rule: Master design preserves each existing source module as a verified implementation boundary separate from planned namespace expansion; new designs must not imply current implementation of their proposed functions.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+external observations, matching and reconciliation
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic inventory of Banking capabilities includes an existing reconciliation interface and an as-yet-unimplemented planned document family; show implemented source boundary separately from planned design, no runtime claim.
+
+Proposed acceptance IDs LQX01, LQX03, LQX11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+## Revision 56 qualified bank intake and reconciliation
+
+Use independent state axes: source status, completeness, match, approved reconciliation, external settlement evidence and Ledger posting evidence. In particular, legacy cleared and locally reconciled labels are not evidence of settlement or posting.
+
+1. Authorize the immutable account-link ID, tenant, Book and purpose before fetching statement bytes. Stage with provider identity, statement ID and revision/digest plus schema/parser version. Preserve the raw input and normalized lines with scoped issuer line ID, observed and value dates, signed exact amount/currency and source kind. Missing input is not a zero amount.
+2. Accept one effect for an identical scoped statement/line revision. Conflicting content on the same external ID must be quarantined or introduced as an explicit issuer amendment. Never deduplicate by amount or rewrite approved history. Carry opening/closing balances, terminal coverage proof and page continuity separately. Matching balances are necessary where applicable, not proof of completeness.
+3. Build candidate matches against an independently qualified Book/ledger cut. Match only authorized mapped accounts with same currency, direction and an admissible date/reference window. Require explicit source-to-ledger links and policy for split or tolerance. Never consume a line twice unless independently allocated partitions exhaust its exact eligible amount. Candidate score, accounting approval and durable book effect remain different.
+4. Commit an approved reconciliation against expected cut/revision with actor, policy and receipt. On a lost reply, query the original scoped operation; identical retry reuses the original receipt, changed bytes conflict. Before export, recheck current recipient and purpose. Revocation or ambiguous recovery does not cause a second mutation or disclosure.
+
+Validate exact decimal arithmetic plus independently scoped provider completeness/settlement and Ledger evidence. Use Safe Rust, bounded reads and resumable cursor bound to source revision/authorization epoch. No live source or external effect is authorized by the proposed scenarios.
+
+
+### Revision 77: Qualified bank evidence and reconciliation
+
+**Status:** implementation design; acceptance BT77-01–08, BT77-12, BT77-16 NotRun. Keep existing routes, models and compatibility behavior. Existing flat `bank_feed.rs`, `integration.rs` and `reconciliation.rs` must not be compiled alongside a same-named directory root `mod.rs` by accident. Introduce nested modules by explicit paths while keeping legacy roots, or migrate the root and re-export existing names in a single reviewed change; preserve the public API. No files are moved in this handoff.
+
+- Intake reserves `(Book, provider account namespace, original operation ID)` and pins content digest, raw source epoch, mapper version and consent revision. Stage source observations before qualification. Activate only after checking current consent against exact account/purpose. A stale revision leaves staged data unqualified and eligible for cleanup according to validated retention policy.
+- One transaction durably records admitted observation identities, rejection evidence, contiguous checkpoint and operation outcome. If backend cannot supply that guarantee, reject qualified activation before writes. Resolve retry using original operation ID and digest. Same operation plus different meaning is Conflict; a lost reply does not prove abort. A later provider amendment links a scoped predecessor or remains disputed.
+- Normalize exact signed amount, currency, source and dates without overwriting original evidence. Missing, invalid, unknown, unverified and exact zero are distinct. Deduplicate only authoritative source identity and equivalent material meaning. Distinct IDs sharing a memo remain distinct. Prefer evidence from the admitted scope; qualified native cash is never filled by the legacy placeholder.
+- Matching operates on a frozen statement edition, cashbook cut, policy and scoped candidates. Accept only independently authorized exact candidates or policy-approved unique matches. Reserving a match consumes remaining capacity atomically and only once; incomplete or ambiguous inputs return explicit state. A cashbook match cannot be read as final settlement or ledger posting. Close through independently confirmed adjustments and complete source continuity, preserving original open items. Before activation of a migration, compare IDs and linked owner/currency evidence, not balance totals only.
+
+## Rev157: Banking file-level implementation readiness
+
+The pinned map contains 1,345 Rust paths. This overlay adds the remaining 1,248 colocated contracts and preserves original source and design content. [Acceptance and compatibility](BANKING-ACCEPTANCE-157.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

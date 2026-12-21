@@ -1,0 +1,47 @@
+<!-- Src Expenses Variances interface composition; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the own-module composition and compatible declared child surfaces `labour.rs`, `material.rs`, `overhead.rs`. The pinned owner design declares `src/expenses/variances/mod.rs` at line 1176.
+
+# Does not own
+
+This file does not own transferring child responsibility, replacing owner results or causing a write on import.
+
+# Invariants
+
+Costing owns attribution results and Calculations owns formulas. Accounting qualifies expense meaning, recognition and period without recomputing another cost engine. Preserve source, residual and exact amounts; no posted status without receipt. Expose declared child interfaces: `labour.rs`, `material.rs`, `overhead.rs`. Importing them does not authorize a mutation. Verify the declared composition of these previously qualified child contracts: `labour.rs`, `material.rs`, `overhead.rs`. The containing module does not absorb or silently grant a sibling role.
+
+# Integration
+
+~~~text
+approved Costing evidence and Accounting policy
+   ↓
+Src Expenses Variances interface composition
+   ↓
+recognized expense and reporting projections
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible expenses / variances module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before execution. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `BasisMissing`, `UnreconciledAmount`, `RecognitionBlocked`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `CostObjectId`, `SourceRef`, `Currency`, `MethodEdition`, `AccountingBasis`, `Amount`, `Unassigned`, `PostingReceipt`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** NotRun. A USD 100 pool has USD 80 evidenced allocations and USD 20 unassigned. Preserve all amounts and do not recognize a fabricated USD 20 allocation. For this module, compare closure over `labour.rs`, `material.rs`, `overhead.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.

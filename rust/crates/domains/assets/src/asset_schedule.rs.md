@@ -37,3 +37,52 @@ One required asset revision unavailable; scheduler reports coverage incomplete r
 
 - B114-19-A: Historic read returns original cut and aliases with no writes on protected path.
 - B114-19-B: Explicit new generation attaches successor only under new scope/evidence.
+
+
+## Schedule cutover verifies exact asset/component receipts
+
+### Ownership
+
+This file owns verified projection and cross-edition component relationships.
+
+### Does not own
+
+This file does not own mutating assets or posting from balanced totals.
+
+### Invariants
+
+Legacy bounded list aggregates on supplied as-of label. Qualified snapshot verifies all source and candidate stable component associations at accepted cut. Matched aggregate hides swapped receipts; leave candidate blocked and preserve old route.
+
+### Integration
+
+~~~text
+Pinned asset cut and source receipts
+   ↓
+Schedule cutover verifies exact asset/component receipts
+   ↓
+Reporting and migration gate
+~~~
+
+### Scalability
+
+Page directed exact component relationships.
+
+### Determinism
+
+Freeze source/target mapping and scope.
+
+### Resource safety
+
+Isolate new state until qualified.
+
+### Errors
+
+ComponentLinkMismatch, CoverageIncomplete, CutUnavailable.
+
+### Serialization
+
+Component/source receipt IDs and exact valuation/coverage.
+
+### Testing
+
+**Proposed; NotRun.** Equal-valued items with swapped IDs fail cutover.

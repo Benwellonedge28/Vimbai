@@ -5688,3 +5688,85 @@ See [repository adoption and verification](../../../review/BATCH-118-REPOSITORY-
 **Batch 109 reconciliation.** Maintain cursor/array and prefix compatibility while qualifying current scope, cancellation, effect receipts, and partial reporting explicitly. See [depth review](../../../review/BATCH-109-GATEWAY-ENGINE-PACKET.md).
 
 **Batch 110 reconciliation.** Verification cannot authorize publishing or routing. Resolve lost response by original scope and exact destination. See [depth review](../../../review/BATCH-110-BACKUP-RECOVERY-PACKET.md).
+
+
+# Ownership
+
+This file owns backend startup, readiness and API boundaries.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Revision 51 source observation at 2187ba166dcc (blob 071fc9bcbd97fbcf00ed480efd89a836d223d33d): Server has separate idempotency, limits, records and protected owner paths.
+
+Proposed readiness behavior: Protected dispatch only after scope/capability/admission checks; receipt proof is never inferred from generic 2xx.
+
+Revision 50 source observation at 2187ba166dcc (blob 071fc9bcbd97fbcf00ed480efd89a836d223d33d): API server has its own deployment role and route architecture.
+Proposed readiness behavior: Readiness identifies required store, writer authority and exact artifact; liveness remains independent of temporary backend degradation.
+
+Observed pinned source `rust/apps/api-server/src/lib.rs:947` (`pub fn router() -> Router {`): The application host exposes an explicit router composition entry point, separate from the calculation and business owners.
+
+Reconciliation rule: Require each documented read-only route to identify its owner result and response revision; the API route being present does not qualify the result or imply the backend executed.
+
+# Integration
+
+```text
+qualified release inputs and intended environment
+   ↓
+backend startup, readiness and API boundaries
+   ↓
+operations and release evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible deployment profiles, versions or evidence. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Given a registered calculation route with an unavailable mock calculator, return a distinct unavailable outcome without manufacturing a successful result envelope.
+
+Proposed acceptance IDs GW02, GW04, GW06, GW09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs DR01, DR04, DR05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+---
+
+## Revision 51: protected API route and proof contract
+
+**Route negotiation.** Release registry entries carry stable operation ID, normalized method/path, mount rewrite policy, representation/API version, supported deployment modes, authenticated actor requirement, authority owners, required feature and resources. Derive and compare route against actual router and gateway, including exact mount transformation; do not conflate registered, reachable, configured and qualified. For unsupported protected semantics, return an explicit unsupported result before owner invocation, never redirect to weaker compatibility. Preserve old aliases and shapes on compatibility surfaces.
+
+**Admission and scope.** Strip untrusted caller assertions. In protected mode bind verified principal, session and authentication epoch, tenant/Book, current grant, required obligations, content schema, request digest, original operation key and resource budget before dispatch. Tenancy determines the authoritative Book membership path. Verify rights again at owner effect and outward disclosure. Unknown profile metadata or cached membership neither grants nor transfers rights. Scope stream, pagination cursor and cached results to exact source cut, normalized filters and current authorisation. After revocation, do not release bytes from old scope, including metadata.
+
+**Results.** A 2xx or socket acknowledgement can indicate staged bytes, submitted operation, computed value or actual owner effect; keep typed representations distinct. A refusal before dispatch is not Unknown; timeout or disconnect after possible dispatch is Unknown until original scoped identity resolves. Replay same digest only where owner handles it idempotently, and require authoritative receipt before presenting Posted. For outbound requests, secure transport availability is an independent requirement; no implicit scheme downgrade. Stream checkpoints acknowledge only durable contiguous verified frames; require terminal manifest as applicable and bounded resource admission. The CLI/API catalogue records source-history assumptions so shallow-clone failure cannot become a passing parity claim. GW01–GW12 remain proposed fixtures.
+
+## Rev175: Api Server file-level implementation readiness
+
+The pinned map contains 1,761 Rust paths. This overlay adds 1,723 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](API-SERVER-ACCEPTANCE-175.md) documents the qualified boundary; new acceptance is NotRun. Twenty-five adversarial fixtures are outside this scope. Existing implementations stay unchanged.

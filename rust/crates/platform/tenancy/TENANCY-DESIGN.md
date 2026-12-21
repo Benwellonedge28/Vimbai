@@ -2251,3 +2251,175 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 042 reconciliation.** Added 23 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Membership and exact Book association establish scoped tenant context only. Access Control and Security own permission and protection decisions. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
 
 **Batch 105 reconciliation.** Preserve IDs and membership edges without interpreting duplicate labels or restored credentials as authority. See [depth review](../../../../review/BATCH-105-MIGRATION-ACTIVATION-PACKET.md).
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/platform/tenancy/TENANCY-DESIGN.md:787](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/tenancy/TENANCY-DESIGN.md#L787).
+
+Observed source: Pinned master explicitly assigns institutional association to Tenancy, with separate owner boundaries and no runtime qualification from design assertions.
+
+Required boundary: The recorded institution-to-Book association identifies exact Book, institution and revision; a missing current scope or owner qualification blocks any proposed association change. Prior records and original identities are retained and historical Rev167 path totals are not current completion or runtime proof.
+
+**File-specific proposed acceptance (NotRun):** Toy Books A and B share label but distinct identities; candidate association for A references organisation O and lacks current owner qualification. Report remains proposed/blocked, A and B descriptors unchanged, no association, access or movement of financial effects inferred.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns protected ownership transition protocol and membership authority. The original design below is preserved from the repository.
+
+## Does not own
+
+This file does not own upstream sources, grant issuance, journal durability, or independent settlement.
+
+## Invariants
+
+Revision 75 source evidence: Pinned source rust/crates/platform/tenancy/TENANCY-DESIGN.md (blob 80ecef0492b61ce14f3fa9668461d98a8460a7a3): Pinned Tenancy master requires recipient-bound scoped revocable invitations and assigns delivery elsewhere.
+
+Required behavior: Treat organization invitation authority, Book invite, notification and cryptographic target eligibility as independent qualified owner responses.
+
+Revision 73 source evidence: Pinned source rust/crates/platform/tenancy/TENANCY-DESIGN.md (blob 80ecef0492b61ce14f3fa9668461d98a8460a7a3): The master requires atomic last-owner and active org membership on protected associated Books.
+
+Required behavior: Keep protected rules independent of Book classification, archival rights and ordinary compatibility fallback.
+
+Revision 45 source observation at 2187ba166dcc (blob 80ecef0492b61ce14f3fa9668461d98a8460a7a3): Tenancy has compiled access and organisation modules.
+
+Proposed protected behavior: Independent Book uses Book membership; associated protected Book uses active organisation membership only.
+
+Revision 21, source observation at 2187ba166dcc (Git blob 80ecef0492b61ce14f3fa9668461d98a8460a7a3): The existing design calls for retirement of ordinary detachment; the pin still exposes legacy attach and detach implementations.
+
+Proposed protected behavior: Use compatibility and protected admission as separate lanes. Initial association must have authorization from both authority boundaries and an expected revision; an already associated protected Book cannot be detached back to a personal Book. Institutional succession links old and new Books only after owner-approved transfer of eligible records, with prior history untouched and no inferred movement of debts, stock, or funds.
+
+Preserve existing behavior and public names unless separate migration evidence qualifies a change.
+
+## Integration
+
+```text
+scoped owner evidence
+   ↓
+rust/crates/platform/tenancy/TENANCY-DESIGN.md
+   ↓
+authorized consumer
+```
+
+## Scalability
+
+No semantic limit is imposed on eligible records or exact quantity precision. Bound working sets by explicit per-scope budgets.
+
+## Determinism
+
+Freeze policy and evidence versions; order scoped effects by stable identity.
+
+## Resource safety
+
+Use Safe Rust and native concurrency in the implementation. Do not keep database locks during external lookups.
+
+## Errors
+
+Refusal, stale revision, conflict and unknown outcome have separate meanings.
+
+## Serialization
+
+Keep scope, canonical effect digest, authority revision and proof type distinct. Exclude secrets and raw claims from evidence projections.
+
+Protected representation: Preserve source and successor IDs, association revisions, approvals, history cut, evidence exclusions and writer generations. Never revive old grants as part of restoration.
+
+Keep typed scope, exact values and immutable evidence identifiers.
+
+## Testing
+
+Proposed acceptance IDs TA01, TA02, TA03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs BT01, BT05, BT06, BT07, BT08, BT19 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Keep compatibility tests passing. Proposed cases are NotRun.
+
+BK73-09 (NotRun): Open an archived Book with eligible read access but a revoked former member or writer is named in the package. Expected: History may stage read-only; current authoritative membership and writer fence are never inherited. BK73-10 (NotRun): Two tenants race to attach the same previously independent Book to different organisations. Expected: One authorised association at most; losing request does not expose destination data or leave dual ownership. BK73-11 (NotRun): Two operators concurrently remove the last two valid institutional owners. Expected: At least one valid authorised owner remains; denied operation cannot undermine history or report success. BK73-12 (NotRun): Revoked organisation member retains a direct Book membership and tries protected and ordinary operations. Expected: Protected operations deny without current org membership; migration preserves legacy route compatibility only where safe and tracks retirement explicitly.
+
+IN75-01 (NotRun): An authorized sender invites an existing Vimbai user using the in-app channel. Expected: The intended signed-in recipient receives one private inbox copy. Accepting requires current owner evidence; sending itself doesn't grant access. IN75-07 (NotRun): An invite reaches expiry or is revoked between queue and eventual receipt. Expected: Recheck before send and acceptance; no grant after expiry/revocation. Preserve qualified notice history. IN75-08 (NotRun): User forwards an invitation or leaves it opened on a different signed-in account. Expected: Protected artifacts remain inaccessible. Only recipient-bound valid owner flow can accept; opening a link proves nothing.
+
+
+---
+
+
+
+### Revision 21: protected authority and transition protocol
+
+At the pinned commit, ADR-010 calls for organization-only access for
+associated Books and does not offer ordinary detachment. The compatibility
+resolver still falls back to Book membership and compatibility routes still
+expose attachment and detachment. The existing protected ledger membership
+check already rejects that fallback. Do not claim the compatibility paths
+implement the ADR. Preserve their recorded history and qualify any broader
+route retirement separately.
+
+| Action | Required current evidence | Effect |
+|---|---|---|
+| Independent Book access | Authenticated account/session and active matching Book membership; current policy for requested action. | Read or write only the named Book and allowed projection. |
+| Associated protected Book access | Active matching membership in the one current owning organization; applicable grant and Security obligations. | No older Book membership or unrelated organization can substitute. |
+| Approved initial association | Current independent Book authority, destination organization administrator, current consent/approval, expected Book revision and both active account scopes. | Commit one association and advance authority generation. Never overwrite an already associated Book under this command. |
+| Protected ordinary detachment | No admitted authorization path. | Refuse without mutation. |
+| Institutional succession | Distinct authorized source and successor, exact original history cut, approved transfer scope and per-owner evidence. | Create a linked successor without clearing the original association or moving legal ownership, balances or liabilities by implication. |
+| Restore or writer promotion | Verified artifact and isolate receipt for restore; current membership, security decision and prior writer fencing for promotion. | Restore is read-only; promotion alone creates a new writer generation. |
+
+1. Form versioned intent with tenant/Book, actor, operation kind, immutable
+   operation ID, old and proposed association kinds, expected association
+   revision, applicable owner grant revisions, and payload digest. Omit
+   inapplicable fields rather than letting absence select a default actor or
+   organization. Check account/session and current policy as separate facts.
+2. Lock the association or claim its compare-and-set revision inside the
+   durable authority transaction. Check current owner set, authority generation,
+   eligible membership, assurance and any outstanding handoff fence. Never
+   infer the active owner set from a capped page. Mutation and committed owner
+   receipt are visible together. Release the lock before notifications or
+   long-running artifact operations.
+3. The activation generation is monotonic and compared even if the same
+   organization or device is later restored. Push, invitations, confirmation,
+   reporting export and recovery use their own eligibility checks, all reading
+   the same owner generation rather than building their own alternate rule.
+4. On a lost reply, resolve (scope, operation kind, operation ID) against the
+   owner: committed plus equal fingerprint returns the original receipt;
+   mismatch returns Conflict; unavailable evidence remains Unknown.
+   No fresh key or duplicate association is created by guessing an outcome.
+5. For succession across authorities, keep source history readable and freeze
+   the intended scope before staging; the destination stays private and
+   read-only until independent verified import and activation receipts exist.
+   A failed step permits authorized resumption, not dual active authority for
+   migrated records. Disable automatic transfer for a record whose owner
+   approval, lineage or verified balances are incomplete. Record exclusions
+   without disclosing their protected contents.
+6. The six Book profiles share this policy. Treat any compatibility behavior
+   that diverges from ADR-010 as an open migration item until its replacement
+   passes coexistence and recovery tests; do not quietly remove old routes or
+   declare all deployments migrated.
+
+
+#### Revision 73: Book identity and authority evidence
+
+Pinned source rust/crates/platform/tenancy/TENANCY-DESIGN.md (blob 80ecef0492b61ce14f3fa9668461d98a8460a7a3): The master requires atomic last-owner and active org membership on protected associated Books.
+
+Proposed: Keep protected rules independent of Book classification, archival rights and ordinary compatibility fallback.
+
+Acceptance: BK73-09 (NotRun): Open an archived Book with eligible read access but a revoked former member or writer is named in the package. Expected: History may stage read-only; current authoritative membership and writer fence are never inherited. BK73-10 (NotRun): Two tenants race to attach the same previously independent Book to different organisations. Expected: One authorised association at most; losing request does not expose destination data or leave dual ownership. BK73-11 (NotRun): Two operators concurrently remove the last two valid institutional owners. Expected: At least one valid authorised owner remains; denied operation cannot undermine history or report success. BK73-12 (NotRun): Revoked organisation member retains a direct Book membership and tries protected and ordinary operations. Expected: Protected operations deny without current org membership; migration preserves legacy route compatibility only where safe and tracks retirement explicitly.
+
+#### Revision 73: Book ownership independent of launch profile
+
+The institutional association is authoritative in Tenancy, separate from Book descriptor, commercial scope and financial ownership. For a protected organization-owned Book, require active current membership in the exact organization. Independent Books use their qualified direct membership; unknown relation must remain indeterminate. Access Control and Security still decide permission and protections. Document and preserve safe legacy compatibility without elevating its direct-membership fallback into protected authority.
+
+Use original action identity and digest, exact source and destination, and current ownership, association and policy revisions for authorized attachment. Only one destination association may become active. Where storage cannot prove shared atomic ownership, retain explicitly staged state and do not label it complete. Last-owner protection must be checked and committed atomically. A restored archive preserves old roles as history and never reenables revoked access. Exact association and entity links, not totals or checksums alone, determine consistency at migration and restore.
+
+
+#### Revision 75: Recipient and condition evidence
+
+Pinned source rust/crates/platform/tenancy/TENANCY-DESIGN.md (blob 80ecef0492b61ce14f3fa9668461d98a8460a7a3): Pinned Tenancy master requires recipient-bound scoped revocable invitations and assigns delivery elsewhere.
+
+Proposed: Treat organization invitation authority, Book invite, notification and cryptographic target eligibility as independent qualified owner responses.
+
+Acceptance: IN75-01 (NotRun): An authorized sender invites an existing Vimbai user using the in-app channel. Expected: The intended signed-in recipient receives one private inbox copy. Accepting requires current owner evidence; sending itself doesn't grant access. IN75-07 (NotRun): An invite reaches expiry or is revoked between queue and eventual receipt. Expected: Recheck before send and acceptance; no grant after expiry/revocation. Preserve qualified notice history. IN75-08 (NotRun): User forwards an invitation or leaves it opened on a different signed-in account. Expected: Protected artifacts remain inaccessible. Only recipient-bound valid owner flow can accept; opening a link proves nothing.
+
+### Rev167: Tenancy file-level implementation readiness
+
+The pinned map contains 531 Rust paths. This overlay adds the remaining 407 colocated contracts and preserves original source and design content. [Acceptance and compatibility](TENANCY-ACCEPTANCE-167.md) documents the qualified boundary; new acceptance is NotRun. Legacy implementation remains unchanged. No source or workflow changed.

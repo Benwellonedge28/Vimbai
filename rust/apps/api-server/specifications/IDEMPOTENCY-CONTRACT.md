@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Changed amount same key conflicts; exact duplicate resolves original.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Recover a pending result using the same scoped logical operation identity and original canonical input; status lookup does not grant permission to submit a second operation.
+
+## Proposed acceptance (NotRun)
+
+First fake owner invocation saves a durable result but loses reply. Reuse original identity with exact input to recover same result once; change its input under same identity and assert conflict without another write.

@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Customer register status preserves invoice scope and display-name collisions
+
+### Ownership
+
+This file owns Own the local Flutter customer register status preserves invoice scope and display-name collisions boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The view uses register.isEmpty and counts owing rows by nonzero amount, retaining fallback last-billed text. Display names and activity labels cannot stand in for protected stable customer/Book identity or prove all invoices have been read.
+
+### Integration
+
+~~~text
+Synthetic customer register records with exact amounts and scoped coverage
+   ↓
+Customer register status preserves invoice scope and display-name collisions
+   ↓
+Flutter customer register and status badges
+~~~
+
+### Scalability
+
+Bound local list rows and retain explicit partial status.
+
+### Determinism
+
+Fix Book and snapshot cut and compare original scoped customer IDs when names match.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Keep existing amounts and last-billed field untouched; qualify owed badges separately from legacy list labels.
+
+### Testing
+
+**Proposed; NotRun.** Show two synthetic rows with the same name and different customer IDs, one owing owner-backed data and one missing invoices; distinct badges remain and no record gets merged.

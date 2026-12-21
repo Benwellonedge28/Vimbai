@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep root and per-project build outputs scoped to their configured paths, and keep cleanup target resolution separate from source directories.
+
+## Proposed acceptance (NotRun)
+
+Resolve two synthetic subprojects with distinct project names under the configured common build parent. Verify their directories do not alias, and inspect the clean task's resolved target without executing deletion on a real workspace.

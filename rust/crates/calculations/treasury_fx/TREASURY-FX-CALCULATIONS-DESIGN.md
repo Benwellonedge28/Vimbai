@@ -468,3 +468,66 @@ Pinned source commit: `77fab4aae4704665ce848f2b9cacdaf500b8b285`. Repository con
 
 ## Authority and migration gates
 Market Risk candidates: loss tail, credit loss, risk weighted exposure compositions. Treasury FX candidates: liquidity, funding, repricing gaps, hedge residual and effectiveness. Common Calendar, Money, Currency, Market Data, Financial Math, Statistics and Valuation remain authoritative. Banking, Accounting, Risk, Treasury and Analytics own workflows and policy. Preserve all interfaces and specialist capabilities until canonical APIs, independent fixtures, consumers and compatibility are verified. OVL-050, 058, 065, 066, 069, 116, 151, 210 remain open. No changes outside Calculations design documents. Next: Performance Measures, Ratios Statements, Tax, Tax Reporting (44 remaining Rust files).
+
+
+---
+
+## Candidate 105: source-anchored implementation readiness
+
+# Ownership
+
+This file owns pure Treasury/FX methods.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/treasury_fx/src/lib.rs:15` (`pub mod fx_translation;`): The treasury calculation facade declares translation as a separate calculation module from other treasury and FX functions.
+
+Revision 56 source observation at 2187ba166dcc (blob 5e495733660669733244702775ce3734770d8338): The crate separates quote conversion, risk, liquidity and options.
+Proposed qualified behavior: Preserve compatibility results with labels. Qualified method returns provenance and coverage, never a provider quote, trade, official position or journal.
+
+Reconciliation rule: Preserve source currency basis, observation date and supplied conversion-reference edition alongside translated calculation output; no actual transaction or settlement is implied.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+pure Treasury/FX methods
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Given two synthetic translated records with same presented amount but distinct conversion reference IDs, preserve both source editions and no verified external currency movement.
+
+Proposed acceptance IDs LQX05, LQX10, LQX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

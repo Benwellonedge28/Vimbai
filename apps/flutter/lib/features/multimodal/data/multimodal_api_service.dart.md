@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+A document OCR transport response may supply a provisional extraction but never a confirmed journal; preserve the source task link on incomplete or delayed responses.
+
+## Proposed acceptance (NotRun)
+
+Return two extracted fields for task T with no reportable journal receipt. Expose draft fields plus T and do not fabricate a posting when offline-aware replay returns same extraction.

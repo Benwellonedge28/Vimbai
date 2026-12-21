@@ -4646,3 +4646,168 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 113 reconciliation.** Distinguish receipt-qualified stock, returned custody, restock and cost recovery; POS reconciliation compatibility is not stock verification. See [depth review](../../../../review/BATCH-113-SALE-STOCK-RECEIVABLES-PACKET.md).
 
 **Batch 114 reconciliation.** Quarantined/unverified acquisition is not a sellable lot, qualified cost basis or title proof. See [depth review](../../../../review/BATCH-114-PURCHASE-PAYABLES-PACKET.md).
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/inventory/INVENTORY-DESIGN.md:1145](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/inventory/INVENTORY-DESIGN.md#L1145).
+
+Observed source: Pinned master declares the inventory quality/condition boundary. Archived historical addendum describes ordinary stock receipt, separately held/disposition quantity, and inventory valuation ownership; historical counts and prior readiness statements do not describe current completion.
+
+Required boundary: An ordinary stationery stock observation retains exact lot-and-owner reference, reported condition, independently accepted receipt and separately qualified valuation references. Partial report history cannot qualify a complete stock or financial result; no live inventory, custody or ledger action from the documentary design.
+
+**File-specific proposed acceptance (NotRun):** Synthetic stationery consignment reports ten units present; independent qualified receipt covers seven, and three reported held. Reader displays ten observed, seven accepted, three held, and valuation unresolved if source value evidence absent. Existing source history and stock/ledger effects remain unchanged.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns the planned stock movement, custody, reservation, count and availability authority. The pinned directory contains designs, not an active Inventory Rust implementation.
+
+## Does not own
+
+This file does not own catalogue definitions, financial valuation policy, customer refunds, external payment settlement, or ledger posting.
+
+## Invariants
+
+Revision 62 source observation at 2187ba166dcc (blob 93104efb1ca784effd85c28ae0f28ac6eb5c5ebc): Pinned master describes procurement and Manufacturing inputs separately.
+
+Proposed qualified behavior: Store issue and receipt at original owner with accepted classifications and cut; purchase and work orders never mutate stock directly.
+
+Revision 61 source observation at 2187ba166dcc (blob 93104efb1ca784effd85c28ae0f28ac6eb5c5ebc): The pinned directory has detailed design documents and no Cargo manifest; the master names planned source paths.
+
+Proposed qualified behavior: Separate physical on hand, rights and saleable classifications with exact quantities and versioned evidence. Inventory doesn't post money, issue invoices, or settle payments.
+
+Revision 47 source observation at 2187ba166dcc (blob 93104efb1ca784effd85c28ae0f28ac6eb5c5ebc): No Inventory crate manifest/source in this directory at the pin.
+
+Proposed protected behavior: Reserve against available then consume against scoped lot; prevent double release, negative inputs and silent cross-location merge.
+
+Revision 32 source observation at 2187ba166dcc (blob 93104efb1ca784effd85c28ae0f28ac6eb5c5ebc): The pinned design preserves Inventory as the authority over quantities; Logistics/Transport status is not a warehouse acceptance.
+
+Proposed protected behavior: Verify recipient, lot/location/unit, exact accepted quantity and current inventory version before durable issue or receipt. Receipt may be saleable or quarantined. Carrier loss/damage reports do not automatically change owned quantity or create a journal.
+
+Revision 31 source observation at 2187ba166dcc (blob 93104efb1ca784effd85c28ae0f28ac6eb5c5ebc): The Inventory owning design is ahead of native implementation at the pinned tree.
+
+Proposed protected behavior: Represent dispatched, arrived, accepted, quarantined and returned separately. Only accepted quantities at the approved lot/location and exact unit can qualify for ordinary matching. Track replacement and credits against original accepted receipt without double counting.
+
+Revision 30 source observation at 2187ba166dcc (blob 93104efb1ca784effd85c28ae0f28ac6eb5c5ebc): The owning Inventory design is distinct from the pinned legacy financial and costing modules.
+
+Proposed protected behavior: A reservation changes availability, not quantity. Issue once against exact lot/unit and expected version. Inventory independently accepts produced quantities and disposition, including quarantine and scrap; work-order completion or finance valuation cannot bypass stock acceptance.
+
+Reservation changes eligible availability without moving physical stock. An issue consumes exact approved source layers; commercial capture and till sync do not prove movements.
+
+## Integration
+
+```text
+qualified product and planned stock command
+   ↓
+Inventory movement, location and lot authority
+   ↓
+Costing, Accounting and authorized Book projection
+```
+
+## Scalability
+
+No semantic limit is imposed on valid stock, locations or movement history. Apply explicit page/work budgets without calling an incomplete count final.
+
+## Determinism
+
+Freeze unit, scope, cut, source lot ordering and operation identity. Physical issue selection and valuation policy are separate, each with deterministic recorded inputs.
+
+## Resource safety
+
+Bound batch work and staging, use Safe Rust with native concurrency, release reservations through their owner and never bypass the scoped write fence.
+
+## Errors
+
+Hold stale counts, incomplete tracking and unknown outcomes. Reject impossible dimensional conversions and over-issues; duplicate key with conflicting payload has no new effect.
+
+## Serialization
+
+Encode scoped order or job identities, exact quantities and units, source versions and independent owner receipts.
+
+Encode scoped item/location/owner and source identity, exact units and cut; keep physical, commercial and financial effect classes distinct.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+Protected representation: Keep custody, quantity effect and valuation independent, and conserve quantities across split package, transit, return and quarantine states.
+
+Protected representation: Preserve site, lot, unit, accepted/held/rejected quantities, revision and acceptance receipt by scoped owner.
+
+Protected representation: Keep stable stock IDs, lot, location, unit, accepted condition and committed movement receipts.
+
+Preserve exact quantity and unit, stable lot/location IDs, source operation and movement revision. Store money and valuation policy as referenced evidence, not guessed from quantity.
+
+## Testing
+
+Proposed acceptance IDs PMX01, PMX08, PMX10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs STX01, STX02, STX03, STX09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OS02, OS03, OS04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs LT01, LT02, LT04, LT13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs PO01, PO02, PO03, PO06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs MF01, MF02, MF03, MF05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed tests ST01–ST15 are in the current Books acceptance suite. Verify counts, movement IDs, edition and receipts with independent readers; require zero effects on refusal.
+
+
+---
+
+
+
+---
+
+### Revision 18: stock effects, returns and cost handoff
+
+At the pinned repository revision, dedicated Inventory, Catalogue and Sales directories contain design documents but no Rust sources. The existing POS inventory sync returns a count with recorded false; its inventory-reconciliation helper produces a compatibility answer without checking a stock ledger. The existing Assets valuation helper uses floating-point inputs and is not the Inventory movement owner. Keep these existing APIs; never bridge their status directly to posted stock.
+
+**Movement command.** Bind Book, authoritative owning subject and custody status, SKU/version, location, stock state, exact quantity/unit, eligible lot or serial, original operation ID, immutable payload digest and expected movement/reservation revision. The store writes movement, spent reservation/remainder and owner receipt in one scoped transaction. For equivalent retry return the original receipt to an authorized reader. Conflicting payload or revision has no new effect. Unknown reply requires lookup using the original ID. Keep quantity arithmetic exact under the unit rules; no float fallback or assumed unit conversion.
+
+| Step | Commit or handoff | Check |
+|---|---|---|
+| Capture and reserve | Capture is inert. Reservation binds location, state, eligible quantity and expiration policy; change available count only. | Competing requests may not reserve the same eligible remainder. Expiry releases only the unissued remainder. |
+| Issue and receive | Authorized issue names precise source allocations and records custody transition. Receive separately; distinguish saleable, in transit, quarantined, and supplier-owned. | A partial transfer cannot claim delivery of missing units, and quarantine cannot become saleable implicitly. |
+| Compute cost | Costing consumes a verified issue receipt and a versioned eligible valuation policy using original layers/units and exact Money. | Stable approved FIFO order is acquisition/canonical sequence plus stable ID; ties cannot depend on query return order. Costing does not pick physical custody or post. |
+| Return and inspect | Authorized return points to exact original issue identifiers; review received units and disposition independently from commercial refund. | No over-return. Quarantine is not saleable. Recover only eligible cost tied to the original issue or a separately approved valuation decision. |
+| Post and report | Accounting selects treatment; qualified ledger receipts separately prove revenue, cost and reversals. Reporting uses a comparable cut and evidence from both sides. | Missing posted cost gives incomplete margin, not zero. Preserve issued edition across later changes. |
+
+When supplier costs change after an issue, retain original allocations and split the exact correction between eligible recognized cost and existing inventory under the approved basis. Do not change quantity to explain a valuation correction. When owners cannot commit jointly, persist only each confirmed step and resume at first unproven owner boundary with original keys. An approved credit identifies a new commercial effect; an outside refund is confirmed and applied independently. Vimbai does not send funds.
+
+
+### Revision 61: stock receipt, reservation and movement protocol
+
+The contracts for named operational modules below the planned source tree are not Rust implementations. Keep the existing Assets valuation and Accounting compatibility endpoints available. Inventory must not become a second financial ledger or move funds.
+
+#### Typed authority
+
+PositionKey comprises Book, item, warehouse/location, legal owner, custodian, lot/serial and condition classification. PositionCut binds a snapshot revision, writer generation, exact native quantity and versioned unit/packaging reference plus source coverage. Disposition is a proof-backed classification, not a number; damage and quarantine can overlap and must not be subtracted twice. Expected stock and in-transit stock are not destination availability. Legal ownership, consignment terms and physical custody stay distinct. MovementCommand binds original operation ID/digest, action kind, actor's authorized scope, expected position revision and explicit terms. MovementReceipt records original command, exact transitions and qualified owner-controlled receipt. Financial recognition, payable approval, actual payment and Ledger receipts remain separate.
+
+#### Commit and recover
+
+1. Stage a receipt from immutable supplier/shipment/order evidence, without assuming transport arrival is accepted. Validate complete pages, scope, packaging and exact counts. Record accepted saleable, quarantine, rejected and unreceived quantities separately. In the 12-ordered example, 10 observed with 1 quarantined yields 9 available and 2 still expected. A receipt cannot create a paid invoice.
+2. Reservation uses committed available quantity intersected with owned/authorized rights and valid lot condition. Use native Safe Rust and durable conditional updates at the authoritative store to guard competing writers. Two concurrent requests for 7 of 10 cannot both succeed in full. Ordered exact holds and release/expiry transitions may not mutate completed issues; picking revalidates quarantine and recall at effect time. Keep dependency network calls outside mutation locks.
+3. A transfer releases exact amounts from the source into transit once; an authorized destination consumes transit once and separately classifies saleable, quarantined, rejected or unresolved units. Preserve incomplete disposition, not synthetic balancing. Physical transfer doesn't prove title or financial recognition. For a lost response, hold Unknown until original scoped operation lookup. Same key and digest returns the original movement receipt; changed digest conflicts. Scope or consent revocation blocks release before a new operational effect.
+4. Blind counts seal original expected cut before observations. Approve signed difference only after reconciling intervening movements and authorization. Example: observe 8 versus 10, then receive 3 eligible units. Approved -2 takes 13 to 11, not 8, and no automated cost or Ledger adjustment occurs. Returns reference original issue and quantity; damaged goods stay restricted, and customer credit or refund require separate owner decisions and payment evidence.
+5. Pin cost layers by source line and original consumption. A supplier USD 5 correction split across 4 sold and 6 retained units may propose USD 2 consumed and USD 3 retained under matching evidence; never change recognized historic quantities or manufacture a journal. Reconcile migration by exact unit, immutable identity, role and lineage, not equal totals. A missing mapping fails cutover and preserves prior authority.
+
+Use checked arithmetic, explicit resource budgets and bounded page cursors tied to owner cutoff and scope; incomplete views never masquerade as complete. The STX scenarios remain **NotRun**. Required evidence includes full source/condition cuts, original owner receipts, no duplicate effects, and no disclosure when scope is stale. Tests against existing compatibility crates do not certify these planned modules.
+
+
+#### Revision 87: Owned inventory, exact layers and reconciliation with Accounting
+
+**Status:** planned; IC87 cases NotRun. The Inventory crate is design-only at this pin.
+
+- Identify Book, economic owner, custody, lot, layer, value basis, native units, currency, authority, source and original operation digest at separate boundaries. Physical custody and ownership are not interchangeable: five owned and five supplier-consigned lots total ten physical, not ten owned. A confirmed ownership movement requires independent evidence at precise scope. Receiving isn't posting. Manufacturing admission of eight with seven qualified receipts leaves one outstanding; preserve original owner relationship at migration.
+- For FIFO under approved policy, exact layers 5×2 and 5×3 with 6 consumed give value 13 and 4 remaining worth 12. Later return restores qualified original consumed layers at original valuation basis, not current displayed price. Atomically commit expected revisions, physical effect and original outcome when within one owner; across owner boundaries persist recoverable correlation and verified receipts. Unknown outcome queries original operation. Maintain stable deterministic lot order and native quantity and amount conservation, with explicit authorized residual policy.
+- Landed costs require unique qualified actual components and complete material evidence. Missing required duty makes subtotal incomplete, not final. Policy and approved basis drive subsequent write-down and capped reversal; $100→70 then favorable estimate above 100 does not automatically allow newly recognizing $40 or posting anything. Keep loss and recovery facts, observed cash and verified accounting separate. Historical cut is immutable; after close append authorized adjustments linked to original independently.
+- Stage migration and compare exact owner, lot, cost source and effect relationships; matching totals are not adequate. Restrict raw costing/contract evidence independent of authorized aggregate views. Test synthetic concurrency, missing data and recovery before enabling implementation writes.
+
+### Rev160: Inventory file-level implementation readiness
+
+The pinned map contains 1,329 Rust paths. This overlay adds the remaining 1,081 colocated contracts and preserves original source and design content. [Acceptance and compatibility](INVENTORY-ACCEPTANCE-160.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

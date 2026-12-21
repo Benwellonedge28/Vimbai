@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Separate Release's generated Flutter input resolution from Debug execution and from delivery readiness.
+
+## Proposed acceptance (NotRun)
+
+Resolve Release with a fixture-generated Flutter file and verify selected configuration stays Release. Missing the generated file registers incomplete, not a fallback to Debug.

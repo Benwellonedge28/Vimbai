@@ -2436,3 +2436,92 @@ See [repository adoption and verification](../../../review/BATCH-118-REPOSITORY-
 **Batch 056 implementation handoff reconciliation.** Use native Safe Rust concurrency and durable version fences; scheduler ordering and in-process mutexes do not establish cross-node exclusivity. See [operation contracts](../../../review/BATCH-056-OPERATION-INDEX.md) and [acceptance method](../../../review/BATCH-056-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 111 reconciliation.** Use durable occurrence identity and independent owner receipt for worker claims and ambiguous outcomes. See [depth review](../../../review/BATCH-111-WORKER-EVENT-SYNC-PACKET.md).
+
+
+---
+
+## Candidate 112: retained planned design and original historical acceptance catalogue
+
+# Ownership
+
+This file owns portable concurrency, dispatch and resource contract.
+
+# Does not own
+
+This file does not own identity authentication, actor permissions, custody or authoritative posting.
+
+# Invariants
+
+Revision 40 source observation at 2187ba166dcc (blob fc43bc6f119bf4c696d1a52570cd509825a24c14): The dedicated Runtime directory is design-only; worker routes are distributed through compiled neighbors.
+Proposed protected behavior: Schedule fair, bounded work; domain owner determines whether effects are legal and proves durable outcomes.
+
+
+Revision 88. Runtime remains design-only at the pinned source baseline. Stage 1: build task scopes and explicit in-memory admission against an injectable monotonic clock; retain the API’s existing limits and response vocabulary. Stage 2: add versioned durable queue, lease and fenced recovery adapters. Stage 3: migrate only effect handlers that can look up the original scoped operation and verify immutable owner receipts. Stage 4: qualify distributed takeover and protected replay before admitting general traffic.
+Proposed admission port: admit(WorkloadSpec, PolicyRevision) -> Reservation | Refusal. WorkloadSpec includes ScopeKey, OperationId, canonical PayloadDigest, requested Guarantee, ResourceClaims, serial keys and deadline. Reserve all required claims or none; expose an opaque move-only lease containing the version and generation. Queue admission does not establish the owner accepted a business effect.
+Proposed effect port: resolve(ScopeKey, OperationId, PayloadDigest) -> NotFound | Pending | Committed(ReceiptRef) | Rejected(EvidenceRef) | Unknown. NotFound is sufficient for resubmission only where the owner contract proves the attempt never started or provides atomic same-key deduplication. Persist Issued before network handoff. Record completed cursor with matching owner receipt, not transport acknowledgment.
+State transitions: Admitted → Claimed(epoch) → Issued → OutcomeUnknown or Committed/Rejected. Definite pre-effect failure or cancelled unstarted work may terminate before Issued. After Issued, cancellation is a separate signal; rollback requires an independently authorized compensating action. A committed state cannot transition backwards. Epoch validation and owner commit must be atomic for fenced work.
+Native concurrency is structured execution and synchronization, not a synonym for parallel workers. On one core, scheduling still permits fair overlapping I/O and cancel/join semantics. Parallel execution is optional for independent ready work; exactly one current writer per serial key and effect scope. Reserve configurable cleanup headroom under exhaustion.
+Migration gate: preserve current HTTP timeouts, queue refusals and best-effort real-time sockets. Version protected status/replay separately so legacy success is not silently relabelled as durability. Deploy in shadow mode with no extra writes, compare receipts and classified outcomes, activate by scope, then roll back routing without rewinding accepted outcomes or reusing stale epochs.
+Reconciliation rule: All listed cases are historical proposed acceptance evidence only. Runtime remains design-only at exact pin; proposed outcomes cannot serve as observed durable effects, implementation or backend qualification. Keep independently supplied outcome/record metadata separate from actual owner effects and preserve original scope/revision.
+
+# Integration
+
+```text
+authorized scheduled execution and event delivery
+   ↓
+scoped execution, evidence and delivery
+   ↓
+authorized Book, service and domain consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible scopes, occurrences or event records. Use explicit memory and work budgets.
+
+# Determinism
+
+Freeze effective and recorded cuts, units, source versions and stable ordering.
+
+# Resource safety
+
+Use bounded native Safe Rust concurrency and no external waits under write locks.
+
+# Errors
+
+Distinguish unknown effect, stale revision, conflicting operation key, incomplete evidence and refusal.
+
+# Serialization
+
+Versioned scoped identifiers and revisions; encode operation identity, attempt identity and proof type separately. Preserve missing and unknown states without materializing protected payloads in logs.
+
+# Testing
+
+Proposed acceptance (NotRun): A planned task graph carries historical fixture identifiers and a candidate result without independent owner receipt. A catalogue read must retain exact case text and NotRun states, never report implementation or execution success.
+
+Proposed acceptance IDs RQ01, RQ03, RQ05, RQ09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Revision 88 acceptance register (proposed; all NotRun). Runtime does not have source at the pinned commit; checks of existing caller behavior are separate.
+IC88-01 (NotRun). Given Start two independent scoped tasks with one write key each, then cancel their parent while the second awaits a second resource. Expected: The cancelled parent joins both handles; reservations reconcile to zero; no attempt on the waiting task can issue a new write after stop. A separately admitted sibling scope completes normally.
+IC88-02 (NotRun). Given Run a two-node chain, lose the first node response after submitting its owner write, and include a third unrelated node. Expected: Do not dispatch the dependent node while outcome is unknown. The unrelated node may complete. After lookup returns the original matching receipt, dispatch the dependent node once.
+IC88-03 (NotRun). Given Configure two active slots and one waiting slot; hold both active jobs and submit two more. Expected: One additional job waits; the next gets a typed capacity refusal without enqueue. When a running slot frees, dispatch the eligible waiting job once.
+IC88-04 (NotRun). Given Offer 64 decoded bytes of credit while next segment requires 80, then disconnect and send an old credit message. Expected: No checkpoint movement or read beyond reserved bytes; old-generation credit does not raise the reconnect budget; resume only after fresh credit.
+IC88-05 (NotRun). Given Kill worker after owner commits operation O but before worker stores receipt; activate a new worker. Expected: New worker queries O, stores matching owner receipt and records one committed effect. Changed digest for O is a conflict, not a fresh attempt.
+IC88-06 (NotRun). Given A 20-byte reservation reaches 15 used bytes, then asks for an additional allocation of 12 from that same claim. Expected: Reject growth before allocating, retain the original 15 bytes until release, and preserve any pending effect recovery identity.
+IC88-07 (NotRun). Given Start shutdown while a blocking task has issued an unresolved effect and misses its drain deadline. Expected: Refuse new normal admission, keep the live handle charged until exit, and record the pending identity. Do not report clean shutdown.
+IC88-08 (NotRun). Given Partition old epoch 11 holder from coordinator, transfer to epoch 12 and send old delayed write to the owner. Expected: New epoch is eligible after verification; owner rejects epoch 11 without mutating data. Reconnected old worker cannot grant itself authority.
+IC88-09 (NotRun). Given Send a real-time message to two sockets; fail appending its observed delivery record. Expected: Retain socket fan-out as legacy behavior; this does not provide a durable consumer receipt. A protected consumer never moves its durable cursor on socket count.
+IC88-10 (NotRun). Given Declare a DAG containing A→B→A. Expected: Reject before any dispatch or reservation; return a stable witness independent of map insertion order.
+IC88-11 (NotRun). Given Replay the same durable queue request with same operation identity but a different semantic digest. Expected: Reject conflict; no new work or evidence is created and the previous accepted input remains unchanged.
+IC88-12 (NotRun). Given Let an API handler time out after submitting a write, while the owner reply is delayed. Expected: Keep legacy HTTP timeout response for compatible clients; protected status is unknown until original-key resolution, not aborted or posted.
+IC88-13 (NotRun). Given Disconnect a real-time relay and restart its exclusive queue before recovering a protected subscription. Expected: Legacy events remain opportunistic. Protected subscription resumes from consumer checkpoint; missing segments produce an explicit gap, never synthetic acknowledgments.
+IC88-14 (NotRun). Given Put an accelerator that approximates decimal values under a workload requiring exact Money outputs. Expected: Do not select the accelerator. Use only a prequalified exact backend within budget, or refuse with unsupported guarantee.
+IC88-15 (NotRun). Given Load a saved checkpoint whose schema/plan digest differs from the activated workload revision. Expected: Quarantine the stale checkpoint and revalidate or follow explicit migration; do not advance a cursor or submit effects from the stale plan.
+IC88-16 (NotRun). Given Deliver a cancellation notice twice after effect owner committed but before the worker's first acknowledgment. Expected: The owner receipt still resolves to committed; duplicates create neither a second effect nor a reversal.
+
+
+---
+
+[Original pinned master retained verbatim above.]
+## Rev147: Runtime file-level readiness
+
+[Acceptance and compatibility gates](RUNTIME-ACCEPTANCE-147.md): 519 previously uncovered mapped Rust targets now have colocated designs. These do not change implementation or deployment. Runtime acceptance remains NotRun.

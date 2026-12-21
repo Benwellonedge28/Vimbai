@@ -18,3 +18,52 @@ Catalogue A1: an approved new price revision for one Book and a distinct authori
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Publish finite bundle graphs by pinned component revision
+
+### Ownership
+
+This file owns structural validity of scoped commercial bundle and replacement edges.
+
+### Does not own
+
+This file does not own creating stock reservations, recalculating accepted sale terms or changing Inventory quantities.
+
+### Invariants
+
+Preserve versioned exact graph and scope. Pin each component revision, quantity and unit and qualify each optional replacement separately. A currently available alternative cannot silently replace the accepted original component; reject any cycle at publication without changing active predecessor.
+
+### Integration
+
+~~~text
+Scoped component graph and approved substitution rules
+   ↓
+Publish finite bundle graphs by pinned component revision
+   ↓
+Catalogue publication and order proposals
+~~~
+
+### Scalability
+
+Traverse graph with resource bounds and stable identities; exhausted validation leaves the bundle unqualified, not valid.
+
+### Determinism
+
+Reorder graph input without changing canonical edges or cycle outcome; replacement keeps the exact originating component reference.
+
+### Resource safety
+
+Validate authorization and graph completeness without executing Inventory or Ledger effects.
+
+### Errors
+
+BundleCycle, ComponentRevisionUnknown, SubstitutionUnapproved.
+
+### Serialization
+
+Bundle/revision, component revision keys and exact units, edge roles and validation disposition.
+
+### Testing
+
+**Proposed; NotRun.** A bundle has two units of A and approved alternative B. Bind exact IDs without silently choosing B. Add edge B-to-bundle and reject cycle without activating it.

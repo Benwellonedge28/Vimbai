@@ -3389,3 +3389,92 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 045 implementation handoff reconciliation.** Schedule day-close/report intent by policy version, exact occurrence and original identity; scheduler acceptance is not a durable close. Missing provider or hold means explicit pending or refusal, not fake completion. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 042 reconciliation.** Added 4 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Automation sequences work, Runtime owns admission/leases, and effect owners testify to accepted outcomes. Historical queued/completed display cannot replace owning receipt. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
+
+
+---
+
+## Candidate 107: source-anchored implementation readiness
+
+# Ownership
+
+This file owns automation rule and dependency authority.
+
+# Does not own
+
+This file does not own identity authentication, actor permissions, custody or authoritative posting.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/automation/src/lib.rs:16` (`mod automations;`): Automation source root has a separate automation module in the current crate composition.
+
+Revision 72 source evidence: Pinned source rust/crates/domains/automation/AUTOMATION-DESIGN.md (blob ddc339d1dfaad15b1b94989e4f9052ed4b577a0f): The pinned master describes durable occurrence, lease fencing, owner receipt reconciliation and stronger execution around an existing caller-owned engine.
+
+Required behavior: Use versioned scoped capabilities and qualified typed owner receipts without turning Automation into a duplicate owner or external write dispatcher for arbitrary actions.
+
+Revision 40 source observation at 2187ba166dcc (blob ddc339d1dfaad15b1b94989e4f9052ed4b577a0f): Automation contains both caller-owned Engine and stored automation rules.
+Proposed protected behavior: Each approved rule revision snapshots typed dependencies, schedule and deterministic catch-up mode; rule approval never grants owner effect permissions.
+
+Reconciliation rule: Master design catalog distinguishes registered automation record descriptors, execution observation records and planned module contracts; registry presence does not establish successful run or external effect.
+
+# Integration
+
+```text
+authorized scheduled execution and event delivery
+   ↓
+scoped execution, evidence and delivery
+   ↓
+authorized Book, service and domain consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible scopes, occurrences or event records. Use explicit memory and work budgets.
+
+# Determinism
+
+Freeze effective and recorded cuts, units, source versions and stable ordering.
+
+# Resource safety
+
+Use bounded native Safe Rust concurrency and no external waits under write locks.
+
+# Errors
+
+Distinguish unknown effect, stale revision, conflicting operation key, incomplete evidence and refusal.
+
+# Serialization
+
+Versioned scoped identifiers and revisions; encode operation identity, attempt identity and proof type separately. Preserve missing and unknown states without materializing protected payloads in logs.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic task T is registered and proposed scheduler integration P is design-only; display T as existing metadata and P as unimplemented, with no execution evidence.
+
+Proposed acceptance IDs RQ02, RQ03, RQ07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+WA72-01 (NotRun): A worker loses the reply after a qualified owner committed one action. Expected: Original operation lookup returns one receipt and one completion. Unavailable lookup remains unknown; never redrive under a fresh operation ID. WA72-02 (NotRun): Two workers race to execute the same occurrence and one later loses its lease. Expected: One logical owner effect; expired worker cannot update the current checkpoint. A lease alone doesn't qualify outcome. WA72-08 (NotRun): Daylight-saving fall-back produces two same wall-clock times and a later blackout creates missed runs. Expected: Use configured fold and misfire rules under pinned zone/calendar version with stable occurrence IDs and bounded replay.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+### Revision 72: Business execution evidence
+
+Pinned source rust/crates/domains/automation/AUTOMATION-DESIGN.md (blob ddc339d1dfaad15b1b94989e4f9052ed4b577a0f): The pinned master describes durable occurrence, lease fencing, owner receipt reconciliation and stronger execution around an existing caller-owned engine.
+
+Proposed: Use versioned scoped capabilities and qualified typed owner receipts without turning Automation into a duplicate owner or external write dispatcher for arbitrary actions.
+
+Acceptance: WA72-01 (NotRun): A worker loses the reply after a qualified owner committed one action. Expected: Original operation lookup returns one receipt and one completion. Unavailable lookup remains unknown; never redrive under a fresh operation ID. WA72-02 (NotRun): Two workers race to execute the same occurrence and one later loses its lease. Expected: One logical owner effect; expired worker cannot update the current checkpoint. A lease alone doesn't qualify outcome. WA72-08 (NotRun): Daylight-saving fall-back produces two same wall-clock times and a later blackout creates missed runs. Expected: Use configured fold and misfire rules under pinned zone/calendar version with stable occurrence IDs and bounded replay.
+
+### Revision 72: Durable business automation protocol
+
+A schedule version pins calendar, timezone revision, fold/gap rules, misfire policy and resource budget. An occurrence is stable across replays and separate from worker attempts. Preserve both original scheduled time and resolved instant; coalescing must declare its eligible range and never merge separate protected effects without authorization. Use native Runtime and database mechanisms for real concurrency and fencing. A lease expiry makes the worker stale, but does not prove its owner action was never applied.
+
+Persist durable scoped intent with original logical key and canonical material input digest before authorized dispatch to a registered business capability. Same key and digest returns prior outcome; same key and changed digest conflicts without disclosing protected input. Record the owner’s actual result independently of queue ACK, HTTP response, worker result, dashboard status and notifications. Retain pending/unknown dispatch when lookup or verified receipt is unavailable. Retry only under supported idempotency, current authorization and budget; cancellation may stop admission or signal a worker but cannot promise reversal of a committed effect.
+
+Use simulated ports for preview; simulations never send notifications, create real approvals or invoke business writes. Preserve provisional offline intent and require fresh authority and original effect reconciliation after reconnect. Migration uses explicit version mappings and retired capability policies, qualified state verification, and prior evidence preservation. This handoff specifies deterministic business workflows only; it does not introduce arbitrary network actions.
+
+## Rev163: Automation file-level implementation readiness
+
+The pinned map contains 1,162 Rust paths. This overlay adds the remaining 1,061 colocated contracts and preserves original source and design content. [Acceptance and compatibility](AUTOMATION-ACCEPTANCE-163.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

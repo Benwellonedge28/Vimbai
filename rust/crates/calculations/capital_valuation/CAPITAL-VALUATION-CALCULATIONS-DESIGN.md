@@ -338,3 +338,74 @@ See `reconciliation/SOURCE-RECONCILIATION-120.md` (relative to calculations root
 ## Revision 121 — targeted source reconciliation
 
 See `reconciliation/SOURCE-RECONCILIATION-121.md` for verified IRR, capital budgeting, merger and queued inventory corrections. Canonical delegation and migration remain gated; no source removal authorized.
+
+
+---
+
+## Candidate 103: source-anchored implementation readiness
+
+# Ownership
+
+This file owns canonical qualified capital valuation calculation plan.
+
+# Does not own
+
+This file does not own securities execution, external settlement, statutory verification or authoritative journal posting.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/capital_valuation/src/appraisal.rs:41` (`pub struct AppraisalRequest {`): The capital-valuation module declares a typed appraisal request distinct from the computed output record.
+
+Revision 58 source observation at 2187ba166dcc (blob bcfafa7a05d9ef7dc2d7b85f283db9d36b2f8e68): The design groups appraisal, discounted cash flows and several valuation methods.
+
+Proposed qualified behavior: Keep inputs and assumptions reproducible and classify method output as advice only; independent owner evidence controls recorded carrying amount.
+
+Revision 41 source observation at 2187ba166dcc (blob bcfafa7a05d9ef7dc2d7b85f283db9d36b2f8e68): Capital Valuation exports DCF, IRR and appraisal functions distinct from Finance endpoints.
+Proposed protected behavior: Freeze numerical context and publish qualified output separately from legacy API parity; no state writes from pure engines.
+
+Reconciliation rule: Record input scenario identity, edition and assumption references with calculated output, without treating it as an approved project choice or commitment.
+
+# Integration
+
+```text
+authorized observations and versioned assumptions
+   ↓
+canonical qualified capital valuation calculation plan
+   ↓
+qualified financial, risk and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible positions, observations or exact monetary precision; charge explicit per-scope resource budgets.
+
+# Determinism
+
+Pin authorized observation cut, model revision and ordering; do not merge missing, stale or withheld input into zero.
+
+# Resource safety
+
+Use bounded native Safe Rust work; no remote wait under mutation locks.
+
+# Errors
+
+Distinguish unsupported, incomplete, indeterminate, refused and unknown committed outcome.
+
+# Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Versioned scoped IDs, exact decimal quantities/Money and units, immutable calculation or observation cuts, typed result status and evidence references; legacy encoding remains distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Compare two mock scenario requests with identical computed result but differing input editions; both remain independently identifiable, no adoption status implied.
+
+Proposed acceptance IDs ASR05, ASR06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IV04, IV06, IV14, IV15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

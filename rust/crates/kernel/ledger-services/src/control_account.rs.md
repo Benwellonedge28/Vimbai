@@ -55,3 +55,52 @@ Resolve a pending break; its snapshot remains and sum changes without Ledger pos
 
 - B110-17-A: Ledger 100.000 and subledger 100.005 retain legacy result and explicit gap magnitude 0.005.
 - B110-17-B: Fixing discrepancy today keeps earlier source report immutable.
+
+
+## Control reconciliation basis, open items and tie evidence
+
+### Ownership
+
+This file owns scoped control-account difference and reconciliation evidence status.
+
+### Does not own
+
+This file does not own automatic matching by amount, authorization of adjustment or ledger posting.
+
+### Invariants
+
+Legacy reconcile_control_account treats sub-cent differences as reconciled. Qualified status requires both scope-aligned side cuts, unique links, covered constituent records and policy-qualified residual treatment. Equal monetary balances with open ambiguous items are ReconciliationPending, not complete. Numeric tolerance may describe variance only.
+
+### Integration
+
+~~~text
+Control account cut, subledger cut and open item evidence
+   ↓
+Control reconciliation basis, open items and tie evidence
+   ↓
+Reconciliation review and Accounting reports
+~~~
+
+### Scalability
+
+Stream both populations at pinned cut, proving complete coverage before reporting qualified status.
+
+### Determinism
+
+Order-independent evidence matching with explicit policy and currency/measurement basis.
+
+### Resource safety
+
+Never hide open breaks with defaults; require exact Money and authorized coverage checks.
+
+### Errors
+
+UnmatchedOpenItems, ToleranceOnly, SnapshotMismatch.
+
+### Serialization
+
+Control/subledger cuts, exact difference, tolerance policy, unresolved item IDs and receipt status.
+
+### Testing
+
+**Proposed; NotRun.** Two USD 75 candidate links remain ambiguous regardless of row order. Zero total difference cannot close the report while either link is unresolved.

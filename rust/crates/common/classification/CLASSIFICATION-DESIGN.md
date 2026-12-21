@@ -2560,3 +2560,18 @@ The `vimbai_classification` crate shall become Vimbai's universal economic class
 It shall enable Vimbai to understand and organise economic information across countries, industries, organisations, languages, historical periods and financial systems without requiring fundamental architectural changes whenever a new classification is introduced.
 
 Classification shall own reusable classification infrastructure; the respective domains shall own the meaning and consequences of their business decisions; Accounting shall own financial recognition; and Ledger Core shall retain authoritative financial recording invariants.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/classification/CLASSIFICATION-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/classification/CLASSIFICATION-DESIGN.md#L2145). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: A taxonomy crosswalk without allocation weights is unresolved, not a financial allocation rule. See [L02](CLASSIFICATION-ACCEPTANCE-172.md#l02) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): L02: scheme X code A maps to scheme Y codes B and C without allocation weights; projection shows two candidate references and no duplicate amount totals.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev172: Classification file-level implementation readiness
+
+The pinned map contains 408 Rust paths. This overlay adds 408 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](CLASSIFICATION-ACCEPTANCE-172.md) documents the qualified boundary; new acceptance is NotRun. All identified mapped paths are now covered. This area remains design-only. No source or workflow changed.

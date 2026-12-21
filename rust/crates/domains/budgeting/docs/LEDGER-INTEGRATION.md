@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Carry a qualified Ledger effect receipt matching scope, operation and effective period; a Budgeting approval or outbox event is evidence of its own state, not a posted journal.
+
+## Proposed acceptance (NotRun)
+
+Create approved USD15 commitment and publish its event; assert Ledger entry count unchanged. Add verified matching USD15 Ledger effect for another Book and reject joining it; matching same-Book effect may be linked once without posting again.

@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## No Books Yet regression boundary
+
+### Ownership
+
+This file owns isolated No Books Yet view or request behavior and tested provenance. Retain the existing compatibility behavior at pinned source line 7.
+
+### Does not own
+
+This file does not own live operations, owner records, authorization or rollout claims.
+
+### Invariants
+
+First-run verified no Books, unavailable Book registry and stale cached Book list remain separate.
+
+### Integration
+
+~~~text
+Scoped pinned local owner fixture
+   ↓
+No Books Yet regression boundary
+   ↓
+Independent UI regression evidence
+~~~
+
+### Scalability
+
+Bound fixture working memory; vary configured batch budget without implying business cardinality ceiling.
+
+### Determinism
+
+Freeze original Book scope, fixture edition and exact observable input and order.
+
+### Resource safety
+
+Use local fixture substitutes, release all handles, and never contact outside destinations.
+
+### Errors
+
+Keep unavailable, rejected, missing, partial and successful distinct.
+
+### Serialization
+
+Preserve scoped identity, source edition, exact values and expected versus observed state.
+
+### Testing
+
+**Proposed; NotRun.** Fresh fixture with owner-confirmed empty shows first-run guidance; temporarily unavailable fixture does not conclude no Books exist.

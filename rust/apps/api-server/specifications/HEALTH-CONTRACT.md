@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Listener live with missing proof stays nonready.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Quarantine dependency readiness from an older configuration generation even when it is the most recent successful probe. Liveness may remain true; readiness attributable to current generation must be unqualified until matching evidence arrives.
+
+## Proposed acceptance (NotRun)
+
+Keep listener live, register readiness for generation G1 and switch active configuration to G2. Assert live true, ready false or unqualified, then submit matching G2 test evidence and assert readiness changes only for G2.

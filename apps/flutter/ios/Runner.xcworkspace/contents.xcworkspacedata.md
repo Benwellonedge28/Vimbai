@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep the top-level workspace referencing the correct sibling Runner project; workspace inventory must not be confused with a generated build output.
+
+## Proposed acceptance (NotRun)
+
+Parse XML and resolve the Runner.xcodeproj reference relative to the workspace location. A moved fixture project leaves a missing project reference rather than selecting a similarly named workspace.

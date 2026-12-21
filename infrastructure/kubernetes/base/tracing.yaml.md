@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md).
+
+
+## Implementation upgrade
+
+Collector and tracing transport declarations identify destinations, not whether a particular trace was ingested.
+
+## Proposed acceptance (NotRun)
+
+Render Collector and Jaeger bindings from inert manifests and simulate exporter unavailable; retain explicit missing trace coverage with zero network calls.

@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Unavailable lookup is not proven abort or permission to resubmit.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Expose independently one owner-observed receipt identity, its qualifying scoped outcome, and the API request correlation ID; an absent receipt cannot be synthesized from an accepted response or a saved draft.
+
+## Proposed acceptance (NotRun)
+
+Fake owner stores draft D and returns accepted. Assert receipt field absent and pending status. Replay original operation once owner returns durable R; assert exact R is emitted and D remains distinct.

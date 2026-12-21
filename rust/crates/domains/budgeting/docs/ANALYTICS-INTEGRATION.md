@@ -18,3 +18,62 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns read-only reporting of budget comparisons.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Revision 55 source observation at 2187ba166dcc (blob 05ab0881773a6617b2fcd98bc024e210d8b42ee3): The design names Analytics as an integration.
+Proposed qualified behavior: Send qualified dimensions and comparable direction metadata with cut and coverage; keep unapproved scenario readings visibly isolated.
+
+Observed pinned source `rust/crates/domains/budgeting/src/budget_register.rs:256` (`pub fn variance<G: Graph + ?Sized>(`): Variance lookup reads budget lines and accepts a caller supplied map of spent amounts.
+
+Reconciliation rule: Analytics-facing variance outputs must preserve plan edition, independent actual snapshot and any missing actual coverage rather than treating caller supplied totals as committed evidence.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+read-only reporting of budget comparisons
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic plan P1 contains line L and no actual L in snapshot S; mark missing actual coverage, distinguish from a known zero in S2, and retain P1 unchanged.
+
+Proposed acceptance IDs BPX07, BPX13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

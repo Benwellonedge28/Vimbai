@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Preserve the generated settings include for Debug and separate generated artifacts from the tracked wrapper configuration.
+
+## Proposed acceptance (NotRun)
+
+On a macOS SDK fixture, compare Debug inherited generated inputs and retain Debug identity. Missing Generated.xcconfig must make resolution incomplete, not interpreted as a self-contained debug build.

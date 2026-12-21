@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep main as the native entry point delegating invocation to the GTK application; application exit status is not a business health signal.
+
+## Proposed acceptance (NotRun)
+
+Inject a runner fixture that observes startup arguments and deterministic exit result. Verify main passes arguments through and returns that status; inability to launch native host is NotRun.

@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Reconcile test readback acceptance
+
+### Ownership
+
+This file owns the isolated compatibility checks for reconcile test. The pinned source anchor is `apps/flutter/test/features/cashbook/reconcile_test.dart`, line 171. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own business writes, financial calculation policy, Accounting decisions, Ledger posting, or provider settlement.
+
+### Invariants
+
+Monthly discrepancy belongs to a named account and period and remains reported even when a later month balances.
+
+### Integration
+
+~~~text
+Synthetic scope-specific input and qualified owner outcomes
+   ↓
+Reconcile test readback acceptance
+   ↓
+Isolated assertions for the application readback
+~~~
+
+### Scalability
+
+Use bounded synthetic cases and report incomplete scope rather than silently omitting records.
+
+### Determinism
+
+Pin source revision, business cutoff and identifiers. Compare exact values and stable identity without relying on actual wall clock.
+
+### Resource safety
+
+Use isolated test data and qualified in-process providers. Never invoke external effects or alter shared owner state.
+
+### Errors
+
+Distinguish source unavailable, bad evidence, and legitimate zero or empty results. Preserve owner-state distinctions when the fixture fails.
+
+### Serialization
+
+Compare exact values, explicit absence, owned statuses and scoped identifiers across the existing test boundary.
+
+### Testing
+
+**Proposed; NotRun.** Isolated application acceptance: Month M1 differs by USD2, month M2 agrees; switching views retains each respective record without clearing M1.

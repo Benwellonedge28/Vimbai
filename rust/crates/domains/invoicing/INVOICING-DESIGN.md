@@ -2613,3 +2613,152 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 048 implementation handoff reconciliation.** Retain pinned legacy void and status interfaces. Proposed immutable issued notes are independently authorized and source-linked, not cash settlement. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 113 reconciliation.** Issuance, exact revised discounts, receipt application and customer obligation proof are separate and versioned. See [depth review](../../../../review/BATCH-113-SALE-STOCK-RECEIVABLES-PACKET.md).
+
+
+---
+
+## Candidate 99: source-anchored implementation readiness
+
+# Ownership
+
+This file owns immutable invoice editions, quote decisions and commercial corrections.
+
+# Does not own
+
+This file does not own adjacent domain decisions or independent ledger commitment.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/invoicing/src/invoices.rs:343` (`pub fn invoices(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {`): The module exposes a scoped invoice listing separately from invoice customer and payment operations.
+
+Revision 57 source observation at 2187ba166dcc (blob bccf83ffdc8073b03528ebdbe51f3f504e1ddd40): The design lists explicit numbering, issuance, settlement and commercial ownership.
+
+Proposed qualified behavior: Freeze issued bytes and exact totals; correction is a related document, not a mutable issued record; accounting/posting and settlement have independent receipts.
+
+Revision 47 source observation at 2187ba166dcc (blob bccf83ffdc8073b03528ebdbe51f3f504e1ddd40): Compiled invoices and discounts are separate modules.
+
+Proposed protected behavior: Freeze issued line and tax calculation; corrections append linked credit/debit, never rewrite an accepted invoice.
+
+Revision 24 source observation at 2187ba166dcc (blob bccf83ffdc8073b03528ebdbe51f3f504e1ddd40): The compatibility API accepts edits and deletion as well as payment markers; those operations do not prove issue, supersession, collection or a journal.
+
+Proposed protected behavior: Keep drafts editable under revision checks. Issue commits an immutable edition under a scoped numbering series; send, accounting and collection have separate receipts. Change a previously issued amount by separately authorized credit, replacement or additional charge, never by rewriting the original.
+
+Keep existing compatibility data and distinguish actual observations from proposed effects.
+
+Reconciliation rule: Require list result metadata to preserve historical invoice edition and source identity and independently indicate whether each record's issue and settlement evidence exists.
+
+# Integration
+
+```text
+verified scope, exact values and owner evidence
+   ↓
+invoicing, receivables or accounting owner module
+   ↓
+authorized consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible record counts or amount precision. Bound staged working sets and concurrent operations.
+
+# Determinism
+
+Use immutable source revisions and deterministic ordering.
+
+# Resource safety
+
+Use Safe Rust and native concurrency; release allocations and transaction resources on failure.
+
+# Errors
+
+Distinguish invalid, refused, conflict, incomplete and unknown.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+Protected representation: Store source sale identity, issuer scope, qualified quote and tax rule cuts, document currency and immutable edition fingerprint.
+
+Keep exact Money, scoped IDs and versioned receipt types.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): List two synthetic invoices with equal amount and distinct IDs, one draft and one issued by an independently recorded owner effect; retain their respective identities and statuses without inferring settlement.
+
+Proposed acceptance IDs IRX01, IRX06, IRX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OS05, OS07, OS10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs IC01, IC02, IC03, IC04, IC05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Preserve existing compatibility tests; new readiness cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+## Revision 24: invoice edition to verified balance
+
+| Record | Required authority and key |
+|---|---|
+| Quote | Invoicing freezes Book, customer, price version, ordered discount result and independently qualified tax evidence for each line. |
+| Invoice edition | Invoicing commits immutable edition and issue receipt under (Book, issuer, numbering series, number). Request identity binds the exact edition fingerprint. |
+| Credit edition | Invoicing authorizes a new edition against original document and eligible line quantities; no change to original issued bytes. Accounting separately determines any booked adjustment. |
+| Receipt observation | Payments records independently verified external evidence. It does not move funds or allocate a receivable. |
+| Application | Receivables verifies scope, currency, exact remaining capacity and revision for both the receivable and source; Accounting separately resolves the journal treatment. |
+| Durable postings | Ledger Services verifies original committed receipt. Delivery, return-to-stock, and external refund each have independent owners. |
+
+1. Keep Draft editable with expected revision. To issue, verify live issuer
+   authority and the approved exact quote, then commit sequence claim and
+   immutable edition together. No placeholder invoice number qualifies.
+   An authorized reprint returns the original edition, not a new issue.
+2. Maintain one return or credit record per authorized correction. Verify
+   remaining eligible quantities and amounts under the original line IDs.
+   A previously paid invoice may produce an unapplied customer credit or
+   refund liability after Accounting treatment; credit does not send money.
+3. Compute outstanding from recognized principal less recognized credits,
+   applied receipts and approved write-offs at the selected cut. Allowance
+   is excluded from customer balance. An apparent negative result triggers
+   distinct verified unapplied credit/overpayment handling, not a negative
+   collectible. Validate cash already recorded before composing a receipt
+   treatment, so an allocation cannot count cash a second time.
+4. Execute qualified application with a durable compare-and-set over source
+   capacity and collectible balance and a stable operation ID. If both cannot
+   be checked, fail closed for protected application. Same key and same
+   semantic digest return the original safe projection; different digest
+   conflicts. After a lost reply do owner lookup before retry. Missing invoice
+   totals do not imply the payment row was never stored.
+5. A reconciled report requires qualified independent subsidiary and ledger
+   cuts, exact currency, line-level trace and complete coverage. Replaying
+   the same movement list twice does not independently corroborate anything.
+   Preserve legacy response fields as compatibility views. Migrate prior
+   credits, invoices and receipts using scoped original identities, and hold
+   conflicting or missing mappings instead of merging by amount or name.
+
+
+## Revision 57 implementation contract: immutable issuance, independent settlement and capped allocation
+
+This qualified path is proposed. The old create/payment/status and display shapes stay available on the compatibility profile and must not be promoted to new proof. In particular the legacy invoice payment writes a payment record and then updates the invoice, returning journal_posted false. The qualified path must close that partial-effect gap without changing what an old caller means by recorded.
+
+### Typed handoffs and effects
+
+- IssuedEdition: tenant, Book, issuer/party, document kind, issuer-scoped series/number, draft revision, content digest, exact original currency/lines/totals, versioned rounding/tax inputs, issue period and issuance receipt. Document byte identity isn't recognition, dispatch, settlement or Ledger posting.
+- ExternalObservation: public issuer class, scoped provider account/transaction ID, event digest and revision, direction, amount and currency, value date, permitted evidence reference and verification state. Expected provider net is an expectation plus matching basis, not a bank credit. No payment instruction, custody or transfer belongs to Vimbai.
+- Application: scope, original operation ID/digest, expected open-item and receipt revisions, exact positive allocation, evidence IDs, and quote and rounding provenance only when currencies differ. Use authorized receipt and open item from same permitted scope and corresponding direction. Partition one receipt without exceeding receipt remainder or amount due; represent surplus separately instead of allowing negative balances. A write-off / adjustment carries Accounting approval and independent Ledger evidence, not settlement.
+- Durable receipt returns scoped resulting item/residual revisions and exact applied amount. A possible commit without reply returns Unknown and resolves by original operation identity and digest. A retry under a different payload with the same key is conflict, not a second effect. Distinguish posting receipt, when applicable, from application receipt.
+
+### Ordering and compatibility
+
+1. Authorize and fetch the qualified draft revision, issuer and active period. Hold invoice numbers under stable operation identity; verify approval/revision at the commit barrier. Persist immutable bytes reference and issue record with original receipt atomically; materializing bytes and approval are distinct if staged. Corrections and voids create linked history, never substitute original bytes. Fences cover scoped idempotency, numbering and active period without holding transaction locks during remote waits.
+2. Ingest provider and bank observations independently, preserving identity and immutable versions. A stale, mismatched, duplicated or unqualified receipt cannot apply. Provider gross USD 12 and confirmed fee USD 0.50 yield expected USD 11.50 only. Require separately matching authorized bank evidence before showing verified net.
+3. Use Safe Rust and deterministic key ordering under a scoped transactional writer; revalidate both remainders at this boundary. Commit application and projected changes atomically or retain a single durable pending obligation with the same identity and later reconcile it. Unknown result is never displayed as Paid or automatically retried with a different ID. Invoice USD 100 plus externally verified USD 30 remains USD 100 owed until a USD 30 application makes USD 70; independent Ledger receipt verifies posting, not arithmetic. Credit note, external refund, returning goods and posting have separate owners and effects.
+4. Recurring draft identity is schedule ID, approved revision and logical local period. Store calendar/time-zone version and catch up each missed slot once. Schedule runs never issue invoices, create automatic fees or charge a payment provider.
+5. Migration reconciles exact original document versions, provider identities, balances and linkage. Equal totals cannot justify cutover across mislinked receipts. Old read history and owner authority remain until verified activation. Scope-bound report checkpoints require explicit source coverage and current disclosure grant before publication. Do not substitute zero for unseen data.
+
+Use bounded cursors and explicit runtime budgets without semantic truncation. The IRX scenarios are **NotRun** until exact build, storage profile, authenticated evidence, and negative no-effect observations are recorded.
+
+## Rev159: Invoicing file-level implementation readiness
+
+The pinned map contains 907 Rust paths. This overlay adds the remaining 903 colocated contracts and preserves original source and design content. [Acceptance and compatibility](INVOICING-ACCEPTANCE-159.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

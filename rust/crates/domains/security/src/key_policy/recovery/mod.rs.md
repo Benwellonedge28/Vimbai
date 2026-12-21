@@ -19,3 +19,96 @@ KeyRecoveryProfileIncomplete keeps restored material private. Distinguish operat
 ## Acceptance fixture TRUST10-109-A1
 
 Staged validation succeeds but activation absent: no live key opens. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/domains/security/src/key_policy/recovery/mod.rs:3](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/security/src/key_policy/recovery/mod.rs#L3).
+
+Observed source: The pinned source declares these direct file modules: authorisation (pub), custodian_policy (pub), threshold_policy (pub), verification (private). Their declared visibility is preserved. This source observation is not approval of the pending governing Security contract or feature acceptance.
+
+Required boundary: The src/key_policy/recovery/mod interface inventory must preserve each pinned direct declaration and its visibility alongside its owner-local design, without importing a new parallel module root, broadening visibility, creating a runtime effect or inferring that any governing policy is active. Source mapping and runtime qualification are independent.
+
+**File-specific proposed acceptance (NotRun):** Proposed isolated declaration-inventory fixture: compare src/key_policy/recovery/mod with its 4 pinned direct names and visibility labels; removing verification or changing its private visibility produces an explicit interface mismatch. Restoring the precise inventory qualifies only declaration comparison; runtime behavior and governing authority remain NotRun.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns declared module wiring and exports in [`rust/crates/domains/security/src/key_policy/recovery/mod.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/key_policy/recovery/mod.rs). Start at the pinned review anchor **mod authorisation**, line 3; an anchor is not a verified runtime effect.
+
+## Does not own
+
+This file does not own the business, storage, policy, or arithmetic guarantees delegated to its children. Use Safe Rust for implementation and native concurrency at the declared boundary.
+
+## Invariants
+
+Keep actor, Book, tenant and effect binding exact; current read permission is separate from historical commit. File-specific preservation: Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+## Integration
+
+```text
+scope and policy evidence
+   ↓
+rust/crates/domains/security/src/key_policy/recovery/mod.rs
+   ↓
+protected caller, owner, or authorized reader
+```
+
+## Scalability
+
+No semantic limit is imposed on the number of scoped policy records or eligible Books by this design. Existing limits remain visible compatibility behavior; meter scope or secret material explicitly and report a capacity or incomplete outcome.
+
+## Determinism
+
+Pin provider/config selection and registration ordering; reject ambiguity before exposing the composition.
+
+## Resource safety
+
+Bound dependency setup and startup cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+## Errors
+
+Deny or hold stale, unavailable or ambiguous authority; report an authorized reason without leaking other scopes.
+
+## Serialization
+
+Expose delegated versioned types; do not create a second serialization authority.
+
+## Testing
+
+Check module exposure, missing/ambiguous dependency refusal, and supported provider composition. Exercise current permit, stale or revoked scope, and a denial with no unauthorized output. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+
+
+
+---
+
+## F1333 · rust/crates/domains/security/src/key_policy/recovery/mod.rs
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/key_policy/recovery/mod.rs) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/key_policy/recovery/mod.rs.md)
+
+Source Git blob: d64eaaedf7f0b8f39a36054c66d3e9dcc5a7b965. Companion SHA-256: fb4864131062869e48f3d9c5e45e1e85853d143f6edfda1ebd08d009167023a4.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/Cargo.toml): vimbai_service_security. Review type: module or composition root. Static source verified; runtime NotRun.
+
+#### Review anchors
+
+- [mod authorisation, L3](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/key_policy/recovery/mod.rs#L3)
+- [mod custodian_policy, L4](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/key_policy/recovery/mod.rs#L4)
+- [mod threshold_policy, L5](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/security/src/key_policy/recovery/mod.rs#L5)
+
+#### Implementation boundary
+
+**Preserve:** Preserve scoped authority, verified evidence and current disclosure decisions independently of history.
+
+**Scope and protection:** Prove distinct ownership and current membership on independent and associated Books. One profile label must not change either permission or protected acceptance.
+
+**Evidence required:** Check the qualified same-scope path, missing/expired authority refusal and forbidden cross-scope disclosure. Keep decision, execution and recorded evidence separate. No new fallback from absence.
+
+[Shared Books contract](../../../../../platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

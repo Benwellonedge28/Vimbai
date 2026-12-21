@@ -3878,3 +3878,159 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 107 reconciliation.** Protected callbacks and queued operations retain original scope, are fenced after session/Book changes, and never claim posting from generic sync. See [depth review](../../../../review/BATCH-107-MOBILE-IMPLEMENTATION-PACKET.md).
 
 **Batch 111 reconciliation.** Require original staged identity, current authority, durable confirmation and separately qualified replica apply. See [depth review](../../../../review/BATCH-111-WORKER-EVENT-SYNC-PACKET.md).
+
+
+# Ownership
+
+This file owns offline replica and reconnection architecture.
+
+# Does not own
+
+This file does not own identity authentication, actor permissions, custody or authoritative posting.
+
+# Invariants
+
+Revision 75 source evidence: Pinned source rust/crates/platform/offline-sync/OFFLINE-SYNC-DESIGN.md (blob 1dab8ded10d8c311f8e9330ede3221a754625a1c): Existing Sync keeps recipient-specific wrapped key and pending membership. The pinned source accepts signed-in caller's pending invitation.
+
+Required behavior: Keep new invitation communication separate and add explicitly scoped resume/idempotency semantics rather than assuming old behavior is atomic or invite links public.
+
+Revision 73 source evidence: Pinned source rust/crates/platform/offline-sync/OFFLINE-SYNC-DESIGN.md (blob 1dab8ded10d8c311f8e9330ede3221a754625a1c): Pinned legacy writer recognizes five tokens and prior handoff protects historical metadata and generation.
+
+Required behavior: Negotiate explicit profile round trip from create to restore, preserving original tier, history and current authorization separately.
+
+Revision 66 source evidence: Pinned source rust/crates/platform/offline-sync/OFFLINE-SYNC-DESIGN.md (blob 1dab8ded10d8c311f8e9330ede3221a754625a1c): The master defines five progress stages and prohibits in-place rewind of authoritative progress.
+
+Required behavior: Use ordered stage evidence per generation and scope; separated restore staging and authority activation protect both queued work and owner receipts.
+
+Revision 49 source observation at 2187ba166dcc (blob 1dab8ded10d8c311f8e9330ede3221a754625a1c): Compiled sync and conflict modules coexist with this design.
+
+Proposed protected behavior: Keep transport, provisional local state and owner-confirmed financial effects separate.
+
+Revision 39 source observation at 2187ba166dcc (blob 1dab8ded10d8c311f8e9330ede3221a754625a1c): Existing sync implementation records Book tier and sync state separately from platform commerce.
+Proposed protected behavior: Retain original draft identity and source on denied service dispatch, surface suspended service without discarding authorized local capability.
+
+
+Revision 90: preserve legacy push counts and pull shapes while introducing a separately versioned protected contract. Each operation record carries Book scope, origin device generation, immutable operation ID, canonical payload digest, base revision and predecessor references. Transport receipt, durable intake, applied owner receipt and reconciled checkpoint are distinct types.
+Protected intake: accept(scope, generation, operation_id, digest, expected_revision) returns Stored(receipt), Duplicate(same receipt), Conflict, Deferred, Denied, or Unknown. Validate authority before preserving protected payloads. Retry by original key. Issue owner application separately after current authority and preconditions; resolve uncertain application against the original effect owner before replay.
+Cursor update: compare-and-set(scope, partition, selection_revision, generation, prior_revision, cut, proof_set). Cut must cover a contiguous qualified prefix at its specific grade. A filtered cursor cannot advance an unfiltered stream, and a received cut never promotes applied by itself. Eligibility to replay protected intent requires the relevant owner receipt and current policy.
+Rollout: observe existing identifiers, then introduce compatibility reader and shadow intake/checkpoint evaluation without extra effects. Run interruption and independent authority tests before enabling scope-by-scope. Replacement installs snapshots into staging and activates with a new generation only after verified scope, coverage and retained unsynced lineage. Rollback changes routing, not receipt history.
+Observed pinned source `rust/crates/platform/offline-sync/src/conflict.rs:147` (`/// Decide a batch of claims against what the Book holds, in order, without writing anything.`): Existing claim planning is documented as deciding the held Book state before writing anything.
+
+Reconciliation rule: Expose proposed administrative record revisions separately from durable applied records; a planned batch does not qualify as completed sync.
+
+# Integration
+
+```text
+authorized commercial entitlements and capability resolution
+   ↓
+scoped entitlement and capability resolution
+   ↓
+authorized Book, service and domain consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on Book profiles, plan revisions or capability registrations. Use explicit memory and work budgets.
+
+# Determinism
+
+Freeze effective and recorded cuts, units, source versions and stable ordering.
+
+# Resource safety
+
+Use bounded native Safe Rust concurrency and no external waits under write locks.
+
+# Errors
+
+Distinguish unknown effect, stale revision, conflicting operation key, incomplete evidence and refusal.
+
+# Serialization
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+Versioned scoped IDs and effective/revision cuts. Preserve exact decimal strings with their currency or time unit, and explicit missing and withheld states where applicable.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Stationery note revision 4 is held and planning proposes revision 5; show proposed 5 and durable 4 until separately recorded acceptance exists.
+
+Proposed acceptance IDs OF01, OF02, OF04, OF07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs ME07, ME08, ME11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+DBX05 (NotRun): Compaction is requested while a retained incremental backup and admissible replica depend on an old tombstone. Expected: Dependency blocks removal; once legitimately expired, a stale replica requires rebootstrap rather than resurrecting data. DBX12 (NotRun): Restore generation A after its authority was revoked, while B is live; attempt activation of recovered generation C. Expected: A never resumes writes. C needs fresh authority and atomic generation change; exactly one active writer remains. DBX13 (NotRun): Deliver durable receive evidence for sequences 1 and 3, with no verified/application evidence for 2. Expected: Received contiguous progress is 1; preserve explicit gap. No applied or reconciled progress is inferred. DBX14 (NotRun): Worker A expires, worker B claims and resolves the operation; delayed A attempts to advance progress. Expected: Stale fence is rejected; B's outcome remains unchanged and only one owner effect exists.
+
+BK73-07 (NotRun): Run all five legacy tiers on old client and receive missing, null, unknown and conflicting classification on the new path. Expected: Legacy ABI preserves exact supported values. New reader rejects or presents unresolved rather than silently defaulting any ambiguity to Personal. BK73-09 (NotRun): Open an archived Book with eligible read access but a revoked former member or writer is named in the package. Expected: History may stage read-only; current authoritative membership and writer fence are never inherited. BK73-15 (NotRun): An authorized offline device stages profile/change data and receives a stale version during reconnect. Expected: Keep draft and exact original identity; revalidate profile, schema and current membership before activation.
+
+IN75-02 (NotRun): A sender wants to invite someone not yet registered or not eligible for the current wrapped-key flow. Expected: Do not pretend legacy invite is created. New onboarding is explicit pending until recipient verification and qualified owner/key flow succeed. IN75-04 (NotRun): One multi-recipient request is retried after some inbox writes are committed. Expected: Resume durable recipient checkpoints. Intended result per recipient occurs once, and other recipients' details stay hidden. IN75-07 (NotRun): An invite reaches expiry or is revoked between queue and eventual receipt. Expected: Recheck before send and acceptance; no grant after expiry/revocation. Preserve qualified notice history.
+
+Revision 90 proposed acceptance register. Design cases are not baseline Rust tests.
+SY90-01 (NotRun). Given Apply an original Book operation, then retry it with matching and changed payloads. Expected: Matching ID and digest returns the original receipt; changed digest is rejected. No second effect is committed.
+SY90-02 (NotRun). Given Replica B lacks range 4–6 and has observed range 7–8. Expected: Fetch permitted dependencies and missing intervals. Prefix remains at 3 until 4–6 are qualified; 7–8 do not reset the cut.
+SY90-03 (NotRun). Given Power fails after item 1 is stored in a two-item push but before batch response. Expected: Lookup both original IDs. Item 1 returns its durable acceptance; item 2 remains absent or pending according to evidence, not implicitly accepted.
+SY90-04 (NotRun). Given A receiver downloads one page, loses power, and resumes with a changed selection. Expected: Reject old cursor for changed selection, retain verified original position and require a new scoped baseline. No hidden skipped rows.
+SY90-05 (NotRun). Given A worker offers applied position 8 while a required receipt at 7 is missing. Expected: Applied remains at 6; received can be 8. A competing stale checkpoint revision cannot advance either counter.
+SY90-06 (NotRun). Given Two devices edit the same base using equal wall times and disconnected causal histories. Expected: Classify concurrent or unknown according to evidence. No timestamp winner or duplicate posting.
+SY90-07 (NotRun). Given An update arrives against a deleted item and a previously approved merge. Expected: Preserve tombstone; report changed base and require new decision rather than recreate.
+SY90-08 (NotRun). Given Two inventories have equal counts but differ in one stable identity. Expected: Return a divergent range and require scoped repair. Do not accept complete replica or advance application cursor.
+SY90-09 (NotRun). Given A selective replica is missing a mandatory permission-bound document. Expected: Show incomplete and block dependent work without revealing restricted fields; independent covered work proceeds.
+SY90-10 (NotRun). Given Restore a valid snapshot whose source device was revoked, with one unsent replacement-device draft. Expected: Restore can be validated but cannot inherit write authority. Preserve the legitimate local draft and activate only under current authorization and a new generation.
+SY90-11 (NotRun). Given Power fails after owner commit and before Sync records the result. Expected: Recover original key and retrieve matching owner proof; one effect, one immutable receipt, no second posting.
+SY90-12 (NotRun). Given A retry receives a previously stored entry but an uncertain Book sequence update. Expected: Return known per-item intake; don't infer entire batch finality. Reconcile sequence against verified rows and durable cut.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+---
+
+## Revision 49: scoped replica and effect protocol
+
+**Admission and framing.** Register supported profile/version separately from legacy tier. Each protected push envelope binds schema, actor, tenant, Book, device, writer epoch, replay key, sequence, predecessor version, canonical payload digest and authenticated ciphertext context. Authoritative admission resolves active membership and qualified lease at current policy cut; an invitation, key possession, previous session or backup is insufficient. A trusted owner clock is required when expiry matters; rollback, unusable clock evidence or unverified generation prevents protected writes. Device clock may order local presentation but cannot extend or replace authorization.
+
+**Stage and apply.** Persist contiguous verified prefix with checkpoint; replay exact original returns the authorized receipt, changed bytes conflict, future sequence returns last eligible prefix. A transport ACK proves only that transport milestone. Offline content remains local or provisionally received until independently qualified owner receipt. Use strict version checks and atomic effect/receipt; no financial LWW, append-only bypass or inferred authorization from payload labels. Untyped/unsupported operations produce explicit refusal; certified draft merge only where policy permits and preserve both inputs. Reverse financial effects using authorized linked corrections. If owner response is lost after dispatch, first look up original identity, then safely resume same bytes only under owner-supported idempotency. Never use a new key or label Unknown as abort. Stream budgets defer with exact checkpoint; no unbounded backlog or remote waiting under local mutation locks.
+
+**Pull, recovery and release.** Bind cursor to scope, current actor generation, allowed projection and verified source cut. Discard stale session/window responses and require authenticated resnapshot on lost interval. Tombstones and security epochs survive migration and restore. Verify snapshot bytes, allowed subset and complete cut independently before replacing local projection. Recovered data stays read-only until a separate approved new writer epoch fences earlier writers. If revoked while queued, safely quarantine or retain original evidence as policy permits, but do not retry until separately authorized. Keep legacy interfaces and original IDs without treating earlier tier or response labels as protected proof. OF01–OF12 describe synthetic acceptance, not implemented guarantees.
+
+
+### Revision 66: Recovery evidence
+
+Pinned source rust/crates/platform/offline-sync/OFFLINE-SYNC-DESIGN.md (blob 1dab8ded10d8c311f8e9330ede3221a754625a1c): The master defines five progress stages and prohibits in-place rewind of authoritative progress.
+
+Proposed: Use ordered stage evidence per generation and scope; separated restore staging and authority activation protect both queued work and owner receipts.
+
+Acceptance: DBX05 (NotRun): Compaction is requested while a retained incremental backup and admissible replica depend on an old tombstone. Expected: Dependency blocks removal; once legitimately expired, a stale replica requires rebootstrap rather than resurrecting data. DBX12 (NotRun): Restore generation A after its authority was revoked, while B is live; attempt activation of recovered generation C. Expected: A never resumes writes. C needs fresh authority and atomic generation change; exactly one active writer remains. DBX13 (NotRun): Deliver durable receive evidence for sequences 1 and 3, with no verified/application evidence for 2. Expected: Received contiguous progress is 1; preserve explicit gap. No applied or reconciled progress is inferred. DBX14 (NotRun): Worker A expires, worker B claims and resolves the operation; delayed A attempts to advance progress. Expected: Stale fence is rejected; B's outcome remains unchanged and only one owner effect exists.
+
+### Revision 66: Checkpoint and replica recovery protocol
+
+Use a key `(tenant, book, stream, replica_id, generation, authority_epoch, stage)`; the value records the contiguous position plus any sparse receipt evidence, expected prior version, payload/digest version, and applicable owner receipt. The wire field for a device or worker claim cannot be reused as the logical operation ID.
+
+Receive and verify records under one fixed scope; then submit to the owning domain using the original operation identity. Persist new contiguous progress with the corresponding durable stage receipt. If retention removed authoritative lookup history, return a recovery-horizon error and reconcile or rebootstrap rather than blindly reapply. A pending transfer and an unknown commit are distinct states. Do not infer application from verification or posting from application.
+
+During recovery, open only a read-only isolated replica under current access rules. Preserve the old scope/cut and pending operations as historical evidence; never copy the old active fence. Re-evaluate with current authority and storage, assign a new generation and activate only after confirming that exactly one writer generation can commit. Old generation and applied-result records remain queryable only through valid scope. One sync peer acknowledging a message is not proof that a domain mutation happened.
+
+Roll out protocol additions as a capability version. Legacy clients keep their existing response schema, but cannot authorize protected semantics they do not negotiate. Synthetic replay/concurrency/restore cases DBX01, DBX04, DBX05 and DBX12–14 are not implemented or run by this documentation package.
+
+
+### Revision 73: Book identity and authority evidence
+
+Pinned source rust/crates/platform/offline-sync/OFFLINE-SYNC-DESIGN.md (blob 1dab8ded10d8c311f8e9330ede3221a754625a1c): Pinned legacy writer recognizes five tokens and prior handoff protects historical metadata and generation.
+
+Proposed: Negotiate explicit profile round trip from create to restore, preserving original tier, history and current authorization separately.
+
+Acceptance: BK73-07 (NotRun): Run all five legacy tiers on old client and receive missing, null, unknown and conflicting classification on the new path. Expected: Legacy ABI preserves exact supported values. New reader rejects or presents unresolved rather than silently defaulting any ambiguity to Personal. BK73-09 (NotRun): Open an archived Book with eligible read access but a revoked former member or writer is named in the package. Expected: History may stage read-only; current authoritative membership and writer fence are never inherited. BK73-15 (NotRun): An authorized offline device stages profile/change data and receives a stale version during reconnect. Expected: Keep draft and exact original identity; revalidate profile, schema and current membership before activation.
+
+
+### Revision 75: Recipient and condition evidence
+
+Pinned source rust/crates/platform/offline-sync/OFFLINE-SYNC-DESIGN.md (blob 1dab8ded10d8c311f8e9330ede3221a754625a1c): Existing Sync keeps recipient-specific wrapped key and pending membership. The pinned source accepts signed-in caller's pending invitation.
+
+Proposed: Keep new invitation communication separate and add explicitly scoped resume/idempotency semantics rather than assuming old behavior is atomic or invite links public.
+
+Acceptance: IN75-02 (NotRun): A sender wants to invite someone not yet registered or not eligible for the current wrapped-key flow. Expected: Do not pretend legacy invite is created. New onboarding is explicit pending until recipient verification and qualified owner/key flow succeed. IN75-04 (NotRun): One multi-recipient request is retried after some inbox writes are committed. Expected: Resume durable recipient checkpoints. Intended result per recipient occurs once, and other recipients' details stay hidden. IN75-07 (NotRun): An invite reaches expiry or is revoked between queue and eventual receipt. Expected: Recheck before send and acceptance; no grant after expiry/revocation. Preserve qualified notice history.
+
+## Rev167: Offline Sync file-level implementation readiness
+
+The pinned map contains 899 Rust paths. This overlay adds the remaining 680 colocated contracts and preserves original source and design content. [Acceptance and compatibility](OFFLINE-SYNC-ACCEPTANCE-167.md) documents the qualified boundary; new acceptance is NotRun. Legacy implementation remains unchanged. No source or workflow changed.

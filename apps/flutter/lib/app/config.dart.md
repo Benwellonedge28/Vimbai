@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep build-selected API base and compatibility route suffixes separate from live capability status; constructing a route is not a readiness check.
+
+## Proposed acceptance (NotRun)
+
+Build fixtures with two declared API bases and verify accounting and bank-feed suffixes are identical on each base. Neither URL composition itself should send an HTTP request.

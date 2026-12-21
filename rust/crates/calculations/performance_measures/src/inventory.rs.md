@@ -9,3 +9,52 @@ Pinned source: [rust/crates/calculations/performance_measures/src/inventory.rs](
 **Acceptance and floor.** Use two dated one-unit layers at 2.50 and 3.25 and one sold; each method picks or averages different value; preserve JSON invalid/missing-input baseline separately.
 
 Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../review/BATCH-096-CALCULATIONS-COVERAGE.md).
+
+
+## Inventory legacy behavior and qualified evidence
+
+### Ownership
+
+This file owns the inventory interface compatibility and its qualified result evidence in this module. The pinned source anchor is `rust/crates/calculations/performance_measures/src/inventory.rs`, line 16. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other crates’ authoritative state, external execution or universal rollout approval.
+
+### Invariants
+
+Preserve pinned observable compatibility. calculate orders dated purchases, handles FIFO/LIFO/weighted average; JSON decoder defaults method to weighted average and uses Money internally in value path with legacy f64 output. Keep provenance and qualified result state explicit.
+
+### Integration
+
+~~~text
+Scoped owner inputs and pinned module behavior
+   ↓
+Inventory legacy behavior and qualified evidence
+   ↓
+Inventory result reader and synthetic compatibility harness
+~~~
+
+### Scalability
+
+No semantic limit is imposed on scoped rows. Return capacity or incomplete state rather than silently truncate.
+
+### Determinism
+
+Freeze input edition, identity, applicable units and deterministic ordering at the owner boundary.
+
+### Resource safety
+
+Use safe Rust and bounded work; preserve prior authoritative records on error, stop or unavailable dependencies.
+
+### Errors
+
+Distinguish missing evidence, incompatible inputs, incomplete coverage and dependency unavailable.
+
+### Serialization
+
+Retain the current wire shape for compatibility; keep qualification and provenance explicit and distinguish missing from verified zero.
+
+### Testing
+
+**Proposed; NotRun.** Use two dated one-unit layers at 2.50 and 3.25 and one sold; each method picks or averages different value; preserve JSON invalid/missing-input baseline separately. Verify legacy compatibility separately and do not report an effect absent owner evidence.

@@ -18,3 +18,62 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Invalidate one invoice revision without evicting another tenant's similarly named invoice; subsequent stale hit must not be fresh.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+# Ownership
+
+This file owns revocation and invalidation propagation.
+
+# Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+# Invariants
+
+Revision 42 source observation at 2187ba166dcc (blob 69a21fc23a0858e092b3ab1797d3c13cffcfb1c8): A separate architecture document describes invalidation.
+Proposed protected behavior: Compare monotonic owner revision at read boundary; stale queued refresh must not overwrite newer epoch and lost invalidation must not grant stale access.
+
+Observed pinned source `rust/crates/platform/cache/src/cache.rs:118` (`// it ran out: it goes, and the read answers as a miss rather than a stale value`): Expired entries are treated as cache misses rather than returning a stale stored value.
+
+Reconciliation rule: Distinguish expired cache metadata from a positive owner assertion that the underlying record was deleted.
+
+# Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+revocation and invalidation propagation
+   ↓
+authorized scoped readers and projections
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible datasets, rows or editions. Apply explicit work and privacy budgets.
+
+# Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+# Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+# Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+# Serialization
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Expired public catalogue entry A yields miss, but catalogue existence remains unverified and no authoritative deletion is recorded.
+
+Proposed acceptance IDs AR10, AR12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

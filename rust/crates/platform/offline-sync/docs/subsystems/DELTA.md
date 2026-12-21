@@ -18,3 +18,66 @@ Offline O1: two authorized synthetic replica generations with a common original 
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns incremental evidence between cuts.
+
+# Does not own
+
+This file does not own independent stock, settlement or ledger effects outside its declared authority.
+
+# Invariants
+
+Observed pinned source `rust/crates/platform/offline-sync/src/sync.rs:814` (`pub fn pull_entries(`): The sync module has a distinct pull operation for entry records.
+
+Revision 49 source observation at 2187ba166dcc (blob 7e64bf5e37f9ce633b1513dd99c44973785004f6): Delta design is distinct from snapshot subsystem.
+Proposed protected behavior: Bind source/target cut and contiguous range. If predecessor is lost, require authenticated resnapshot not guessed continuity.
+
+Reconciliation rule: Each delta-view result retains original source cut and observed record reference identities separately from application outcome and destination state.
+
+# Integration
+
+```text
+authorized scoped operation and replica evidence
+   ↓
+incremental evidence between cuts
+   ↓
+authorized Book and financial effect consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible queued operations, streams or replica revisions. Apply explicit bounded work budgets.
+
+# Determinism
+
+Freeze policy, source cut and exact ordering.
+
+# Resource safety
+
+Use bounded Safe Rust; never hold store locks during external I/O.
+
+# Errors
+
+Distinguish refused, incomplete, stale, unsupported and unknown effect.
+
+# Serialization
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock delta contains E1 revision two without independently observed applied receipt; list delta item and prior destination revision while application unresolved.
+
+Proposed acceptance IDs OF02, OF10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

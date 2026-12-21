@@ -2623,3 +2623,18 @@ The Repository Manager initially rejected the larger bulk source-reading request
 The directory hierarchy, proposed Rust contracts, commodity classifications and responsibility boundaries are architectural proposals rather than claims about existing implementation.
 
 The ultimate objective is for `vimbai_commodities` to become Vimbai's universal commodity reference infrastructure, supporting documented commodities worldwide, from locally traded agricultural produce to global industrial resources, without duplicating Units, Currency, Financial Instruments, Accounting or Ledger Core.
+
+
+## Candidate 120: source-bound reconciliation (NotRun)
+
+Pinned evidence: [rust/crates/common/commodities/COMMODITIES-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/commodities/COMMODITIES-DESIGN.md#L2625). The pinned Common owner narrative preserves the quoted ownership boundary. Archived file-level coverage counts are planned scope, not a declaration that each target is reconciled or runtime-tested; held paths stay open.
+
+Reconciliation rule: Commodity grade identity and compatible quantity basis are independent; retain declared grade editions without merging equal measurements. See [K02](COMMODITIES-ACCEPTANCE-172.md#k02) (proposed NotRun).
+
+File-specific proposed acceptance (NotRun): K02: two synthetic merchandise lots each have 25 kg but distinct grade IDs; keep both records and reject equivalence without a separately supported grade mapping.
+
+Archived requirements retained below as proposed design, not runtime or coverage evidence.
+
+### Rev172: Commodities file-level implementation readiness
+
+The pinned map contains 451 Rust paths. This overlay adds 438 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](COMMODITIES-ACCEPTANCE-172.md) documents the qualified boundary; new acceptance is NotRun. Some specialist paths remain outside this batch. This area remains design-only. No source or workflow changed.

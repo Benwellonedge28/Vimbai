@@ -18,3 +18,52 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Three qualified thirds give one exactly; rational count rejected when profile requires discrete units.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Historical package evidence preserves lot quantities
+
+### Ownership
+
+This file owns qualification of exact package-to-stock conversion.
+
+### Does not own
+
+This file does not own defining Catalogue packs or guessing measurements.
+
+### Invariants
+
+Retain source amount, base unit and effective Catalogue pack revision. Fixed conversion replays prior result after later pack revision changes. Variable pack needs independently measured lot amount; otherwise unresolved, never rounded into acceptance.
+
+### Integration
+
+~~~text
+Qualified pack and lot receipt
+   ↓
+Historical package evidence preserves lot quantities
+   ↓
+Inventory movement reader
+~~~
+
+### Scalability
+
+Page scoped lot quantities and missing conversion coverage.
+
+### Determinism
+
+Pin lot, unit and pack edition.
+
+### Resource safety
+
+Do not mutate stock on unknown evidence.
+
+### Errors
+
+UnsupportedPrecision, MissingPackBasis, UnitMismatch.
+
+### Serialization
+
+Source amount/unit, pack and lot IDs and exact base quantity.
+
+### Testing
+
+**Proposed; NotRun.** 3 cartons ×12 yield 36 under R1; later R2 ×10 cannot rewrite History. Unknown variable carton remains unresolved.

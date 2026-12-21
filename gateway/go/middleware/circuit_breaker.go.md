@@ -19,3 +19,12 @@
 
 - B109-14-A: Synthetic low sample stays below legacy trip threshold under its documented policy.
 - B109-14-B: Once breaker is open a new fixture call is rejected before dispatch; existing unknown operation stays unresolved.
+
+
+## Implementation upgrade
+
+Circuit-open responses describe admission to the downstream service, not reversal or cancellation of previous successful effects; preserve any prior exact receipt obtainable independently.
+
+## Proposed acceptance (NotRun)
+
+Mock successful write with receipt R, then use repeated read failures to open breaker. New operation refuses before downstream call; original operation still resolves to R through designated test read path.

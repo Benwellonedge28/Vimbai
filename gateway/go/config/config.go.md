@@ -19,3 +19,12 @@
 
 - B109-09-A: Explicit false remains distinguishable from omitted in test resolution.
 - B109-09-B: Unavailable catalog prevents qualified dependent-route readiness without pretending unrelated routes vanished.
+
+
+## Implementation upgrade
+
+Preserve absent strip_prefix as the documented legacy default while treating explicit false as distinct. File read or JSON failure must not be interpreted as a successful empty new route edition.
+
+## Proposed acceptance (NotRun)
+
+Load three mock registries: omitted field yields true, explicit false yields false, invalid JSON retains last qualified catalogue and alerts configuration health rather than clearing routes.

@@ -3572,3 +3572,52 @@ Procurement shall remain independently extensible, secure, concurrent, resilient
 Procurement acquires. Catalogue defines. Inventory manages physical resources. Budgeting controls commitments. Payables manages obligations. Accounting determines financial recognition. Ledger Core preserves financial truth.
 
 One universal procurement infrastructure. No duplication. No competing financial ledger. No arbitrary business capacity ceilings.
+
+
+## Qualified calloff reservation against framework revision
+
+### Ownership
+
+This file owns reservation of Procurement agreement line capacity and release provenance.
+
+### Does not own
+
+This file does not own creating supplier liability or maintaining the authoritative budget balance.
+
+### Invariants
+
+The agreement owns award terms while a calloff consumes distinct quantity headroom only on an approved line revision. Reserve against a conditional expected revision; amendments create a new revision without silently resetting existing reservations. Repeated committed original operations return their reservation and leave headroom unchanged.
+
+### Integration
+
+~~~text
+Approved framework line and scoped proposed calloff
+   ↓
+Qualified calloff reservation against framework revision
+   ↓
+Procurement release and Purchases acquisition planning
+~~~
+
+### Scalability
+
+Page scoped reservations at a stable revision and independently qualify current headroom before accepting a calloff.
+
+### Determinism
+
+Use expected agreement revision, stable operation and exact unit; competing admissions converge on one committed winner where both cannot fit.
+
+### Resource safety
+
+Admit nothing when scope or capacity evidence is stale; treat a lost reply as unresolved until original reservation evidence is found.
+
+### Errors
+
+CalloffCapacityExceeded, ExpectedRevisionChanged, OriginalOutcomeUnknown.
+
+### Serialization
+
+Agreement, line, revision, Book scope, exact amount and unit, reservation and original operation references.
+
+### Testing
+
+**Proposed; NotRun.** Ceiling twelve units with racing calloffs of eight each: at most one commits, leaving four; retry recovers the original reservation, not a second claim or any payable.

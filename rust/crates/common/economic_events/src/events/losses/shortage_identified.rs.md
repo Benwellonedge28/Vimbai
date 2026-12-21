@@ -1,0 +1,47 @@
+<!-- Shortage identified scoped evidence; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the shortage identified contract in Economic Events `events/losses`. The pinned owner design declares `src/events/losses/shortage_identified.rs` at line 795.
+
+# Does not own
+
+This file does not own trade decisions, application mutations, treatment or causal claims, or downstream authoritative posting.
+
+# Invariants
+
+Separate count discrepancy and approved stock correction. Every effect must preserve authoritative scope and source edition. Observation, acceptance, financial recognition, settlement and durable posting are distinct.
+
+# Integration
+
+~~~text
+Qualified external loss records
+   ↓
+Shortage identified scoped evidence
+   ↓
+Loss fact descriptors
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid events/losses records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin event/schema edition, scope and temporal basis. Order by qualified event source, component and original owner revision. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Minimize source retention and validate bounded inputs. These contracts observe business records only and cannot perform underlying operations.
+
+# Errors
+
+Use typed EvidenceMissing / WrongEvidenceKind / ScopeMismatch / IncompleteCoverage outcomes. Keep committed state and earlier qualified evidence unchanged when admission fails.
+
+# Serialization
+
+Version boundary fields `event_id`, `resource_ref`, `quantity`, `qualification`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+**Proposed; NotRun.** Two locations report quantity shortage of 2, but one is a preliminary count and one is verified at a different cut. Preserve independent state and location; do not merge into universal shortage 4.

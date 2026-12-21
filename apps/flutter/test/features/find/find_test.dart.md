@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Ignore a stale async search completion when a newer search owns the display; retain source distinctions for pending ledger entries.
+
+## Proposed acceptance (NotRun)
+
+Start IN then IN2; make IN finish after IN2 with INV-2 pending result. Only newer result renders; if IN becomes a new current query, its pending record retains not-in-statements label.

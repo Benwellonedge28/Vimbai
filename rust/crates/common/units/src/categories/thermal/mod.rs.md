@@ -1,0 +1,47 @@
+<!-- Src Categories Thermal interface composition; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the own-module composition and compatible declared child surfaces `heat.rs`, `heat_capacity.rs`, `temperature.rs`, `temperature_interval.rs`, `thermal_conductivity.rs`. The pinned owner design declares `src/categories/thermal/mod.rs` at line 532.
+
+# Does not own
+
+This file does not own transferring child responsibility, replacing owner results or causing a write on import.
+
+# Invariants
+
+Distinguish absolute temperature from an interval before conversion. Only absolute conversions apply affine offsets. Export the declared local interfaces: `heat.rs`, `heat_capacity.rs`, `temperature.rs`, `temperature_interval.rs`, `thermal_conductivity.rs`. Imports are inert. Verify the declared composition of these previously qualified child contracts: `heat.rs`, `heat_capacity.rs`, `temperature.rs`, `temperature_interval.rs`, `thermal_conductivity.rs`. The containing module does not absorb or silently grant a sibling role.
+
+# Integration
+
+~~~text
+qualified conversion and rule catalogue
+   ↓
+Src Categories Thermal interface composition
+   ↓
+typed quantity consumers
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid categories / thermal public surface inputs. Bound memory, CPU and I/O under selected resource policy and preserve explicit progress for multi-item requests.
+
+# Determinism
+
+Order by qualified rule edition and canonical edge sequences. Pin input context and editions at entry; retry cannot substitute current reference data.
+
+# Resource safety
+
+Use safe Rust and enforce these resource rules: bound graph traversal, expression depth and intermediate arithmetic. Cancellation and exhaustion may not alter a canonical record.
+
+# Errors
+
+Return `InvalidDomain`, `InconsistentPath`, `NonInvertible`, `ContextMissing`, `BudgetExceeded` as applicable; no fallback fabricates an authorized or verified value.
+
+# Serialization
+
+Version the relevant boundary fields `fromUnit`, `toUnit`, `ruleId`, `ruleEdition`, `kind`, `contextRef`, `precisionRef`. Exact quantities use a lossless representation. Preserve original source references and unknown statuses without leaking restricted data through diagnostics.
+
+# Testing
+
+**Proposed; NotRun.** Affine conversion (NotRun). Using factor 9/5 and offset 32, 10 °C absolute becomes 50 °F; an interval of 10 °C becomes 18 °F. Conflicting eligible factors block selection, and replay uses the recorded edition. For this module, compare closure over `heat.rs`, `heat_capacity.rs`, `temperature.rs`, `temperature_interval.rs`, `thermal_conductivity.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.

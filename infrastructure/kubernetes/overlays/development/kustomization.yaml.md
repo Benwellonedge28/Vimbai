@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-27-A: Remote gateway is explicit in render evidence; development is not fully offline.
 - B108-27-B: Qualified local image set is development-only and not reusable as production evidence.
+
+
+## Implementation upgrade
+
+Development namespace and its image substitutions must stay specific to this overlay.
+
+## Proposed acceptance (NotRun)
+
+Offline-render development and production; confirm dev-only namespace/substitutions do not leak into production and no Kubernetes requests occur.

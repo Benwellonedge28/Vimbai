@@ -20,3 +20,72 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Dispatch without carrier acceptance leaves custody handoff unresolved.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../../INVENTORY-DESIGN.md) line 3897. Pinned inventory master lists docs/architecture/custody-model.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Bind authorised origin and destination scopes with observed units and condition, never assume legal risk or financial rights from transit. Require sender and receiver handoff with authorization and versioned location; cash proceeds and ownership do not follow automatically.
+
+Proposed acceptance (NotRun): A box of pencils is observed in store B while custody receipt still cites A; title and custody remain unresolved independently.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns evidenced holding changes.
+
+#### Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot change custody, settle funds or post a journal.
+
+#### Invariants
+
+Revision 63 source observation at 2187ba166dcc (blob 5b2f526ce7215c5e099c810b1d4bb76df47c0846): The design documents custody independent of title.
+
+Proposed qualified behavior: Bind authorised origin and destination scopes with observed units and condition, never assume legal risk or financial rights from transit.
+
+Revision 58 source observation at 2187ba166dcc (blob 5b2f526ce7215c5e099c810b1d4bb76df47c0846): Inventory has a separate custody design.
+Proposed qualified behavior: Require sender and receiver handoff with authorization and versioned location; cash proceeds and ownership do not follow automatically.
+
+#### Integration
+
+```text
+authorized component, measurement or custody evidence
+   ↓
+evidenced holding changes
+   ↓
+qualified asset, inventory or accounting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified components or history. Use explicit budgets, continuation and no silent truncation.
+
+#### Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+#### Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+#### Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+#### Serialization
+
+Encode scoped consignment/leg, quantities, condition and cut, independent evidence kind, exact source version and owner receipt.
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+#### Testing
+
+Proposed acceptance IDs DLX06, DLX09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs ASR03, ASR09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

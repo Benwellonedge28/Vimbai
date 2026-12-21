@@ -1,0 +1,47 @@
+<!-- Freight interface boundary; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the scoped freight public surface, including freight_contract_reference.rs, freight_request.rs, shipment_registry.rs, transport_order_reference.rs. The pinned owner design declares `src/freight/mod.rs` at line 1259.
+
+# Does not own
+
+This file does not own Book or tenancy membership, legal qualification, funds custody, accounting recognition, ledger posting, or the mutable records maintained by an external owner.
+
+# Invariants
+
+Export stable approved interfaces for `consignments`, `exceptions`, `freight_contract_reference.rs`, `freight_request.rs`, `lifecycle`, `shipment.rs`, `shipment_plan.rs`, `shipment_registry.rs`, `transport_order_reference.rs`. Module registration must neither create records nor choose defaults for missing authorities. Treat requested, planned, owner-accepted and evidenced actual outcomes as distinct. Every match and write stays within authorized tenant, Book and operator scope.
+
+# Integration
+
+~~~text
+approved consignment and carriage evidence
+   ↓
+Freight interface boundary
+   ↓
+freight tracking and Logistics
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid Transport records. Page or stream at a pinned snapshot within caller policy budgets; incomplete results carry continuation or explicit coverage.
+
+# Determinism
+
+Pin input revisions and effective instants; order by shipment, line and committed receipt sequence. Do not use runtime wall-clock order as a business revision. Preserve historical editions after correction.
+
+# Resource safety
+
+Use safe Rust and checked arithmetic. Bound temporary buffers and locks; never hold a write lock through external work. Cancel at durable boundaries, and reconcile already-dispatched requests by original scoped ID.
+
+# Errors
+
+Distinguish InvalidInput, ScopeDenied, StaleRevision, Conflict, Unsupported and OutcomeUnknown. Surface qualified rejections separately from absent evidence or disconnected providers; report no confirmed effect until its owner receipt is known.
+
+# Serialization
+
+Use versioned serialization for shipment, consignment, line, quantity/unit, event kind and source revision. Carry exact quantities and explicit units, UTC instants with origin timezone where relevant, and stable IDs without lossy normalization. Preserve unknown separately from zero and absent.
+
+# Testing
+
+**Proposed; NotRun.** Partial custody. Announce ten units, collect eight and offer seven for handoff. The receiving custodian accepts six and rejects one. Keep exactly six with the new custodian and two with the original custodian; identify two uncollected. Missing matching acceptance must not move any affected unit. For freight, use the following isolated fixture assertion: Import the named documented public surface for freight_contract_reference.rs, freight_request.rs, shipment_registry.rs, transport_order_reference.rs in a synthetic fixture. Observe no owner effects from import. The actual case call returns a typed result under its original scope without substituting missing owner evidence.

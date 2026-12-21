@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The sheet records money-in against a chosen cash/bank account and selected receivable account. A cash-book receipt alone does not prove invoice allocation; expose both separately and retain the receipt on allocation lookup failure.
+
+## Proposed acceptance (NotRun)
+
+Record USD12 money-in for invoice I3 to cash account A. Return verified cash entry C7 but no invoice allocation and show cash recorded, allocation unresolved; closing and reopening must not call cash.record again to manufacture a payment.

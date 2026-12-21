@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Reviewing a preview and posting are separate UI actions; canceling preview cannot issue owner write.
+
+## Proposed acceptance (NotRun)
+
+Preview a synthetic approved-hours run and dismiss confirmation then assert zero calls to postRun. Confirm once separately and preserve exact run and request identity without implicit repeat.

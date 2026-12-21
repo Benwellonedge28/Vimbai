@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Variance labels preserve explicit owner verdict and fields
+
+### Ownership
+
+This file owns Own the local Flutter variance labels preserve explicit owner verdict and fields boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The projected pastBy comes from negative remaining while isOver comes from PlanVerdict; these are distinct sources. A conflicting grade or missing worst-account proof must not be silently converted into a new verdict or reallocated value.
+
+### Integration
+
+~~~text
+Synthetic stated plan verdict, exact remaining amount and qualified period
+   ↓
+Variance labels preserve explicit owner verdict and fields
+   ↓
+Read-only local plan variance model
+~~~
+
+### Scalability
+
+Bound line projections and expose coverage independently.
+
+### Determinism
+
+Retain stable plan ID, line IDs, source edition and exact period; no rounding drives verdict.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Preserve owner verdict, remaining and worst-account fields independently; flag contradictory evidence in qualified display.
+
+### Testing
+
+**Proposed; NotRun.** Supply negative remaining with an inside-plan verdict and an unavailable worst account, then a consistent fixture; keep the contradiction visible and do not mutate plan or amounts.

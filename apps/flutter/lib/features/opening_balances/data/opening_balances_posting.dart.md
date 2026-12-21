@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+An opening-set entry date is independent of amount presentation and durable posting proof where needed.
+
+## Proposed acceptance (NotRun)
+
+Decode equal amount fixtures with blank versus explicit date and inspect stated state without altered debit or credit components; no automatic ledger request.

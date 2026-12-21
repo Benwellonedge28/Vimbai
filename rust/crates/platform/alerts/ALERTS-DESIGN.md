@@ -3199,3 +3199,82 @@ No repository files have been modified. This specification is not yet frozen at 
 Ultimately, Vimbai Alerts should enable Vimbai to continuously identify conditions requiring attention, from an individual's offline financial Book to billions of financial and operational observations across independent organisations worldwide.
 
 Ledger Core preserves financial truth. Events distributes changes. Intelligence identifies possibilities. Alerts determines what requires attention. Notifications informs people. Workflow and Automation coordinate the appropriate response.
+
+
+# Ownership
+
+This file owns authoritative monitored condition and attention lifecycle.
+
+# Does not own
+
+This file does not own unqualified member activation, source-domain effects or unrelated authority decisions.
+
+# Invariants
+
+Pinned source rust/crates/platform/alerts/ALERTS-DESIGN.md (blob 02334e3964c2c99c5ce6cbbb5dc5309c9a52c7d1): Pinned master distinguishes active condition, acknowledgement, notification and resolution, and requires validated producer evidence.
+
+Required behavior: Keep observation/source identity, alert state and Notifications receipt independent; qualified clearance requires fresh owner data.
+
+Observed pinned source `rust/crates/platform/alerts/src/alerts.rs:531` (`.entry(or_default(alert, "status", "active"))`): The alert summary defaults missing stored status to active when aggregating records.
+
+Reconciliation rule: Preserve compatibility counters separately from quality coverage in a qualified aggregate; no unstated status qualifies as observed active.
+
+# Integration
+
+```text
+authorised scoped invitation, notification or alert producer
+   ↓
+authoritative monitored condition and attention lifecycle
+   ↓
+authorised recipient or responsible consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on retained history, recipient, invitation or occurrence counts. Use stable pagination, explicit budgets and typed partial outcomes.
+
+# Determinism
+
+Freeze scope, evidence cut, version and ordering. Replays deduplicate by logical identity without changing qualification.
+
+# Resource safety
+
+Safe Rust only. Bound payload/working memory, accounts and queues. Cancellation preserves durable outcomes and minimum authorized evidence.
+
+# Errors
+
+Distinguish invalid scope, expired, unavailable, conflict and unknown outcome. Never leak private links, advice, credentials or unrelated recipients.
+
+# Serialization
+
+Version evidence and bind originating scope, recipient/occurrence and prior revision. Project only allowed fields; do not serialize key or redemption secrets.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Fixture one explicit active office reminder and one missing status gives observed active 1 and unknown 1, with legacy active count 2 annotated as compatibility.
+
+IN75-10 (NotRun): A notice is read while the related alert occurrence persists or its invite is still unaccepted. Expected: Read, alert acknowledgement, alert closure and membership activation remain independent evidence. IN75-11 (NotRun): Duplicate evidence represents the same alert observation, followed by a different event of equal amount. Expected: Same canonical event does not create another occurrence; distinct material event is retained without false deduplication. IN75-12 (NotRun): Latest ledger observation is stale or unverified while a monitor suggests clear. Expected: Return unresolved and retain existing alert. Clearing requires eligible owner observation and qualified stability window. IN75-13 (NotRun): A condition flaps around activation threshold and has not crossed qualified clearance threshold consistently. Expected: One continuing case with scoped history; correct configured hysteresis and no synthetic remediation.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+### Revision 75: Recipient and condition evidence
+
+Pinned source rust/crates/platform/alerts/ALERTS-DESIGN.md (blob 02334e3964c2c99c5ce6cbbb5dc5309c9a52c7d1): Pinned master distinguishes active condition, acknowledgement, notification and resolution, and requires validated producer evidence.
+
+Proposed: Keep observation/source identity, alert state and Notifications receipt independent; qualified clearance requires fresh owner data.
+
+Acceptance: IN75-10 (NotRun): A notice is read while the related alert occurrence persists or its invite is still unaccepted. Expected: Read, alert acknowledgement, alert closure and membership activation remain independent evidence. IN75-11 (NotRun): Duplicate evidence represents the same alert observation, followed by a different event of equal amount. Expected: Same canonical event does not create another occurrence; distinct material event is retained without false deduplication. IN75-12 (NotRun): Latest ledger observation is stale or unverified while a monitor suggests clear. Expected: Return unresolved and retain existing alert. Clearing requires eligible owner observation and qualified stability window. IN75-13 (NotRun): A condition flaps around activation threshold and has not crossed qualified clearance threshold consistently. Expected: One continuing case with scoped history; correct configured hysteresis and no synthetic remediation.
+
+### Revision 75: Observation, acknowledgement and delivery trace
+
+Classify condition evidence with exact rule version, source owner, scope, quantity and effective/recorded cut after verifying provenance. Identical delivery of a single source event is one occurrence; distinct equal values remain distinct. Continuing conditions use rule-declared recurrence and hysteresis, retaining actual observations without triggering endless independent alerts. Stale or absent qualified evidence cannot resolve a previously active condition. Activate, acknowledge, assign, escalate, dismiss and resolve as separate guarded outcomes.
+
+Alerts owns its condition and attention workflow. Notification only carries authorized context and staged delivery proof. A person reading an invite or alert doesn't acknowledge the alert or clear its source condition; a qualified alert acknowledgement doesn't imply an unrelated membership grant, ledger correction or paid obligation. Recover original source/event, escalation and receipt keys; validate exact relationship and recipient lineage on migration and restoration, not only record counts. Real external actions were not performed during this design verification.
+
+## Rev169: Alerts file-level implementation readiness
+
+The pinned map contains 1,007 Rust paths. This overlay adds the remaining 904 colocated contracts and preserves original source and design content. [Acceptance and compatibility](ALERTS-ACCEPTANCE-169.md) documents the qualified boundary; new acceptance is NotRun. Legacy source and workflows remain unchanged.

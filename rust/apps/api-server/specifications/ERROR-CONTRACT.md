@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Two inaccessible states return equivalently nondisclosing output.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Keep pre-handoff refusal and post-handoff unknown result distinguishable internally and in a safe outcome vocabulary; a client-visible generic failure must not automatically translate uncertain owner state into a new attempt.
+
+## Proposed acceptance (NotRun)
+
+Use test owner call counter and interrupt response after fake processing begins. Return outcome unknown with original lookup reference. Contrast with validation refusal, which invokes owner zero times and needs no owner outcome lookup.

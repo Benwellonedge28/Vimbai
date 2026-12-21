@@ -24,3 +24,12 @@ Map this capability to existing accounting modules before adding source files. V
 ## Controlling reconciliation — revision 103
 
 Select basis; delegate valuation and arithmetic. Accounting owns financial semantics only. Common owns reusable numerical primitives; Calculations is admissible only for evidenced unique pure compositions. Missing contracts block implementation rather than justify duplication. No new ledger or consumer-specific dispatch.
+
+
+## Implementation upgrade
+
+A verified percentage requires compatible numerator and denominator basis; an explicit zero numerator differs from absent measurement coverage.
+
+## Proposed acceptance (NotRun)
+
+With denominator 10 and qualified completed quantity zero report 0%; remove evidence for completed quantity and show incomplete, not 0% or 100%.

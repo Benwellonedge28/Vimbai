@@ -1,0 +1,47 @@
+<!-- Admin deployment health projection; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the deployment health projection contract for Admin `health`. The planned target `src/health/deployment_health_projection.rs` appears in the pinned master at source line 1996.
+
+# Does not own
+
+This file does not own identity, Book grants, security or ledger policy, deployment execution, data plane records, regulated transactions or arbitrary remote execution; no action dispatch, authority change, live mutation or financial effect.
+
+# Invariants
+
+Catalogue samples and timestamped display rows do not establish live readiness. Quotas are operational, not limits on legitimate accounting data or ownership. For deployment health projection, distinguish declared catalogue state and target profile from observed readiness or verified deployment. Missing evidence keeps status explicit and cannot change access.
+
+# Integration
+
+~~~text
+scoped operational readings and configured allocation policy
+   ↓
+Admin deployment health projection
+   ↓
+operator projection and maintenance review
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible deployment health projection work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `HealthUnknown`, `PolicyMissing`, `BudgetExceeded`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `service_ref`, `health_basis`, `evidence_time`, `budget_edition`, `status_kind`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** A legacy catalogue row shows healthy with a current render timestamp but absent live evidence. Qualified status remains unknown. Separately verify this deployment health projection read model reports unavailable rather than making an unqualified owner result appear complete.

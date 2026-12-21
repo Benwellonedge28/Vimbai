@@ -15,3 +15,70 @@ Before restore record exact tenant/Book, independently verified cut, document in
 Run restore rehearsal on a qualified isolated target, checking exact version counts, contents, current privacy/authorization and unable-to-restore records. Record actual recovery duration and verified unavailable data against approved profile objectives, not estimated confidence. Keep copy completion, restore verification and live promotion distinct.
 
 **Acceptance:** verify that restore of an older cut cannot overwrite a newer verified active revision or disclose a revoked document. Recover a completed authorized export without retransmitting it. Compare independent expected cuts and preserve missing-custody evidence; tests remain unrun.
+
+
+# Ownership
+
+This file owns document restore and verification.
+
+# Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+# Invariants
+
+Revision 64 source observation at 2187ba166dcc (blob f00c01cecaa503543898903c2587c5efc113d0e7): The pinned Documents design places this topic in its own owner document.
+
+Proposed qualified behavior: Read persisted receipt and verified artifact digest after failure; started/external ACK/committed are separate, no duplicate submission.
+
+Revision 43 source observation at 2187ba166dcc (blob f00c01cecaa503543898903c2587c5efc113d0e7): Restore is addressed separately from CRUD and retention design.
+Proposed protected behavior: Read back actual bytes and derivative lineage under isolated authority, honor deletion tombstones and do not activate restored permissions.
+
+Observed pinned source `rust/crates/platform/documents/src/documents.rs:250` (`pub fn document_held(`): A persisted document metadata record can be retrieved by the existing exact document ID.
+
+Reconciliation rule: Recovery read-side record distinguishes recovered metadata identity and independently verified artifact availability; neither establishes the other.
+
+# Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+document restore and verification
+   ↓
+authorized scoped readers and projections
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible documents, frames or scoped records. Apply explicit decoded-byte, processing and privacy budgets.
+
+# Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+# Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+# Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+# Serialization
+
+Encode scoped document/page, exact quantities and provenance, independent evidence kind, exact source version and owner receipt.
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic record D is recovered with metadata intact but unavailable bytes; display metadata restored and artifact evidence unavailable.
+
+Proposed acceptance IDs DOX02, DOX15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs DX05, DX06, DX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

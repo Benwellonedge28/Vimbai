@@ -37,3 +37,52 @@ Interrupt upload, restart: no false publication or missing original work. Record
 
 - B101-15-A: Disabled inert feature sends zero requests to journal paths.
 - B101-15-B: A matching authorized owner posting receipt can be adopted only under its own original posting ID.
+
+
+## Offline staged intent and applied receipt in API responses
+
+### Ownership
+
+This file owns transport and staged-result projection for local operation handoffs.
+
+### Does not own
+
+This file does not own admitting protected ledger effects or transferring data ownership.
+
+### Invariants
+
+Expose draft/staged, owner acceptance, and durable applied receipt as separate stages. The receipt-facing handler cannot manufacture an application on success of stage save; only a verified matching owner result closes original pending operation. Authorization changes must be checked before revealing any staged record or owner result.
+
+### Integration
+
+~~~text
+Scoped staged operation and verified owner receipt
+   ↓
+Offline staged intent and applied receipt in API responses
+   ↓
+Local runtime and offline UI
+~~~
+
+### Scalability
+
+Retain resumable stage progress at bounded pages without dropping unresolved operations.
+
+### Determinism
+
+Match session, Book, device, original operation and exact revision; same receipt replay is stable.
+
+### Resource safety
+
+Keep private staging isolated and refresh latest owner/read authority before publishing.
+
+### Errors
+
+OwnerReceiptMissing, StagingRevisionChanged, ScopeUnavailable.
+
+### Serialization
+
+Original operation and scope, stage, receipt outcome and pinned evidence revision.
+
+### Testing
+
+**Proposed; NotRun.** An offline journal draft saves, but posting stays pending. Original qualified owner receipt later changes applied state once, with no conversion or guessed amount.

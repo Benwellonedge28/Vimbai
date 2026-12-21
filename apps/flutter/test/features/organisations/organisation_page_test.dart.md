@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Extend failure-versus-empty coverage to a refresh after previously successful list with cached selection preserved.
+
+## Proposed acceptance (NotRun)
+
+Initial fake lists Org O and Book A; second list fails. Render failure and retain stale O with no empty-state prompt and no additional move.

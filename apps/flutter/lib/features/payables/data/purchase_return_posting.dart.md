@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Send exact return number, vendor and original order with validated return value/tax. Treat a journal receipt as the financial vendor credit only; do not infer stock handover or cash receipt from it.
+
+## Proposed acceptance (NotRun)
+
+Submit R9 against order O6 for exact USD15.000001. A matching journal receipt marks credit booked; absence of stock handover receipt leaves custody unknown. An equal response for another order must not be accepted under R9.

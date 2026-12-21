@@ -335,3 +335,66 @@ See `reconciliation/SOURCE-RECONCILIATION-122.md` (relative to Calculations root
 ## Revision 123 — source reconciliation
 
 lib.rs retrieved to EOF; module exports not exhaustively examined in this batch. Preserve all interfaces. Material and overhead decomposition currently also exist in Cost Accounting; consolidate only after equivalence. Canonical actual-minus-standard or explicit convention, signed components and conservation; no universal favourable labels. Cost Accounting may depend on Variance, not reverse.
+
+
+---
+
+## Candidate 103: source-anchored implementation readiness
+
+# Ownership
+
+This file owns variance method and sign conventions.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/variance/src/labour.rs:21` (`pub struct LabourVarianceInput {`): The labour variance module declares typed variance input distinct from its output record.
+
+Revision 55 source observation at 2187ba166dcc (blob dd0ff4223f75442074746b28cb15f168baeaf067): The crate separates generic, labour and sales calculations.
+Proposed qualified behavior: Separate signed delta, presentation favorability, comparable basis and any unexplained residual; no automatic drift correction.
+
+Reconciliation rule: Keep standard input, observed input and their exact source-period references independently attached to calculated variance; no output implies payroll execution.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+variance method and sign conventions
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Compare mock labour variance inputs with same computed result but distinct period and source IDs; preserve distinct provenance and no payroll receipt.
+
+Proposed acceptance IDs BPX07, BPX15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

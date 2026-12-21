@@ -24,3 +24,12 @@ Map this capability to existing accounting modules before adding source files. V
 ## Controlling reconciliation — revision 103
 
 Use aligned snapshots; distinguish commitments from recognised balances. Accounting owns financial semantics only. Common owns reusable numerical primitives; Calculations is admissible only for evidenced unique pure compositions. Missing contracts block implementation rather than justify duplication. No new ledger or consumer-specific dispatch.
+
+
+## Implementation upgrade
+
+Bind financial statement components and coverage to one project cut; evidence for another scope cannot fill missing costs.
+
+## Proposed acceptance (NotRun)
+
+USD85 revenue and USD10 expense are available but consumed-project cost missing. A different project's known USD20 does not qualify profit; preserve partial amounts and identity.

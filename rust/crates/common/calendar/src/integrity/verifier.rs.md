@@ -1,0 +1,51 @@
+# Ownership
+
+This file owns the verifier contract in Calendar `integrity`. Planned Rust target: `src/integrity/verifier.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at pinned source line 902. This target is not implemented at the pin.
+
+# Does not own
+
+This file does not own Accounting-period closure, financial policy, access grants, or legal determinations. Calendar provides temporal primitives and qualified data to reusable ports; consumers own their business interpretation.
+
+# Invariants
+
+Call existing approved cryptographic verification library and trusted policy; reject unknown algorithm/key and preserve independent semantic checks. Inputs must identify applicable scope, temporal basis and dataset edition. Keep civil time, elapsed duration, an instant, effective time, publication time and recorded time distinct.
+
+Use only the approved verification library and trusted policy mapping, with semantic Calendar coverage checked separately. A successful provider result never activates an edition on its own.
+
+# Integration
+
+```text
+Authorized published artifacts and established verification interfaces
+   ↓
+verifier
+   ↓
+Calendar artifact admission
+```
+
+Keep exact input and edition metadata available for replay. Consult only explicit dependencies; no ambient clock, host locale or timezone for pure operations.
+
+# Scalability
+
+No semantic limit is imposed on eligible integrity records. Use bounded policy-driven processing, chunked continuation or explicit unavailable coverage rather than silent truncation.
+
+# Determinism
+
+Pin declared inputs, scope and time. Order by snapshot edition, authorized namespace and stable definition identity. A live label, hash map iteration or message arrival cannot determine economic results.
+
+# Resource safety
+
+Use safe Rust. Validate in isolated staged state with bounded decoding; only a fully qualified durable edition can activate.
+
+# Errors
+
+Use typed SourceUnapproved / ConflictingDefinition / SnapshotMissing / ActivationBlocked outcomes. Report a precise unresolved state; unknown is not UTC, the epoch or a working day.
+
+# Serialization
+
+Version boundary fields `artifact_ref`, `schema`, `declared_digest`, `signature_ref`, `decision`. Store exact signed temporal coordinates, declared basis and data/precision metadata. Preserve absent, ambiguous, nonexistent and unsupported distinctly.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Use the approved library's functional fixture for current allowed input and verify provider result separately from correct scope and edition qualification. With valid provider verification but the wrong calendar edition, leave activation blocked and current readers unchanged.
+
+Shared acceptance context: See [D140-F](../../CALENDAR-ACCEPTANCE-140.md#d140-f) (NotRun). Keep row count unchanged while corrupting one semantic reference; reject activation and preserve current readers. Assert the precise invariant above and check both prior and resulting committed state.

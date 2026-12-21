@@ -73,3 +73,52 @@ Equal and one-cent unequal fixture uses exact Core validation and has zero write
 
 - B110-18-A: 100.001 versus 100.000 fails exact gate without fabricated offset.
 - B110-18-B: Gap across two different native currencies remains two independent failed checks even if totals cancel arithmetically.
+
+
+## Reference validation is not durable posting
+
+### Ownership
+
+This file owns Exact validation result and vocabulary.
+
+### Does not own
+
+This file does not own Committing journals or changing Ledger Core.
+
+### Invariants
+
+Keep reference functions non-storing; a valid entry shape does not certify creation. Require current scoped owner receipt with matching operation and journal identities.
+
+### Integration
+
+~~~text
+Proposed balanced entry
+   ↓
+Reference validation is not durable posting
+   ↓
+Accounting and Ledger callers
+~~~
+
+### Scalability
+
+Bound validation resources by policy.
+
+### Determinism
+
+Pin exact debit/credit basis.
+
+### Resource safety
+
+No write on validation alone.
+
+### Errors
+
+InvalidBalance, OwnerReceiptMissing.
+
+### Serialization
+
+Validation and independently scoped owner receipt as separate facts.
+
+### Testing
+
+**Proposed; NotRun.** Same balanced amounts with wrong receipt IDs fail qualification.

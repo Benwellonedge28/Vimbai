@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Treat an allowance preview as separate from receivable clearance and cash; an unqualified outcome must not rewrite the prior provision.
+
+## Proposed acceptance (NotRun)
+
+Use source fixture 450.00 and give a draft success only. UI shows forecast adjustment but retained posted provision unchanged, no cash movement or clearance; subsequent durable receipt qualifies once.

@@ -19,3 +19,52 @@ NotificationPreferenceDenied withholds body/disclosure. Distinguish operation fa
 ## Acceptance fixture TRUST6-127-A1
 
 Disabled preference leaves underlying event recorded and body unmaterialized. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Independent inbox and provider evidence
+
+### Ownership
+
+Notifications owns a scoped notification intent, its inbox materialization and recipient read state.
+
+### Does not own
+
+It does not own alert remediation, approval completion, report publication, or proof a human read an externally delivered message.
+
+### Invariants
+
+Current mark-read records an inbox state change for the held notification. In the qualified route, inbox read applies only to its current authorized recipient and exact item revision, and does not qualify external delivery. Preferences govern channel selection for the intended recipient; a re-evaluation after preference or access changes must not create a second notification intent or reroute to a new unapproved channel.
+
+### Integration
+
+~~~text
+Owned event revision and authorized recipient preferences
+   ↓
+Notifications intent, channel and inbox evidence
+   ↓
+Authorized inbox and optional provider evidence
+~~~
+
+### Scalability
+
+Page inbox state independently of per-channel attempts. An incomplete page may not make all items read.
+
+### Determinism
+
+Bind original source event ID, revision, subject and notification intent; each channel has separate attempt lineage.
+
+### Resource safety
+
+Use safe Rust and scoped/redacted diagnostics, and recheck access before any retried disclosure.
+
+### Errors
+
+AudienceRevoked or ChannelNotAuthorized refuses new delivery; InboxRead is never ProviderDelivered.
+
+### Serialization
+
+Separate intent ID, source revision, audience decision, inbox materialized/read state and per-channel delivery state. Keep recorded recipient reference scoped.
+
+### Testing
+
+**Proposed; NotRun.** Read an authorized inbox item with no external provider receipt; the item is read, the provider state remains unknown, and the linked alert is not resolved. A later role revocation does not allow an offline retry to disclose the old payload.

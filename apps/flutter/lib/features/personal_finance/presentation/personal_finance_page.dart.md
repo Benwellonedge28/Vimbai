@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Track outstanding reads by tab and generation so errors remain attached to their originating tab and cannot replace another tab's successful empty result.
+
+## Proposed acceptance (NotRun)
+
+Start a Recurring read, switch to Debts, and complete Debts successfully empty. Complete Recurring with a failure last; Debts still shows complete empty, while returning to Recurring shows its own failure or refresh.

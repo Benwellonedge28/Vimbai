@@ -399,3 +399,66 @@ Pinned source commit: `77fab4aae4704665ce848f2b9cacdaf500b8b285`. Repository con
 
 ## Authority and migration gates
 Market Risk candidates: loss tail, credit loss, risk weighted exposure compositions. Treasury FX candidates: liquidity, funding, repricing gaps, hedge residual and effectiveness. Common Calendar, Money, Currency, Market Data, Financial Math, Statistics and Valuation remain authoritative. Banking, Accounting, Risk, Treasury and Analytics own workflows and policy. Preserve all interfaces and specialist capabilities until canonical APIs, independent fixtures, consumers and compatibility are verified. OVL-050, 058, 065, 066, 069, 116, 151, 210 remain open. No changes outside Calculations design documents. Next: Performance Measures, Ratios Statements, Tax, Tax Reporting (44 remaining Rust files).
+
+
+---
+
+## Candidate 104: source-anchored implementation readiness
+
+# Ownership
+
+This file owns canonical pure market, operational and credit risk design.
+
+# Does not own
+
+This file does not own securities execution, external settlement, statutory verification or authoritative journal posting.
+
+# Invariants
+
+Observed pinned source `rust/crates/calculations/market_risk/src/lib.rs:15` (`pub mod operational;`): The risk calculation facade declares operational assessment independently from credit and pricing modules.
+
+Revision 41 source observation at 2187ba166dcc (blob f899ffb190572c0d91fae1511fc298725daf481b): The crate is stateless and clock-free with separate risk families.
+Proposed protected behavior: Use approved model identifiers and typed scopes/units, expose constraints and error tolerances, never turn pure score into authorization or journal.
+
+Reconciliation rule: Each calculation result records its own method identifier, dataset edition and validation status, without deriving operational decisions from a number or model label.
+
+# Integration
+
+```text
+authorized observations and versioned assumptions
+   ↓
+canonical pure market, operational and credit risk design
+   ↓
+qualified financial, risk and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible positions, observations or exact monetary precision; charge explicit per-scope resource budgets.
+
+# Determinism
+
+Pin authorized observation cut, model revision and ordering; do not merge missing, stale or withheld input into zero.
+
+# Resource safety
+
+Use bounded native Safe Rust work; no remote wait under mutation locks.
+
+# Errors
+
+Distinguish unsupported, incomplete, indeterminate, refused and unknown committed outcome.
+
+# Serialization
+
+Versioned scoped IDs, exact decimal quantities/Money and units, immutable calculation or observation cuts, typed result status and evidence references; legacy encoding remains distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock two result kinds with same score and different dataset editions; show two separate provenance records and no reviewed risk decision.
+
+Proposed acceptance IDs IV07, IV08, IV09, IV10, IV11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

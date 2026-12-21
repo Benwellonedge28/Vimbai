@@ -19,3 +19,52 @@ InvestmentValuationIncomplete prevents total qualification. Distinguish operatio
 ## Acceptance fixture TRUST9-052-A1
 
 One stale price among three positions makes complete valuation unavailable. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Measured portfolio performance versus placeholders
+
+### Ownership
+
+This file owns dated return provenance and completeness for observed portfolio data.
+
+### Does not own
+
+This file does not own orders, investment custody or authoritative market observations.
+
+### Invariants
+
+Legacy metrics use zero placeholders for daily/cumulative return. A qualified series must have compatible opening/closing cuts and dated owner flows on the chosen return basis; unknown or unsupported denominator yields no rate. Do not use unrealized gain percentage as daily or cumulative return.
+
+### Integration
+
+~~~text
+Holding snapshots and dated external flows
+   ↓
+Measured portfolio performance versus placeholders
+   ↓
+Authorized portfolio reporting
+~~~
+
+### Scalability
+
+Support paged time series with per-period coverage and explicit gaps.
+
+### Determinism
+
+Pin cuts, return convention, flow sequence and rate evidence revisions.
+
+### Resource safety
+
+Use withdrawn-scope filtering before rendering data and keep exact decimals until approved output precision.
+
+### Errors
+
+ReturnNotEvaluated, IncompleteSeries, UndefinedBasis.
+
+### Serialization
+
+Portfolio and series IDs, dates, method/revision, exact rates only when qualified and coverage.
+
+### Testing
+
+**Proposed; NotRun.** Placeholder zero without paired cuts yields NotEvaluated; a verified unchanged no-flow interval can show genuine 0%; a unit flow not captured leaves the series incomplete.

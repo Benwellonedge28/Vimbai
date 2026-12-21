@@ -31,3 +31,52 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-10-A: Confirmed empty is not CouldNotRead
 - B107-10-B: Offline failure shows helpful retry without measured zero
+
+
+## Reconciled implementation contract: Read error versus empty state
+
+### Ownership
+
+This file owns Own the local Flutter read error versus empty state boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+CouldNotRead currently calls toString and strips one Exception prefix; the button appears only when a callback is present. Keep failed read separate from empty and show reviewed local error reason classes instead of raw diagnostic text in qualified views.
+
+### Integration
+
+~~~text
+Synthetic typed display error and optional inert callback
+   ↓
+Read error versus empty state
+   ↓
+Reusable Flutter read-error widget
+~~~
+
+### Scalability
+
+Render bounded reason text and avoid materializing logs.
+
+### Determinism
+
+Use stable user-facing wording for the same reason class; callback availability does not certify success.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Preserve the widget constructor surface; reviewed reason codes may be added separately from internal diagnostics.
+
+### Testing
+
+**Proposed; NotRun.** Inject null error, a local reviewed reason and an unreviewed dummy exception; user sees safe fallback, not an empty ledger or raw unrelated diagnostics. Verify optional button presence without invoking an API.

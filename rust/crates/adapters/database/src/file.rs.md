@@ -37,3 +37,52 @@ Interrupt before/after durable publication and reopen only proven root. Record b
 
 - B110-04-A: Interrupt before rename: previous confirmed digest remains visible; temporary bytes not qualified.
 - B110-04-B: Successfully replaced file verified on restart independently; unfurnished power-loss case remains NotRun.
+
+
+## File snapshot promotion and directory durability
+
+### Ownership
+
+This file owns file-generation staging, publication and power-loss recovery qualification.
+
+### Does not own
+
+This file does not own protected atomic financial capability or storage-device guarantees without qualification.
+
+### Invariants
+
+Legacy write_out flushes the staged file and renames it. Keep legacy file behavior; protected durability requires independently verified file and metadata barriers appropriate to the filesystem, plus stable operation identity. A successful reopen immediately after rename does not by itself prove crash durability. Preserve valid generation provenance and never silently initialise an empty replacement.
+
+### Integration
+
+~~~text
+Prior qualified generation and complete staged snapshot
+   ↓
+File snapshot promotion and directory durability
+   ↓
+Readers and isolated recovery
+~~~
+
+### Scalability
+
+Allow bounded I/O and pin old generation while authorized readers are using it.
+
+### Determinism
+
+Persist intent, generation and expected predecessor before promotion; observe either original or qualified successor after restart.
+
+### Resource safety
+
+Use safe Rust, isolated staging and no concurrent unsynchronized updates; gate capabilities on tested backend profile.
+
+### Errors
+
+PromotionUnknown, SnapshotIncomplete, DurabilityNotQualified.
+
+### Serialization
+
+Generation and operation IDs, exact archive checksum, reopen and barrier evidence.
+
+### Testing
+
+**Proposed; NotRun.** Crash after staging retains original. Simulated power loss after rename but before proven directory barrier remains unqualified until original intent resolves.

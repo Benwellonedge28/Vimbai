@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md).
+
+
+## Implementation upgrade
+
+Namespace declaration does not prove readiness or qualify Secret references.
+
+## Proposed acceptance (NotRun)
+
+Validate name from inert manifest without loading any Secret material; missing Namespace invalidates configured target independently of workload state.

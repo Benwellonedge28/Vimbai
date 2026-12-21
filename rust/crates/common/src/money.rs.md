@@ -45,3 +45,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../review
 
 - B103-01-A: Decimal string 9007199254740993.01 parses unchanged with sufficient budget; unquoted input of same digits is refused in this profile.
 - B103-01-B: Null is MissingAmount rather than 0; text 0 is accepted, and USD 0.001 is rejected for exact scale 2.
+
+
+## Exact money parsing and pre-allocation validation
+
+### Ownership
+
+This file owns decimal grammar, typed validation result and input-budget measurement.
+
+### Does not own
+
+This file does not own currency policy, financial interpretation, or transport authorization.
+
+### Invariants
+
+Preserve legacy Money::from_json accepting Null as zero and numeric compatibility conversion. Qualified text rejects invalid and excessive input before decimal construction; require distinct absent, null, explicit zero and invalid outcomes. A caller-required exact value never crosses an intermediate float; no rounding on parse.
+
+### Integration
+
+~~~text
+Decimal text plus parsing budget and admission profile
+   ↓
+Exact money parsing and pre-allocation validation
+   ↓
+Exact Money callers
+~~~
+
+### Scalability
+
+Bound input bytes, scale and digit work explicitly by configured profile; report budget rather than rewriting amounts.
+
+### Determinism
+
+Same text, grammar edition and budget yield same normalized exact value or field reason.
+
+### Resource safety
+
+Use safe Rust, pre-scan bounded input, and omit raw sensitive field values from diagnostics.
+
+### Errors
+
+NullNotAllowed, InvalidDecimal, DigitBudgetExceeded.
+
+### Serialization
+
+Exact decimal text, optional presence state and stable typed reason.
+
+### Testing
+
+**Proposed; NotRun.** 9007199254740993.0100001 round-trips from text. Blank, null and zero differ; over-budget digits fail before construction.

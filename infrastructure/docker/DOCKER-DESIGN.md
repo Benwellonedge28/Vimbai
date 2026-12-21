@@ -2950,3 +2950,66 @@ Vimbai must be capable of running inside containers without becoming dependent o
 Ledger Core must remain authoritative whether Vimbai executes on a mobile device, directly on an operating system, inside Docker, through Kubernetes or within independently operated federated infrastructure.
 
 Docker should make Vimbai easier to deploy, secure, distribute, recover and maintain—not become another implementation of Vimbai itself.
+
+
+---
+
+## Candidate 101: source-anchored implementation readiness
+
+# Ownership
+
+This file owns reproducible image build and qualification.
+
+# Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+# Invariants
+
+Observed pinned source `infrastructure/docker/Dockerfile.flutter-web:10` (`COPY pubspec.yaml pubspec.lock ./`): The Flutter web Docker definition explicitly copies both dependency manifest and lock metadata.
+
+Revision 50 source observation at 2187ba166dcc (blob 807a13603f0ec08551236427ac37d3a7e9065314): Repository has three distinct Dockerfiles for Rust, gateway and Flutter web.
+Proposed readiness behavior: Pin digest and role/platform manifest, and distinguish image construction from deployed generation.
+
+Reconciliation rule: Track manifest and lock editions together in build inputs and distinguish image definition from actual successful image artifact evidence.
+
+# Integration
+
+```text
+qualified release inputs and intended environment
+   ↓
+reproducible image build and qualification
+   ↓
+operations and release evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible deployment profiles, versions or evidence. Enforce scoped resource budgets.
+
+# Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+# Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+# Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Inspect synthetic image definition referencing manifest and lock revisions; with missing build artifact, retain input references and image verification NotRun.
+
+Proposed acceptance IDs DR02, DR03, DR12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

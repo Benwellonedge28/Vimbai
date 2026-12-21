@@ -18,3 +18,72 @@ Maintenance M1: a synthetic equipment record with independently observed conditi
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [MAINTENANCE-DESIGN.md](../../MAINTENANCE-DESIGN.md) line 3526. Pinned maintenance master lists docs/planning/maintenance-plans.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Approve exact plan, cadence and trigger rule jurisdiction before activation; replaying same trigger retains its one work candidate.
+
+Proposed acceptance (NotRun): A printer service plan version B is proposed while edition A has accepted history; preserve A and do not mark B active.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns maintenance plan revisions.
+
+#### Does not own
+
+This file does not own Book permission, journal approval or settlement.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob d459dd1f20b03b05408e73d3329ecabb42b693a6): Maintenance plans have a distinct design.
+
+Proposed qualified behavior: Approve exact plan, cadence and trigger rule jurisdiction before activation; replaying same trigger retains its one work candidate.
+
+Revision 52 source observation at 2187ba166dcc (blob d459dd1f20b03b05408e73d3329ecabb42b693a6): Plan design sits beside schedules.
+Proposed readiness behavior: Version trigger, allowance and conditions; edits do not rewrite missed historical occurrences.
+
+#### Integration
+
+```text
+authorized operational facts and source evidence
+   ↓
+maintenance plan revisions
+   ↓
+qualified operation, costing and accounting owners
+```
+
+#### Scalability
+
+No semantic limit is imposed on eligible lots, equipment, jobs or measured outputs. Enforce scoped resource budgets.
+
+#### Determinism
+
+Freeze exact inputs, digest, configuration cut and readiness probe generation.
+
+#### Resource safety
+
+Use bounded work; do not expose privileged telemetry or mutate active state from an unqualified check.
+
+#### Errors
+
+Distinguish refused, failed, NotRun, unqualified and unknown outcome.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+#### Testing
+
+Proposed acceptance IDs ASR02, ASR13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP07, OP08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

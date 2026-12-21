@@ -25,3 +25,52 @@ If a durable effect may already exist, resolve its original operation and author
 Lose effect reply after commit; original operation is resolved and repeated delivery yields one effect.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+## Interrupted dispatch distinguishes absence from uncertainty
+
+### Ownership
+
+This file owns qualified owner-call lifecycle and restart decision.
+
+### Does not own
+
+This file does not own authorizing work or turning queue acceptance into a receipt.
+
+### Invariants
+
+After interruption distinguish proven undispatched intent, provider-confirmed absence under an appropriate consistency boundary, and missing evidence. Queue loss with persisted intent is a coverage failure, not proof of absence. Only original identity may resume after revalidating current admission and provider idempotency.
+
+### Integration
+
+~~~text
+Durable admission and owner adapter
+   ↓
+Interrupted dispatch distinguishes absence from uncertainty
+   ↓
+Runtime restart reconciler
+~~~
+
+### Scalability
+
+Page unresolved intents without redispatching from queue membership alone.
+
+### Determinism
+
+Freeze scope, original operation, intent revision and checkpoint before handoff.
+
+### Resource safety
+
+No altered intent on restart; unresolved remains unknown.
+
+### Errors
+
+QueueCoverageLost, IntentRevisionMismatch, OwnerOutcomeUnknown.
+
+### Serialization
+
+Operation/scope, intent revision, dispatch checkpoint and owner outcome evidence kind.
+
+### Testing
+
+**Proposed; NotRun.** Interrupt before dispatch and after owner persistence. Reuse recovered original result once; missing queue plus unavailable owner does not cause second dispatch.

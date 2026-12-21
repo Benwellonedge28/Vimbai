@@ -2917,3 +2917,68 @@ The existing Rust components shall perform the operational processing and enforc
 Vimbai should ultimately be capable of entering a new jurisdiction by introducing its regulatory package, obtaining applicable authorizations, verifying the necessary controls and publishing approved configurations, rather than redesigning the entire system.
 
 Repository verification and delivery status: I inspected the actual repository at commit `a8b5ac33941a5a008718c45c6771f0d78de503d3`, including relevant directory listings, the existing `regulation.rs` source and selected sections of the related design documents. This is a proposed comprehensive design, not an implemented or independently certified regulatory system. I have not audited every source file, verified the laws of all 195 countries, created the individual design files, or modified the repository. Overlapping directories from our earlier discussions have been retained as canonical components or reference views to prevent duplicated authority.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [regulatory/STRUCTURE.md:13](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/regulatory/STRUCTURE.md#L13).
+
+Observed source: The pinned architecture distinguishes the corporation's regulatory obligations from its customers' obligations and refers to existing component owners.
+
+Required boundary: A structural reference must identify the corporate obligation owner and cited source edition, keeping customer-side obligations as separate owner references. Inventory layout cannot create an authority decision or determine the law of a jurisdiction.
+
+**File-specific proposed acceptance (NotRun):** A fictional corporate reporting requirement and customer reporting requirement share a display title but have distinct owner identifiers. An inventory view retains both without combining obligations or declaring either applicable; no data mutation or filing. NotRun.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns canonical regulatory artifact placement.
+
+## Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot grant regulatory authority, file a return, settle funds or post a journal.
+
+## Invariants
+
+Revision 60 source observation at 2187ba166dcc (blob ed5c6c2de0f7c4ef47f0ea2712bdcf92cca850e2): The area documents its structure separately from authority.
+Proposed qualified behavior: Do not infer licence/register state from planned directories or filenames; exact scoped source and signed policy revision are required.
+
+## Integration
+
+```text
+authorized tax scope, rule or receipt evidence
+   ↓
+canonical regulatory artifact placement
+   ↓
+qualified determination, filing or Accounting consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on tax profiles, eligible periods or historical editions. Use explicit budgets, continuation and no silent truncation.
+
+## Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+## Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+## Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+## Serialization
+
+Encode versioned rule, fact and edition identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+## Testing
+
+Proposed acceptance IDs TFX10, TFX14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

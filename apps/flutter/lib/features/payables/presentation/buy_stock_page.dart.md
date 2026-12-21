@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The form posts accounts-payable purchase data for one supplier, order, currency and date. Preserve a scoped draft and operation ID after an ambiguous reply; the page must not treat a returned financial receipt as proof of stock arrival or payment.
+
+## Proposed acceptance (NotRun)
+
+Save stock order O3 for supplier V4 while the fake engine commits then drops the reply. Assert entered exact totals and due date are recoverable and lookup uses O3 without a new posting. A subsequent receipt confirms payable recording only, not stock receipt or money-out.

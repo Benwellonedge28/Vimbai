@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Pinned create_budget takes activity driver volume and multiplies a rate retrieved from a fixed-size list, defaulting invalid stored rate to zero. Qualify exact activity/rate revision directly and distinguish approved zero from missing rate and incomplete listing.
+
+## Proposed acceptance (NotRun)
+
+Plan 7 approved units at USD3.00 → draft USD21. An invalid rate on the same activity must not produce qualified USD0. Qualify explicit USD0 rate separately and preserve its source version.

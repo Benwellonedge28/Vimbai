@@ -21,3 +21,52 @@ AssetGroupScopeConflict forbids foreign membership. Distinguish operation failur
 ## Acceptance fixture TRUST8-039-A1
 
 Asset appears under two groups with incompatible active scopes; conflict recorded rather than double counting. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Disposal-group impairment observation recovery
+
+### Ownership
+
+This file owns Disposal-group impairment observation recovery as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+Legacy test records a finding before updating the group summary. Qualified aggregate update must resolve the same operation and avoid creating another finding if the record already exists.
+
+### Integration
+
+~~~text
+Assets owner evidence
+   ↓
+Disposal-group impairment observation recovery
+   ↓
+Disposal-group impairment observation recovery consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** Carry USD100 and observed illustrative value USD70 yields candidate USD30. Failure between record and summary returns PendingProjection; retry preserves original finding; no derecognition or posting.

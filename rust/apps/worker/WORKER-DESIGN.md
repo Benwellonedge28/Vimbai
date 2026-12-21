@@ -4133,3 +4133,84 @@ The final architectural principle shall remain:
 Worker hosts background work. Runtime governs execution. Automation governs automation rules. Application orchestrates business operations. Security governs authority. Database governs persistence. Ledger Core governs financial recording and integrity.
 
 Vimbai shall have one authoritative implementation of each responsibility, regardless of whether an operation originates from API Server, Local Runtime, Sync Server or Worker.
+
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns worker deployment and scheduled effect lifecycle.
+
+# Does not own
+
+This file does not own identity authentication, actor permissions, custody or authoritative posting.
+
+# Invariants
+
+Observed pinned source `rust/apps/worker/src/lib.rs:53` (`pub fn run_id(rule_id: &str, due_at: f64) -> String {`): The worker declares a helper deriving run identity from a rule and due time.
+
+Revision 50 source observation at 2187ba166dcc (blob ac0d6fcca490ed2b9e1dbfbc0b7008836d534c90): Worker deployment and durable effect logic are distinct.
+
+Proposed readiness behavior: Drain/invalidate previous writer epoch before admitting successor; preserve in-flight original IDs.
+
+Revision 40 source observation at 2187ba166dcc (blob ac0d6fcca490ed2b9e1dbfbc0b7008836d534c90): The worker binary ticks a selectable store and library-owned schedule.
+Proposed protected behavior: Readiness must identify actual backend qualification and fencing support; process running is not workload completion.
+
+Reconciliation rule: Preserve scheduled rule reference and requested occurrence identity separately from independently observed run result; deriving identity cannot establish execution.
+
+# Integration
+
+```text
+authorized scheduled execution and event delivery
+   ↓
+scoped execution, evidence and delivery
+   ↓
+authorized Book, service and domain consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible scopes, occurrences or event records. Use explicit memory and work budgets.
+
+# Determinism
+
+Freeze effective and recorded cuts, units, source versions and stable ordering.
+
+# Resource safety
+
+Use bounded native Safe Rust concurrency and no external waits under write locks.
+
+# Errors
+
+Distinguish unknown effect, stale revision, conflicting operation key, incomplete evidence and refusal.
+
+# Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers.
+
+Versioned scoped identifiers and revisions; encode operation identity, attempt identity and proof type separately. Preserve missing and unknown states without materializing protected payloads in logs.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Given mock rule R at occurrence T with computed run ID but no observed completion record, show occurrence identity and unresolved run rather than completed execution.
+
+Proposed acceptance IDs DR05, DR06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs RQ01, RQ03, RQ06, RQ09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+## Revision 40: protected scheduled operations
+
+**Keys and clocks.** Occurrence key = canonical length-framed tuple (scope, rule ID, intended UTC instant, calendar/fold slot where applicable); a scheduled action is keyed by (occurrence, immutable step ID, effect kind). Freeze rule bytes, their digest, timezone database revision, approval scope and catch-up policy on first successful claim. Editing a rule cannot create a second occurrence at the same key or mutate an in-flight occurrence. Store integer time with explicit unit and checked conversion; if a predecessor instant cannot be reconstructed unambiguously from legacy floats, preserve its legacy ID and fence that rule pending reviewed mapping. For monthly runs choose a pinned calendar boundary and DST policy; catch-up is explicitly Skip, All (paged) or Latest, and skipped intervals get a recorded decision. Lease deadlines use trusted store time, not a client wall clock.
+
+**Claim and execution.** Atomic compare-and-write from Scheduled to Leased records effective epoch, lease expiry, immutable revision and owner identity. Subsequent resume after expiry increments the epoch; check that epoch and current permission at the owner effect write, not merely when a worker dequeues. If store cannot uphold conditional atomicity, reject protected distributed work before dispatch; isolated offline single-writer mode needs its own restart evidence. Each step records Prepared, Dispatched, Confirmed, Refused or Unknown; Unknown can only advance via scoped owner investigation, retry with the same key under owner idempotency, or an explicitly reviewed decision. A run can complete only when every required step has qualified terminal outcome; do not count local status, broker ACK or handler return string as proof of external mutation. Persist observation/checkpoint and occurrence advancement at one qualified boundary or use an outbox with cursor on original operation identity. Never rely on request claim retention as sole deduplication for finance effects.
+
+**Limits and cancellation.** Page a pinned eligible set by scoped stable cursor; bound each worker’s admitted work by bytes, time and in-flight count, and schedule round-robin across authorized scopes with aging. Backpressure produces explicit Deferred, not dropped work. Release permits after checkpoint and do not hold locks across remote I/O. Stop dispatching on cancellation, reconcile already-issued work, then record terminal result with independent action receipts. Legacy aliases, asserted status and due IDs stay readable. Qualify compare-and-write, restart, ownership switching, lost response and unconfigured backend separately using RQ01–RQ10; no compatibility success alone qualifies protected mode.

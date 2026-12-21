@@ -15,3 +15,12 @@
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Preserve finite attempt budgets and the existing distinction between transport retries on safe reads and no automatic write replay after uncertain delivery.
+
+## Proposed acceptance (NotRun)
+
+Use a fake transport where one read times out and the next returns a response; verify exactly two read attempts. A POST timing out after fake receipt is attempted once and cannot produce a fabricated business outcome.

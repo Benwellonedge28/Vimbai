@@ -1,0 +1,55 @@
+# Ownership
+
+This file owns the execution context contract in Actuarial `execution`. Planned Rust target: `src/execution/execution_context.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 1074. This is not an implemented target at the pin.
+
+# Does not own
+
+This file does not own Common Money, Calendar, Financial Math or Statistics primitives, Accounting recognition, Ledger posting, underwriting, claim approval or payments. It does not model biological mechanisms or give medical advice. Inputs must be authorized aggregate evidence for actuarial finance.
+
+# Invariants
+
+Freeze method, input and state ordering independent of resource availability. Preserve pure typed aggregate inputs, scope, method and precision. Calculated results do not determine individual eligibility, make claims decisions, establish actual settlement or create financial postings.
+
+# Integration
+
+```text
+Qualified actuarial pure requests
+   ↓
+execution context
+   ↓
+Bounded reproducible execution
+```
+
+Require explicitly supplied input versions and conventions. Do not read ambient time, market rates or jurisdiction while computing.
+
+# Scalability
+
+No semantic limit is imposed on valid execution records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin method and input version, scope and temporal basis. Order by pinned run version, partition/seed and qualified original input order. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Bound calculation work, release partial state as explicit incomplete only; no business effects.
+
+# Errors
+
+Use typed BudgetExhausted / Cancelled / PrecisionLoss / NonConverged outcomes. Preserve original inputs and report error or qualified approximate results separately.
+
+# Serialization
+
+Version boundary fields `request_ref`, `plan_ref`, `budget`, `scope`, `disposition`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+See [D144-G](../../ACTUARIAL-ACCEPTANCE-144.md#d144-g) (NotRun). Compare seeded versions and both complete and interrupted results, preserving original replay identity. Include one explicit violation of the file-level invariant and compare scoped outcomes.
+
+## Module-specific acceptance gate
+
+The [pinned owning layout](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md#L1074) declares this planned module, not an active implementation. Extend [D144-G](../../ACTUARIAL-ACCEPTANCE-144.md#d144-g) using isolated synthetic fixtures only.
+
+Freeze scope, edition, seed and budgets across a suspended synthetic projection. Altered seed makes resume NotReproducible and cannot reuse an earlier receipt.
+
+**NotRun.** Freeze inputs and capture the exact observable outcome, including unchanged related owner state.

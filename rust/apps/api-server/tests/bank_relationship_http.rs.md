@@ -19,3 +19,52 @@ BankConsentRevoked withholds linked identifiers and writes. Distinguish operatio
 ## Acceptance fixture TRUST10-006-A1
 
 Revoke between lookups; second cannot reveal protected references. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Bank relationship http readback acceptance
+
+### Ownership
+
+This file owns the isolated compatibility checks for bank relationship http. The pinned source anchor is `rust/apps/api-server/tests/bank_relationship_http.rs`, line 134. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own business writes, financial calculation policy, Accounting decisions, Ledger posting, or provider settlement.
+
+### Invariants
+
+Stable Bank and service IDs prevent duplicate page counting and keep equal display labels distinct.
+
+### Integration
+
+~~~text
+synthetic records and pinned owner outcomes
+   ↓
+Bank relationship http readback acceptance
+   ↓
+isolated test assertions for the scoped readback
+~~~
+
+### Scalability
+
+Use bounded synthetic cases; pagination coverage is part of the assertions, not a production resource qualification.
+
+### Determinism
+
+Pin source revision, business cutoff and identifiers. Compare exact values and stable identity without relying on actual wall clock.
+
+### Resource safety
+
+Use isolated test data and qualified in-process providers. Never invoke external effects or alter shared owner state.
+
+### Errors
+
+Distinguish source unavailable, bad evidence, and legitimate zero or empty results. Preserve owner-state distinctions when the fixture fails.
+
+### Serialization
+
+Compare exact values, explicit absence, owned statuses and scoped identifiers across the existing test boundary.
+
+### Testing
+
+**Proposed; NotRun.** Isolated application acceptance: Two banks with same label and one duplicated service row yield two banks and one service; settlement remains unproven.

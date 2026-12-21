@@ -1,0 +1,47 @@
+<!-- Governed owner references; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns governed owner references at an authorized read cutoff.
+
+# Does not own
+
+This file does not own generation of owner effects, actual publication, permanent mutation, or widening the audience.
+
+# Invariants
+
+Owner changes need qualified mapping, not label match.
+
+# Integration
+
+~~~text
+Qualified data owner or administrative observation
+   ↓
+Governed owner references
+   ↓
+Scoped evidence, reconciliation or historical projection reader
+~~~
+
+# Scalability
+
+Page bounded ownership evidence at stable keys and keep exceptional capabilities typed.
+
+# Determinism
+
+Maintain exact source scope, named cut and evidence version when replaying governed owner references.
+
+# Resource safety
+
+Fail closed on missing scope or authority; no silently stronger status or inferred owner outcome.
+
+# Errors
+
+UnqualifiedOwnershipEvidence, ScopeMismatch.
+
+# Serialization
+
+Serialize immutable source refs and observation cut distinctly from exact source values and labels.
+
+# Testing
+
+**Proposed; NotRun.** Synthetic: Owner changes need qualified mapping, not label match. Verify no outward sends or original record mutation.

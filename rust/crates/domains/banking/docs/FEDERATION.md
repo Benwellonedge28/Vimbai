@@ -18,3 +18,64 @@ Banking B1: a synthetic account statement scope, exact cutoff and separately qua
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [BANKING-DESIGN.md](../BANKING-DESIGN.md) line 3336. Federation is independently listed in the Banking documentation tree.
+
+Required invariant: Keep externally sourced record identities separated by provider namespace and schema edition; matching display labels do not establish identical observations or qualify cross-owner publication.
+
+Proposed acceptance (NotRun): Provider A and B each label a synthetic record R1 with the same amount and date; retain both opaque namespaced identities and do not collapse provenance.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns bank/Book federation scope.
+
+#### Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+#### Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob a9acea62ec8710567b742c83d6045533f11e7ba2): The design describes banking federation independently.
+Proposed qualified behavior: Remote provider receipts are scoped to source contract and cannot confer local permissions, rights or full coverage.
+
+#### Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+bank/Book federation scope
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+#### Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+#### Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+#### Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+#### Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+#### Testing
+
+Proposed acceptance IDs LQX12, LQX15 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

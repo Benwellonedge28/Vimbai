@@ -19,3 +19,12 @@
 
 - B109-12-A: Bus disabled after authorized proxy response: no certified delivery.
 - B109-12-B: Advisory feed without owner proof can refresh an eligible read but cannot post a journal.
+
+
+## Implementation upgrade
+
+Keep fire-and-forget Book event delivery distinct from its originating HTTP outcome and from owner commitment. Event transport observed after HTTP success may record notification activity only.
+
+## Proposed acceptance (NotRun)
+
+Mock 202 response followed by outgoing event acknowledgment, with no source owner receipt. Monitoring shows request accepted and notification acknowledged but not committed; retry under the same test event cannot create a second business record.

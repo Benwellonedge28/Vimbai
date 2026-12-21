@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Both pinned form paths validate exact balanced debit/credit totals before calling createJournalEntry, but an upgraded posting form must pin one attempt identity across an ambiguous lost reply. After a request could have reached the engine, show unresolved status with original inputs retained; distinguish that from a proven no-send failure or a definitive owner refusal.
+
+## Proposed acceptance (NotRun)
+
+Enter debit 100.000001 and credit 100.000000 and assert neither Save as draft nor Post sends a request despite a rounded display match. Correct credit to 100.000001, let the fake engine receive the request and drop its response, and assert the form retains both lines and uses the original attempt ID for lookup without sending a second create.

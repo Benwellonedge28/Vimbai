@@ -20,3 +20,62 @@ Treasury T1: one exact scoped cash observation and one named dated scenario at t
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns qualified movement recording.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob 01127baab07d195c1fc647363ff09389007de335): The design defines cash management independently of funding.
+Proposed qualified behavior: Keep internal transfers and observed external settlements distinct; never send money or infer completion from balanced internal records.
+
+Observed pinned source `rust/crates/domains/treasury/src/cash_management.rs:67` (`pub fn list_accounts(`): Cash management exposes account records in a separate list operation.
+
+Reconciliation rule: Account list entries preserve original account identity and recorded currency separately; display name cannot determine identity or actual available cash.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+qualified movement recording
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic cash accounts A and B have equal names but different IDs; list retains both without producing a combined actual balance.
+
+Proposed acceptance IDs LQX03, LQX05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+A zero numerical discrepancy cannot establish unique match independently of bank row and book entry identity.
+
+## Proposed acceptance (NotRun)
+
+Extend fake INV-1 statement with an equal-value same-date second candidate without independent mapping. Preserve both rows, display unresolved match, and do not show confirmed agreement based on total alone.

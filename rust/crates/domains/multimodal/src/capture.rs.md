@@ -39,3 +39,52 @@ Interrupt capture before publication; two Book scopes remain distinct for equal 
 
 - B112-10-A: Confirm USD12.50 against scoped original field evidence, retain raw value and correction.
 - B112-10-B: Stale revision fails and creates no second correction or financial event.
+
+
+## Versioned extraction correction and review handoff
+
+### Ownership
+
+This file owns original and corrected observations and their immutable source links.
+
+### Does not own
+
+This file does not own authorizing Accounting, posting, or substituting extraction for evidence.
+
+### Invariants
+
+Legacy submit_correction stores a correction then marks user_corrected; organize_capture reads draft suggestions and accepts a linked ID. Qualified correction preserves original observation, source span and exact prior revision. A changed amount invalidates old approval; keep reviewed proposal separate from owner posting and recover a lost owner result by original operation.
+
+### Integration
+
+~~~text
+Capture source edition and authorized correction
+   ↓
+Versioned extraction correction and review handoff
+   ↓
+Review draft and subsequent Accounting acceptance
+~~~
+
+### Scalability
+
+Page observations with frozen source and Unicode/span coordinate basis; incomplete evidence stays draft.
+
+### Determinism
+
+Pin capture/evidence revision and author decision, and preserve exact original amount rather than replacing it.
+
+### Resource safety
+
+Recheck current access to report snippets or attachments, keep unnecessary source content out of logs.
+
+### Errors
+
+EvidenceRevisionChanged, CorrectionLinkMissing, OwnerReceiptUnverified.
+
+### Serialization
+
+Capture/span/version and correction IDs, exact amount/currency, original operation and separately qualified owner link.
+
+### Testing
+
+**Proposed; NotRun.** Correct USD 150 to USD 105. Prior USD 150 observation and approval remain historical; new review yields draft and cannot reuse old authorization to post.

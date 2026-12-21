@@ -37,3 +37,52 @@ Renaming assigned account preserves selection while foreign duplicate never reso
 
 - B110-19-A: Same name in different Book cannot satisfy recovery mapping.
 - B110-19-B: Changed title and same stable ID remains eligible if kind/purpose match.
+
+
+## Eligible posting account selection at verified chart revision
+
+### Ownership
+
+This file owns consumer-independent scoped selection result by role and approved account kind.
+
+### Does not own
+
+This file does not own COA taxonomy policy, party access grants or automatic ledger posting.
+
+### Invariants
+
+Legacy account_for_purpose uses first role match and roleless name fallback; keep compatibility. Qualified selection requires unique approved active candidate at pinned chart revision with exact role and permitted kind. An explicit named account still must pass qualified eligibility. Archived accounts remain historical but not selectable. Incomplete candidate set cannot prove uniqueness.
+
+### Integration
+
+~~~text
+Approved purpose and complete scoped chart projection
+   ↓
+Eligible posting account selection at verified chart revision
+   ↓
+Accounting posting intent construction
+~~~
+
+### Scalability
+
+Scan eligible accounts at one cut with stable continuation; no first-page role fallback.
+
+### Determinism
+
+Freeze role mapping and chart revision, with explicit approved disambiguation when applicable.
+
+### Resource safety
+
+Require scope and read authority, never expose other Books' chart identities in errors.
+
+### Errors
+
+AmbiguousAccountPurpose, ArchivedAccount, CoverageIncomplete.
+
+### Serialization
+
+Chart/role revisions, scoped account ID and eligibility disposition.
+
+### Testing
+
+**Proposed; NotRun.** Two active same-role accounts produce ambiguity despite iteration order; an archived explicit account is visible historically but not selected.

@@ -18,3 +18,66 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Fake backend test succeeds but cannot qualify reconciliation after actual connection loss.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns adapter evidence matrix.
+
+# Does not own
+
+This file does not own business authorization or accounting meaning.
+
+# Invariants
+
+Observed pinned source `rust/crates/adapters/database/src/fake.rs:14` (`pub struct FakeGraph {`): The adapter includes a FakeGraph implementation as a distinct test-only graph representation.
+
+Revision 44 source observation at 2187ba166dcc (blob de3edbf6bc8fe7114fa4c676e338bc7d89ca10f4): A separate formal spec governs backend conformance.
+Proposed protected behavior: Classify each backend/case as Pass, Failed, Blocked or NotRun with build and profile references.
+
+Reconciliation rule: Record the exact backend and fixture class for each conformance result; fake graph success cannot qualify actual provider behavior.
+
+# Integration
+
+```text
+authorized storage operation or qualification input
+   ↓
+adapter evidence matrix
+   ↓
+scoped evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible records or revisions; apply explicit bounded work and storage budgets.
+
+# Determinism
+
+Pin snapshot, schema and evidence revision and canonical ordering.
+
+# Resource safety
+
+Use bounded Safe Rust; drop locks before external I/O.
+
+# Errors
+
+Distinguish refused, incomplete, unsupported, stale and unknown committed outcome.
+
+# Serialization
+
+Encode scoped stable identity, stage and schema revision, source cut and receipt separately. Never substitute a default value for missing evidence.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Run only a mock FakeGraph fixture and leave the actual provider fixture unrun; result table marks fake observed and actual provider NotRun.
+
+Proposed acceptance IDs SR02, SR03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

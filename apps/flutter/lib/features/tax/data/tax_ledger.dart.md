@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Movement display preserves owner record type and exact amount; payment reversal may not be treated as another successful payment.
+
+## Proposed acceptance (NotRun)
+
+Decode equal-amount paid and returned records with distinct IDs; assert moved amount matches but labels and durable origin remain distinct.

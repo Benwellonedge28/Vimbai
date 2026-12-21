@@ -25,3 +25,52 @@ If a durable effect may already exist, resolve its original operation and author
 A registered custom descriptor resolves; unknown legacy type is not mapped to Personal.
 
 **Evidence required:** exact input revisions and build/profile, observed disposition, and before/after state at the named owner or expected no-dispatch boundary. Mark Passed only on matching executed evidence.
+
+
+## Six independent launch-profile identities
+
+### Ownership
+
+This file owns profile resolution for Personal, Household, Community, Hustle, Sole Trader and Company.
+
+### Does not own
+
+This file does not own legal entity determination, member grants or paid entitlement.
+
+### Invariants
+
+Create versioned canonical IDs for all six profiles. Preserve legacy Group and Nonprofit records with original identities. Legacy Business without source evidence stays unresolved, not Company or Sole Trader by default. Hustle retains distinct obligations and intended workflows but does not create a new ledger.
+
+### Integration
+
+~~~text
+Legacy Book and versioned profile catalogue
+   ↓
+Six independent launch-profile identities
+   ↓
+Books chooser and provisioning
+~~~
+
+### Scalability
+
+Profile extensions may be registered without changing the meaning of existing IDs or their position in a list.
+
+### Determinism
+
+Resolve by stable ID and evidence edition, never name or menu order.
+
+### Resource safety
+
+Preserve isolated unresolved records, reject unsupported migration without deleting history.
+
+### Errors
+
+ProfileUnknown, AliasAmbiguous, UnsupportedEdition.
+
+### Serialization
+
+Book ID, current and original profile IDs, evidence and catalogue revision.
+
+### Testing
+
+**Proposed; NotRun.** Create one fixture for each launch profile, preserve Group and Nonprofit history, and leave an ambiguous Business record unresolved.

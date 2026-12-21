@@ -27,3 +27,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../review
 
 - B103-02-A: Pinned JPY target scale 0 rounds exact conversion 2.5 to 2 and 3.5 to 4.
 - B103-02-B: Unknown ZZZ is rejected before display-scale default can take effect; no qualified result.
+
+
+## Currency edition and quantization boundaries
+
+### Ownership
+
+This file owns currency-code validation and explicit rounding/identity semantics.
+
+### Does not own
+
+This file does not own market-rate authority, payable recognition or policy selection.
+
+### Invariants
+
+Legacy decimal_places uses two when unknown and converted rounds on change of currency. Qualified code first resolves an admitted code and table edition; minor unit display never implies only that representation may be stored. Apply quantization only under declared caller policy and retain residual separately; same currency is identity, not a reason to quantize.
+
+### Integration
+
+~~~text
+Qualified currency pair and explicit output basis
+   ↓
+Currency edition and quantization boundaries
+   ↓
+Money formatting and calculations consumers
+~~~
+
+### Scalability
+
+Resolve table entries without accepting arbitrary display labels as identities; allow arbitrary exact value within configured numeric budget.
+
+### Determinism
+
+Pin code/table edition, source and target and rounding rule; exact same-currency amount remains unchanged.
+
+### Resource safety
+
+Use checked validation for unknown codes and no implicit conversion through float.
+
+### Errors
+
+CurrencyUnknown, RoundingPolicyMissing, RateDirectionMismatch.
+
+### Serialization
+
+Currency codes and table version, exact input and output amounts and declared residual units.
+
+### Testing
+
+**Proposed; NotRun.** Unknown code cannot inherit two decimals in qualified path. Same-currency 1.005 is unchanged until an explicit display rounding request.

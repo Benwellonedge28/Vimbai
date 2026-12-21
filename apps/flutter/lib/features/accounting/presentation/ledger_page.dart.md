@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+The pinned _fetchLedgerBalance sends the selected account number and uses mounted as its async guard. The upgraded view must also bind each response to the selected account, Book and monotonically current request generation. An obsolete completion, failure or finally block cannot replace the accepted view or clear a newer load indicator.
+
+## Proposed acceptance (NotRun)
+
+Start a test ledger read for B1 account 1000, then request B1 account 2000. Complete 1000 first; assert the 2000 spinner stays active and no 1000 amount is rendered under 2000. Complete 2000 and then a stale same-account response from B2; assert only the B1/2000 receipt and exact balance remain visible.

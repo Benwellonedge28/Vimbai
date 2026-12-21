@@ -18,3 +18,62 @@ Treasury T1: one exact scoped cash observation and one named dated scenario at t
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns terms and amortization plan.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob c128cb41eda9fd913553c5f6108a7edd7e7557a4): The design contains a specific debt management document.
+Proposed qualified behavior: Pin contractual cash-flow terms, rate/reset revision, day-count and cut; actual principal movement requires independently evidenced application.
+
+Observed pinned source `rust/crates/domains/treasury/src/debt_management.rs:58` (`pub fn list_loans<G: Graph + ?Sized>(`): Debt management provides loan listing separately from schedule computation and summary.
+
+Reconciliation rule: Keep source loan identifier and revision distinct from an illustrative schedule result; the result does not prove a settlement.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+terms and amortization plan
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic loan L has schedule draft S and no settlement observation; list retains L and S independently and no payment is confirmed.
+
+Proposed acceptance IDs LQX07, LQX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

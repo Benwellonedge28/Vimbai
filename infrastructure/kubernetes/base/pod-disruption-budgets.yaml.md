@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-26-A: Selector matches no active workload: no availability claim.
 - B108-26-B: One ready replica and required minimum two stops qualified drain readiness.
+
+
+## Implementation upgrade
+
+Disruption budget target and observed selectable healthy replica count are independent.
+
+## Proposed acceptance (NotRun)
+
+Use inert selector fixture with exactly two eligible and minAvailable two; voluntary removal of one is blocked in the fixture and leaves unrelated selector unchanged.

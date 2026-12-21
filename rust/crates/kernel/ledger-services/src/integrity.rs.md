@@ -55,3 +55,52 @@ Run unequal within-tolerance diagnostic next to exact validation refusal; no pos
 
 - B110-15-A: Expected A,B and found A,C yields missing B and unexpected C.
 - B110-15-B: Matching digest from another Book never qualifies current recovery.
+
+
+## Ledger completeness compares exact source linkage
+
+### Ownership
+
+This file owns interpretation of expected versus observed qualified posting coverage.
+
+### Does not own
+
+This file does not own cryptographic proofs, authorization issuance or financial correction.
+
+### Invariants
+
+Legacy check_completeness compares provided counts. Qualified completeness checks the same Book and cut using exact expected/observed original identities and posting links; report mismatched, missing and extra separately. Equal counts and balanced aggregate do not prove full coverage. Preserve legacy count check explicitly as a statistic.
+
+### Integration
+
+~~~text
+Scoped expected receipt manifest and durable observed identities
+   ↓
+Ledger completeness compares exact source linkage
+   ↓
+Reconciliation and report qualification
+~~~
+
+### Scalability
+
+Compare large sets by bounded deterministic streams; exhausted/paused inputs leave incomplete evidence.
+
+### Determinism
+
+Pin predicate, scope and ledger cut before comparing; equality of totals is never a fallback.
+
+### Resource safety
+
+Restrict source refs to authorized callers; do not mutate entries to make a match.
+
+### Errors
+
+IdentityLinkMismatch, CoverageIncomplete, CutMismatch.
+
+### Serialization
+
+Manifest/cut IDs, expected/actual counts, missing/extra classes and exact qualified status.
+
+### Testing
+
+**Proposed; NotRun.** Two balanced books report the same row count, but one contains an unexpected entry instead of a required one. Qualified completeness fails.

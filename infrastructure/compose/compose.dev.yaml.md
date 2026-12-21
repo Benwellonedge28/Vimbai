@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-05-A: Write an admitted synthetic fixture in engine, cold restart and verify engine data.
 - B108-05-B: Identical mount path in sync does not expose engine's row when using separate local volumes.
+
+
+## Implementation upgrade
+
+Developer volume overrides are profile-local and do not establish a fresh durable target.
+
+## Proposed acceptance (NotRun)
+
+Merge inert development and base inputs; compare service mounts and volume identities, asserting unchanged base output and no runtime start.

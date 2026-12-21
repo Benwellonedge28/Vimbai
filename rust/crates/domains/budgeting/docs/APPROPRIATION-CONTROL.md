@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Pinned transact writes a transaction record before updating capacity and decrements commitment on spend without a qualified prior hold. Keep legacy responses explicit; a protected transition must atomically write receipt plus capacity only against sufficient committed amount and exact approved purpose.
+
+## Proposed acceptance (NotRun)
+
+On USD30 committed, demand USD31 spend and assert neither transaction nor balance changes. Cause a storage interrupt during separate valid USD20 spend and recover one atomic outcome by original operation; no orphan journal or negative commitment.

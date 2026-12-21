@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-13-A: Authorized empty list shows onboarding
 - B107-13-B: Fetch failure shows unavailable, not no Books
+
+
+## Implementation upgrade
+
+The empty onboarding view must reflect a completed complete Books-list result; optional adjacent read failures do not become authority to state that the user has no Books.
+
+## Proposed acceptance (NotRun)
+
+An authoritative successful complete result with zero Books shows the create action once and pressing it invokes the existing wizard callback. A failed, interrupted or stale empty result must not render this onboarding text.

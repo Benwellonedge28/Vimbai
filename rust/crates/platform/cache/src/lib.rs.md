@@ -19,3 +19,52 @@ CacheUnavailable continues only through qualified authoritative path. Distinguis
 ## Acceptance fixture TRUST8-130-A1
 
 Same authorized read with cache on/off gives same scope and resulting view. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Cache crate composition and reporting compatibility
+
+### Ownership
+
+This file owns Preserve the existing cache module entry point and distinct observational count model.
+
+### Does not own
+
+This file does not own Owner data lifecycle, operator settings, storage truth or service access decisions.
+
+### Invariants
+
+The checked crate root exports cache. Proposed: cache-on and cache-off reads must return equivalent scoped source facts; disabled, stale, missing and verified zero remain distinct.
+
+### Integration
+
+~~~text
+Scoped read and source snapshot references
+   ↓
+Cache crate composition and reporting compatibility
+   ↓
+Cache-aware consumer inspecting informational results
+~~~
+
+### Scalability
+
+Batch by scope, with stable bounded coverage records and configurable limits.
+
+### Determinism
+
+Use an injected cutoff and stable original source edition; never derive freshness from process restart.
+
+### Resource safety
+
+Bound page allocations and release cursors/permits promptly on cancellation; no long-held prerequisite lock.
+
+### Errors
+
+Distinguish source unavailable, stale cache, and incomplete coverage from a verified empty source.
+
+### Serialization
+
+Keep module name unchanged; encode coverage and source version as independent fields in any new projection.
+
+### Testing
+
+**Proposed; NotRun.** Compare one authorized source read with cache enabled and disabled under the same edition, then disable the source independently: unknown is not zero.

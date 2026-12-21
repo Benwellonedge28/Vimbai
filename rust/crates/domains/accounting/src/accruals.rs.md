@@ -75,3 +75,113 @@ Renamed schedule cannot reaccrue already covered interval. Record build/profile,
 
 - B114-01-A: P1 estimate90 then P2 reversal90 and separately posted bill100 produces P2 incremental expense10 and AP100.
 - B114-01-B: Lost reply after reversal returns original receipt, not a second reversal and no changed prior close.
+
+
+## Estimate reversal matched to a later qualified bill
+
+### Ownership
+
+This file owns recognition of a linked accrual adjustment and explained variance.
+
+### Does not own
+
+This file does not own accepting supplier bill evidence, transferring funds or issuing Ledger Core receipts.
+
+### Invariants
+
+Retain the existing reversal recovery surface. Bind protected reversal to the original accrual receipt and later approved supplier bill basis, not equal amount or period text. Preserve the original amount and show the variance separately; recognition of the bill and reversal must be independent verified effects. Do not reopen a closed period silently.
+
+### Integration
+
+~~~text
+Accrual receipt and authorised later bill link
+   ↓
+Estimate reversal matched to a later qualified bill
+   ↓
+Accounting balances and Ledger Services submission
+~~~
+
+### Scalability
+
+Reconcile the approved portion per source and period with bounded exact reads, not a recent-page search.
+
+### Determinism
+
+Pin exact accrual/bill relationship, policy revision, original reversal identity and reporting cut.
+
+### Resource safety
+
+A lost reply requires original receipt verification; do not reissue a reversal or mutate refreshed historical results.
+
+### Errors
+
+AccrualLinkMismatch, ReversalUnresolved, ClosedPeriodRequiresDecision.
+
+### Serialization
+
+Accrual/bill/reversal IDs, exact signed variance and disposition, period and evidence refs.
+
+### Testing
+
+**Proposed; NotRun.** USD 100 accrued and USD 120 bill: preserve both sources, one USD 100 reversal and USD 20 variance; lost reply cannot duplicate reversal.
+
+
+---
+
+## Candidate 112: planned canonical flat-root migration design
+
+# Ownership
+
+This file owns the proposed Accounting contract for `src/accruals/mod.rs`, listed in the [pinned design](../ACCOUNTING-DESIGN.md). Route accrual, deferral, prepayment and reversal commands by obligation identity; a future directory root must replace the flat module without adding a second compiled root.
+
+No implementation file exists at the verified revision. [accruals.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/accounting/src/accruals.rs): Record-accrual uses an ACR reference built from period and expense account; the atomic receipt route returns through the posting receipt, while the compatibility route writes the journal before its subsidiary record.
+
+Future planned module rust/crates/domains/accounting/src/accruals/mod.rs represented here in existing flat source companion; no parallel root or runtime migration. [Pinned master](../ACCOUNTING-DESIGN.md) line 914.
+
+# Does not own
+
+This file does not own source-domain facts, exact-money types (Common), arithmetic primitives (Calculations), authoritative posting or receipts (Ledger Core and Ledger Services), transport, tenant permissions or database durability.
+
+# Invariants
+
+Accept the authorized Book scope and a versioned command or query carrying the applicable subset of `ObligationId, ServiceWindow, EstimateRevision, Money, MatchId`. Route accrual, deferral, prepayment and reversal commands by obligation identity; a future directory root must replace the flat module without adding a second compiled root. Exhibit the source cut and policy revision in the result. For journal-producing behavior, return a typed intent or the verified original outcome; projection-only behavior produces no financial mutation. Preserve the flat module and existing routes until parity is demonstrated. At cutover, only one Rust module root implements each path family.
+
+Reconciliation rule: The planned composition facade retains obligation identity, estimate revision and separate observed receipt and recognition metadata, without changing active flat source. Exact direct child designs: `accrued_expenses/mod.rs.md`, `accrued_income/mod.rs.md`, `deferred_income/mod.rs.md`, `lifecycle/mod.rs.md`, `measurement.rs.md`, `prepayments/mod.rs.md`, `recognition.rs.md`, `schedules.rs.md`.
+
+# Integration
+
+```text
+Qualified incurred-cost and performance evidence
+   ↓
+Accounting accruals/mod
+   ↓
+Accounting journal intent or accrual read view
+```
+
+Bind Book scope, operation or query key and source revision before eligibility checks. Only Ledger Services may supply durable posting confirmation; absence keeps the state unresolved.
+
+# Scalability
+
+No semantic limit is imposed on the number of Books, source records or evidence revisions. Process ordered pages at a fixed cut; if the configured work budget is exhausted return a continuation, never a final partial result.
+
+# Determinism
+
+For `accruals/mod`, identical scope, applicable typed inputs, source cut and policy produce identical decisions. Use effective-date order with stable source ID as tie-break where policy permits; unresolved ambiguity is a conflict. Do not use wall-clock or delivery order as policy.
+
+# Resource safety
+
+Use safe Rust. Bound queued work and per-page allocations by configured budgets and make cancellation resumable at the last completed boundary. If interruption follows submission, reconcile the original outcome before retrying.
+
+# Errors
+
+Keep these domain conditions distinguishable: Missing service evidence; unrelated actual bill; unknown original posting. Reject invalid input and scope mismatch without any side effect. Mark conflicts non-retryable until revision resolution, and preserve the original operation ID on uncertain outcomes.
+
+# Serialization
+
+For persisted own-state and interoperable results use an explicitly versioned schema for the applicable fields `ObligationId, ServiceWindow, EstimateRevision, Money, MatchId`. Encode exact amounts using Common representations, preserve unit identity and the distinction between zero, absent and unsupported; never downcast to binary floating point or change legacy wire fields in place.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): A synthetic accrual estimate E1 and observed receipt R1 reference the same obligation independently; assert named child set and no newly inferred journal or replacement of prior result.
+
+Use the [ACC104-01 acceptance case](../ACCOUNTING-CUTOVER-ACCEPTANCE-104.md#acc104-01) for the end-to-end boundary. Add module-level checks for this specific rule: Route accrual, deferral, prepayment and reversal commands by obligation identity; a future directory root must replace the flat module without adding a second compiled root. Include at least one negative case from Errors; compare causal IDs and effects, not only totals. New contract tests are NotRun; existing test results cover the unchanged source only.

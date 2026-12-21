@@ -27,3 +27,52 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../rev
 
 - B103-08-A: Exact 1 × 1.005 at scale 2 returns 1.00 HalfEven and 1.01 HalfAwayFromZero under respective qualified methods.
 - B103-08-B: Legacy choice field with a half-even label but half-up execution cannot be certified under HalfEven.
+
+
+## Fx rates compatibility and qualified results
+
+### Ownership
+
+This file owns the source-backed compatibility requirements and scoped output semantics of fx rates. The pinned source anchor is `rust/crates/calculations/treasury_fx/src/fx_rates.rs`, line 8. Preserve its existing compatibility behavior.
+
+### Does not own
+
+This file does not own other owner state, an external provider operation, Accounting approval, or execution of an investment, purchase, settlement, posting, or filing.
+
+### Invariants
+
+Preserve legacy observations as distinct compatibility behavior. get_rate chooses direct then inverse then USD cross; convert applies target half-up compatibility; triangulate compares direct and rounded two legs. A synthetic fallback or incomplete basis must be identifiable and cannot become a qualified externally owned effect.
+
+### Integration
+
+~~~text
+Typed synthetic cases with explicit effective cutoff and evidence version
+   ↓
+Fx rates compatibility and qualified results
+   ↓
+Scoped fx rates compatibility harness and independently qualified result reader
+~~~
+
+### Scalability
+
+No semantic limit is imposed on valid inputs. Process exact values according to an explicit work budget; surface incomplete scope without hiding rows.
+
+### Determinism
+
+Use versioned input, exact units, deterministic ordering and an explicit legacy-versus-qualified policy. Use the caller-supplied cutoff and preserve exact decimals.
+
+### Resource safety
+
+Use safe Rust and bounded memory. Run only synthetic compatibility fixtures; do not dispatch external orders or modify independently owned records.
+
+### Errors
+
+Keep absent basis, unsupported unit, qualified exact zero and source unavailability distinct; retain the original compatibility outcome.
+
+### Serialization
+
+Keep the existing supported wire shape; qualify scope, owner provenance and exact units independently from the legacy projection.
+
+### Testing
+
+**Proposed; NotRun.** Pin this synthetic compatibility case: Direct/inverse/cross and no-pair fixtures, target scale and two-leg rounding difference. Compare the qualified projection without applying an external effect; preserve any legacy fallback as explicitly unqualified.

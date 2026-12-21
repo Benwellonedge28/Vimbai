@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Open balances and debtor coverage
+
+### Ownership
+
+This file owns Present listed owing and due-date hints without inferring that all eligible invoices were included.
+
+### Does not own
+
+This file does not own Do not transfer funds, contact debtors, or change invoice balances or source calls.
+
+### Invariants
+
+The view has an owing.isEmpty path; an empty debtor projection is not proof of zero outstanding before full comparable collection. Keep absent earliest due date distinct from not-yet-due.
+
+### Integration
+
+~~~text
+Synthetic scoped debtor summary and coverage at a fixed cut
+   ↓
+Open balances and debtor coverage
+   ↓
+Flutter debtor list and accessible summary
+~~~
+
+### Scalability
+
+Display a bounded page with explicit incomplete indication and preserve already qualified rows.
+
+### Determinism
+
+Use stable customer references and fixed Book/date cut; an unpopulated due date stays missing.
+
+### Resource safety
+
+Reuse exact amounts; do not fetch or expose protected details to make a heading look complete.
+
+### Errors
+
+Use pending/no result for missing scope or report, and explicit empty for verified absence only.
+
+### Serialization
+
+Keep existing invoice count, earliest due and exact amount fields with separate qualification state.
+
+### Testing
+
+**Proposed; NotRun.** Compare an empty incomplete summary with verified empty and one row whose date is unknown; three outcomes remain distinguishable.

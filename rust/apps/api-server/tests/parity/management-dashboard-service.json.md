@@ -11,3 +11,86 @@ The file identity and existing path are verified from the pinned Git tree; the a
 **Acceptance (NotRun):** Select the qualified and failed/unavailable case in the assigned profile. Before marking this file ready, record the precise callable/command, required input, unchanged legacy output, and independently observed effect or no-effect.
 
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
+
+
+# Ownership
+
+This file owns verification fixture and assertions in [`rust/apps/api-server/tests/parity/management-dashboard-service.json`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/parity/management-dashboard-service.json). Start at the pinned review anchor **first non-blank line; semantic anchor review needed**, line 1; an anchor is not a verified runtime effect.
+
+# Does not own
+
+This file does not own production behavior, rollout authorization, or a guarantee beyond its exercised fixture.
+
+# Invariants
+
+Separate accepted input, owner result and projected status; keep existing reader/adapter compatibility. File-specific preservation: Preserve route/status behavior and exact payload; verify direct/proxy equivalence and independent owner receipt.
+
+Observed pinned source (line 5, `"period_end": "2026-03-31"`): Fixture requests a dashboard with a March 31 period end.
+
+Reconciliation rule: Display measurement period separately from dashboard generation date; missing metric values must remain unknown.
+
+# Integration
+
+```text
+provider input or owner evidence
+   ↓
+rust/apps/api-server/tests/parity/management-dashboard-service.json
+   ↓
+qualified view or downstream adapter
+```
+
+# Scalability
+
+No semantic limit is imposed on provider result size or supported workload cardinality by this design. Existing limits remain visible compatibility behavior; meter window, output, and retry work explicitly and report a capacity or incomplete outcome.
+
+# Determinism
+
+Canonicalize fixture ordering and clock inputs; concurrent assertions must not depend on scheduling order.
+
+# Resource safety
+
+Bound fixture construction, isolation and expected owner readback; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+# Errors
+
+Distinguish unavailable provider, unsupported shape, incomplete data and an explicit refusal.
+
+# Serialization
+
+Use test-only data and deterministic fixture encoding; do not change production serialization.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Given period ending 31 March and generation on 1 April, show both dates and unknown metric as unknown, not zero.
+
+A missing fixture is NotRun or Blocked, never a passing test. Compare unchanged legacy output with an unavailable provider or incomplete cut; verify no false success. New or proposed checks are NotRun unless qualifying results are identified below.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+
+---
+
+## F0539 · rust/apps/api-server/tests/parity/management-dashboard-service.json
+
+[Pinned source](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/parity/management-dashboard-service.json) · [Owning companion](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/parity/management-dashboard-service.json.md)
+
+Source Git blob: eaa24a2fc5ce6c843776592c779194f26e15e35d. Companion SHA-256: 4c11ed214259e471d162465d6287a3540b842c22876996a5a6dff4b6946115bf.
+
+[Build context](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/Cargo.toml): vimbai_api. Review type: test. Static source verified; runtime NotRun.
+
+### Review anchors
+
+- [first non-blank line; semantic anchor review needed, L1](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/parity/management-dashboard-service.json#L1)
+
+### Implementation boundary
+
+**Preserve:** Preserve route/status behavior and exact payload; verify direct/proxy equivalence and independent owner receipt.
+
+**View and provider compatibility:** Treat the descriptor/alias as a view or routing hint, not authority. Exercise unchanged legacy route, hidden unsupported action, current authorized scope and wrong-profile denial.
+
+**Evidence required:** Freeze the observed or intended assertion, fixture seed, candidate and target profile. Compare both the baseline and changed results; an expected refusal requires a no-effect owner check when applicable.
+
+[Shared Books contract](../../../../crates/platform/books/BOOKS-DESIGN.md) · [Verification and blocker rule](../../../../../.github/workflows/WORKFLOWS-DESIGN.md). Do not replace the repository companion with this card.

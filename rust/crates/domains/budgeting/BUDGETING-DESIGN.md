@@ -3842,3 +3842,163 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 065 implementation handoff reconciliation.** Restricted capacity, reservations, budget approval and qualified incurred use remain separate, even when numerical totals agree. See [operation contracts](../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 056 implementation handoff reconciliation.** Separate the existing appropriation compatibility surface from a gated project encumbrance profile; advisory check is not serialized budget admission. See [operation contracts](../../../../review/BATCH-056-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-056-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+
+---
+
+## Candidate 102: source-anchored implementation readiness
+
+# Ownership
+
+This file owns approved budget revisions, commitments and planning evidence.
+
+# Does not own
+
+This file does not own financial posting, procurement, money movement, or source actuals.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/budgeting/src/budget_register.rs:198` (`pub fn list_budgets<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {`): Budgeting exposes a scoped budget collection independently from variance operations and forecast records.
+
+Revision 70 source evidence: Pinned source rust/crates/domains/budgeting/BUDGETING-DESIGN.md (blob 22ee64f2ec6dda5d2d27c3ce2f20ac00dae50c5b): The design prescribes mutually exclusive balances and concurrency protection; the pinned Budgeting crate has a legacy appropriation implementation.
+
+Required behavior: Introduce a qualified control capability without replacing the existing endpoint or actuals reporting shape. Test against concurrent claims and retained historic versions.
+
+Revision 55 source observation at 2187ba166dcc (blob 22ee64f2ec6dda5d2d27c3ce2f20ac00dae50c5b): The owner design separates commitments, expenditure controls and actual integration.
+
+Proposed qualified behavior: Use an immutable approved baseline, version-fenced reservations and separately attested actuals; Budgeting must never authorize payment or write ledger entries.
+
+Revision 37 source observation at 2187ba166dcc (blob 22ee64f2ec6dda5d2d27c3ce2f20ac00dae50c5b): Budgeting contains an internal budget register and appropriation-control services, not verified statutory enactment.
+
+Proposed protected behavior: Keep forecast, budget and signed appropriation separate. Execute reservations under an enacted instrument and the effective allotment, not budget check or cash on hand.
+
+Revision 26 source observation at 2187ba166dcc (blob 22ee64f2ec6dda5d2d27c3ce2f20ac00dae50c5b): The existing design spans draft and monitoring capabilities; published code still has placeholder forecasts and user-entered actuals.
+Proposed protected behavior: Define append-only approved plans, separately authorized budget reservations, consumption, release and carry-forward, and owner-backed actual cuts. Budgeting may authorize capacity only; it does not approve procurement, send funds or post journals. Scenario outputs remain isolated from all authority lanes.
+
+Reconciliation rule: Preserve budget identity, approved edition and observed data cut independently of calculation results and display label; listing does not imply spending authority.
+
+# Integration
+
+```text
+authorized budget facts, exact amounts and owner evidence
+   ↓
+scoped budgeting owner
+   ↓
+authorized plan and report consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on approved item counts or amount precision. Bound working sets by explicit per-scope policy.
+
+# Determinism
+
+Freeze input and policy versions; order equivalent effects by stable ID.
+
+# Resource safety
+
+Use Safe Rust with bounded native concurrency; release provisional resources on failure.
+
+# Errors
+
+Distinguish refused, incomplete, conflicting and unknown outcomes.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+Protected representation: Retain source and destination controlled slice keys, version and amount for each authorized amendment.
+
+Persist legal and Book scope, fiscal period, currency, approved plan revision, exact amounts, and immutable source receipts.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Provide synthetic budget B1 draft and B2 approved with identical title and amount; list both revisions, approval evidence distinct and no expenditure effect.
+
+Proposed acceptance IDs BPX01, BPX02, BPX03, BPX04 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs PF01, PF03, PF04, PF07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs BF01, BF02, BF03, BF04, BF05 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+PF70-02 (NotRun): A USD100 authority gets two concurrent valid USD70 and USD50 reservations. Expected: No more than USD100 is reserved. After the first reservation is committed or released the same demand is counted once. PF70-03 (NotRun): USD30 of a USD70 open commitment becomes verified budget-basis expenditure. Expected: Keep USD40 outstanding commitment plus USD30 actual, with no double deduction; accounting recognition remains qualified separately. PF70-12 (NotRun): A forecast predicts expense while authoritative ledger coverage is absent, then actual exact zero arrives. Expected: Forecast remains hypothetical, missing actual is not estimated or zero, and verified zero gets its own source and cut.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+## Revision 26: approved plan, budget movements and actual evidence
+
+1. Freeze each plan against Book, period calendar, currency, category/account
+   mapping revision, approved line values and current authority. Approval
+   captures immutable plan digest and scope; a replacement plan links its
+   predecessor and explicitly carries outstanding reservations. It cannot
+   silently clear or duplicate reservations or change posted history.
+2. Use one operation key per scoped reservation, spend application, release
+   or refund, and an expected budget balance revision. Match command
+   fingerprints on replay. Reconstruct a missing summary from verified
+   movements; never infer no commit from a missing projection or timeout.
+3. In one durable boundary validate the positive typed amount and policy
+   eligibility, compare available capacity and the original commitment
+   remainder, then append exact movement and updated balance receipt.
+   Define available = approved - outstanding commitments - recognized spend.
+   Spending from a commitment reduces its unused part and records spend;
+   release only affects the unused commitment. Approved refund or reversal
+   reduces eligible spend, without silently reissuing a commitment.
+   Reject stale revision, duplicate source effect or unsupported atomicity.
+4. A capacity reservation is not acceptance, a supplier liability, a bank
+   payment or a journal. Forecast scenarios can project metrics, not change
+   approved authority. Verified actuals require independent owner cut
+   and appropriate account/currency/basis mappings, with explicit coverage
+   by period. Keep editable manual actuals in their own source class.
+5. Before promoting a report verify its approved plan version, actual cut,
+   complete expected accounts and currency, recurrence assumptions, and signs.
+   Missing coverage cannot become zero, favorable variance or healthy
+   liquidity. Calculate percentage only with a suitable nonzero denominator
+   and keep displayed rounding separate. Historical reports remain immutable;
+   changes create a superseding edition with named evidence.
+
+
+## Revision 55 qualified budget, forecast and variance handoff
+
+The new path is proposed, not a status upgrade of the legacy service. Retain compatibility defaults such as the old master-budget 95% stand-in for a missing actual on the legacy display path only. Keep public legacy shapes unchanged and do not map those values to recognized actuals.
+
+### Required typed boundaries
+
+- PlanRevision: tenant, Book, plan ID, predecessor, revision, fiscal calendar/version and immutable approved content digest. Each line carries purpose, currency/unit, exact approved amount and valid interval. Drafts never modify active headroom.
+- BudgetCommand: original scoped operation ID, canonical request digest, expected active revision, command kind (reserve, consume, release or transfer) and exact signed/currency amounts. Consume names a parent reservation and unique independent owner evidence; transfer names both line IDs and a single policy-admitted amount.
+- BudgetReceipt: scope, operation ID, committed plan/balance revision, input digest, amount, previous/new revision and authoritative transaction receipt. It proves only Budgeting state. There are no payment or ledger writes here.
+- ActualObservation: source owner and ID, exact amount/currency, source revision, accounting period, recorded cut and evidence class (for example posted ledger versus external settlement). Source ownership validates evidence; Budgeting only projects it.
+- ForecastEdition: calendar and ordered dated buckets, baseline revision, actuals cut, scenario parent/driver revisions, method version and exact values or declared approximations. Forecast, actual, missing, stale and projected fallback have distinct serialization states. Never overwrite published editions.
+- VarianceObservation: comparable baseline and actual IDs, actual minus plan, optional signed ratio if the denominator is nonzero, direction-specific favorability, precision metadata and coverage. Explanation is separate. A proposed journal is not recognized correction.
+
+### Mutation protocol
+
+Authorize tenant, Book and purpose before lookups. Validate exact units, nonnegative command magnitudes and scope before opening a transaction. Compare active revision, authority epoch and expected balances within the storage write fence; count held and consumed in available headroom without counting the same dollars twice. For normal reserve and release, never create negative held amounts. Consume allocates verified actuals once and never exceeds the eligible reservation remainder. Preserve prior actuals on release. For transfer, validate both active line revisions and common unit/currency, lock in stable ID order or use equivalent atomic compare-and-swap, and commit both sides with one receipt. Reject insufficient headroom or stale authorization without a partial effect. Concurrent reservations for USD 70 under a USD 100 cap yield one success. After a lost response, look up the original scoped ID and digest; matching retries return the original receipt, different payloads conflict, and unknown is not an abort. Keep a durable recovery path; don't retry with a new ID.
+
+### Comparison and migration
+
+Do not compare amounts or quantities across currencies, calendar definitions, description-only aliases or source periods until explicitly mapped with an effective conversion policy. Keep original amounts, versioned conversions and rounding residuals. Page using a continuation tied to cut and authorization epoch, and require independent source coverage before releasing qualified aggregates. The expected total never proves page completeness. Migrate by one-to-one revision and commitment mappings, then reconcile exact amounts and independent receipts. Any unmapped historical authority or active commitment blocks cutover for that scope. Preserve source writer until the activation barrier commits.
+
+Use native Safe Rust concurrency, checked arithmetic and configured resource budgets. Don't wait on a network read while holding a mutation lock. The BPX cases remain **NotRun** until exact implementation build, backend and owner evidence are observed.
+
+
+### Revision 70: Fiscal control evidence
+
+Pinned source rust/crates/domains/budgeting/BUDGETING-DESIGN.md (blob 22ee64f2ec6dda5d2d27c3ce2f20ac00dae50c5b): The design prescribes mutually exclusive balances and concurrency protection; the pinned Budgeting crate has a legacy appropriation implementation.
+
+Proposed: Introduce a qualified control capability without replacing the existing endpoint or actuals reporting shape. Test against concurrent claims and retained historic versions.
+
+Acceptance: PF70-02 (NotRun): A USD100 authority gets two concurrent valid USD70 and USD50 reservations. Expected: No more than USD100 is reserved. After the first reservation is committed or released the same demand is counted once. PF70-03 (NotRun): USD30 of a USD70 open commitment becomes verified budget-basis expenditure. Expected: Keep USD40 outstanding commitment plus USD30 actual, with no double deduction; accounting recognition remains qualified separately. PF70-12 (NotRun): A forecast predicts expense while authoritative ledger coverage is absent, then actual exact zero arrives. Expected: Forecast remains hypothetical, missing actual is not estimated or zero, and verified zero gets its own source and cut.
+
+### Revision 70: Atomic public budget controls and recovery
+
+Use one scoped logical demand identity bound to versioned `(tenant, book, appropriation, currency, fiscal_period, purpose, Money, operation_id, immutable_digest)`. Compute capacity on mutually exclusive state: authorised amount minus open reservations minus outstanding commitments minus owner-verified budget-basis actuals. A USD70 open commitment partly liquidated by USD30 becomes USD40 outstanding and USD30 actual, not USD70 outstanding plus USD30 actual. Expiry or release applies only to still-outstanding amounts.
+
+Commit qualified financial control effects, expected-revision changes and idempotency receipt at one authoritative storage boundary; if the required capability is unsupported, return unsupported or an explicitly pending coordination result. Repeated identity and same digest returns original outcome; changed digest collides; transport failure does not imply rollback. For the existing legacy endpoint, transaction-row creation before balance update is a documented compatibility path, not proof of atomic protected control. On interrupted operations reconcile original record and independent owner receipt before retrying. Never post a new journal to fill a budget projection gap.
+
+Keep legal permission, budget availability, restricted funding, cash and ledger posting independently evidenced. Freeze original and revised approved budgets, prohibit forecast replacing actuals, and expose source gaps rather than fabricating actuals. Start with isolated synthetic tests for concurrent claims, split liquidation, staged amendment, transfer rollback and migration with mismatched fiscal links. Existing tests validate baseline behavior only; they do not qualify the proposed protected protocol.
+
+## Rev154: Budgeting file-level implementation readiness
+
+The pinned map contains 1,557 Rust paths. This overlay adds 1,458 missing colocated contracts and preserves original source and design content. [Acceptance and compatibility](BUDGETING-ACCEPTANCE-154.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

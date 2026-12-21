@@ -18,3 +18,64 @@ Banking B1: a synthetic account statement scope, exact cutoff and separately qua
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [BANKING-DESIGN.md](../BANKING-DESIGN.md) line 3321. Islamic banking is specified as a distinct Banking document.
+
+Required invariant: Represent externally supplied contract category and evidence separately from independently observed cash amounts; do not infer compliant treatment or payment from a matching term label.
+
+Proposed acceptance (NotRun): Two fictional provider records both use a shared display label but reference different contract categories and source revisions. Preserve separate descriptors without legal or religious determination.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns alternative product evidence mapping.
+
+#### Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+#### Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob 689bdd8e91966a6a80d29ca1b101c536a02e3e6d): The design includes an Islamic Banking profile.
+Proposed qualified behavior: Preserve product term version and allocation categories from authoritative contracts; do not infer an interest label or payment proof from a compatibility mapping.
+
+#### Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+alternative product evidence mapping
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+#### Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+#### Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+#### Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+#### Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+#### Testing
+
+Proposed acceptance IDs LQX07, LQX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

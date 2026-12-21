@@ -19,3 +19,52 @@ NotificationChannelUnsupported emits no send. Distinguish operation failure from
 ## Acceptance fixture TRUST6-126-A1
 
 Disabled SMS request does not trigger email or report delivered. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Notification legacy status contract
+
+### Ownership
+
+This file owns Keep the public notifications module and its status read-model boundary stable.
+
+### Does not own
+
+This file does not own Sending, recipient discovery, channel selection, access decisions, provider calls, or new execution.
+
+### Invariants
+
+The checked root exposes notifications. Preserve a historical sent label without claiming a separately verified external delivery or sharing another recipient’s evidence.
+
+### Integration
+
+~~~text
+Qualified historical receipt class and original scoped inbox record
+   ↓
+Notification legacy status contract
+   ↓
+Internal status projection
+~~~
+
+### Scalability
+
+Use scoped bounded pages and preserve an explicit end-of-list marker.
+
+### Determinism
+
+Pin original recipient copy, edition, and outcome evidence; status sorting cannot qualify delivery.
+
+### Resource safety
+
+Project only the minimal local status data; do not load a payload or send anything.
+
+### Errors
+
+Differentiate absent source record, unsupported legacy status, and unverified delivery.
+
+### Serialization
+
+Preserve the historical label and use independent source/outcome fields and stable local IDs.
+
+### Testing
+
+**Proposed; NotRun.** Load synthetic legacy sent and evidence-backed delivery side by side; only the latter qualifies under the owner classification. Keep the former unchanged in history.

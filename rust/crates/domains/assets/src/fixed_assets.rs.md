@@ -37,3 +37,113 @@ Maintenance mark completed does not change asset ownership or disposal status. R
 
 - B114-17-A: 11-asset fixture keeps 11 in summary, with 10 legacy-schedule entries explicitly labeled partial.
 - B114-17-B: Unknown/zero qualified basis does not infer zero procurement need.
+
+
+## Reconciled implementation contract: Fixed-asset schedule coverage
+
+### Ownership
+
+This file owns Fixed-asset schedule coverage as an exact, scoped administrative record.
+
+### Does not own
+
+This file does not own Ledger posting, external actions, ownership change or live authority.
+
+### Invariants
+
+Legacy schedule deliberately limits displayed rows via SCHEDULE_CAP. Keep the existing display but mark it partial, and qualify full reporting only from an authorized pinned complete stream.
+
+### Integration
+
+~~~text
+Assets owner evidence
+   ↓
+Fixed-asset schedule coverage
+   ↓
+Fixed-asset schedule coverage consumer with a pinned Book scope
+~~~
+
+### Scalability
+
+Admit bounded source rows and exact-unit work before processing; keep explicit incomplete coverage
+
+### Determinism
+
+Pin scope, policy version and source ordering; original source IDs survive replay
+
+### Resource safety
+
+Use checked arithmetic and cancellation without partial qualified publication
+
+### Errors
+
+Missing or mismatched evidence yields a typed unresolved state without downstream business effects
+
+### Serialization
+
+Version amount, currency, unit, snapshot and provenance separately from compatibility presentation
+
+### Testing
+
+**Proposed; NotRun.** Eleven assets produce ten legacy schedule rows; full report must account for eleven IDs or remain partial. Asset at residual is not sold, retired or posted.
+
+
+## Canonical flat-root reconciliation (NotRun)
+
+Pinned owner design: [ASSETS-DESIGN.md](../ASSETS-DESIGN.md) line 438.
+
+The current flat module remains canonical. The planned child set is a future classification descriptor design only: asset identity and descriptive category must not imply physical custody, title, use or acquisition.
+
+Complete direct planned children (documentation only): `property.rs`, `land.rs`, `buildings.rs`, `plant.rs`, `machinery.rs`, `equipment.rs`, `vehicles.rs`, `furniture.rs`, `analysis.rs`. No nested Rust root is added.
+
+Proposed acceptance (NotRun): Two synthetic register descriptors have stable Asset-A and Asset-B IDs and share display serial DEMO-7, with distinct descriptive classes equipment and furniture. Keep both classifications and identifiers intact; neither record constitutes title, custody, or transfer evidence.
+
+### Original planned module requirements (future, NotRun)
+
+#### Ownership
+
+This file owns the fixed assets module surface contract for Assets `fixed_assets`. The planned target `src/fixed_assets/mod.rs` appears in the [pinned master](../ASSETS-DESIGN.md) at source line 438.
+
+#### Does not own
+
+This file does not own Inventory movements, biological processes, equipment control, payment execution, Accounting recognition or ledger posting.
+
+#### Invariants
+
+Class, physical custody, economic ownership and recording scope are distinct. Use stable IDs and sourced classification; a reference or possession alone does not establish title. Expose the mapped local interfaces: `analysis.rs`, `buildings.rs`, `equipment.rs`, `furniture.rs`, `land.rs`, `machinery.rs`, `plant.rs`, `property.rs`, `vehicles.rs`. Importing the module commits nothing and changes no authority. Keep the [existing flat module](fixed_assets.rs) as the only root until a compatibility-tested atomic move; preserve its public imports and legacy response semantics.
+
+#### Integration
+
+```text
+authorized asset purchase or ownership evidence
+   ↓
+fixed assets module surface
+   ↓
+asset register and measurement intake
+```
+
+Preserve original scoped source and exact evidence; proposed, registered, measured, recognized, settled, and independently posted are distinct.
+
+#### Scalability
+
+No semantic limit is imposed on eligible fixed assets module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+#### Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+#### Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+#### Errors
+
+Return `OwnershipUnverified`, `ClassUnsupported`, `ScopeMismatch`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+#### Serialization
+
+Version `asset_id`, `component_id`, `ownership_ref`, `class_edition`, `use_start`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+#### Testing
+
+Apply [A01](../ASSETS-ACCEPTANCE-171.md#a01) plus the named invariant. Check exact amounts and scope, independent receipts and no unintended writes. Planned acceptance is **NotRun**.

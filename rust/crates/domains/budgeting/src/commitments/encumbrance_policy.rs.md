@@ -1,0 +1,47 @@
+<!-- Duplicate encumbrance control; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns administrative evidence for duplicate encumbrance control.
+
+# Does not own
+
+This file does not own payment execution, bookkeeping mutation, public acts, or original evidence authority.
+
+# Invariants
+
+require conditional sole ownership for approved scope, original operation idempotency on redelivery
+
+# Integration
+
+~~~text
+Scoped source owner evidence and approved governing revision
+   ↓
+Duplicate encumbrance control
+   ↓
+Authorized Budgeting administrative readers
+~~~
+
+# Scalability
+
+Page matching scoped evidence against fixed cut; report incomplete reads.
+
+# Determinism
+
+Pin source identity, dimensions, effective cut and applicable policy edition.
+
+# Resource safety
+
+Keep prior evidence immutable on conflict or cancellation with no inferred external effect.
+
+# Errors
+
+WrongScope, BasisMismatch, EvidenceMissing or Incomplete as applicable.
+
+# Serialization
+
+Versioned scoped identities, exact supplied values and explicit evidence status.
+
+# Testing
+
+**Proposed; NotRun.** Two qualified60 under100 do not both succeed

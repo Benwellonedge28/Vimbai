@@ -1,0 +1,47 @@
+<!-- Actuarial incremental projection contract; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the incremental projection contract in Actuarial `execution`. Planned Rust target: `src/execution/incremental_projection.rs`. See pinned Actuarial design at source line 1069. This is not an implemented target at the pin.
+
+# Does not own
+
+This file does not own Common Money, Calendar, Financial Math or Statistics primitives, Accounting recognition, Ledger posting, underwriting, claim approval or payments. It does not model biological mechanisms or give medical advice. Inputs must be authorized aggregate evidence for actuarial finance; no policy approval, external dispatch, physical control, or financial effect.
+
+# Invariants
+
+Resume original plan from immutable checkpoint and avoid double contribution. Preserve pure typed aggregate inputs, scope, method and precision. Calculated results do not determine individual eligibility, make claims decisions, establish actual settlement or create financial postings.
+
+# Integration
+
+~~~text
+Qualified actuarial pure requests
+   ↓
+Actuarial incremental projection contract
+   ↓
+Bounded reproducible execution
+~~~
+
+# Scalability
+
+No semantic limit is imposed on valid execution records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin method and input version, scope and temporal basis. Order by pinned run version, partition/seed and qualified original input order. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Bound calculation work, release partial state as explicit incomplete only; no business effects.
+
+# Errors
+
+Use typed BudgetExhausted / Cancelled / PrecisionLoss / NonConverged outcomes. Preserve original inputs and report error or qualified approximate results separately.
+
+# Serialization
+
+Version boundary fields `request_ref`, `plan_ref`, `budget`, `scope`, `disposition`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+**Proposed; NotRun.** **Execution and result provenance (NotRun).** Run two seeded financial-only aggregate projection partitions with exact disjoint cohorts and compare serialized outputs with serial reference. Interrupt one run at a checkpoint; do not infer complete coverage. Resume exact version/seed or return NotReproducible. An execution receipt is a calculation result, never Accounting recognition, underwriting or a paid benefit. Verify the incremental projection result tracks its own scoped evidence; an unavailable owner result stays unresolved.

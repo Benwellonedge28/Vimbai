@@ -39,3 +39,52 @@ Omit required debtor band and emit coverage gap, not certified allowance. Record
 
 - B113-14-A: Doubtful flag and balance100 with no posting leaves both untouched.
 - B113-14-B: Subsequent credit20 affects a new review basis80 without rewriting prior published review.
+
+
+## recorded provision list and scoped coverage
+
+### Ownership
+
+This file owns the recorded provision list and scoped coverage for this scoped source reader. Retain existing compatibility behavior at pinned source line 255.
+
+### Does not own
+
+This file does not own creating business effects, approving accounting treatment, changing owner records or deciding a real customer outcome.
+
+### Invariants
+
+The pinned result returns provisions plus number of records in returned list. Preserve list and count for existing consumers; count describes returned rows, not independently proven whole-book coverage or journal posting.
+
+### Integration
+
+~~~text
+Synthetic scoped reader input and existing archive compatibility evidence
+   ↓
+recorded provision list and scoped coverage
+   ↓
+Qualified read result and local compatibility harness
+~~~
+
+### Scalability
+
+Surface incomplete coverage at the configured read budget; do not silently invent unseen rows.
+
+### Determinism
+
+Freeze scope, request and source cutoff; retain independent evidence for each observed result.
+
+### Resource safety
+
+Use safe Rust, read-only fixture stores and bounded work. Trigger no third-party effects.
+
+### Errors
+
+Separate missing owner input, incompatible scope and incomplete coverage from a known empty read.
+
+### Serialization
+
+Preserve the original shape; qualify cut, content and observed coverage separately. No new source mutation.
+
+### Testing
+
+**Proposed; NotRun.** Use a synthetic list reporting two records and an unobserved final page. Verify count two and explicit incomplete coverage; another book with matching display label supplies no row in this scope.

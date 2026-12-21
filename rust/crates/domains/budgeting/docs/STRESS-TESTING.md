@@ -18,3 +18,62 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns stress scenario runs.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Revision 55 source observation at 2187ba166dcc (blob dfe4fe4e2d07661f27417312b2ba4406c42cda7f): The design gives stress testing its own contract.
+Proposed qualified behavior: Pin stress assumptions and common baseline, expose unattainable branches, and avoid interpreting sensitivity extrapolation as an approved business instruction.
+
+Observed pinned source `rust/crates/domains/budgeting/src/scenario_modeling.rs:357` (`pub fn list_model_scenarios(`): Model scenario listing distinguishes scenario type and stored status filter fields.
+
+Reconciliation rule: Retain scenario identity and input edition in each model output; a model status cannot establish a successful physical action or realized financial result.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+stress scenario runs
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic scenarios S1 and S2 have equal displayed result but distinct input editions; list both separately with modeled status and no actual effects.
+
+Proposed acceptance IDs BPX05, BPX09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

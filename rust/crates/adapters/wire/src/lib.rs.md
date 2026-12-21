@@ -19,3 +19,52 @@ WireSemanticMappingMissing refuses dropped mandatory field. Distinguish operatio
 ## Acceptance fixture TRUST8-027-A1
 
 Known message roundtrips and unsupported required context is explicitly declined. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Legacy float conversion stays outside exact wire envelopes
+
+### Ownership
+
+This file owns wire compatibility transform and typed exact representation.
+
+### Does not own
+
+This file does not own arithmetic or confirming committed ledger effects.
+
+### Invariants
+
+Retain recursive float conversion only for explicitly selected compatibility. Qualified schema preserves exact decimal field text and typed presence; reject unrepresentable scale before owner invocation rather than use float conversion.
+
+### Integration
+
+~~~text
+Versioned envelope and selected profile
+   ↓
+Legacy float conversion stays outside exact wire envelopes
+   ↓
+Calculation and ledger interop
+~~~
+
+### Scalability
+
+Stream values without coercing other fields on failure.
+
+### Determinism
+
+Pin profile and field ID mapping for repeatability.
+
+### Resource safety
+
+Use safe Rust and sanitized typed errors.
+
+### Errors
+
+PrecisionUnsupported, FieldTypeMismatch, ProfileRequired.
+
+### Serialization
+
+Profile and schema editions, exact decimal and presence tag.
+
+### Testing
+
+**Proposed; NotRun.** Long decimal survives alongside absent, null and zero; requested legacy profile remains separate.

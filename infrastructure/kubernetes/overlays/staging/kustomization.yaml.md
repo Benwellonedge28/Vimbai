@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-28-A: A newly matched deployment changes patch scope and requires review.
 - B108-28-B: Live staging datastore not scoped to staging blocks qualified readiness.
+
+
+## Implementation upgrade
+
+Staging settings are not promotable readiness evidence for production.
+
+## Proposed acceptance (NotRun)
+
+Compare rendered staging and base with the declared replica patch; preserve separate namespaces and do not claim production qualifies from staging render.

@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep the application module's Flutter-supplied SDK configuration distinct from the root and wrapper Gradle versions; changed input authority must be deliberately versioned.
+
+## Proposed acceptance (NotRun)
+
+In an offline configuration fixture, capture app module resolved compile SDK and NDK values from supplied Flutter metadata. Assert an unavailable metadata input is reported without substituting the wrapper version or emitting an installable success claim.

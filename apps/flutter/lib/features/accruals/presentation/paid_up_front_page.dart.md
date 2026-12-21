@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Review of a proposed prepayment restoration does not itself restore the register or release any future period.
+
+## Proposed acceptance (NotRun)
+
+Open a valid exact register preview then dismiss confirmation; fake restore call remains zero and recorded rows unchanged. Confirm once in separate fixture and verify one original preview binding.

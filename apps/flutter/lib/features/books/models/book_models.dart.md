@@ -31,3 +31,54 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-18-A: Both pending tokens display invitation
 - B107-18-B: Unknown status cannot become active
+
+
+## Separate legacy model fallback from qualified classification
+
+### Ownership
+
+This file owns typed Flutter Book payload representation and compatibility decoding.
+
+### Does not own
+
+This file does not own profile creation, Book membership, grants or persistence migration.
+
+### Invariants
+
+The legacy decoder defaults absent or null tier to Personal. The qualified reader preserves absent, explicit null, unknown, valid and conflicting evidence before selecting a profile.
+
+### Integration
+
+~~~text
+Book service payload
+   ↓
+Flutter Book model decoder
+   ↓
+Book display and action composition
+~~~
+
+### Scalability
+
+Decode the current frame or page without a Book count limit; associate unknown tokens with their original records.
+
+### Determinism
+
+Version and exact field presence/value determine classification independent of locale.
+
+### Resource safety
+
+Bound validation to the supplied frame; decoding failure never creates or writes back a Book.
+
+### Errors
+
+Unsupported or conflicting classification is unresolved, not a Book portrayed as Personal.
+
+### Serialization
+
+Preserve the legacy tier wire shape. Version the qualified model and retain the source token separately from its label.
+
+### Testing
+
+Proposed; NotRun. Decode explicit personal, absent tier, explicit null and unsupported future tier. Only the valid explicit token produces qualified Personal; decoding cannot grant a Book action.
+
+Provenance: pinned owner source, line 45; original design case `rust/crates/platform/books/PROFILE-ACCEPTANCE.md#BK73-07`.

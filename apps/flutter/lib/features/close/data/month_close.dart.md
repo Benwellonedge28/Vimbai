@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Current and previously closed months are separate temporal inputs and must not depend on provider order.
+
+## Proposed acceptance (NotRun)
+
+Supply a pinned today and reversed ordered prior closes, verifying unchanged latest result and explicit state for an unclosed month; no close operation from reducing rows.

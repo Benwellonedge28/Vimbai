@@ -19,3 +19,12 @@
 
 - B109-15-A: Nonretryable typed result stops next attempt.
 - B109-15-B: Assembled proxy replay test uses observed attempt records, not standalone helper result.
+
+
+## Implementation upgrade
+
+The legacy middleware calls the same downstream handler again based on error status even though it cannot reset a committed response. Restrict retry to a separately qualified replayable operation, and never append a second response to already exposed bytes.
+
+## Proposed acceptance (NotRun)
+
+Mock read emits one chunk and then returns retryable status. Assert no duplicate first chunk or repeated operation after bytes were exposed; report partial explicitly. With zero output and qualified read, mock may retry cleanly.

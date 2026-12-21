@@ -13,3 +13,12 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../FLUTTER-DESIGN.md).
+
+
+## Implementation upgrade
+
+Keep known legacy tier display mappings separate from the list of navigable service rows and from actual entitlement. Rendering a catalog entry does not call its owner or authorize access.
+
+## Proposed acceptance (NotRun)
+
+For the existing Household tier, compare displayed label and service titles against the pinned list; render the catalogue with a fake owner and assert no owner call until a supported explicit navigation.

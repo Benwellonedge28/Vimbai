@@ -1,0 +1,53 @@
+# Ownership
+
+This file owns the signature reference contract in Common Contracts `execution`. Planned Rust target: `src/execution/signature_reference.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 1172. This is not an implemented target at the pin.
+
+Exact planned placement: [pinned master](../../CONTRACTS-DESIGN.md) at source line 1180; design contract only, not source implementation or execution assertion.
+
+# Does not own
+
+This file does not own legal interpretation, contract execution or negotiations, identity authentication, access rights, Economic Event occurrence, Accounting recognition, Ledger posting or money movement. The dedicated Contracts domain remains the owner of its operational workflow.
+
+# Invariants
+
+Use established approved verifier reference and preserve exact document edition. Preserve approved scope, exact term version and qualified evidence. A declared right or obligation does not prove acceptance, performance, payment or posted journal.
+
+Reconciliation rule: Execution record view retains opaque supplied signature evidence ID and exact contract revision as historical metadata, never as authority to execute.
+
+# Integration
+
+```text
+Independent signatory/evidence owners
+   ↓
+signature reference
+   ↓
+Recorded execution qualification
+```
+
+Require explicitly supplied input versions and conventions. Do not read ambient time, market rates or jurisdiction while computing.
+
+# Scalability
+
+No semantic limit is imposed on valid execution records. Use bounded policy-driven pages or continuation with explicit coverage; no fabricated complete result.
+
+# Determinism
+
+Pin method and input version, scope and temporal basis. Order by qualified edition, effect date and scoped participant or obligation ID. Ingestion timing and consumer implementation cannot reinterpret a historical record.
+
+# Resource safety
+
+Use safe Rust. Use declared admissible guards and atomically qualified evidence references. No signing, dispatch or financial action.
+
+# Errors
+
+Use typed CapacityMissing / StaleTerms / PrerequisiteUnknown / QualificationDenied outcomes. Preserve original inputs and report error or qualified approximate results separately.
+
+# Serialization
+
+Version boundary fields `contract_ref`, `revision`, `party_ref`, `execution_ref`, `qualification`. Store exact quantities with units/currency, explicit precision and scoped IDs; missing, null, unauthorized, invalid and qualified zero are not synonyms.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Fixture draft revision R2 has only older evidence reference E for R1; history shows R1 evidence and R2 current evidence unknown.
+
+See [D145-B](../../COMMON-CONTRACTS-ACCEPTANCE-145.md#d145-b) (NotRun). Separate signing, eligible condition and approved effective state, including mismatched offer edition. Include one explicit violation of the file-level invariant and compare scoped outcomes.

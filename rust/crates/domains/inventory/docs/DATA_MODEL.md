@@ -18,3 +18,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Equal external text IDs in different roles cannot alias the same record.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../INVENTORY-DESIGN.md) line 3802. Pinned inventory master lists docs/DATA_MODEL.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Represent tag, lot, location, custody holder, legal ownership and financial basis as separate versioned relationships.
+
+Proposed acceptance (NotRun): A notebook lot has owner O1 and custodian O2 at location L1; a new location observation must not change O1.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns stock, layer and transfer types.
+
+#### Does not own
+
+This file does not own effects or source facts outside this lane; a computed or UI status cannot change custody, settle funds or post a journal.
+
+#### Invariants
+
+Revision 58 source observation at 2187ba166dcc (blob a9da5275536fa90ab358244231bc7eff214f4d26): The design contains a dedicated inventory data model.
+Proposed qualified behavior: Represent tag, lot, location, custody holder, legal ownership and financial basis as separate versioned relationships.
+
+#### Integration
+
+```text
+authorized component, measurement or custody evidence
+   ↓
+stock, layer and transfer types
+   ↓
+qualified asset, inventory or accounting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified components or history. Use explicit budgets, continuation and no silent truncation.
+
+#### Determinism
+
+Pin version, unit, policy, effective dates and stable ordering.
+
+#### Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped cancellation.
+
+#### Errors
+
+Distinguish incomplete, unknown, refused and stale authority.
+
+#### Serialization
+
+Encode versioned asset or component identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+#### Testing
+
+Proposed acceptance IDs ASR03, ASR10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

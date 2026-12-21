@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-06-A: In-memory draft lacks restart guarantee
 - B107-06-B: Persistent readback after real cold restart keeps draft ID, scope and amount
+
+
+## Implementation upgrade
+
+The map-backed implementation is an in-memory local adapter. Marking a journal synced changes local state only and cannot certify durable remote application or persistence across process restart.
+
+## Proposed acceptance (NotRun)
+
+Save a synthetic journal, assert it appears in getUnsyncedJournalEntries, mark it synced and verify local pending removal. A fresh instance does not claim to restore it or generate an owner receipt.

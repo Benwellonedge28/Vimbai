@@ -1666,3 +1666,72 @@ Verification limitations: I accessed the repository through the Repository Manag
 The expanded directory structure, specialist dependency relationships and proposed responsibility relocations are architectural proposals requiring approval. They are not representations of functionality already implemented.
 
 This master design should be reconciled and approved before rewriting the 16 specialist Common documents or modifying implementation files.
+
+
+---
+
+## Candidate 104: source-anchored implementation readiness
+
+# Ownership
+
+This file owns shared exact quantities and calendar primitives.
+
+# Does not own
+
+This file does not own durable journal effects, external payments or unrelated scope grants.
+
+# Invariants
+
+Observed pinned source `rust/crates/common/src/iso_currencies.rs:13` (`pub struct IsoCurrency {`): The existing Common library defines typed currency catalogue metadata separately from business domains.
+
+Revision 46 source observation at 2187ba166dcc (blob 20b75c7e5d886b8e054936f8b787249acbd42aaf): Common holds Money, currencies, FX and calendar modules.
+Proposed protected behavior: Use Common semantics without inventing another ledger currency or a fixed two-decimal amount type.
+
+Reconciliation rule: Keep currency identity, metadata edition and scale as reusable primitives distinct from per-domain transactional state; equal names cannot establish exact currency identity.
+
+# Integration
+
+```text
+verified scoped authority evidence
+   ↓
+shared exact quantities and calendar primitives
+   ↓
+authorized effect and evidence owners
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible scopes, grants or evidence history. Apply bounded work budgets.
+
+# Determinism
+
+Pin immutable revisions and deterministic decision inputs.
+
+# Resource safety
+
+Use bounded Safe Rust work; never log credentials or wait on remote dependencies under write locks.
+
+# Errors
+
+Distinguish denied, incomplete, stale, unavailable and unknown effect.
+
+# Serialization
+
+Keep exact decimal text, currency, input digest, cut and durable effect proof distinct; compatibility values cannot qualify as exact.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Use mock catalogue entries with matching human-readable name but different canonical codes and scale; preserve both identities and exact metadata without creating business records.
+
+Proposed acceptance IDs ML01, ML02, ML03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+## Revision 111: Common primitive coverage and compatibility
+
+Added 140 co-located companions. All 153 paths from the checked Common module trees now have existing source or a companion design. This is not a runtime completion claim. [money.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/common/src/money.rs) wraps BigDecimal; the compatibility decoder accepts decimal strings and JSON numbers and maps JSON null to zero. Its legacy division returns zero for a zero divisor and otherwise rounds to scale 34, and its legacy allocation maps negative weights to zero and splits evenly when the effective weight total is zero. Preserve existing behavior at explicit legacy entry points, not as qualified defaults.
+
+Implement shared type and presence distinctions first, then exact encoding and arithmetic, then typed integration and migration. Preserve legacy entry points and prior evidence through [CM111 acceptance](COMMON-PRIMITIVES-ACCEPTANCE-111.md). Keep accounting/business formulas and policy in their owning components.

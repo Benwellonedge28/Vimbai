@@ -2205,3 +2205,307 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 043 compatibility and cutover reconciliation.** Keep Book identity, profile, security scope, original operation references and historical data independent through move, export, restore or profile change. A profile migration is not a new legal entity or new Book writer by implication; only qualified profile-specific proofs enable write. [Implementation gates](../../../../review/BATCH-043-IMPLEMENTATION-GATES.md) · [Synthetic verification contracts](../../../../review/BATCH-043-ACCEPTANCE-INDEX.md). The existing text remains intact. No runtime check was run.
 
 **Batch 107 reconciliation.** Use explicit source and membership evidence for selection, invitations, creation and organizational placement; legacy fallback is presentation only. See [depth review](../../../../review/BATCH-107-MOBILE-IMPLEMENTATION-PACKET.md).
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/platform/books/BOOKS-DESIGN.md:253](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/books/BOOKS-DESIGN.md#L253).
+
+Observed source: The pinned master explicitly assigns durable Book identity, definitions, lifecycle and portable container records to Books, distinct from financial, authority and storage owners. Later archived proposals refine six launch profiles and legacy-safe transitions; their review does not prove execution.
+
+Required boundary: A Book descriptor retains exact identity, owner reference, profile edition, historical records and independent authority/receipt evidence. A same-owner profile-only change must not replace identity; a separate Company Book has distinct history and no automatic transfer. An ambiguous legacy Business profile, unresolved invitation recipient or unavailable restore result cannot confer membership or posting. A master narrative is qualified as a proposed design only.
+
+**File-specific proposed acceptance (NotRun):** Synthetic comparison contains one Hustle Book H changing profile for the same owner, one new Company Book C, one legacy Business label without a mapping and one invitation proposal without acceptance evidence. Expected H keeps original identity/history, C remains independent, legacy mapping remains unresolved and invite not accepted; no financial or access effects, no actual migration or sending. NotRun.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns the design for universal Book identity, descriptors and profile lifecycle.
+
+## Does not own
+
+This file does not own a second accounting, posting, authorization or persistence engine.
+
+## Invariants
+
+Revision 75 source evidence: Pinned source rust/crates/platform/books/BOOKS-DESIGN.md (blob 2c6af534924133913138586cb236fee6ab96a9b1): Pinned Books owns membership references and key delivery bindings, while Tenancy and Offline Sync own distinct membership contexts.
+
+Required behavior: Define in-Vimbai invitation from scoped chooser to private inbox and recipient-bound acceptance; notifications cannot grant rights or carry wrapped keys.
+
+Revision 73 source evidence: Pinned source rust/crates/platform/books/BOOKS-DESIGN.md (blob 2c6af534924133913138586cb236fee6ab96a9b1): The pinned registry list omits Hustle while later text names all six. The prior ZIP already includes the six profiles and generic legacy distinctions.
+
+Required behavior: Add the concrete six-profile create-to-restore protocol and retain all future registry entries without inventing legacy mappings.
+
+Revision 53 source observation at 2187ba166dcc (blob 2c6af534924133913138586cb236fee6ab96a9b1): Book rules keep tenancy and accounting roles distinct.
+
+Proposed protected behavior: Joining a reporting group is not authority over member Books, and publication cannot change constituent history.
+
+Revision 52 source observation at 2187ba166dcc (blob 2c6af534924133913138586cb236fee6ab96a9b1): Existing Book master separates permission, storage and feature scope.
+
+Proposed readiness behavior: Do not hardcode ownership into Book presets; read-only restore cannot execute manufacturing or maintenance commands.
+
+Revision 49 source observation at 2187ba166dcc (blob 2c6af534924133913138586cb236fee6ab96a9b1): Book design is separate from the legacy five-tier switch.
+
+Proposed protected behavior: Profile and active role must qualify independently; offline does not turn saved draft into posted journal.
+
+Revision 47 source observation at 2187ba166dcc (blob 2c6af534924133913138586cb236fee6ab96a9b1): Books architecture separates profile and data authority.
+
+Proposed protected behavior: Operational features reuse neutral owners across eligible Books; no profile name grants stock, payment or ledger authority.
+
+Revision 46 source observation at 2187ba166dcc (blob 2c6af534924133913138586cb236fee6ab96a9b1): Book architecture is separate from ledger implementation and authentication.
+
+Proposed protected behavior: Keep explicit functional currency/version; changing profile or recovering a Book must not reinterpret posted amounts or re-enable stale writer.
+
+Revision 45 source observation at 2187ba166dcc (blob 2c6af534924133913138586cb236fee6ab96a9b1): Book architecture distinguishes tenancy, portability and sync.
+
+Proposed protected behavior: Protect associated Book from fallback membership and ordinary detach. Restore read-only until explicitly fenced authority transitions.
+
+Revision 44 source observation at 2187ba166dcc (blob 2c6af534924133913138586cb236fee6ab96a9b1): Book design distinguishes portable records and writer admission.
+
+Proposed protected behavior: Recovered Book starts read-only; preserve effect receipts and activate separately after old writers are fenced.
+
+Revision 43 source observation at 2187ba166dcc (blob 2c6af534924133913138586cb236fee6ab96a9b1): The Book design treats sharing and restore as separate from membership and device approval.
+
+Proposed protected behavior: An authenticated share opens permitted snapshot/preview only; importing or enrolling a writer requires a separate scope decision and original data lineage.
+
+Revision 39 source observation at 2187ba166dcc (blob 2c6af534924133913138586cb236fee6ab96a9b1): Existing master specifies Book profile architecture; legacy tiers are handled in Offline Sync.
+
+Proposed protected behavior: Plan applies only to the bound Book and profile; absence of paid entitlement does not delete or lock authorized local Basic records.
+
+Revision 29 source observation at 2187ba166dcc (blob 2c6af534924133913138586cb236fee6ab96a9b1): The shared Books design is distinct from NPO and Accounting implementation.
+
+Proposed protected behavior: The Community profile may use authorized program, pledge and restricted-purpose features without creating a separate ledger or assuming a legal NPO classification. Offline captured gifts, inventory and expenses are provisional, and restored records do not enroll a writer or grant new access to donor facts.
+
+Revision 21, source observation at 2187ba166dcc (Git blob 2c6af534924133913138586cb236fee6ab96a9b1): The Books directory contains design and catalog files; the pinned Sync and Tenancy code supplies several compatibility behaviors.
+
+Proposed protected behavior: Keep independent/associated scope separate from Book profile. A portable package produces a read-only restore candidate and no membership grant. Continue to support six profiles without forcing Hustle revenue changes to trigger automatic entity conversion.
+
+Current scope and qualified owner evidence are required before protected effects. History and independent authorities are not replaced by descriptive statuses.
+
+## Integration
+
+```text
+authorized identity and descriptor facts
+   ↓
+Book registry and capability composition
+   ↓
+eligible profile and existing owner authorities
+```
+
+## Scalability
+
+No semantic limit is imposed on the legitimate number of scoped records or operations supported by this design. Bound working-set size, staged bytes and concurrent tasks by explicit policy; unfinished work has an incomplete state.
+
+## Determinism
+
+Bind version, exact inputs and stable operation identity before effects; resolve equivalent retries to the original qualified result.
+
+## Resource safety
+
+Use bounded, restartable work. Clean up temporary state without deleting committed evidence; do not emit sensitive bytes in logs.
+
+## Errors
+
+Separate refusal, conflict, incomplete evidence and unknown outcome. Preserve existing caller compatibility and do not infer commit from timeout.
+
+## Serialization
+
+Separate holder/control scope, precise decimal amount with currency, ownership revision, source cut and typed owner receipt.
+
+Carry stable scope, exact units/amounts and immutable source/cut revisions. Separate physical, contractual and financial receipts.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+Keep exact decimal text, currency, input digest, cut and durable effect proof distinct; compatibility values cannot qualify as exact.
+
+Keep scope, canonical effect digest, authority revision and proof type distinct. Exclude secrets and raw claims from evidence projections.
+
+Encode scoped stable identity, stage and schema revision, source cut and receipt separately. Never substitute a default value for missing evidence.
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+Versioned scoped IDs and effective/revision cuts. Preserve exact decimal strings with their currency or time unit, and explicit missing and withheld states where applicable.
+
+Protected representation: Keep stable profile, Book, organization, fund and document IDs; report coverage and current scope explicitly.
+
+Protected representation: Carry Book/profile versions, active writer generation and current association separately. Preserve stable history identities and explicit successor links.
+
+Use the declared versioned owner formats. Keep stable IDs, exact typed values and immutable evidence references; a projection is not a replacement for originals.
+
+## Testing
+
+Proposed acceptance IDs GCX06, GCX11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OP07, OP12 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OF01, OF04, OF06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs OS01, OS02, OS11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs ML02, ML03, ML11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs TA01, TA03, TA07 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs SR07, SR08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs DX05, DX08, DX12, DX14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs ME02, ME05, ME07, ME08, ME11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs NF01, NF07, NF08, NF14 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs BT01, BT05, BT08, BT11 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Use the detailed acceptance and compatibility cases below. Observe owner state independently and include one realistic refusal. Proposed cases remain NotRun.
+
+BK73-04 (NotRun): Choose explicit Hustle while current server exposes legacy-only creation. Expected: Client cannot present Hustle as durably created or send Business as a substitute. Qualified end-to-end path retains explicit Hustle and records after restore. BK73-07 (NotRun): Run all five legacy tiers on old client and receive missing, null, unknown and conflicting classification on the new path. Expected: Legacy ABI preserves exact supported values. New reader rejects or presents unresolved rather than silently defaulting any ambiguity to Personal. BK73-16 (NotRun): A rollout changes compatibility readers, and old builds cannot safely represent a new explicit profile. Expected: Keep a qualified legacy representation where supported; otherwise hide unavailable new creation behind negotiation, not lossy projection.
+
+IN75-01 (NotRun): An authorized sender invites an existing Vimbai user using the in-app channel. Expected: The intended signed-in recipient receives one private inbox copy. Accepting requires current owner evidence; sending itself doesn't grant access. IN75-02 (NotRun): A sender wants to invite someone not yet registered or not eligible for the current wrapped-key flow. Expected: Do not pretend legacy invite is created. New onboarding is explicit pending until recipient verification and qualified owner/key flow succeed. IN75-08 (NotRun): User forwards an invitation or leaves it opened on a different signed-in account. Expected: Protected artifacts remain inaccessible. Only recipient-bound valid owner flow can accept; opening a link proves nothing.
+
+
+---
+
+
+
+
+---
+
+### Revision 11 implementation handoff
+
+Start here for the current six-Book design update. This is a docs-only overlay for the pinned repository, not a runnable project. The original approved authorities and contracts still govern. There is one handoff at the existing companion path or beside each relevant implementation file, rather than a separate handoff tree.
+
+- Profiles: [Personal](catalog/book_types/personal/PROFILE-CONTRACT.md), [Household](catalog/book_types/household/PROFILE-CONTRACT.md), [Community](catalog/book_types/community/PROFILE-CONTRACT.md), [Hustle](catalog/book_types/hustle/PROFILE-CONTRACT.md), [Sole Trader](catalog/book_types/sole_trader/PROFILE-CONTRACT.md), [Company](catalog/book_types/company/PROFILE-CONTRACT.md).
+- [Acceptance suite](PROFILE-ACCEPTANCE.md): 66 proposed cases; NotRun. The [rollout verification section](../../../../.github/workflows/WORKFLOWS-DESIGN.md#revision-11-documentation-placement-and-release-verification) separates static verification and baseline test results.
+- Profile directories without implementation are proposed catalog locations only; their Markdown does not register or activate a profile.
+
+## One Book architecture, six independently qualified profiles
+
+Pin: Vimbai merged main 2187ba166dcc30a77bdfd54f24547caff9a3f0cb. Status: proposed. A Book profile is a product configuration and capability set, not a legal form, accounting engine, tenancy scope, pricing plan, custody authority or storage provider. All six profiles share one lifecycle and the same independent owner authorities.
+
+### Descriptor and activation
+
+| Logical field | Authority and preconditions |
+|---|---|
+| BookRef, stable owner-type and owner reference | Books attests lifecycle/identity; Domain Identity or applicable owner supplies verified entity/subject evidence. No change by display name, role title or paid status. |
+| Association scope and expected generation | Tenancy under ADR-010. Associated Books require qualifying organisation membership; independent Books use their own membership. No silent fallback, detach or second association. |
+| Profile ID and immutable revision | Books catalog supplies a descriptor and supported capability bindings. Human labels and legacy wire aliases do not identify new profiles by themselves. Active prior snapshot stays readable. |
+| Capability candidate, scope and execution profile | Capability owner supplies explicit registered action/resource semantics. Current entitlement and scoped Security admission are both checked under the applicable owner boundary. Unknown descriptor, critical feature or provider holds, never widens. |
+| Writer/key/enrollment generation | Qualified storage and key/device owners; permitted archive view, restored Book and writer activation are distinct. Exactly one qualified target writer; retain immutable historical origin and scope. |
+| Commercial terms revision, if applicable | Monetization owns independently approved commercial evidence; plan expiry restricts paid actions, not protection or authorized access to retained local records. No charges, sign-ups or quote assumptions in the design. |
+
+Plan → VerifyOwnerAndProfile → Stage → VerifyReadCompatibility → FencedActivation or Held. Write using original intent key, expected Book/profile/association/writer revisions and independent authority facts. Atomic success creates a lifecycle receipt for this Book revision only, not permission, payment, recognized accounting or deployment. Duplicate identical request resolves original result; changed digest conflicts; uncertain outcome remains unresolved until owner lookup. Never create a replacement Book or resurrect grants as a retry. Archive/transfer/restore are separate actions with separate authorization, actual archive-byte verification and verified isolated readback.
+
+### Legacy coexistence
+
+The current legacy SyncBook creation contract has five accepted tokens: personal, household, group, business and nonprofit. Six desired UI profiles do not imply six wire tiers, conversion or automatic relationships between these labels. Preserve accepted legacy values, IDs, payloads and caller behaviors. Require Book-by-Book owner evidence, compatibility runs and staged migration before any explicit old/new mapping. In particular, group/nonprofit do not prove Community; business does not establish Hustle, Sole Trader or Company; exact-spelling personal/household is not proof that all new capabilities already exist.
+
+Product adapters compile approved descriptors into generic owner commands. No Book-named policies in Common, Calculations, Ledger Core, Ledger Services, Security or transactional storage. Shared accounting treatment, if admitted, uses existing Accounting and independent ledger effect receipts. Derived views, forecasts, sync acknowledgement and record status cannot assert financial commitment. Extending to another Book changes descriptor, policy and edge wiring, not the core engine. Offline actions stay provisional absent an explicitly qualified local operation; reconnection uses current authority without generating a second logical intent.
+
+[Implementation and migration gates](BOOKS-DESIGN.md#revision-11-profile-reconciliation) · [Proposed tests](PROFILE-ACCEPTANCE.md)
+
+
+---
+
+### Revision 11 profile reconciliation
+
+Pinned merged main: 2187ba166dcc30a77bdfd54f24547caff9a3f0cb, tree b4d131bea4e95df7870d7046aade80a285db7043. Archive only. Existing Books master and ADR-010 are governing references; these proposed profiles add compatibility gates without claiming equivalent runtime coverage or silently superseding an approved authority.
+
+### Independent baseline verification
+
+Existing Rust library tests were run on the unchanged merged baseline. **58 passed:** Tenancy 11, RBAC 15, ABAC 19, Offline Sync 13. The Offline Sync target is a repeat baseline, not 13 newly authored fixtures. These selected tests check existing behavior, not the 42 new profile cases, all of which remain NotRun. No mobile end-to-end profile, live database qualification, production pricing or release was tested.
+
+### Order and final design decisions
+
+1. Freeze descriptor, current scope, canonical Book identity, legacy token compatibility and writer fence once. Confirm a new descriptor can reuse existing computation and protected admission without editing its authority internals. Build remains non-custodial for every profile.
+2. Implement one authorized safe slice for each Book separately using shared infrastructure: basic local expense, member cost share, restricted contribution, Hustle local capture, proprietor funding, company AR/AP read comparison. Frontends expose only applicable, already-qualified capabilities. Avoid scope and data sharing shortcuts.
+3. Map exact route/caller and effect owner for all activated actions. Require exact independent readback of persisted state, receipt and imported original IDs for every supported backend and allowed migration. No arbitrary financial caps; explicit safety/compute budgets block rather than modify reported amounts.
+4. Gate irreversible transitions, company onboarding, cross-scope reporting and new writers behind owner receipts, exact compatibility and release approval. Keep historical schemas and routes until approved reversible cutover. If an old writer cannot handle committed effects or revocation epochs, preserve qualified reads or roll forward rather than blind rewind.
+5. Treat profile-source literals in the per-file overlay as lexical migration-review candidates only. Their presence does not establish hardcoding or live semantics. Put product decisions in approved descriptors and consumers, not in Accounting, Money or Ledger Core.
+
+### Pinned evidence for compatibility
+
+The following Vimbai paths were verified at the merge pin. Some are historical design handoffs, not source claims or implementation receipts.
+
+| Pinned source/reference | Git blob SHA-1 |
+|---|---|
+| [docs/decisions/ADR-010-tenancy.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/docs/decisions/ADR-010-tenancy.md) | b71e1d7bd509478b990285d77c1ee8298b2c14c5 |
+| [rust/crates/platform/books/BOOKS-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/books/BOOKS-DESIGN.md) | 2c6af534924133913138586cb236fee6ab96a9b1 |
+| [rust/crates/platform/books/catalog/book_types/hustle/PROFILE-CONTRACT.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/books/catalog/book_types/hustle/PROFILE-CONTRACT.md) | e8ade33ffa7524b9337e2ace49ad6be16fecdcfd |
+| [rust/crates/platform/tenancy/TENANCY-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/tenancy/TENANCY-DESIGN.md) | 80ecef0492b61ce14f3fa9668461d98a8460a7a3 |
+| [rust/crates/platform/offline-sync/src/sync.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/offline-sync/src/sync.rs) | 0cdf819f18d2d3b6d4271f3543609cdae732451d |
+| [rust/crates/platform/monetization/MONETIZATION-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/monetization/MONETIZATION-DESIGN.md) | 98022f6628369bfd3ebfc76ac8c2a79b2a1db745 |
+| [rust/crates/platform/access-control/ACCESS-CONTROL-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/platform/access-control/ACCESS-CONTROL-DESIGN.md) | 06f06ecde6dd5876c8ed156ad322125b439cf7aa |
+| [review/BATCH-056-COMMUNITY-BUDGET-CONTROL-HANDOFF.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/review/BATCH-056-COMMUNITY-BUDGET-CONTROL-HANDOFF.md) | de1d609751a9e57f49fda17948e602d9b9d9effe |
+| [review/BATCH-060-BOOK-ENTITLEMENTS-HANDOFF.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/review/BATCH-060-BOOK-ENTITLEMENTS-HANDOFF.md) | 8e90bdc0ceb51244ffc2d0e45d211a796dec040a |
+| [review/BATCH-065-RESTRICTED-CONTRIBUTIONS-HANDOFF.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/review/BATCH-065-RESTRICTED-CONTRIBUTIONS-HANDOFF.md) | d03a724c195afc46ef86711952a313e75e1f0a15 |
+| [review/BATCH-066-INTERCOMPANY-RECONCILIATION-HANDOFF.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/review/BATCH-066-INTERCOMPANY-RECONCILIATION-HANDOFF.md) | 5d0505eb9280dd0cd126cf8491f0a8113547f3a1 |
+| [review/BATCH-082-HOUSEHOLD-SHARED-COSTS-HANDOFF.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/review/BATCH-082-HOUSEHOLD-SHARED-COSTS-HANDOFF.md) | 16199767885a8c4fc943308b53a60b20ef79abe7 |
+| [review/BATCH-093-HUSTLE-OPTIONAL-GROWTH-HANDOFF.md](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/review/BATCH-093-HUSTLE-OPTIONAL-GROWTH-HANDOFF.md) | 810ad20afd7ef0ed9b6ba1a38616714b28316b84 |
+| [apps/flutter/lib/features/books/data/book_sync_service.dart](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/apps/flutter/lib/features/books/data/book_sync_service.dart) | 25d35342706788fcac4373d5fdd6a00115204150 |
+| [apps/flutter/test/features/books/book_sync_offline_test.dart](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/apps/flutter/test/features/books/book_sync_offline_test.dart) | de3078b80f244742506f79722141207205ebb860 |
+
+### Migration-specific source anchors
+
+- [`rust/crates/adapters/database/src/migrations.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/migrations.rs) · Git blob 8f8d74f87026729f440757ccd42bdedab2cdf265.
+- [`rust/crates/adapters/database/tests/sqlite_store.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/tests/sqlite_store.rs) · Git blob ec3bdcf275ebd9fa140974131ac8c7d2a1260ffe.
+- [`rust/crates/domains/data/src/backup.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/domains/data/src/backup.rs) · Git blob 6881bcf863681d3e32d998e9c5644c944bbe2523.
+- [`rust/apps/api-server/tests/encrypted_backup_http.rs`](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/apps/api-server/tests/encrypted_backup_http.rs) · Git blob 53a0ac94082d4cc3b2144a00f684ef7df9cfed05.
+
+Neither the repository backup record nor its HTTP acceptance establishes that archive bytes were created, authenticated, or restored. The protected flow must obtain those proofs independently.
+
+---
+
+### Revision 12 implementation sequence for owner receipts
+
+Use the six catalog profiles above as separate release slices. Start with local capture plus exact post-restart readback. Add inert admission only after the [offline effect contract](../offline-sync/OFFLINE-SYNC-CONTRACT.md) is verified; then add each domain effect and, where applicable, ledger proof. See [receipt and replay qualification](PROFILE-ACCEPTANCE.md#revision-12-receipt-and-replay-qualification). Preserve every existing legacy tier and route; activation of each protected capability requires explicit per-backend proof.
+
+---
+
+### Revision 13: reporting, export and controlled dissemination
+
+Release a profile view, edition or export only once its scope, completeness and recipient eligibility are qualified. Use [Reporting](../../domains/reporting/REPORTING-DESIGN.md), [Documents](../documents/VIMBAI-DOCUMENTS-DESIGN.md), and [profile acceptance](PROFILE-ACCEPTANCE.md#revision-13-report-and-export-qualification). These are additions to the existing designs, not replacement product authorities.
+
+
+#### Revision 73: Book identity and authority evidence
+
+Pinned source rust/crates/platform/books/BOOKS-DESIGN.md (blob 2c6af534924133913138586cb236fee6ab96a9b1): The pinned registry list omits Hustle while later text names all six. The prior ZIP already includes the six profiles and generic legacy distinctions.
+
+Proposed: Add the concrete six-profile create-to-restore protocol and retain all future registry entries without inventing legacy mappings.
+
+Acceptance: BK73-04 (NotRun): Choose explicit Hustle while current server exposes legacy-only creation. Expected: Client cannot present Hustle as durably created or send Business as a substitute. Qualified end-to-end path retains explicit Hustle and records after restore. BK73-07 (NotRun): Run all five legacy tiers on old client and receive missing, null, unknown and conflicting classification on the new path. Expected: Legacy ABI preserves exact supported values. New reader rejects or presents unresolved rather than silently defaulting any ambiguity to Personal. BK73-16 (NotRun): A rollout changes compatibility readers, and old builds cannot safely represent a new explicit profile. Expected: Keep a qualified legacy representation where supported; otherwise hide unavailable new creation behind negotiation, not lossy projection.
+
+#### Revision 73: Six launch profiles and legacy-safe chooser-to-restore trace
+
+**Catalog reconciliation.** The six launch profiles are Personal, Household, Community, Hustle, Sole Trader and Company. The proposed catalog tree includes Hustle alongside those owners; the earlier planned listing omitted it, but its later handoff and standalone design identify it. Keep future profile directories. Registration is not deployment qualification; the six existing profile contracts in this ZIP are independent release slices.
+
+**Protocol.** Distinguish legacy-only representation from negotiated explicit profile mode. Proposed qualified record binds (book_id, tenant_context_reference, explicit_profile_id, profile_revision, original_classification_provenance, creation_operation_id, requested_capability_version, lifecycle_state). The five existing tier values are personal, household, group, business, nonprofit. They are compatibility tokens, not profile IDs. Do not invent a wire mapping without qualified approval and representation. Missing, null, wrong type, unknown, unsupported version and conflicting classification are separate outcomes. The two old Flutter readers default missing and null tier to Personal. Send a valid exact legacy projection for supported clients; if representation is unsafe, negotiate unavailable instead of dropping tier. A new decoder returns unresolved, not Personal, when the required classification is ambiguous, and does not discard authorized read history.
+
+**One acceptance trace, repeated for six profile fixtures.** The chooser requests qualified options. Creation retains chosen descriptor/version, scope and logical operation, or explicitly stays unavailable. Authority persists canonical Book and initial owner, or records Provisioning. Authoritative readback by ID confirms the stored descriptor and any allowed compatibility fields. Persist exact values in the cache and verify post-restart decoding without lossy fallback. Snapshot at a qualified cut and stage an authorized isolated read-only restore. Verify stable Book/profile/history and no writer grant. Only separate current authorization and new writer generation can re-enable writes. Every checkpoint retains exact IDs and outcome receipt. Lost create reply must resolve the original operation; never duplicate or show ready from local selection or partial server writes.
+
+**Migration boundaries.** A Group/stokvel and a Nonprofit retain distinct legacy classification and records pending authorized, individual classification. Business does not establish Hustle, Sole Trader or Company. Same-subject explicit reclassification can preserve stable Book ID and historical lineage; a different legal entity needs an independent Book and explicit workflows for any eligible asset, debt or stock changes. No profile or restore operation grants permission or paid capability.
+
+
+#### Revision 75: Recipient and condition evidence
+
+Pinned source rust/crates/platform/books/BOOKS-DESIGN.md (blob 2c6af534924133913138586cb236fee6ab96a9b1): Pinned Books owns membership references and key delivery bindings, while Tenancy and Offline Sync own distinct membership contexts.
+
+Proposed: Define in-Vimbai invitation from scoped chooser to private inbox and recipient-bound acceptance; notifications cannot grant rights or carry wrapped keys.
+
+Acceptance: IN75-01 (NotRun): An authorized sender invites an existing Vimbai user using the in-app channel. Expected: The intended signed-in recipient receives one private inbox copy. Accepting requires current owner evidence; sending itself doesn't grant access. IN75-02 (NotRun): A sender wants to invite someone not yet registered or not eligible for the current wrapped-key flow. Expected: Do not pretend legacy invite is created. New onboarding is explicit pending until recipient verification and qualified owner/key flow succeed. IN75-08 (NotRun): User forwards an invitation or leaves it opened on a different signed-in account. Expected: Protected artifacts remain inaccessible. Only recipient-bound valid owner flow can accept; opening a link proves nothing.
+
+#### Revision 75: Invite a Book member from Vimbai
+
+**Existing path at the pin.** In the existing Book screen, an authorized owner or admin can choose Invite member and resolve the intended existing user by username. Offline Sync holds a pending recipient-specific member record and expects a recipient-wrapped Book key. The recipient can see a pending Book and explicitly accept it while signed in. These source paths do not establish that Vimbai currently generates a public shareable invite URL or supports a joined-before-account/key flow.
+
+**Proposed qualified flow.** The inviter views the selected Book, enters an existing eligible Vimbai principal and sees the proposed role/scope and intended channel. Confirming creates a durable recipient-bound pending invitation, then an in-app notification containing an opaque reference. The official signed-in opening route resolves only that recipient's authorized context and remains read-only until deliberate accept. Opening, sending, delivery receipt, inbox read, acceptance, membership activation, key availability and data access are separate facts. Accept must recheck current recipient, scope, permission, expiry and invite revision, and resolve or safely stage owner membership plus key readiness. No membership is created by notification or viewing. Keep new external share/email options optional and unavailable unless the relevant provider, audience, current permissions and explicit authorization are qualified. If the recipient has no verified existing account/key on the legacy path, offer explicit onboarding/pending handling when implemented, never a pretend successful legacy invitation.
+
+**Link contract.** Use an official first-party, recipient-bound navigation reference with protected lookup and no Book key, raw redemption secret, grant or private metadata in URLs, previews or exported receipts. A forwarded link cannot transfer access rights. Opening may reveal only minimal neutral state until the intended account is verified. Revoke/resend operate on original invitation revision and separately identified delivery attempts. Reconcile unknown outcomes under the original scoped operation; if assurance is impossible, keep pending/unknown rather than resending repeatedly or widening the audience.
+
+### Rev167: Books file-level implementation readiness
+
+The pinned map contains 549 Rust paths. This overlay adds the remaining 443 colocated contracts and preserves original source and design content. [Acceptance and compatibility](BOOKS-ACCEPTANCE-167.md) documents the qualified boundary; new acceptance is NotRun. This area remains design-only. No source or workflow changed.

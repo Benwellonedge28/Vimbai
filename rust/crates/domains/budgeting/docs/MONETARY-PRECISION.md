@@ -18,3 +18,12 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+## Implementation upgrade
+
+Pinned helpers include two-place rendering and a rate-default-to-zero path; neither is valid for qualification of exact budget limits. Perform same-currency typed comparisons before presentation rounding and reject absent rates when a conversion is required.
+
+## Proposed acceptance (NotRun)
+
+Input two source amounts that display identically at two digits but differ by USD0.000001. Verify their raw ordering changes a boundary decision correctly and both exact strings remain queryable after display rendering.

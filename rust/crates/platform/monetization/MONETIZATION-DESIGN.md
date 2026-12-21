@@ -2738,3 +2738,87 @@ The following rules should become permanent monetization architectural requireme
 Repository verification limitation: I successfully inspected the actual workspace manifest and the complete Rust crate directory inventory. However, I could not complete the full repository source inspection or retrieve the complete AGENTS.md during this session. Consequently, the proposed directory placement, integration contracts and documentation structure must not yet be treated as implementation-frozen.
 
 The central design decision is that Vimbai's monetization crate becomes a permanent, reusable commercial platform. Personal, Household, Community, Company and every future Book become independently registered consumers of that platform rather than separate monetization systems.
+
+
+## Reconciled source-bound design clarification (NotRun)
+
+Pinned source: [rust/crates/platform/monetization/MONETIZATION-DESIGN.md:73](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/monetization/MONETIZATION-DESIGN.md#L73).
+
+Observed source: Pinned master explicitly says existing responsibilities must be reconciled before introducing new authorities; exact pinned directory is design only and archived amendment retains distinct commercial scope.
+
+Required boundary: Catalogue, historical subscription, external payment observation and separately supplied entitlement-result references remain independent. Preserve six Book-specific plan identities, Personal Basic local-record continuity and no-trial rule for Essential, and original source editions. Reading or migration planning cannot grant access, activate entitlement, initiate payment or imply consent to charge. Existing source compatibility is not qualified merely by a local active label.
+
+**File-specific proposed acceptance (NotRun):** Two synthetic profile subscription descriptors share plan nickname and price but belong to different Books and source editions; only one includes supplied external settlement/entitlement references, another only merchant active label. Reader shows distinct documentary coverage, leaves local records untouched, and does not grant access or charge.
+
+No runtime or authority approval inferred from static source.
+
+## Preserved archived design additions (historical; NotRun)
+
+## Ownership
+
+This file owns platform commerce, plan publication and entitlement issuance.
+
+## Does not own
+
+This file does not own identity authentication, actor permissions, custody or authoritative posting.
+
+## Invariants
+
+Revision 39 source observation at 2187ba166dcc (blob 98022f6628369bfd3ebfc76ac8c2a79b2a1db745): At the pin the directory contains design only; existing merchant subscription records are owned by Invoicing.
+Proposed protected behavior: Register separate Book-scoped plans and activation receipts. Legacy merchant active status cannot activate platform access.
+
+## Integration
+
+```text
+authorized commercial entitlements and capability resolution
+   ↓
+scoped entitlement and capability resolution
+   ↓
+authorized Book, service and domain consumers
+```
+
+## Scalability
+
+No semantic limit is imposed on Book profiles, plan revisions or capability registrations. Use explicit memory and work budgets.
+
+## Determinism
+
+Freeze effective and recorded cuts, units, source versions and stable ordering.
+
+## Resource safety
+
+Use bounded native Safe Rust concurrency and no external waits under write locks.
+
+## Errors
+
+Distinguish unknown effect, stale revision, conflicting operation key, incomplete evidence and refusal.
+
+## Serialization
+
+Versioned scoped IDs and effective/revision cuts. Preserve exact decimal strings with their currency or time unit, and explicit missing and withheld states where applicable.
+
+## Testing
+
+Proposed acceptance IDs ME01, ME02, ME03, ME04, ME05, ME06, ME07, ME08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+
+
+
+---
+
+### Revision 39: Book-scoped subscriptions and offline grants
+
+**Authority and catalogue.** Monetization/Capabilities are design directories at the pinned snapshot. Existing Invoicing manages what a Book sells, not Vimbai subscription rights. A platform offer key is (registry namespace, Book profile, immutable plan ID, revision); a quote pins authorizing party, target Book, price/currency, interval and its calendar/basis, approved terms, and inclusive start/exclusive expiration. Validate exact Money and canonical bytes against the offer before effect; unknown tier, absent provider evidence or changed quote does not mean free or paid. Do not publish illustrative prices or trial policies from compatibility tables. Use six profile IDs without folding them into five legacy sync codes. Personal Basic remains authorized local recordkeeping only, with no managed cloud, budgeting or financial analysis. Retain the master’s explicit no-trial rule for Personal Essential. Do not infer Hustle commercial policy from a proposed price.
+
+**Lifecycle.** Quote, accepted order, verified external settlement and applied platform entitlement are separate. Free registration is explicit policy, never inferred from zero. Persist original qualified provider reference and currency, verify the amount and intended scope, deduplicate in an owner-scoped registry, then atomically append applied receipt, entitlement revision and outbox reference at activation. No Vimbai fund custody or transfer. Retry same operation/digest returns authorized receipt, changed bytes conflict, missing acknowledgement is Unknown until owner lookup. A refund/revocation is a separate effective event, not deleting subscription history. Apply in owner sequence; late messages cannot roll the revision back. Trial duration uses authoritative activation and versioned eligibility, not click time, device time or cross-Book reuse.
+
+**Offline.** Cache an explicitly allowed grant only as a signed immutable envelope: issuer and verification key ID, subject including Book/profile/device binding as required, capability set, grant ID and revision, issued-at, not-before, expires-at, policy revision, and scope-bound replay rules. Trust qualified local time evidence bounded by last verified time and a boot-scoped monotonic elapsed clock; on rollback, reboot without qualified evidence, missing verification material, revoked epoch or unknown schema do not extend paid offline rights. Disconnected revocation cannot be instantaneous; bound stale use by policy expiry and require online checks for cloud or protected actions. Expiry/grace can suspend managed service, never erase authorized local data, enlarge local scope or fabricate access. Backup is not permission to reactivate grants or writers. Reconnect resolves original draft identity, current access and grant separately before sending effects.
+
+**Migration.** Legacy API stays unchanged. Keep plan/source identifiers, amounts, status and audit visibility; map only with explicit qualified commercial evidence, not display names or local active labels. New receipts remain authoritative on fallback. Enable protected rollout only after ME01–ME11 pass against selected adapters and Book profiles. These cases are proposed and have not been run.
+
+### Rev168: Monetization file-level implementation readiness
+
+The pinned map contains 1,150 Rust paths. This overlay adds the remaining 1,150 colocated contracts and preserves original source and design content. [Acceptance and compatibility](MONETIZATION-ACCEPTANCE-168.md) documents the qualified boundary; new acceptance is NotRun. This area remains design-only. No source or workflow changed.

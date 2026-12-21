@@ -18,3 +18,12 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Truncated last record never produces complete terminal.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Implementation upgrade
+
+Record stream end reason and last emitted logical position separately from the last source read; a prefetched but undelivered item cannot advance the receiver's resume position.
+
+## Proposed acceptance (NotRun)
+
+Prefetch A–C; emit only A and B before cancellation. Assert final emitted position B and resume starts at C rather than skipping it.

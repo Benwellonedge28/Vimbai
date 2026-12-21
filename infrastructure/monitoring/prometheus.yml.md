@@ -31,3 +31,12 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B108-13-A: Rendered target not deployed yields MissingTarget independently of parser result.
 - B108-13-B: Observed fresh sample with approved labels qualifies that target only.
+
+
+## Implementation upgrade
+
+Declared scrape jobs describe intended coverage, not measured healthy targets or a zero metrics value.
+
+## Proposed acceptance (NotRun)
+
+Parse expected vimbai-api-gateway job once and supply missing sample input; coverage remains unverified without a network scrape.

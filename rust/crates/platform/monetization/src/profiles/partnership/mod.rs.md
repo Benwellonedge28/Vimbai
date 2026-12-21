@@ -1,0 +1,47 @@
+<!-- Src Profiles Partnership composition boundary; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the src profiles partnership module surface and declared child composition, including `profile.rs`, `validation.rs`. The pinned owner design declares `src/profiles/partnership/mod.rs` at line 764.
+
+# Does not own
+
+This file does not own reinterpreting child records, system-wide authority, or external effects on import.
+
+# Invariants
+
+Plans are profile-scoped data; preserve stable plan and Book IDs without hardcoding a consumer. Personal Basic provides local records, essential statements, backup and export, not budgeting, analysis or managed cloud. Expose the mapped local interfaces: `capabilities/`, `catalogue/`, `descriptor.rs`, `integration/`, `policies/`, `profile.rs`, `registration.rs`, `resources/`, `validation.rs`. Importing has no payment, authority, activation or execution side effects. Keep the previously verified interfaces `profile.rs`, `validation.rs` in their declared ownership scopes. Composition does not itself apply a business effect.
+
+# Integration
+
+~~~text
+approved Book profile and plan catalogue
+   ↓
+Src Profiles Partnership composition boundary
+   ↓
+book-scoped commercial choice and Capabilities
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible profiles / partnership module surface work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `ProfileUnknown`, `PlanNotOffered`, `CatalogueStale`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `book_type_id`, `book_id`, `plan_id`, `catalogue_edition`, `capability_ref`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** NotRun. With Household active show only its offers; switching to Personal Basic does not present Household prices or activate budgeting or cloud backup. Exercise the composition with the verified neighboring interfaces `profile.rs`, `validation.rs`. Omit one required child from the synthetic manifest to verify explicit incomplete composition; the remaining children must preserve their own contracts and no external effect occurs.

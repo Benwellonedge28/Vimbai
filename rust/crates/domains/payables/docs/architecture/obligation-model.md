@@ -15,3 +15,66 @@ AP operational reconciliation stays distinct from bank/payment observations, Acc
 Stale amendment cannot replace accepted original or retroactively change settlement evidence.
 
 Use synthetic scoped records and compare the responsible owner before/after independently of transport. Read-only operations must not dispatch a business write. Keep the new profile disabled until acceptance plus refusal/compatibility evidence pass for the exact candidate.
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns supplier obligation identities and version.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/payables/src/purchases_ledger.rs:217` (`pub fn creditor_account(`): The creditor account operation returns owner-held operational history separately from control summary.
+
+Revision 57 source observation at 2187ba166dcc (blob edac9b31cc236dc97ed37d63db0639e8abedd15d): The design treats obligation separately from expense and intake.
+Proposed qualified behavior: Open only from qualified recognition decision; preserve dispute/hold as separate metadata, relate later adjustments to immutable original.
+
+Reconciliation rule: Keep obligation item identity, exact amount and observed creditor reference separately from net balance and closure notes.
+
+# Integration
+
+```text
+authorized document, obligation or external payment evidence
+   ↓
+supplier obligation identities and version
+   ↓
+qualified issuing, application and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified documents, evidence items or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Read a mock creditor account with two obligation candidates of equal amount and distinct document references; retain both and unresolved closure when no observed closure references exist.
+
+Proposed acceptance IDs IRX05, IRX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

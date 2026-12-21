@@ -19,3 +19,52 @@ CacheScopeOrRevisionMismatch gives no qualified hit. Distinguish operation failu
 ## Acceptance fixture TRUST8-129-A1
 
 Change policy revision while key display same and no prior projection leaks. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Coherence fence for delayed refills
+
+### Ownership
+
+Cache owns expiry, read-through and invalidation for a derived scoped projection.
+
+### Does not own
+
+It does not own authoritative records, cross-Book authorization, or the current validity of a source receipt.
+
+### Invariants
+
+Preserve legacy TTL and existing response shape. A qualified refill captures Book, projection and generation at start. At publish compare-and-set using the same current generation, source revision and authorization. Invalidation advances generation before acknowledging it. A response started in generation 7 cannot populate generation 8 even if its TTL remains. Fall back to the current authorized owner read, or return unavailable; never convert a miss or stale result into zero or absence.
+
+### Integration
+
+~~~text
+Authorized source revision + generation barrier
+   ↓
+Cache compare-and-set refill
+   ↓
+Authorized consumers or ordinary owner fallback
+~~~
+
+### Scalability
+
+Use scoped capacity and bounded coalescing only for identical generation, projection and authorization keys.
+
+### Determinism
+
+Pin effective time, source revision, authority decision and generation. Reject stale refs deterministically at publish and read.
+
+### Resource safety
+
+Use safe Rust, no payload retention across scopes, bounded refill work and no stale private metadata output.
+
+### Errors
+
+GenerationMismatch refuses publication; ResourceUnavailable cannot be reported as a confirmed empty source.
+
+### Serialization
+
+Carry namespace, Book, projection, source generation, observed source revision, authority revision and expiry outcome.
+
+### Testing
+
+**Proposed; NotRun.** Hold a generation-7 refill, invalidate to 8, then deliver the old response. Reject its publication while allowing a separately authorized generation-8 refill. No stale title or balance is returned.

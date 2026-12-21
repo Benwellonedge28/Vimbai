@@ -1,0 +1,56 @@
+# Ownership
+
+This file owns the planned `src/accumulation/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Expose pure exact folds and reconciliation of coverage; caller owns what is eligible and no fold posts a financial effect.
+
+No Rust implementation exists at the planned path at the baseline.
+
+
+Exact planned placement: [pinned master](../../COMMON-DESIGN.md) at source line 341; design contract only, not a source implementation or execution assertion.
+
+# Does not own
+
+This file does not own postings, business formulas, regulatory policy, access control, persistence or provider selection. It owns no new cryptographic algorithms.
+
+# Invariants
+
+Expose pure exact folds and reconciliation of coverage; caller owns what is eligible and no fold posts a financial effect. Validate applicable `AccumulatorKey, UnitId, Coverage, SignedAmount, Cursor` against caller-declared units and policy before producing a value. Keep exact, approximate and compatibility outcomes distinct. Do not replace a safe compatibility entry point without parity.
+
+Reconciliation rule: Accumulator boundary retains a typed empty collection distinct from an unobserved collection. Explicit child contracts: `incremental.rs`, `keyed.rs`, `merge.rs`, `ordered.rs`, `signed_movement.rs`, `sum.rs`.
+
+# Integration
+
+```text
+Qualified typed summands with explicit coverage
+   ↓
+Common accumulation/mod
+   ↓
+Exact subtotal and coverage result
+```
+
+No platform or domain crate is required by this primitive. Pass contextual policy explicitly rather than loading it implicitly.
+
+# Scalability
+
+No semantic limit is imposed on admitted mathematical magnitude or total history. Enforce configured digit, byte and work limits at boundaries and report exhaustion ahead of expensive allocation or precision loss.
+
+# Determinism
+
+For identical admitted representation and context return identical logical value or typed failure. Stable ties use the declared ordering, and system clocks, locale and output formatting cannot alter exact primitive semantics.
+
+# Resource safety
+
+Use safe Rust and established libraries. Reject hazardous input sizes before construction, separate approximation/error metadata, and support bounded streaming when applicable.
+
+# Errors
+
+Distinguish `IncompatibleUnit, OverlappingCoverage or IncompleteInput` and disallowed implicit defaults. Return sanitized field or type context; failed validation never becomes a numeric zero, empty scope or exact financial value.
+
+# Serialization
+
+Version applicable `AccumulatorKey, UnitId, Coverage, SignedAmount, Cursor` and preserve explicit unit, original precision metadata and exact canonical representation. Keep absent, null and zero distinct at the qualified boundary; document compatibility conversion explicitly.
+
+# Testing
+
+File-specific acceptance (NotRun): Read synthetic empty and missing datasets; first returns explicit empty coverage, second unresolved.
+
+Run [CM111-01](../../COMMON-PRIMITIVES-ACCEPTANCE-111.md#cm111-01) with focused positive/negative cases on the file rule: Expose pure exact folds and reconciliation of coverage; caller owns what is eligible and no fold posts a financial effect. Validate invariance on readback and compatibility. New behavior remains NotRun.

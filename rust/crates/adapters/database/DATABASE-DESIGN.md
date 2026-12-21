@@ -4567,3 +4567,183 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 110 reconciliation.** Verify exact backend and destination, private publication, durability prerequisites and matching restored semantics before activation. See [depth review](../../../../review/BATCH-110-BACKUP-RECOVERY-PACKET.md).
 
 **Batch 111 reconciliation.** Check lease and current membership at the authoritative effect boundary; advance durable replica state only on matching owner receipt. See [depth review](../../../../review/BATCH-111-WORKER-EVENT-SYNC-PACKET.md).
+
+
+---
+
+## Candidate 106: source-anchored implementation readiness
+
+# Ownership
+
+This file owns backend qualification and durability.
+
+# Does not own
+
+This file does not own business authorization or accounting meaning.
+
+# Invariants
+
+Observed pinned source `rust/crates/adapters/database/src/lib.rs:46` (`pub mod migrations;`): The adapter facade declares migrations independently from backend-specific modules and data representation helpers.
+
+Revision 66 source evidence: Pinned source rust/crates/adapters/database/DATABASE-DESIGN.md (blob fbfa6955562e10e7360695e12d4a8d5a383c5401): The master distinguishes app termination, power loss and regional failure and requires independently reconciled restoration.
+
+Required behavior: Qualify each declared backend/failure model separately and connect archive verification to isolated restore and separate writer activation.
+
+Revision 44 source observation at 2187ba166dcc (blob fbfa6955562e10e7360695e12d4a8d5a383c5401): File, SQLite and Postgres expose distinct store behavior despite common Graph boundary.
+Proposed protected behavior: Advertise capability only for the tested backend, build and durability profile.
+
+
+Revision 91: staged persistence rollout. Register backend capabilities with effective settings and independent test evidence. Bind supported isolation and durability requirements before mutation. A negotiated adapter result is not a new financial authority.
+Proposed durable write port: apply(scope, operation_key, canonical_fingerprint, expected_revision, owner_epoch, effects) -> Committed(receipt), Rejected(reason), Conflicted(current_revision), or Unknown(lookup_ref). Require compare-and-set and current owner epoch at mutation. Business commit and identity receipt share one transaction where supported. Otherwise use owner lookup and recoverable intent, never an unqualified cross-store atomicity claim.
+Migration stages: baseline exact stable IDs, scopes, relationships and values; expand; backfill with stable cursors; verify at a pinned cut; switch routing with a generation guard; retire old shape only after explicit compatibility and rollback qualification. Rollback never erases new authoritative writes. Restore is isolated, checks actual archive coverage and current authority, then atomically activates a checked generation.
+Conformance is specific to backend, file system, configured guarantees and failure model. Legacy status fields remain compatible. A process-level unit test, selected backend name or equal row totals cannot certify hosted persistence, complete restoration or financial correctness.
+
+Revision 92 adds separately negotiated exact-value and qualified-read contracts without replacing compatible routes. Bind CanonicalValue(type, revision, unit, coefficient, scale) to the Common owner. Reject unsupported representations at protected ingress and never coerce absent or null to zero unless that specific owner contract explicitly supplies that default.
+Qualified read takes authorized scope, typed predicates, explicit order, requested snapshot and resource budgets. Return rows plus an evidence cut, completeness grade, and scope-bound continuation. Keep scope, plan digest, stable ordering tuple and snapshot generation together; reject mismatches. An empty page, projection count or index cardinality does not prove completeness.
+Backfill or import uses a pinned manifest of original item identities and scopes. Group by actual transaction boundary, persist per-item results, reconcile unknown outcomes by original key, and never claim whole-batch atomicity across independent commit units. Stage binary content before activating references; verify actual bytes and current authorization.
+Roll out by shadow comparing exact round trips and stable IDs against the same pinned cut, using no extra effect. Promote only after scoped qualification and failure tests; rollback changes reader routing, not recorded effects or durable evidence.
+
+Revision 93: qualify backend guarantees per adapter configuration, entry point and failure model. Preserve current explicit selection and existing compatibility behavior. Opening a connection, naming a backend, and a passing test double are not production evidence.
+Ledger Services coordinates owner-validated operations and Ledger Core owns journal integrity. The storage adapter enforces the scoped conditional transaction and persists the exact accepted records and original-key outcome. Proposed append passes Book, operation ID, expected predecessor and owner proof; response is committed receipt, typed refusal/conflict, or unknown outcome with lookup. Do not mint financial meaning from a store response.
+Separate original business effect, durable outbox intent, subscriber receipt, replica coverage and external receipt. Do not claim shared atomicity across independent stores. Transfer and restore use a verified source cut and staged target, compare exact stable identities and edges, recheck present authority, then activate; matching row counts alone cannot qualify.
+Migration: retain legacy read/receipt shapes, classify their evidence separately, and test protected append, recovery, and current scope before enrolling each backend. Use shadow comparisons without a second write. Rollback changes routing while preserving existing operation outcomes, fencing generations and retained evidence.
+Reconciliation rule: Keep backend selection metadata, detected schema edition and independently observed record-population evidence distinct across adapter results.
+
+# Integration
+
+```text
+authorized storage operation or qualification input
+   ↓
+backend qualification and durability
+   ↓
+scoped evidence consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible records or revisions; apply explicit bounded work and storage budgets.
+
+# Determinism
+
+Pin snapshot, schema and evidence revision and canonical ordering.
+
+# Resource safety
+
+Use bounded Safe Rust; drop locks before external I/O.
+
+# Errors
+
+Distinguish refused, incomplete, unsupported, stale and unknown committed outcome.
+
+# Serialization
+
+Encode scoped stable identity, stage and schema revision, source cut and receipt separately. Never substitute a default value for missing evidence.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Mock backend B declares schema edition two but no observed record inventory; display backend and schema metadata with data coverage unknown.
+
+Proposed acceptance IDs SR01, SR02, SR03 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+DBX07 (NotRun): Replace one edge endpoint with a different valid record while retaining identical counts. Expected: Verification detects changed identity/relationship graph, blocks activation and preserves rejected staging evidence. DBX09 (NotRun): In isolated verification inject capacity failure during capture and disable a required durability setting. Expected: Old active copy remains intact. No stronger durability receipt, qualified backup, or publication is emitted. DBX11 (NotRun): Publish a verified isolated PostgreSQL schema when another schema is already active. Expected: Isolated receipt is recorded, active routing stays unchanged, old schema is not replaced and no external events are emitted. DBX12 (NotRun): Restore generation A after its authority was revoked, while B is live; attempt activation of recovered generation C. Expected: A never resumes writes. C needs fresh authority and atomic generation change; exactly one active writer remains.
+
+Revision 91 proposed acceptance register. Cases did not run as baseline Rust tests.
+DB91-01 (NotRun). Given Backend commits the intended write but connection closes before reply. Expected: Original-key lookup returns a matching receipt; the write is not performed twice.
+DB91-02 (NotRun). Given Two writers use the same expected revision and stale lease holder retries. Expected: At most one conditional update succeeds; stale fencing epoch cannot write.
+DB91-03 (NotRun). Given Repeat an original operation first with matching content and then with different content. Expected: Matching repeat returns original proof; different content conflicts without mutation.
+DB91-04 (NotRun). Given A paginated snapshot races a concurrent commit in the same Book. Expected: Both pages share one verified cut; a new record is not silently inserted into the scan.
+DB91-05 (NotRun). Given Migration has equal record counts but links a payment to a different stable customer ID. Expected: Block activation, preserve original view and report relationship mismatch.
+DB91-06 (NotRun). Given Persistence barrier fails after a backend accepts the write. Expected: Do not assert durable success; reconcile original ID before retry.
+DB91-07 (NotRun). Given A verified archive is restored and current write authority has since been revoked. Expected: Staging may validate, but live promotion does not inherit old rights.
+DB91-08 (NotRun). Given Rebuild a damaged projection after missing one source interval. Expected: Do not emit effects or mark complete; preserve gap and old pointer.
+DB91-09 (NotRun). Given Hosted deployment has no PostgreSQL configuration. Expected: Return configuration failure, not implicit fallback to Neo4j, fake, or file.
+DB91-10 (NotRun). Given Power fails during file replacement and directory persistence evidence is unavailable. Expected: Do not qualify the stronger durability grade; verify actual recovered generation.
+DB91-11 (NotRun). Given Export and restore equal row counts with wrong endpoints. Expected: Reject qualification after stable scoped endpoint comparison.
+
+Revision 92 proposed acceptance register; implementation cases are not baseline Rust tests.
+DB92-01 (NotRun). Given Write 123456789012345678901.550001 as an exact decimal, then compare missing, null, and zero. Expected: Qualified read returns the exact value in its currency and scale; absent, null and zero remain distinct.
+DB92-02 (NotRun). Given Sort typed decimal values 2 and 10 and try a query against a different Book. Expected: Return 2 before 10 and no cross-Book values. Unsupported collation is a typed refusal.
+DB92-03 (NotRun). Given Page through three equal-time records while a fourth commits, then change the cursor scope. Expected: Original pages cover exactly the three pinned records once; changed scope is rejected.
+DB92-04 (NotRun). Given Grant 64 decoded bytes when next chunk requires 80. Expected: Pause before retaining the chunk, preserve verified cursor, and resume only with valid capacity and unchanged cut.
+DB92-05 (NotRun). Given Build an index with matching row count but incorrect stable IDs. Expected: Do not qualify the index or retire the prior valid generation; report mismatch.
+DB92-06 (NotRun). Given Record a correction on February 5 effective January 1. Expected: January 31 recorded-cut view retains prior value; February 5 cut can show correction at its effective date.
+DB92-07 (NotRun). Given Crash after first batch chunk commits before its response. Expected: Resolve first chunk by original IDs and continue without duplicate writes; other chunks are not inferred complete.
+DB92-08 (NotRun). Given Content metadata survives but the final byte chunk is missing. Expected: Keep content pending or unavailable, never a committed object or synthesized zero-length result.
+DB92-09 (NotRun). Given Numeric JSON is presented to the new exact protected amount path. Expected: Use negotiated exact representation or refuse; do not silently round. Legacy compatibility remains isolated.
+DB92-10 (NotRun). Given Legacy request uses an out-of-range or malformed limit. Expected: Legacy compatibility remains; protected path reports its effective budget and an explicit continuation or typed refusal.
+
+Revision 93 proposed acceptance register; implementation cases are not baseline Rust tests.
+DB93-01 (NotRun). Given Hosted backend presents an unqualified profile or connection fails. Expected: Protected work is refused; no implicit adapter substitution or unsupported durability claim.
+DB93-02 (NotRun). Given Two journal appends race on the same predecessor, and one committed response is lost. Expected: One qualified predecessor transition wins. Original-key lookup recovers the winner; no duplicated lines or receipt.
+DB93-03 (NotRun). Given A valid Book key is reused under another tenant during scoped read, write or export. Expected: Refuse foreign scope and disclose no foreign record or relationship.
+DB93-04 (NotRun). Given Generic update attempts to overwrite a committed journal, then a proper correction is authorized. Expected: Refuse overwrite, preserve original bytes and append independently committed linked correction.
+DB93-05 (NotRun). Given Transfer resumes against a different generation while one issued operation awaits receipt. Expected: Reject cursor and retain pending original ID; do not skip coverage or claim applied.
+DB93-06 (NotRun). Given Source commits and worker stops before publishing outbox intent externally. Expected: Recover original event exactly once logically under supported contract; consumer processing remains unproven.
+DB93-07 (NotRun). Given Imported data matches record counts but assigns one journal line to the wrong stable account. Expected: Reject activation and keep current store untouched; report exact linkage discrepancy.
+DB93-08 (NotRun). Given Run checks only against fake and embedded store while hosted cases are disabled. Expected: Report hosted suite NotRun and keep hosted guarantees unqualified.
+DB93-09 (NotRun). Given A committed journal write response is lost after a backend returns from transaction commit. Expected: Original-key recovery determines outcome using matching Book and evidence; no new operation ID.
+DB93-10 (NotRun). Given Backend implementation cannot establish protected atomicity under the requested profile. Expected: Reject before beginning effects or exposing an accepted receipt.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+## Revision 44: durability, migration and promotion gate
+
+**Capability proof.** Bind an evidence record to source commit, built artifact digest, backend and configuration fingerprint (no credentials), schema generation, filesystem/durability profile, Book scope, last tested commit origin, actor and authorization. One backend cannot inherit another's evidence. Record Pass only when the test executed and its stated owner postcondition was observed. Disabled prerequisites are NotRun, unavailable prerequisites Blocked, violated postconditions Failed. Treat plain request echo and successful node/pod health as neither effect nor qualification.
+
+**Write and readback.** A protected write requires qualified atomic compare-and-write of current scope/version/fence, canonical request digest, operation identity, complete effect and durable receipt. Same key/digest replay under current read permissions returns prior receipt; changed digest conflicts; ambiguous responses remain Unknown until original owner reference is resolved. No retry with new identity. Read-side pagination binds actor, cursor, coverage and snapshot cut. Under resource exhaustion return explicit incomplete state and a resumable checkpoint rather than claiming end of dataset.
+
+**Cutover.** Verify source manifest and original exact Money/units by stable ID, including posting lines, tombstones, authority events, pending sequences and receipts. Hash actual stored archive sections and manifest; prove isolated restore, elapsed recovery and committed-cut coverage. Start restored copy read-only and deny activation until operator approves independently and predecessor writer fences are proven. Migration states: Expand → ValidateBoth → FenceOld → Promote → Contract. Validate old and new writers against expanded receipts before promotion; if unsupported, disallow mixed writing and use read-only/forward repair. Do not drop old-readable fields until rollback window and reconciliation gates close. Failed prerequisites leave active ownership unchanged. Deploy immutable digest with the tested schema/capability proof rather than mutable tag. Qualification is exact for the declared failure model; process-restart results alone do not establish host or media loss tolerance. SR01–SR12 remain proposed cases.
+
+
+### Revision 66: Recovery evidence
+
+Pinned source rust/crates/adapters/database/DATABASE-DESIGN.md (blob fbfa6955562e10e7360695e12d4a8d5a383c5401): The master distinguishes app termination, power loss and regional failure and requires independently reconciled restoration.
+
+Proposed: Qualify each declared backend/failure model separately and connect archive verification to isolated restore and separate writer activation.
+
+Acceptance: DBX07 (NotRun): Replace one edge endpoint with a different valid record while retaining identical counts. Expected: Verification detects changed identity/relationship graph, blocks activation and preserves rejected staging evidence. DBX09 (NotRun): In isolated verification inject capacity failure during capture and disable a required durability setting. Expected: Old active copy remains intact. No stronger durability receipt, qualified backup, or publication is emitted. DBX11 (NotRun): Publish a verified isolated PostgreSQL schema when another schema is already active. Expected: Isolated receipt is recorded, active routing stays unchanged, old schema is not replaced and no external events are emitted. DBX12 (NotRun): Restore generation A after its authority was revoked, while B is live; attempt activation of recovered generation C. Expected: A never resumes writes. C needs fresh authority and atomic generation change; exactly one active writer remains.
+
+### Revision 66: Backend recovery protocol
+
+These additions specify behavior to implement; they neither replace current APIs nor claim Storage capability qualification.
+
+**Data contract.** A recovery request binds `(tenant, book, operation_id, archive_id, archive_digest, source_checkpoint, target_slot, mode, schema_version)`. An attempt ID identifies transport or worker activity only. An isolated restore receipt adds target instance/generation, expected archive digest, verified-record/edge coverage and the target commit reference. A separate activation record adds the observed prior active generation, new generation, current authority/policy revision, and fence. Do not include credentials or raw protected payloads in receipts.
+
+**Ordering and crash recovery.** Select and freeze one authorised cut → verify archived bytes and ancestor closure → stage into a unique inactive target → verify exact typed records, edges, owner evidence and schema → publish an isolated receipt with the staged transaction → reauthorize → atomically switch writer generation if requested. Transport loss after commit enters OutcomeUnknown. Look up the original operation and receipt on an authoritative connection. If lookup is unavailable, return Unknown and keep the target inactive; do not create a fresh schema or treat the backup as activated. After activation has committed, a lost response resolves the active generation record before competing work can proceed.
+
+**Migration and compatibility.** Keep legacy dump codecs and PostgreSQL isolated recovery entry points. Add typed evidence alongside them until old callers have been inventoried and validated. A limited export remains usable for its original purpose, but cannot qualify as a full backup unless it independently proves scope completeness. Stage using a supported schema, compare owner references as well as counts, and prove old readers/writers can coexist before activating an online migration.
+
+**Evidence and rollback.** Test at every publication boundary. A checksum verifies bytes, not completeness, authorization or durability. A successful restore only qualifies the exact backend/configuration, archive, schema and failure model exercised. Keep old routing until cutover. After new writes start, rollback is permitted only with verified lossless representation and fencing; otherwise retain read-only evidence and use forward repair. A manual reset on a live Book is not an acceptable test.
+
+
+## Revision 107: Scoped persistence, backup and restore
+
+Added 167 missing companions for verified planned adapter paths. Keep existing Graph and store adapters intact until supported behaviors pass parity. [dump.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/dump.rs) captures capped per-kind rows and then separately reads edges. Restore reinstates records before edges, makes stored sessions inactive, and requalifies designated restored records. Neither the resulting count nor the logical dump alone proves an isolated, complete recovery. [choose.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/choose.rs) uses PostgreSQL for live deployment when explicitly configured; its health label is not a connection check, and it deliberately refuses to fall back to Neo4j.
+
+Implement in dependency order: canonical scoped IDs and schema; atomic record and relationship outcomes; exact Book, Document, Ledger and Event binding; coherent snapshot and backup; isolated recovery and verification; then governed publication. A verified checksum is not a coherent data cut or permission to serve restored data. See [Rev107 acceptance](DATABASE-CUTOVER-ACCEPTANCE-107.md) before any production rollout.
+
+
+## Revision 108: Provider readiness, connection admission and operations
+
+Added 161 implementation companions for capability negotiation, configuration, connections, diagnostics, errors, maintenance, observability, registries and resources. [postgres.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/postgres.rs) opens a replacement client when it has no usable warm client, and keeps successful returned clients below the configured idle vector capacity. That comparison is not an admission bound on concurrently checked-out connections. [choose.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/choose.rs) names PostgreSQL only when VIMBAI_POSTGRES_URL is present. The kind helper reports the nominated provider without opening it. Preserve the existing lack of an implicit hosted fallback.
+
+Implement accepted configuration and capability epochs before lease admission and typed failure outcomes. Separate health evidence from identity and availability; run isolated maintenance with staged verification. Keep current compatibility paths, native execution and existing API/error distinctions until [Rev108 acceptance](DATABASE-OPERATIONS-ACCEPTANCE-108.md) and required provider parity pass.
+
+
+## Revision 109: Provider implementation boundaries
+
+Added 201 companion designs for named storage providers. Existing implementations remain unchanged and planned paths are not live capabilities. [choose.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/choose.rs) selects PostgreSQL as the configured deployment provider without implicit fallback to another backend. [file.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/file.rs) writes a .writing candidate, synchronizes the candidate file and then renames it after a deadline check; that path does not show synchronization of the containing directory after rename or a cross-process lock. [sqlite.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/sqlite.rs) requests WAL on normal on-disk open; its isolated recovery path checks integrity and checkpoint state and verifies DELETE mode before publishing a standalone database.
+
+Keep deployment routing and Graph compatibility, then implement provider-specific admission, scoped record and transaction parity, and isolated recovery before expanding capability declarations. Separate local/native operating guarantees from simulated conformance and from verified live PostgreSQL behavior. Use [Rev109 acceptance](DATABASE-PROVIDER-ACCEPTANCE-109.md).
+
+
+## Revision 110: Cross-component storage qualification
+
+Added 222 remaining companions in the checked directory trees. All 1240 enumerated adapter module paths now have either a source file or a co-located companion in the cumulative handoff. This does not mean their runtime behavior exists or has been qualified. [lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/lib.rs) gives BookScope a subject, Book and optional seek ID and defaults Graph atomic posting receipts to unsupported. An optional legacy seek value is not by itself a validated snapshot cursor. [query.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/query.rs) accepts numeric and string page sizes, falls back for unreadable values, and clamps to a caller-supplied upper bound. That compatibility behavior does not qualify complete scoped results.
+
+First adopt stable scoped identity and compatibility boundaries. Then verify transaction and cut semantics on each provider, before enabling component bindings, isolated migration and qualified distributed behavior. Security, Privacy, Tenancy and Ledger retain their existing authorities and Storage must not weaken them. Require the [Rev110 acceptance evidence](DATABASE-INTEGRATION-ACCEPTANCE-110.md) for the relevant cutover; live PostgreSQL recovery remains NotRun.

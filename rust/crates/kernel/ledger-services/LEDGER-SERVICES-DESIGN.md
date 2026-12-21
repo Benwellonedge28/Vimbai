@@ -12238,3 +12238,166 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 104 reconciliation.** Close and posting share a durable commit fence; legacy paths are not proof of protected serialization or replay outcomes. See [depth review](../../../../review/BATCH-104-REPORT-PUBLICATION-PERIOD-CLOSE.md).
 
 **Batch 110 reconciliation.** Preserve historical exact owner and evidence; separate control-report legacy tolerances from exact posting and recovery checks. See [depth review](../../../../review/BATCH-110-BACKUP-RECOVERY-PACKET.md).
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns consumer-independent ledger service boundary.
+
+# Does not own
+
+This file does not own durable journal effects, external payments or unrelated scope grants.
+
+# Invariants
+
+Observed pinned source `rust/crates/kernel/ledger-services/src/accounts.rs:101` (`pub fn account_name(account: &Value) -> String {`): Ledger Services exposes a separate helper that reads display name from an account value.
+
+**Revision 97: scoped assurance, staged recovery and compatibility.** Preserve legacy integrity rates and lifecycle history as observations. Required owner evidence, exact identity mappings, coverage, authorization and durable effects are independent. Execute checks at one stated scope and edition; retain every required Fail, Indeterminate or NotRun. Never auto-activate a restore, clear a discrepancy, promote an offline record, or reissue a posting from a diagnostic.
+
+**Build order:** shared typed contracts and authorization references; compatibility golden tests; scoped integrity checks and diagnostics; staged recovery and portable equivalence; offline and distributed readback; final migration review. Native bounded workers may compare independent partitions but the output records checked and missing ranges, all mandatory outcomes and the exact authoritative cuts. Register independent protection checks before claiming stronger assurance.
+
+**Cutover:** keep original IDs, effective/recorded histories and exact amounts. Reconcile all relationship endpoints and substitute no unknowns. Maintain an isolated verification generation until a separately authorized activation so any failed comparison keeps the existing serving generation intact. Unknown commits resolve against the original operation ID. A readable archive, a legacy posted label, an arithmetic pass and a replica acknowledgement do not grant activation or money-movement authority.
+
+**Revision 96: account qualification, bounded read plans and observable coverage.** Preserve legacy named/role lookup and arithmetic validation without allowing compatibility outcomes to qualify protected posting or reports. Resolve scoped stable identity and purpose under one recorded chart edition. A mismatch, ambiguous role or incomplete relevant search blocks readiness; account balances and history remain readable according to their actual coverage.
+
+**Implementation order:** wire immutable context and account references first; distinguish explicit selection from policy resolution; add pinned query plans with verified cursors and grouped exact read results; implement subsidiary and ledger views; add diagnostic interpretation and bounded optimizations last. Establish golden fixtures for legacy output before shadow comparison. Enable protected routing independently after evidence-backed qualification. Do not reuse derived or previous-run evidence unless identity, scope, recording cut, edition and required grade are all compatible.
+
+**Concurrency and evidence:** native bounded workers may assemble read-only partitions, but publish only deterministic scoped snapshots with verified coverage. Exhaustion or cancellation returns typed progress plus an authorized, cut-bound continuation where supported. Account selection, arithmetic validation, authorization and durable Core receipt are separate facts. None implies the next.
+
+Revision 46 source observation at 2187ba166dcc (blob 70c2d663eceea288f97898e0ead1cbd84c55b018): Service modules sit alongside kernel numeric authority.
+Proposed protected behavior: Keep reusable protected workflow and reconciliation evidence distinct from Accounting interpretations and physical storage.
+
+
+Revision 94: qualify journal, ledger, balance and historical reads on one authorized recorded cut plus explicit effective window. Use exact Common Money only within compatible currency and sign basis; preserve missing, partial, and verified zero distinctly. Verify scope and completeness before returning aggregate grade.
+Proposed read bundle: request(scope, actor_ref, effective_interval, recording_cut, requested_grade) -> Verified(view, coverage, proof_ref), Limited(view, missing), Refused, or Unknown. Stable resumption binds scope, schema, selection and full ordering key. A redacted or paginated subset never certifies a complete Book balance.
+Lifecycle promotion: verify(actor, Book, document revision and digest, original operation, owner receipt). Use compare-and-set for state and history as one local mutation. If owner posting committed but that mutation failed, reconcile the original receipt and repair local state. Cancellation or status repair is not reversal.
+Migration: keep legacy account-control and lifecycle contracts readable, shadow new qualification without writes, compare exact cut and operation IDs, then enable scope by scope. Do not qualify protected evidence or loosen current scope to maintain legacy labels.
+
+**Revision 95: qualified reconciliation, corrections, lineage, projection and verification.** Preserve legacy responses and carry their provenance explicitly. A verified total, status, checksum, transport success or single receipt does not establish membership, durable accounting effect, full coverage or settlement. Consume independently issued owner evidence rather than recreating another authority layer.
+
+**Module layout:** the existing `src/control_account.rs` and `src/integrity.rs` are compatibility modules. The planned plural modules under `src/` are not runtime code in this ZIP. Introduce typed qualified views beside the legacy API. Where Rust module filenames would collide (for example `verification.rs` and a future `verification/mod.rs`), designate a single module root before wiring them; never replace compatibility behavior.
+
+**Build order:** (1) scoped snapshot and typed evidence bindings, (2) reconciliation candidates/discrepancies and crash-safe checkpoints, (3) independent control balance/reporting, correction lineage and trace, (4) projection generation qualification and atomic activation pointer, (5) plan-selected verification and staged migration. Shadow compare under one pinned cut before any consumer switches; release gates must reject unproved coverage. A mismatch stays visible and legacy mode is not silently upgraded.
+
+**Cross-owner returns:** qualify(request identity, actor scope, immutable owner cuts, policy edition, required grade) → Verified with projection/effect proof and coverage, Limited with typed reasons, Rejected, or Unknown. Any partial resume uses the same selection and recorded versions; reacquire access, never reuse a stale grant. Interrupted effect requests remain attached to the original operation ID. No reconciliation status authorizes posting or settlement.
+
+Reconciliation rule: Keep account identity and display label distinct in service read-side receipts; a name helper cannot establish qualified account selection or commit.
+
+# Integration
+
+```text
+verified scoped authority evidence
+   ↓
+consumer-independent ledger service boundary
+   ↓
+authorized effect and evidence owners
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible scopes, grants or evidence history. Apply bounded work budgets.
+
+# Determinism
+
+Pin immutable revisions and deterministic decision inputs.
+
+# Resource safety
+
+Use bounded Safe Rust work; never log credentials or wait on remote dependencies under write locks.
+
+# Errors
+
+Distinguish denied, incomplete, stale, unavailable and unknown effect.
+
+# Serialization
+
+Keep exact decimal text, currency, input digest, cut and durable effect proof distinct; compatibility values cannot qualify as exact.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Provide two synthetic account records with same name and distinct IDs; name display may match while account references remain separate and no mutation is observed.
+
+**Revision 97 proposed acceptance register.** Existing tests are regression evidence; these scenarios are NotRun.
+
+- **LS97-01 (NotRun).** Given: All legacy recorded checks appear to pass, but a mandatory independent source-range check was not run. Expected: Preserve the legacy pass rate; the qualified result reports NotRun and cannot certify completeness or posting.
+
+- **LS97-02 (NotRun).** Given: A staging restore has the same counts and USD 500 total but an obligation links to a different supplier ID. The reply for an earlier write was also lost. Expected: Block activation for endpoint divergence. Resolve uncertainty of the earlier write independently with its original operation ID, never repost.
+
+- **LS97-03 (NotRun).** Given: A package decodes and round-trips USD 123456789012345678901.550001. Its history member points to a different original journal with an equal amount. Expected: Exact Money round-trip passes while semantic equivalence fails. No live import or activation follows from parseability.
+
+- **LS97-04 (NotRun).** Given: An offline sale is locally saved and its upload accepted. Its original operation has no Core posting receipt, and the restored device lacks current writer authority. Expected: Retain provisional work and transport status; no posted label or writer authority. Reevaluate current scope before remote reads.
+
+- **LS97-05 (NotRun).** Given: Replicas both report position 800 from different epochs. One cross-Book participant's authoritative commit exists while another is unavailable. Expected: Offsets are incomparable; grouped outcome is partial-known with the other side Unknown, not global commit or abort.
+
+- **LS97-06 (NotRun).** Given: A reviewer may read a Book but lacks export permission and has lost access to a linked second Book before resuming. Expected: Refuse export and do not reveal second-Book identity through links, errors or logs. First-Book read remains subject to current scope.
+
+- **LS97-07 (NotRun).** Given: A legacy document has a posted state and embedded history, but the same operation has no verified Core receipt in the qualified read. Expected: Preserve legacy representation; independent ledger status stays Unknown, without a second posting or inferred reversal.
+
+- **LS97-08 (NotRun).** Given: A bounded diagnostic reaches a source gap after two completed checks; the third failed to start. Expected: Return explicit incomplete work, keep safe completed observations and no fabricated cause or automatic remediation.
+
+- **LS97-09 (NotRun).** Given: Two independent operations share one trace label and one owner returns the same display reference in two namespaces. Expected: Do not conflate attempts, effects, scopes, or completeness. Unsupported versions remain unqualified.
+
+- **LS97-10 (NotRun).** Given: A template outputs balanced movements in exact Money but has an unresolved account classification and no authorized effect. Expected: Arithmetic validation may pass; return draft only. No approval, posting, or settlement proof is emitted.
+
+**Revision 96 proposed acceptance register.** Existing unit tests are regression evidence; these scenarios are NotRun.
+
+- **LS96-01 (NotRun).** Given: Two active revenue accounts use the same role. A legacy consumer still receives a first match, while a protected request also supplies an explicit liability account number for a revenue posting. Expected: Protected role lookup returns Ambiguous; explicit selection returns wrong kind and does not fall back. No posting proceeds. Legacy responses stay readable.
+
+- **LS96-02 (NotRun).** Given: The revenue account is renamed and reparented. A prior report used an older chart edition and recorded that edition. Expected: Read old descriptors and hierarchy under their original IDs and edition; a request using a cross-chart parent is refused, not resolved by label.
+
+- **LS96-03 (NotRun).** Given: Three rows share a timestamp and the second is the page boundary. The original snapshot expires before page two; another generation happens to use the same numeric boundary. Expected: Continue without gaps or duplicates on a valid original cut; reject reuse across generations. Expiry requires restart and cannot silently join page sets.
+
+- **LS96-04 (NotRun).** Given: Control and subsidiary totals both show USD 120.00, but one expected subsidiary was replaced by a different equal-valued identity and one opening balance is missing. Expected: No qualified reconciliation; preserve mapping mismatch and absent opening separately. A missing input cannot be rendered as zero.
+
+- **LS96-05 (NotRun).** Given: A filtered account view returns exact debit USD 70 and credit USD 60, and a later adjustment has a prior effective date. Expected: Return USD 10 signed difference within selected scope only; never assert the full ledger is unbalanced. Earlier as-known edition remains unchanged.
+
+- **LS96-06 (NotRun).** Given: The same authorized original snapshot exists, but the caller lost Book access between batches. Expected: Refuse continuation without disclosing rows or neighboring-scope IDs. A historical right to inspect is not current right.
+
+- **LS96-07 (NotRun).** Given: Two EUR postings with different effect IDs reference the same operation and a third incoming row repeats one identical effect ID. Expected: Detect the two durable effects as a possible duplicate-operation discrepancy, not the retry delivery. No automatic reversal or deletion.
+
+- **LS96-08 (NotRun).** Given: The worker exhausts budget after durably delivering row 50; row 51 was fetched but never acknowledged. Expected: Return partial with typed exhaustion and resume after 50; row 51 is delivered once in the resulting applied set, with no inferred financial effect.
+
+- **LS96-09 (NotRun).** Given: The index reports position 120 but has missing position 119 and a fast plan yields the same aggregate total as a full scan. Expected: Do not qualify the index read at cut 120. Fall back explicitly to a qualifying owner read if allowed, or report insufficient coverage.
+
+- **LS96-10 (NotRun).** Given: Legacy validation returns valid for balanced typed Money lines. The protected request has no approved account classification or posting receipt. Expected: Preserve legacy validation result as arithmetic only; no approval, posting or settlement claim. The protected path rejects missing classification before it can request posting.
+
+Proposed acceptance IDs ML06, ML07, ML09, ML13 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Revision 94 proposed acceptance register; implementation cases are not baseline Rust tests.
+LS94-01 (NotRun). Given A complete journal request receives a valid header but one required line is absent. Expected: Return incomplete without a full-authority total. Do not disclose restricted missing line details.
+LS94-02 (NotRun). Given Opening balance and movements were retrieved at two incomparable checkpoints. Expected: Return mismatch, not a combined closing position; only a qualified matching cut may produce it.
+LS94-03 (NotRun). Given A missing opening balance is followed by exact USD 30 of movement, while another account has an observed zero opening. Expected: First closing remains unknown; second is USD 30 on compatible basis. Cross-currency movements remain separate.
+LS94-04 (NotRun). Given A selected dimension shows debit USD 80 and credit USD 70. Expected: Return limited-scope exact USD 10 residual; do not assert the full ledger is unbalanced.
+LS94-05 (NotRun). Given An original journal is corrected after a known history cut. Expected: Earlier edition still returns original; later view includes correction lineage; original is not modified.
+LS94-06 (NotRun). Given An adjustment is recorded on March 5 but effective February 28. Expected: February 28 as-known view excludes it; qualifying later cut can show it in February's effective view.
+LS94-07 (NotRun). Given Posting commits but the document's posted-state CAS fails. Expected: Repair metadata from the original matching receipt after checking current revision. Never issue a second journal. Stale approval on changed content is refused.
+LS94-08 (NotRun). Given Legacy reconciliation receives omitted balances. Expected: Legacy defaults remain readable; the protected path classifies missing inputs as indeterminate, not reconciled.
+LS94-09 (NotRun). Given Caller asks to mark posted but supplies only a compatible legacy state label. Expected: Preserve compatibility separately; no protected posted state without the original matching durable owner receipt.
+
+**Revision 95 acceptance register.** These are prescribed implementation cases, not baseline runtime results.
+
+- **LS95-01 (NotRun).** Given: At an authorized cut, control and subsidiary both total USD 100.00, but one expected customer was replaced by another equal-valued customer. Later an operator marks the discrepancy resolved without correcting or evidencing it. Expected: Keep signed variance zero, report membership mismatch and unresolved financial effect; never return qualified Reconciled. The earlier report remains unchanged.
+
+- **LS95-02 (NotRun).** Given: Two same-day eligible statement rows share reference R7 and each has exact USD 20.00. The reconciliation process stops after fetching them and retries with the original session and policy. Expected: Return Ambiguous with both stable row IDs, no automatic clearing. Resume the committed checkpoint without double-counting or advancing over an uncommitted disposition.
+
+- **LS95-03 (NotRun).** Given: An authorized A-side trace has a linked B-side Book outside the reader's permissions. An external settlement observation exists but no authoritative application receipt. Expected: Return a limited A-side trace without disclosing the B-side identifier. Do not display the source observation as applied settlement or ledger posting proof.
+
+- **LS95-04 (NotRun).** Given: A USD 120 effect posted in March, followed by a durable USD −40 partial reversal recorded in April with a March effective date. One duplicated delivery has the same reversal effect ID. Expected: The March as-known view remains USD 120; the later qualified March effective view is USD 80. Duplicate delivery changes neither amount nor lineage. A pending reversal does not count.
+
+- **LS95-05 (NotRun).** Given: An imported evidence edition contains two valid record IDs, but its required scoped manifest references another pair. One approval references a previous input edition. Expected: Format validation and counts can pass; binding and coverage must fail and the older approval cannot qualify the current edition.
+
+- **LS95-06 (NotRun).** Given: Projection generation 3 has accepted applied positions 40, 41 and 43; 42 is missing. A rebuild crashes before the activation pointer swap. Expected: Report highest contiguous position 41, not 43; do not qualify cut 43. Retain the previous active generation until a qualified rebuild swaps the pointer.
+
+- **LS95-07 (NotRun).** Given: Opening and movement reads return two snapshots with identical end position 100 but from different adapter generations. The first expires during retry. Expected: Reject the mixed cut; return Stale on expiry and restart both reads under an explicitly obtained snapshot. Do not splice old opening to new movement.
+
+- **LS95-08 (NotRun).** Given: A verification plan has a passed checksum check and an actual/equal count, but no authoritative journal posting receipt. The receipt check is required to qualify the result. Expected: Receipt check reports unavailable or blocked with reason; no verified posting and no automatic activation. Preserve the successful checks as narrower observations.
+
+
+
+---
+
+[Original pinned companion retained verbatim above.]

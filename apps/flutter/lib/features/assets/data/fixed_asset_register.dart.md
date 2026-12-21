@@ -13,3 +13,52 @@ The file identity and existing path are verified from the pinned Git tree; the a
 Preserve legacy behavior and existing public interfaces until explicitly replaced under a versioned compatibility plan. Report source drift, missing ownership or unclear file semantics as blocked readiness, not as an assumed success.
 
 [Adjacent design](../../../../FLUTTER-DESIGN.md).
+
+
+## Reconciled implementation contract: Asset register historic status versus carrying total
+
+### Ownership
+
+This file owns Own the local Flutter asset register historic status versus carrying total boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+The decoder defaults null arrays to empty, sorts by decreasing net book value then lowercase name, and includes only held assets in worthNow while preserving disposed assets in history. Qualification requires complete source coverage and stable asset IDs for tied rows.
+
+### Integration
+
+~~~text
+Synthetic versioned assets with held or historical classification
+   ↓
+Asset register historic status versus carrying total
+   ↓
+Local holding summaries and register history
+~~~
+
+### Scalability
+
+Bound payload decode and retained asset pages without silently treating truncation as an empty register.
+
+### Determinism
+
+Keep exact carrying amounts and held status at the report date; use scoped IDs as tiebreakers only in the qualified view.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Retain existing history and sort semantics; a new coverage field cannot rewrite disposed asset classifications.
+
+### Testing
+
+**Proposed; NotRun.** Use one held and one historical disposed asset with equal names and amounts; only held contributes to worth, and a null array is not a verified empty register.

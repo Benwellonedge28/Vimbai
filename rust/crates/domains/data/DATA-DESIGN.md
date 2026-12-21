@@ -1654,3 +1654,99 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 102 reconciliation.** Completed archive metadata does not qualify restore or recovery; bind byte integrity and isolated readback to exact cut. See [depth review](../../../../review/BATCH-102-RELEASE-RECOVERY-PACKET.md).
 
 **Batch 110 reconciliation.** Separate metadata from authentic actual archive bytes and matching isolated semantic readback. See [depth review](../../../../review/BATCH-110-BACKUP-RECOVERY-PACKET.md).
+
+
+---
+
+## Candidate 100: source-anchored implementation readiness
+
+# Ownership
+
+This file owns dataset definition, transformations and qualified source coverage.
+
+# Does not own
+
+This file does not own source records, actor grants, ledger posting, or external filing.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/data/src/warehouse.rs:60` (`pub fn dimensions(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {`): The warehouse module offers dimension collection lookup independent of stored facts and queries.
+
+Revision 76 source evidence: Pinned source rust/crates/domains/data/DATA-DESIGN.md (blob fb6ec8b69f7d8579dd06f881c144f0e981609658): The master retains legacy warehouse and simulated pipeline paths and proposes specialized owned execution modules.
+
+Required behavior: Separate recorded query from actual run and qualified empty result. Verify isolated load scope and lineage.
+
+Revision 42 source observation at 2187ba166dcc (blob fb6ec8b69f7d8579dd06f881c144f0e981609658): Data exports warehouse, backup and pipeline compatibility modules.
+Proposed protected behavior: Each published dataset edition binds verified source coverage, transformation revision and precise cut; no authority inferred from an ETL status.
+
+Reconciliation rule: Retain dimension identity and edition in warehouse read metadata, and keep fact references and query coverage independently qualified.
+
+# Integration
+
+```text
+authorized source evidence and policy cut
+   ↓
+dataset definition, transformations and qualified source coverage
+   ↓
+authorized scoped readers and projections
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible datasets, rows or editions. Apply explicit work and privacy budgets.
+
+# Determinism
+
+Pin semantic revision, source cut and sort order; repeated inputs never become new evidence.
+
+# Resource safety
+
+Use bounded Safe Rust work; no remote wait under write locks; log no sensitive row payloads.
+
+# Errors
+
+Distinguish refusal, missing source, incomplete, withheld, unsupported and unknown commit.
+
+# Serialization
+
+Use versioned source/edition IDs, authorized scope and policy cut, explicit completeness and proof type. Encode Money as exact decimals with currency; do not place raw protected data in traces.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Read two mock dimension entries with equal label and different IDs; keep both and leave fact coverage unresolved without independently retrieved fact records.
+
+Proposed acceptance IDs AR05, AR06, AR07, AR09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+AR76-01 (NotRun): Query with no authorized matching rows, an unimplemented source, and a verified measured zero in three passes. Expected: Distinct Empty, NotRun/Unsupported and ObservedZero outcomes; no fabricated dataframe or amount. AR76-14 (NotRun): A migration preserves dimensions and row counts but changes account mapping, snapshot reference or publication audience. Expected: Block activation from exact identity/link comparison despite numerically equal totals. AR76-15 (NotRun): Report generation exceeds memory/work budget, then resumes under a changed source cut. Expected: No partial artifact qualifies as generated. Resume only against the same durable identity/cut, or explicitly restart as new edition.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+---
+
+## Revision 42: staged datasets, completeness and promotion
+
+**Data contract.** SourceCut binds Book, dataset family, immutable cut vector per authoritative source, expected partitions and dimensions, actor and policy cut. A qualified SourceReceipt confirms the source revision and interval coverage; all partitions must be independently covered. Track counts, digests and expected checkpoints but do not substitute totals for coverage. Canonical source row key includes source namespace, stable ID and business revision; identical bytes deduplicate, conflicting bytes quarantine and block promotion. Missing, null, invalid, withheld, exact zero and empty executed result have distinct types. Cross-source aggregates reconcile their keys and units with explicit output basis; never invent FX. Pure transform records algorithm revision and rejects including reason class, identifier and auditable exact input placement.
+
+**State.** Define → Admit → Stage → Verify → Promote is monotone per edition. Preserve empty-definition legacy runs but label NotRun; only a verified complete scan may prove empty. Staging is inaccessible as a published snapshot and never writes source systems. A checkpoint pins immutable source vector, accepted IDs/range, immutable staging parent and schema. Use safe atomic promotion with owner-receipt; compare expected active edition and update pointer only after verifying chunks/digests and tombstones. On lost reply check original operation and digest before resuming; cancellation cannot erase committed editions. Backpressure returns bounded continuation and releases resources. Stale rights block resume or output, even if earlier input was allowed.
+
+**Restore and proof.** Restore actual archive bytes to an isolated environment, verify digests and qualified source cut readbacks, ensure original committed operation IDs survive, and require separate writer activation. Historical descriptions, simulated row counts and identity digests remain as evidence about what the old service recorded, not proof of data content. AR05–AR09 are proposed fixtures.
+
+
+### Revision 76: Qualified query and report evidence
+
+Pinned source rust/crates/domains/data/DATA-DESIGN.md (blob fb6ec8b69f7d8579dd06f881c144f0e981609658): The master retains legacy warehouse and simulated pipeline paths and proposes specialized owned execution modules.
+
+Proposed: Separate recorded query from actual run and qualified empty result. Verify isolated load scope and lineage.
+
+Acceptance: AR76-01 (NotRun): Query with no authorized matching rows, an unimplemented source, and a verified measured zero in three passes. Expected: Distinct Empty, NotRun/Unsupported and ObservedZero outcomes; no fabricated dataframe or amount. AR76-14 (NotRun): A migration preserves dimensions and row counts but changes account mapping, snapshot reference or publication audience. Expected: Block activation from exact identity/link comparison despite numerically equal totals. AR76-15 (NotRun): Report generation exceeds memory/work budget, then resumes under a changed source cut. Expected: No partial artifact qualifies as generated. Resume only against the same durable identity/cut, or explicitly restart as new edition.
+
+### Revision 76: Qualified data load and query protocol
+
+The legacy warehouse endpoint records a query with an empty results array; it does not aggregate. Preserve this compatibility shape without claiming it proves a measured zero or complete empty population. A qualified provider must separately identify exact scope, schema, snapshot, plan, query execution outcome, completeness and evidence. Verify authoritative links with both canonical record and scope IDs. Keep partial loads staged; activate by qualified receipt, never by observed row counts or matching totals alone.
+
+## Rev176: Data file-level implementation readiness
+
+The pinned map contains 425 Rust paths. This overlay adds 399 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](DATA-ACCEPTANCE-176.md) documents the qualified boundary; new acceptance is NotRun. Existing source and prior designs stay unchanged.

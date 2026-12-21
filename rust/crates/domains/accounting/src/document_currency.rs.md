@@ -37,3 +37,52 @@ Foreign document lacking approved quote generates no booked or posted amount. Re
 
 - B114-14-A: EUR100 at1.20 keeps EUR100 original and USD120 carrying.
 - B114-14-B: New quote does not rewrite USD120 original basis.
+
+
+## Retain both native and Book amounts
+
+### Ownership
+
+This file owns Versioned conversion projection.
+
+### Does not own
+
+This file does not own Picking a rate or qualifying settlement.
+
+### Invariants
+
+Foreign document must carry supported rate evidence; verify exact original amount and Book denomination rather than matching reflected totals.
+
+### Integration
+
+~~~text
+Native document and approved conversion
+   ↓
+Retain both native and Book amounts
+   ↓
+Qualified posting consumers
+~~~
+
+### Scalability
+
+Batch by currency and cut.
+
+### Determinism
+
+Pin original rate and rounding policy.
+
+### Resource safety
+
+No nominal currency equality.
+
+### Errors
+
+RateMissing, DenominationMismatch.
+
+### Serialization
+
+Native and converted decimal Money plus rate ref.
+
+### Testing
+
+**Proposed; NotRun.** Two equal numeric totals from different native currencies are not interchangeable on backend.

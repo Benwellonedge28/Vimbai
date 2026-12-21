@@ -3708,3 +3708,52 @@ One universal commercial sales infrastructure.
 One authoritative financial engine.
 
 No duplication. No competing financial ledger. No arbitrary business capacity ceilings.
+
+
+## Marketplace parent order and seller commitments
+
+### Ownership
+
+This file owns scoped parent-order aggregation of qualified seller lines.
+
+### Does not own
+
+This file does not own fulfilment by sellers, funds movement or expanding visibility.
+
+### Invariants
+
+Partition parent line into authorized seller-specific commitments. Count only accepted seller outcomes linked to exact line and scope. Preserve each remainder and keep seller-specific views under own authority. A financial outcome for one seller is not a confirmation for others.
+
+### Integration
+
+~~~text
+Approved parent order and seller-specific receipts
+   ↓
+Marketplace parent order and seller commitments
+   ↓
+Sales parent and scoped seller views
+~~~
+
+### Scalability
+
+Page seller partitions at one cut; missing partition means incomplete.
+
+### Determinism
+
+Use scoped line and seller IDs, unit and origin.
+
+### Resource safety
+
+Do not expose adjacent seller data.
+
+### Errors
+
+SellerBindingMismatch, PartitionIncomplete, ScopeDenied.
+
+### Serialization
+
+Parent and seller line IDs, exact acceptance/remainder and coverage.
+
+### Testing
+
+**Proposed; NotRun.** Split 10 as A6/B4; A accepts 5 and B 2, so 7 accepted and 3 remain without exposing other seller detail.

@@ -19,3 +19,52 @@ PayablesReportHttpRegression if wrong eligible cut or fallback policy. Distingui
 ## Acceptance fixture TRUST8-016-A1
 
 Later correction not included at older cut, included under independently qualified later cut. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Reconciled implementation contract: Payables ageing is a dated projection, not supplier settlement
+
+### Ownership
+
+This file owns Own the source-backed aged payables http read-evidence fixture boundary.
+
+### Does not own
+
+This file does not own live calls, financial outcomes, authorizations, crypto, or any production effect.
+
+### Invariants
+
+At 2026-11-25 fixture contains two bills and an allocation to one; B-1 remaining300.000000 late, 56 days and in31_60. A reminder sentence and omitted settled-by-allocation bill do not prove supplier was contacted or actual bank settlement.
+
+### Integration
+
+~~~text
+Typed date, Book, named bill and its recorded local payment/allocation; MemoryGraph synthetic data
+   ↓
+Payables ageing is a dated projection, not supplier settlement
+   ↓
+Aged-payables readers
+~~~
+
+### Scalability
+
+Preserve separate summaries by supplier and coverage of one date cut; no external supplier query
+
+### Determinism
+
+Check exact six-place totals, bill identity and late days at the stated date, not current runtime clock
+
+### Resource safety
+
+Synthetic purchases evidence and offline read-only route fixture; no message, payment or write initiated
+
+### Errors
+
+Known local allocated zero and missing settlement proof distinguished; invalid date remains refused
+
+### Serialization
+
+Preserve exact as_of, owed, late, bands and text fields; owner settlement receipt modeled separately
+
+### Testing
+
+**Proposed; NotRun.** Reuse pinned B-1 at56 days and verify 300.000000; add explicit note that reminder generation and omission of one allocated invoice do not certify supplier contact or independent settlement. NotRun

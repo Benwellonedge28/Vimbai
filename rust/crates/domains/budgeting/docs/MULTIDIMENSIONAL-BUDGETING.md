@@ -18,3 +18,62 @@ Budgeting P1: approved baseline USD 100 and a separately sourced actual at a fro
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns dimension scope and rollups.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; a calculation cannot approve a plan, post a journal or move cash.
+
+# Invariants
+
+Revision 55 source observation at 2187ba166dcc (blob d4561341c394a933a99bf75b34d45945e17ef0ca): The design specifies budgeting across dimensions.
+Proposed qualified behavior: Version allocation membership and hierarchy; report each unit once per accounting axis and flag incomparable total on unresolved dimension drift.
+
+Observed pinned source `rust/crates/domains/budgeting/src/zero_based_budget.rs:130` (`pub fn list_packages(`): Package listing supports company and department identity filters plus status selection.
+
+Reconciliation rule: A budget package attribution carries independent department and company identities; matching titles alone must not collapse different dimensions.
+
+# Integration
+
+```text
+authorized plan, forecast or actual observations
+   ↓
+dimension scope and rollups
+   ↓
+qualified planning and reporting consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified budget lines, input buckets or revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic Office packages for company C in departments D1 and D2 retain distinct dimension references; a shared label creates no merge.
+
+Proposed acceptance IDs BPX12, BPX16 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]

@@ -19,3 +19,52 @@ AccountingBookUnavailable yields no proxy broad read or posting. Distinguish ope
 ## Acceptance fixture TRUST8-001-A1
 
 Same label in another tenant has zero effect or disclosure. Record build/profile, exact input revisions, result classification and independently observed owner effects. Keep this fixture NotRun until matching execution evidence is available.
+
+
+## Protected journal endpoint verifies owner result on replay
+
+### Ownership
+
+This file owns API-level submission/result mapping for a single protected posting.
+
+### Does not own
+
+This file does not own defining financial meaning, core journal validation, or minting a ledger receipt.
+
+### Invariants
+
+Keep protected post entry point and limits. A qualified API result reports committed only on Ledger Services-bound receipt for the exact Book, operation and intent revision. Fake-owner documentation and tests stay inert. A previous accepted transport call with missing owner response stays unresolved. Repaired display cannot repeat submission.
+
+### Integration
+
+~~~text
+Approved scoped journal request and owner posting receipt
+   ↓
+Protected journal endpoint verifies owner result on replay
+   ↓
+API response and Accounting application clients
+~~~
+
+### Scalability
+
+Bound request size and wait per configured policy; review durable receipts by exact identity instead of scanning recent writes.
+
+### Determinism
+
+Use original operation identity and exact scoped revision; mismatched reply is not silently attached.
+
+### Resource safety
+
+Use safe Rust and authorized read-after-write; mask out-of-scope receipt existence.
+
+### Errors
+
+PostingUnverified, ReceiptScopeMismatch, OperationIntentChanged.
+
+### Serialization
+
+Original operation and journal IDs, typed outcome and independently verified receipt link.
+
+### Testing
+
+**Proposed; NotRun.** A benign fake applies once and loses reply. Lookup yields original receipt and a count of one; subsequent authorized repeated call cannot add effect.

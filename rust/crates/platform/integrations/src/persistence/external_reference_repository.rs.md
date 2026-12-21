@@ -1,0 +1,47 @@
+<!-- Integrations external reference repository; planned design only, no implementation claimed. -->
+
+# Ownership
+
+This file owns the external reference repository contract for Integrations `persistence`. The planned target `src/persistence/external_reference_repository.rs` appears in the pinned master at source line 1981.
+
+# Does not own
+
+This file does not own ledger posting, Accounting meaning, transport-layer authority, custody, arbitrary remote execution or workflow engines; no action dispatch, authority change, live mutation or financial effect.
+
+# Invariants
+
+Resume missing ranges without replaying confirmed rows. Verify mapping and ordered durable checkpoint before activation; restored data is not write authority. For external reference repository, record the persistence fact with effective scope and source edition. A request or transport result cannot advance independent business state.
+
+# Integration
+
+~~~text
+scoped transfer cursor and durable checkpoint
+   ↓
+Integrations external reference repository
+   ↓
+same-scope resume and migration review
+~~~
+
+# Scalability
+
+No semantic limit is imposed on eligible external reference repository work. Use configured operational budgets, scoped continuation and explicit incomplete status; never silently discard results.
+
+# Determinism
+
+Pin exact amounts, currency, approved method, scope and source snapshot before qualifying an outcome. Stable original IDs and policy editions govern ordered resolution and replay.
+
+# Resource safety
+
+Use safe Rust, checked exact values via Common, bounded I/O and memory, cooperative cancellation and scoped/redacted auditing. Do not repeat an uncertain effect.
+
+# Errors
+
+Return `RangeMissing`, `CursorStale`, `MigrationMismatch`, `BudgetExceeded` where applicable; keep confirmed prior results when current operations are unresolved.
+
+# Serialization
+
+Version `stream_id`, `chunk_range`, `checkpoint_revision`, `scope_ref`, `writer_epoch`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+
+# Testing
+
+**Proposed; NotRun.** A stream loses its reply after page two. Resume at the next unconfirmed range using original identity; repeated page two adds no records, and switched Book scope is rejected. Separately verify this external reference repository read model reports unavailable rather than making an unqualified owner result appear complete.

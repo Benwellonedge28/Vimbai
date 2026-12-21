@@ -18,3 +18,64 @@ This contract adds a requirement or supplies an owner handoff. Before changing a
 Returning 4 with 3 eligible refuses without refund or history overwrite.
 
 Exercise the named record or action in a private synthetic profile; capture which owner actually handled it and its scoped pre/post state or observe that it never received a call. Pin the candidate, input generation, and exact operating profile; run negative and compatibility checks before reporting Pass. If the owner/effect is not independently provable, keep qualification closed under the linked gate sequence.
+
+
+## Reconciled owner-bound implementation handoff (NotRun)
+
+Pinned owner-design narrative (not implementation evidence): [INVENTORY-DESIGN.md](../../INVENTORY-DESIGN.md) line 3900. Pinned inventory master lists docs/architecture/returns-model.md as an owner-local narrative at this exact location; predecessor document is retained and no implementation is claimed.
+
+Required invariant: Verify original issuance and condition, cap total return and no auto-cash, document or Ledger outcome.
+
+Proposed acceptance (NotRun): Four notebooks are declared returned, original issue permits three; preserve excess as unresolved and no automatic cash outcome.
+
+### Prior proposed design requirements (not runtime evidence)
+
+#### Ownership
+
+This file owns restock qualified versus refund.
+
+#### Does not own
+
+This file does not own effects or source facts outside its lane; no observation alone confirms title, payment or accounting.
+
+#### Invariants
+
+Revision 61 source observation at 2187ba166dcc (blob e844aff2822712024a5f15dfd8e81f26886a845e): The pinned Inventory architecture names returns-model separately.
+Proposed qualified behavior: Verify original issuance and condition, cap total return and no auto-cash, document or Ledger outcome.
+
+#### Integration
+
+```text
+authorized scoped stock and receipt evidence
+   ↓
+restock qualified versus refund
+   ↓
+qualified movement, custody or reporting consumers
+```
+
+#### Scalability
+
+No semantic limit is imposed on qualified stock positions or history. Apply explicit budgets and never silently truncate.
+
+#### Determinism
+
+Pin stable identity, version, eligibility, units and ordering.
+
+#### Resource safety
+
+Use Safe Rust, exact checked quantities, bounded reads and scoped cancellation.
+
+#### Errors
+
+Distinguish invalid, incomplete, unauthorized, conflict and unknown outcome.
+
+#### Serialization
+
+Encode scoped item/location/owner and source identity, exact units and cut; keep physical, commercial and financial effect classes distinct.
+
+#### Testing
+
+Proposed acceptance IDs STX04, STX06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---

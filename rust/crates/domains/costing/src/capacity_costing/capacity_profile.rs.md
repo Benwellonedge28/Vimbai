@@ -1,0 +1,68 @@
+# Ownership
+
+This file owns capacity profile for costing.
+
+Exact owner placement: `src/capacity_costing/capacity_profile.rs`, pinned master line 1497.
+
+# Does not own
+
+This file does not own physical production, inventory mutation, payment execution or ledger posting.
+
+# Invariants
+
+Planned module, absent at the pin. COSTING-DESIGN.md line 1497 specifies src/capacity_costing/capacity_profile.rs.
+
+Required behavior: Version theoretical, practical and normal capacity separately with authorized evidence.
+
+Version resource capacity profile, capability units and all relevant operation/calendar references; same resource label cannot replace a different immutable resource ID.
+
+# Integration
+
+```text
+authorized WIP, cost or resource evidence
+   ↓
+capacity profile for costing
+   ↓
+authorized costing, reporting or Accounting consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified records, native amounts or revisions. Use configurable budgets and stable cursors.
+
+# Determinism
+
+Freeze exact party, scope, source cut, currency and revisions. Equivalent replay cannot change monetary allocation.
+
+# Resource safety
+
+Use Safe Rust. Bound resource use, resume verified checkpoints and release transient state on cancellation.
+
+# Errors
+
+Distinguish invalid, unauthorized, partial, incomplete, conflicting and unknown outcomes. Never report unverified effects.
+
+# Serialization
+
+Use versioned exact native values and canonical scope, evidence and revision links. Minimize disclosed information.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Record profiles for two machines labelled Line 1 with exact 40-hour capacity, one effective P1 and one P2. Verify only the specified resource/P2 profile can qualify P2 usage.
+
+Shared scoped acceptance context: [M](../../COSTING-ACCEPTANCE-149.md#m) (NotRun).
+
+Original acceptance context: MC86-03 (NotRun): One route consumes capacity for downtime already represented in maintenance and in its calendar. Expected: Deduplicate same unavailable interval, preserving two witnesses and a single deduction. MC86-10 (NotRun): Compare fully covered zero denominator and missing actual capacity measure. Expected: Return Undefined for verified zero denominator and Incomplete for missing coverage.
+
+
+---
+
+
+
+### Revision 86: capacity profile for costing
+
+**Planned; NotRun.** See [COSTING-DESIGN.md](../../COSTING-DESIGN.md), pinned blob `a91c32e910eeebd9a56ed956e871eddd52e566ef`, line 1497.
+
+Version theoretical, practical and normal capacity separately with authorized evidence.
+
+Acceptance: MC86-03 (NotRun): One route consumes capacity for downtime already represented in maintenance and in its calendar. Expected: Deduplicate same unavailable interval, preserving two witnesses and a single deduction. MC86-10 (NotRun): Compare fully covered zero denominator and missing actual capacity measure. Expected: Return Undefined for verified zero denominator and Incomplete for missing coverage.

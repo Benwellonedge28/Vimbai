@@ -31,3 +31,52 @@ Preserve legacy behavior and existing public interfaces until explicitly replace
 
 - B107-02-A: Legacy 2 maps true but protected 2 is Invalid
 - B107-02-B: Canonical 0 remains false and null remains missing
+
+
+## Reconciled implementation contract: Legacy flag decoding versus explicit unknown
+
+### Ownership
+
+This file owns Own the local Flutter legacy flag decoding versus explicit unknown boundary without changing source calculations or established widget behavior for verified inputs.
+
+### Does not own
+
+This file does not own No platform authentication, remote requests, payment or ledger effects, access decisions, or financial interpretation.
+
+### Invariants
+
+Legacy decoding maps any nonzero numeric value to true, recognized 1/0 and true/false strings to values, and an unknown form to null. Qualified historical status must retain unsupported source evidence rather than promoting a noncanonical number to synced, applied, or posted.
+
+### Integration
+
+~~~text
+Synthetic stored shape plus declared legacy format
+   ↓
+Legacy flag decoding versus explicit unknown
+   ↓
+Local history indicator
+~~~
+
+### Scalability
+
+Read only bounded primitive values.
+
+### Determinism
+
+Version accepted flag encodings; never use flag presence alone as owner evidence.
+
+### Resource safety
+
+Use bounded local fixture data, cooperative view cancellation where applicable, and no credentials, sensitive data or remote resources.
+
+### Errors
+
+Give the named read/decode/coverage state a typed unavailable or incompatible result; verified empty/zero remains distinct and a refusal changes no owner state.
+
+### Serialization
+
+Preserve legacy numeric and boolean decoding for existing callers; a separate qualified read retains canonical value, original encoding and parse grade.
+
+### Testing
+
+**Proposed; NotRun.** Assert true, false, 1, 0, 2, null, and unknown text. Legacy 2 remains true only in its compatibility path; otherwise it is unsupported and never posted.

@@ -3699,3 +3699,92 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 046 implementation handoff reconciliation.** Bind month signoff or allowed review-with-exceptions to the exact scope, source vector and exception digest. A later revision cannot borrow signoff. See [operation contracts](../../../../review/BATCH-046-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-046-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 045 implementation handoff reconciliation.** Bind approvals to the frozen close digest, exact action and current reviewer scope. A changed count/cut requires separate qualification; work assignment, acknowledgment and cancellation are distinct from owner outcomes. See [operation contracts](../../../../review/BATCH-045-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-045-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
+
+
+---
+
+## Candidate 107: source-anchored implementation readiness
+
+# Ownership
+
+This file owns workflow definitions, review and compensation.
+
+# Does not own
+
+This file does not own identity authentication, actor permissions, custody or authoritative posting.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/workflow/src/lib.rs:12` (`mod orchestration;`): Workflow crate root has a distinct named orchestration source boundary.
+
+Revision 72 source evidence: Pinned source rust/crates/domains/workflow/WORKFLOW-DESIGN.md (blob e7c14bee03a3e730b84b5ff8c4a6ad4d7d3ad7d3): The master distinguishes durable local state, external action ownership and simulated orchestration; Workflow already has compiled legacy and protected journal components.
+
+Required behavior: Qualify protected transitions independently of legacy simulated summaries. Preserve immutable source revisions across run, compensation and recovery.
+
+Revision 40 source observation at 2187ba166dcc (blob e7c14bee03a3e730b84b5ff8c4a6ad4d7d3ad7d3): Workflow exposes compatibility instance progression and record-only orchestration.
+Proposed protected behavior: Keep declared intent and independently completed effect distinct. Apply explicit policy for absent rejection routes and compensate only confirmed effects.
+
+Reconciliation rule: Master design preserves existing orchestration descriptors separately from proposed owner-local workflow modules; a workflow record cannot establish externally verified business effects.
+
+# Integration
+
+```text
+authorized scheduled execution and event delivery
+   ↓
+scoped execution, evidence and delivery
+   ↓
+authorized Book, service and domain consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible scopes, occurrences or event records. Use explicit memory and work budgets.
+
+# Determinism
+
+Freeze effective and recorded cuts, units, source versions and stable ordering.
+
+# Resource safety
+
+Use bounded native Safe Rust concurrency and no external waits under write locks.
+
+# Errors
+
+Distinguish unknown effect, stale revision, conflicting operation key, incomplete evidence and refusal.
+
+# Serialization
+
+Versioned scoped identifiers and revisions; encode operation identity, attempt identity and proof type separately. Preserve missing and unknown states without materializing protected payloads in logs.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic workflow record W and planned evidence adapter E coexist; inventory indicates W as source-backed, E planned and acceptance NotRun.
+
+Proposed acceptance IDs RQ07, RQ08, RQ10 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+WA72-03 (NotRun): Two required parallel branches finish together, including a duplicate receipt. Expected: Both distinct branch obligations count once, the join activates once, and unmatched/late receipts remain attributable. WA72-04 (NotRun): A journal draft changes after a reviewer vote and their authority is later revoked. Expected: Prior approval cannot authorize altered command or new authority revision. Preserve approval evidence and require current authority. WA72-05 (NotRun): An action returns HTTP 200 receipt of request but domain outcome is unconfirmed. Expected: Record Delivered/Pending, not applied or complete; obtain qualified receipt from owner before progressing. WA72-10 (NotRun): A simulated plan includes domain dispatch, an approval and a notification. Expected: Simulation uses fixture ports, no real external effects, and creates no production approval or financial receipt.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+
+### Revision 72: Business execution evidence
+
+Pinned source rust/crates/domains/workflow/WORKFLOW-DESIGN.md (blob e7c14bee03a3e730b84b5ff8c4a6ad4d7d3ad7d3): The master distinguishes durable local state, external action ownership and simulated orchestration; Workflow already has compiled legacy and protected journal components.
+
+Proposed: Qualify protected transitions independently of legacy simulated summaries. Preserve immutable source revisions across run, compensation and recovery.
+
+Acceptance: WA72-03 (NotRun): Two required parallel branches finish together, including a duplicate receipt. Expected: Both distinct branch obligations count once, the join activates once, and unmatched/late receipts remain attributable. WA72-04 (NotRun): A journal draft changes after a reviewer vote and their authority is later revoked. Expected: Prior approval cannot authorize altered command or new authority revision. Preserve approval evidence and require current authority. WA72-05 (NotRun): An action returns HTTP 200 receipt of request but domain outcome is unconfirmed. Expected: Record Delivered/Pending, not applied or complete; obtain qualified receipt from owner before progressing. WA72-10 (NotRun): A simulated plan includes domain dispatch, an approval and a notification. Expected: Simulation uses fixture ports, no real external effects, and creates no production approval or financial receipt.
+
+### Revision 72: Qualified business transitions and recovery
+
+Bind each instance to the immutable compiled definition and each business action to `(tenant, book, instance_id, definition_revision, occurrence_id, step_instance_id, action_version, logical_operation_id, request_digest)`. Record the exact expected instance revision and participant/token/branch relationships. Retain legacy envelope behavior, but the old orchestration route marks steps completed without calling any declared service; its `requests_sent: 0` must not feed authoritative completion projections.
+
+Require distinct eligible approvals over the command digest, operation key, current authority revision and validity. A previously approved command cannot cover materially changed content. For protected operations return explicit Pending or OutcomeUnknown until the qualified domain owner confirms exact effect. Preserve scoped participant evidence, separate security authorization from approval counts, and publish each verified join transition once.
+
+On transport loss after commitment, query the original owner and reconcile by original key rather than using a fresh dispatch. Only independently confirmed compensations count as reversed; retained irreversible effects and incomplete remediation stay visible. Never delete posted journal evidence to simulate a rollback. Restore requires exact active definition, branch/token and approval relationships, qualified fence and valid authority. No live business actions were undertaken in validating this design.
+
+## Rev163: Workflow file-level implementation readiness
+
+The pinned map contains 1,182 Rust paths. This overlay adds the remaining 1,066 colocated contracts and preserves original source and design content. [Acceptance and compatibility](WORKFLOW-ACCEPTANCE-163.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

@@ -3886,3 +3886,169 @@ See [repository adoption and verification](../../../../review/BATCH-118-REPOSITO
 **Batch 048 implementation handoff reconciliation.** Bind tax treatment to original exact components and authorized policy. Synthetic zero does not establish exemption or jurisdictional applicability. See [operation contracts](../../../../review/BATCH-048-OPERATION-INDEX.md) and [acceptance method](../../../../review/BATCH-048-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 042 reconciliation.** Added 19 [path-mapped candidate designs](../../../../review/BATCH-042-EXACT-DESIGN-INDEX.md) and a separate [synthetic acceptance register](../../../../review/BATCH-042-ACCEPTANCE-INDEX.md). Tax decisions consume supplied approved policies; planning, filing evidence, settlement and posting are separate outcome classes. This is not a tax ruling or filing authorization. Readiness remains NotRun until existing behavior and target acceptance are checked. Existing master content is retained verbatim.
+
+
+---
+
+## Candidate 107: source-anchored implementation readiness
+
+# Ownership
+
+This file owns authority boundary for policy, calculation, obligation, return and external evidence.
+
+# Does not own
+
+This file does not own adjacent domain decisions or independent ledger commitment.
+
+# Invariants
+
+Observed pinned source `rust/crates/domains/taxation/src/lib.rs:17` (`pub mod compliance;`): Taxation source root names accounting, compliance, planning and rates as separate modules.
+
+Revision 60 source observation at 2187ba166dcc (blob 513f5835e91a6771919488fd0177e4df8e8d542d): The master defines independent tax, filing and settlement lifecycles, plus a planned full source tree.
+
+Proposed qualified behavior: Keep compatibility output readable while qualifying statutory rates, return states and payment only on appropriate independent receipts.
+
+Revision 48 source observation at 2187ba166dcc (blob 513f5835e91a6771919488fd0177e4df8e8d542d): Taxation contains rates, compliance, accounting and planning routes.
+
+Proposed protected behavior: Require approved effective jurisdiction/rule/configuration and separately verify filing, settlement and ledger effects.
+
+Revision 23 source observation at 2187ba166dcc (blob 513f5835e91a6771919488fd0177e4df8e8d542d): The pinned taxation crate includes compatibility defaults, local return/obligation status changes, and reporting projections.
+
+Proposed protected behavior: Protected tax treatment starts only after approved effective policy and scoped classification, registration and source cut. Taxation owns determinations and return preparations; Accounting owns recognition; Ledger Services verifies journal effects. Regulatory owns source policy governance. Filing acknowledgement, assessment, liability, externally observed payment and allocation are independent. No live filing or payment is invoked by these contracts.
+
+Keep existing compatibility data and distinguish actual observations from proposed effects.
+
+Reconciliation rule: Master design distinguishes existing administrative records from proposed framework reference and authority-evidence designs; an exact planned location does not establish existing runtime support or legal qualification.
+
+# Integration
+
+```text
+verified scope, exact values and owner evidence
+   ↓
+taxation, accounting or reporting owner module
+   ↓
+authorized consumer
+```
+
+# Scalability
+
+No semantic limit is imposed on eligible record counts or amount precision. Bound staged working sets and concurrent operations.
+
+# Determinism
+
+Use immutable source revisions and deterministic ordering.
+
+# Resource safety
+
+Use Safe Rust and native concurrency; release allocations and transaction resources on failure.
+
+# Errors
+
+Distinguish invalid, refused, conflict, incomplete and unknown.
+
+# Serialization
+
+Encode versioned rule, fact and edition identity, exact units and effective cut, and keep observed, calculated and posted states distinguishable.
+
+Carry scoped original ID, committed source version, exact quantity/unit or decimal/currency, and separate typed evidence for each owner effect.
+
+Protected representation: Version every policy pack, tax basis, revision and evidence schema. Preserve old status history without converting it to proof.
+
+Keep exact Money, scoped IDs and versioned receipt types.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic stored return R and proposed assessment adapter A appear in design inventory; label R source-backed and A planned with independent fixture NotRun.
+
+Proposed acceptance IDs TFX01, TFX02, TFX04, TFX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs TC01, TC02, TC03, TC06 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Proposed acceptance IDs TX01, TX04, TX06, TX07, TX08 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+Preserve existing compatibility tests; new readiness cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
+## Revision 23: independent evidence for protected tax outcomes
+
+This section specifies software behavior using fictional test values; it
+does not certify any current legal rate, eligibility, form or deadline.
+Keep compatibility calculations and histories addressable without allowing
+their status labels to satisfy protected evidence gates.
+
+| Owner | Content of owner receipt |
+|---|---|
+| Regulatory policy governance | Approved source snapshot, version, applicability and effective interval; missing or ambiguous coverage is Indeterminate. |
+| Taxation determination | Scoped Book, legal reporting entity, registration, jurisdiction, period, currency, classified source cut, exact basis and rounding result. |
+| Accounting / Ledger Services | Recognized liability or asset and booked allocation, exact immutable journal receipt and booking period. |
+| External authority evidence | Independently verified response status, edition fingerprint, reporting entity, tax period, destination and acknowledged instant. |
+| External payment evidence | Scoped original source, currency, direction, exact transferred amount and settlement reference. This never initiates a transfer. |
+
+1. Resolve authorized scope and the taxing subject. Normalize dates using the
+   approved tax calendar and effective policy interval. Reject overlapping
+   candidates without explicit precedence, unbound registrations and unknown
+   currency. Do not silently use the compatibility default.
+2. Freeze the period cut, eligible transaction keys and coverage digest. For
+   every line maintain the tax classification, exact gross/net/tax values and
+   rate basis, with an explicit rounding point and residual treatment. Sum
+   grouped exact values by tax code and currency. Reconcile completeness and
+   totals independently; a balanced but incomplete cut stays incomplete.
+3. Assign an immutable return revision ID and a canonical edition digest.
+   Draft generation, artifact validation, approval and authority acceptance
+   are separate transitions. Verify the authority receipt against the same
+   entity, period, destination and edition. A mismatched or unavailable
+   receipt cannot move the accepted state. A late correction generates a new
+   linked edition; original approvals and prior outcomes remain readable.
+4. For an external payment use its original scoped evidence ID and exact
+   unapplied balance. Against expected obligation and open period revisions,
+   commit the permitted allocation and linked financial effects once. If cash
+   was already posted, require an eligible clearing/allocation treatment
+   rather than posting cash again. No return label triggers payment.
+5. Describe uncertainty explicitly. A lost response resolves with the
+   original owner key: exact match returns the same authorized receipt,
+   changed intent gives Conflict, unavailable verification remains Unknown.
+   Neither an operational retry nor a reprint is new filing authorization.
+6. Migrate historical status and amounts verbatim as compatibility evidence.
+   Promote historical acceptance, liability or payment only after independent
+   owner corroboration. Compare scoped entity, registration, cut and original
+   reference as well as exact amounts. Keep all proposed acceptance cases
+   synthetic and do not call live authority or payment endpoints.
+
+
+---
+
+## Revision 48: rule-backed tax return, close and remittance contract
+
+**Admission.** Bind trusted tenant/Book and entity, tax type, eligible jurisdiction facts, original operation identity, source transaction and effective business date, currency, accounting cut, authorization and approved legal-rule release. Record rule source digest, applicability range, priority, approval revision and quantization. No rule, conflicting same-priority rules or missing jurisdiction yields Incomplete/Indeterminate; compatibility rates stay solely on the compatibility interface. Use exact decimal calculations under explicit inclusive/exclusive basis; preserve eligibility and residual audit details. Display policy evidence as software inputs, not a statement that the policy is legally current.
+
+**Filing.** Compute candidate from complete authorized source facts. Freeze input coverage, legal rules and report/context versions at preparation. Stages Draft, Validated, Approved, Submitted, OutcomeUnknown, Accepted, Rejected have separate issuer evidence. Only trusted authority receipt ID with matching scoped artifact digest qualifies Accepted. Never infer acceptance from generated receipt, local flag or API status. On ambiguous handoff query original effect key with current read authority; retry only with same identity and bytes where the authority supports it. Amendment creates a new edition referencing original, explicit delta, approval and the appropriate accounting cut. Historical accepted bytes remain unchanged.
+
+**Remittance and close.** Independently observe external movement and apply up to open exact liability against the identified obligation using a monotonic owner state version; overpayment remains explicitly unapplied. Accounting owns recognition, Ledger Core validates and durable owner receipt proves posted. Close freezes member/source cut and wins or loses the race against postings at atomic period revision. Unauthorized late work does not reopen period; use correction or formally approved reopening. Do not give withheld lines safe-looking zero values or qualify from numerical agreement alone. Preserve compatibility records, distinguish unknown proof from absent events and count tests only for conditions actually executed. TC01–TC12 are design-only fixtures.
+
+
+## Revision 60: tax evidence, statutory selection and filing qualification
+
+Planned file contracts refer to modules named in this master and state that implementation does not exist there at this pin. Existing flat Rust modules remain untouched. When migrating a proposed directory that shares an existing flat module's logical name, keep its public compatibility facade stable and arrange one Rust module entry point; do not register both a same-named file and directory module simultaneously. This is an engineering contract and does not assert any jurisdiction’s laws, currently applicable rate or permission to submit or remit.
+
+### Type boundaries and qualification
+
+- RuleEvidence: authority, jurisdiction, opaque source version and digest, interpretation proof, approved reviewer and period. Store effective applicability and recorded/known cut independently. A historical rule can be selected only relative to a qualified determination date and legal authority; a staged import, unverified local fallback or data from currently inactive package is not an authorized source. Unknown, conflicting, exempt, zero-rated and not-applicable are separate type states.
+- TaxFact and Determination: bind taxpayer, Book, program, fact ID and source revision/cut with exact money, units, event and recorded dates. Require the approved rule and rate source including precedence/rounding. Determine side-effect-free preview with no tax, payments or Ledger writes. Keep pre-round amount, exact rate, output and residual trace distinct. In synthetic conformance tests USD 120 inclusive at a qualified example rate of 20 percent produces USD 100 base and USD 20 charge; not an applicable rate claim.
+- ReturnEdition: immutable scoped taxpayer/program/authority/period, taxonomy and schema versions, complete source manifest and exact byte digest. Draft, validated content, authorized for submission, submission recorded, accepted, rejected and unknown are independent transitions with typed owner receipts. A locally generated file or transport acknowledgment does not make a return accepted. A changed payload/period must not inherit earlier approval even if total is unchanged.
+- ScopedOperation: operation ID, approved result/destination and canonical semantic digest, expected owner revision, actor scope and time. Same ID and digest obtains original outcome, distinct digest conflicts. After timeout the state is Unknown until original authorized status lookup; no repeat effects, no substitute destination and no auto-resubmission. The compliance design does not authorize any action against a live authority.
+- Settlement and Accounting: preserve separately verified external payment, approved allocation, authority application and durable Ledger posting references. No component carries or moves funds. Scope/period-valid Accounting decision and independent Ledger receipt are required before reporting a posted outcome.
+
+### Protocol, failure and migration
+
+Authorize fact/read scope before looking up metadata and recheck purpose and version at any release or execution fence. Stage and qualify policy signatures and interpretation separately. Freeze source cut(s), typed approved policy and applicable currencies; assess complete, deduplicated coverage rather than numeric equality. Use Safe Rust with bounded inputs and cursors bound to approved source revision and freshness; never trim an input stream and claim completeness. Calculate purely with explicit rounding policy. Before committed assessment/return or allocation, use deterministic writer key ordering and an atomic expected version fence; no provider reads while locks held. Concurrency over usage caps must not exceed the qualified scope's capacity. Publication rechecks audience, permission epoch and data residency.
+
+Correct later facts through a reviewed successor calculation/assessment or return adjustment, under independently eligible Accounting and tax periods, without modifying prior issued bytes or old recognition. Historical fallback rate, filed and paid values remain readable as compatibility data but cannot upgrade to statutory or recognized status without independent proof. At cutover, reconcile original IDs, rule/source versions, amount/unit/time, receipts and qualified statuses. Missing mappings block affected scope despite equal totals. Preserve original writer until activation succeeds.
+
+The TFX cases are **NotRun**. Required readiness evidence is exact build/profile and separate proof for source qualification, offline freshness, no-effect refusals, durable local effects, protected disclosure and any external authority status. Aggregate figures alone do not establish any of these.
+
+## Rev162: Taxation file-level implementation readiness
+
+The pinned map contains 1,467 Rust paths. This overlay adds the remaining 1,371 colocated contracts and preserves original source and design content. [Acceptance and compatibility](TAXATION-ACCEPTANCE-162.md) documents the qualified boundary; new acceptance is NotRun. No source or workflow changed.

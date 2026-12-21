@@ -45,3 +45,52 @@ Design-only; runtime evidence NotRun.
 
 - B105-08-A: Fresh and upgraded installations can read the same scoped test journal and preserve exact cents, with separate receipts.
 - B105-08-B: Schema check passes but upgraded journal scope is missing: runtime qualification fails and stops activation.
+
+
+## Reconciled implementation contract: Offline schema source evidence
+
+### Ownership
+
+This file owns scoped contract and observable outcome at const HELPER.
+
+### Does not own
+
+This file does not own feature approval, runtime test qualification, permission changes or owner writes.
+
+### Invariants
+
+Require actual fresh and upgraded storage test; static presence cannot prove owner checkpoint survival through crash. Pinned source observation: Checker compares written columns with tables on fresh install.
+
+### Integration
+
+~~~text
+Pinned scoped repository or exact typed owner evidence
+   ↓
+Offline schema source evidence
+   ↓
+Caller or reviewer of the scoped result
+~~~
+
+### Scalability
+
+No semantic limit is imposed on the supported workload described by this file by this design. Existing limits remain visible compatibility behavior; meter work admitted by the interface explicitly and report a capacity or incomplete outcome.
+
+### Determinism
+
+Use stable identities and explicit ordering/versions; prohibit nondeterministic order from changing persisted meaning or amounts.
+
+### Resource safety
+
+Bound bounded execution and cleanup; release allocations, leases and handles on cancellation or failure. Never weaken current authorization or publish partial success to fit a budget.
+
+### Errors
+
+Report unsupported, invalid or incomplete inputs distinctly; do not convert an unchecked outcome into success.
+
+### Serialization
+
+Record deployment role, actual artifact/config generations, target profile, cutoff and typed evidence independently. Redact secrets and protected identifiers. Use the published format if the file defines one; otherwise introduce no new persisted/wire format.
+
+### Testing
+
+**Proposed; NotRun.** DR07 (NotRun): Existing offline package opens on device with incompatible ABI or scope Expected: Mark unsupported or read-only; do not redirect silently to hosted writer or activate on absent key.. Check this module at the exact named source and applicable state; do not treat a static match as a runtime success.

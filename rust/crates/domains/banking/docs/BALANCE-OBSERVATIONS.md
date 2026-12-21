@@ -18,3 +18,62 @@ Banking B1: a synthetic account statement scope, exact cutoff and separately qua
 ## Compatibility boundary
 
 The existing master and owner-authorized contracts determine features; do not remove existing behavior or assert runtime parity from this document. Safe Rust only for prospective implementation. Error or visibility decisions require qualified provider evidence and current scope.
+
+
+# Ownership
+
+This file owns source-specific balance records.
+
+# Does not own
+
+This file does not own effects or source facts outside that lane; an observation cannot authorize funds, settle a payment or post a journal.
+
+# Invariants
+
+Revision 56 source observation at 2187ba166dcc (blob daad104baeeed7c39019ebc0a39261fc8a9773c6): The design defines balance observations distinct from transaction records.
+Proposed qualified behavior: Preserve issuer balance type and as-of value per account and currency, and never equate observed and available amounts without restrictions.
+
+Observed pinned source `rust/crates/domains/banking/src/bank_feed.rs:627` (`"source": "placeholder",`): Current account balance response explicitly labels the supplied values as placeholder data.
+
+Reconciliation rule: Preserve placeholder, provider observation and verified owner balance as different evidence classes; exclude placeholder from a qualified balance view.
+
+# Integration
+
+```text
+authorized issuer, obligation or cash position evidence
+   ↓
+source-specific balance records
+   ↓
+qualified reconciliation and treasury consumers
+```
+
+# Scalability
+
+No semantic limit is imposed on qualified accounts, source lines or historical revisions. Apply explicit budgets and never silently truncate.
+
+# Determinism
+
+Pin approved revisions, units, method and stable ordering.
+
+# Resource safety
+
+Use Safe Rust, bounded reads, checked arithmetic and scoped, cancellable jobs.
+
+# Errors
+
+Distinguish invalid, incomplete, no authority, stale revision and unknown outcome.
+
+# Serialization
+
+Encode amounts with exact units and basis, and keep scoped revisions, evidence kinds and receipt states distinct.
+
+# Testing
+
+File-specific proposed acceptance (NotRun): Synthetic placeholder P and bank observation B contain equal numeric values; display the distinct classes and do not qualify P as B.
+
+Proposed acceptance IDs LQX03, LQX09 in PROFILE-ACCEPTANCE.md. These cases are NotRun.
+
+
+---
+
+[Original pinned companion retained verbatim above.]
