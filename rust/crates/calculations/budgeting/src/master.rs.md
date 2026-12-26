@@ -1,5 +1,17 @@
 # Master budget and placeholder sheet
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The budgets of a year in one answer. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Sales, costs and profit from the units and the prices | `master_budget_full` |
+
+Still open: the assets, the equity and the stock are fixed figures. See the readiness register.
+
 Pinned source: [rust/crates/calculations/budgeting/src/master.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/budgeting/src/master.rs). Git blob `d13b578b8cee4db3d8bda6397d40d94e48edf215`.
 
 **Observed at the pin.** prepare_master_budget derives sales from sold units and cost from production units; balance sheet has fixed placeholders; JSON adapter defaults missing numeric values to zero.

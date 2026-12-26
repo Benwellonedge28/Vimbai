@@ -1,5 +1,19 @@
 # Budget and variance models
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A budget, how far off it the real figures are, and what is expected next. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A line within 5% of its budget is on track | `prepare_and_monitor` |
+| A line more than 10% off is listed | `variance_analysis_flags_and_recommends` |
+| Growth over the periods is worked out exactly | `forecast_with_seasonality` |
+
+Still open: `rolling_forecast` starts from fixed sales of 1,000,000. The score of 0.92 in the forecast is a fixed figure too. Nothing uses either yet.
+
 Pinned source: [rust/crates/calculations/budgeting/src/budget.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/budgeting/src/budget.rs). Git blob `e975c9bd05bd7aefe245fb3d684641b2b3dd7460`.
 
 **Observed at the pin.** prepare_budget derives gross profit and EBITDA; monitor_budget uses actual−budget and zero-budget percentage fallback; generate_forecast compounds the historical sum with default growth0.03 and seasonal factor1.

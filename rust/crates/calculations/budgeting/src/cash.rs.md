@@ -1,5 +1,17 @@
 # Twelve-month cash projection
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The cash of twelve months, and what has to be borrowed. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Borrowing keeps the cash at the least amount allowed | `twelve_months_with_financing` |
+| An amount marked with a quarter counts in each of its three months. This is an open point in the readiness register | `twelve_months_with_financing` |
+| Long amounts keep every digit, and an unreadable amount is refused. Before 2026-12-26 it counted as 0 | `a_long_amount_keeps_its_cent_and_an_unreadable_one_is_refused` |
+
 Pinned source: [rust/crates/calculations/budgeting/src/cash.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/budgeting/src/cash.rs). Git blob `447913e0ddaff243ada5455b3bb33823ed71efbe`.
 
 **Observed at the pin.** prepare_cash_budget applies quarter timing tags and separates cumulative flows from financing-adjusted closing; absent numeric JSON values default zero.

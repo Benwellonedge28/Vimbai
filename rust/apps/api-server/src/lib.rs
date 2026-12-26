@@ -792,7 +792,7 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "audit-evidence-evaluate",
         assurance::audit_evidence_from_json,
     );
-    map.insert("going-concern-assess", assurance::going_concern_from_json);
+    map.insert("going-concern-assess", going_concern);
     map.insert(
         "corporate-governance-assess",
         assurance::corporate_governance_from_json,
@@ -1199,6 +1199,18 @@ fn via_seam_today(
 ) -> Result<Value, String> {
     let rendered = calculate(&payload.to_string(), &today())?;
     serde_json::from_str(&rendered).map_err(|error| error.to_string())
+}
+
+/// The going concern check, dated today unless the caller says otherwise.
+fn going_concern(payload: &Value) -> Result<Value, String> {
+    let mut asked = payload.clone();
+    if let Some(fields) = asked.as_object_mut() {
+        let date = fields.entry("assessment_date").or_insert(Value::Null);
+        if date.is_null() {
+            *date = Value::String(today());
+        }
+    }
+    assurance::going_concern_from_json(&asked)
 }
 
 /// Today as an ISO date, for the seams that date their own defaults.
@@ -2484,6 +2496,15 @@ mod currency_adapters {
             .get(name)
             .unwrap_or_else(|| panic!("{name} is not registered"));
         entry(&payload).unwrap_or_else(|error| panic!("{name} failed: {error}"))
+    }
+
+    #[test]
+    fn a_going_concern_check_is_dated_today_unless_the_caller_says_otherwise() {
+        let out = calculate("going-concern-assess", json!({"company_id": "c-1"}));
+        assert_eq!(out["assessment_date"], json!(today()));
+        let dated = json!({"company_id": "c-1", "assessment_date": "2026-06-30"});
+        let out = calculate("going-concern-assess", dated);
+        assert_eq!(out["assessment_date"], json!("2026-06-30"));
     }
 
     #[test]

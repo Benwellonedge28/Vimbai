@@ -11,6 +11,7 @@ This section describes the current code. Everything below it is the earlier desi
 | Every digit of an amount is written out, however many there are, and never as `1E+20` (the owner's rule of 2026-12-26) | `every_digit_of_an_amount_is_written_out` |
 | A whole number sent as a JSON number keeps all its digits. `Money::from_number` is the one place that reads one | `a_long_whole_number_in_json_keeps_its_last_digits` |
 | An answer shows an amount with two places (`two_places`) or with all of them (`every_place`) | `an_answer_has_two_places_or_every_place` |
+| A square root is worked out in decimals, to 34 places; a negative number has none | `a_square_root_is_worked_out_in_decimals` |
 | So does one read by `amount_of`, which four calculators use. Until 2026-12-26 it went through a float | `a_long_whole_number_in_a_body_keeps_its_last_digit` |
 
 A JSON number with a fraction keeps only about sixteen digits, because the JSON reader holds it as a float. A longer amount has to be sent as text.

@@ -64,5 +64,7 @@
       "opinion_impact": "Qualified or emphasis of matter"
     }
   },
-  "ignore": []
+  "ignore": [
+    "assessment_date"
+  ]
 }

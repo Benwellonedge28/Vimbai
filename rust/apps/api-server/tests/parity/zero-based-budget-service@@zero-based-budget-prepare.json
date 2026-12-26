@@ -68,7 +68,8 @@
         "funded_amount": 0.0
       }
     ],
-    "funding_coverage": 66.66666666666666
+    "funding_coverage": 66.67
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "The coverage is answered with two decimal places since 2026-12-26. The figures are unchanged."
 }

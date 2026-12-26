@@ -19,6 +19,31 @@ pub mod forecasting;
 pub mod master;
 pub mod zero_based;
 
+use serde_json::Value;
+use vimbai_common::money::amount_of;
+use vimbai_common::Money;
+
+/// The figure of that name, zero when it was not sent. One that cannot be read is refused by name.
+fn figure(from: &Value, key: &str) -> Result<Money, String> {
+    amount_of(from.get(key)).map_err(|why| format!("{key}: {why}"))
+}
+
+/// The text of that name, empty when it was not sent.
+fn text(from: &Value, key: &str) -> String {
+    let found = from.get(key).and_then(Value::as_str);
+    found.unwrap_or_default().to_string()
+}
+
+/// So many hundredths.
+fn hundredths(of: i64) -> Money {
+    Money::from_i64(of).over(&Money::from_i64(100))
+}
+
+/// What a part is of the whole in per cent, zero when there is no whole.
+fn percent_of(part: &Money, whole: &Money) -> Money {
+    part.times(&Money::from_i64(100)).over(whole)
+}
+
 pub use budget::{
     analyze_budget_variance, detailed_variance_analysis, generate_forecast, monitor_budget,
     prepare_budget, rolling_forecast, BudgetItem, BudgetVarianceRequest, ForecastRequest,

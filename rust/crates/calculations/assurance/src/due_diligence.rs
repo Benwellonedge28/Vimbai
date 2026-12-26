@@ -5,37 +5,71 @@
 //! deal with a single legal issue and one red flag can therefore beat a profitable, unlevered target
 //! with three small concerns, which is worth knowing before treating the rating as a judgement.
 //!
+//! A figure that was not sent says nothing, good or bad: its ratios are null and `missing_figures` names it. Until
+//! 2026-12-26 a company without figures was called profitable. Without the main figures a low count of points is not a low
+//! risk, so the rating is then `NOT_ENOUGH_FIGURES`.
+//!
 //! `assessment_date` is not minted here. The service stamped the wall clock, which a pure function
 //! cannot reproduce; a caller that wants the field supplies it and it is echoed back.
 
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 use vimbai_common::Money;
 
 use crate::{figure, hundredths};
 
-/// One figure over another, zero when there is nothing to divide by.
-fn ratio(metrics: Option<&Value>, numerator: &str, denominator: &str) -> Result<Money, String> {
-    let top = figure(metrics, numerator)?;
-    let bottom = figure(metrics, denominator)?;
-    Ok(if bottom.is_zero() {
-        Money::zero()
-    } else {
-        top.over(&bottom)
-    })
+/// The figures that were sent, and the names of the ones that were not.
+struct Figures<'a> {
+    payload: &'a Value,
+    missing: Vec<&'static str>,
+}
+
+impl Figures<'_> {
+    fn read(&mut self, from: Option<&Value>, key: &'static str) -> Result<Option<Money>, String> {
+        if from
+            .and_then(|held| held.get(key))
+            .is_none_or(Value::is_null)
+        {
+            if !self.missing.contains(&key) {
+                self.missing.push(key);
+            }
+            return Ok(None);
+        }
+        figure(from, key).map(Some)
+    }
+
+    fn metric(&mut self, key: &'static str) -> Result<Option<Money>, String> {
+        self.read(self.payload.get("financial_metrics"), key)
+    }
+
+    /// One figure over another, zero when there is nothing to divide by.
+    fn ratio(&mut self, top: &'static str, bottom: &'static str) -> Result<Option<Money>, String> {
+        let top = self.metric(top)?;
+        let bottom = self.metric(bottom)?;
+        Ok(top.zip(bottom).map(|(top, bottom)| top.over(&bottom)))
+    }
+}
+
+/// Whether a figure is there and passes.
+fn known(figure: &Option<Money>, passes: impl Fn(&Money) -> bool) -> bool {
+    figure.as_ref().is_some_and(passes)
 }
 
 /// `POST /assess`.
 pub fn assess(payload: &Value) -> Result<Value, String> {
-    let metrics = payload.get("financial_metrics");
-    let profit_margin = ratio(metrics, "net_income", "revenue")?;
-    let debt_ratio = ratio(metrics, "total_debt", "total_assets")?;
-    let current_ratio = ratio(metrics, "current_assets", "current_liabilities")?;
-    let roe = ratio(metrics, "net_income", "equity")?;
-    let revenue_growth = figure(metrics, "revenue_growth")?;
-
-    let customer_concentration = figure(Some(payload), "customer_concentration")?;
-    let supplier_concentration = figure(Some(payload), "supplier_concentration")?;
-    let concentrated = customer_concentration > hundredths(30);
+    let mut figures = Figures {
+        payload,
+        missing: Vec::new(),
+    };
+    let net_income = figures.metric("net_income")?;
+    let profit_margin = figures.ratio("net_income", "revenue")?;
+    let debt_ratio = figures.ratio("total_debt", "total_assets")?;
+    let customer_concentration = figures.read(Some(payload), "customer_concentration")?;
+    let rateable = figures.missing.is_empty();
+    let current_ratio = figures.ratio("current_assets", "current_liabilities")?;
+    let roe = figures.ratio("net_income", "equity")?;
+    let revenue_growth = figures.metric("revenue_growth")?;
+    let supplier_concentration = figures.read(Some(payload), "supplier_concentration")?;
+    let concentrated = known(&customer_concentration, |part| *part > hundredths(30));
     let key_person_risk = payload
         .get("key_person_risk")
         .and_then(Value::as_bool)
@@ -60,27 +94,25 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     let mut red = Vec::new();
     let mut green = Vec::new();
 
-    if profit_margin.is_negative() {
+    if known(&net_income, Money::is_negative) {
         score += 20;
         red.push(Value::String("Negative profit margin detected".into()));
-    } else {
+    } else if known(&net_income, |income| !income.is_zero()) {
         green.push(Value::String("Profitable operations".into()));
     }
-    if debt_ratio > hundredths(70) {
+    if known(&debt_ratio, |ratio| *ratio > hundredths(70)) {
         score += 15;
         red.push(Value::String("High leverage ratio".into()));
-    } else if debt_ratio < hundredths(40) {
+    } else if known(&debt_ratio, |ratio| *ratio < hundredths(40)) {
         green.push(Value::String("Conservative capital structure".into()));
     }
-    if concentrated {
+    if let Some(part) = customer_concentration.as_ref().filter(|_| concentrated) {
         score += 10;
         red.push(Value::String(format!(
             "High customer concentration: {}%",
-            customer_concentration
-                .times(&Money::from_i64(100))
-                .to_fixed(1)
+            part.times(&Money::from_i64(100)).to_fixed(1)
         )));
-    } else {
+    } else if customer_concentration.is_some() {
         green.push(Value::String("Diversified customer base".into()));
     }
     if key_person_risk {
@@ -112,10 +144,12 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         "HIGH"
     } else if score > 25 {
         "MEDIUM"
-    } else {
+    } else if rateable {
         "LOW"
+    } else {
+        "NOT_ENOUGH_FIGURES"
     };
-    if score < 20 {
+    if score < 20 && rateable {
         green.push(Value::String("Low overall risk profile".into()));
     }
 
@@ -136,6 +170,15 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         ));
     }
 
+    let strength = match (&profit_margin, &debt_ratio) {
+        (Some(margin), Some(debt)) if *margin > hundredths(10) && *debt < hundredths(50) => {
+            json!("Strong")
+        }
+        (Some(_), Some(_)) => json!("Weak"),
+        _ => Value::Null,
+    };
+    let shown = |ratio: Option<Money>| ratio.map(|ratio| ratio.to_fixed(4));
+
     let mut out = Map::new();
     for key in ["target_id", "acquirer_id"] {
         out.insert(key.into(), payload.get(key).cloned().unwrap_or(Value::Null));
@@ -146,12 +189,12 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     out.insert(
         "financial_health".into(),
         serde_json::json!({
-            "profit_margin": profit_margin.to_fixed(4),
-            "debt_ratio": debt_ratio.to_fixed(4),
-            "current_ratio": current_ratio.to_fixed(4),
-            "roe": roe.to_fixed(4),
+            "profit_margin": shown(profit_margin),
+            "debt_ratio": shown(debt_ratio),
+            "current_ratio": shown(current_ratio),
+            "roe": shown(roe),
             "revenue_growth": revenue_growth,
-            "score": if profit_margin > hundredths(10) && debt_ratio < hundredths(50) { "Strong" } else { "Weak" },
+            "score": strength,
         }),
     );
     out.insert(
@@ -180,13 +223,15 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     out.insert("red_flags".into(), Value::Array(red));
     out.insert("green_flags".into(), Value::Array(green));
     out.insert("recommendations".into(), Value::Array(recommendations));
+    if !figures.missing.is_empty() {
+        out.insert("missing_figures".into(), json!(figures.missing));
+    }
     Ok(Value::Object(out))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     fn payload() -> Value {
         json!({
@@ -252,9 +297,14 @@ mod tests {
     }
 
     #[test]
-    fn no_metrics_does_not_divide_by_zero() {
+    fn a_company_without_figures_is_not_called_profitable() {
         let out = assess(&json!({"target_id": "t-3", "acquirer_id": "a-1"})).unwrap();
-        assert_eq!(out["financial_health"]["profit_margin"], json!("0.0000"));
+        assert_eq!(out["financial_health"]["profit_margin"], json!(null));
+        assert_eq!(out["financial_health"]["score"], json!(null));
+        assert_eq!(out["green_flags"], json!([]));
+        assert_eq!(out["risk_rating"], json!("NOT_ENOUGH_FIGURES"));
+        let missing = out["missing_figures"].as_array().unwrap();
+        assert!(missing.contains(&json!("net_income")));
         assert!(out.get("assessment_date").is_none());
     }
 

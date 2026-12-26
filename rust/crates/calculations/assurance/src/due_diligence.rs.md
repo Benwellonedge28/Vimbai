@@ -10,8 +10,7 @@ A count of the risks of buying a company. Exact decimals; ratios are answered as
 | --- | --- |
 | Each finding adds a fixed number of points | `findings_add_fixed_points` |
 | A figure sent as text counts, and an unreadable one is refused. Before 2026-12-26 both were read as 0 | `a_figure_sent_as_text_counts_and_an_unreadable_one_is_refused` |
-
-A figure that was not sent still counts as 0, so a company without figures is called profitable. This is an open point in the readiness register.
+| A figure that was not sent is null and named in `missing_figures`. Without the main figures a low count is `NOT_ENOUGH_FIGURES`, not `LOW`. Until 2026-12-26 such a company was called profitable | `a_company_without_figures_is_not_called_profitable` |
 
 Pinned source: [rust/crates/calculations/assurance/src/due_diligence.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/assurance/src/due_diligence.rs). Git blob `82e76cfe4ebc993b1128b394e7e96470353fd2f7`.
 

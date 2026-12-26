@@ -67,13 +67,19 @@ Settled from the designs' own text:
 - **Fixed:** a transaction in `treasury_fx/src/multi_currency.rs` was always booked in US dollars at 1 with a gain of 1%, and a hedge always had the price 1.10.
   Both are worked out from what the caller sends, and refused or null without it. Corrected on 2026-12-26, tested.
 - **Fixed:** the audit checks in `assurance` read a figure sent as text as 0. It is read now, and an unreadable one is refused. Corrected on 2026-12-26, tested.
-- **Open, for the owner:** three answers in `assurance` say more than was checked. The going concern check always carries the date 2024-06-30. The
-  audit committee always passes, although nothing is looked at. A company to buy that sent no figures is called profitable.
+- **Fixed:** three answers in `assurance` said more than was checked: the going concern check always had the date 2024-06-30, the audit committee always
+  passed, and a company to buy that sent no figures was called profitable. The date is today's or the caller's, and the other two say what was not
+  checked or not sent. Corrected on 2026-12-26, tested.
+- **Open, for the owner:** the master budget (`budgeting/src/master.rs`) always answers assets of 1,000,000, equity of 600,000 and a stock of 1,000 units.
+  `rolling_forecast` starts from sales of 1,000,000 whatever the company; nothing uses it yet.
+- **Open, for the owner:** in the cash budget (`budgeting/src/cash.rs`) an amount marked `Q1` is counted in each of the three months, so three times.
+- **Open, for the owner:** several answers of the tax calculator (`tax/src/filings.rs`) look wrong: a country it does not know gets 25%, a provision counts
+  the year more than once, the two deferred tax balances are swapped, and a filing always says `filed`, with 2024-04-15 as the next date.
 - **Fixed:** a figure sent as text was put in an XBRL filing as 0. It is read now, and an unreadable one is refused. Corrected on 2026-12-26, with a test.
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
-  `group_accounting`, `performance_measures`, `tax_reporting`, `variance` and `assurance`; these answer amounts as text. The
+  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance` and `budgeting`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.

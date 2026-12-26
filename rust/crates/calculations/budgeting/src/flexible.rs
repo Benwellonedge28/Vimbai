@@ -5,137 +5,159 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use vimbai_common::py_round2;
+use vimbai_common::money::two_places;
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+use crate::figure;
+
+#[derive(Debug, Clone, Serialize)]
 pub struct FlexedBudget {
-    pub budgeted_cost: f64,
-    pub budgeted_activity: f64,
-    pub actual_activity: f64,
-    pub flexed_budget: f64,
+    #[serde(serialize_with = "two_places")]
+    pub budgeted_cost: Money,
+    pub budgeted_activity: Money,
+    pub actual_activity: Money,
+    #[serde(serialize_with = "two_places")]
+    pub flexed_budget: Money,
     pub budget_formula: String,
 }
 
 /// Simple flex (flexible-budget-service `/calculate`). A zero budgeted
 /// activity is an `Err` (Python returns an error object).
 pub fn flex_budget(
-    budgeted_cost: f64,
-    budgeted_activity: f64,
-    actual_activity: f64,
+    budgeted_cost: Money,
+    budgeted_activity: Money,
+    actual_activity: Money,
 ) -> Result<FlexedBudget, String> {
-    if budgeted_activity == 0.0 {
+    if budgeted_activity.is_zero() {
         return Err("Budgeted activity cannot be zero".to_string());
     }
     Ok(FlexedBudget {
+        flexed_budget: budgeted_cost
+            .times(&actual_activity)
+            .over(&budgeted_activity),
+        budget_formula: format!(
+            "({} / {}) × {}",
+            budgeted_cost.to_every_place(),
+            budgeted_activity.to_every_place(),
+            actual_activity.to_every_place()
+        ),
         budgeted_cost,
         budgeted_activity,
         actual_activity,
-        flexed_budget: (budgeted_cost / budgeted_activity) * actual_activity,
-        budget_formula: format!(
-            "({} / {}) × {}",
-            vimbai_common::py_float_repr(budgeted_cost),
-            vimbai_common::py_float_repr(budgeted_activity),
-            vimbai_common::py_float_repr(actual_activity)
-        ),
     })
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct FlexMultiLevel {
-    pub budgeted_fixed_cost: f64,
-    pub budgeted_variable_rate: f64,
-    pub budgeted_activity: f64,
-    pub actual_activity: f64,
-    pub flexed_fixed_cost: f64,
-    pub flexed_variable_cost: f64,
-    pub flexed_total_budget: f64,
-    pub original_budget: f64,
-    pub spending_variance: f64,
-    pub activity_variance: f64,
+    #[serde(serialize_with = "two_places")]
+    pub budgeted_fixed_cost: Money,
+    pub budgeted_variable_rate: Money,
+    pub budgeted_activity: Money,
+    pub actual_activity: Money,
+    #[serde(serialize_with = "two_places")]
+    pub flexed_fixed_cost: Money,
+    #[serde(serialize_with = "two_places")]
+    pub flexed_variable_cost: Money,
+    #[serde(serialize_with = "two_places")]
+    pub flexed_total_budget: Money,
+    #[serde(serialize_with = "two_places")]
+    pub original_budget: Money,
+    #[serde(serialize_with = "two_places")]
+    pub spending_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub activity_variance: Money,
 }
 
 /// Fixed + variable flex (flexible-budget-service `/multi-level`).
 /// `spending_variance` and `activity_variance` are exact negatives.
 pub fn flex_multi_level(
-    budgeted_fixed_cost: f64,
-    budgeted_variable_rate: f64,
-    budgeted_activity: f64,
-    actual_activity: f64,
+    budgeted_fixed_cost: Money,
+    budgeted_variable_rate: Money,
+    budgeted_activity: Money,
+    actual_activity: Money,
 ) -> FlexMultiLevel {
-    let flexed_fixed = budgeted_fixed_cost;
-    let flexed_variable = budgeted_variable_rate * actual_activity;
-    let flexed_total = flexed_fixed + flexed_variable;
-    let original_total = budgeted_fixed_cost + budgeted_variable_rate * budgeted_activity;
+    let flexed_variable = budgeted_variable_rate.times(&actual_activity);
+    let flexed_total = budgeted_fixed_cost.plus(&flexed_variable);
+    let original_total =
+        budgeted_fixed_cost.plus(&budgeted_variable_rate.times(&budgeted_activity));
     FlexMultiLevel {
+        flexed_fixed_cost: budgeted_fixed_cost.clone(),
+        spending_variance: original_total.minus(&flexed_total),
+        activity_variance: flexed_total.minus(&original_total),
         budgeted_fixed_cost,
         budgeted_variable_rate,
         budgeted_activity,
         actual_activity,
-        flexed_fixed_cost: flexed_fixed,
         flexed_variable_cost: flexed_variable,
         flexed_total_budget: flexed_total,
         original_budget: original_total,
-        spending_variance: original_total - flexed_total,
-        activity_variance: flexed_total - original_total,
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct FlexVariance {
-    pub static_budget: f64,
-    pub flexed_budget: f64,
-    pub actual_result: f64,
-    pub sales_volume_variance: f64,
-    pub expenditure_variance: f64,
-    pub total_variance: f64,
+    #[serde(serialize_with = "two_places")]
+    pub static_budget: Money,
+    #[serde(serialize_with = "two_places")]
+    pub flexed_budget: Money,
+    #[serde(serialize_with = "two_places")]
+    pub actual_result: Money,
+    #[serde(serialize_with = "two_places")]
+    pub sales_volume_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub expenditure_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub total_variance: Money,
     pub interpretation: String,
+}
+
+/// The word for a difference: above nothing is good.
+fn gain_or_loss(difference: &Money) -> &'static str {
+    if difference.is_zero() {
+        "None"
+    } else if difference.is_negative() {
+        "Adverse"
+    } else {
+        "Favorable"
+    }
 }
 
 /// Full flexible-budget variance (flexible-budget-service
 /// `/variance-analysis`).
 pub fn flex_variance_analysis(
-    static_budget: f64,
-    flexed_budget: f64,
-    actual_result: f64,
+    static_budget: Money,
+    flexed_budget: Money,
+    actual_result: Money,
 ) -> FlexVariance {
-    let sales_volume_variance = flexed_budget - static_budget;
-    let expenditure_variance = flexed_budget - actual_result;
-    let total_variance = static_budget - actual_result;
-    let interpretation = if total_variance > 0.0 {
-        "Favorable".to_string()
-    } else if total_variance < 0.0 {
-        "Adverse".to_string()
-    } else {
-        "None".to_string()
-    };
+    let total_variance = static_budget.minus(&actual_result);
     FlexVariance {
+        sales_volume_variance: flexed_budget.minus(&static_budget),
+        expenditure_variance: flexed_budget.minus(&actual_result),
+        interpretation: gain_or_loss(&total_variance).to_string(),
+        total_variance,
         static_budget,
         flexed_budget,
         actual_result,
-        sales_volume_variance: py_round2(sales_volume_variance),
-        expenditure_variance: py_round2(expenditure_variance),
-        total_variance: py_round2(total_variance),
-        interpretation,
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct FlexedCostPerUnit {
-    pub flexed_budget: f64,
-    pub actual_activity: f64,
-    pub flexed_cost_per_unit: f64,
+    #[serde(serialize_with = "two_places")]
+    pub flexed_budget: Money,
+    pub actual_activity: Money,
+    #[serde(serialize_with = "two_places")]
+    pub flexed_cost_per_unit: Money,
 }
 
 /// Flexed cost per unit (flexible-budget-service `/cost-per-unit`).
-pub fn flexed_cost_per_unit(flexed_budget: f64, actual_activity: f64) -> FlexedCostPerUnit {
+pub fn flexed_cost_per_unit(flexed_budget: Money, actual_activity: Money) -> FlexedCostPerUnit {
+    // less than nothing cannot be made, so it has no cost each either
+    let flexed_cost_per_unit = flexed_budget.over(&actual_activity.max_zero());
     FlexedCostPerUnit {
         flexed_budget,
         actual_activity,
-        flexed_cost_per_unit: if actual_activity > 0.0 {
-            py_round2(flexed_budget / actual_activity)
-        } else {
-            0.0
-        },
+        flexed_cost_per_unit,
     }
 }
 
@@ -149,13 +171,16 @@ pub enum FlexReason {
     None,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct FlexedPrepared {
-    pub original_budget: f64,
-    pub original_output: f64,
-    pub actual_output: f64,
-    pub flexed_budget: f64,
-    pub volume_variance: f64,
+    #[serde(serialize_with = "two_places")]
+    pub original_budget: Money,
+    pub original_output: Money,
+    pub actual_output: Money,
+    #[serde(serialize_with = "two_places")]
+    pub flexed_budget: Money,
+    #[serde(serialize_with = "two_places")]
+    pub volume_variance: Money,
     pub variance_type: String,
 }
 
@@ -164,58 +189,38 @@ pub struct FlexedPrepared {
 /// `is_cost=true`: extra output raises the flexed budget (unfavorable);
 /// `is_cost=false`: extra revenue output is favorable.
 pub fn prepare_flexed(
-    original_budget: f64,
-    original_output: f64,
-    actual_output: f64,
+    original_budget: Money,
+    original_output: Money,
+    actual_output: Money,
     is_cost: bool,
 ) -> FlexedPrepared {
-    let flexed = if original_output > 0.0 {
-        (original_budget / original_output) * actual_output
+    let flexed = original_budget
+        .times(&actual_output)
+        .over(&original_output.max_zero());
+    let volume_variance = flexed.minus(&original_budget);
+    let good = if is_cost {
+        volume_variance.negate()
     } else {
-        0.0
+        volume_variance.clone()
     };
-    let volume_variance = flexed - original_budget;
-    let variance_type = if is_cost {
-        if volume_variance > 0.0 {
-            "Adverse"
-        } else if volume_variance < 0.0 {
-            "Favorable"
-        } else {
-            "None"
-        }
-    } else if volume_variance > 0.0 {
-        "Favorable"
-    } else if volume_variance < 0.0 {
-        "Adverse"
-    } else {
-        "None"
-    }
-    .to_string();
     FlexedPrepared {
         original_budget,
         original_output,
         actual_output,
-        flexed_budget: py_round2(flexed),
-        volume_variance: py_round2(volume_variance),
-        variance_type,
+        flexed_budget: flexed,
+        variance_type: gain_or_loss(&good).to_string(),
+        volume_variance,
     }
-}
-
-fn read_two(payload: &Value, first: &str, second: &str, third: &str) -> (f64, f64, f64) {
-    let get = |key: &str| payload.get(key).and_then(Value::as_f64).unwrap_or(0.0);
-    (get(first), get(second), get(third))
 }
 
 /// `flexible-budget-service /calculate`. A zero budgeted activity comes back as a 200 with an
 /// `error` key, not a failure, so the adapter reproduces that instead of propagating.
 pub fn calculate_from_json(payload: &Value) -> Result<Value, String> {
-    let (budgeted_cost, budgeted_activity, actual_activity) = read_two(
-        payload,
-        "budgeted_cost",
-        "budgeted_activity",
-        "actual_activity",
-    );
-    match flex_budget(budgeted_cost, budgeted_activity, actual_activity) {
+    match flex_budget(
+        figure(payload, "budgeted_cost")?,
+        figure(payload, "budgeted_activity")?,
+        figure(payload, "actual_activity")?,
+    ) {
         Ok(result) => {
             serde_json::to_value(result).map_err(|error| format!("could not serialise: {error}"))
         }
@@ -226,33 +231,21 @@ pub fn calculate_from_json(payload: &Value) -> Result<Value, String> {
 /// `flexible-budget-service /multi-level`. Arguments arrive as query parameters and are merged into
 /// the payload by the API layer.
 pub fn multi_level_from_json(payload: &Value) -> Result<Value, String> {
-    let (budgeted_fixed_cost, budgeted_variable_rate, budgeted_activity) = read_two(
-        payload,
-        "budgeted_fixed_cost",
-        "budgeted_variable_rate",
-        "budgeted_activity",
-    );
-    let actual_activity = payload
-        .get("actual_activity")
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0);
     serde_json::to_value(flex_multi_level(
-        budgeted_fixed_cost,
-        budgeted_variable_rate,
-        budgeted_activity,
-        actual_activity,
+        figure(payload, "budgeted_fixed_cost")?,
+        figure(payload, "budgeted_variable_rate")?,
+        figure(payload, "budgeted_activity")?,
+        figure(payload, "actual_activity")?,
     ))
     .map_err(|error| format!("could not serialise: {error}"))
 }
 
 /// `flexible-budget-service /variance-analysis`.
 pub fn variance_from_json(payload: &Value) -> Result<Value, String> {
-    let (static_budget, flexed_budget, actual_result) =
-        read_two(payload, "static_budget", "flexed_budget", "actual_result");
     serde_json::to_value(flex_variance_analysis(
-        static_budget,
-        flexed_budget,
-        actual_result,
+        figure(payload, "static_budget")?,
+        figure(payload, "flexed_budget")?,
+        figure(payload, "actual_result")?,
     ))
     .map_err(|error| format!("could not serialise: {error}"))
 }
@@ -261,38 +254,42 @@ pub fn variance_from_json(payload: &Value) -> Result<Value, String> {
 mod tests {
     use super::*;
 
+    fn m(text: &str) -> Money {
+        Money::parse(text).expect("an amount")
+    }
+
     #[test]
     fn simple_flex() {
-        let f = flex_budget(10000.0, 1000.0, 1200.0).unwrap();
-        assert_eq!(f.flexed_budget, 12000.0);
+        let f = flex_budget(m("10000"), m("1000"), m("1200")).unwrap();
+        assert_eq!(f.flexed_budget, m("12000"));
         assert!(f.budget_formula.contains("10000"));
-        assert!(flex_budget(1000.0, 0.0, 100.0).is_err());
+        assert!(flex_budget(m("1000"), m("0"), m("100")).is_err());
     }
 
     #[test]
     fn multi_level_flex() {
-        let m = flex_multi_level(5000.0, 4.0, 1000.0, 1200.0);
-        assert_eq!(m.flexed_fixed_cost, 5000.0);
-        assert_eq!(m.flexed_variable_cost, 4800.0);
-        assert_eq!(m.flexed_total_budget, 9800.0);
-        assert_eq!(m.original_budget, 9000.0);
-        assert_eq!(m.spending_variance, -800.0);
-        assert_eq!(m.activity_variance, 800.0);
+        let flexed = flex_multi_level(m("5000"), m("4"), m("1000"), m("1200"));
+        assert_eq!(flexed.flexed_fixed_cost, m("5000"));
+        assert_eq!(flexed.flexed_variable_cost, m("4800"));
+        assert_eq!(flexed.flexed_total_budget, m("9800"));
+        assert_eq!(flexed.original_budget, m("9000"));
+        assert_eq!(flexed.spending_variance, m("-800"));
+        assert_eq!(flexed.activity_variance, m("800"));
     }
 
     #[test]
     fn variance_directions() {
-        let v = flex_variance_analysis(9000.0, 9800.0, 9500.0);
-        assert_eq!(v.sales_volume_variance, 800.0);
-        assert_eq!(v.expenditure_variance, 300.0);
-        assert_eq!(v.total_variance, -500.0);
+        let v = flex_variance_analysis(m("9000"), m("9800"), m("9500"));
+        assert_eq!(v.sales_volume_variance, m("800"));
+        assert_eq!(v.expenditure_variance, m("300"));
+        assert_eq!(v.total_variance, m("-500"));
         assert_eq!(v.interpretation, "Adverse");
         assert_eq!(
-            flex_variance_analysis(100.0, 100.0, 90.0).interpretation,
+            flex_variance_analysis(m("100"), m("100"), m("90")).interpretation,
             "Favorable"
         );
         assert_eq!(
-            flex_variance_analysis(100.0, 100.0, 100.0).interpretation,
+            flex_variance_analysis(m("100"), m("100"), m("100")).interpretation,
             "None"
         );
     }
@@ -300,30 +297,35 @@ mod tests {
     #[test]
     fn cost_per_unit_guard() {
         assert_eq!(
-            flexed_cost_per_unit(9800.0, 1200.0).flexed_cost_per_unit,
-            8.17
+            flexed_cost_per_unit(m("9800"), m("1200"))
+                .flexed_cost_per_unit
+                .round(2),
+            m("8.17")
         );
-        assert_eq!(flexed_cost_per_unit(9800.0, 0.0).flexed_cost_per_unit, 0.0);
+        assert_eq!(
+            flexed_cost_per_unit(m("9800"), m("0")).flexed_cost_per_unit,
+            m("0")
+        );
     }
 
     #[test]
     fn prepared_flexed_directions() {
         // Cost: higher output -> unfavorable
-        let c = prepare_flexed(10000.0, 1000.0, 1200.0, true);
-        assert_eq!(c.flexed_budget, 12000.0);
+        let c = prepare_flexed(m("10000"), m("1000"), m("1200"), true);
+        assert_eq!(c.flexed_budget, m("12000"));
         assert_eq!(c.variance_type, "Adverse");
         // Revenue: higher output -> favorable
-        let r = prepare_flexed(10000.0, 1000.0, 1200.0, false);
+        let r = prepare_flexed(m("10000"), m("1000"), m("1200"), false);
         assert_eq!(r.variance_type, "Favorable");
         // No movement
         assert_eq!(
-            prepare_flexed(10000.0, 1000.0, 1000.0, true).variance_type,
+            prepare_flexed(m("10000"), m("1000"), m("1000"), true).variance_type,
             "None"
         );
         // Zero denominator
-        let z = prepare_flexed(10000.0, 0.0, 500.0, true);
-        assert_eq!(z.flexed_budget, 0.0);
-        assert_eq!(z.volume_variance, -10000.0);
+        let z = prepare_flexed(m("10000"), m("0"), m("500"), true);
+        assert_eq!(z.flexed_budget, m("0"));
+        assert_eq!(z.volume_variance, m("-10000"));
         assert_eq!(z.variance_type, "Favorable");
     }
 }

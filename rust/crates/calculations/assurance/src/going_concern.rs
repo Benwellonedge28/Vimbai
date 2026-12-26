@@ -1,9 +1,10 @@
 //! Going concern assessment.
 //!
-//! Two details are the service's and are kept as they were. The assessment date is the fixed string
-//! 2024-06-30 rather than today, so reports carry that date whatever the run. And the risk count
-//! that decides the outcome looks at four indicators, not the six that are reported: arrears on
-//! dividends and repayment extensions are disclosed but never move the verdict.
+//! The date is the caller's; the address `/calc/going-concern-assess` fills in today when it is not sent. Until 2026-12-26
+//! it was always 2024-06-30.
+//!
+//! The risk count that decides the outcome looks at four indicators, not the six that are reported: arrears on dividends
+//! and repayment extensions are disclosed but never move the verdict.
 
 use serde_json::{Map, Value};
 use vimbai_common::Money;
@@ -113,15 +114,14 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
             "Committed financing facilities in place".into(),
         ));
     }
-    if cash_flow_adequacy > Money::zero() {
+    if cash_flow > Money::zero() {
         mitigating.push(Value::String("Positive cash flow from operations".into()));
     }
 
     let mut out = Map::new();
-    for key in ["company_id", "audit_id"] {
+    for key in ["company_id", "audit_id", "assessment_date"] {
         out.insert(key.into(), payload.get(key).cloned().unwrap_or(Value::Null));
     }
-    out.insert("assessment_date".into(), Value::String("2024-06-30".into()));
     out.insert(
         "risk_indicators".into(),
         serde_json::json!({
@@ -215,9 +215,14 @@ mod tests {
     }
 
     #[test]
-    fn the_assessment_date_is_a_fixed_string() {
-        let out = assess(&payload()).unwrap();
-        assert_eq!(out["assessment_date"], json!("2024-06-30"));
+    fn the_assessment_date_is_the_callers() {
+        let mut asked = payload();
+        assert_eq!(assess(&asked).unwrap()["assessment_date"], json!(null));
+        asked["assessment_date"] = json!("2026-12-26");
+        assert_eq!(
+            assess(&asked).unwrap()["assessment_date"],
+            json!("2026-12-26")
+        );
     }
 
     #[test]
@@ -245,5 +250,10 @@ mod tests {
         .unwrap();
         assert_eq!(out["cash_flow_adequacy"], json!("0.5000"));
         assert_eq!(out["solvency_score"], json!("80.00"));
+        // no cash figures were sent, so nobody can say the cash flow is positive
+        assert_eq!(
+            out["mitigating_factors"],
+            json!(["No specific mitigating factors identified"])
+        );
     }
 }

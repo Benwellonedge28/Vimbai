@@ -8,11 +8,9 @@ Four checks on how a company is governed. Numbers of people are whole numbers, a
 
 | Rule | Where it is tested |
 | --- | --- |
-| The score is the part of the four checks that is met | `one_gap_scores_three_of_four` |
+| The score is the part that is met of the checks that were made | `one_gap_scores_two_of_the_three_that_were_checked` |
 | A part of a director is refused | `a_part_of_a_director_is_refused` |
-| The check of the audit committee is always met; nothing is looked at | `the_audit_committee_is_always_compliant` |
-
-The last rule is an open point in the readiness register.
+| The audit committee passes only when all its members are independent. Without `independent_members` it is listed in `areas_not_checked`. Until 2026-12-26 it always passed | `the_audit_committee_passes_only_when_it_was_looked_at` |
 
 Pinned source: [rust/crates/calculations/assurance/src/governance.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/assurance/src/governance.rs). Git blob `7a7252b656ee066696e8d2e7787b84127921f330`.
 

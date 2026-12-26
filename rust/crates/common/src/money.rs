@@ -300,6 +300,12 @@ impl Money {
         result
     }
 
+    /// The square root to 34 places, or nothing for a negative number.
+    pub fn square_root(&self) -> Option<Self> {
+        let root = self.0.sqrt()?;
+        Some(Money(root.with_scale_round(34, RoundingMode::HalfEven)))
+    }
+
     /// Sum a collection exactly, without the accumulation error a float fold
     /// introduces on long ledgers.
     pub fn sum<'a, I: IntoIterator<Item = &'a Money>>(items: I) -> Self {
@@ -515,6 +521,18 @@ pub fn amount_of(value: Option<&serde_json::Value>) -> Result<Money, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_square_root_is_worked_out_in_decimals() {
+        let root = |text: &str| Money::parse(text).unwrap().square_root();
+        assert_eq!(root("2.25"), Some(Money::parse("1.5").unwrap()));
+        assert_eq!(
+            root("2").unwrap().to_fixed(30),
+            "1.414213562373095048801688724210"
+        );
+        assert_eq!(root("0"), Some(Money::zero()));
+        assert_eq!(root("-1"), None);
+    }
 
     fn m(text: &str) -> Money {
         Money::parse(text).expect("valid amount")

@@ -1,5 +1,17 @@
 # Flexible budgets and variance signs
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A budget moved to what was really made. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The multiplication comes before the division, so no cent is lost | `simple_flex` |
+| A plan of nothing cannot be moved and says so | `simple_flex` |
+| More cost is a loss and more income a gain | `prepared_flexed_directions` |
+
 Pinned source: [rust/crates/calculations/budgeting/src/flexible.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/budgeting/src/flexible.rs). Git blob `2c8b6c60ff689279c0c25478c31d9c7c0f4c74de`.
 
 **Observed at the pin.** flex_budget, flex_multi_level, flex_variance_analysis, flexed_cost_per_unit and prepare_flexed handle activity flex and endpoint-specific cost/revenue direction.

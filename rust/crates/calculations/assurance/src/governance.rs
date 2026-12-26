@@ -4,8 +4,9 @@
 //! `non_compliant_areas` may contain "Board Composition" twice - that duplication is the service's,
 //! and a screen listing areas would show it twice.
 //!
-//! The audit committee check is always compliant: every member being independent is asserted rather
-//! than tested. No committee data is consulted for it.
+//! The audit committee is checked when a committee with `audit` in its name says how many of its members are independent.
+//! Without that the answer is null, the area is listed in `areas_not_checked`, and it does not count in the score. Until
+//! 2026-12-26 it always passed.
 
 use serde_json::{Map, Value};
 use vimbai_common::Money;
@@ -29,13 +30,31 @@ fn part_of(some: &Money, all: &Money) -> Money {
     some.over(all)
 }
 
-fn metric(area: &str, requirement: &str, compliant: bool, gap: &str) -> Value {
+fn metric(area: &str, requirement: &str, compliant: Option<bool>, gap: &str) -> Value {
     serde_json::json!({
         "area": area,
         "requirement": requirement,
         "compliant": compliant,
         "gap": gap,
     })
+}
+
+/// Whether everyone on the audit committee is independent, or nothing when it was not said.
+fn audit_committee_is_independent(payload: &Value) -> Result<Option<bool>, String> {
+    let committees = payload.get("committees").and_then(Value::as_array);
+    for committee in committees.into_iter().flatten() {
+        let name = committee.get("name").and_then(Value::as_str);
+        let is_audit = name.is_some_and(|name| name.to_lowercase().contains("audit"));
+        let said = committee
+            .get("independent_members")
+            .is_some_and(|members| !members.is_null());
+        if is_audit && said {
+            let members = count(Some(committee), "members")?;
+            let independent = count(Some(committee), "independent_members")?;
+            return Ok(Some(!members.is_zero() && independent == members));
+        }
+    }
+    Ok(None)
 }
 
 /// `POST /assess`.
@@ -59,11 +78,12 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         .map(|f| !matches!(f, Value::Null) && f.as_str() != Some("") && f.as_bool() != Some(false))
         .unwrap_or(false);
 
+    let audit_committee = audit_committee_is_independent(payload)?;
     let metrics = vec![
         metric(
             "Board Composition",
             "At least 30% independent directors",
-            independent,
+            Some(independent),
             if independent {
                 "Compliant"
             } else {
@@ -73,18 +93,27 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         metric(
             "Board Composition",
             "Gender diversity target",
-            diverse,
+            Some(diverse),
             if diverse {
                 "Compliant"
             } else {
                 "Gender diversity target not met"
             },
         ),
-        metric("Audit Committee", "All independent members", true, ""),
+        metric(
+            "Audit Committee",
+            "All independent members",
+            audit_committee,
+            match audit_committee {
+                Some(true) => "Compliant",
+                Some(false) => "Audit committee has members who are not independent",
+                None => "Not checked: the number of independent members was not sent",
+            },
+        ),
         metric(
             "Risk Management",
             "Documented risk framework",
-            has_framework,
+            Some(has_framework),
             if has_framework {
                 "Compliant"
             } else {
@@ -97,8 +126,13 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         .iter()
         .filter(|m| m["compliant"] == Value::Bool(true))
         .count();
-    let score =
-        Money::from_u64(compliant_count as u64 * 100).over(&Money::from_u64(metrics.len() as u64));
+    let not_checked: Vec<Value> = metrics
+        .iter()
+        .filter(|m| m["compliant"].is_null())
+        .map(|m| m["area"].clone())
+        .collect();
+    let score = Money::from_u64(compliant_count as u64 * 100)
+        .over(&Money::from_u64((metrics.len() - not_checked.len()) as u64));
     let non_compliant: Vec<Value> = metrics
         .iter()
         .filter(|m| m["compliant"] == Value::Bool(false))
@@ -142,12 +176,15 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     out.insert("compliance_metrics".into(), Value::Array(metrics));
     out.insert(
         "non_compliant_areas".into(),
-        if non_compliant.is_empty() {
+        if non_compliant.is_empty() && !not_checked.is_empty() {
+            serde_json::json!(["No gaps in what was checked"])
+        } else if non_compliant.is_empty() {
             serde_json::json!(["All governance requirements met"])
         } else {
             Value::Array(non_compliant.clone())
         },
     );
+    out.insert("areas_not_checked".into(), Value::Array(not_checked));
     out.insert(
         "recommendations".into(),
         if non_compliant.is_empty() {
@@ -182,9 +219,9 @@ mod tests {
     }
 
     #[test]
-    fn one_gap_scores_three_of_four() {
+    fn one_gap_scores_two_of_the_three_that_were_checked() {
         let out = assess(&payload()).unwrap();
-        assert_eq!(out["overall_compliance_score"], json!("75.00"));
+        assert_eq!(out["overall_compliance_score"], json!("66.67"));
         assert_eq!(out["non_compliant_areas"], json!(["Board Composition"]));
     }
 
@@ -200,24 +237,32 @@ mod tests {
             out["non_compliant_areas"],
             json!(["Board Composition", "Board Composition", "Risk Management"])
         );
-        assert_eq!(out["overall_compliance_score"], json!("25.00"));
+        assert_eq!(out["overall_compliance_score"], json!("0.00"));
     }
 
     #[test]
-    fn the_audit_committee_is_always_compliant() {
-        let out = assess(&json!({
-            "company_id": "c-1", "jurisdiction": "ZW", "governance_code": "King IV",
-            "board_composition": {"total_directors": 0}
-        }))
-        .unwrap();
-        let audit = out["compliance_metrics"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|m| m["area"] == "Audit Committee")
-            .cloned()
-            .unwrap();
-        assert_eq!(audit["compliant"], json!(true));
+    fn the_audit_committee_passes_only_when_it_was_looked_at() {
+        let audit = |independent: Value| {
+            let mut asked = payload();
+            asked["board_composition"]["independent_directors"] = json!(4);
+            asked["committees"][0]["independent_members"] = independent;
+            let out = assess(&asked).unwrap();
+            let gaps = out["non_compliant_areas"].clone();
+            (out["compliance_metrics"][2]["compliant"].clone(), gaps, out)
+        };
+        let (passes, gaps, out) = audit(Value::Null);
+        assert_eq!(passes, Value::Null);
+        assert_eq!(gaps, json!(["No gaps in what was checked"]));
+        assert_eq!(out["areas_not_checked"], json!(["Audit Committee"]));
+
+        let (passes, gaps, out) = audit(json!(4));
+        assert_eq!(passes, json!(true));
+        assert_eq!(gaps, json!(["All governance requirements met"]));
+        assert_eq!(out["overall_compliance_score"], json!("100.00"));
+
+        let (passes, gaps, _) = audit(json!(3));
+        assert_eq!(passes, json!(false));
+        assert_eq!(gaps, json!(["Audit Committee"]));
     }
 
     #[test]
