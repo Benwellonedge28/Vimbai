@@ -1,4 +1,4 @@
-//! Value at risk: weighted volatility, scaled by a diversification discount.
+//! Value at risk: the swings of the positions, put together with how far they move as one.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -64,19 +64,29 @@ pub struct VarResult {
 
 /// Calculate VaR.
 ///
-/// Preserved quirk, and the most important thing to know about this crate's risk
-/// figures: the portfolio volatility is a weighted average discounted by a flat
-/// 85%, so positions are only weakly diversified, and `correlation` is accepted and
-/// never used. A portfolio that really is diversified will be over-reported here.
+/// `correlation` is how closely a position follows the market, from -1 to 1. The part that follows it adds up; the rest of
+/// each position moves by itself, and evens out in part. Without a figure a position counts as following fully, which is
+/// the careful side. Until 2026-12-26 the figure was ignored and every portfolio got the same discount of 15%.
 pub fn calculate(request: &VarRequest) -> Result<VarResult, String> {
     let total = Money::sum(request.positions.iter().map(|position| &position.exposure));
-    let weighted: Vec<Money> = request
-        .positions
-        .iter()
-        .map(|position| position.exposure.times(&position.volatility))
-        .collect();
+    let one = one();
+    let (mut together, mut alone) = (Money::zero(), Money::zero());
+    for position in &request.positions {
+        let correlation = &position.correlation;
+        if correlation.abs() > one {
+            return Err(format!(
+                "correlation: that of `{}` has to be from -1 to 1",
+                position.instrument
+            ));
+        }
+        let swing = position.exposure.times(&position.volatility);
+        together = together.plus(&swing.times(correlation));
+        let by_itself = one.minus(&correlation.pow(2));
+        alone = alone.plus(&swing.pow(2).times(&by_itself));
+    }
     // the volatility of the whole times the exposure, in money
-    let swing = Money::sum(&weighted).times(&millionths(850_000));
+    let swing = together.pow(2).plus(&alone).square_root();
+    let swing = swing.ok_or("positions: they are too large")?;
     let days = Money::from_i64(request.holding_period_days.into())
         .square_root()
         .ok_or("holding_period_days: it cannot be below zero")?;

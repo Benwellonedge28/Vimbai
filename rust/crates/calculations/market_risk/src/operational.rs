@@ -1,9 +1,8 @@
 //! Operational risk, as the service assessed it.
 //!
 //! The loss distribution is the simple shape the service used, not a fitted one: value at risk is
-//! the largest single loss times 2.5, and regulatory capital is that figure times the Basel beta
-//! of 12.5. Keeping the formula unchanged matters more than improving it here, because callers
-//! already hold numbers produced by it.
+//! the largest single loss times 2.5, and the capital has to cover it. The risk-weighted assets are
+//! 12.5 times the capital, as under Basel; until 2026-12-26 that figure was called the capital.
 //!
 //! A key risk indicator is graded by its green and amber thresholds only; the red threshold is
 //! carried in the request but never consulted, which is what the Python did.
@@ -35,7 +34,8 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     let max = amounts.iter().max().cloned().unwrap_or_default().max_zero();
 
     let var_99_9 = max.times(&millionths(2_500_000));
-    let regulatory_capital = var_99_9.times(&millionths(12_500_000));
+    // the capital has to cover that loss; the assets it stands for are 12.5 times as much
+    let risk_weighted_assets = var_99_9.times(&millionths(12_500_000));
 
     let mut kri_status = Map::new();
     let mut reds = 0u32;
@@ -82,9 +82,10 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     out.insert("max_loss".into(), json!(max.to_fixed(2)));
     out.insert("loss_count".into(), json!(amounts.len()));
     out.insert("var_99_9".into(), json!(var_99_9.to_fixed(2)));
+    out.insert("regulatory_capital".into(), json!(var_99_9.to_fixed(2)));
     out.insert(
-        "regulatory_capital".into(),
-        json!(regulatory_capital.to_fixed(2)),
+        "risk_weighted_assets".into(),
+        json!(risk_weighted_assets.to_fixed(2)),
     );
     out.insert("kri_status".into(), Value::Object(kri_status));
     out.insert("risk_rating".into(), Value::String(rating.to_string()));
@@ -134,7 +135,7 @@ mod tests {
     }
 
     #[test]
-    fn capital_is_the_largest_loss_scaled_by_both_factors() {
+    fn capital_covers_the_largest_loss_and_the_weighted_assets_are_more() {
         let out = assess(&json!({
             "company_id": "c-1",
             "loss_events": [{"loss_amount": 1000.0}, {"loss_amount": 400.0}],
@@ -142,7 +143,8 @@ mod tests {
         }))
         .unwrap();
         assert_eq!(out["var_99_9"], "2500.00");
-        assert_eq!(out["regulatory_capital"], "31250.00");
+        assert_eq!(out["regulatory_capital"], "2500.00");
+        assert_eq!(out["risk_weighted_assets"], "31250.00");
         assert_eq!(out["average_loss"], "700.00");
     }
 

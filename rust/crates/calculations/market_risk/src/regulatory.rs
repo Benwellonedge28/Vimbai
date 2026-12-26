@@ -32,6 +32,8 @@ pub struct RegulatoryRequest {
     pub company_id: String,
     #[serde(default)]
     pub regulator_type: String,
+    /// Common equity only. It is part of Tier 1.
+    pub cet1_capital: Money,
     pub tier1_capital: Money,
     #[serde(default)]
     pub tier2_capital: Money,
@@ -55,18 +57,21 @@ pub struct RegulatoryResponse {
 
 /// Calculate the ratios.
 ///
-/// Preserved quirks: the CET1 row is measured with Tier 1 capital, because no
-/// common-equity figure was ever an input, so CET1 and Tier 1 always report the
-/// same value against different minimums. Minimums are the service's own Basel-shaped
+/// Until 2026-12-26 the CET1 row was measured with Tier 1 capital, because no
+/// common-equity figure was asked for. Minimums are the service's own Basel-shaped
 /// constants, not a regulator's published requirement for any particular jurisdiction.
-pub fn calculate(request: &RegulatoryRequest) -> RegulatoryResponse {
+pub fn calculate(request: &RegulatoryRequest) -> Result<RegulatoryResponse, String> {
+    if request.cet1_capital > request.tier1_capital {
+        return Err("cet1_capital: it is part of tier1_capital and cannot be more".to_string());
+    }
+    let cet1 = request.cet1_capital.over(&request.risk_weighted_assets);
     let tier1 = request.tier1_capital.over(&request.risk_weighted_assets);
     let total = request.total_capital.over(&request.risk_weighted_assets);
     let leverage = request.tier1_capital.over(&request.total_assets);
     let liquidity = request.liquid_assets.over(&request.net_loan);
 
     let capital_ratios = vec![
-        RegulatoryRatio::new("CET1 Ratio", &tier1, millionths(45_000), 4),
+        RegulatoryRatio::new("CET1 Ratio", &cet1, millionths(45_000), 4),
         RegulatoryRatio::new("Tier 1 Ratio", &tier1, millionths(60_000), 4),
         RegulatoryRatio::new("Total Capital Ratio", &total, millionths(80_000), 4),
     ];
@@ -97,7 +102,7 @@ pub fn calculate(request: &RegulatoryRequest) -> RegulatoryResponse {
             ],
         )
     };
-    RegulatoryResponse {
+    Ok(RegulatoryResponse {
         company_id: request.company_id.clone(),
         regulator_type: request.regulator_type.clone(),
         capital_ratios,
@@ -108,10 +113,10 @@ pub fn calculate(request: &RegulatoryRequest) -> RegulatoryResponse {
             .iter()
             .map(|text| text.to_string())
             .collect(),
-    }
+    })
 }
 
 pub fn calculate_from_json(payload: &Value) -> Result<Value, String> {
     let request: RegulatoryRequest = read(payload)?;
-    serde_json::to_value(calculate(&request)).map_err(|error| error.to_string())
+    serde_json::to_value(calculate(&request)?).map_err(|error| error.to_string())
 }

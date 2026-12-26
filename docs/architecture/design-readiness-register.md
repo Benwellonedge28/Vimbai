@@ -89,9 +89,11 @@ Settled from the designs' own text:
 - **Fixed:** market risk (`calculations/market_risk`). The daily loss of an option used the wrong point of the curve, and the wrong sign for a put. The
   range around a default rate was always that of 95% or 99%, whatever was asked. A risk indicator without a value was green, and an unreadable loss
   counted as 0. Corrected on 2026-12-26, tested. `treasury_fx/src/options.rs` still has the first fault, until that crate is converted.
-- **Open, for the owner:** four rules in market risk look wrong but may be meant. Operational capital is multiplied by 12.5, which under Basel gives
-  risk-weighted assets and not capital. Value at risk ignores the correlation that is sent. CET1 is measured with Tier 1 capital. The return on a loan
-  assumes a margin of 8%.
+- **Fixed:** four rules in market risk. Operational capital is no longer multiplied by 12.5; that figure is answered as risk-weighted assets. Value at
+  risk uses the correlation that is sent. CET1 needs its own figure, `cet1_capital`. The return on a loan needs its `margin`, and is null without it.
+  Corrected on 2026-12-26 as the owner decided, tested.
+- **Decided by the owner on 2026-12-26:** where many small pages describe one job, they are built as one program file. Every rule is kept, no page is
+  deleted, and each page says where it was built.
 - **Open:** `rolling_forecast` (`budgeting/src/budget.rs`) starts from sales of 1,000,000 whatever the company; nothing uses it yet.
 - **Fixed:** a figure sent as text was put in an XBRL filing as 0. It is read now, and an unreadable one is refused. Corrected on 2026-12-26, with a test.
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of

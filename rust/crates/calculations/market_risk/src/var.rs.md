@@ -6,10 +6,8 @@ This section describes the current code. Everything below it is the earlier desi
 
 | Rule | Where it is tested |
 | --- | --- |
-| Both levels, the shortfall and the two stress losses | `value_at_risk_matches_the_service` |
+| Both levels, the shortfall and the two stress losses, with the correlation that is sent. Until 2026-12-26 it was ignored, and 15% came off every portfolio | `value_at_risk_uses_the_correlation` |
 | Nothing held is no risk, and a long exposure keeps its digits | `an_empty_portfolio_has_no_risk_and_a_long_exposure_keeps_its_digits` |
-
-**Open, for the owner:** `correlation` is accepted and does not count; every portfolio gets the same discount of 15% for spreading.
 
 Pinned source: [rust/crates/calculations/market_risk/src/var.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/market_risk/src/var.rs). Git blob `e71e2be975a43f066e804dc3ea93e62505ff11d3`.
 

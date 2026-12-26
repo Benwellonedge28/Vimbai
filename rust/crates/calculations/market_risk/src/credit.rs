@@ -78,6 +78,9 @@ pub struct CreditRequest {
     pub qualitative: Option<Qualitative>,
     #[serde(default = "one_year")]
     pub credit_period_days: Money,
+    /// What the loan earns in a year, as a part of one, such as 0.08.
+    #[serde(default)]
+    pub margin: Option<Money>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -91,8 +94,8 @@ pub struct CreditRiskResponse {
     pub expected_loss_calculations: Value,
     #[serde(serialize_with = "two_places")]
     pub total_expected_loss: Money,
-    /// In percent.
-    pub risk_adjusted_return: String,
+    /// In percent. Null when no margin was sent.
+    pub risk_adjusted_return: Option<String>,
     pub recommendation: String,
     pub covenants_required: Vec<String>,
 }
@@ -177,9 +180,9 @@ pub fn rate(composite: &Money) -> (&'static str, u8, Money) {
 /// Full analysis.
 ///
 /// Preserved quirks: recovery is capped at 90% but has a floor of 10% only in the
-/// zero-exposure case, so an unsecured loan recovers nothing; and the risk
-/// adjusted return assumes an 8% margin on the drawn balance, which is a
-/// placeholder pricing assumption rather than a facility rate.
+/// zero-exposure case, so an unsecured loan recovers nothing.
+///
+/// The return needs the margin of the loan. Until 2026-12-26 it assumed 8%.
 pub fn analyze(request: &CreditRequest) -> Result<CreditRiskResponse, String> {
     let borrower = &request.borrower;
     let current_exposure = borrower
@@ -249,15 +252,13 @@ pub fn analyze(request: &CreditRequest) -> Result<CreditRiskResponse, String> {
         "REVIEW"
     };
 
-    let raroc = if *current_exposure > Money::zero() {
+    let raroc = request.margin.as_ref().map(|margin| {
         current_exposure
-            .times(&millionths(80_000))
+            .times(margin)
             .minus(&expected_loss)
             .times(&Money::from_i64(100))
             .over(current_exposure)
-    } else {
-        Money::zero()
-    };
+    });
 
     Ok(CreditRiskResponse {
         borrower_id: borrower.borrower_id.clone(),
@@ -300,7 +301,7 @@ pub fn analyze(request: &CreditRequest) -> Result<CreditRiskResponse, String> {
             "economic_capital": economic_capital.to_fixed(2),
         }),
         total_expected_loss: expected_loss,
-        risk_adjusted_return: raroc.to_fixed(4),
+        risk_adjusted_return: raroc.map(|percent| percent.to_fixed(4)),
         recommendation: recommendation.to_string(),
         covenants_required: covenants,
     })

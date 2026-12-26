@@ -1183,7 +1183,7 @@ mod risk_tests {
             "positions":[{"instrument":"equity","exposure":1000000,"volatility":0.2},
                          {"instrument":"bond","exposure":500000,"volatility":0.08}]}"#;
         let out = value(var_json(var_payload).unwrap());
-        assert_eq!(out["var_95"], "1061197.14");
+        assert_eq!(out["var_95"], "1248467.22");
         assert_eq!(out["risk_level"], "high");
     }
 
@@ -1217,7 +1217,7 @@ mod risk_tests {
         assert_eq!(out["z_score"], "2.75");
         assert_eq!(out["zone"], "GREY");
 
-        let regulatory = r#"{"company_id":"co","regulator_type":"bank","tier1_capital":900000,
+        let regulatory = r#"{"company_id":"co","regulator_type":"bank","cet1_capital":900000,"tier1_capital":900000,
             "tier2_capital":200000,"risk_weighted_assets":10000000,"total_capital":1100000,
             "total_assets":20000000,"liquid_assets":3000000,"net_loan":2500000}"#;
         let out = value(regulatory_ratio_json(regulatory).unwrap());

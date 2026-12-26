@@ -68,7 +68,7 @@ fn an_option_that_cannot_be_priced_is_refused_by_number_and_name() {
 }
 
 #[test]
-fn value_at_risk_matches_the_service() {
+fn value_at_risk_uses_the_correlation() {
     let out = var::calculate_from_json(&json!({
         "company_id": "co", "portfolio_name": "Book", "holding_period_days": 10, "positions": [
             {"instrument": "equity", "exposure": 1000000, "volatility": 0.2},
@@ -77,13 +77,13 @@ fn value_at_risk_matches_the_service() {
     }))
     .unwrap();
     assert_eq!(out["total_exposure"], "1500000.00");
-    // weighted volatility discounted by a flat 85%: the correlation input is ignored
-    assert_eq!(out["portfolio_volatility"], "0.1360");
-    assert_eq!(out["var_95"], "1061197.14");
-    assert_eq!(out["var_99"], "1500513.40");
-    assert_eq!(out["expected_shortfall"], "1330850.88");
-    assert_eq!(out["stress_loss_2sd"], "408000.00");
-    assert_eq!(out["stress_loss_3sd"], "612000.00");
+    // the root of (200,000 + 0.3 x 40,000)^2 + (1 - 0.3^2) x 40,000^2, from Python
+    assert_eq!(out["portfolio_volatility"], "0.1436");
+    assert_eq!(out["var_95"], "1120533.62");
+    assert_eq!(out["var_99"], "1584414.11");
+    assert_eq!(out["expected_shortfall"], "1405264.96");
+    assert_eq!(out["stress_loss_2sd"], "430813.18");
+    assert_eq!(out["stress_loss_3sd"], "646219.78");
     assert_eq!(out["risk_level"], "high");
 }
 
@@ -98,7 +98,11 @@ fn an_empty_portfolio_has_no_risk_and_a_long_exposure_keeps_its_digits() {
     ]});
     let out = var::calculate_from_json(&long).unwrap();
     assert_eq!(out["total_exposure"], "100000000000000000000.10");
-    assert_eq!(out["stress_loss_2sd"], "17000000000000000000.02");
+    assert_eq!(out["stress_loss_2sd"], "20000000000000000000.02");
+    let beyond = json!({"company_id": "co", "positions": [{"exposure": 1, "correlation": 1.2}]});
+    assert!(var::calculate_from_json(&beyond)
+        .unwrap_err()
+        .contains("correlation"));
     let backwards = json!({"company_id": "co", "holding_period_days": -1});
     assert!(var::calculate_from_json(&backwards).is_err());
 }
@@ -140,7 +144,7 @@ fn borrower(kind: &str, financials: Value) -> Value {
     json!({
         "borrower": {"borrower_id": "b1", "facility_type": kind, "total_exposure": 1000000,
             "collateral_value": 400000, "guarantee_value": 100000},
-        "financials": financials
+        "financials": financials, "margin": 0.08
     })
 }
 
@@ -178,6 +182,7 @@ fn a_weak_borrower_is_declined_with_covenants() {
     .unwrap();
     assert_eq!(out["credit_rating"], "CCC");
     assert_eq!(out["recommendation"], "DECLINE");
+    assert_eq!(out["risk_adjusted_return"], Value::Null);
     assert_eq!(out["covenants_required"].as_array().unwrap().len(), 5);
     assert_eq!(out["lgd_calculations"]["recovery_rate"], "0.0000");
     // three quarters of what is not drawn yet
@@ -269,9 +274,9 @@ fn a_clean_audit_reports_the_reassuring_lines_instead_of_nothing() {
     assert_eq!(out["high_risk_areas"], areas);
 }
 
-fn bank(tier1: i64, total: i64, liquid: i64) -> Value {
+fn bank(cet1: i64, tier1: i64, total: i64, liquid: i64) -> Value {
     regulatory::calculate_from_json(&json!({
-        "company_id": "co", "regulator_type": "bank", "tier1_capital": tier1,
+        "company_id": "co", "regulator_type": "bank", "tier1_capital": tier1, "cet1_capital": cet1,
         "total_capital": total, "risk_weighted_assets": 10000000, "total_assets": 20000000,
         "liquid_assets": liquid, "net_loan": 2500000
     }))
@@ -280,12 +285,11 @@ fn bank(tier1: i64, total: i64, liquid: i64) -> Value {
 
 #[test]
 fn regulatory_ratios_match_the_service() {
-    let out = bank(900_000, 1_100_000, 3_000_000);
+    let out = bank(800_000, 900_000, 1_100_000, 3_000_000);
     let capital = |place: usize| &out["capital_ratios"][place]["actual_value"];
-    // CET1 is measured with Tier 1 capital
     assert_eq!(
         [capital(0), capital(1), capital(2)],
-        ["0.0900", "0.0900", "0.1100"]
+        ["0.0800", "0.0900", "0.1100"]
     );
     assert_eq!(out["leverage_ratios"][0]["actual_value"], "0.0450");
     assert_eq!(out["liquidity_ratios"][0]["actual_value"], "1.20");
@@ -294,10 +298,10 @@ fn regulatory_ratios_match_the_service() {
 
 #[test]
 fn a_shortfall_flags_non_compliance_and_prompts_action() {
-    let out = bank(300_000, 350_000, 500_000);
+    let out = bank(250_000, 300_000, 350_000, 500_000);
     assert_eq!(out["overall_compliance"], "non_compliant");
     assert_eq!(out["capital_ratios"][0]["compliant"], false);
-    assert_eq!(out["capital_ratios"][0]["buffer"], "-0.0150");
+    assert_eq!(out["capital_ratios"][0]["buffer"], "-0.0200");
     assert_eq!(out["recommendations"].as_array().unwrap().len(), 3);
 }
 

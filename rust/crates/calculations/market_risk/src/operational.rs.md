@@ -6,11 +6,9 @@ This section describes the current code. Everything below it is the earlier desi
 
 | Rule | Where it is tested |
 | --- | --- |
-| Capital from the largest loss | `capital_is_the_largest_loss_scaled_by_both_factors` |
+| Capital covers 2.5 times the largest loss, and the risk-weighted assets are 12.5 times that. Until 2026-12-26 those were called capital | `capital_covers_the_largest_loss_and_the_weighted_assets_are_more` |
 | Three red indicators raise the rating | `three_red_indicators_raise_the_rating` |
 | An indicator without a value says `NOT_SENT`, and an unreadable loss is refused. Until 2026-12-26 both counted as 0, and the indicator was green | `an_indicator_without_a_value_is_not_green_and_an_unreadable_loss_is_refused` |
-
-**Open, for the owner:** the loss is multiplied by 12.5 and called capital. Under Basel that factor turns capital into risk-weighted assets, so the figure looks 12.5 times too high.
 
 Pinned source: [rust/crates/calculations/market_risk/src/operational.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/market_risk/src/operational.rs). Git blob `3faae8a8a2d4e265ec9d12f4e1a04644b1d3940c`.
 

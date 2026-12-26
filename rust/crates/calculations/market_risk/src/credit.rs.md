@@ -6,12 +6,10 @@ This section describes the current code. Everything below it is the earlier desi
 
 | Rule | Where it is tested |
 | --- | --- |
-| Rating, loss and return for a sound borrower | `credit_risk_matches_the_service` |
+| Rating, loss and return for a sound borrower. The return needs the `margin` of the loan and is null without it; until 2026-12-26 it was 8% | `credit_risk_matches_the_service`, `a_weak_borrower_is_declined_with_covenants` |
 | A weak borrower is declined, with covenants; the chance over two years is exact | `a_weak_borrower_is_declined_with_covenants` |
 | The bands and the score | `rating_bands_and_financial_score_match_the_service` |
 | The interval is that of the level asked for: 90%, 95%, 99% or 99.9%. Until 2026-12-26 every level but 95% gave that of 99% | `historical_pd_uses_the_level_that_was_asked_for` |
-
-**Open, for the owner:** the return assumes a margin of 8% on what is drawn, whatever the loan.
 
 Pinned source: [rust/crates/calculations/market_risk/src/credit.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/market_risk/src/credit.rs). Git blob `39f40233b98489d1b0e9813a9e17be9c75ff5827`.
 
