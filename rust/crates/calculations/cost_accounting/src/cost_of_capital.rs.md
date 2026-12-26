@@ -1,5 +1,11 @@
 # Cost of capital facade
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The sums are in `vimbai_capital_valuation::capital_returns`, in exact decimals, and this file only passes them on. The list of rates by name is here. Addresses `cost-of-capital-*`.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/cost_of_capital.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/cost_of_capital.rs). Git blob `66581c695c3ebfdc21ceb5a9472e24d24e28f2a0`.
 
 **Observed at the pin.** Reexports capital_returns arithmetic and provides static standard_rates descriptions.

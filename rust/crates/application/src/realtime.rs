@@ -6,8 +6,7 @@
 //!
 //! * [`npv`] is the discounting engine the four capital-budgeting services share, reached with the engine's own habit of
 //!   stating a rate as a percent;
-//! * [`irr`] is the one rate solver, with this engine's iteration budget and tolerance, and it therefore carries the
-//!   verification that stops a rate being published before it is checked against the net it produces;
+//! * [`irr`] is the one rate solver, which gives the rate when there is exactly one and the reason when there is not.
 //! * [`depreciation_schedule`] is the assets crate's three-method schedule, beside the per-method arithmetic that crate already
 //!   held;
 //! * [`amortize`] is the loan paydown the stored loans walk, in this engine's own arrival shape.
@@ -48,11 +47,11 @@ mod tests {
         assert_eq!(
             npv(&json!({"initial_investment": 1000, "cash_flows": [1100], "discount_rate": 10}))
                 .expect("a net")["npv"],
-            json!(0.0)
+            json!("0.00")
         );
         assert_eq!(
             irr(&json!({"initial_investment": 1000, "cash_flows": [1100]})).expect("a rate")["irr"],
-            json!(10.0)
+            json!("10.0000")
         );
         assert_eq!(
             depreciation_schedule(&json!({"cost": 900, "salvage_value": 0, "useful_life": 3, "method": "straight_line"}))

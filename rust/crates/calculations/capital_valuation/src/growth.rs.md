@@ -1,5 +1,18 @@
 # Market value added and growth estimates
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `mva-service-calculate` and `sustainable-growth-calculate`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What the market pays above the capital | `what_the_market_pays_above_the_capital` |
+| Without capital there is no signal | `without_capital_there_is_no_signal` |
+| Return, retention and growth (B103-24-A) | `how_fast_a_company_can_grow` |
+| A loss keeps no part; no equity has no growth (B103-24-B) | `a_loss_keeps_no_part_and_no_equity_has_no_growth` |
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/growth.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/growth.rs). Git blob `2303bfff6a59743189502d9bd80529e38bede753`.
 
 **Observed at the pin.** market_value_added and sustainable_growth expose separate f64 models with safe_div zero-denominator fallback and different rounding helpers.

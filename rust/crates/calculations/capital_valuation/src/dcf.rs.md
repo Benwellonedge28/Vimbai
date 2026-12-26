@@ -1,5 +1,11 @@
 # Discounted cash flow primitives
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to `rust/crates/domains/finance/src/net_present_value.rs` and `discounting.rs`, which have the same sums in exact decimals and answer at `/net-present-value/*` and `/npv`. No address used this file.
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/dcf.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/dcf.rs). Git blob `97842f6a066fa7b3e153275a953bfe039a78b484`.
 
 **Observed at the pin.** npv discounts flows/includes positive residual/subtracts initial; npv_percent scales input; profitability_index guards denominator.

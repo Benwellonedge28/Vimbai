@@ -961,7 +961,7 @@ async fn the_cost_of_capital_endpoints_answer() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["total_cost_of_capital"], 0.11);
+    assert_eq!(body["total_cost_of_capital"], "0.11");
 
     let (status, body) = call(
         "/calc/cost-of-capital-wacc",
@@ -970,9 +970,9 @@ async fn the_cost_of_capital_endpoints_answer() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["total_capital"], 1000000.0);
-    assert_eq!(body["after_tax_cost_debt"], 0.06);
-    assert_eq!(body["wacc"], 0.096);
+    assert_eq!(body["total_capital"], "1000000.00");
+    assert_eq!(body["after_tax_cost_debt"], "0.06");
+    assert_eq!(body["wacc"], "0.096000");
     assert_eq!(body["wacc_percent"], "9.60%");
 
     // no capital is answered, not refused: the service returned a 200 with an error
@@ -990,7 +990,7 @@ async fn the_cost_of_capital_endpoints_answer() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["compound_rate"], 0.1);
+    assert_eq!(body["compound_rate"], "0.100000");
     assert_eq!(body["rate_percent"], "10.00%");
 
     let (status, body) = call(
@@ -999,7 +999,7 @@ async fn the_cost_of_capital_endpoints_answer() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["total_rate_decimal"], 0.11);
+    assert_eq!(body["total_rate_decimal"], "0.11");
 
     let (status, body) = call("/calc/cost-of-capital-list", Some(json!({}))).await;
     assert_eq!(status, StatusCode::OK);
@@ -1011,5 +1011,5 @@ async fn the_cost_of_capital_endpoints_answer() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["simple_rate"], 0.05);
+    assert_eq!(body["simple_rate"], "0.050000");
 }

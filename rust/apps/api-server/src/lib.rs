@@ -53,19 +53,19 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     map.insert("divestiture", group_accounting::divestiture::evaluate);
     map.insert(
         "deal-structuring-structure",
-        capital_valuation::deal_structuring_from_json,
+        capital_valuation::corporate_events::deal_from_json,
     );
     map.insert(
         "post-merger-track",
-        capital_valuation::post_merger_from_json,
+        capital_valuation::corporate_events::joining_from_json,
     );
     map.insert(
         "synergy-analysis-analyze",
-        capital_valuation::synergy_analysis_from_json,
+        capital_valuation::corporate_events::gains_from_json,
     );
     map.insert(
         "merger-valuation-value",
-        capital_valuation::merger_from_json,
+        capital_valuation::merger::value_from_json,
     );
     map.insert(
         "scenario-budget-analyze",
@@ -112,30 +112,27 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     map.insert(
         "business-valuation",
         (|payload| {
-            let mut owned = payload.clone();
-            if owned.get("valuation_date").is_none() {
-                // The service stamped today's date; the calculator stays clockless, so the surface
-                // supplies it. A stored valuation passes its own date and keeps it.
-                let today = chrono::Utc::now()
-                    .date_naive()
-                    .format("%Y-%m-%d")
-                    .to_string();
-                if let Some(object) = owned.as_object_mut() {
-                    object.insert("valuation_date".into(), Value::String(today));
-                }
-            }
-            capital_valuation::value_business_from_json(&owned)
+            capital_valuation::valuation::value_business_from_json(&dated(
+                payload,
+                "valuation_date",
+            ))
         }) as Calculator,
     );
-    map.insert("business-valuation-wacc", capital_valuation::wacc_from_json);
-    map.insert("business-valuation-capm", capital_valuation::capm_from_json);
+    map.insert(
+        "business-valuation-wacc",
+        capital_valuation::valuation::wacc_from_json,
+    );
+    map.insert(
+        "business-valuation-capm",
+        capital_valuation::valuation::capm_from_json,
+    );
     map.insert(
         "business-valuation-precedent-transaction",
-        capital_valuation::precedent_transaction_from_json,
+        capital_valuation::valuation::precedent_transaction_from_json,
     );
     map.insert(
         "business-valuation-book-value",
-        capital_valuation::book_value_from_json,
+        capital_valuation::valuation::book_value_from_json,
     );
     map.insert(
         "financial-statements-prepare",
@@ -541,27 +538,27 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "cost-of-capital-calculate",
-        cost_accounting::wire::cost_of_capital_calculate_from_json,
+        cost_accounting::cost_of_capital::cost_of_capital_from_json,
     );
     map.insert(
         "cost-of-capital-from-percent",
-        cost_accounting::wire::cost_of_capital_from_percent_from_json,
+        cost_accounting::cost_of_capital::cost_of_capital_percent_from_json,
     );
     map.insert(
         "cost-of-capital-wacc",
-        cost_accounting::wire::cost_of_capital_wacc_from_json,
+        cost_accounting::cost_of_capital::wacc_from_json,
     );
     map.insert(
         "cost-of-capital-simple-rate",
-        cost_accounting::wire::cost_of_capital_simple_rate_from_json,
+        cost_accounting::cost_of_capital::simple_rate_from_json,
     );
     map.insert(
         "cost-of-capital-compound-rate",
-        cost_accounting::wire::cost_of_capital_compound_rate_from_json,
+        cost_accounting::cost_of_capital::compound_rate_from_json,
     );
     map.insert(
         "cost-of-capital-list",
-        cost_accounting::wire::cost_of_capital_list_from_json,
+        cost_accounting::cost_of_capital::list_from_json,
     );
     map.insert(
         "order-acceptance-one-time-order",
@@ -808,56 +805,62 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         (|p| via_seam_today(bridge::assurance::xbrl_json, p)) as Calculator,
     );
     map.insert("margin-of-safety", (|p| margin_safety(p)) as Calculator);
-    map.insert("arr-decision", (|p| arr_decision(p)) as Calculator);
+    map.insert(
+        "arr-decision",
+        capital_valuation::capital_returns::return_decision_from_json,
+    );
     map.insert(
         "discounted-payback",
-        (|p| discounted_payback(p)) as Calculator,
+        capital_valuation::capital_returns::discounted_payback_from_json,
     );
     map.insert("treasury-analytics", treasury_fx::analytics::from_json);
     map.insert(
         "accounting-rate-return-calculate",
-        (|p| arr_calculate(p)) as Calculator,
+        capital_valuation::capital_returns::accounting_return_from_json,
     );
     map.insert(
         "accounting-rate-return-from-annual-profits",
-        (|p| arr_from_annual_profits(p)) as Calculator,
+        capital_valuation::capital_returns::return_from_profits_from_json,
     );
     map.insert(
         "accounting-rate-return-average-profit",
-        (|p| arr_average_profit(p)) as Calculator,
+        capital_valuation::capital_returns::average_profit_from_json,
     );
     map.insert(
         "accounting-rate-return-average-capital",
-        (|p| arr_average_capital(p)) as Calculator,
+        capital_valuation::capital_returns::average_capital_from_json,
     );
     map.insert(
         "accounting-rate-return-compare",
-        (|p| arr_compare(p)) as Calculator,
+        capital_valuation::capital_returns::compare_returns_from_json,
     );
     map.insert(
         "accounting-rate-return-decision",
-        (|p| arr_decision(p)) as Calculator,
+        capital_valuation::capital_returns::return_decision_from_json,
     );
     map.insert(
         "discount-factor-calculate",
-        (|p| df_calculate(p)) as Calculator,
+        capital_valuation::capital_returns::discount_factor_from_json,
     );
     map.insert(
         "discount-factor-calculate-percent",
-        (|p| df_calculate_percent(p)) as Calculator,
+        capital_valuation::capital_returns::discount_factor_from_json,
     );
     map.insert(
         "discount-factor-annuity-factor",
-        (|p| df_annuity(p)) as Calculator,
+        capital_valuation::capital_returns::annuity_factor_from_json,
     );
     map.insert(
         "discount-factor-annuity-factor-percent",
-        (|p| df_annuity_percent(p)) as Calculator,
+        capital_valuation::capital_returns::annuity_factor_from_json,
     );
-    map.insert("discount-factor-table", (|p| df_table(p)) as Calculator);
+    map.insert(
+        "discount-factor-table",
+        capital_valuation::capital_returns::factor_table_from_json,
+    );
     map.insert(
         "discount-factor-table-range",
-        (|p| df_table_range(p)) as Calculator,
+        capital_valuation::capital_returns::factor_range_from_json,
     );
     map.insert(
         "marginal-costing-contribution",
@@ -959,7 +962,7 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "acquisition-financing-structure",
-        capital_valuation::acquisition_financing_from_json,
+        capital_valuation::acquisition_financing::structure_from_json,
     );
     map.insert(
         "project-accounting-costs",
@@ -1027,31 +1030,71 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "mva-service-calculate",
-        capital_valuation::mva_service_from_json,
+        capital_valuation::growth::market_value_added_from_json,
     );
     map.insert(
         "sustainable-growth-calculate",
-        capital_valuation::sustainable_growth_service_from_json,
+        capital_valuation::growth::sustainable_growth_from_json,
     );
     map.insert(
         "asset-allocation-allocate",
-        capital_valuation::asset_allocation_service_from_json,
+        capital_valuation::allocation::mix_from_json,
     );
     map.insert(
         "project-appraisal-appraise",
-        capital_valuation::project_appraisal_service_from_json,
+        capital_valuation::appraisal::project_from_json,
     );
     map.insert(
         "portfolio-optimization-optimize",
-        capital_valuation::portfolio_optimization_service_from_json,
+        capital_valuation::allocation::portfolio_from_json,
     );
     map.insert(
         "capital-allocation-allocate",
-        capital_valuation::capital_allocation_service_from_json,
+        capital_valuation::capital_budgeting::allocation_from_json,
     );
     map.insert(
         "investment-appraisal-appraise",
-        capital_valuation::investment_appraisal_service_from_json,
+        capital_valuation::appraisal::investments_from_json,
+    );
+    map.insert(
+        "capital-budgeting-analyze",
+        capital_valuation::capital_budgeting::budget_from_json,
+    );
+    map.insert(
+        "risk-return-analyze",
+        capital_valuation::risk_return::analyse_from_json,
+    );
+    map.insert(
+        "time-value-future-value",
+        capital_valuation::time_value::future_value_from_json,
+    );
+    map.insert(
+        "time-value-present-value",
+        capital_valuation::time_value::present_value_from_json,
+    );
+    map.insert(
+        "time-value-simple-interest",
+        capital_valuation::time_value::simple_interest_from_json,
+    );
+    map.insert(
+        "time-value-effective-rate",
+        capital_valuation::time_value::effective_rate_from_json,
+    );
+    map.insert(
+        "time-value-annuity",
+        capital_valuation::time_value::annuity_from_json,
+    );
+    map.insert(
+        "time-value-loan-repayment",
+        capital_valuation::time_value::loan_repayment_from_json,
+    );
+    map.insert(
+        "time-value-cash-flows",
+        capital_valuation::time_value::cash_flows_from_json,
+    );
+    map.insert(
+        "time-value-perpetuity",
+        capital_valuation::time_value::perpetuity_from_json,
     );
     map.insert("cash-budget-prepare", budgeting::cash::prepare_from_json);
     map.insert(
@@ -1448,26 +1491,6 @@ fn number(payload: &Value, key: &str) -> Result<f64, String> {
     }
 }
 
-fn number_list(payload: &Value, key: &str) -> Result<Vec<f64>, String> {
-    let items = payload
-        .get(key)
-        .and_then(Value::as_array)
-        .ok_or_else(|| format!("{key} must be a list of numbers"))?;
-    items
-        .iter()
-        .map(|item| match item {
-            Value::Number(value) => value
-                .as_f64()
-                .ok_or_else(|| format!("{key} holds a non-number")),
-            Value::String(text) => text
-                .trim()
-                .parse::<f64>()
-                .map_err(|_| format!("{key} holds a non-number")),
-            _ => Err(format!("{key} holds a non-number")),
-        })
-        .collect()
-}
-
 fn to_value<T: serde::Serialize>(output: &T) -> Result<Value, String> {
     serde_json::to_value(output).map_err(|error| error.to_string())
 }
@@ -1478,23 +1501,6 @@ fn margin_safety(payload: &Value) -> Result<Value, String> {
         number(payload, "current_revenue")?,
         number(payload, "break_even_output")?,
         number(payload, "break_even_revenue")?,
-    );
-    to_value(&output)
-}
-
-fn arr_decision(payload: &Value) -> Result<Value, String> {
-    Ok(capital_valuation::capital_returns::arr_decision(
-        number(payload, "arr")?,
-        number(payload, "target_return")?,
-    ))
-}
-
-fn discounted_payback(payload: &Value) -> Result<Value, String> {
-    let flows = number_list(payload, "cash_flows")?;
-    let output = capital_valuation::capital_returns::discounted_payback(
-        number(payload, "initial_investment")?,
-        &flows,
-        number(payload, "discount_rate")?,
     );
     to_value(&output)
 }
@@ -1645,7 +1651,12 @@ mod typed_adapters {
             }),
         );
         assert!(out["dcf_valuation"]["equity_value"].is_string());
-        assert!(out["dividend_discount_valuation"]["value_per_share"].is_string());
+        // the return and the growth of the dividends come from the caller, and nobody made them up
+        assert!(out["dividend_discount_valuation"].is_null());
+        assert_eq!(
+            out["missing_figures"],
+            json!(["comparables", "required_return", "dividend_growth_rate"])
+        );
         // the surface stamps the date a stored valuation would have supplied itself
         assert!(out["valuation_date"]
             .as_str()
@@ -1657,20 +1668,20 @@ mod typed_adapters {
             json!({"market_cap": "6000000", "total_debt": "2000000",
                    "cost_of_equity": 0.12, "cost_of_debt": 0.08, "tax_rate": 0.25}),
         );
-        assert_eq!(wacc["equity_weight"], json!(0.75));
+        assert_eq!(wacc["equity_weight"], json!("0.750000"));
 
         let capm = calculate(
             "business-valuation-capm",
             json!({"risk_free_rate": 0.05, "market_return": 0.12, "beta": 1.2}),
         );
-        assert!(capm["cost_of_equity"].is_number());
+        assert_eq!(capm["cost_of_equity"], json!("0.134000"));
 
         let precedent = calculate(
             "business-valuation-precedent-transaction",
             json!({"transaction_price": "45000000", "target_ebitda": "5000000",
                    "target_revenue": "30000000", "premium_paid": 0.25}),
         );
-        assert_eq!(precedent["implied_ev_ebitda"], json!(9.0));
+        assert_eq!(precedent["implied_ev_ebitda"], json!("9.0000"));
 
         let book = calculate(
             "business-valuation-book-value",
@@ -1678,7 +1689,7 @@ mod typed_adapters {
                    "total_liabilities": "5000000", "preferred_equity": "500000",
                    "minority_interests": "250000"}),
         );
-        assert_eq!(book["tangible_book_value"], json!("3000000"));
+        assert_eq!(book["tangible_book_value"], json!("3000000.00"));
     }
 
     #[test]
@@ -2052,6 +2063,79 @@ mod typed_adapters {
     }
 
     #[test]
+    fn projects_risk_and_time_are_reachable() {
+        let budget = calculate(
+            "capital-budgeting-analyze",
+            json!({"cost_of_capital": 0.1, "capital_budget_limit": 100, "projects": [
+                {"id": "a", "initial_investment": 100, "cash_flows": [121]},
+                {"id": "b", "initial_investment": 100, "cash_flows": [132]}]}),
+        );
+        assert_eq!(budget["optimal_portfolio"], json!(["b"]));
+        let risk = calculate(
+            "risk-return-analyze",
+            json!({"benchmark_return": 0.1, "risk_free_rate": 0, "assets": [{"id": "a", "beta": 1}],
+                   "returns_data": [["0.1", "0.3"]]}),
+        );
+        assert_eq!(risk["portfolio_risk"], json!("0.1000"));
+        for (name, asked, field, answer) in [
+            (
+                "future-value",
+                json!({"principal": 100, "rate": 0.1, "years": 2}),
+                "future_value",
+                "121.00",
+            ),
+            (
+                "present-value",
+                json!({"future_value": 121, "rate": 0.1, "years": 2}),
+                "present_value",
+                "100.00",
+            ),
+            (
+                "simple-interest",
+                json!({"principal": 100, "rate": 0.1, "years": 2}),
+                "total_amount",
+                "120.00",
+            ),
+            (
+                "effective-rate",
+                json!({"nominal_rate": 0.2, "compounding_per_year": 2}),
+                "effective_annual_rate",
+                "0.210000",
+            ),
+            (
+                "annuity",
+                json!({"payment": 121, "rate": 0.1, "years": 2}),
+                "present_value_annuity",
+                "210.00",
+            ),
+            (
+                "loan-repayment",
+                json!({"principal": 210, "rate": 0.1, "years": 2}),
+                "annual_repayment",
+                "121.00",
+            ),
+            (
+                "cash-flows",
+                json!({"cash_flows": [110, 121], "rate": 0.1}),
+                "total_present_value",
+                "200.00",
+            ),
+            (
+                "perpetuity",
+                json!({"annual_cash_flow": 10, "rate": 0.1}),
+                "present_value",
+                "100.00",
+            ),
+        ] {
+            assert_eq!(
+                calculate(&format!("time-value-{name}"), asked)[field],
+                json!(answer),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
     fn merger_valuation_is_reachable_and_exact() {
         let out = calculate(
             "merger-valuation-value",
@@ -2143,10 +2227,11 @@ mod typed_adapters {
             json!({
                 "initial_investment": 1000.0,
                 "cash_flows": [400.0, 400.0, 400.0],
-                "discount_rate": 10.0
+                "discount_rate": 0.1
             }),
         );
-        assert!(out.is_object());
+        assert!(out["discounted_payback_period"].is_null());
+        assert_eq!(out["total_pv_of_cash_flows"], json!("994.74"));
     }
 
     #[test]
@@ -2246,120 +2331,6 @@ fn profit_compare(payload: &Value) -> Result<Value, String> {
     ))
 }
 
-fn arr_calculate(payload: &Value) -> Result<Value, String> {
-    let output = capital_valuation::capital_returns::accounting_rate_of_return(
-        number(payload, "initial_investment")?,
-        number(payload, "residual_value")?,
-        number(payload, "total_profits")?,
-        whole(payload, "years")?,
-    )?;
-    to_value(&output)
-}
-
-fn arr_from_annual_profits(payload: &Value) -> Result<Value, String> {
-    let profits = number_list(payload, "annual_profits")?;
-    let output = capital_valuation::capital_returns::arr_from_annual_profits(
-        &profits,
-        number(payload, "initial_investment")?,
-        optional_number(payload, "residual_value", 0.0)?,
-    )?;
-    to_value(&output)
-}
-
-fn arr_average_profit(payload: &Value) -> Result<Value, String> {
-    capital_valuation::capital_returns::average_profit(
-        number(payload, "total_profits")?,
-        whole(payload, "years")?,
-    )
-}
-
-fn arr_average_capital(payload: &Value) -> Result<Value, String> {
-    Ok(capital_valuation::capital_returns::average_capital(
-        number(payload, "initial_investment")?,
-        number(payload, "residual_value")?,
-    ))
-}
-
-/// Projects arrive as objects, and the crate ranks them by ARR; a project with no profits
-/// is dropped from the ranking rather than ranked last, which is what the service does.
-fn arr_compare(payload: &Value) -> Result<Value, String> {
-    let projects = payload
-        .get("projects")
-        .and_then(Value::as_array)
-        .ok_or("projects must be a list")?;
-    let mut parsed = Vec::with_capacity(projects.len());
-    for project in projects {
-        let name = project
-            .get("name")
-            .and_then(Value::as_str)
-            .unwrap_or("Unknown")
-            .to_string();
-        parsed.push((
-            name,
-            optional_number(project, "initial_investment", 0.0)?,
-            optional_number(project, "residual_value", 0.0)?,
-            project
-                .get("annual_profits")
-                .map(|_| number_list(project, "annual_profits"))
-                .transpose()?
-                .unwrap_or_default(),
-        ));
-    }
-    to_value(&capital_valuation::capital_returns::arr_comparison(&parsed))
-}
-
-fn df_calculate(payload: &Value) -> Result<Value, String> {
-    to_value(&capital_valuation::capital_returns::discount_factor(
-        number(payload, "rate")?,
-        whole(payload, "years")?,
-    )?)
-}
-
-fn df_calculate_percent(payload: &Value) -> Result<Value, String> {
-    to_value(
-        &capital_valuation::capital_returns::discount_factor_percent(
-            number(payload, "rate_percent")?,
-            whole(payload, "years")?,
-        ),
-    )
-}
-
-fn df_annuity(payload: &Value) -> Result<Value, String> {
-    to_value(&capital_valuation::capital_returns::annuity_factor(
-        number(payload, "rate")?,
-        whole(payload, "years")?,
-    ))
-}
-
-fn df_annuity_percent(payload: &Value) -> Result<Value, String> {
-    to_value(&capital_valuation::capital_returns::annuity_factor_percent(
-        number(payload, "rate_percent")?,
-        whole(payload, "years")?,
-    ))
-}
-
-fn df_table(payload: &Value) -> Result<Value, String> {
-    let years = number_list(payload, "years")?
-        .into_iter()
-        .map(|year| year.trunc() as i64)
-        .collect::<Vec<_>>();
-    to_value(&capital_valuation::capital_returns::discount_factor_table(
-        number(payload, "base_rate")?,
-        &years,
-    ))
-}
-
-fn df_table_range(payload: &Value) -> Result<Value, String> {
-    to_value(
-        &capital_valuation::capital_returns::discount_factor_table_range(
-            number(payload, "rate_start")?,
-            number(payload, "rate_end")?,
-            number(payload, "rate_step")?,
-            whole(payload, "years")?,
-        )?,
-    )
-}
-
 #[cfg(test)]
 mod capital_adapters {
     use super::*;
@@ -2384,10 +2355,10 @@ mod capital_adapters {
                 "years": 3
             }),
         );
-        assert_eq!(out["average_annual_profit"], json!(20000.0));
-        assert_eq!(out["average_investment"], json!(50000.0));
-        assert_eq!(out["arr_percentage"], json!(40.0));
-        assert_eq!(out["arr_decimal"], json!(0.4));
+        assert_eq!(out["average_annual_profit"], json!("20000.00"));
+        assert_eq!(out["average_investment"], json!("50000.00"));
+        assert_eq!(out["arr_percentage"], json!("40.00"));
+        assert_eq!(out["arr_decimal"], json!("0.4000"));
     }
 
     #[test]
@@ -2411,8 +2382,8 @@ mod capital_adapters {
             "discount-factor-table",
             json!({"base_rate": 0.1, "years": [1, 2]}),
         );
-        assert_eq!(out["factors"][0]["discount_factor"], json!(0.909091));
-        assert_eq!(out["factors"][1]["discount_factor"], json!(0.826446));
+        assert_eq!(out["factors"][0]["discount_factor"], json!("0.909091"));
+        assert_eq!(out["factors"][1]["discount_factor"], json!("0.826446"));
     }
 
     #[test]

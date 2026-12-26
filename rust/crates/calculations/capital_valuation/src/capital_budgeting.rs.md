@@ -1,5 +1,18 @@
 # Budget appraisal and ranking
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `capital-budgeting-analyze` and `capital-allocation-allocate`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Projects rank by their worth before rounding, and by id when it is the same (B103-25-A) | `the_worth_ranks_before_it_is_rounded` |
+| `capital_budget_limit` is kept, and five projects are the most | `the_money_there_is_decides_how_many` |
+| The rate of return is the real one and never ranks (B103-25-B) | `the_rate_is_the_real_one` |
+| The score with strategy; a project without a rate or a strategic value is named and not scored | `strategy_counts_in_the_score` |
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/capital_budgeting.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/capital_budgeting.rs). Git blob `dd9a6b0fdb6f3b70ea098292d9ebfc1a269329ac`.
 
 **Observed at the pin.** analyse_capital_budget derives NPV and PI; modeled IRR is rate+NPV/investment×.1 rather than solved root.

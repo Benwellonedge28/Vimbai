@@ -308,6 +308,18 @@ impl Money {
         result
     }
 
+    /// The same, with no more digits that count than this. One that has fewer stays exactly as it is.
+    ///
+    /// It is for a sum that multiplies again and again. Its digits would otherwise grow without an end.
+    pub fn at_most_digits(&self, digits: u64) -> Self {
+        match std::num::NonZeroU64::new(digits) {
+            Some(most) if self.0.digits() > digits => {
+                Money(self.0.with_precision_round(most, RoundingMode::HalfEven))
+            }
+            _ => self.clone(),
+        }
+    }
+
     /// The square root to 34 places, or nothing for a negative number.
     pub fn square_root(&self) -> Option<Self> {
         let root = self.0.sqrt()?;
@@ -529,6 +541,14 @@ pub fn amount_of(value: Option<&serde_json::Value>) -> Result<Money, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_an_amount_with_more_digits_is_shortened() {
+        let short = |text: &str| Money::parse(text).unwrap().at_most_digits(3);
+        assert_eq!(short("1.23"), Money::parse("1.23").unwrap());
+        assert_eq!(short("0.0012345"), Money::parse("0.00123").unwrap());
+        assert_eq!(short("-98765"), Money::parse("-98800").unwrap());
+    }
 
     #[test]
     fn a_half_can_go_away_from_zero() {

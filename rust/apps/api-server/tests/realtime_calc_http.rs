@@ -44,7 +44,7 @@ async fn the_four_figures_are_answered_by_the_calculators_that_already_own_them(
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{npv}");
-    assert_eq!(npv["npv"], json!(243.43));
+    assert_eq!(npv["npv"], json!("243.43"));
     assert_eq!(npv["profitable"], json!(true));
 
     // the rate at which the same series is worth exactly what it cost
@@ -55,7 +55,7 @@ async fn the_four_figures_are_answered_by_the_calculators_that_already_own_them(
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{irr}");
-    assert_eq!(irr["irr"], json!(10.0));
+    assert_eq!(irr["irr"], json!("10.0000"));
 
     // a schedule by one of the three named methods
     let (status, depreciation) = call(

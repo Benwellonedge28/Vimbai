@@ -115,6 +115,22 @@ Settled from the designs' own text:
 - **Changed for outside callers:** `financial-planning-plan`, `croic`, `eva`, `du-pont` and `asset-turnover` need the figures their pages name. Ten
   addresses are new: `income-statement-prepare`, four of `working-capital` and five of `comparative-statements`.
 - **Moved:** `ratios.rs`, `trading_account.rs` and `ledger_controls.rs` of `ratios_statements` were second copies. Their pages say where the sums are.
+- **Fixed:** what a company is worth, in `capital_valuation`. A way that gave no value counted as a value of nothing, so a company without similar
+  ones was worth too little; valuing by dividends always took a return of 12% and a growth of 5%; cash was left out of the comparison. The tactical
+  part of an investor who is not aggressive was a hundred times too low. Corrected on 2026-12-26 as the owner decided, tested.
+- **Fixed:** in the same crate, the loans of a purchase left 15% of the debt in no line, and the rate of return was the nearest whole step, or no
+  rate of return at all. There is one search for it now, `capital_valuation/src/irr.rs`. A loss was given as -0.50 at `/internal-rate-return`, and
+  is -50.00 now. A capital budget kept no limit. Corrected on 2026-12-26, tested.
+- **Changed for outside callers:** `capital_valuation` answers amounts and rates as text, and so do `/npv` and `/irr`. The dividends need
+  `required_return` and `dividend_growth_rate`; financing a purchase needs `tax_rate` and `target_ebitda`; a merger needs `exit_values`; a portfolio needs
+  the `returns` of its assets. What is not sent is named in `missing_figures`. Ten addresses are new: `capital-budgeting-analyze`,
+  `risk-return-analyze` and eight of `time-value`.
+- **Moved:** `dcf.rs` and `payback.rs` of `capital_valuation` were second copies of `domains/finance`, and its disposal one of
+  `group_accounting::divestiture`. The list `queued.rs` was done. Their pages say where the sums are.
+- **Open, for the owner:** fixed figures in `capital_valuation`: the weights 4, 4 and 2 and the range of a value; the parts of an investor's profile, and
+  the tactical part, which comes to 105 or 95 hundredths; the second loan of a purchase, 25 parts to 60 and 3% dearer; 4,000 points
+  for each point of strategy, and a million of worth for each point of the financial score, whatever the currency; joining costs a tenth higher and gains
+  worth three quarters. A gain that comes back every year counts for one year.
 - **Open, for the owner:** the score of `ratio-analysis-ratios` and the health of `financial-statements-prepare` are made of fixed weights that come
   from no standard.
 - **Open, for the owner:** when an invoice is sold, `net_to_company` takes off the fee and not the discount, which is only in the cost.
@@ -160,8 +176,8 @@ Settled from the designs' own text:
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
-  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx`, `advisory`, `reporting`, `ifrs`, `equity_payroll`
-  and `ratios_statements`; these answer amounts as text. The
+  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx`, `advisory`, `reporting`, `ifrs`, `equity_payroll`,
+  `ratios_statements` and `capital_valuation`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.

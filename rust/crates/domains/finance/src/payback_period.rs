@@ -29,7 +29,7 @@ fn spoken(period: &Money) -> String {
     let months = period
         .minus(&years)
         .times(&Money::parse("12").unwrap_or_else(|_| Money::zero()));
-    format!("{year_count} years and {:.1} months", months.to_f64_lossy())
+    format!("{year_count} years and {} months", months.to_fixed(1))
 }
 
 /// How long until the cumulative covers the investment, and whether it ever does.

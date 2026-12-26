@@ -43,42 +43,49 @@
     "appraisal_results": [
       {
         "project_id": "p1",
-        "financial_score": 2.2,
-        "strategic_score": 0.8,
-        "risk_score": 0.7,
-        "environmental_score": 0.8,
-        "social_score": 0.7,
-        "governance_score": 0.9,
-        "overall_score": 1.34,
-        "recommendation": "approve"
+        "financial_score": "2.20",
+        "strategic_score": "0.80",
+        "risk_score": "0.70",
+        "environmental_score": "0.80",
+        "social_score": "0.70",
+        "governance_score": "0.90",
+        "overall_score": "1.3400",
+        "recommendation": "approve",
+        "missing_figures": []
       },
       {
         "project_id": "p2",
-        "financial_score": 0.9,
-        "strategic_score": 0.4,
-        "risk_score": 0.4,
-        "environmental_score": 0.5,
-        "social_score": 0.6,
-        "governance_score": 0.6,
-        "overall_score": 0.6333,
-        "recommendation": "approve"
+        "financial_score": "0.90",
+        "strategic_score": "0.40",
+        "risk_score": "0.40",
+        "environmental_score": "0.50",
+        "social_score": "0.60",
+        "governance_score": "0.60",
+        "overall_score": "0.6333",
+        "recommendation": "approve",
+        "missing_figures": []
       },
       {
         "project_id": "p3",
-        "financial_score": 1.5,
-        "strategic_score": 0.7,
-        "risk_score": 0.5,
-        "environmental_score": 0.7,
-        "social_score": 0.7,
-        "governance_score": 0.7,
-        "overall_score": 0.98,
-        "recommendation": "approve"
+        "financial_score": "1.50",
+        "strategic_score": "0.70",
+        "risk_score": null,
+        "environmental_score": null,
+        "social_score": null,
+        "governance_score": null,
+        "overall_score": null,
+        "recommendation": null,
+        "missing_figures": [
+          "risk_level",
+          "environmental_impact",
+          "social_impact",
+          "governance_score"
+        ]
       }
     ],
     "best_project": "p1",
     "recommended_projects": [
       "p1",
-      "p3",
       "p2"
     ],
     "recommendations": [
@@ -87,5 +94,6 @@
       "Consider portfolio diversification"
     ]
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: a project without a risk or an environment, society or governance figure gets no score, and the figures are named. The Python service gave p3 a risk of 0.5 and sevens for the rest, which came to 0.98 and second place."
 }

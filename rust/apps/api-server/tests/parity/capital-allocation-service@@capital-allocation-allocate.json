@@ -41,44 +41,46 @@
   "response": {
     "id": "75b0b0ee-e873-42cb-b83b-65e8a5359973",
     "company_id": "c-1",
-    "capital_budget": 1500000.0,
+    "capital_budget": "1500000.00",
     "selected_projects": [
       {
-        "name": "Line C",
-        "initial_investment": 450000.0,
-        "npv": -53681.44,
-        "irr": 5.0,
-        "profitability_index": 0.881,
-        "strategic_value": 5,
-        "score": -12208.87
+        "name": "Line B",
+        "initial_investment": "600000.00",
+        "npv": "-48925.08",
+        "irr": "4.63",
+        "irr_note": null,
+        "profitability_index": "0.9185",
+        "strategic_value": "4.00",
+        "score": "-13355.05"
       },
       {
-        "name": "Line B",
-        "initial_investment": 600000.0,
-        "npv": -48925.08,
-        "irr": 5.0,
-        "profitability_index": 0.918,
-        "strategic_value": 4,
-        "score": -13355.05
-      }
-    ],
-    "rejected_projects": [
-      {
         "name": "Line A",
-        "initial_investment": 800000.0,
-        "npv": -97306.8,
-        "irr": 5.0,
-        "profitability_index": 0.878,
-        "strategic_value": 7,
-        "score": -30384.08
+        "initial_investment": "800000.00",
+        "npv": "-97306.80",
+        "irr": "4.14",
+        "irr_note": null,
+        "profitability_index": "0.8784",
+        "strategic_value": "7.00",
+        "score": "-30384.08"
       }
     ],
-    "total_investment": 1050000.0,
-    "total_npv": -102606.52,
-    "utilization_pct": 70.0,
+    "rejected_projects": [],
+    "not_scored": [
+      {
+        "name": "Line C",
+        "missing_figures": [
+          "discount_rate",
+          "strategic_value"
+        ]
+      }
+    ],
+    "total_investment": "1400000.00",
+    "total_npv": "-146231.88",
+    "utilization_pct": "93.33",
     "ranking_method": "NPV_weighted_with_strategic_value"
   },
   "ignore": [
     "id"
-  ]
+  ],
+  "corrected": "Corrected on 2026-12-26: a project without a discount rate or a strategic value gets no score, and the rate of return is the real one. The Python service gave Line C a rate of 0.10 and five points, which put Line A out, and said 5.0 for every rate of return."
 }

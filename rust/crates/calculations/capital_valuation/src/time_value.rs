@@ -1,521 +1,369 @@
-#![forbid(unsafe_code)]
-//! Time value of money, ported from time-value-of-money-service and
-//! present-value-service.
-//!
-//! Both services are pure arithmetic over their request bodies, so the ports
-//! take plain numbers and return the same shaped maps the endpoints returned.
-//! Rounding follows the Python exactly: `round(x, 2)` for money and
-//! `round(x, 6)` for rates and discount factors, with banker's rounding via
-//! [`vimbai_common::py_round`].
-//!
-//! Quirks preserved on purpose:
-//!
-//! * An unknown `compounding` value falls back to annual, as the Python
-//!   `else:` branch does.
-//! * Perpetuity with a non-positive rate returns just `{"error": ...}` with no
-//!   numeric fields - the original returned that bare dict, not a 400.
-//! * Growing perpetuity treats `discount_rate <= growth_rate` the same way.
-//! * `pv_with_initial_investment` ignores a residual value of 0 and appends it
-//!   as a row keyed by the final year, not a new one.
+//! What money is worth at another time.
 
-use serde::{Deserialize, Serialize};
-use vimbai_common::py_round;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{above_zero, as_sent, not_below_zero, read, text};
+use vimbai_common::Money;
 
-fn r2(value: f64) -> f64 {
-    py_round(value, 2)
+/// The most periods an amount is moved over: a hundred years of months.
+pub const MOST_PERIODS: u32 = 1_200;
+
+/// The digits a growth over many periods is kept to. A rate of four places is exact for fifty periods, and after that the first
+/// digit that is wrong is far behind any cent.
+const DIGITS: u64 = 200;
+
+/// A number of periods, whole and no more than a hundred years of months.
+pub fn periods(of: &Money, name: &str) -> Result<u32, String> {
+    not_below_zero(of, name)?;
+    let most = Money::from_u64(u64::from(MOST_PERIODS));
+    if *of > most || of.truncate() != *of {
+        return Err(format!(
+            "{name} has to be a whole number up to {MOST_PERIODS}"
+        ));
+    }
+    of.to_fixed(0)
+        .parse()
+        .map_err(|_| format!("{name} has to be a whole number"))
 }
 
-fn r6(value: f64) -> f64 {
-    py_round(value, 6)
+/// What 1 becomes in one period. A rate of -1 leaves nothing, and there is no way back from that.
+pub fn growth(rate: &Money) -> Result<Money, String> {
+    // more places than this do not change a cent, and would only make the sums long
+    let growth = Money::from_i64(1).plus(rate).round(34);
+    if growth <= Money::zero() {
+        return Err("a rate has to be above -1".to_string());
+    }
+    Ok(growth)
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct FutureValueOutput {
-    pub principal: f64,
-    pub rate: f64,
-    pub years: u32,
-    pub compounding: String,
-    pub future_value: f64,
-    pub interest_earned: f64,
+/// What 1 becomes in so many periods, exactly.
+pub fn grown(rate: &Money, periods: u32) -> Result<Money, String> {
+    if periods > MOST_PERIODS {
+        return Err(format!("at most {MOST_PERIODS} periods can be counted"));
+    }
+    Ok(growth(rate)?.pow(periods))
 }
 
-/// FV = PV x (1 + r)^n, compounded annually, quarterly, monthly or (fallback) annually.
-pub fn future_value(principal: f64, rate: f64, years: u32, compounding: &str) -> FutureValueOutput {
-    let factor = match compounding {
-        "quarterly" => (1.0 + rate / 4.0).powi((years * 4) as i32),
-        "monthly" => (1.0 + rate / 12.0).powi((years * 12) as i32),
-        _ => (1.0 + rate).powi(years as i32),
+/// What an amount so many periods from now is worth today.
+pub fn worth_today(amount: &Money, rate: &Money, periods: u32) -> Result<Money, String> {
+    Ok(amount.over(&grown(rate, periods)?))
+}
+
+/// What 1 so many periods from now is worth today.
+pub fn factor(rate: &Money, periods: u32) -> Result<Money, String> {
+    worth_today(&Money::from_i64(1), rate, periods)
+}
+
+/// What each flow is worth today. The first comes one period from now.
+pub fn all_today(flows: &[Money], rate: &Money) -> Result<Vec<Money>, String> {
+    if flows.len() > MOST_PERIODS as usize {
+        return Err(format!("at most {MOST_PERIODS} periods can be counted"));
+    }
+    let growth = growth(rate)?;
+    let mut so_far = Money::from_i64(1);
+    Ok(flows
+        .iter()
+        .map(|flow| {
+            so_far = so_far.times(&growth).at_most_digits(DIGITS);
+            flow.over(&so_far)
+        })
+        .collect())
+}
+
+/// What 1 paid at the end of every period is worth today.
+pub fn annuity(rate: &Money, periods: u32) -> Result<Money, String> {
+    if rate.is_zero() {
+        return Ok(Money::from_u64(u64::from(periods)));
+    }
+    let grown = grown(rate, periods)?;
+    Ok(grown.minus(&Money::from_i64(1)).over(&grown.times(rate)))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct AmountRequest {
+    #[serde(alias = "principal", alias = "future_value", alias = "payment")]
+    amount: Money,
+    rate: Money,
+    years: Money,
+    #[serde(default)]
+    compounding: Option<String>,
+}
+
+/// What an amount grows to: `{principal, rate, years, compounding}`.
+///
+/// The interest is added `annually` unless the caller says `quarterly` or `monthly`. Any other word is refused. Until 2026-12-26
+/// it counted as annually without telling.
+pub fn future_value_from_json(payload: &Value) -> Result<Value, String> {
+    let request: AmountRequest = read(payload)?;
+    let compounding = request.compounding.as_deref().unwrap_or("annually");
+    let times = match compounding {
+        "annually" | "annual" => 1,
+        "quarterly" => 4,
+        "monthly" => 12,
+        other => {
+            return Err(format!(
+                "compounding is annually, quarterly or monthly, not {other}"
+            ))
+        }
     };
-    let future_value = principal * factor;
-    FutureValueOutput {
-        principal,
-        rate,
-        years,
-        compounding: compounding.to_string(),
-        future_value: r2(future_value),
-        interest_earned: r2(future_value - principal),
+    let years = periods(&request.years, "years")?;
+    let grown = grown(
+        &request.rate.over(&Money::from_i64(times)),
+        years * times as u32,
+    )?;
+    let after = request.amount.times(&grown);
+    Ok(json!({
+        "principal": as_sent(&request.amount),
+        "rate": as_sent(&request.rate),
+        "years": years,
+        "compounding": compounding,
+        "future_value": text(&after, 2),
+        "interest_earned": text(&after.minus(&request.amount), 2),
+    }))
+}
+
+/// What an amount in the future is worth today: `{future_value, rate, years}`.
+pub fn present_value_from_json(payload: &Value) -> Result<Value, String> {
+    let request: AmountRequest = read(payload)?;
+    let years = periods(&request.years, "years")?;
+    Ok(json!({
+        "future_value": as_sent(&request.amount),
+        "rate": as_sent(&request.rate),
+        "years": years,
+        "discount_factor": text(&factor(&request.rate, years)?, 6),
+        "present_value": text(&worth_today(&request.amount, &request.rate, years)?, 2),
+    }))
+}
+
+/// Interest that earns no interest itself: `{principal, rate, years}`. Half a year is 0.5.
+pub fn simple_interest_from_json(payload: &Value) -> Result<Value, String> {
+    let request: AmountRequest = read(payload)?;
+    not_below_zero(&request.years, "years")?;
+    let interest = request.amount.times(&request.rate).times(&request.years);
+    Ok(json!({
+        "principal": as_sent(&request.amount),
+        "rate": as_sent(&request.rate),
+        "years": as_sent(&request.years),
+        "simple_interest": text(&interest, 2),
+        "total_amount": text(&request.amount.plus(&interest), 2),
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct NominalRequest {
+    nominal_rate: Money,
+    compounding_per_year: Money,
+}
+
+/// What a rate comes to in a year when the interest is added several times: `{nominal_rate, compounding_per_year}`.
+pub fn effective_rate_from_json(payload: &Value) -> Result<Value, String> {
+    let request: NominalRequest = read(payload)?;
+    above_zero(&request.compounding_per_year, "compounding_per_year")?;
+    let times = periods(&request.compounding_per_year, "compounding_per_year")?;
+    let each = request.nominal_rate.over(&request.compounding_per_year);
+    let effective = grown(&each, times)?.minus(&Money::from_i64(1));
+    Ok(json!({
+        "nominal_rate": as_sent(&request.nominal_rate),
+        "compounding_per_year": times,
+        "effective_annual_rate": text(&effective, 6),
+        "effective_rate_percent": text(&effective.times(&Money::from_i64(100)), 2),
+    }))
+}
+
+/// The same amount at the end of every year, what it is worth today and what it comes to at the end: `{payment, rate, years}`.
+pub fn annuity_from_json(payload: &Value) -> Result<Value, String> {
+    let request: AmountRequest = read(payload)?;
+    let years = periods(&request.years, "years")?;
+    let today = request.amount.times(&annuity(&request.rate, years)?);
+    Ok(json!({
+        "payment": as_sent(&request.amount),
+        "rate": as_sent(&request.rate),
+        "years": years,
+        "present_value_annuity": text(&today, 2),
+        "future_value_annuity": text(&today.times(&grown(&request.rate, years)?), 2),
+    }))
+}
+
+/// What is paid back every year so that a loan is gone at the end: `{principal, rate, years}`.
+///
+/// It is what the sum gives, rounded once. The schedule of a real loan, whose last payment takes up the cents, is with the loans.
+pub fn loan_repayment_from_json(payload: &Value) -> Result<Value, String> {
+    let request: AmountRequest = read(payload)?;
+    above_zero(&request.years, "years")?;
+    let years = periods(&request.years, "years")?;
+    let each = request.amount.over(&annuity(&request.rate, years)?);
+    let paid = each.times(&request.years);
+    Ok(json!({
+        "principal": as_sent(&request.amount),
+        "rate": as_sent(&request.rate),
+        "years": years,
+        "annual_repayment": text(&each, 2),
+        "total_paid": text(&paid, 2),
+        "total_interest": text(&paid.minus(&request.amount), 2),
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct FlowsRequest {
+    cash_flows: Vec<Money>,
+    rate: Money,
+}
+
+/// What each of several yearly flows is worth today, and all of them together: `{cash_flows, rate}`.
+pub fn cash_flows_from_json(payload: &Value) -> Result<Value, String> {
+    let request: FlowsRequest = read(payload)?;
+    let today = all_today(&request.cash_flows, &request.rate)?;
+    let mut rows = Vec::with_capacity(today.len());
+    for (year, (flow, worth)) in (1..).zip(request.cash_flows.iter().zip(&today)) {
+        rows.push(json!({
+            "year": year,
+            "cash_flow": as_sent(flow),
+            "discount_factor": text(&factor(&request.rate, year)?, 6),
+            "present_value": text(worth, 2),
+        }));
     }
+    Ok(json!({
+        "rate": as_sent(&request.rate),
+        "present_values": rows,
+        "total_present_value": text(&Money::sum(&today), 2),
+    }))
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct PresentValueOutput {
-    pub future_value: f64,
-    pub rate: f64,
-    pub years: u32,
-    pub present_value: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct PerpetuityRequest {
+    #[serde(alias = "initial_cash_flow")]
+    annual_cash_flow: Money,
+    #[serde(alias = "discount_rate")]
+    rate: Money,
+    #[serde(default)]
+    growth_rate: Money,
 }
 
-/// PV = FV / (1 + r)^n.
-pub fn present_value(future_value: f64, rate: f64, years: u32) -> PresentValueOutput {
-    let pv = future_value / (1.0 + rate).powi(years as i32);
-    PresentValueOutput {
-        future_value,
-        rate,
-        years,
-        present_value: r2(pv),
+/// What an amount every year without an end is worth today, when it stays the same or grows: `{annual_cash_flow, rate,
+/// growth_rate}`. The first comes a year from now. The rate has to be above the growth, or there would be no end to the worth.
+pub fn perpetuity_from_json(payload: &Value) -> Result<Value, String> {
+    let request: PerpetuityRequest = read(payload)?;
+    Ok(json!({
+        "annual_cash_flow": as_sent(&request.annual_cash_flow),
+        "rate": as_sent(&request.rate),
+        "growth_rate": as_sent(&request.growth_rate),
+        "present_value": text(&forever(&request.annual_cash_flow, &request.rate, &request.growth_rate)?, 2),
+    }))
+}
+
+/// What a flow that comes in a year, and then grows by the same part every year, is worth today.
+pub fn forever(next: &Money, rate: &Money, growing: &Money) -> Result<Money, String> {
+    let apart = rate.minus(growing);
+    if apart <= Money::zero() {
+        return Err(format!(
+            "the rate, {}, has to be above the growth, {}",
+            rate.to_every_place(),
+            growing.to_every_place()
+        ));
     }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct PresentValuePercentOutput {
-    pub future_value: f64,
-    pub rate_percent: f64,
-    pub rate_decimal: f64,
-    pub years: u32,
-    pub discount_factor: f64,
-    pub present_value: f64,
-}
-
-/// Same as [`present_value`] but the rate arrives as a percentage.
-pub fn present_value_percent(
-    future_value: f64,
-    rate_percent: f64,
-    years: u32,
-) -> PresentValuePercentOutput {
-    let rate_decimal = rate_percent / 100.0;
-    let df = 1.0 / (1.0 + rate_decimal).powi(years as i32);
-    PresentValuePercentOutput {
-        future_value,
-        rate_percent,
-        rate_decimal,
-        years,
-        discount_factor: r6(df),
-        present_value: r2(future_value * df),
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct CompoundInterestOutput {
-    pub principal: f64,
-    pub rate: f64,
-    pub years: u32,
-    pub total_amount: f64,
-    pub compound_interest: f64,
-}
-
-pub fn compound_interest(principal: f64, rate: f64, years: u32) -> CompoundInterestOutput {
-    let amount = principal * (1.0 + rate).powi(years as i32);
-    CompoundInterestOutput {
-        principal,
-        rate,
-        years,
-        total_amount: r2(amount),
-        compound_interest: r2(amount - principal),
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct SimpleInterestOutput {
-    pub principal: f64,
-    pub rate: f64,
-    pub years: u32,
-    pub simple_interest: f64,
-    pub total_amount: f64,
-}
-
-pub fn simple_interest(principal: f64, rate: f64, years: u32) -> SimpleInterestOutput {
-    let interest = principal * rate * years as f64;
-    SimpleInterestOutput {
-        principal,
-        rate,
-        years,
-        simple_interest: r2(interest),
-        total_amount: r2(principal + interest),
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct EffectiveAnnualRateOutput {
-    pub nominal_rate: f64,
-    pub compounding_per_year: u32,
-    pub effective_annual_rate: f64,
-    pub effective_rate_percent: String,
-}
-
-pub fn effective_annual_rate(
-    nominal_rate: f64,
-    compounding_per_year: u32,
-) -> EffectiveAnnualRateOutput {
-    let n = compounding_per_year.max(1) as i32;
-    let ear = (1.0 + nominal_rate / n as f64).powi(n) - 1.0;
-    EffectiveAnnualRateOutput {
-        nominal_rate,
-        compounding_per_year: n as u32,
-        effective_annual_rate: r6(ear),
-        effective_rate_percent: format!("{:.2}%", ear * 100.0),
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct AnnuityOutput {
-    pub payment: f64,
-    pub rate: f64,
-    pub years: u32,
-    pub present_value_annuity: Option<f64>,
-    pub future_value_annuity: Option<f64>,
-}
-
-/// PV of an ordinary annuity; a zero rate degenerates to `payment * years`.
-pub fn pv_annuity(payment: f64, rate: f64, years: u32) -> AnnuityOutput {
-    let pv = if rate == 0.0 {
-        payment * years as f64
-    } else {
-        payment * (1.0 - 1.0 / (1.0 + rate).powi(years as i32)) / rate
-    };
-    AnnuityOutput {
-        payment,
-        rate,
-        years,
-        present_value_annuity: Some(r2(pv)),
-        future_value_annuity: None,
-    }
-}
-
-/// FV of an ordinary annuity; a zero rate degenerates to `payment * years`.
-pub fn fv_annuity(payment: f64, rate: f64, years: u32) -> AnnuityOutput {
-    let fv = if rate == 0.0 {
-        payment * years as f64
-    } else {
-        payment * ((1.0 + rate).powi(years as i32) - 1.0) / rate
-    };
-    AnnuityOutput {
-        payment,
-        rate,
-        years,
-        present_value_annuity: None,
-        future_value_annuity: Some(r2(fv)),
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct LoanRepaymentOutput {
-    pub principal: f64,
-    pub rate: f64,
-    pub years: u32,
-    pub annual_repayment: f64,
-    pub total_paid: f64,
-    pub total_interest: f64,
-}
-
-/// Constant annual repayment on an amortising loan (annuity factor inverse).
-pub fn loan_repayment(principal: f64, rate: f64, years: u32) -> LoanRepaymentOutput {
-    let repayment = if rate == 0.0 {
-        principal / years as f64
-    } else {
-        let f = (1.0 + rate).powi(years as i32);
-        principal * rate * f / (f - 1.0)
-    };
-    let total_paid = repayment * years as f64;
-    LoanRepaymentOutput {
-        principal,
-        rate,
-        years,
-        annual_repayment: r2(repayment),
-        total_paid: r2(total_paid),
-        total_interest: r2(total_paid - principal),
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct CashFlowPresentValue {
-    pub year: usize,
-    pub cash_flow: f64,
-    pub discount_factor: f64,
-    pub present_value: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct CashFlowsPresentValueOutput {
-    pub cash_flows: Vec<f64>,
-    pub rate: f64,
-    pub present_values: Vec<CashFlowPresentValue>,
-    pub total_present_value: f64,
-}
-
-/// PV of a series of cash flows, year 1 onwards.
-pub fn present_value_of_cash_flows(cash_flows: &[f64], rate: f64) -> CashFlowsPresentValueOutput {
-    let mut rows = Vec::with_capacity(cash_flows.len());
-    let mut total = 0.0;
-    for (index, cash_flow) in cash_flows.iter().enumerate() {
-        let year = index + 1;
-        let df = 1.0 / (1.0 + rate).powi(year as i32);
-        let pv = cash_flow * df;
-        total += pv;
-        rows.push(CashFlowPresentValue {
-            year,
-            cash_flow: *cash_flow,
-            discount_factor: r6(df),
-            present_value: r2(pv),
-        });
-    }
-    CashFlowsPresentValueOutput {
-        cash_flows: cash_flows.to_vec(),
-        rate,
-        present_values: rows,
-        total_present_value: r2(total),
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct PvDetailRow {
-    pub year: usize,
-    pub cash_flow: Option<f64>,
-    pub description: Option<String>,
-    pub present_value: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct PvWithInvestmentOutput {
-    pub initial_investment: f64,
-    pub residual_value: f64,
-    pub rate: f64,
-    pub present_value_details: Vec<PvDetailRow>,
-    pub total_pv_inflows: f64,
-    pub net_present_value: f64,
-    pub decision: String,
-}
-
-/// NPV as the present value of inflows minus the initial investment.
-pub fn present_value_with_initial_investment(
-    initial_investment: f64,
-    cash_flows: &[f64],
-    rate: f64,
-    residual_value: f64,
-) -> PvWithInvestmentOutput {
-    let mut details = Vec::with_capacity(cash_flows.len() + 1);
-    let mut pv_inflows = 0.0;
-    for (index, cash_flow) in cash_flows.iter().enumerate() {
-        let year = index + 1;
-        let pv = cash_flow / (1.0 + rate).powi(year as i32);
-        pv_inflows += pv;
-        details.push(PvDetailRow {
-            year,
-            cash_flow: Some(*cash_flow),
-            description: None,
-            present_value: r2(pv),
-        });
-    }
-    if residual_value > 0.0 {
-        let year = cash_flows.len();
-        let df = 1.0 / (1.0 + rate).powi(year as i32);
-        let pv_residual = residual_value * df;
-        pv_inflows += pv_residual;
-        details.push(PvDetailRow {
-            year,
-            cash_flow: None,
-            description: Some("Residual value".to_string()),
-            present_value: r2(pv_residual),
-        });
-    }
-    let npv = pv_inflows - initial_investment;
-    PvWithInvestmentOutput {
-        initial_investment,
-        residual_value,
-        rate,
-        present_value_details: details,
-        total_pv_inflows: r2(pv_inflows),
-        net_present_value: r2(npv),
-        decision: if npv > 0.0 {
-            "Accept".to_string()
-        } else if npv < 0.0 {
-            "Reject".to_string()
-        } else {
-            "Indifferent".to_string()
-        },
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct PerpetuityOutput {
-    pub annual_cash_flow: Option<f64>,
-    pub rate: Option<f64>,
-    pub present_value_perpetuity: Option<f64>,
-    pub formula: Option<String>,
-    pub error: Option<String>,
-}
-
-/// PV = CF / r. A non-positive rate returns the bare error shape.
-pub fn present_value_perpetuity(annual_cash_flow: f64, rate: f64) -> PerpetuityOutput {
-    if rate <= 0.0 {
-        return PerpetuityOutput {
-            annual_cash_flow: None,
-            rate: None,
-            present_value_perpetuity: None,
-            formula: None,
-            error: Some("Rate must be positive for perpetuity".to_string()),
-        };
-    }
-    let pv = annual_cash_flow / rate;
-    PerpetuityOutput {
-        annual_cash_flow: Some(annual_cash_flow),
-        rate: Some(rate),
-        present_value_perpetuity: Some(r2(pv)),
-        formula: Some(format!("{} / {} = {}", annual_cash_flow, rate, pv)),
-        error: None,
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct GrowingPerpetuityOutput {
-    pub initial_cash_flow: Option<f64>,
-    pub growth_rate: Option<f64>,
-    pub discount_rate: Option<f64>,
-    pub present_value: Option<f64>,
-    pub error: Option<String>,
-}
-
-/// PV = CF1 / (r - g) for r > g, else the bare error shape.
-pub fn present_value_growing_perpetuity(
-    initial_cash_flow: f64,
-    growth_rate: f64,
-    discount_rate: f64,
-) -> GrowingPerpetuityOutput {
-    if discount_rate <= growth_rate {
-        return GrowingPerpetuityOutput {
-            initial_cash_flow: None,
-            growth_rate: None,
-            discount_rate: None,
-            present_value: None,
-            error: Some("Discount rate must be greater than growth rate".to_string()),
-        };
-    }
-    GrowingPerpetuityOutput {
-        initial_cash_flow: Some(initial_cash_flow),
-        growth_rate: Some(growth_rate),
-        discount_rate: Some(discount_rate),
-        present_value: Some(r2(initial_cash_flow / (discount_rate - growth_rate))),
-        error: None,
-    }
+    Ok(next.over(&apart))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn future_value_annual_matches_service() {
-        let out = future_value(1000.0, 0.05, 10, "annual");
-        assert_eq!(out.future_value, 1628.89);
-        assert_eq!(out.interest_earned, 628.89);
+    fn m(text: &str) -> Money {
+        Money::parse(text).unwrap()
     }
 
     #[test]
-    fn future_value_monthly_compounding_is_higher() {
-        let annual = future_value(1000.0, 0.05, 10, "annual").future_value;
-        let monthly = future_value(1000.0, 0.05, 10, "monthly").future_value;
-        assert!(monthly > annual);
-        assert_eq!(monthly, 1647.01);
+    fn an_amount_grows_and_comes_back() {
+        let asked = |compounding: &str| json!({ "principal": 1000, "rate": 0.12, "years": 2, "compounding": compounding });
+        let after = |compounding: &str| {
+            future_value_from_json(&asked(compounding)).unwrap()["future_value"].clone()
+        };
+        assert_eq!(after("annually"), "1254.40");
+        assert_eq!(after("quarterly"), "1266.77");
+        assert_eq!(after("monthly"), "1269.73");
+        assert!(future_value_from_json(&asked("weekly"))
+            .unwrap_err()
+            .contains("weekly"));
+        let back = json!({ "future_value": "1254.40", "rate": 0.12, "years": 2 });
+        let back = present_value_from_json(&back).unwrap();
+        assert_eq!(back["present_value"], "1000.00");
+        assert_eq!(back["discount_factor"], "0.797194");
     }
 
     #[test]
-    fn unknown_compounding_falls_back_to_annual() {
+    fn a_long_amount_keeps_its_cents_over_the_years() {
+        let asked = json!({ "principal": "100000000000000000000.01", "rate": 0.1, "years": 2 });
+        let after = future_value_from_json(&asked).unwrap();
+        assert_eq!(after["future_value"], "121000000000000000000.01");
+        assert_eq!(after["interest_earned"], "21000000000000000000.00");
+    }
+
+    #[test]
+    fn a_time_or_a_rate_that_cannot_be_counted_is_refused() {
+        let with = |rate: &str, years: &str| {
+            present_value_from_json(&json!({ "future_value": 1, "rate": rate, "years": years }))
+        };
+        assert!(with("0.1", "1200").is_ok());
+        for (rate, years) in [("0.1", "1201"), ("0.1", "2.5"), ("0.1", "-1"), ("-1", "1")] {
+            assert!(with(rate, years).is_err(), "{rate} {years}");
+        }
+        assert!(all_today(&vec![m("1"); 1201], &m("0.1")).is_err());
+    }
+
+    #[test]
+    fn a_long_rate_over_a_hundred_years_of_months_ends() {
+        let rate = m("0.1234567890123456789012345678901234");
+        let paid = all_today(&vec![m("1"); 1200], &rate).unwrap();
+        let once = annuity(&rate, 1200).unwrap();
+        assert_eq!(Money::sum(&paid).round(25), once.round(25));
+    }
+
+    #[test]
+    fn interest_without_interest_and_a_rate_for_a_whole_year() {
+        let half =
+            simple_interest_from_json(&json!({ "principal": 1000, "rate": 0.1, "years": 0.5 }))
+                .unwrap();
+        assert_eq!(half["total_amount"], "1050.00");
+        let year =
+            effective_rate_from_json(&json!({ "nominal_rate": 0.12, "compounding_per_year": 12 }))
+                .unwrap();
+        assert_eq!(year["effective_annual_rate"], "0.126825");
+        assert_eq!(year["effective_rate_percent"], "12.68");
+    }
+
+    #[test]
+    fn the_same_amount_every_year() {
+        let asked = |rate: &str| json!({ "payment": 100, "rate": rate, "years": 3 });
+        let paid = annuity_from_json(&asked("0.1")).unwrap();
+        assert_eq!(paid["present_value_annuity"], "248.69");
+        assert_eq!(paid["future_value_annuity"], "331.00");
         assert_eq!(
-            future_value(1000.0, 0.05, 10, "weekly").future_value,
-            future_value(1000.0, 0.05, 10, "annual").future_value
+            annuity_from_json(&asked("0")).unwrap()["present_value_annuity"],
+            "300.00"
         );
+        let loan = |rate: &str| {
+            loan_repayment_from_json(&json!({ "principal": 1000, "rate": rate, "years": 2 }))
+                .unwrap()
+        };
+        assert_eq!(loan("0.1")["annual_repayment"], "576.19");
+        assert_eq!(loan("0.1")["total_interest"], "152.38");
+        assert_eq!(loan("0")["annual_repayment"], "500.00");
     }
 
     #[test]
-    fn present_value_is_the_inverse() {
-        assert_eq!(present_value(1628.89, 0.05, 10).present_value, 1000.0);
-        let pct = present_value_percent(1000.0, 5.0, 10);
-        assert_eq!(pct.rate_decimal, 0.05);
-        assert_eq!(pct.discount_factor, 0.613913);
-        assert_eq!(pct.present_value, 613.91);
-    }
-
-    #[test]
-    fn interest_variants_agree_at_one_year() {
-        let compound = compound_interest(1000.0, 0.05, 10);
-        let simple = simple_interest(1000.0, 0.05, 10);
-        assert_eq!(compound.total_amount, 1628.89);
-        assert_eq!(compound.compound_interest, 628.89);
-        assert_eq!(simple.simple_interest, 500.0);
-        assert_eq!(simple.total_amount, 1500.0);
-    }
-
-    #[test]
-    fn effective_annual_rate_reports_percent_string() {
-        let out = effective_annual_rate(0.05, 12);
-        assert_eq!(out.effective_annual_rate, 0.051162);
-        assert_eq!(out.effective_rate_percent, "5.12%");
-    }
-
-    #[test]
-    fn annuities_degenerate_at_zero_rate() {
-        let pv = pv_annuity(1000.0, 0.0, 5);
-        assert_eq!(pv.present_value_annuity, Some(5000.0));
-        let fv = fv_annuity(1000.0, 0.0, 5);
-        assert_eq!(fv.future_value_annuity, Some(5000.0));
-        assert_eq!(
-            fv_annuity(1000.0, 0.08, 10).future_value_annuity,
-            Some(14486.56)
-        );
-    }
-
-    #[test]
-    fn loan_repayment_amortises() {
-        let out = loan_repayment(100000.0, 0.06, 10);
-        assert_eq!(out.annual_repayment, 13586.8);
-        assert_eq!(out.total_paid, 135867.96);
-        assert_eq!(out.total_interest, 35867.96);
-        assert_eq!(loan_repayment(100000.0, 0.0, 10).annual_repayment, 10000.0);
-    }
-
-    #[test]
-    fn cash_flow_schedule_discounts_from_year_one() {
-        let out = present_value_of_cash_flows(&[1000.0, 2000.0, 3000.0], 0.10);
-        assert_eq!(out.present_values[0].year, 1);
-        assert_eq!(out.present_values[0].discount_factor, 0.909091);
-        assert_eq!(out.present_values[0].present_value, 909.09);
-        assert_eq!(out.total_present_value, 4815.93);
-    }
-
-    #[test]
-    fn npv_decision_and_residual_row() {
-        let out =
-            present_value_with_initial_investment(5000.0, &[2000.0, 3000.0, 4000.0], 0.10, 500.0);
-        assert_eq!(out.decision, "Accept");
-        let last = out.present_value_details.last().unwrap();
-        assert_eq!(last.year, 3);
-        assert_eq!(last.description.as_deref(), Some("Residual value"));
-        // a zero residual appends nothing
-        let none =
-            present_value_with_initial_investment(5000.0, &[2000.0, 3000.0, 4000.0], 0.10, 0.0);
-        assert_eq!(none.present_value_details.len(), 3);
-    }
-
-    #[test]
-    fn perpetuities_return_bare_error_shape() {
-        let flat = present_value_perpetuity(100.0, 0.05);
-        assert_eq!(flat.present_value_perpetuity, Some(2000.0));
-        let bad = present_value_perpetuity(100.0, 0.0);
-        assert!(bad.error.is_some());
-        assert!(bad.annual_cash_flow.is_none());
-
-        let growing = present_value_growing_perpetuity(100.0, 0.03, 0.08);
-        assert_eq!(growing.present_value, Some(2000.0));
-        let inverted = present_value_growing_perpetuity(100.0, 0.09, 0.08);
-        assert!(inverted.error.is_some());
+    fn flows_that_differ_and_flows_without_an_end() {
+        let flows =
+            cash_flows_from_json(&json!({ "cash_flows": [110, 121], "rate": 0.1 })).unwrap();
+        assert_eq!(flows["present_values"][1]["present_value"], "100.00");
+        assert_eq!(flows["present_values"][1]["discount_factor"], "0.826446");
+        assert_eq!(flows["total_present_value"], "200.00");
+        let forever = |growth: &str| {
+            perpetuity_from_json(
+                &json!({ "annual_cash_flow": 100, "rate": 0.08, "growth_rate": growth }),
+            )
+        };
+        assert_eq!(forever("0").unwrap()["present_value"], "1250.00");
+        assert_eq!(forever("0.03").unwrap()["present_value"], "2000.00");
+        assert!(forever("0.08").is_err());
     }
 }

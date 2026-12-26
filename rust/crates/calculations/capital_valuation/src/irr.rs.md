@@ -1,5 +1,19 @@
 # IRR solver compatibility
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The one place that looks for a rate of return. `/irr` and `vimbai_service_finance` use it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A rate that ends is exact (B103-21-A) | `a_rate_that_ends_is_found_exactly` |
+| Any other is right to ten places | `a_rate_that_does_not_end_is_right_to_ten_places` |
+| Money received first has a rate as well | `money_received_first_has_a_rate_as_well` |
+| Flows that turn more than once, or never, have none, and the reason is given (B103-21-B) | `flows_that_turn_twice_have_no_single_rate` |
+| The quick answer is a percentage with four places | `the_quick_answer` |
+
 Pinned source: [rust/crates/calculations/capital_valuation/src/irr.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/capital_valuation/src/irr.rs). Git blob `154d25dfb8753977829a244af23a3f8a54b50fad`.
 
 **Observed at the pin.** irr uses Newton with average flow/investment guess, tolerance and delta1e−4 and 100 iterations; irr_bisection and quick_irr JSON separate entrypoints.
