@@ -55,6 +55,8 @@ Two rules ship, and they are deliberately not the same kind of thing.
 **Charge depreciation every month — on.** It cannot do harm: it answers zero on an empty register, it charges the
 month that just ended, and it is work a person would otherwise have to remember twelve times a year.
 
+*Later decision:* ADR-013 now records that a new Book opens with both rules on. The paragraph below is how it stood before.
+
 **Close the month — off.** Whether a clean month closes itself is a decision about the owner's own books, not a
 technical default. It has not been decided. A rule that states what it would do and waits to be switched on is the
 honest way to ship a decision nobody has made. When the owner answers, the answer is one row of data and one switch.

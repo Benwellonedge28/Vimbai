@@ -13,7 +13,7 @@ collision each keeps a crate out of that state. This page records facts and open
 | Tracked files | 117,420, of which 115,451 are Markdown |
 | Rust file specifications (`X.rs.md`) | 86,795; 1,198 sit beside a Rust file that exists |
 | Rust files named in a master design's directory tree | 84,882 |
-| Named files with no specification | about 6,860, including about 1,200 `mod.rs`. An earlier count of 2,454 on this page was too low |
+| Named files with no specification | about 5,580, including about 1,000 `mod.rs`. An earlier count of 2,454 on this page was too low |
 | Specifications that mark their own tests `NotRun` | all but 96 |
 | Module directories with neither a `mod.rs` nor a sibling specification | 494 |
 | Specified crates with no `Cargo.toml` and no `Cargo.toml.md` | 44, plus `rust/tests/conformance` |
@@ -50,6 +50,10 @@ Settled from the designs' own text:
   what the person's authenticator app shows, once each, by the server's clock, and stops for 15 minutes after five wrong codes. The same file
   also mixed up the members of a shared Book and drew secrets from the clock; both are corrected. Corrected on 2026-12-26, with tests. Anyone
   enrolled through those addresses before then must enrol again. The app's own sign-in uses `/identity` and already checked codes properly.
+- **Open:** automatic monthly depreciation never reaches the accounts. The standard rule "Charge depreciation every month" writes the asset register
+  and does not call `post_month` in `domains/accounting/src/depreciation.rs`. "Close the month" then closes the month, and posting the charge by
+  hand is refused. Reproduced on 2026-12-26 with one asset: one register row, no journal, month closed. Until it is fixed, profit is overstated
+  in any Book that relies on the rule.
 - **Open:** the sign-in route `/identity/users/login/verify-mfa` does not count wrong codes, so someone who already has a person's password can
   keep guessing. In the same file, a code raised without an authenticator app can be used up to three times instead of once.
 
@@ -76,7 +80,6 @@ what the others say about existing behaviour against the code before relying on 
 
 | Area | Named files with no specification |
 | --- | --- |
-| `rust/crates/application` | 1,283 |
 | `rust/crates/domains/payroll` | 1,180 |
 | `rust/xtask` | 1,127 |
 | `rust/apps/worker` | 732 |
@@ -85,6 +88,9 @@ what the others say about existing behaviour against the code before relying on 
 | `rust/crates/platform/access-control` | 266 |
 | `rust/crates/kernel/ledger-services` | 70 |
 | 43 other areas | 943 |
+
+`rust/crates/application` had 1,283 and now has none. 84 pages specify 1,220 files, `mod.rs` files included; 41 overlapping files and 22 from an early sketch are mapped
+to the file that does their job. The list is at the end of `APPLICATION-DESIGN.md`.
 
 The first count skipped directory trees that start at a module folder instead of `src/`, which hid 4,880 files. The new figure is still
 approximate, because masters draw their trees in different ways.

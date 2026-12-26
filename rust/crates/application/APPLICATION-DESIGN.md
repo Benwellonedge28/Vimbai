@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. Start with "How the two halves fit together" at the end: it lists the page for every folder and the files not to build.
 
 VIMBAI APPLICATION — COMPREHENSIVE DESIGN DOCUMENT
 
@@ -4091,3 +4091,203 @@ Proposed acceptance IDs GW04, GW09, GW11 in PROFILE-ACCEPTANCE.md. These cases a
 ---
 
 [Original pinned companion retained verbatim above.]
+
+## How the two halves fit together
+
+Added on 2026-12-26. The first half of this design is the directory plan in sections 1 to 124. The second half is the file pages, which did not exist until
+now. This section says how to use them together, and settles the places where the plan names two files for one job.
+
+### Where each file is specified
+
+One page covers one folder. It lists every file in the folder, the rules that apply to them, the errors and the tests. `AGENTS.md` section 16 allows this when
+files form one piece of work. A `mod.rs` that is not listed only declares its files.
+
+| Page | Folder | Files to build |
+| --- | --- | --- |
+| [Foundation](src/foundation/mod.rs.md) | `src/foundation` | 15 |
+| [Application context](src/context/mod.rs.md) | `src/context` | 24 |
+| [Contracts and ports](src/contracts/mod.rs.md) | `src/contracts` | 19 |
+| [Operation registry](src/registry/mod.rs.md) | `src/registry` | 16 |
+| [Commands](src/commands/mod.rs.md) | `src/commands` | 7 |
+| [Queries](src/queries/mod.rs.md) | `src/queries` | 15 |
+| [Use cases](src/use_cases/mod.rs.md) | `src/use_cases` | 14 |
+| [Orchestration](src/orchestration/mod.rs.md) | `src/orchestration` | 18 |
+| [Coordination](src/coordination/mod.rs.md) | `src/coordination` | 12 |
+| [Transactions](src/transactions/mod.rs.md) | `src/transactions` | 17 |
+| [Consistency](src/consistency/mod.rs.md) | `src/consistency` | 11 |
+| [Execution](src/execution/mod.rs.md) | `src/execution` | 16 |
+| [Operations](src/operations/mod.rs.md) | `src/operations` | 8 |
+| [Operation lifecycle](src/lifecycle/mod.rs.md) | `src/lifecycle` | 11 |
+| [Calculations](src/calculations/mod.rs.md) | `src/calculations` | 26 |
+| [Financial use cases](src/financial/mod.rs.md) | `src/financial` | entry point only |
+| [Recording a transaction](src/financial/transaction_recording/mod.rs.md) | `src/financial/transaction_recording` | 12 |
+| [Accounting](src/financial/accounting/mod.rs.md) | `src/financial/accounting` | 13 |
+| [Ledger](src/financial/ledger/mod.rs.md) | `src/financial/ledger` | 10 |
+| [Assets](src/financial/assets/mod.rs.md) | `src/financial/assets` | 13 |
+| [Liabilities](src/financial/liabilities/mod.rs.md) | `src/financial/liabilities` | 8 |
+| [Equity](src/financial/equity/mod.rs.md) | `src/financial/equity` | 6 |
+| [Ownership](src/financial/ownership/mod.rs.md) | `src/financial/ownership` | 5 |
+| [Finance](src/financial/finance/mod.rs.md) | `src/financial/finance` | 6 |
+| [Receivables](src/financial/receivables/mod.rs.md) | `src/financial/receivables` | 7 |
+| [Payables](src/financial/payables/mod.rs.md) | `src/financial/payables` | 8 |
+| [Invoicing](src/financial/invoicing/mod.rs.md) | `src/financial/invoicing` | 10 |
+| [Banking](src/financial/banking/mod.rs.md) | `src/financial/banking` | 9 |
+| [Payments](src/financial/payments/mod.rs.md) | `src/financial/payments` | 9 |
+| [Treasury](src/financial/treasury/mod.rs.md) | `src/financial/treasury` | 9 |
+| [Investments](src/financial/investment/mod.rs.md) | `src/financial/investment` | 9 |
+| [Taxation](src/financial/taxation/mod.rs.md) | `src/financial/taxation` | 11 |
+| [Payroll](src/financial/payroll/mod.rs.md) | `src/financial/payroll` | 16 |
+| [Costing](src/financial/costing/mod.rs.md) | `src/financial/costing` | 10 |
+| [Budgeting](src/financial/budgeting/mod.rs.md) | `src/financial/budgeting` | 9 |
+| [Insurance](src/financial/insurance/mod.rs.md) | `src/financial/insurance` | 8 |
+| [Pensions](src/financial/pensions/mod.rs.md) | `src/financial/pensions` | 7 |
+| [Actuarial work](src/financial/actuarial/mod.rs.md) | `src/financial/actuarial` | 15 |
+| [Risk](src/financial/risk/mod.rs.md) | `src/financial/risk` | 7 |
+| [Consolidation](src/financial/consolidation/mod.rs.md) | `src/financial/consolidation` | 9 |
+| [Period end](src/financial/period_end/mod.rs.md) | `src/financial/period_end` | 24 |
+| [Reporting](src/financial/reporting/mod.rs.md) | `src/financial/reporting` | 24 |
+| [Commercial use cases](src/commercial/mod.rs.md) | `src/commercial` | entry point only |
+| [Sales](src/commercial/sales/mod.rs.md) | `src/commercial/sales` | 8 |
+| [Procurement](src/commercial/procurement/mod.rs.md) | `src/commercial/procurement` | 19 |
+| [Catalogue](src/commercial/catalogue/mod.rs.md) | `src/commercial/catalogue` | 7 |
+| [Inventory](src/commercial/inventory/mod.rs.md) | `src/commercial/inventory` | 27 |
+| [Manufacturing](src/commercial/manufacturing/mod.rs.md) | `src/commercial/manufacturing` | 14 |
+| [Transport](src/commercial/transport/mod.rs.md) | `src/commercial/transport` | 23 |
+| [Logistics](src/commercial/logistics/mod.rs.md) | `src/commercial/logistics` | 8 |
+| [Contracts](src/commercial/contracts/mod.rs.md) | `src/commercial/contracts` | 9 |
+| [Projects](src/commercial/projects/mod.rs.md) | `src/commercial/projects` | 8 |
+| [Services](src/commercial/services/mod.rs.md) | `src/commercial/services` | 5 |
+| [Property](src/commercial/property/mod.rs.md) | `src/commercial/property` | 6 |
+| [Environment](src/commercial/environmental/mod.rs.md) | `src/commercial/environmental` | 7 |
+| [Organisational use cases](src/organisational/mod.rs.md) | `src/organisational` | 29 |
+| [Documents](src/documents/mod.rs.md) | `src/documents` | 46 |
+| [Books](src/books/mod.rs.md) | `src/books` | 20 |
+| [Identity](src/identity/mod.rs.md) | `src/identity` | 8 |
+| [Tenancy](src/tenancy/mod.rs.md) | `src/tenancy` | 7 |
+| [Entitlements](src/entitlements/mod.rs.md) | `src/entitlements` | 6 |
+| [Workflows](src/workflows/mod.rs.md) | `src/workflows` | 10 |
+| [Automation](src/automation/mod.rs.md) | `src/automation` | 11 |
+| [Intelligence](src/intelligence/mod.rs.md) | `src/intelligence` | 10 |
+| [Security](src/security/mod.rs.md) | `src/security` | 19 |
+| [Concurrency](src/concurrency/mod.rs.md) | `src/concurrency` | 11 |
+| [Doing things once](src/idempotency/mod.rs.md) | `src/idempotency` | 9 |
+| [Events](src/events/mod.rs.md) | `src/events` | 8 |
+| [Reconciliation](src/reconciliation/mod.rs.md) | `src/reconciliation` | 16 |
+| [Recovery](src/recovery/mod.rs.md) | `src/recovery` | 16 |
+| [Offline](src/offline/mod.rs.md) | `src/offline` | 15 |
+| [Distributed work](src/distributed/mod.rs.md) | `src/distributed` | 14 |
+| [Federation](src/federation/mod.rs.md) | `src/federation` | 13 |
+| [Outside services](src/integrations/mod.rs.md) | `src/integrations` | 12 |
+| [Moving to Vimbai](src/migration/mod.rs.md) | `src/migration` | 22 |
+| [Privacy](src/privacy/mod.rs.md) | `src/privacy` | 7 |
+| [Observability](src/observability/mod.rs.md) | `src/observability` | 7 |
+| [Resources](src/resources/mod.rs.md) | `src/resources` | 8 |
+| [Compatibility](src/compatibility/mod.rs.md) | `src/compatibility` | 6 |
+| [Verification](src/verification/mod.rs.md) | `src/verification` | 5 |
+| [Errors and results](src/error.rs.md) | `src/error.rs` | 2 |
+| [Fault injection tests](tests/fault_injection/README.md) | `tests/fault_injection` | 19 |
+| [Benchmarks](benches/README.md) | `benches` | 15 |
+| [Examples](examples/README.md) | `examples` | 13 |
+
+Read [Use cases](src/use_cases/mod.rs.md) first. It defines the four recurring kinds of file, `_binding`, `_observation`, `_coordination` and `_completion`.
+
+### Decisions made while writing the pages
+
+- **One plan, one executor, one outcome.** The plan above names a plan type in five folders and an outcome type in five. `orchestration` owns the plan and runs it;
+  `operations/operation_outcome.rs` owns the outcome.
+- **One road to the ledger.** Only `financial/ledger/posting_coordination.rs` submits a posting.
+- **One lookup after a lost answer.** `idempotency/commitment_lookup.rs`. Recovery, transactions and offline work all use it.
+- **Not yet built is an answer.** Many owners have a design and no code. Their use cases are listed as unavailable with that reason. They never pretend to work.
+- **Section 74 is right, and it matters more than it says.** The two monthly rules can close a month whose depreciation never reached the ledger. See
+  [Period end](src/financial/period_end/mod.rs.md) and [Assets](src/financial/assets/mod.rs.md).
+
+### 41 files not to build
+
+Section 7 asks for overlapping modules to be consolidated. In each row the second file does the whole job of the first. Nothing is dropped.
+
+| Named in this design | Built as |
+| --- | --- |
+| `context/evidence/identity_evidence.rs` | `identity/identity_evidence.rs` |
+| `commands/command_authorization.rs` | `security/enforcement/command_enforcement.rs` |
+| `commands/command_outcome.rs` | `operations/operation_outcome.rs` |
+| `commands/command_receipt.rs` | `operations/operation_receipt.rs` |
+| `commands/command_recovery.rs` | `recovery/recovery_plan.rs` |
+| `queries/query_authorization.rs` | `security/enforcement/query_enforcement.rs` |
+| `use_cases/use_case_context.rs` | `context/operation_context.rs` |
+| `use_cases/use_case_execution.rs` | `orchestration/orchestrator.rs` |
+| `use_cases/use_case_outcome.rs` | `operations/operation_outcome.rs` |
+| `orchestration/planning/dependency_resolution.rs` | `coordination/dependency_graph.rs` |
+| `orchestration/execution/completion_verification.rs` | `coordination/verification/completion_verification.rs` |
+| `coordination/sequencing/dependency_order.rs` | `coordination/dependency_graph.rs` |
+| `transactions/multi_step/operation_plan.rs` | `orchestration/orchestration_plan.rs` |
+| `transactions/multi_step/compensation_binding.rs` | `coordination/compensation/compensation_binding.rs` |
+| `transactions/uncertainty/recovery_binding.rs` | `recovery/interruption/uncertain_operation.rs` |
+| `execution/execution_plan.rs` | `orchestration/planning/execution_plan.rs` |
+| `financial/transaction_recording/posting_coordination.rs` | `financial/ledger/posting_coordination.rs` |
+| `financial/transaction_recording/commitment_receipt.rs` | `transactions/financial/financial_receipt.rs` |
+| `commercial/sales/receivable_coordination.rs` | `financial/invoicing/receivable_binding.rs` |
+| `commercial/sales/receipt_observation.rs` | `financial/payments/payment_observation.rs` |
+| `commercial/sales/receipt_allocation.rs` | `financial/receivables/receivable_allocation.rs` |
+| `commercial/sales/credit_note_coordination.rs` | `financial/invoicing/credit_note_coordination.rs` |
+| `commercial/sales/refund_observation.rs` | `financial/payments/refund_observation.rs` |
+| `commercial/procurement/settlement/payable_reconciliation.rs` | `financial/payables/payable_reconciliation.rs` |
+| `documents/financial_effect/posting_coordination.rs` | `financial/ledger/posting_coordination.rs` |
+| `books/book_operation_context.rs` | `context/scope/book_scope.rs` |
+| `tenancy/organisation_context.rs` | `context/scope/organisation_scope.rs` |
+| `tenancy/book_context.rs` | `context/scope/book_scope.rs` |
+| `automation/action_outcome.rs` | `operations/operation_outcome.rs` |
+| `concurrency/coordination/dependency_barrier.rs` | `coordination/sequencing/completion_barrier.rs` |
+| `events/correlation_binding.rs` | `context/correlation_context.rs` |
+| `observability/correlation_binding.rs` | `context/correlation_context.rs` |
+| `resources/batch_partitioning.rs` | `execution/batch/batch_partition.rs` |
+| `resources/cancellation_binding.rs` | `execution/runtime_binding/cancellation_binding.rs` |
+| `compatibility/legacy_realtime.rs` | `calculations/compatibility/realtime_facade.rs` |
+| `compatibility/legacy_json.rs` | `calculations/compatibility/legacy_json.rs` |
+| `compatibility/operation_alias.rs` | `registry/compatibility/operation_alias.rs` |
+| `verification/commitment_verification.rs` | `transactions/financial/commitment_verification.rs` |
+| `verification/dependency_verification.rs` | `coordination/verification/dependency_verification.rs` |
+| `verification/consistency_verification.rs` | `consistency/consistency_verification.rs` |
+| `verification/recovery_verification.rs` | `recovery/verification/recovery_verification.rs` |
+
+### Section 72 and the Automation Hands design
+
+Section 72 is an early sketch. [AUTOMATION-HANDS-DESIGN.md](automation-hands/AUTOMATION-HANDS-DESIGN.md) is newer and more detailed, and every file it names has a page, so
+it decides the layout of that crate. Each file in the sketch that has no page of its own is found here:
+
+| Section 72 | In the Automation Hands design |
+| --- | --- |
+| `context.rs` | `context/` |
+| `registry.rs` | `registry/` |
+| `handler.rs` | `handlers/` |
+| `outcome.rs` | `outcomes/` |
+| `actions/accounting/close_period.rs` | `actions/accounting/period_end/close_period.rs` |
+| `actions/accounting/recurring_prepayment.rs` | `actions/accounting/release_prepayment.rs` |
+| `actions/assets/post_depreciation.rs` | `actions/assets/depreciation/post_depreciation.rs` |
+| `actions/assets/post_amortisation.rs` | `actions/assets/amortisation/post_amortisation.rs` |
+| `actions/invoicing/recurring_invoice.rs` | `actions/invoicing/prepare_recurring_invoice.rs` |
+| `actions/payroll/prepare_payroll.rs` | `actions/payroll/preparation/prepare_payroll.rs` |
+| `actions/reporting/prepare_report.rs` | `actions/reporting/` |
+| `actions/taxation/prepare_return.rs` | `actions/taxation/prepare_tax_return.rs` |
+| `actions/reconciliation/` | `actions/accounting/reconcile_accounts.rs` |
+| `defaults/template_binding.rs` | `defaults/templates/` |
+| `defaults/installation.rs` | `defaults/installation/` |
+| `defaults/installation_identity.rs` | `defaults/installation/installation_identity.rs` |
+| `defaults/revision_migration.rs` | `defaults/migration/revision_migration.rs` |
+| `authority/delegated_authority.rs` | `authority/delegation/` |
+| `authority/action_authorization.rs` | `authority/action_authority.rs` |
+| `recovery/occurrence_recovery.rs` | `recovery/interrupted/` |
+| `recovery/outcome_reconciliation.rs` | `recovery/resolution/` |
+
+Reconciling invoices and tax has its own file beside each subject: `actions/invoicing/reconcile_invoices.rs` and `actions/taxation/reconcile_taxation.rs`.
+
+### Build order
+
+Section 119 holds. In terms of the pages: errors, foundation, context, contracts, operations, lifecycle and registry first; then idempotency, transactions, orchestration,
+coordination and recovery; then the ledger folder, recording a transaction, and period end. Everything else depends on those.
+
+### Still open
+
+- The type and function names on the pages are provisional.
+- Which existing routes in `apps/api-server/src/records.rs` move to which use case has not been listed. List it before phase 4, the audit of consumers.
+- The documents named in sections 98 to 118 that are not Rust files have not been written. Write one only when it adds something the pages do not say.
+- No test named here or on the pages has been run.
