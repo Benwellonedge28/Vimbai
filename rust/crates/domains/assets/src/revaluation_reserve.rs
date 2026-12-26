@@ -320,7 +320,7 @@ pub fn summary<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let entries = Records::new(graph, REVALUATION_ENTRY).list(scope, 1000)?;
+    let entries = Records::new(graph, REVALUATION_ENTRY).every_newest_first(scope)?;
     let mut gains = Money::zero();
     let mut losses = Money::zero();
     let mut assets: Vec<String> = Vec::new();
@@ -337,7 +337,7 @@ pub fn summary<G: Graph + ?Sized>(
         }
     }
 
-    let utilizations = Records::new(graph, REVALUATION_UTILIZATION).list(scope, 1000)?;
+    let utilizations = Records::new(graph, REVALUATION_UTILIZATION).every_newest_first(scope)?;
     let mut utilized = Money::zero();
     for row in utilizations
         .iter()

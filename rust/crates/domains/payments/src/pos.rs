@@ -426,7 +426,7 @@ pub fn pos_sales_summary(
     let to = instant(payload, "end_date");
 
     let rows: Vec<Value> = Records::new(graph, TAKING)
-        .list(scope, 5000)?
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| text(row, "device_id") == device)
         .filter(|row| {
@@ -564,8 +564,8 @@ fn cents(held: Option<&Value>) -> Result<Value, StoreError> {
 
 /// `GET /metrics`: what this Book's tills have taken.
 pub fn pos_metrics(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {
-    let takings = Records::new(graph, TAKING).list(scope, 5000)?;
-    let devices = Records::new(graph, DEVICE).list(scope, 5000)?;
+    let takings = Records::new(graph, TAKING).every_newest_first(scope)?;
+    let devices = Records::new(graph, DEVICE).every_newest_first(scope)?;
     let count_of = |state: &str| -> i64 {
         takings
             .iter()

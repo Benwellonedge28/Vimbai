@@ -72,8 +72,17 @@ Settled from the designs' own text:
 - **Fixed:** two bank amounts that could not be read were both zero, and so matched each other. Now an error. Tested.
 - **Changed for outside callers:** the summary of expense claims counted 100 claims unless told otherwise. It now counts all of them; with a `limit` it
   counts that page, as before.
-- **Open:** other places in `rust/crates` still read a fixed number of records. Those that only show a list are fine; those that add up have to be
-  found and moved to `Records::every`.
+- **Fixed:** the general ledger was read from the newest 4,000 entries of a Book only. The trial balance, the statements, the tax reports, the exchange
+  report and account balances were wrong for a larger Book: 4,005 entries of 1.00 gave 4,000.00. An account used only by older entries could be deleted.
+  Every entry is read now. Tested on the store the app uses. The test store ignored the limit, which is why no test had shown this; it obeys it now.
+- **Fixed:** the comparison of a bank statement with the ledger (`accounting/src/bookkeeping.rs`) read entries without their lines, so the balance in the
+  books was always 0.00. Comparisons saved before 2026-12-26 keep the wrong figures and have to be made again. Tested.
+- **Fixed:** the audit report and the check on changed events saw the newest 500 events only. Tested.
+- **Fixed:** some 30 more functions that add up read every record now, among them the cash book, tax due, equity, personal money and the till.
+- **Open:** a report on a Book with very many entries takes longer, because everything is read each time. Balances kept up to date would solve that; that
+  belongs to `ledger-core`, the next part.
+- **Open:** other places in `rust/crates` still read a fixed number of records. Most only show a list. Known to matter: `platform/alerts`, `events` and
+  `notifications`, which count, or send to, the first 500 or 1,000 only.
 - **Open:** unreadable amounts still count as zero in `domains/budgeting`, `finance`, `partnerships`, `taxation`, `treasury/src/foreign_exchange.rs` and
   a few others.
 - **Fixed:** a refund to a customer lowered what they owe; it now raises it, as the owner decided on 2026-12-26. Balances of customers with a refund

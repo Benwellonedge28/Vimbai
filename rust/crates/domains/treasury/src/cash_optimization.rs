@@ -310,7 +310,7 @@ pub fn optimize<G: Graph + ?Sized>(
     let suggestions = compute_suggestions(company_id, &accounts);
 
     let records = Records::new(graph, CASH_SUGGESTION);
-    for previous in records.list(scope, 500)? {
+    for previous in records.every_newest_first(scope)? {
         let same_company = previous.get("company_id").and_then(Value::as_str) == Some(company_id);
         if let (true, Some(id)) = (same_company, previous.get("id").and_then(Value::as_str)) {
             records.delete(scope, id)?;

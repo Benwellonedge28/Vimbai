@@ -2912,6 +2912,16 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
             .store_list_with_children(self.kind, scope, limit, child)
     }
 
+    /// Every record of this Book with the children it owns, newest first. For whoever adds up, as [`Records::every`] is.
+    pub fn every_with_children(
+        &self,
+        scope: &BookScope,
+        child: RecordKind,
+    ) -> Result<Vec<Value>, StoreError> {
+        self.graph
+            .store_list_with_children(self.kind, scope, u32::MAX as usize, child)
+    }
+
     pub fn get(&self, scope: &BookScope, id: &str) -> Result<Value, StoreError> {
         self.graph.store_get(self.kind, scope, id)
     }

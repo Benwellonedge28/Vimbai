@@ -147,7 +147,7 @@ pub fn generate_schedule<G: Graph + ?Sized>(
     if as_of_date.trim().is_empty() {
         return Err(StoreError::Invalid("as_of_date is required".to_string()));
     }
-    let rows = Records::new(graph, FIXED_ASSET).list(scope, 1000)?;
+    let rows = Records::new(graph, FIXED_ASSET).every_newest_first(scope)?;
 
     let mut total_cost = Money::zero();
     let mut total_accumulated = Money::zero();
@@ -185,7 +185,7 @@ pub fn generate_schedule<G: Graph + ?Sized>(
 
 /// `/summary`: the schedule service's total shape, over the same register.
 pub fn summary<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, FIXED_ASSET).list(scope, 1000)?;
+    let rows = Records::new(graph, FIXED_ASSET).every_newest_first(scope)?;
     let mut total_cost = Money::zero();
     let mut total_accumulated = Money::zero();
     let mut total_nbv = Money::zero();

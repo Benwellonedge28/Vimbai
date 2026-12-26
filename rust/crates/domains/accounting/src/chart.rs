@@ -287,7 +287,7 @@ pub fn seed_opening_chart<G: Graph + ?Sized>(
     tier: &str,
 ) -> Result<usize, StoreError> {
     let existing: Vec<String> = Records::new(graph, LEDGER_ACCOUNT)
-        .list(scope, 2000)?
+        .every_newest_first(scope)?
         .iter()
         .map(|row| text(row, "account_number"))
         .collect();

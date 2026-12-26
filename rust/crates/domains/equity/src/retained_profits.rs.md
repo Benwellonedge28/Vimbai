@@ -1,5 +1,15 @@
 # retained_profits.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Profit kept in the company.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The summary adds up every record | Not tested in this file; the reading itself is tested in the database part |
+
 **Contract:** TRUST8-075 · **Owner lane:** Equity · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/equity/src/retained_profits.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

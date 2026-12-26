@@ -272,7 +272,7 @@ pub fn summary(
     company_id: &str,
 ) -> Result<Value, StoreError> {
     let packages: Vec<Value> = Records::new(graph, ZERO_BASED_PACKAGE)
-        .list(scope, 2000)?
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| field(row, "company_id") == company_id)
         .collect();

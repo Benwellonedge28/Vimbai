@@ -223,7 +223,8 @@ pub fn create_bank_reconciliation(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let parsed = parse_reconciliation(payload)?;
-    let journal = Records::new(graph, vimbai_store::JOURNAL_ENTRY).list(scope, 4000)?;
+    let journal = Records::new(graph, vimbai_store::JOURNAL_ENTRY)
+        .every_with_children(scope, vimbai_store::JOURNAL_LINE)?;
     remember(
         graph,
         scope,
@@ -1150,5 +1151,19 @@ mod tests {
         ]);
         let answer = latest_bank_reconciliation(&graph, &scope(), "1000").expect("latest");
         assert_eq!(answer["id"], json!("br-2"));
+    }
+
+    #[test]
+    fn a_reconciliation_reads_the_lines_of_entries_a_store_holds() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        crate::chart::seed_opening_chart(&graph, &scope(), "business").expect("a chart");
+        let entry = json!({"entry_date": "2026-03-01", "description": "taken", "status": "posted",
+                           "lines": [{"account_number": "1000", "debit": "500.00", "credit": "0"},
+                                     {"account_number": "4000", "debit": "0", "credit": "500.00"}]});
+        crate::ledger_book::create_entry(&graph, &scope(), &entry).expect("posted");
+        let asked = json!({"bank_account": "1000", "statement_date": "2026-03-31", "statement_balance": "500.00"});
+        let answer = create_bank_reconciliation(&graph, &scope(), &asked).expect("reconciled");
+        assert_eq!(answer["book_balance"], json!("500.000000"));
+        assert_eq!(answer["is_reconciled"], json!(true));
     }
 }

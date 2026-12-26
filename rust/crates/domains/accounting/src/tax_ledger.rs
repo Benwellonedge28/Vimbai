@@ -35,10 +35,6 @@ use crate::taxes;
 /// leave the liability looking unpaid.
 pub const MODULE: &str = "TaxLedger";
 
-/// How many entries the ledger reads. A Book that has posted more tax than this in its life is one where the window
-/// should be narrowed rather than the reading widened.
-const REACH: usize = 4000;
-
 /// What one movement in a tax account is, in the words a person reading the ledger would use.
 fn kind_of(source: &str, debit: &Money) -> &'static str {
     let paid_by_this_ledger = source == MODULE;
@@ -148,7 +144,7 @@ pub fn tax_ledger<G: Graph + ?Sized>(
     numbers.sort();
 
     let mut entries: Vec<Value> = Records::new(graph, JOURNAL_ENTRY)
-        .list_with_children(scope, REACH, JOURNAL_LINE)?
+        .every_with_children(scope, JOURNAL_LINE)?
         .into_iter()
         .filter(|entry| field(entry, "status") == "posted")
         .collect();
@@ -289,7 +285,7 @@ fn owed_on<G: Graph + ?Sized>(
     account: &str,
 ) -> Result<Money, StoreError> {
     let entries: Vec<Value> = Records::new(graph, JOURNAL_ENTRY)
-        .list_with_children(scope, REACH, JOURNAL_LINE)?
+        .every_with_children(scope, JOURNAL_LINE)?
         .into_iter()
         .filter(|entry| field(entry, "status") == "posted")
         .collect();

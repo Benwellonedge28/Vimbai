@@ -1,5 +1,15 @@
 # benefits.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Benefits and leave of staff.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Leave carries on from the person's last accrual, however many the Book holds | Not tested in this file; the reading itself is tested in the database part |
+
 **Batch 058 implementation handoff reconciliation.** Retain the existing benefits/enrollment/leave behavior; eligibility and accrued leave do not certify payroll earnings, deductions or payment. See [operation contracts](../../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST8-081 · **Owner lane:** Payroll · **Status:** Proposed · **Acceptance:** NotRun

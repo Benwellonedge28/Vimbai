@@ -209,7 +209,7 @@ pub fn accrue_leave(
     let taken = days(payload, "taken_days")?;
 
     // the balance carries forward from the last accrual of this kind for this person
-    let held = Records::new(graph, ACCRUAL).list(scope, 1000)?;
+    let held = Records::new(graph, ACCRUAL).every_newest_first(scope)?;
     // the list is newest first; turned round, the stable sort leaves the last one written last when dates are equal
     let mut earlier: Vec<&Value> = held
         .iter()

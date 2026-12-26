@@ -74,7 +74,7 @@ pub fn create_budget(
     let fiscal_year = text(payload, "fiscal_year");
     let period = text(payload, "period");
 
-    let activities = Records::new(graph, ACTIVITY).list(scope, 2000)?;
+    let activities = Records::new(graph, ACTIVITY).every_newest_first(scope)?;
     let named = payload
         .get("line_items")
         .and_then(Value::as_array)

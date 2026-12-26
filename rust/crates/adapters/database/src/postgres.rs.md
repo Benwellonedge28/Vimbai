@@ -1,5 +1,15 @@
 # postgres.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The store on a PostgreSQL server.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The lines of a whole journal are read in one question to the server, not one for every entry | `every_entry_is_read_with_its_own_lines` |
+
 **Contract:** TRUST6-015 · **Owner lane:** Database adapter · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/postgres.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

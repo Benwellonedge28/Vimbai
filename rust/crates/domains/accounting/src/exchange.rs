@@ -86,7 +86,7 @@ pub fn exchange_differences<G: Graph + ?Sized>(
     let mut per_account: Vec<Value> = Vec::new();
     let mut entries: Vec<Value> = Vec::new();
 
-    for entry in Records::new(graph, JOURNAL_ENTRY).list_with_children(scope, 4000, JOURNAL_LINE)? {
+    for entry in Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)? {
         if field(&entry, "status") != "posted" {
             continue;
         }

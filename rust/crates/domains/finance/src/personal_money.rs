@@ -20,7 +20,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::read::{decimal, field, money, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{
@@ -256,11 +256,11 @@ pub fn create_goal(
 
 /// `GET /goals`.
 pub fn list_goals(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {
-    let goals = Records::new(graph, FINANCIAL_GOAL).list(scope, 2000)?;
+    let goals = Records::new(graph, FINANCIAL_GOAL).every_newest_first(scope)?;
     let mut progress = Money::zero();
     for goal in &goals {
-        let current = Money::parse(field(goal, "current_amount")).unwrap_or_else(|_| Money::zero());
-        let target = Money::parse(field(goal, "target_amount")).unwrap_or_else(|_| Money::zero());
+        let current = amount_on(goal, "current_amount")?;
+        let target = amount_on(goal, "target_amount")?;
         if target.is_negative() || target.is_zero() {
             continue;
         }
@@ -303,11 +303,10 @@ pub fn add_income(
 
 /// `GET /income`.
 pub fn list_income(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {
-    let sources = Records::new(graph, INCOME_SOURCE).list(scope, 2000)?;
+    let sources = Records::new(graph, INCOME_SOURCE).every_newest_first(scope)?;
     let mut total = Money::zero();
     for source in &sources {
-        total =
-            total.plus(&Money::parse(field(source, "amount")).unwrap_or_else(|_| Money::zero()));
+        total = total.plus(&amount_on(source, "amount")?);
     }
     Ok(json!({
         "sources": sources,
@@ -348,27 +347,24 @@ pub fn overview(
 ) -> Result<Value, StoreError> {
     let today = text(query, "today");
     let mut income = Money::zero();
-    for source in Records::new(graph, INCOME_SOURCE).list(scope, 2000)? {
-        income =
-            income.plus(&Money::parse(field(&source, "amount")).unwrap_or_else(|_| Money::zero()));
+    for source in Records::new(graph, INCOME_SOURCE).every_newest_first(scope)? {
+        income = income.plus(&amount_on(&source, "amount")?);
     }
 
     let mut debt = Money::zero();
-    for item in Records::new(graph, LEGACY_DEBT_ITEM).list(scope, 2000)? {
-        debt = debt.plus(&Money::parse(field(&item, "balance")).unwrap_or_else(|_| Money::zero()));
+    for item in Records::new(graph, LEGACY_DEBT_ITEM).every_newest_first(scope)? {
+        debt = debt.plus(&amount_on(&item, "balance")?);
     }
     for state in debt_states(graph, scope, &today)? {
-        debt = debt.plus(&Money::parse(field(&state, "balance")).unwrap_or_else(|_| Money::zero()));
+        debt = debt.plus(&amount_on(&state, "balance")?);
     }
 
-    let goals = Records::new(graph, FINANCIAL_GOAL).list(scope, 2000)?;
+    let goals = Records::new(graph, FINANCIAL_GOAL).every_newest_first(scope)?;
     let mut current = Money::zero();
     let mut target = Money::zero();
     for goal in &goals {
-        current = current
-            .plus(&Money::parse(field(goal, "current_amount")).unwrap_or_else(|_| Money::zero()));
-        target = target
-            .plus(&Money::parse(field(goal, "target_amount")).unwrap_or_else(|_| Money::zero()));
+        current = current.plus(&amount_on(goal, "current_amount")?);
+        target = target.plus(&amount_on(goal, "target_amount")?);
     }
 
     // a year of that income, and one rather than nothing when there is none, which is what the original divided by
@@ -537,5 +533,22 @@ mod tests {
     fn an_old_style_debt_needs_a_creditor() {
         let graph = FakeGraph::returning(vec![]);
         assert!(create_legacy_debt(&graph, &scope(), &json!({"balance": "500"})).is_err());
+    }
+
+    #[test]
+    fn income_is_added_up_to_the_last_source_and_an_unreadable_one_is_an_error() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let keep = |amount: &str| {
+            let row = json!({"amount": amount});
+            vimbai_store::write::remember(&graph, &scope(), INCOME_SOURCE, row).expect("kept");
+        };
+        for _ in 0..2005 {
+            keep("1.00");
+        }
+        let income = list_income(&graph, &scope()).expect("added up");
+        assert_eq!(income["total_monthly"], json!("2005.000000"));
+        keep("1O.00");
+        assert!(list_income(&graph, &scope()).is_err());
+        assert!(overview(&graph, &scope(), &json!({"today": "2026-01-31"})).is_err());
     }
 }

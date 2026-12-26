@@ -4,11 +4,12 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-This covers one addition. `Records::every` reads every record of one kind in a Book, in the order they were written, in one read. It is for code that
+This covers the reads for code that adds up. `Records::every` reads every record of one kind in a Book, in the order they were written, in one read. It is for code that
 adds up; `list` stops at its limit without saying so.
 
 | Rule | Where it is tested |
 | --- | --- |
+| `Records::every_with_children` does the same for records with lines, such as journal entries, newest first | `every_entry_is_read_with_its_own_lines` in `tests/postgres_store.rs` |
 | All records come back in the order they were written, whatever cursor the request carries | `a_page_seeks_from_a_place_rather_than_counting_from_the_top` in `tests/sqlite_store.rs` and `tests/postgres_store.rs` |
 
 It has not been run against a real Neo4j. There, records written in the same second have no fixed order.

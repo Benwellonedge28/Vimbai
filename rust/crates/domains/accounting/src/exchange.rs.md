@@ -1,5 +1,15 @@
 # exchange.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Gains and losses on foreign money over a period.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every entry of the Book is read, not only the newest 4,000 | Not tested in this file; the same reading is, by `the_reports_and_the_guard_on_an_account_see_every_entry`, on the store the app uses |
+
 **Contract:** TRUST7-043 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/exchange.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

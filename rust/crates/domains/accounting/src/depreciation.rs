@@ -514,7 +514,7 @@ pub fn list_posted<G: Graph + ?Sized>(
 /// A Book whose register has run ahead of its ledger is not wrong, it is late, and this says by how much rather than
 /// leaving somebody to compare two lists by eye.
 pub fn unposted<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, DEPRECIATION_ENTRY).list(scope, 5000)?;
+    let rows = Records::new(graph, DEPRECIATION_ENTRY).every_newest_first(scope)?;
     let mut waiting: Vec<Value> = rows
         .into_iter()
         .filter(|row| field(row, "journal_entry_id").trim().is_empty())

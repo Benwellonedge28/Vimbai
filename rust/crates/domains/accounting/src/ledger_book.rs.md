@@ -1,5 +1,16 @@
 # ledger_book.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The general ledger: accounts, the journal, drafts, and the statements worked out from them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Balances and statements are worked out from every entry of the Book, not only the newest 4,000 | `the_reports_and_the_guard_on_an_account_see_every_entry`, on the store the app uses |
+| An account cannot be deleted while any entry uses it, however old. Before 2026-12-26 only the newest 2,000 entries were looked at | `the_reports_and_the_guard_on_an_account_see_every_entry`, on the store the app uses |
+
 **Contract:** TRUST6-034 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/ledger_book.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

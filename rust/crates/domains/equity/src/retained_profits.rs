@@ -343,8 +343,8 @@ pub fn retained_earnings_summary<G: Graph + ?Sized>(
             .collect()
     };
     // newest first, as the store lists them
-    let appropriations = mine(Records::new(graph, PROFIT_APPROPRIATION).list(scope, 1000)?);
-    let adjustments = mine(Records::new(graph, PRIOR_YEAR_ADJUSTMENT).list(scope, 1000)?);
+    let appropriations = mine(Records::new(graph, PROFIT_APPROPRIATION).every_newest_first(scope)?);
+    let adjustments = mine(Records::new(graph, PRIOR_YEAR_ADJUSTMENT).every_newest_first(scope)?);
 
     let mut carried = Money::zero();
     for row in &appropriations {

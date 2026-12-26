@@ -477,7 +477,7 @@ pub fn summary<G: Graph + ?Sized>(
     let start = optional(query, "start_date");
     let end = optional(query, "end_date");
     let entries: Vec<Value> = Records::new(graph, CASH_ENTRY)
-        .list(scope, 10000)?
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| field(row, "bank_account") == account_code)
         .filter(|row| {
@@ -540,7 +540,7 @@ pub fn create_reconciliation<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let account_code = text(payload, "bank_account");
     let mut book_balance = Money::zero();
-    for row in Records::new(graph, CASH_ENTRY).list(scope, 10000)? {
+    for row in Records::new(graph, CASH_ENTRY).every_newest_first(scope)? {
         if field(&row, "bank_account") != account_code || field(&row, "status") != "posted" {
             continue;
         }
@@ -671,7 +671,7 @@ pub fn outstanding_items<G: Graph + ?Sized>(
     let reconciliation = Records::new(graph, CASH_RECONCILIATION).get(scope, reconciliation_id)?;
     let account_code = field(&reconciliation, "bank_account").to_string();
     let mut rows: Vec<Value> = Records::new(graph, CASH_ENTRY)
-        .list(scope, 10000)?
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| {
             field(row, "bank_account") == account_code
@@ -858,7 +858,7 @@ pub fn cash_position<G: Graph + ?Sized>(
     let mut by_currency: Vec<(String, Money)> = Vec::new();
     let mut by_account = Vec::new();
 
-    for account in Records::new(graph, CASH_BANK_ACCOUNT).list(scope, 1000)? {
+    for account in Records::new(graph, CASH_BANK_ACCOUNT).every_newest_first(scope)? {
         let balance = stored_amount(&account, "current_balance")?;
         let currency = or_default(&account, "currency", "USD");
         by_account.push(json!({
@@ -904,7 +904,7 @@ pub fn cash_position_history<G: Graph + ?Sized>(
     let start = text(query, "start_date");
     let end = text(query, "end_date");
     let mut days: Vec<(String, Money, Money)> = Vec::new();
-    for row in Records::new(graph, CASH_ENTRY).list(scope, 10000)? {
+    for row in Records::new(graph, CASH_ENTRY).every_newest_first(scope)? {
         let date = field(&row, "entry_date");
         if date < start.as_str() || date > end.as_str() {
             continue;
@@ -1237,5 +1237,22 @@ mod query_tests {
         let rows = answered.as_array().expect("rows");
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0]["id"], json!("e-1"));
+    }
+
+    #[test]
+    fn the_balance_of_the_cash_book_is_added_up_to_the_last_entry() {
+        let scope = BookScope::new("user-1", "book-1");
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        for _ in 0..10005 {
+            let row = json!({"bank_account": "1000", "status": "posted", "base_amount": "1.00",
+                             "is_debit": true, "entry_date": "2026-01-05"});
+            vimbai_store::write::remember(&graph, &scope, CASH_ENTRY, row).expect("kept");
+        }
+        let window = json!({"start_date": "2026-01-01", "end_date": "2026-01-31"});
+        let history = cash_position_history(&graph, &scope, &window).expect("read");
+        assert!(
+            history.to_string().contains("\"10005.000000\""),
+            "{history}"
+        );
     }
 }

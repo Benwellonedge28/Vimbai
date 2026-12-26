@@ -77,7 +77,7 @@ pub fn tax_due<G: Graph + ?Sized>(
     let mut credits: std::collections::BTreeMap<String, Money> = Default::default();
 
     // the lines are read once and placed against the account they moved, so the figure is the ledger's own
-    for entry in Records::new(graph, JOURNAL_ENTRY).list_with_children(scope, 4000, JOURNAL_LINE)? {
+    for entry in Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)? {
         if field(&entry, "status") != "posted" {
             continue;
         }
@@ -135,7 +135,7 @@ pub fn tax_due<G: Graph + ?Sized>(
             "purchase_date",
         ),
     ] {
-        for document in Records::new(graph, kind_of_record).list(scope, 4000)? {
+        for document in Records::new(graph, kind_of_record).every_newest_first(scope)? {
             let tax = money_or_nothing(&document, "tax_amount")?;
             if tax.is_zero() {
                 continue;

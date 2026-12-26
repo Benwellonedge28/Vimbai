@@ -681,6 +681,9 @@ impl Graph for MemoryGraph {
             if cypher.contains(NEWEST_FIRST) {
                 newest_first(&mut rows, |row| &row["x"]);
             }
+            if let Some(limit) = params.get("limit").and_then(Value::as_u64) {
+                rows.truncate(limit as usize);
+            }
             return Ok(rows);
         }
 
@@ -951,5 +954,22 @@ mod scoping_tests {
             ))
             .expect("a listing");
         assert!(elsewhere.is_empty());
+    }
+
+    #[test]
+    fn a_read_with_children_stops_at_its_limit_as_the_real_stores_do() {
+        let graph = MemoryGraph::new();
+        let scope = crate::BookScope::new("user-1", "book-1");
+        let entries = crate::Records::new(&graph, crate::JOURNAL_ENTRY);
+        for _ in 0..3 {
+            let line = [json!({"account_number": "1000"})];
+            entries
+                .create_with_children(&scope, &json!({}), crate::JOURNAL_LINE, &line, "entry_id")
+                .expect("an entry");
+        }
+        let two = entries.list_with_children(&scope, 2, crate::JOURNAL_LINE);
+        assert_eq!(two.expect("read").len(), 2);
+        let all = entries.every_with_children(&scope, crate::JOURNAL_LINE);
+        assert_eq!(all.expect("read").len(), 3);
     }
 }

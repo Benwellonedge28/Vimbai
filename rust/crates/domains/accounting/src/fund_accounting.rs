@@ -83,7 +83,7 @@ pub fn list_funds<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, FUND).list(scope, 1000)?;
+    let rows = Records::new(graph, FUND).every_newest_first(scope)?;
     let mine: Vec<Value> = rows
         .into_iter()
         .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))

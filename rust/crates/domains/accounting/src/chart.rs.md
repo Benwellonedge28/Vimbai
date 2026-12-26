@@ -1,5 +1,15 @@
 # chart.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The accounts a new Book starts with.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every account of the Book is looked at before a standard one is added | Not tested in this file; the reading itself is tested in the database part |
+
 **Contract:** TRUST7-038 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/chart.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

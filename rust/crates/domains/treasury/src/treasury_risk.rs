@@ -200,7 +200,7 @@ pub fn run_stress_test(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let Some(scenario) = Records::new(graph, STRESS_SCENARIO)
-        .list(scope, 2000)?
+        .every_newest_first(scope)?
         .into_iter()
         .find(|row| field(row, "id") == scenario_id)
     else {
@@ -275,10 +275,10 @@ pub fn list_stress_results(
 
 /// `GET /dashboard`.
 pub fn dashboard(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {
-    let exposures = Records::new(graph, RISK_EXPOSURE).list(scope, 2000)?;
-    let mut vars = Records::new(graph, VAR_RESULT).list(scope, 2000)?;
-    let scenarios = Records::new(graph, STRESS_SCENARIO).list(scope, 2000)?;
-    let results = Records::new(graph, STRESS_RESULT).list(scope, 2000)?;
+    let exposures = Records::new(graph, RISK_EXPOSURE).every_newest_first(scope)?;
+    let mut vars = Records::new(graph, VAR_RESULT).every_newest_first(scope)?;
+    let scenarios = Records::new(graph, STRESS_SCENARIO).every_newest_first(scope)?;
+    let results = Records::new(graph, STRESS_RESULT).every_newest_first(scope)?;
 
     let mut total = Money::zero();
     let mut by_type: serde_json::Map<String, Value> = serde_json::Map::new();

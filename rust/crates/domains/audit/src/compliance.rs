@@ -118,7 +118,7 @@ fn timestamp_of(record: &Value) -> &str {
 
 /// The caller's events in chain order.
 fn chain(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Vec<Value>, StoreError> {
-    let mut held = Records::new(graph, AUDIT_EVENT).list(scope, 500)?;
+    let mut held = Records::new(graph, AUDIT_EVENT).every_newest_first(scope)?;
     held.sort_by(|one, other| {
         position_of(one)
             .cmp(&position_of(other))
@@ -145,7 +145,11 @@ pub fn create_event(
     if text(payload, "resource_type").is_empty() {
         return Err(refused("resource_type is required"));
     }
-    let held = chain(graph, scope)?;
+    // the newest event of the whole trail, also when the request follows a page cursor
+    let mut whole = scope.clone();
+    whole.after = None;
+    let last = Records::new(graph, AUDIT_EVENT).list(&whole, 1)?;
+    let position = last.first().map_or(0, |event| position_of(event) + 1);
     let id = {
         let stated = text(payload, "id");
         if stated.is_empty() {
@@ -174,7 +178,7 @@ pub fn create_event(
     stored["actor_id"] = actor;
     stored["checksum"] = json!(checksum);
     // append-only: the position is one after the last the caller holds
-    stored["chain_position"] = json!(held.len() as u64);
+    stored["chain_position"] = json!(position);
     let created = Records::new(graph, AUDIT_EVENT).create(scope, &stored)?;
     Ok(event_answer(&created))
 }
@@ -185,7 +189,7 @@ pub fn list_events(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    let mut held = Records::new(graph, AUDIT_EVENT).list(scope, 500)?;
+    let mut held = Records::new(graph, AUDIT_EVENT).every_newest_first(scope)?;
     for (key, wanted) in [
         ("resource_type", text(query, "resource_type")),
         ("resource_id", text(query, "resource_id")),
@@ -731,7 +735,7 @@ pub fn compliance_report(
         _ => Vec::new(),
     };
 
-    let held = Records::new(graph, AUDIT_EVENT).list(scope, 500)?;
+    let held = Records::new(graph, AUDIT_EVENT).every_newest_first(scope)?;
     let mut events: Vec<Value> = held
         .into_iter()
         .filter(|event| within(event, &start, &end))
@@ -806,7 +810,7 @@ pub fn analytics(
 ) -> Result<Value, StoreError> {
     let start = text(query, "start_date");
     let end = text(query, "end_date");
-    let held = Records::new(graph, AUDIT_EVENT).list(scope, 500)?;
+    let held = Records::new(graph, AUDIT_EVENT).every_newest_first(scope)?;
     let mut events: Vec<Value> = held
         .into_iter()
         .filter(|event| within(event, &start, &end))
@@ -880,7 +884,7 @@ pub fn search(
         Some(stated) => stated as usize,
         None => 50,
     };
-    let held = Records::new(graph, AUDIT_EVENT).list(scope, 500)?;
+    let held = Records::new(graph, AUDIT_EVENT).every_newest_first(scope)?;
     let mut found: Vec<Value> = held
         .into_iter()
         .filter(|event| {
@@ -1331,5 +1335,35 @@ mod tests {
         assert_eq!(nothing["total"], json!(0));
         // a search with no query is refused rather than answered with everything
         assert!(search(&graph, &scope(), &json!({"query": ""})).is_err());
+    }
+
+    #[test]
+    fn the_report_sees_every_event_and_the_next_one_takes_the_next_place() {
+        let graph = MemoryGraph::new();
+        let first = an_event(&graph, &scope(), "create", "inv-1", "user-1");
+        let kept = Records::new(&graph, AUDIT_EVENT);
+        let changed = json!({"checksum": "changed by somebody"});
+        kept.update(&scope(), field(&first, "id"), &changed)
+            .expect("changed");
+        for place in 1..1002 {
+            let row = json!({"event_type": "read", "actor_id": "user-1", "resource_type": "invoice",
+                             "timestamp": "2026-03-01T10:00:00Z", "chain_position": place});
+            kept.create(&scope(), &row).expect("kept");
+        }
+        an_event(&graph, &scope().after("zzz"), "create", "inv-2", "user-1");
+        let newest = kept.list(&scope(), 1).expect("read");
+        assert_eq!(newest[0]["chain_position"], json!(1002));
+
+        let asked = json!({"start_date": "2026-03-01", "end_date": "2026-03-31",
+                           "include_integrity_checks": true});
+        let report = compliance_report(&graph, &scope(), &asked).expect("a report");
+        assert_eq!(report["total_events"], json!(1003));
+        let findings = report["findings"].to_string();
+        // the oldest event was changed, and one person has more than a thousand events
+        assert!(
+            findings.contains(field(&first, "id")),
+            "the changed event is not named"
+        );
+        assert!(findings.contains("unusual_activity"));
     }
 }

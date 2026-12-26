@@ -491,7 +491,7 @@ pub fn run_allocation<G: Graph + ?Sized>(
 
     // latest-wins: an earlier run of this pool is replaced rather than added to
     let existing = Records::new(graph, DEPARTMENT_ALLOCATION);
-    for row in existing.list(scope, 1000)? {
+    for row in existing.every_newest_first(scope)? {
         if field(&row, "cost_pool_id") == pool_id {
             existing.delete(scope, field(&row, "id"))?;
         }

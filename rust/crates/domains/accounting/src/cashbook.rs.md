@@ -1,5 +1,15 @@
 # cashbook.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The cash book: accounts with money, what moved in them, and the cash position.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Sums and balances are added up from every entry, not only the newest 10,000 | `the_balance_of_the_cash_book_is_added_up_to_the_last_entry` |
+
 **Contract:** TRUST6-027 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/cashbook.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

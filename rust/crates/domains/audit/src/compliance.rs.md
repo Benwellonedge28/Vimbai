@@ -1,5 +1,17 @@
 # compliance.rs
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The trail of what was done, the check that nobody changed it, and reports about it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The report and the check on changed events look at the whole trail, not only the newest 500 events | `the_report_sees_every_event_and_the_next_one_takes_the_next_place` |
+| The warning about a person with more than 1,000 events can now appear; it never could while 500 were read | `the_report_sees_every_event_and_the_next_one_takes_the_next_place` |
+| A new event takes the place after the newest one. After 500 events they all took place 500; those keep it, and are put in order by time | `the_report_sees_every_event_and_the_next_one_takes_the_next_place` |
+
 **Contract:** TRUST5-006 · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust subject](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/audit/src/compliance.rs) · [Governing master](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/audit/AUDIT-DESIGN.md).

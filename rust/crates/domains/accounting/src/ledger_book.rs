@@ -140,7 +140,7 @@ fn account_body(payload: &Value, created_at: &str, updated_at: &str) -> Value {
 }
 
 pub fn accounts<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
-    let mut rows = Records::new(graph, LEDGER_ACCOUNT).list(scope, 2000)?;
+    let mut rows = Records::new(graph, LEDGER_ACCOUNT).every_newest_first(scope)?;
     rows.sort_by(|one, two| field(one, "account_number").cmp(field(two, "account_number")));
     Ok(rows)
 }
@@ -319,7 +319,7 @@ pub fn delete_account<G: Graph + ?Sized>(
     account_number: &str,
 ) -> Result<Value, StoreError> {
     let existing = require_account(graph, scope, account_number)?;
-    for entry in Records::new(graph, JOURNAL_ENTRY).list_with_children(scope, 2000, JOURNAL_LINE)? {
+    for entry in Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)? {
         if touches_account(&entry, account_number) {
             return Err(refused(
                 "Account is linked to existing journal entries and cannot be deleted.",
@@ -334,7 +334,7 @@ pub fn delete_account<G: Graph + ?Sized>(
 
 fn entries<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
     // the lines are records of their own now, so they are read with the entry rather than out of it
-    Records::new(graph, JOURNAL_ENTRY).list_with_children(scope, 4000, JOURNAL_LINE)
+    Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)
 }
 
 fn posted(entry: &Value) -> bool {
@@ -930,7 +930,7 @@ fn write_posting<G: Graph + ?Sized>(
 
 /// The drafts in this Book, each with its lines, newest business date first.
 fn drafts<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
-    Records::new(graph, JOURNAL_DRAFT).list_with_children(scope, 4000, JOURNAL_DRAFT_LINE)
+    Records::new(graph, JOURNAL_DRAFT).every_with_children(scope, JOURNAL_DRAFT_LINE)
 }
 
 fn find_draft<G: Graph + ?Sized>(
@@ -3354,5 +3354,31 @@ mod tests {
                               {"account_number": "9999", "credit": "10.00"}]}),
         );
         assert!(refused.is_err());
+    }
+
+    #[test]
+    fn the_reports_and_the_guard_on_an_account_see_every_entry() {
+        let graph = vimbai_store::sqlite::SqliteGraph::in_memory().expect("a store");
+        for (number, kind) in [("1000", "asset"), ("4000", "revenue"), ("5000", "expense")] {
+            let account = json!({"account_number": number, "name": number, "account_type": kind});
+            Records::new(&graph, LEDGER_ACCOUNT)
+                .create(&scope(), &account)
+                .expect("an account");
+        }
+        // the first entry is the only one on account 5000; it has to be found behind 4,004 newer ones
+        for count in 0..4005 {
+            let other = if count == 0 { "5000" } else { "4000" };
+            let entry = json!({"entry_date": "2026-01-05", "status": "posted"});
+            let lines = [
+                json!({"account_number": "1000", "debit": "1.00", "credit": "0"}),
+                json!({"account_number": other, "debit": "0", "credit": "1.00"}),
+            ];
+            Records::new(&graph, JOURNAL_ENTRY)
+                .create_with_children(&scope(), &entry, JOURNAL_LINE, &lines, "entry_id")
+                .expect("an entry");
+        }
+        let balance = trial_balance(&graph, &scope(), &json!({})).expect("a trial balance");
+        assert_eq!(balance["total_debits"], json!("4005.000000"), "{balance}");
+        assert!(delete_account(&graph, &scope(), "5000").is_err());
     }
 }

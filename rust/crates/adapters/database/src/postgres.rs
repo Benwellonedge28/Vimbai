@@ -21,6 +21,7 @@
 
 pub mod isolated_recovery;
 
+use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard};
 
 use postgres::{Client, GenericClient, IsolationLevel, NoTls, Row, Transaction};
@@ -32,6 +33,7 @@ use crate::journal_security::{
     security_authority_head_id, verify_approval_consumption, JournalSecurityGuard,
 };
 use crate::migrations::{self, Step};
+use crate::read;
 use crate::{
     accrual_changed, apply_prepayment_release, prepayment_release_changed, BookTextQuery, ACCRUAL,
     PREPAYMENT,
@@ -1838,13 +1840,11 @@ impl Graph for PostgresGraph {
     ) -> Result<Vec<Value>, StoreError> {
         self.with(|client| {
             let mut records = listed(client, kind.label, Some(&scope.book_id), limit)?;
+            let parents: Vec<&str> = records.iter().map(|row| read::field(row, "id")).collect();
+            let mut held = children_of_each(client, child, &parents)?;
             for record in &mut records {
-                let parent = record
-                    .get("id")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_owned();
-                record["lines"] = Value::Array(children_of(client, child, &parent)?);
+                let children = held.remove(read::field(record, "id")).unwrap_or_default();
+                record["lines"] = Value::Array(children);
             }
             Ok(records)
         })
@@ -2537,6 +2537,29 @@ fn children_of(
         )
         .map_err(fault)?;
     rows_to_value(&rows, "props")
+}
+
+/// The children of many records in one read, so that a long journal is not one question to the server for every entry.
+fn children_of_each(
+    client: &mut impl GenericClient,
+    child: RecordKind,
+    parents: &[&str],
+) -> Result<HashMap<String, Vec<Value>>, StoreError> {
+    let rows = client
+        .query(
+            "SELECT e.from_id, c.props FROM store_edges e
+             JOIN store_records c ON c.id = e.to_id AND c.kind = $1
+             WHERE e.from_id = ANY($2) AND e.label = $3
+             ORDER BY c.seq ASC",
+            &[&child.label, &parents, &child.edge],
+        )
+        .map_err(fault)?;
+    let mut held: HashMap<String, Vec<Value>> = HashMap::new();
+    for (row, props) in rows.iter().zip(rows_to_value(&rows, "props")?) {
+        let parent: String = row.try_get("from_id").map_err(fault)?;
+        held.entry(parent).or_default().push(props);
+    }
+    Ok(held)
 }
 
 fn account_id(

@@ -75,7 +75,7 @@ pub fn close_year(
     // a year is closed once: the reference is the year, so the ledger refuses a second entry, but the refusal is said in
     // words the person can act on rather than as a duplicate reference
     if let Some(already) = Records::new(graph, YEAR_END_CLOSE)
-        .list(scope, 5000)?
+        .every_newest_first(scope)?
         .into_iter()
         .find(|row| field(row, "year") == year)
     {
