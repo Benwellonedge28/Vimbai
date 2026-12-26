@@ -1,5 +1,15 @@
 # Tax exposure thresholding
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Tax risks, each weighed by how likely it is. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The amounts and the four levels | `tax_risk_matches_the_service` |
+
 Pinned source: [rust/crates/calculations/tax_reporting/src/risk.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax_reporting/src/risk.rs). Git blob `a5d1662bf61ff8c3e89993a8dad5bf4d5b0e74da`.
 
 **Observed at the pin.** assess sums unweighted/weighted exposures and uses distinct strict bands for individual versus aggregate; dates supplied.

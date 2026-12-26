@@ -308,7 +308,7 @@ fn consolidation_uses_the_callers_parent_figures() {
 }
 
 #[test]
-fn nci_is_applied_on_top_of_the_ownership_share_a_known_defect() {
+fn the_outside_owners_share_the_whole_profit_of_their_company() {
     let request = ConsolidationRequest::new(
         "P",
         "2026",
@@ -328,19 +328,13 @@ fn nci_is_applied_on_top_of_the_ownership_share_a_known_defect() {
         result.consolidated_revenue["subsidiary_revenues"]["s1"],
         "600.00"
     );
-    // Defect preserved, not fixed: the subsidiary's profit is already scaled by
-    // ownership (200 x 60% = 120) and the NCI percentage is then taken of that, so
-    // the minority is charged 40% of 120 = 48 rather than 40% of 200 = 80. Group
-    // profit attributable to the parent is overstated by 32 on this example. The
-    // basis moves every consolidated figure ever filed, so it needs an explicit
-    // decision rather than a silent port.
-    assert_eq!(result.consolidated_profit["nci_share"], "48.00");
+    // 40% of the whole 200 is theirs. The parent has its own 100 and the other 120. Until 2026-12-26 they were given
+    // 40% of 120.
+    assert_eq!(result.consolidated_profit["nci_share"], "80.00");
     assert_eq!(
         result.consolidated_profit["attributable_to_parent"],
-        "172.00"
+        "220.00"
     );
-    // Equity is not double-applied: subsidiary equity is taken unscaled, so the
-    // minority's share is a true 40% of 2,000. Only the profit line is wrong.
     assert_eq!(
         result.consolidated_balance_sheet["non_controlling_interests"],
         "800.00"
@@ -465,4 +459,25 @@ fn the_shares_of_the_partners_add_up_to_the_profit() {
     assert_eq!(result.total_profit_share, m("100"));
     assert_eq!(result.partner_accounts[0].profit_share, m("33.34"));
     assert_eq!(result.partner_accounts[2].profit_share, m("33.33"));
+}
+
+#[test]
+fn every_company_has_its_own_outside_percentage() {
+    let company = |id: &str, owned, profit, equity| {
+        serde_json::json!({"subsidiary_id": id, "ownership_percentage": owned, "revenue": 0,
+                           "profit": profit, "assets": equity, "liabilities": 0})
+    };
+    let mut body = group(serde_json::json!({}));
+    body["subsidiaries"] =
+        serde_json::json!([company("a", 60, 1000, 5000), company("b", 100, 9000, 7000)]);
+    let answer = consolidate_statement_from_json(&body).expect("consolidated");
+    // an average of 20% would have given the outside owners 2,000 and 2,400
+    let profit = &answer["consolidated_profit"];
+    assert_eq!(profit["nci_share"], "400.00");
+    assert_eq!(profit["attributable_to_parent"], "9700.00");
+    let sheet = &answer["consolidated_balance_sheet"];
+    assert_eq!(sheet["non_controlling_interests"], "2000.00");
+
+    body["subsidiaries"][0]["non_controlling_interests_percentage"] = serde_json::json!(30);
+    assert!(consolidate_statement_from_json(&body).is_err());
 }

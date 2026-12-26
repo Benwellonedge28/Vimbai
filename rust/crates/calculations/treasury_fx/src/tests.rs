@@ -6,6 +6,7 @@ use crate::fx_translation::*;
 use crate::multi_currency::*;
 use std::collections::BTreeMap;
 use vimbai_common::normal::{black_scholes_call, black_scholes_put, erf, norm_cdf, norm_pdf};
+use vimbai_common::Money;
 
 fn currencies() -> Vec<Currency> {
     vec![
@@ -311,54 +312,40 @@ fn translation_adjustment_only_sees_monetary_items() {
     assert_ne!(r.cumulative_translation_adjustment, r.translated_net_assets);
 }
 
-#[test]
-fn fx_hedge_percentage_quirk() {
-    let r = calculate_fx_hedge(&FxExposureRequest {
+fn m(text: &str) -> Money {
+    Money::parse(text).expect("an amount")
+}
+
+fn exposure(hedge_ratio: &str, forward_rate: &str) -> FxExposureRequest {
+    FxExposureRequest {
         company_id: "c1".into(),
         currency: "ZWL".into(),
-        exposure_amount: 1_000_000.0,
-        hedge_ratio: 0.7,
-        forward_rate: 16.0,
-    })
-    .unwrap();
-    assert_eq!(r.hedged_amount, 700_000.0);
-    assert_eq!(r.unhedged_amount, 300_000.0);
-    // reported as a PERCENTAGE, not an amount: 300,000 * 0.5 / 15.5 * 100
-    assert_eq!(r.potential_loss_unhedged, 967_741.94);
-    assert_eq!(r.hedge_cost_estimate, 1_400.0);
-    assert_eq!(r.forward_rate, 16.0);
+        exposure_amount: m("1000000"),
+        hedge_ratio: m(hedge_ratio),
+        spot_rate: m("15.5"),
+        forward_rate: m(forward_rate),
+    }
 }
 
 #[test]
-fn fx_hedge_defaults_forward_to_spot() {
-    let r = calculate_fx_hedge(&FxExposureRequest {
-        company_id: "c1".into(),
-        currency: "ZWL".into(),
-        exposure_amount: 100_000.0,
-        hedge_ratio: 1.0,
-        forward_rate: 0.0,
-    })
-    .unwrap();
-    assert_eq!(r.forward_rate, 15.5);
-    // an unhedged-forward hedge reports no loss at all
-    assert_eq!(r.potential_loss_unhedged, 0.0);
-    assert_eq!(r.unhedged_amount, 0.0);
+fn fx_hedge_reports_the_loss_as_an_amount() {
+    let r = calculate_fx_hedge(&exposure("0.7", "16")).unwrap();
+    assert_eq!(r.hedged_amount, m("700000"));
+    assert_eq!(r.unhedged_amount, m("300000"));
+    // 300,000 * 0.5 / 15.5
+    assert_eq!(r.potential_loss_unhedged.round(2), m("9677.42"));
+    assert_eq!(r.hedge_cost_estimate, m("1400"));
+    assert_eq!(r.forward_rate, m("16"));
 }
 
 #[test]
-fn unsupported_currency_is_a_typed_error() {
-    let err = calculate_fx_hedge(&FxExposureRequest {
-        company_id: "c1".into(),
-        currency: "CHF".into(),
-        exposure_amount: 1.0,
-        hedge_ratio: 1.0,
-        forward_rate: 0.0,
-    })
-    .unwrap_err();
-    assert_eq!(
-        err,
-        FxHedgeError::UnsupportedCurrency { code: "CHF".into() }
-    );
+fn fx_hedge_defaults_forward_to_spot_and_needs_a_spot_rate() {
+    let mut asked = exposure("1", "0");
+    let r = calculate_fx_hedge(&asked).unwrap();
+    assert_eq!(r.forward_rate, m("15.5"));
+    assert_eq!(r.potential_loss_unhedged, m("0"));
+    asked.spot_rate = Money::zero();
+    assert_eq!(calculate_fx_hedge(&asked).unwrap_err(), SpotRateNeeded);
 }
 
 fn hedging_request() -> CurrencyHedgingRequest {
@@ -451,60 +438,25 @@ fn var_comfort_rule_uses_the_hedged_figure() {
 }
 
 #[test]
-fn fixed_table_conversion_subtracts_the_spread() {
-    let r = convert_fixed(
-        &CurrencyConversionRequest {
-            company_id: "c1".into(),
-            amount: 1_000.0,
-            from_currency: "EUR".into(),
-            to_currency: "USD".into(),
-            conversion_date: None,
-        },
-        "2026-11-01T00:00:00Z",
-    );
-    assert_eq!(r.exchange_rate, 1.10);
-    assert_eq!(r.spread, 0.0022);
-    // 1,000 * (1.10 - 0.0022) = 1,097.8, unrounded
-    assert!((r.converted_amount - 1_097.8).abs() < 1e-9);
+fn a_conversion_takes_the_spread_off_the_rate_that_was_sent() {
+    let mut asked = CurrencyConversionRequest {
+        company_id: "c1".into(),
+        amount: m("1000"),
+        from_currency: "EUR".into(),
+        to_currency: "USD".into(),
+        exchange_rate: m("1.10"),
+        conversion_date: None,
+    };
+    let r = convert_less_spread(&asked, "2026-11-01T00:00:00Z").unwrap();
+    assert_eq!(r.spread, m("0.0022"));
+    assert_eq!(r.converted_amount, m("1097.8"));
     assert_eq!(r.converted_at, "2026-11-01T00:00:00Z");
 
-    // USD to EUR is in the table in its own right, at 0.91 rather than the
-    // 0.909090... implied by inverting EUR to USD
-    let reverse = convert_fixed(
-        &CurrencyConversionRequest {
-            amount: 1.0,
-            from_currency: "USD".into(),
-            to_currency: "EUR".into(),
-            ..Default::default()
-        },
-        "",
-    );
-    assert_eq!(reverse.exchange_rate, 0.91);
-
-    // a pair absent in both directions is inverted from the stored one
-    let inverted = convert_fixed(
-        &CurrencyConversionRequest {
-            amount: 1.0,
-            from_currency: "JPY".into(),
-            to_currency: "USD".into(),
-            ..Default::default()
-        },
-        "",
-    );
-    assert!((inverted.exchange_rate - 1.0 / 149.5).abs() < 1e-12);
-
-    // an unknown pair converts at parity less the spread
-    let unknown = convert_fixed(
-        &CurrencyConversionRequest {
-            amount: 100.0,
-            from_currency: "ZWL".into(),
-            to_currency: "KES".into(),
-            ..Default::default()
-        },
-        "",
-    );
-    assert_eq!(unknown.exchange_rate, 1.0);
-    assert!((unknown.converted_amount - 99.8).abs() < 1e-9);
+    asked.exchange_rate = Money::zero();
+    assert!(convert_less_spread(&asked, "").is_err());
+    asked.to_currency = "EUR".into();
+    let same = convert_less_spread(&asked, "").unwrap();
+    assert_eq!(same.converted_amount, m("1000"));
 }
 
 #[test]
@@ -1505,7 +1457,6 @@ fn medium_and_high_ratings() {
 // ------------------------------------------------------- cash management
 
 use crate::cash::*;
-use vimbai_common::Money;
 
 fn amount(text: &str) -> Money {
     Money::parse(text).expect("valid amount")

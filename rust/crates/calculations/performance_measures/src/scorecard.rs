@@ -92,11 +92,9 @@ pub struct ScorecardResult {
 
 /// Score the period.
 ///
-/// Preserved quirks, both visible in reported scores:
-/// * a perspective's score is weighted achievement divided by total weight, then
-///   multiplied by 100 again, so a perspective with one KPI at 80% scores 8,000;
-/// * the overall score is the plain mean of the four perspectives, so a card with
-///   twelve financial KPIs and one learning KPI weights them equally.
+/// An area's score is how far its targets were met, by weight, in per cent. The overall score is the plain mean of the
+/// areas that have targets, so twelve financial targets count as much as one for learning. An area without targets has a
+/// score of 0 and does not count. Until 2026-12-26 every score was 100 times too large.
 pub fn score(request: &ScorecardRequest) -> ScorecardResult {
     let mut buckets: IndexMap<String, (Vec<Value>, Money, Money)> = IndexMap::new();
     for perspective in PERSPECTIVES {
@@ -135,15 +133,14 @@ pub fn score(request: &ScorecardRequest) -> ScorecardResult {
 
     let mut perspectives: IndexMap<String, Value> = IndexMap::new();
     let mut scores: IndexMap<String, Money> = IndexMap::new();
+    let mut scored = Vec::new();
     for perspective in PERSPECTIVES {
         let (kpis, weighted, weight_total) = buckets.get(perspective).cloned().unwrap_or_default();
         let score = if weight_total.is_zero() {
             Money::zero()
         } else {
-            weighted
-                .times(&Money::from_i64(100))
-                .over(&weight_total)
-                .round(1)
+            scored.push(perspective);
+            weighted.over(&weight_total).round(1)
         };
         perspectives.insert(
             perspective.to_string(),
@@ -152,10 +149,11 @@ pub fn score(request: &ScorecardRequest) -> ScorecardResult {
         scores.insert(perspective.to_string(), score);
     }
 
-    let overall = Money::sum(scores.values())
-        .over(&Money::from_i64(4))
-        .round(1);
-    if overall < Money::from_i64(70) {
+    let areas = Money::from_i64(scored.len().max(1) as i64);
+    let overall = Money::sum(scores.values()).over(&areas).round(1);
+    if scored.is_empty() {
+        action_items.push("No targets to score".to_string());
+    } else if overall < Money::from_i64(70) {
         action_items.insert(
             0,
             "Overall performance below 70% - strategic realignment needed".to_string(),

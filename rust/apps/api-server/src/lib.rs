@@ -2450,10 +2450,8 @@ fn multi_currency_convert(payload: &Value) -> Result<Value, String> {
         .conversion_date
         .clone()
         .unwrap_or_else(|| chrono::Utc::now().to_rfc3339());
-    to_value(&treasury_fx::multi_currency::convert_fixed(
-        &request,
-        &converted_at,
-    ))
+    treasury_fx::multi_currency::convert_less_spread(&request, &converted_at)
+        .and_then(|answer| to_value(&answer))
 }
 
 fn multi_currency_hedge(payload: &Value) -> Result<Value, String> {
@@ -2489,34 +2487,20 @@ mod currency_adapters {
     }
 
     #[test]
-    fn a_known_pair_converts_at_its_table_rate_less_the_spread() {
-        let out = calculate(
-            "multi-currency-convert",
-            json!({
-                "company_id": "c-1",
-                "amount": 1000.0,
-                "from_currency": "USD",
-                "to_currency": "EUR"
-            }),
-        );
-        // 0.91 is the table rate, less the flat 0.2 per cent spread.
-        assert_eq!(out["exchange_rate"], json!(0.91));
-        assert_eq!(out["converted_amount"], json!(908.18));
-    }
-
-    #[test]
-    fn an_unknown_pair_converts_at_one_less_the_spread() {
-        let out = calculate(
-            "multi-currency-convert",
-            json!({
-                "company_id": "c-1",
-                "amount": 1000.0,
-                "from_currency": "ZWL",
-                "to_currency": "GBP"
-            }),
-        );
-        assert_eq!(out["exchange_rate"], json!(1.0));
-        assert_eq!(out["converted_amount"], json!(998.0));
+    fn a_conversion_needs_a_rate_and_takes_the_spread_off_it() {
+        let mut asked = json!({
+            "company_id": "c-1",
+            "amount": 1000.0,
+            "from_currency": "USD",
+            "to_currency": "EUR",
+            "exchange_rate": "0.91"
+        });
+        let out = calculate("multi-currency-convert", asked.clone());
+        // 0.91 less the flat 0.2 per cent spread
+        assert_eq!(out["exchange_rate"], json!("0.91"));
+        assert_eq!(out["converted_amount"], json!("908.18"));
+        asked["exchange_rate"] = Value::Null;
+        assert!(calculators()["multi-currency-convert"](&asked).is_err());
     }
 
     #[test]

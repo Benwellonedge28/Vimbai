@@ -1,5 +1,17 @@
 # foreign_exchange.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Conversions and hedges at the rate the caller sends, in exact decimals, and a table of example rates.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A conversion needs `rate`, above zero. Until 2026-12-26 the example table was used | `a_conversion_uses_the_rate_that_was_sent_and_never_guesses_one` |
+| The table says that its rates are examples | `the_table_is_base_usd_and_says_that_it_is_an_example` |
+| A hedge needs `spot_rate`. Its possible loss is an amount; until 2026-12-26 it was 100 times too large | `a_hedge_measures_what_the_uncovered_part_is_exposed_to`, `a_hedge_ratio_above_one_is_refused` |
+
 **Batch 070 implementation handoff reconciliation.** Preserve fixed-table preview behavior; the table is not proof of rate actually executed, bank settlement or an authorized measurement source. See [operation contracts](../../../../../review/BATCH-070-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-070-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST9-101 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun

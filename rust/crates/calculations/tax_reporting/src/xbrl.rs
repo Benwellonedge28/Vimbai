@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use vimbai_common::Money;
 
 /// The concept list, the fact shape and the validation sentence are shared with the statement
 /// filing in `vimbai_reporting::xbrl`; only this envelope is tax-specific.
@@ -10,14 +11,14 @@ pub use vimbai_reporting::xbrl::REQUIRED_CONCEPTS;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FinancialConcept {
     pub concept: String,
-    pub value: f64,
+    pub value: Money,
     pub context_ref: String,
     pub unit_ref: String,
     pub decimals: i32,
 }
 
 impl FinancialConcept {
-    pub fn new(concept: &str, value: f64) -> FinancialConcept {
+    pub fn new(concept: &str, value: Money) -> FinancialConcept {
         FinancialConcept {
             concept: concept.to_string(),
             value,
@@ -103,7 +104,7 @@ pub fn generate(request: &XbrlRequest, generated_at: &str) -> XbrlResult {
         facts.push(vimbai_reporting::xbrl::fact(
             &request.taxonomy,
             &concept.concept,
-            concept.value,
+            &concept.value,
             json!(concept.context_ref),
             json!(concept.unit_ref),
             json!(concept.decimals),

@@ -17,8 +17,7 @@ pub use controls::{
     test as test_controls, Control, DeficiencyLevel, TestingRequest, TestingResult,
 };
 pub use fx::{
-    convert, hedge, rate_of, ConversionRequest, ConversionResult, HedgeRequest, HedgeResult,
-    UnsupportedCurrency, RATES,
+    convert, hedge, ConversionRequest, ConversionResult, HedgeRequest, HedgeResult, RateNeeded,
 };
 pub use inventory::{
     calculate as value_inventory, calculate_from_json as inventory_from_json, PurchaseRecord,

@@ -1,5 +1,16 @@
 # FX exposures and hedge models
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What an amount in another currency can lose, and what covering it costs. The first calculation, `calculate_fx_hedge`, is in exact decimals. The second, `analyze_currency_hedge`, still works in floats.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The possible loss is an amount. Until 2026-12-26 it was 100 times too large | `fx_hedge_reports_the_loss_as_an_amount` |
+| The rate of today has to be sent; without a forward rate there is no loss | `fx_hedge_defaults_forward_to_spot_and_needs_a_spot_rate` |
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/fx_hedging.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/fx_hedging.rs). Git blob `ea6176bfd54c4f609e609d01337ae084e74444be`.
 
 **Observed at the pin.** calculate_fx_hedge uses amount times ratio and fixed .002 charge; analyze_currency_hedge uses fixed conversions and VaR multiplier1.65.

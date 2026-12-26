@@ -3,7 +3,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use vimbai_common::numbers::money;
+use vimbai_common::money::two_places;
+use vimbai_common::Money;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -31,8 +32,8 @@ pub struct TaxRiskItem {
     pub description: String,
     /// `transfer_pricing`, `vat_gap`, `permanent_establishment`, `treaty`, `reporting`.
     pub risk_type: String,
-    pub potential_exposure: f64,
-    pub probability: f64,
+    pub potential_exposure: Money,
+    pub probability: Money,
     pub jurisdiction: String,
     pub mitigation_actions: Vec<String>,
 }
@@ -42,8 +43,8 @@ impl TaxRiskItem {
         risk_id: &str,
         description: &str,
         risk_type: &str,
-        exposure: f64,
-        probability: f64,
+        exposure: Money,
+        probability: Money,
     ) -> TaxRiskItem {
         TaxRiskItem {
             risk_id: risk_id.to_string(),
@@ -66,30 +67,30 @@ impl TaxRiskItem {
         self
     }
 
-    fn weighted(&self) -> f64 {
-        self.potential_exposure * self.probability
+    fn weighted(&self) -> Money {
+        self.potential_exposure.times(&self.probability)
     }
 }
 
 /// Band a weighted exposure. Thresholds are the service's own.
-pub fn overall_level(weighted_exposure: f64) -> RiskLevel {
-    if weighted_exposure > 500_000.0 {
+pub fn overall_level(weighted_exposure: &Money) -> RiskLevel {
+    if *weighted_exposure > Money::from_i64(500_000) {
         RiskLevel::Critical
-    } else if weighted_exposure > 100_000.0 {
+    } else if *weighted_exposure > Money::from_i64(100_000) {
         RiskLevel::High
-    } else if weighted_exposure > 25_000.0 {
+    } else if *weighted_exposure > Money::from_i64(25_000) {
         RiskLevel::Medium
     } else {
         RiskLevel::Low
     }
 }
 
-fn item_level(score: f64) -> RiskLevel {
-    if score > 250_000.0 {
+fn item_level(score: &Money) -> RiskLevel {
+    if *score > Money::from_i64(250_000) {
         RiskLevel::Critical
-    } else if score > 50_000.0 {
+    } else if *score > Money::from_i64(50_000) {
         RiskLevel::High
-    } else if score > 10_000.0 {
+    } else if *score > Money::from_i64(10_000) {
         RiskLevel::Medium
     } else {
         RiskLevel::Low
@@ -101,8 +102,10 @@ pub struct TaxRiskAssessment {
     pub company_id: String,
     pub assessment_date: String,
     pub overall_risk_level: RiskLevel,
-    pub total_exposure: f64,
-    pub weighted_exposure: f64,
+    #[serde(serialize_with = "two_places")]
+    pub total_exposure: Money,
+    #[serde(serialize_with = "two_places")]
+    pub weighted_exposure: Money,
     pub risk_count: usize,
     pub risks: Vec<Value>,
     pub recommendations: Vec<String>,
@@ -121,8 +124,8 @@ pub fn default_recommendations() -> Vec<String> {
 }
 
 pub fn assess(company_id: &str, assessment_date: &str, risks: &[TaxRiskItem]) -> TaxRiskAssessment {
-    let total_exposure: f64 = risks.iter().map(|r| r.potential_exposure).sum();
-    let weighted: f64 = risks.iter().map(TaxRiskItem::weighted).sum();
+    let total_exposure: Money = Money::sum(risks.iter().map(|r| &r.potential_exposure));
+    let weighted: Money = Money::sum(&risks.iter().map(TaxRiskItem::weighted).collect::<Vec<_>>());
 
     let detail = risks
         .iter()
@@ -132,10 +135,10 @@ pub fn assess(company_id: &str, assessment_date: &str, risks: &[TaxRiskItem]) ->
                 "risk_id": risk.risk_id,
                 "description": risk.description,
                 "risk_type": risk.risk_type,
-                "potential_exposure": risk.potential_exposure,
+                "potential_exposure": risk.potential_exposure.to_fixed(2),
                 "probability": risk.probability,
-                "weighted_score": money(score),
-                "level": item_level(score).value(),
+                "weighted_score": score.to_fixed(2),
+                "level": item_level(&score).value(),
                 "jurisdiction": risk.jurisdiction,
                 "mitigation_actions": risk.mitigation_actions,
             })
@@ -145,9 +148,9 @@ pub fn assess(company_id: &str, assessment_date: &str, risks: &[TaxRiskItem]) ->
     TaxRiskAssessment {
         company_id: company_id.to_string(),
         assessment_date: assessment_date.to_string(),
-        overall_risk_level: overall_level(weighted),
-        total_exposure: money(total_exposure),
-        weighted_exposure: money(weighted),
+        overall_risk_level: overall_level(&weighted),
+        total_exposure,
+        weighted_exposure: weighted,
         risk_count: risks.len(),
         risks: detail,
         recommendations: default_recommendations(),

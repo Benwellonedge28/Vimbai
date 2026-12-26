@@ -8,11 +8,10 @@ Changing money from one currency to another, and the cost of protecting an amoun
 
 | Rule | Where it is tested |
 | --- | --- |
-| A conversion uses the fixed table of rates in this file. An unknown currency is refused | `fx_conversion_matches_the_service` |
+| The caller sends the rate. Without one the request is refused; until 2026-12-26 a table of fixed rates was used | `a_conversion_uses_the_rate_that_was_sent_and_never_guesses_one` |
+| A hedge needs `spot_rate`, the rate of today | `a_hedge_without_a_forward_rate_uses_the_spot_rate_and_needs_one` |
 | Long amounts keep every digit | `long_amounts_keep_every_digit` |
-| Known fault, kept until the owner decides: the possible loss is 100 times too large | `hedge_matches_the_service_including_its_scale_error` |
-
-The rates in the table are fixed in the program and are not today's rates. Both points are in the readiness register.
+| The possible loss is an amount. Until 2026-12-26 it was 100 times too large | `a_hedge_reports_the_loss_as_an_amount` |
 
 Pinned source: [rust/crates/calculations/performance_measures/src/fx.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/performance_measures/src/fx.rs). Git blob `312bca9e0d0f4cda64a35d2766563a810533430f`.
 

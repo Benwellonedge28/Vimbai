@@ -3,7 +3,7 @@
 use vimbai_common::Money;
 
 use crate::controls::{test as test_controls, Control, DeficiencyLevel, TestingRequest};
-use crate::fx::{convert, hedge, rate_of, ConversionRequest, HedgeRequest};
+use crate::fx::{convert, hedge, ConversionRequest, HedgeRequest};
 use crate::inventory::{
     calculate as value, PurchaseRecord, SaleRecord, ValuationMethod, ValuationRequest,
 };
@@ -18,7 +18,7 @@ fn m(text: &str) -> Money {
 }
 
 #[test]
-fn scorecard_matches_the_service_including_its_scale_error() {
+fn a_scorecard_scores_every_area_out_of_a_hundred() {
     let request = ScorecardRequest::new(
         "co",
         "2026-Q1",
@@ -31,18 +31,13 @@ fn scorecard_matches_the_service_including_its_scale_error() {
         ],
     );
     let result = score(&request);
-    // perspective scores are percentages multiplied by 100 again
-    assert_eq!(result.financial_score, m("8666.7"));
-    assert_eq!(result.customer_score, m("6000"));
-    assert_eq!(result.internal_score, m("9000"));
-    assert_eq!(result.learning_score, m("10000"));
-    assert_eq!(result.overall_score, m("8416.7"));
+    assert_eq!(result.financial_score, m("86.7"));
+    assert_eq!(result.customer_score, m("60"));
+    assert_eq!(result.internal_score, m("90"));
+    assert_eq!(result.learning_score, m("100"));
+    assert_eq!(result.overall_score, m("84.2"));
     assert_eq!(
         result.action_items[0],
-        "Excellent performance across all perspectives"
-    );
-    assert_eq!(
-        result.action_items[1],
         "NPS: Below target (60%) - review strategy"
     );
     assert_eq!(
@@ -57,7 +52,7 @@ fn scorecard_matches_the_service_including_its_scale_error() {
 }
 
 #[test]
-fn an_empty_perspective_scores_zero_and_a_low_overall_warns() {
+fn a_low_score_warns_and_an_area_without_targets_does_not_count() {
     let request = ScorecardRequest::new(
         "co",
         "2026-Q2",
@@ -65,14 +60,10 @@ fn an_empty_perspective_scores_zero_and_a_low_overall_warns() {
     );
     let result = score(&request);
     assert_eq!(result.customer_score, m("0"));
-    assert_eq!(result.overall_score, m("500"));
-    // Preserved quirk: because a perspective score is a percentage multiplied by
-    // 100 again, the 90-point "excellent" threshold is cleared by a card whose only
-    // KPI reaches 20% of target, and the 70-point warning can never fire. Wording
-    // kept so dashboards do not move; the scale is what needs deciding.
+    assert_eq!(result.overall_score, m("20"));
     assert_eq!(
         result.action_items[0],
-        "Excellent performance across all perspectives"
+        "Overall performance below 70% - strategic realignment needed"
     );
     assert_eq!(
         result.action_items[1],
@@ -262,25 +253,27 @@ fn realizable_values_match_the_service() {
 }
 
 #[test]
-fn fx_conversion_matches_the_service() {
-    let request = ConversionRequest::new("USD", "ZAR", m("1000")).on("2026-03-01");
-    let result = convert(&request, "2026-11-03").expect("known currencies");
+fn a_conversion_uses_the_rate_that_was_sent_and_never_guesses_one() {
+    let asked = |to: &str, rate| ConversionRequest::new("USD", to, m("1000"), m(rate));
+    let result = convert(&asked("ZAR", "18.5").on("2026-03-01"), "2026-11-03").expect("a rate");
     assert_eq!(result.rate, m("18.5"));
     assert_eq!(result.converted_amount, m("18500"));
     assert_eq!(result.rate_date, "2026-03-01");
     // an empty date falls back to the caller's date
-    let undated =
-        convert(&ConversionRequest::new("USD", "EUR", m("10")), "2026-11-03").expect("known");
+    let undated = convert(&asked("EUR", "0.92"), "2026-11-03").expect("a rate");
     assert_eq!(undated.rate_date, "2026-11-03");
-    assert_eq!(undated.converted_amount, m("9.2"));
-    assert_eq!(rate_of("ZZZ"), None);
-    assert!(convert(&ConversionRequest::new("USD", "ZZZ", m("1")), "2026-11-03").is_err());
+    for bad in ["0", "-1"] {
+        assert!(convert(&asked("EUR", bad), "2026-11-03").is_err());
+    }
+    // a currency is worth one of itself, whatever was sent
+    let same = convert(&asked("USD", "0"), "2026-11-03").expect("the same currency");
+    assert_eq!(same.converted_amount, m("1000"));
 }
 
 #[test]
-fn hedge_matches_the_service_including_its_scale_error() {
-    let request = HedgeRequest::new("co", "EUR", m("400000"), m("0.75")).at_forward(m("0.95"));
-    let result = hedge(&request).expect("known currency");
+fn a_hedge_reports_the_loss_as_an_amount() {
+    let request = HedgeRequest::new("co", "EUR", m("400000"), m("0.75"), m("0.92"));
+    let result = hedge(&request.at_forward(m("0.95"))).expect("a rate");
     assert_eq!(result.hedged_amount, m("300000"));
     assert_eq!(result.unhedged_amount, m("100000"));
     assert_eq!(
@@ -288,17 +281,17 @@ fn hedge_matches_the_service_including_its_scale_error() {
         m("600"),
         "0.2% of the hedged part"
     );
-    // a 3.26% move on 100,000 unhedged reports 326,086.96, not 3,260.87
-    assert_eq!(result.potential_loss_unhedged.round(2), m("326086.96"));
+    // a 3.26% move on 100,000
+    assert_eq!(result.potential_loss_unhedged.round(2), m("3260.87"));
 }
 
 #[test]
-fn hedging_without_a_forward_rate_uses_the_spot_rate() {
-    let request = HedgeRequest::new("co", "GBP", m("100000"), m("1"));
-    let result = hedge(&request).expect("known currency");
+fn a_hedge_without_a_forward_rate_uses_the_spot_rate_and_needs_one() {
+    let asked = |spot| HedgeRequest::new("co", "GBP", m("100000"), m("1"), m(spot));
+    let result = hedge(&asked("0.79")).expect("a rate");
     assert_eq!(result.forward_rate, m("0.79"));
     assert_eq!(result.potential_loss_unhedged, m("0"));
-    assert!(hedge(&HedgeRequest::new("co", "ZZZ", m("1"), m("0.5"))).is_err());
+    assert!(hedge(&asked("0")).is_err());
 }
 
 #[test]
@@ -341,7 +334,10 @@ fn long_amounts_keep_every_digit() {
     let sold = net_realizable_value(m(long), m("0"), m("0.005"));
     let answer = serde_json::to_value(sold).expect("an answer");
     assert_eq!(answer["net_realizable_value"], "123456789012345678901.225");
-    let changed = convert(&ConversionRequest::new("USD", "ZAR", m(long)), "2026-11-03");
+    let changed = convert(
+        &ConversionRequest::new("USD", "ZAR", m(long), m("18.5")),
+        "2026-11-03",
+    );
     let changed = serde_json::to_value(changed.expect("known")).expect("an answer");
     // 123,456,789,012,345,678,901.23 at 18.5 ends in .755, a tie, which goes to the even cent
     assert_eq!(changed["converted_amount"], "2283950596728395059672.76");

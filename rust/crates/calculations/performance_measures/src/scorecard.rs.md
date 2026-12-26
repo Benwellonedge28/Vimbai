@@ -8,8 +8,9 @@ Marks for how well targets were met, in four areas. Exact decimals; scores and p
 
 | Rule | Where it is tested |
 | --- | --- |
-| Meeting a target counts 100% at most, and each target counts by its weight | `scorecard_matches_the_service_including_its_scale_error` |
-| Known fault, kept until the owner decides: scores are 100 times too large, so the warning below 70 almost never appears | `an_empty_perspective_scores_zero_and_a_low_overall_warns` |
+| Meeting a target counts 100% at most, and each target counts by its weight | `a_scorecard_scores_every_area_out_of_a_hundred` |
+| A score below 70 warns. Until 2026-12-26 scores were 100 times too large, so it almost never did | `a_low_score_warns_and_an_area_without_targets_does_not_count` |
+| The overall score is the mean of the areas that have targets | `a_low_score_warns_and_an_area_without_targets_does_not_count` |
 
 Pinned source: [rust/crates/calculations/performance_measures/src/scorecard.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/performance_measures/src/scorecard.rs). Git blob `1a83ac6e95fa8fc4e3ff82cc07ee6b0dd9cf5d07`.
 

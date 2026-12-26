@@ -1,50 +1,35 @@
-//! Foreign exchange: the conversion table and a simple hedge calculation.
+//! Foreign exchange: a conversion, and a simple hedge calculation.
 //!
-//! The rate table is the service's own, held as units per US dollar. It is
-//! deliberately a constant rather than a fetched rate: converting a ledger figure
-//! must reproduce the number that was posted, not today's market.
+//! The rate comes from the caller. There was a table of fixed rates here until 2026-12-26; a rate nobody sent is an error
+//! now, and is never guessed.
 
 use serde::Serialize;
 
 use vimbai_common::money::two_places;
 use vimbai_common::Money;
 
-/// Units of each currency per one US dollar.
-pub const RATES: [(&str, &str); 11] = [
-    ("USD", "1"),
-    ("EUR", "0.92"),
-    ("GBP", "0.79"),
-    ("ZWL", "15.5"),
-    ("ZAR", "18.5"),
-    ("BWP", "13.6"),
-    ("KES", "152"),
-    ("NGN", "1600.00"),
-    ("GHS", "15.2"),
-    ("CNY", "7.25"),
-    ("JPY", "149.5"),
-];
-
-pub fn rate_of(currency: &str) -> Option<Money> {
-    RATES
-        .iter()
-        .find(|(code, _)| *code == currency)
-        .and_then(|(_, rate)| Money::parse(rate).ok())
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub struct ConversionRequest {
     pub from_currency: String,
     pub to_currency: String,
     pub amount: Money,
+    /// How much of the second currency one unit of the first is worth. Zero when it was not sent.
+    pub rate: Money,
     pub rate_date: String,
 }
 
 impl ConversionRequest {
-    pub fn new(from_currency: &str, to_currency: &str, amount: Money) -> ConversionRequest {
+    pub fn new(
+        from_currency: &str,
+        to_currency: &str,
+        amount: Money,
+        rate: Money,
+    ) -> ConversionRequest {
         ConversionRequest {
             from_currency: from_currency.to_string(),
             to_currency: to_currency.to_string(),
             amount,
+            rate,
             rate_date: String::new(),
         }
     }
@@ -67,27 +52,36 @@ pub struct ConversionResult {
     pub rate_date: String,
 }
 
+/// A rate that was not sent, or that is not above zero.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UnsupportedCurrency(pub String);
+pub struct RateNeeded(pub &'static str);
 
-impl std::fmt::Display for UnsupportedCurrency {
+impl std::fmt::Display for RateNeeded {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Unsupported currency: {}", self.0)
+        write!(f, "{} is needed and must be above zero", self.0)
     }
 }
 
-impl std::error::Error for UnsupportedCurrency {}
+impl std::error::Error for RateNeeded {}
 
-/// Convert through the table. Both currencies must be known, as before; the
-/// caller turns the error into a 400.
+fn above_zero<'a>(rate: &'a Money, name: &'static str) -> Result<&'a Money, RateNeeded> {
+    if rate.is_zero() || rate.is_negative() {
+        return Err(RateNeeded(name));
+    }
+    Ok(rate)
+}
+
+/// Convert at the rate that was sent. A currency is always worth one of itself.
 pub fn convert(
     request: &ConversionRequest,
     rate_date: &str,
-) -> Result<ConversionResult, UnsupportedCurrency> {
-    let from = rate_of(&request.from_currency)
-        .ok_or_else(|| UnsupportedCurrency(request.from_currency.clone()))?;
-    let to = rate_of(&request.to_currency)
-        .ok_or_else(|| UnsupportedCurrency(request.to_currency.clone()))?;
+) -> Result<ConversionResult, RateNeeded> {
+    let one = Money::from_i64(1);
+    let rate = if request.from_currency == request.to_currency {
+        &one
+    } else {
+        above_zero(&request.rate, "rate")?
+    };
     let date = if request.rate_date.is_empty() {
         rate_date.to_string()
     } else {
@@ -97,8 +91,8 @@ pub fn convert(
         from_currency: request.from_currency.clone(),
         to_currency: request.to_currency.clone(),
         amount: request.amount.clone(),
-        rate: to.over(&from).round(6),
-        converted_amount: request.amount.times(&to).over(&from),
+        rate: rate.clone(),
+        converted_amount: request.amount.times(rate),
         rate_date: date,
     })
 }
@@ -109,6 +103,9 @@ pub struct HedgeRequest {
     pub currency: String,
     pub exposure_amount: Money,
     pub hedge_ratio: Money,
+    /// The rate of today, in the same units as the forward rate.
+    pub spot_rate: Money,
+    /// The agreed rate. Zero when there is none, which means the spot rate.
     pub forward_rate: Money,
 }
 
@@ -118,12 +115,14 @@ impl HedgeRequest {
         currency: &str,
         exposure_amount: Money,
         hedge_ratio: Money,
+        spot_rate: Money,
     ) -> HedgeRequest {
         HedgeRequest {
             company_id: company_id.to_string(),
             currency: currency.to_string(),
             exposure_amount,
             hedge_ratio,
+            spot_rate,
             forward_rate: Money::zero(),
         }
     }
@@ -145,6 +144,7 @@ pub struct HedgeResult {
     #[serde(serialize_with = "two_places")]
     pub unhedged_amount: Money,
     pub hedge_ratio: Money,
+    pub spot_rate: Money,
     pub forward_rate: Money,
     #[serde(serialize_with = "two_places")]
     pub potential_loss_unhedged: Money,
@@ -154,15 +154,11 @@ pub struct HedgeResult {
 
 /// Hedge a currency exposure.
 ///
-/// Preserved quirk, and a real scale error: the rate gap is converted to a
-/// percentage and then multiplied by the unhedged amount, which multiplies the
-/// figure by 100. A 3.26% move on 100,000 unhedged reports 326,086.96 instead of
-/// 3,260.87. Kept because hedging reports were built on it; callers should read
-/// it as a relative measure until it is corrected deliberately. The 0.2% hedge
-/// cost is the service's standing assumption, not a quoted price.
-pub fn hedge(request: &HedgeRequest) -> Result<HedgeResult, UnsupportedCurrency> {
-    let spot =
-        rate_of(&request.currency).ok_or_else(|| UnsupportedCurrency(request.currency.clone()))?;
+/// The possible loss is the uncovered part times how far the forward rate is from the spot rate, as a part of the spot
+/// rate: 3.26% of 100,000 is 3,260.87. Until 2026-12-26 it was 100 times that. The 0.2% hedge cost is the service's
+/// standing assumption, not a quoted price.
+pub fn hedge(request: &HedgeRequest) -> Result<HedgeResult, RateNeeded> {
+    let spot = above_zero(&request.spot_rate, "spot_rate")?;
     let hedged = request.exposure_amount.times(&request.hedge_ratio);
     let unhedged = request.exposure_amount.minus(&hedged);
     let forward = if request.forward_rate.is_zero() {
@@ -170,10 +166,7 @@ pub fn hedge(request: &HedgeRequest) -> Result<HedgeResult, UnsupportedCurrency>
     } else {
         request.forward_rate.clone()
     };
-    let potential_loss = unhedged
-        .times(&forward.minus(&spot).abs())
-        .times(&Money::from_i64(100))
-        .over(&spot);
+    let potential_loss = unhedged.times(&forward.minus(spot).abs()).over(spot);
     let hedge_cost = hedged
         .times(&Money::from_i64(2))
         .over(&Money::from_i64(1000));
@@ -185,6 +178,7 @@ pub fn hedge(request: &HedgeRequest) -> Result<HedgeResult, UnsupportedCurrency>
         hedged_amount: hedged,
         unhedged_amount: unhedged,
         hedge_ratio: request.hedge_ratio.clone(),
+        spot_rate: spot.round(6),
         forward_rate: forward.round(6),
         potential_loss_unhedged: potential_loss,
         hedge_cost_estimate: hedge_cost,

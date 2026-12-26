@@ -33,9 +33,9 @@ pub use derivatives::{
     SwapValuationResult,
 };
 pub use fx_hedging::{
-    analyze_currency_hedge, calculate_fx_hedge, spot_to_usd, CurrencyHedgingRequest,
-    CurrencyHedgingResult, ExposureAnalysis, FxExposure, FxExposureRequest, FxHedgeError,
-    FxHedgeResult, HedgeRecommendation, PortfolioMetrics,
+    analyze_currency_hedge, calculate_fx_hedge, CurrencyHedgingRequest, CurrencyHedgingResult,
+    ExposureAnalysis, FxExposure, FxExposureRequest, FxHedgeResult, HedgeRecommendation,
+    PortfolioMetrics, SpotRateNeeded,
 };
 pub use fx_rates::{
     round_half_even, round_half_up, triangulate, validate_multi_currency_transaction, Conversion,
@@ -61,7 +61,7 @@ pub use liquidity::{
     StressTest,
 };
 pub use multi_currency::{
-    convert_fixed, create_hedge, fixed_pair_rate, process_transaction, CurrencyConversionRequest,
+    convert_less_spread, create_hedge, process_transaction, CurrencyConversionRequest,
     CurrencyConversionResponse, HedgeRequest, HedgeResponse, TransactionRequest,
     TransactionResponse,
 };

@@ -1,97 +1,85 @@
 //! FX exposure hedging analytics: simple exposure cover, portfolio hedge
-//! assessment, and the multi-currency service's fixed-table conversions.
+//! assessment.
 use serde::{Deserialize, Serialize};
+use vimbai_common::money::two_places;
+use vimbai_common::Money;
 
 use crate::fx_rates::round_half_even;
 
-/// Units of local currency per USD, as hard-coded in the FX services.
-pub fn spot_to_usd(code: &str) -> Option<f64> {
-    let rate = match code {
-        "USD" => 1.0,
-        "EUR" => 0.92,
-        "GBP" => 0.79,
-        "ZWL" => 15.5,
-        "ZAR" => 18.5,
-        "BWP" => 13.6,
-        "KES" => 152.0,
-        "NGN" => 1600.0,
-        "GHS" => 15.2,
-        "CNY" => 7.25,
-        "JPY" => 149.5,
-        _ => return None,
-    };
-    Some(rate)
-}
-
+/// Every figure is a number or a text; one that is not sent is zero.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct FxExposureRequest {
     pub company_id: String,
     pub currency: String,
-    pub exposure_amount: f64,
-    pub hedge_ratio: f64,
-    pub forward_rate: f64,
+    pub exposure_amount: Money,
+    pub hedge_ratio: Money,
+    /// The rate of today. It has to be sent.
+    pub spot_rate: Money,
+    pub forward_rate: Money,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct FxHedgeResult {
     pub company_id: String,
     pub currency: String,
-    pub exposure_amount: f64,
-    pub hedged_amount: f64,
-    pub unhedged_amount: f64,
-    pub hedge_ratio: f64,
-    pub forward_rate: f64,
-    pub potential_loss_unhedged: f64,
-    pub hedge_cost_estimate: f64,
+    #[serde(serialize_with = "two_places")]
+    pub exposure_amount: Money,
+    #[serde(serialize_with = "two_places")]
+    pub hedged_amount: Money,
+    #[serde(serialize_with = "two_places")]
+    pub unhedged_amount: Money,
+    pub hedge_ratio: Money,
+    pub forward_rate: Money,
+    #[serde(serialize_with = "two_places")]
+    pub potential_loss_unhedged: Money,
+    #[serde(serialize_with = "two_places")]
+    pub hedge_cost_estimate: Money,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum FxHedgeError {
-    UnsupportedCurrency { code: String },
-}
+/// The one way this can fail: the spot rate was not sent, or is not above zero.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpotRateNeeded;
 
-impl std::fmt::Display for FxHedgeError {
+impl std::fmt::Display for SpotRateNeeded {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            FxHedgeError::UnsupportedCurrency { code } => write!(f, "Unsupported currency {code}"),
-        }
+        f.write_str("spot_rate is needed and must be above zero")
     }
 }
 
-impl std::error::Error for FxHedgeError {}
+impl std::error::Error for SpotRateNeeded {}
 
 /// `/hedge` on the FX service.
 ///
-/// PYTHON QUIRKS, both preserved:
-/// - a forward rate of zero (the default) is replaced by the SPOT rate, so
-///   an unhedged forward reports a zero loss rather than an error;
-/// - `potential_loss_unhedged` is a PERCENTAGE of the spot rate, not a
-///   currency amount, even though its name and neighbours are amounts;
+/// - without a forward rate the spot rate is used, so the possible loss is zero;
+/// - the possible loss is an amount. Until 2026-12-26 it was 100 times too large;
 /// - the hedge cost is a flat 0.2% of the hedged amount.
-pub fn calculate_fx_hedge(req: &FxExposureRequest) -> Result<FxHedgeResult, FxHedgeError> {
-    let spot = spot_to_usd(&req.currency).ok_or_else(|| FxHedgeError::UnsupportedCurrency {
-        code: req.currency.clone(),
-    })?;
-    let hedged = req.exposure_amount * req.hedge_ratio;
-    let unhedged = req.exposure_amount - hedged;
-    let fwd_rate = if req.forward_rate != 0.0 {
-        req.forward_rate
-    } else {
+pub fn calculate_fx_hedge(req: &FxExposureRequest) -> Result<FxHedgeResult, SpotRateNeeded> {
+    let spot = &req.spot_rate;
+    if spot.is_zero() || spot.is_negative() {
+        return Err(SpotRateNeeded);
+    }
+    let hedged = req.exposure_amount.times(&req.hedge_ratio);
+    let unhedged = req.exposure_amount.minus(&hedged);
+    let forward = if req.forward_rate.is_zero() {
         spot
+    } else {
+        &req.forward_rate
     };
-    let potential_loss = unhedged * (fwd_rate - spot).abs() / spot * 100.0;
-    let hedge_cost = hedged * 0.002;
-
+    let loss = unhedged.times(&forward.minus(spot).abs()).over(spot);
+    let cost = hedged
+        .times(&Money::from_i64(2))
+        .over(&Money::from_i64(1000));
     Ok(FxHedgeResult {
         company_id: req.company_id.clone(),
         currency: req.currency.clone(),
-        exposure_amount: round_half_even(req.exposure_amount, 2),
-        hedged_amount: round_half_even(hedged, 2),
-        unhedged_amount: round_half_even(unhedged, 2),
-        hedge_ratio: req.hedge_ratio,
-        forward_rate: round_half_even(fwd_rate, 6),
-        potential_loss_unhedged: round_half_even(potential_loss, 2),
-        hedge_cost_estimate: round_half_even(hedge_cost, 2),
+        exposure_amount: req.exposure_amount.clone(),
+        hedged_amount: hedged,
+        unhedged_amount: unhedged,
+        hedge_ratio: req.hedge_ratio.clone(),
+        forward_rate: forward.clone(),
+        potential_loss_unhedged: loss,
+        hedge_cost_estimate: cost,
     })
 }
 

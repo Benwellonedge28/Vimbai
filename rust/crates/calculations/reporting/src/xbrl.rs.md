@@ -1,5 +1,18 @@
 # XBRL fact envelope
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The figures of a filing in the XBRL form, for the statements and for tax. The values are exact decimals, written as text.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A value keeps every digit, and one that cannot be read is refused. Before 2026-12-26 a value sent as text was filed as 0 | `a_value_sent_as_text_is_filed_whole_and_an_unreadable_one_is_refused` |
+| Five figures have to be there; a missing one is named | `missing_concepts_are_listed_in_the_required_order` |
+
+A value that was not sent at all is still filed as 0.00. That has no test.
+
 Pinned source: [rust/crates/calculations/reporting/src/xbrl.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/reporting/src/xbrl.rs). Git blob `999902d9ac57aa4c7c71e5481e79cda48c35aea4`.
 
 **Observed at the pin.** generate makes fact list and filing metadata; missing_concepts checks five names only, not balance, signs, duplicates or taxonomy reference; caller supplies stamps.

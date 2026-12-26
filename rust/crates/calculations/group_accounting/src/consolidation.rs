@@ -4,9 +4,10 @@
 //! `missing_figures` names the company and the figure. Groups of lines that no company sent at all (the cash flow, the
 //! split into long and short term) are left out.
 //!
-//! Two methods are kept as they were, because changing them moves reported figures and is a decision for the owner:
-//! revenue and profit of a subsidiary count in proportion to ownership while its assets and liabilities count in full,
-//! and the outside owners' share is the plain average of their percentages, taken of the added-up profit and equity.
+//! The outside owners of a company have their percentage of its whole profit and equity. The parent has the rest.
+//!
+//! One method is kept as it was: the revenue of a company counts in proportion to ownership, while its assets and
+//! liabilities count in full.
 
 use std::collections::BTreeMap;
 
@@ -321,14 +322,10 @@ pub fn consolidate(request: &ConsolidationRequest) -> ConsolidationResult {
     let intercompany_sales = Money::sum(sales);
     let goodwill = Money::sum(request.subsidiaries.iter().map(|one| &one.goodwill));
 
-    // the average percentage of the outside owners is one division, made last so that nothing is lost to it
-    let percentages = request
-        .subsidiaries
-        .iter()
-        .map(|one| &one.non_controlling_interests_percentage);
-    let percentages = Money::sum(percentages);
-    let companies = Money::from_i64(request.subsidiaries.len().max(1) as i64);
-    let outside_share = |amount: &Money| share_of(amount, &percentages).over(&companies);
+    // each company's outside owners have their own percentage of that company's whole amount
+    let outside = |amount: Money, one: &SubsidiaryFinancials| {
+        share_of(&amount, &one.non_controlling_interests_percentage)
+    };
 
     let parent_revenue = totals.parent("revenue");
     let revenues = totals.each("revenue", weighted("revenue"));
@@ -339,12 +336,13 @@ pub fn consolidate(request: &ConsolidationRequest) -> ConsolidationResult {
 
     let parent_profit = totals.parent("profit");
     let profits = totals.each("profit", weighted("profit"));
-    let nci_profit = added(&profits).map(|others| outside_share(&others));
-    let attributable = parent_profit
-        .as_ref()
-        .zip(added(&profits))
+    let nci_profit = added(&totals.each("profit", |one| {
+        Some(outside(one.figures.get("profit")?.clone(), one))
+    }));
+    let attributable = totals
+        .whole_group("profit")
         .zip(nci_profit.as_ref())
-        .map(|((parent, others), nci)| parent.plus(&others).minus(nci));
+        .map(|(whole, nci)| whole.minus(nci));
 
     let assets = totals.whole_group("assets");
     let liabilities = totals.whole_group("liabilities");
@@ -352,8 +350,7 @@ pub fn consolidate(request: &ConsolidationRequest) -> ConsolidationResult {
         .as_ref()
         .zip(liabilities.as_ref())
         .map(|(assets, liabilities)| assets.minus(liabilities));
-    let nci_equity = added(&totals.each("equity", SubsidiaryFinancials::equity))
-        .map(|others| outside_share(&others));
+    let nci_equity = added(&totals.each("equity", |one| Some(outside(one.equity()?, one))));
     let parent_equity = equity
         .as_ref()
         .zip(nci_equity.as_ref())
@@ -513,6 +510,12 @@ impl StatementInput {
             };
             check_percentage("ownership_percentage", owned)?;
             check_percentage("non_controlling_interests_percentage", &outside)?;
+            if owned.plus(&outside) != Money::from_i64(100) {
+                return Err(format!(
+                    "the ownership percentages of {} do not add up to 100",
+                    one.subsidiary_id
+                ));
+            }
             let name = if one.subsidiary_name.is_empty() {
                 &one.name
             } else {

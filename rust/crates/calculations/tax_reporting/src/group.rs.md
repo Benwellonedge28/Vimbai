@@ -1,5 +1,16 @@
 # Group tax figures
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Tax of a group of companies, where the loss of one lowers the tax of another. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Income, tax and what joining together saves | `group_tax_matches_the_service_and_offsets_losses` |
+| No saving is shown until tax has been paid | `a_group_that_has_paid_nothing_reports_no_saving` |
+
 Pinned source: [rust/crates/calculations/tax_reporting/src/group.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax_reporting/src/group.rs). Git blob `f41bde113ba8fb8edd45edd74d3f1a809b783dce`.
 
 **Observed at the pin.** consolidate sums subsidiary income and tax paid, subtracts eliminations; consolidated base and modeled savings are floored.

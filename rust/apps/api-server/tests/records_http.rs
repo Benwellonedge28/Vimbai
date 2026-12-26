@@ -2663,7 +2663,7 @@ async fn the_fx_table_and_a_conversion_answer_over_http() {
         graph,
         "POST",
         "/records/foreign-exchange/convert",
-        Some(json!({"from_currency": "USD", "to_currency": "ZWL", "amount": "10"})),
+        Some(json!({"from_currency": "USD", "to_currency": "ZWL", "amount": "10", "rate": "15.5"})),
     )
     .await;
     assert_eq!(status, StatusCode::OK);

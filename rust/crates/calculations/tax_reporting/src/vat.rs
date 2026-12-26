@@ -2,31 +2,32 @@
 
 use serde::{Deserialize, Serialize};
 
-use vimbai_common::numbers::money;
+use vimbai_common::money::two_places;
+use vimbai_common::Money;
 
-/// Standard rate used when a transaction does not state one.
-pub const VAT_STANDARD_RATE: f64 = 0.15;
+/// Standard rate used when a transaction does not state one, in hundredths.
+pub const VAT_STANDARD_RATE: i64 = 15;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct VatTransaction {
     pub description: String,
-    pub amount: f64,
-    pub vat_rate: f64,
+    pub amount: Money,
+    pub vat_rate: Money,
     /// `standard`, `zero_rated`, `exempt`.
     pub transaction_type: String,
 }
 
 impl VatTransaction {
-    pub fn new(description: &str, amount: f64, transaction_type: &str) -> VatTransaction {
+    pub fn new(description: &str, amount: Money, transaction_type: &str) -> VatTransaction {
         VatTransaction {
             description: description.to_string(),
             amount,
-            vat_rate: VAT_STANDARD_RATE,
+            vat_rate: Money::from_i64(VAT_STANDARD_RATE).over(&Money::from_i64(100)),
             transaction_type: transaction_type.to_string(),
         }
     }
 
-    pub fn with_rate(mut self, rate: f64) -> VatTransaction {
+    pub fn with_rate(mut self, rate: Money) -> VatTransaction {
         self.vat_rate = rate;
         self
     }
@@ -65,15 +66,24 @@ impl VatReturnRequest {
 pub struct VatReturn {
     pub company_id: String,
     pub tax_period: String,
-    pub total_output_vat: f64,
-    pub total_input_vat: f64,
-    pub net_vat_payable: f64,
-    pub net_vat_refundable: f64,
-    pub standard_rated_sales: f64,
-    pub zero_rated_sales: f64,
-    pub exempt_sales: f64,
-    pub standard_rated_purchases: f64,
-    pub vat_due_to_authority: f64,
+    #[serde(serialize_with = "two_places")]
+    pub total_output_vat: Money,
+    #[serde(serialize_with = "two_places")]
+    pub total_input_vat: Money,
+    #[serde(serialize_with = "two_places")]
+    pub net_vat_payable: Money,
+    #[serde(serialize_with = "two_places")]
+    pub net_vat_refundable: Money,
+    #[serde(serialize_with = "two_places")]
+    pub standard_rated_sales: Money,
+    #[serde(serialize_with = "two_places")]
+    pub zero_rated_sales: Money,
+    #[serde(serialize_with = "two_places")]
+    pub exempt_sales: Money,
+    #[serde(serialize_with = "two_places")]
+    pub standard_rated_purchases: Money,
+    #[serde(serialize_with = "two_places")]
+    pub vat_due_to_authority: Money,
 }
 
 /// Prepare a return.
@@ -83,41 +93,31 @@ pub struct VatReturn {
 /// service did this and the ZIMRA return it mirrors relies on the caller
 /// setting the rate; the classification only drives the sales analysis.
 pub fn prepare(request: &VatReturnRequest) -> VatReturn {
-    let mut total_output_vat = 0.0;
-    let mut total_input_vat = 0.0;
-    let mut standard_sales = 0.0;
-    let mut zero_sales = 0.0;
-    let mut exempt_sales = 0.0;
-    let mut standard_purchases = 0.0;
+    // the amounts of one type, or of whatever is neither of two types
+    let of = |lines: &[VatTransaction], wanted: fn(&str) -> bool| {
+        let lines = lines.iter().filter(|line| wanted(&line.transaction_type));
+        Money::sum(lines.map(|line| &line.amount))
+    };
+    let tax = |lines: &[VatTransaction]| {
+        let taxes = lines.iter().map(|line| line.amount.times(&line.vat_rate));
+        Money::sum(&taxes.collect::<Vec<_>>())
+    };
+    let (sales, purchases) = (&request.output_transactions, &request.input_transactions);
+    let total_output_vat = tax(sales);
+    let total_input_vat = tax(purchases);
+    let net = total_output_vat.minus(&total_input_vat);
 
-    for transaction in &request.output_transactions {
-        total_output_vat += transaction.amount * transaction.vat_rate;
-        match transaction.transaction_type.as_str() {
-            "standard" => standard_sales += transaction.amount,
-            "zero_rated" => zero_sales += transaction.amount,
-            _ => exempt_sales += transaction.amount,
-        }
-    }
-    for transaction in &request.input_transactions {
-        total_input_vat += transaction.amount * transaction.vat_rate;
-        if transaction.transaction_type == "standard" {
-            standard_purchases += transaction.amount;
-        }
-    }
-
-    let net = total_output_vat - total_input_vat;
-    let payable = net.max(0.0);
     VatReturn {
         company_id: request.company_id.clone(),
         tax_period: request.tax_period.clone(),
-        total_output_vat: money(total_output_vat),
-        total_input_vat: money(total_input_vat),
-        net_vat_payable: money(payable),
-        net_vat_refundable: money((-net).max(0.0)),
-        standard_rated_sales: money(standard_sales),
-        zero_rated_sales: money(zero_sales),
-        exempt_sales: money(exempt_sales),
-        standard_rated_purchases: money(standard_purchases),
-        vat_due_to_authority: money(payable),
+        total_output_vat,
+        total_input_vat,
+        net_vat_payable: net.max_zero(),
+        net_vat_refundable: net.negate().max_zero(),
+        standard_rated_sales: of(sales, |kind| kind == "standard"),
+        zero_rated_sales: of(sales, |kind| kind == "zero_rated"),
+        exempt_sales: of(sales, |kind| kind != "standard" && kind != "zero_rated"),
+        standard_rated_purchases: of(purchases, |kind| kind == "standard"),
+        vat_due_to_authority: net.max_zero(),
     }
 }

@@ -1,72 +1,62 @@
-//! The multi-currency service: a fixed rate table, a USD-only functional
-//! currency, and placeholder hedge terms.
+//! The multi-currency service: a conversion less a spread, a USD-only functional currency, and placeholder hedge terms.
 use serde::{Deserialize, Serialize};
+use vimbai_common::money::every_place;
+use vimbai_common::Money;
 
 use crate::fx_rates::round_half_even;
 
-/// The hard-coded table from the source, keyed as concatenated pairs.
-pub fn fixed_pair_rate(pair: &str) -> Option<f64> {
-    let rate = match pair {
-        "EURUSD" => 1.10,
-        "GBPEUR" => 1.17,
-        "USDJPY" => 149.5,
-        "USDEUR" => 0.91,
-        _ => return None,
-    };
-    Some(rate)
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default)]
 pub struct CurrencyConversionRequest {
     pub company_id: String,
-    pub amount: f64,
+    pub amount: Money,
     pub from_currency: String,
     pub to_currency: String,
+    /// How much of the second currency one unit of the first is worth. It has to be sent.
+    pub exchange_rate: Money,
     pub conversion_date: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct CurrencyConversionResponse {
     pub company_id: String,
-    pub original_amount: f64,
+    #[serde(serialize_with = "every_place")]
+    pub original_amount: Money,
     pub original_currency: String,
-    pub converted_amount: f64,
+    #[serde(serialize_with = "every_place")]
+    pub converted_amount: Money,
     pub target_currency: String,
-    pub exchange_rate: f64,
-    pub spread: f64,
+    pub exchange_rate: Money,
+    pub spread: Money,
     pub converted_at: String,
 }
 
-/// `/convert`.
+/// `/convert`, at the rate that was sent less a spread of 0.2% of it. The amount keeps every decimal place it gets.
 ///
-/// PYTHON QUIRK: an unknown pair converts at a rate of 1.0, and the 0.2%
-/// spread is subtracted from the rate, so the amount is multiplied by
-/// 0.998. The result is NOT rounded to the target currency.
-pub fn convert_fixed(
+/// Until 2026-12-26 a table of four fixed rates was used here, and a pair outside it was converted at 1. A rate that was
+/// not sent is an error now. Changing a currency into itself costs nothing.
+pub fn convert_less_spread(
     req: &CurrencyConversionRequest,
     converted_at: &str,
-) -> CurrencyConversionResponse {
-    let pair = format!("{}{}", req.from_currency, req.to_currency);
-    let reverse = format!("{}{}", req.to_currency, req.from_currency);
-    let rate = if let Some(r) = fixed_pair_rate(&pair) {
-        r
-    } else if let Some(r) = fixed_pair_rate(&reverse) {
-        1.0 / r
+) -> Result<CurrencyConversionResponse, String> {
+    let (rate, spread) = if req.from_currency == req.to_currency {
+        (Money::from_i64(1), Money::zero())
+    } else if req.exchange_rate.is_zero() || req.exchange_rate.is_negative() {
+        return Err("exchange_rate is needed and must be above zero".to_string());
     } else {
-        1.0
+        let part = Money::from_i64(2).over(&Money::from_i64(1000));
+        (req.exchange_rate.clone(), req.exchange_rate.times(&part))
     };
-    let spread = rate * 0.002;
-
-    CurrencyConversionResponse {
+    Ok(CurrencyConversionResponse {
         company_id: req.company_id.clone(),
-        original_amount: req.amount,
+        original_amount: req.amount.clone(),
         original_currency: req.from_currency.clone(),
-        converted_amount: req.amount * (rate - spread),
+        converted_amount: req.amount.times(&rate.minus(&spread)),
         target_currency: req.to_currency.clone(),
         exchange_rate: rate,
         spread,
         converted_at: converted_at.to_string(),
-    }
+    })
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

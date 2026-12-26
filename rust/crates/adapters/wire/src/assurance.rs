@@ -43,7 +43,7 @@ pub struct ExpenditureDto {
     pub category: String,
     #[serde(default)]
     pub description: String,
-    pub amount: f64,
+    pub amount: Money,
     #[serde(default)]
     pub qualifies: bool,
 }
@@ -56,9 +56,9 @@ pub struct CreditDto {
     pub expenditures: Vec<ExpenditureDto>,
     /// The service let a caller override the statutory rates, so the seam must too.
     #[serde(default)]
-    pub credit_rate: Option<f64>,
+    pub credit_rate: Option<Money>,
     #[serde(default)]
-    pub alternative_rate: Option<f64>,
+    pub alternative_rate: Option<Money>,
 }
 
 pub fn credit_json(payload: &str) -> Result<String, String> {
@@ -71,7 +71,7 @@ pub fn credit_json(payload: &str) -> Result<String, String> {
             .map(|e| Expenditure {
                 category: e.category.clone(),
                 description: e.description.clone(),
-                amount: e.amount,
+                amount: e.amount.clone(),
                 qualifies: e.qualifies,
             })
             .collect(),
@@ -92,19 +92,19 @@ pub struct SubsidiaryDto {
     pub entity_name: String,
     #[serde(default)]
     pub jurisdiction: String,
-    pub pre_tax_income: f64,
+    pub pre_tax_income: Money,
     #[serde(default)]
-    pub tax_paid: f64,
-    pub tax_rate: f64,
+    pub tax_paid: Money,
+    pub tax_rate: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct GroupTaxDto {
     pub group_id: String,
     pub fiscal_year: i32,
-    pub group_tax_rate: f64,
+    pub group_tax_rate: Money,
     #[serde(default)]
-    pub intercompany_eliminations: f64,
+    pub intercompany_eliminations: Money,
     #[serde(default)]
     pub subsidiaries: Vec<SubsidiaryDto>,
 }
@@ -123,10 +123,10 @@ pub fn group_tax_json(payload: &str) -> Result<String, String> {
                 entity_id: s.entity_id.clone(),
                 entity_name: s.entity_name.clone(),
                 jurisdiction: s.jurisdiction.clone(),
-                pre_tax_income: s.pre_tax_income,
-                tax_paid: s.tax_paid,
-                tax_rate: s.tax_rate,
-                loss_carryforward: 0.0,
+                pre_tax_income: s.pre_tax_income.clone(),
+                tax_paid: s.tax_paid.clone(),
+                tax_rate: s.tax_rate.clone(),
+                loss_carryforward: Money::zero(),
             })
             .collect(),
     };
@@ -137,8 +137,8 @@ pub fn group_tax_json(payload: &str) -> Result<String, String> {
 pub struct VatTransactionDto {
     #[serde(default)]
     pub description: String,
-    pub amount: f64,
-    pub vat_rate: f64,
+    pub amount: Money,
+    pub vat_rate: Money,
     #[serde(default)]
     pub transaction_type: String,
 }
@@ -158,8 +158,8 @@ fn vat_lines(lines: &[VatTransactionDto]) -> Vec<VatTransaction> {
         .iter()
         .map(|t| VatTransaction {
             description: t.description.clone(),
-            amount: t.amount,
-            vat_rate: t.vat_rate,
+            amount: t.amount.clone(),
+            vat_rate: t.vat_rate.clone(),
             transaction_type: t.transaction_type.clone(),
         })
         .collect()
@@ -180,8 +180,8 @@ pub fn vat_return_json(payload: &str) -> Result<String, String> {
 pub struct DifferenceDto {
     #[serde(default)]
     pub description: String,
-    pub book_amount: f64,
-    pub tax_amount: f64,
+    pub book_amount: Money,
+    pub tax_amount: Money,
     #[serde(rename = "type", default)]
     pub kind: String,
 }
@@ -190,16 +190,16 @@ pub struct DifferenceDto {
 pub struct ProvisionDto {
     pub company_id: String,
     pub fiscal_year: i32,
-    pub pre_tax_income: f64,
-    pub statutory_rate: f64,
+    pub pre_tax_income: Money,
+    pub statutory_rate: Money,
     #[serde(default)]
-    pub permanent_differences: f64,
+    pub permanent_differences: Money,
     #[serde(default)]
     pub temp_differences: Vec<DifferenceDto>,
     #[serde(default)]
-    pub loss_carryforward: f64,
+    pub loss_carryforward: Money,
     #[serde(default)]
-    pub valuation_allowance: f64,
+    pub valuation_allowance: Money,
 }
 
 pub fn tax_provision_json(payload: &str) -> Result<String, String> {
@@ -215,8 +215,8 @@ pub fn tax_provision_json(payload: &str) -> Result<String, String> {
             .iter()
             .map(|d| TemporaryDifference {
                 description: d.description.clone(),
-                book_amount: d.book_amount,
-                tax_amount: d.tax_amount,
+                book_amount: d.book_amount.clone(),
+                tax_amount: d.tax_amount.clone(),
                 r#type: d.kind.clone(),
             })
             .collect(),
@@ -233,8 +233,8 @@ pub struct RiskItemDto {
     pub description: String,
     #[serde(default)]
     pub risk_type: String,
-    pub potential_exposure: f64,
-    pub probability: f64,
+    pub potential_exposure: Money,
+    pub probability: Money,
     #[serde(default)]
     pub jurisdiction: String,
     #[serde(default)]
@@ -259,8 +259,8 @@ pub fn tax_risk_json(payload: &str) -> Result<String, String> {
             risk_id: r.risk_id.clone(),
             description: r.description.clone(),
             risk_type: r.risk_type.clone(),
-            potential_exposure: r.potential_exposure,
-            probability: r.probability,
+            potential_exposure: r.potential_exposure.clone(),
+            probability: r.probability.clone(),
             jurisdiction: r.jurisdiction.clone(),
             mitigation_actions: r.mitigation_actions.clone(),
         })
@@ -276,7 +276,7 @@ pub struct GrantDto {
     pub grant_name: String,
     #[serde(default)]
     pub granting_authority: String,
-    pub grant_amount: f64,
+    pub grant_amount: Money,
     #[serde(default)]
     pub grant_type: String,
     #[serde(default)]
@@ -284,7 +284,7 @@ pub struct GrantDto {
     #[serde(default = "default_life")]
     pub asset_useful_life: i32,
     #[serde(default)]
-    pub related_asset_cost: f64,
+    pub related_asset_cost: Money,
     #[serde(default)]
     pub conditions: Vec<String>,
     #[serde(default = "default_compliance")]
@@ -327,7 +327,7 @@ pub fn grant_json(payload: &str) -> Result<String, String> {
 #[derive(Debug, Clone, Deserialize)]
 pub struct ConceptDto {
     pub concept: String,
-    pub value: f64,
+    pub value: Money,
     #[serde(default = "default_context")]
     pub context_ref: String,
     #[serde(default = "default_unit")]
@@ -379,7 +379,7 @@ pub fn xbrl_json(payload: &str, generated_at: &str) -> Result<String, String> {
             .iter()
             .map(|c| FinancialConcept {
                 concept: c.concept.clone(),
-                value: c.value,
+                value: c.value.clone(),
                 context_ref: c.context_ref.clone(),
                 unit_ref: c.unit_ref.clone(),
                 decimals: c.decimals,
@@ -954,6 +954,8 @@ pub struct ConversionDto {
     pub to_currency: String,
     pub amount: Money,
     #[serde(default)]
+    pub rate: Money,
+    #[serde(default)]
     pub rate_date: String,
 }
 
@@ -963,6 +965,7 @@ pub fn fx_convert_json(payload: &str, today: &str) -> Result<String, String> {
         from_currency: dto.from_currency,
         to_currency: dto.to_currency,
         amount: dto.amount,
+        rate: dto.rate,
         rate_date: dto.rate_date,
     };
     serde_json::to_string(&fx::convert(&request, today).map_err(|e| e.to_string())?)
@@ -977,6 +980,8 @@ pub struct HedgeDto {
     #[serde(default = "one")]
     pub hedge_ratio: Money,
     #[serde(default)]
+    pub spot_rate: Money,
+    #[serde(default)]
     pub forward_rate: Money,
 }
 
@@ -987,6 +992,7 @@ pub fn fx_hedge_json(payload: &str) -> Result<String, String> {
         currency: dto.currency,
         exposure_amount: dto.exposure_amount,
         hedge_ratio: dto.hedge_ratio,
+        spot_rate: dto.spot_rate,
         forward_rate: dto.forward_rate,
     };
     serde_json::to_string(&fx::hedge(&request).map_err(|e| e.to_string())?)
@@ -1347,8 +1353,8 @@ mod tests {
             ]
         }"#;
         let out = value(credit_json(payload).unwrap());
-        assert_eq!(out["credit_regular"], 22_500.08);
-        assert_eq!(out["credit_alternative"], 30_000.1);
+        assert_eq!(out["credit_regular"], "22500.08");
+        assert_eq!(out["credit_alternative"], "30000.10");
         assert_eq!(out["recommended_method"], "alternative_simplified");
     }
 
@@ -1366,9 +1372,9 @@ mod tests {
             ]
         }"#;
         let out = value(vat_return_json(payload).unwrap());
-        assert_eq!(out["total_output_vat"], 16_500.0);
-        assert_eq!(out["net_vat_payable"], 7_500.0);
-        assert_eq!(out["vat_due_to_authority"], 7_500.0);
+        assert_eq!(out["total_output_vat"], "16500.00");
+        assert_eq!(out["net_vat_payable"], "7500.00");
+        assert_eq!(out["vat_due_to_authority"], "7500.00");
     }
 
     #[test]
@@ -1430,16 +1436,15 @@ mod risk_tests {
     }
 
     #[test]
-    fn scorecard_and_controls_keep_their_scale_quirks() {
+    fn scorecard_and_controls_answer() {
         let payload = r#"{"company_id":"co","period":"2026-Q1","kpis":[
             {"name":"Revenue growth","perspective":"financial","target":1000000,"actual":800000,"weight":2},
             {"name":"NPS","perspective":"customer","target":50,"actual":30}]}"#;
         let out = value(scorecard_json(payload).unwrap());
-        // one financial KPI at 80% and one customer KPI at 60%, each weighted 1-2:
-        // perspective scores are percentages multiplied by 100 again
-        assert_eq!(out["financial_score"], "8000.0");
-        assert_eq!(out["customer_score"], "6000.0");
-        assert_eq!(out["overall_score"], "3500.0");
+        // one area at 80% and one at 60%; the two without targets do not count
+        assert_eq!(out["financial_score"], "80.0");
+        assert_eq!(out["customer_score"], "60.0");
+        assert_eq!(out["overall_score"], "70.0");
 
         let controls = r#"{"company_id":"co","fiscal_year":2026,"controls":[
             {"id":"c1","name":"Bank rec","test_sample_size":40,"exceptions_found":0},
@@ -1454,10 +1459,12 @@ mod risk_tests {
 
     #[test]
     fn fx_and_inventory_match_the_service() {
-        let payload = r#"{"from_currency":"USD","to_currency":"ZAR","amount":1000}"#;
+        let payload = r#"{"from_currency":"USD","to_currency":"ZAR","amount":1000,"rate":"18.5"}"#;
         let out = value(fx_convert_json(payload, "2026-11-03").unwrap());
         assert_eq!(out["converted_amount"], "18500.00");
         assert_eq!(out["rate_date"], "2026-11-03");
+        let without = r#"{"from_currency":"USD","to_currency":"ZAR","amount":1000}"#;
+        assert!(fx_convert_json(without, "2026-11-03").is_err());
 
         let inventory = r#"{"company_id":"co","method":"lifo","opening_inventory":5000,"opening_qty":50,
             "purchases":[{"date":"2026-02-01","quantity":100,"unit_cost":110},

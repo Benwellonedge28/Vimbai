@@ -1,5 +1,16 @@
 # Current and deferred provision model
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The tax of this year and of later years. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Current tax, later tax and the use of earlier losses | `tax_provision_matches_the_service` |
+| A year with a loss has no current tax and uses no earlier loss | `a_loss_making_year_uses_no_loss_allowance_and_no_current_tax` |
+
 Pinned source: [rust/crates/calculations/tax_reporting/src/provision.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax_reporting/src/provision.rs). Git blob `f12a7c50b0287fea7911c65d7784a0e29fe51b80`.
 
 **Observed at the pin.** Adjusts pretax basis, tracks loss utilization and zero floor, separates deferred positions and valuation allowance.
