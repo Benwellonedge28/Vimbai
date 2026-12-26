@@ -55,11 +55,12 @@ Settled from the designs' own text:
   owner reopens the month, posts its depreciation and closes it again.
 - **Fixed:** the sign-in route `/identity/users/login/verify-mfa` did not count wrong codes, so someone who already had a person's password could keep
   guessing. Five wrong codes now stop the checking for 15 minutes. A sent code works once, not three times. Corrected on 2026-12-26, with tests.
-- **Open:** a Book that is not a business opens without the two accounts depreciation needs. If it holds an asset, its months now stay open and the
-  owner is told why. ADR-015 describes opening such accounts automatically; that is not built.
-- **Open:** if the worker is off for more than a month, it handles only the latest month when it returns. The months between are neither charged nor closed.
-- **Open:** `depreciate` in `domains/assets/src/fixed_assets_register.rs` lowers the asset's value and then records the charge, as two writes. A crash between
-  them would charge that month twice.
+- **Fixed:** a Book that is not a business had no accounts for depreciation, so it could not be posted. The first posting now opens the two accounts
+  and marks them provisional. Corrected on 2026-12-26, with tests.
+- **Fixed:** when the worker was off for more than a month, the months between were neither charged nor closed. They are now made up in order.
+  Corrected on 2026-12-26, with tests.
+- **Fixed:** a crash between lowering an asset's value and recording the charge could charge that month twice. Both are now one write, and so is a
+  disposal. Corrected on 2026-12-26, with tests.
 - **Open:** a sign-in code for a method other than the app is never sent, and setting one up writes the code into the audit record.
 
 ## The two halves of a design

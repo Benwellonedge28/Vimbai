@@ -169,7 +169,14 @@ fn run_one(
         .unwrap_or_default();
     // the run is handed the engine's hands: a step that names depreciation writes it off, a step that names a closed
     // month finds it closed, and a step nothing can do stops the run in words rather than passing for done
-    let hands = EngineActions::new(graph, scope, now);
+    //
+    // a run made late is about the month it was due for. A rule counted in seconds is not made up, so it is about now
+    let meant = if every_of(rule).is_none() && repeat_of(rule).is_some() {
+        now
+    } else {
+        due_at
+    };
+    let hands = EngineActions::late(graph, scope, now, meant);
     let outcome = walk_steps(&steps, &hands, &id);
     let failed = outcome.error.is_some();
     let status = if failed { "failed" } else { "completed" };
@@ -228,7 +235,10 @@ fn run_one(
     }))
 }
 
-/// Move the rule's next due instant past `now`, so one due cannot fire twice.
+/// Move the rule to its next due instant, so one due cannot fire twice.
+///
+/// A monthly rule moves one month at a time, because each month is its own work: a worker that was off for a quarter
+/// owes three months' depreciation, not one. A rule counted in seconds moves past `now` in one go.
 fn advance(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
@@ -237,15 +247,7 @@ fn advance(
     now: f64,
 ) -> Result<(), StoreError> {
     let next = match every_of(rule).as_deref() {
-        Some("month") => {
-            // step a calendar month at a time until the due instant is in the future, so a worker that was down for a
-            // quarter comes back to the next month rather than to a month that has already passed
-            let mut next = common::dates::first_of_next_month(due_at);
-            while next <= now {
-                next = common::dates::first_of_next_month(next);
-            }
-            next
-        }
+        Some("month") => common::dates::first_of_next_month(due_at),
         Some(other) => {
             return Err(StoreError::BadRequest(format!(
                 "A rule repeats every month, or after a number of seconds; \"{other}\" is neither."
@@ -289,6 +291,37 @@ pub fn tick_book(
     scope: &BookScope,
     now: f64,
 ) -> Result<Vec<Value>, StoreError> {
+    let mut answered = Vec::new();
+    // (rule, due instant) worked in this tick. A rule that does not repeat stays due for ever, and is worked once
+    let mut worked: Vec<(String, f64)> = Vec::new();
+    // each round is the oldest due instant left, so one month is charged and closed before the next is begun
+    loop {
+        let mut due = due_rules(graph, scope, now)?;
+        due.retain(|(due_at, rule)| {
+            let id = text(rule, "id");
+            !worked.contains(&(id.clone(), *due_at))
+                && worked.iter().filter(|(one, _)| *one == id).count() < DUES_PER_TICK
+        });
+        let Some(oldest) = due.first().map(|(due_at, _)| *due_at) else {
+            return Ok(answered);
+        };
+        for (due_at, rule) in due.iter().take_while(|(due_at, _)| *due_at == oldest) {
+            worked.push((text(rule, "id"), *due_at));
+            answered.push(run_one(graph, scope, rule, *due_at, now)?);
+        }
+    }
+}
+
+/// How many due instants of one rule a tick works through. The rest wait for the next tick, so a Book that is years behind
+/// does not hold up the others.
+const DUES_PER_TICK: usize = 24;
+
+/// The rules due by now, oldest first, and a rule that closes a month after the others due with it.
+fn due_rules(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    now: f64,
+) -> Result<Vec<(f64, Value)>, StoreError> {
     let mut due: Vec<(f64, Value)> = Records::new(graph, RULE)
         .list(scope, 500)?
         .into_iter()
@@ -302,11 +335,7 @@ pub fn tick_book(
             .then_with(|| closes_a_month(one).cmp(&closes_a_month(other)))
     });
 
-    let mut answered = Vec::new();
-    for (due_at, rule) in due {
-        answered.push(run_one(graph, scope, &rule, due_at, now)?);
-    }
-    Ok(answered)
+    Ok(due)
 }
 
 /// How long a request claim keeps its promise, in seconds. The api-server defines the same lifetime for the claim it
@@ -640,7 +669,7 @@ mod tests {
         let due = 1_763_212_800.0;
         rule_with(&graph, due, None);
         // a rule starts on, so one toggle is what turns it off
-        let flipped = automation::automations::toggle_automation(&graph, &talked(), "rule-1")
+        let flipped = automation::automations::toggle_automation(&graph, &talked(), "rule-1", due)
             .expect("a toggle");
         assert_eq!(flipped["enabled"], json!(false), "{flipped}");
         assert!(tick_book(&graph, &talked(), due)

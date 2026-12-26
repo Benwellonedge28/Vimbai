@@ -7,6 +7,8 @@ This section describes the current code for the points listed. Everything below 
 | Rule | Where it is tested |
 | --- | --- |
 | One charge per asset and month, however many charges the Book holds. The check reads that asset's charges, not the first 1,000 of the Book | No test holds more than 1,000 charges; the single-charge rule is tested in Automation Hands |
+| A charge and the asset's new value are written together or not at all. A disposal and its record too | `a_charge_that_cannot_be_recorded_leaves_the_asset_as_it_was` |
+| Charges made at the same moment take each month once | `many_charges_at_once_take_each_month_once` |
 
 **Batch 059 implementation handoff reconciliation.** The legacy disposed label can arise from depreciation or explicit disposal; do not auto-migrate it into qualified retirement. See [operation contracts](../../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 

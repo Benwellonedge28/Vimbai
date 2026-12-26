@@ -38,7 +38,7 @@ use crate::subsidiary_journals::post_payload;
 /// The account the charge is a cost of, and the account that holds the wear.
 ///
 /// A Book numbers its own chart, so neither is guessed from a number. A caller may name them; otherwise the chart's own
-/// names are read, and a Book that has neither is refused rather than posting a cost to nothing.
+/// names are read, and a Book that has neither has the pair opened for it (ADR-015).
 struct Accounts {
     expense: String,
     accumulated: String,
@@ -50,15 +50,15 @@ fn accounts_for<G: Graph + ?Sized>(
     payload: &Value,
 ) -> Result<Accounts, StoreError> {
     // The cost of the wear and the wear itself are two purposes, not one word told apart by account type: a Book that
-    // renames either keeps posting to the right side. The refusal says which purpose is unset and how to set it.
-    let expense = account_for_purpose(
+    // renames either keeps posting to the right side.
+    let expense = account_or_open(
         graph,
         scope,
         &text(payload, "expense_account"),
         "depreciation_expense",
         "expense",
     )?;
-    let accumulated = account_for_purpose(
+    let accumulated = account_or_open(
         graph,
         scope,
         &text(payload, "accumulated_account"),
@@ -74,6 +74,23 @@ fn accounts_for<G: Graph + ?Sized>(
         expense,
         accumulated,
     })
+}
+
+/// The account for a purpose, opened when the Book has none. An account the caller named is never replaced by another.
+fn account_or_open<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    named: &str,
+    purpose: &str,
+    kind: &str,
+) -> Result<String, StoreError> {
+    match account_for_purpose(graph, scope, named, purpose, kind) {
+        Err(StoreError::Invalid(reason)) if named.trim().is_empty() => {
+            crate::chart::open_for_purpose(graph, scope, purpose)?
+                .ok_or(StoreError::Invalid(reason))
+        }
+        found => found,
+    }
 }
 
 /// What the register calls its assets, so a charge can be spoken about as the thing it belongs to rather than by an id
@@ -680,22 +697,56 @@ mod tests {
         );
     }
 
-    /// A Book that has no account for the wear says so instead of posting the cost to nothing.
+    /// A household owns a car too. Its chart opens without depreciation, so the pair is opened once, and marked.
     #[test]
-    fn a_book_without_the_accounts_is_refused_naming_what_is_missing() {
+    fn a_book_without_the_accounts_has_them_opened_once() {
         let graph = MemoryGraph::new();
         let scope = scope();
-        // only the accounts every set of books has, which include neither depreciation nor accumulated depreciation
-        crate::chart::seed_opening_chart(&graph, &scope, "personal").expect("a chart");
+        crate::chart::seed_opening_chart(&graph, &scope, "household").expect("a chart");
+        // the Book already uses the number depreciation would have had
+        crate::ledger_book::create_account(
+            &graph,
+            &scope,
+            &json!({"account_number": "6200", "name": "Garden", "account_type": "expense"}),
+        )
+        .expect("an account");
+        register_row(&graph, &scope, "asset-1", "2026-10", "250.00");
         register_row(&graph, &scope, "asset-1", "2026-11", "250.00");
-        let refused =
-            post_month(&graph, &scope, &json!({"period": "2026-11"})).expect_err("no account");
-        let words = format!("{refused}");
-        // the refusal names the purpose that is unset, not an account somebody has to guess at
-        assert!(
-            words.contains("no account set aside for depreciation_expense"),
-            "{words}"
+        post_month(&graph, &scope, &json!({"period": "2026-10"})).expect("posted");
+        post_month(&graph, &scope, &json!({"period": "2026-11"})).expect("posted");
+
+        let opened: Vec<(String, String)> = crate::ledger_book::accounts(&graph, &scope)
+            .expect("accounts")
+            .iter()
+            .filter(|row| row["provisional"] == json!(true))
+            .map(|row| {
+                (
+                    field(row, "account_number").to_string(),
+                    field(row, "role").to_string(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            opened,
+            [
+                ("1510".to_string(), "accumulated_depreciation".to_string()),
+                ("6201".to_string(), "depreciation_expense".to_string()),
+            ]
         );
+    }
+
+    /// An account the caller names is theirs to get right: a wrong one is refused, not quietly replaced.
+    #[test]
+    fn a_named_account_the_book_does_not_hold_is_refused() {
+        let (graph, scope) = business();
+        register_row(&graph, &scope, "asset-1", "2026-11", "250.00");
+        let refused = post_month(
+            &graph,
+            &scope,
+            &json!({"period": "2026-11", "expense_account": "6999"}),
+        )
+        .expect_err("no such account");
+        assert!(format!("{refused}").contains("6999"));
     }
 
     /// Land wears by nothing. Its row is not a cost, and it does not stop the van's cost from being posted.

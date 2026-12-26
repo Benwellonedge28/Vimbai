@@ -41,14 +41,13 @@
 use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
-use vimbai_common::{dates, Money};
+use vimbai_common::{dates, ids::service_id, Money};
 
 use vimbai_store::amounts::{amount, stored_amount, wire};
-use vimbai_store::read::{key_under, required_text};
-use vimbai_store::read::{text, whole_signed};
+use vimbai_store::read::{field, key_under, required_text, text, whole_signed};
 use vimbai_store::{
-    BookScope, BookTextQuery, Graph, Records, StoreError, ASSET_DISPOSAL, DEPRECIATION_ENTRY,
-    FIXED_ASSET,
+    BookScope, BookTextQuery, Graph, RecordKind, Records, StoreError, ASSET_DISPOSAL,
+    DEPRECIATION_ENTRY, FIXED_ASSET,
 };
 
 /// The categories the register service accepted. `IT` is upper case on the wire.
@@ -372,8 +371,59 @@ fn charge_for(asset: &Value, period: &str) -> Result<Money, StoreError> {
     }
 }
 
+/// How often a write is tried again when another one changed the same asset first.
+const TRIES: usize = 4;
+
+/// Run a change to one asset again when somebody else's write to it won.
+fn until_settled(
+    mut change: impl FnMut() -> Result<Value, StoreError>,
+) -> Result<Value, StoreError> {
+    for _ in 1..TRIES {
+        match change() {
+            Err(StoreError::Conflict(_)) => continue,
+            settled => return settled,
+        }
+    }
+    change()
+}
+
+/// Change an asset and write the record that says why, both or neither.
+///
+/// The asset must still be as it was read. An asset registered before revisions were kept has none, which is a revision
+/// like any other: the first change gives it one.
+fn change_with_record<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    asset: &Value,
+    mut patch: Value,
+    kind: RecordKind,
+    mut record: Value,
+) -> Result<Value, StoreError> {
+    let id = service_id();
+    patch["revision"] = json!(service_id());
+    record["id"] = json!(id);
+    Records::new(graph, FIXED_ASSET).archive_revision(
+        scope,
+        field(asset, "id"),
+        field(asset, "revision"),
+        &patch,
+        kind,
+        &record,
+    )?;
+    Records::new(graph, kind).get(scope, &id)
+}
+
 /// `/assets/{id}/depreciate`: charge one period and record the entry.
 pub fn depreciate<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    asset_id: &str,
+    period: &str,
+) -> Result<Value, StoreError> {
+    until_settled(|| depreciate_once(graph, scope, asset_id, period))
+}
+
+fn depreciate_once<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
     asset_id: &str,
@@ -382,8 +432,8 @@ pub fn depreciate<G: Graph + ?Sized>(
     if period.trim().is_empty() {
         return Err(StoreError::Invalid("period is required".to_string()));
     }
-    let assets = Records::new(graph, FIXED_ASSET);
-    let asset = assets.get(scope, asset_id)?;
+    // the asset is read before its charges, so a charge made in between shows either as a row or as a changed asset
+    let asset = Records::new(graph, FIXED_ASSET).get(scope, asset_id)?;
 
     let status = asset
         .get("status")
@@ -419,19 +469,17 @@ pub fn depreciate<G: Graph + ?Sized>(
         new_status = "disposed";
     }
 
-    assets.update(
+    change_with_record(
+        graph,
         scope,
-        asset_id,
-        &json!({
+        &asset,
+        json!({
             "accumulated_depreciation": wire(&accumulated),
             "net_book_value": wire(&net_book_value),
             "status": new_status,
         }),
-    )?;
-
-    Records::new(graph, DEPRECIATION_ENTRY).create(
-        scope,
-        &json!({
+        DEPRECIATION_ENTRY,
+        json!({
             "asset_id": asset_id,
             "period": period,
             "depreciation_amount": wire(&charge),
@@ -481,8 +529,16 @@ pub fn dispose<G: Graph + ?Sized>(
     asset_id: &str,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let assets = Records::new(graph, FIXED_ASSET);
-    let asset = assets.get(scope, asset_id)?;
+    until_settled(|| dispose_once(graph, scope, asset_id, payload))
+}
+
+fn dispose_once<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    asset_id: &str,
+    payload: &Value,
+) -> Result<Value, StoreError> {
+    let asset = Records::new(graph, FIXED_ASSET).get(scope, asset_id)?;
     if asset.get("status").and_then(Value::as_str) == Some("disposed") {
         return Err(StoreError::Invalid("Asset already disposed".to_string()));
     }
@@ -503,19 +559,17 @@ pub fn dispose<G: Graph + ?Sized>(
         }
     };
 
-    assets.update(
+    change_with_record(
+        graph,
         scope,
-        asset_id,
-        &json!({
+        &asset,
+        json!({
             "status": "disposed",
             "accumulated_depreciation": wire(&stored_amount(&asset, "accumulated_depreciation")?),
             "net_book_value": wire(&net_book_value),
         }),
-    )?;
-
-    Records::new(graph, ASSET_DISPOSAL).create(
-        scope,
-        &json!({
+        ASSET_DISPOSAL,
+        json!({
             "asset_id": asset_id,
             "disposal_date": required_text(payload, "disposal_date")?,
             "disposal_value": wire(&proceeds),
@@ -589,7 +643,7 @@ pub fn summary<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value,
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vimbai_store::fake::FakeGraph;
+    use vimbai_store::fake::{FakeGraph, MemoryGraph};
 
     fn scope() -> BookScope {
         BookScope::new("user-1", "book-1")
@@ -784,6 +838,75 @@ mod tests {
         );
     }
 
+    /// A register holding the one stored asset, on a store that can write an asset and its record together.
+    fn register_with(fields: Value) -> MemoryGraph {
+        let graph = MemoryGraph::new();
+        Records::new(&graph, FIXED_ASSET)
+            .create(&scope(), &stored_asset(fields))
+            .expect("an asset");
+        graph
+    }
+
+    fn only(graph: &MemoryGraph, kind: RecordKind) -> Value {
+        let mut rows = Records::new(graph, kind).list(&scope(), 10).expect("rows");
+        assert_eq!(rows.len(), 1);
+        rows.remove(0)
+    }
+
+    fn van(graph: &impl Graph, scope: &BookScope) -> String {
+        let made = create_asset(
+            graph,
+            scope,
+            &json!({"asset_code": "V1", "asset_name": "Van", "category": "vehicles", "useful_life_years": 10,
+                    "acquisition_cost": "1200.00", "acquisition_date": "2026-01-01"}),
+        )
+        .expect("a van");
+        field(&made, "id").to_string()
+    }
+
+    #[test]
+    fn a_charge_that_cannot_be_recorded_leaves_the_asset_as_it_was() {
+        let graph = vimbai_store::sqlite::SqliteGraph::in_memory().expect("a store");
+        let scope = BookScope::new("user-1", "book-1");
+        let id = van(&graph, &scope);
+        let asset = get_asset(&graph, &scope, &id).expect("the van");
+        // the asset changes under the write, which is the only way the store can be made to refuse it here
+        depreciate(&graph, &scope, &id, "2026-10").expect("charged");
+        let refused = change_with_record(
+            &graph,
+            &scope,
+            &asset,
+            json!({"net_book_value": "0"}),
+            DEPRECIATION_ENTRY,
+            json!({"asset_id": id, "period": "2026-11"}),
+        );
+        assert!(matches!(refused, Err(StoreError::Conflict(_))));
+        let after = get_asset(&graph, &scope, &id).expect("the van");
+        assert_eq!(after["net_book_value"], json!("1190.000000"));
+        assert_eq!(entries_of(&graph, &scope, &id).expect("rows").len(), 1);
+    }
+
+    #[test]
+    fn many_charges_at_once_take_each_month_once() {
+        let graph = vimbai_store::sqlite::SqliteGraph::in_memory().expect("a store");
+        let scope = BookScope::new("user-1", "book-1");
+        let id = van(&graph, &scope);
+        let start = std::sync::Barrier::new(4);
+        std::thread::scope(|threads| {
+            for period in ["2026-10", "2026-10", "2026-11", "2026-11"] {
+                let (graph, scope, id, start) = (&graph, &scope, &id, &start);
+                threads.spawn(move || {
+                    start.wait();
+                    // one of each pair is refused as already recorded
+                    let _ = depreciate(graph, scope, id, period);
+                });
+            }
+        });
+        assert_eq!(entries_of(&graph, &scope, &id).expect("rows").len(), 2);
+        let after = get_asset(&graph, &scope, &id).expect("the van");
+        assert_eq!(after["accumulated_depreciation"], json!("20.000000"));
+    }
+
     #[test]
     fn time_based_charges_a_whole_month_when_the_asset_was_held_all_of_it() {
         let asset = stored_asset(json!({
@@ -846,26 +969,18 @@ mod tests {
 
     #[test]
     fn depreciating_moves_the_asset_and_records_the_entry() {
-        let graph = FakeGraph::returning(vec![
-            stored_asset(json!({})),
-            stored_asset(
-                json!({"accumulated_depreciation": "3333.33", "net_book_value": "236666.67"}),
-            ),
-            json!({"id": "d-1", "asset_id": "a-1", "period": "2026-09",
-                   "depreciation_amount": "3333.33", "accumulated_depreciation": "3333.33",
-                   "net_book_value": "236666.67", "method": "straight_line"}),
-        ]);
-        depreciate(&graph, &scope(), "a-1", "2026-10").expect("entry");
-        let (cypher, params) = graph.last();
-        assert!(cypher.contains("DepreciationEntry"), "{cypher}");
-        assert_eq!(params["props"]["depreciation_amount"], json!("3333.330000"));
-        assert_eq!(
-            params["props"]["accumulated_depreciation"],
-            json!("3333.330000")
-        );
-        assert_eq!(params["props"]["net_book_value"], json!("236666.670000"));
-        assert_eq!(params["props"]["period"], json!("2026-10"));
-        assert_eq!(params["props"]["method"], json!("straight_line"));
+        let graph = register_with(json!({}));
+        let answered = depreciate(&graph, &scope(), "a-1", "2026-10").expect("entry");
+        let entry = only(&graph, DEPRECIATION_ENTRY);
+        assert_eq!(answered, entry);
+        assert_eq!(entry["depreciation_amount"], json!("3333.330000"));
+        assert_eq!(entry["accumulated_depreciation"], json!("3333.330000"));
+        assert_eq!(entry["net_book_value"], json!("236666.670000"));
+        assert_eq!(entry["period"], json!("2026-10"));
+        assert_eq!(entry["method"], json!("straight_line"));
+        let asset = only(&graph, FIXED_ASSET);
+        assert_eq!(asset["net_book_value"], json!("236666.670000"));
+        assert_eq!(asset["status"], json!("active"));
     }
 
     #[test]
@@ -888,19 +1003,17 @@ mod tests {
 
     #[test]
     fn an_asset_at_salvage_is_pinned_there_and_called_disposed() {
-        let graph = FakeGraph::returning(vec![
-            stored_asset(json!({
-                "accumulated_depreciation": "197000",
-                "net_book_value": "43000"
-            })),
-            stored_asset(json!({"status": "disposed"})),
-            json!({"id": "d-2"}),
-        ]);
+        let graph = register_with(json!({
+            "accumulated_depreciation": "197000",
+            "net_book_value": "43000"
+        }));
         depreciate(&graph, &scope(), "a-1", "2026-11").expect("entry");
-        let (cypher, params) = graph.last();
-        assert!(cypher.contains("DepreciationEntry"), "{cypher}");
         // 43000 - 3333.33 would fall below the 40000 salvage, so the value is pinned there
-        assert_eq!(params["props"]["net_book_value"], json!("40000.000000"));
+        assert_eq!(
+            only(&graph, DEPRECIATION_ENTRY)["net_book_value"],
+            json!("40000.000000")
+        );
+        assert_eq!(only(&graph, FIXED_ASSET)["status"], json!("disposed"));
     }
 
     #[test]
@@ -912,12 +1025,10 @@ mod tests {
 
     #[test]
     fn disposal_records_the_difference_between_proceeds_and_book_value() {
-        let graph = FakeGraph::returning(vec![
-            stored_asset(json!({"net_book_value": "100000", "accumulated_depreciation": "140000"})),
-            stored_asset(json!({"status": "disposed"})),
-            json!({"id": "x-1", "asset_id": "a-1", "gain_loss": "20000.00"}),
-        ]);
-        let disposal = dispose(
+        let graph = register_with(
+            json!({"net_book_value": "100000", "accumulated_depreciation": "140000"}),
+        );
+        dispose(
             &graph,
             &scope(),
             "a-1",
@@ -925,39 +1036,33 @@ mod tests {
                     "disposal_method": "sale", "notes": "sold to driver"}),
         )
         .expect("disposal");
-        assert!(disposal.is_object());
 
         // the disposal records the difference, and the asset keeps its accumulated depreciation
-        let (cypher, params) = graph.last();
-        assert!(cypher.contains("AssetDisposal"), "{cypher}");
-        assert_eq!(params["props"]["gain_loss"], json!("20000.000000"));
-        assert_eq!(params["props"]["disposal_method"], json!("sale"));
-        assert_eq!(params["props"]["notes"], json!("sold to driver"));
+        let disposal = only(&graph, ASSET_DISPOSAL);
+        assert_eq!(disposal["gain_loss"], json!("20000.000000"));
+        assert_eq!(disposal["disposal_method"], json!("sale"));
+        assert_eq!(disposal["notes"], json!("sold to driver"));
+        let asset = only(&graph, FIXED_ASSET);
+        assert_eq!(asset["accumulated_depreciation"], json!("140000.000000"));
+        assert_eq!(asset["status"], json!("disposed"));
     }
 
     #[test]
     fn a_loss_making_disposal_is_negative_and_an_already_disposed_asset_is_refused() {
-        let graph = FakeGraph::returning(vec![
-            stored_asset(json!({"net_book_value": "100000"})),
-            stored_asset(json!({"status": "disposed"})),
-            json!({"id": "x-2"}),
-        ]);
-        let disposal = dispose(
+        let graph = register_with(json!({"net_book_value": "100000"}));
+        dispose(
             &graph,
             &scope(),
             "a-1",
             &json!({"disposal_date": "2026-10-31", "disposal_value": "80000"}),
         )
         .expect("disposal");
-        assert!(disposal.is_object());
-        let (cypher, params) = graph.last();
-        assert!(cypher.contains("AssetDisposal"), "{cypher}");
-        assert_eq!(params["props"]["gain_loss"], json!("-20000.000000"));
-        assert_eq!(params["props"]["disposal_method"], json!("sale"));
+        let disposal = only(&graph, ASSET_DISPOSAL);
+        assert_eq!(disposal["gain_loss"], json!("-20000.000000"));
+        assert_eq!(disposal["disposal_method"], json!("sale"));
 
-        let refused = FakeGraph::returning(vec![stored_asset(json!({"status": "disposed"}))]);
         let error = dispose(
-            &refused,
+            &graph,
             &scope(),
             "a-1",
             &json!({"disposal_date": "2026-10-31", "disposal_value": "1"}),

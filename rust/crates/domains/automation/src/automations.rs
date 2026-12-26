@@ -133,14 +133,35 @@ pub fn delete_automation(
 }
 
 /// `POST /rules/{id}/toggle`: flip a rule on or off.
+///
+/// A monthly rule makes up the months the worker missed. The months its owner had it switched off were not missed, so
+/// switching it on again moves it to the latest month due and leaves the earlier ones alone.
 pub fn toggle_automation(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
     rule_id: &str,
+    now: f64,
 ) -> Result<Value, StoreError> {
     let held = automation(graph, scope, rule_id)?;
     let enabled = !flag(&held, "enabled");
-    Records::new(graph, RULE).update(scope, rule_id, &json!({"enabled": enabled}))?;
+    let mut patch = json!({"enabled": enabled});
+    let schedule = &held["condition"]["schedule"];
+    if let (true, Some("month"), Some(mut due)) = (
+        enabled,
+        schedule["every"].as_str(),
+        schedule["due_at"].as_f64(),
+    ) {
+        loop {
+            let next = vimbai_common::dates::first_of_next_month(due);
+            if next > now {
+                break;
+            }
+            due = next;
+        }
+        patch["condition"] = held["condition"].clone();
+        patch["condition"]["schedule"]["due_at"] = json!(due);
+    }
+    Records::new(graph, RULE).update(scope, rule_id, &patch)?;
     Ok(json!({"rule_id": rule_id, "enabled": enabled}))
 }
 
@@ -471,13 +492,13 @@ mod tests {
         assert_eq!(run["error"], Value::Null);
 
         // switching off refuses the run, so a caller never reads an empty run as "nothing to do"
-        let off = toggle_automation(&graph, &talked(), &id).expect("a toggle");
+        let off = toggle_automation(&graph, &talked(), &id, 2000.0).expect("a toggle");
         assert_eq!(off["enabled"], json!(false));
         assert!(matches!(
             execute_automation(&graph, &talked(), &id, &json!({}), &recorder()),
             Err(StoreError::BadRequest(_))
         ));
-        let on = toggle_automation(&graph, &talked(), &id).expect("a toggle");
+        let on = toggle_automation(&graph, &talked(), &id, 2000.0).expect("a toggle");
         assert_eq!(on["enabled"], json!(true));
 
         // a rule that cannot complete is recorded as failed, with the reason kept on the run
@@ -551,6 +572,6 @@ mod tests {
         let again = delete_automation(&graph, &talked(), &id).expect("a delete");
         assert_eq!(again["deleted"], json!(false));
         assert!(automation(&graph, &talked(), &id).is_err());
-        assert!(toggle_automation(&graph, &talked(), &id).is_err());
+        assert!(toggle_automation(&graph, &talked(), &id, 2000.0).is_err());
     }
 }

@@ -11,6 +11,8 @@ This section describes the current code for the points listed. Everything below 
 | A closed month is not charged in the register either | `a_closed_month_is_not_charged_in_the_register_either` |
 | `close_period` leaves the month open while its depreciation is not in the accounts, and names the assets | `a_month_is_left_open_until_its_depreciation_is_in_the_accounts` |
 | An asset not charged at all holds the month open only while a rule that charges depreciation is on | `closing_first_waits_for_the_depreciation_rule_unless_the_owner_turned_it_off` |
+| A run made late is about the month it was due for, not the month it runs in | `apps/worker/tests/month_end.rs`, `months_the_worker_missed_are_made_up_in_order` |
+| An asset bought after the month is not charged for it | `a_thing_bought_after_the_month_is_not_charged_for_it` |
 | An asset bought after the month does not hold it open | `a_thing_bought_after_the_month_does_not_hold_it_open` |
 
 The result of `post_depreciation` gained `posted` and `total posted`, and `charge` now holds the amount; it was always empty before.

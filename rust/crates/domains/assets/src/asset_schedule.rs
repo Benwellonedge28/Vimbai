@@ -102,6 +102,8 @@ pub fn update_asset<G: Graph + ?Sized>(
             patch[key] = json!(exact.to_fixed(6));
         }
     }
+    // a charge being worked out from the old figures has to notice that they changed
+    patch["revision"] = json!(vimbai_common::ids::service_id());
     let updated = Records::new(graph, FIXED_ASSET).update(scope, asset_id, &patch)?;
     Ok(schedule_view(&updated))
 }

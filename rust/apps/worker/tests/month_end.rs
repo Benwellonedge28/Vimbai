@@ -66,9 +66,80 @@ fn the_month_closes_with_its_depreciation_in_the_ledger() {
 }
 
 #[test]
-fn a_month_whose_depreciation_cannot_be_posted_is_left_open_and_the_owner_is_told() {
-    // a personal chart has no account for depreciation
+fn a_personal_book_has_the_accounts_opened_for_it() {
     let (graph, scope) = book_with_a_van("personal");
+    tick_book(&graph, &scope, first_of_december()).expect("a tick");
+    assert_eq!(entries(&graph, &scope).len(), 1);
+    assert_eq!(closed(&graph, &scope), ["2026-11"]);
+}
+
+/// The worker was off from the middle of November to the tenth of February.
+fn tenth_of_february() -> f64 {
+    common::dates::instant_of("2027-02-10").expect("a date")
+}
+
+#[test]
+fn months_the_worker_missed_are_made_up_in_order() {
+    let (graph, scope) = book_with_a_van("business");
+    // bought while the worker was off: November and December are not its months
+    assets::fixed_assets_register::create_asset(
+        &graph,
+        &scope,
+        &json!({
+            "asset_code": "D1", "asset_name": "Desk", "category": "furniture",
+            "acquisition_cost": "600.00", "acquisition_date": "2027-01-05", "useful_life_years": 5,
+        }),
+    )
+    .expect("a desk");
+    let ran = tick_book(&graph, &scope, tenth_of_february()).expect("a tick");
+    assert_eq!(ran.len(), 6, "{ran:?}");
+    assert!(
+        ran.iter().all(|run| run["status"] == json!("completed")),
+        "{ran:?}"
+    );
+    let mut dates: Vec<String> = entries(&graph, &scope)
+        .iter()
+        .map(|entry| field(entry, "entry_date").to_string())
+        .collect();
+    dates.sort();
+    assert_eq!(
+        dates,
+        ["2026-11-30", "2026-12-31", "2027-01-31", "2027-01-31"]
+    );
+    assert_eq!(closed(&graph, &scope), ["2026-11", "2026-12", "2027-01"]);
+    assert!(tick_book(&graph, &scope, tenth_of_february())
+        .expect("a tick")
+        .is_empty());
+}
+
+#[test]
+fn months_a_rule_was_switched_off_are_not_made_up() {
+    let (graph, scope) = book_with_a_van("business");
+    let rules = automation::automations::automations(&graph, &scope, &json!({})).expect("rules");
+    for rule in rules.as_array().expect("rules") {
+        for now in [NOVEMBER, tenth_of_february()] {
+            automation::automations::toggle_automation(&graph, &scope, field(rule, "id"), now)
+                .expect("a toggle");
+        }
+    }
+    tick_book(&graph, &scope, tenth_of_february()).expect("a tick");
+    assert_eq!(closed(&graph, &scope), ["2027-01"]);
+    assert_eq!(entries(&graph, &scope).len(), 1);
+}
+
+#[test]
+fn a_month_whose_depreciation_cannot_be_posted_is_left_open_and_the_owner_is_told() {
+    let (graph, scope) = book_with_a_van("business");
+    let assets = Records::new(&graph, store::FIXED_ASSET);
+    let van = assets.list(&scope, 1).expect("the van").remove(0);
+    // charged by the day with no life to spread the cost over, so the month's cost cannot be worked out
+    assets
+        .update(
+            &scope,
+            field(&van, "id"),
+            &json!({"depreciation_method": "time_based", "useful_life_years": 0}),
+        )
+        .expect("an unfinished van");
     let ran = tick_book(&graph, &scope, first_of_december()).expect("a tick");
     assert!(
         ran.iter().all(|run| run["status"] == json!("failed")),

@@ -34,16 +34,29 @@ pub struct EngineActions<'a, G: Graph + ?Sized> {
     /// The instant the run is happening. An action that needs a period takes it from here when the step does not name
     /// one, which is what "automatic" means: the rule says what, the clock says when.
     now: f64,
+    /// The instant the work was due, which is what decides the month it is about. A run the worker makes up late is
+    /// still about the month it was due for.
+    due: f64,
 }
 
 impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
     pub fn new(graph: &'a G, scope: &'a BookScope, now: f64) -> Self {
-        Self { graph, scope, now }
+        Self::late(graph, scope, now, now)
     }
 
-    /// The month this run falls in, as the engine writes a period.
-    fn month_now(&self) -> String {
-        written_at(self.now).chars().take(7).collect()
+    /// The hands of a run happening at `now` that was due at `due`.
+    pub fn late(graph: &'a G, scope: &'a BookScope, now: f64, due: f64) -> Self {
+        Self {
+            graph,
+            scope,
+            now,
+            due,
+        }
+    }
+
+    /// The month this run was due in, as the engine writes a period.
+    fn month_due(&self) -> String {
+        written_at(self.due).chars().take(7).collect()
     }
 
     /// The day this run falls on, as the engine writes a date.
@@ -51,14 +64,14 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
         written_at(self.now).chars().take(10).collect()
     }
 
-    /// The period a step asks for: the month it names, the month that just ended, or the month the run falls in.
+    /// The period a step asks for: the month it names, the month that just ended, or the month the run was due in.
     ///
     /// "last_month" exists because that is what a month-end rule means: a rule that fires on the first of December is
     /// charging November, and saying so in the rule keeps the rule honest about which month it is about.
     fn period_of(&self, request: &ActionRequest<'_>) -> String {
         match request.setting("period").as_str() {
-            "" => self.month_now(),
-            "last_month" => month_before(self.now),
+            "" => self.month_due(),
+            "last_month" => month_before(self.due),
             named => named.to_string(),
         }
     }
@@ -102,11 +115,7 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
                 }
                 owed
             } else {
-                // a thing bought after the month ended has nothing to do with it
-                let bought = field(asset, "acquisition_date");
-                charging
-                    && field(asset, "status") == "active"
-                    && bought.get(..7).is_none_or(|month| month <= period)
+                charging && field(asset, "status") == "active" && !bought_after(asset, period)
             };
             if owed {
                 waiting.push(name_of(asset));
@@ -160,9 +169,15 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
         let mut charged: Vec<Value> = Vec::new();
         let mut already: Vec<String> = Vec::new();
         let mut failed: Vec<String> = Vec::new();
+        let mut later = 0;
         for asset in &rows {
             let id = field(asset, "id");
             let name = name_of(asset);
+            // a thing bought after the month ended has no wear in it
+            if bought_after(asset, &period) {
+                later += 1;
+                continue;
+            }
             if recorded.iter().any(|row| field(row, "asset_id") == id) {
                 already.push(name);
                 continue;
@@ -195,7 +210,7 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
             return Err(format!(
                 "Depreciation for {period} was charged on {} asset(s) and refused on {}: {}",
                 charged.len(),
-                rows.len() - charged.len() - already.len(),
+                rows.len() - charged.len() - already.len() - later,
                 failed.join("; ")
             ));
         }
@@ -273,6 +288,13 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
             Err(other) => Err(format!("{period} could not be closed: {other}")),
         }
     }
+}
+
+/// Whether an asset came into the business after a month had ended.
+fn bought_after(asset: &Value, period: &str) -> bool {
+    field(asset, "acquisition_date")
+        .get(..7)
+        .is_some_and(|month| month > period)
 }
 
 /// What a person calls an asset, or its id when it was never named.
@@ -389,23 +411,43 @@ mod tests {
 
     #[test]
     fn a_month_is_left_open_until_its_depreciation_is_in_the_accounts() {
-        // a personal Book has no account for depreciation, so the charge cannot be posted
-        let graph = MemoryGraph::new();
-        accounting::chart::seed_opening_chart(&graph, &scope(), "personal").expect("a chart");
-        asset(&graph, "V1", "120000");
-        let refused = act(&graph, "post_depreciation", json!({})).expect_err("no account");
-        assert!(refused.contains("depreciation_expense"), "{refused}");
+        // charged by the day, and with no life to spread the cost over: the register cannot say what a month costs
+        let graph = business();
+        let van = asset(&graph, "V1", "120000");
+        let assets = store::Records::new(&graph, store::FIXED_ASSET);
+        let id = field(&van, "id");
+        assets
+            .update(
+                &scope(),
+                id,
+                &json!({"depreciation_method": "time_based", "useful_life_years": 0}),
+            )
+            .expect("a van nobody finished describing");
+        standard::install_standard_rules(&graph, &scope(), november()).expect("rules");
+        let refused = act(&graph, "post_depreciation", json!({})).expect_err("no life");
+        assert!(refused.contains("no useful life"), "{refused}");
         let waits = act(&graph, "close_period", json!({})).expect_err("waits");
         assert!(waits.contains("Van V1"), "{waits}");
         assert!(accounting::periods::closed_months(&graph, &scope())
             .expect("months")
             .is_empty());
 
-        // once the accounts exist the same two actions finish the month
-        accounting::chart::seed_opening_chart(&graph, &scope(), "business").expect("a chart");
+        // once the asset is described the same two actions finish the month
+        assets
+            .update(&scope(), id, &json!({"useful_life_years": 10}))
+            .expect("a life");
         act(&graph, "post_depreciation", json!({})).expect("posted");
         act(&graph, "close_period", json!({})).expect("closed");
         assert_eq!(journals(&graph), 1);
+    }
+
+    #[test]
+    fn a_thing_bought_after_the_month_is_not_charged_for_it() {
+        let graph = business();
+        asset(&graph, "V1", "120000");
+        let answered = act(&graph, "post_depreciation", json!({"period": "2025-12"})).expect("ran");
+        assert_eq!(answered["charged"], json!(0));
+        assert_eq!(journals(&graph), 0);
     }
 
     #[test]
@@ -423,7 +465,7 @@ mod tests {
             .iter()
             .find(|rule| rule["steps"][0]["action"] == json!("post_depreciation"))
             .expect("the depreciation rule");
-        automation::automations::toggle_automation(&graph, &scope(), field(rule, "id"))
+        automation::automations::toggle_automation(&graph, &scope(), field(rule, "id"), november())
             .expect("off");
         act(&graph, "close_period", json!({})).expect("the owner's choice");
     }

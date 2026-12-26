@@ -314,6 +314,69 @@ pub fn seed_opening_chart<G: Graph + ?Sized>(
     Ok(added)
 }
 
+/// The purposes a posting may open an account for. Both come from the chart a business opens with, so nothing here is
+/// invented; a control account such as receivables is never on this list (ADR-015).
+const OPENED_WHEN_NEEDED: [&str; 2] = ["depreciation_expense", "accumulated_depreciation"];
+
+/// Open the account a Book's chart lacks for a purpose, as a business Book would have had it, and answer its number.
+///
+/// A household that owns a car is as entitled to depreciation as a business, and its chart opened without the accounts
+/// for it. The account takes its standard number, or the next free one in the same band when the Book uses that number
+/// for something else, and is marked `provisional` so a person can find it and rename it.
+pub(crate) fn open_for_purpose<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    purpose: &str,
+) -> Result<Option<String>, StoreError> {
+    if !OPENED_WHEN_NEEDED.contains(&purpose) {
+        return Ok(None);
+    }
+    let Some(standard) = BUSINESS.iter().find(|one| one.role == purpose) else {
+        return Ok(None);
+    };
+    let records = Records::new(graph, LEDGER_ACCOUNT);
+    let taken: Vec<String> = records
+        .list(scope, 2000)?
+        .iter()
+        .map(|row| text(row, "account_number"))
+        .collect();
+    let first: u32 = standard.number.parse().unwrap_or(0);
+    let band_end = first - first % 1000 + 1000;
+    let Some(number) = (first..band_end)
+        .map(|number| number.to_string())
+        .find(|number| !taken.contains(number))
+    else {
+        return Ok(None);
+    };
+    let opened = records.create(
+        scope,
+        &json!({
+            // one id for one purpose in one Book, so two postings that need it together cannot open it twice
+            "id": format!("{}-{purpose}", scope.book_id),
+            "account_number": number,
+            "name": standard.name,
+            "account_type": standard.account_type,
+            "normal_balance": standard.normal_balance,
+            "role": standard.role,
+            "description": "opened by the first posting that needed it",
+            "provisional": true,
+            "parent_account_number": Value::Null,
+            "created_at": "",
+            "updated_at": "",
+        }),
+    );
+    match opened {
+        Ok(_) => Ok(Some(number)),
+        Err(error) => {
+            let held = records.list(scope, 2000)?;
+            match held.iter().find(|row| text(row, "role") == purpose) {
+                Some(row) => Ok(Some(text(row, "account_number"))),
+                None => Err(error),
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

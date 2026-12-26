@@ -157,8 +157,13 @@ mod tests {
             .clone();
 
         // a person switches the rule off; a second install must not switch it back on
-        automation::automations::toggle_automation(&graph, &talked(), &text(&depreciation, "id"))
-            .expect("a toggle");
+        automation::automations::toggle_automation(
+            &graph,
+            &talked(),
+            &text(&depreciation, "id"),
+            november(),
+        )
+        .expect("a toggle");
 
         let again = install_standard_rules(&graph, &talked(), november()).expect("installed");
         assert_eq!(again["added"].as_array().map(Vec::len), Some(0));

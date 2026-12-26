@@ -14094,6 +14094,7 @@ async fn toggle_automation(
         graph.as_ref(),
         &scope,
         &rule_id,
+        moment(),
     ))
 }
 

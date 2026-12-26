@@ -4,6 +4,15 @@
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/automation/src/automations.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.
 
+## As built, 2026-12-26
+
+| Rule | Where tested |
+|---|---|
+| Switching a monthly rule on again moves it to the latest month due. The months its owner had it off are not made up | `apps/worker/tests/month_end.rs`, `months_a_rule_was_switched_off_are_not_made_up` |
+| Any other rule keeps its due instant when switched on or off | `a_rule_runs_only_while_it_is_switched_on` |
+
+The worker makes up months it missed itself; see `apps/worker/src/lib.rs.md`.
+
 ## Owned behavior
 
 Bind Book, action owner and revision; activation distinct from proposal.

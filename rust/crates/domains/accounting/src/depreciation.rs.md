@@ -7,6 +7,8 @@ This section describes the current code for the points listed. Everything below 
 | Rule | Where it is tested |
 | --- | --- |
 | A charge of nothing, such as land, is passed over and does not stop the others | `a_charge_of_nothing_is_passed_over_and_the_rest_are_posted` |
+| A Book without the two depreciation accounts has them opened by the first posting that needs them, marked provisional | `a_book_without_the_accounts_has_them_opened_once` |
+| An account the caller names and the Book does not hold is refused | `a_named_account_the_book_does_not_hold_is_refused` |
 
 `rows_for` and `is_waiting` are public so that Automation Hands can ask what still has to be posted.
 

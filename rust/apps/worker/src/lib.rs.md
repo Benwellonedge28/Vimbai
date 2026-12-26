@@ -7,6 +7,9 @@ This section describes the current code for the points listed. Everything below 
 | Rule | Where it is tested |
 | --- | --- |
 | Rules due in one tick run earliest first; at the same instant a rule that closes a month runs last | `tests/month_end.rs`, `the_month_closes_with_its_depreciation_in_the_ledger` |
+| Months missed while the worker was off are made up, oldest first, each charged and closed before the next. At most 24 for one rule in a tick; the rest follow in the next | `months_the_worker_missed_are_made_up_in_order` |
+| Months a rule was switched off are not made up | `months_a_rule_was_switched_off_are_not_made_up` |
+| Rules counted in seconds still skip what they missed | `a_repeating_rule_moves_its_due_instant_past_now` |
 
 **Contract:** TRUST10-025 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
