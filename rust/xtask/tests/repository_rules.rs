@@ -282,9 +282,10 @@ fn maths_with_no_door_is_written_down_rather_than_forgotten() {
             "{module} is no longer reported dead"
         );
     }
+    let reached = reachability::reachable(&root()).len();
     assert!(
-        dead.len() < 400,
-        "the scan reports {} dead modules, which is every module",
+        dead.len() < reached,
+        "the scan reports {} dead modules and reaches only {reached}",
         dead.len()
     );
 }

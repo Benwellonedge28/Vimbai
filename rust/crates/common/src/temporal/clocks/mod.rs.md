@@ -1,3 +1,11 @@
+# temporal/clocks/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `contract`, `supplied` and `system`. A clock says when something was recorded, never which date an entry belongs to.
+
 # Ownership
 
 This file owns the planned `src/temporal/clocks/mod.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Offer clock ports and adapters without making system time an implicit accounting or audit cutoff.

@@ -1,3 +1,15 @@
+# encoding/structured/presence.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The three answers are defined in `primitives/values/presence.rs`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Zero, false and empty text are present, and null is not absent | `zero_false_and_empty_text_are_present_and_null_is_not_absent` |
+
 <!-- Common presence contract; planned design only, no implementation claimed. -->
 
 # Ownership

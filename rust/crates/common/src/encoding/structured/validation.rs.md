@@ -1,3 +1,14 @@
+# encoding/structured/validation.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Everything wrong is named at once, and nothing typed is repeated | `everything_wrong_is_named_at_once_and_nothing_typed_is_repeated` |
+| Something that is not an object, and two rules for one field, are refused | `something_that_is_not_an_object_and_two_rules_for_one_field_are_refused` |
+
 <!-- Common validation contract; planned design only, no implementation claimed. -->
 
 # Ownership

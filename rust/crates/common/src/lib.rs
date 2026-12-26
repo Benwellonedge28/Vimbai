@@ -1,10 +1,13 @@
 #![forbid(unsafe_code)]
 //! Shared helpers for all Vimbai calculation libraries.
 
+pub mod accumulation;
 pub mod clock;
+pub mod cryptography;
 pub mod currencies;
 pub mod dates;
 pub mod document_money;
+pub mod encoding;
 pub mod errors;
 pub mod foundation;
 pub mod fx;
@@ -18,6 +21,7 @@ pub mod normal;
 pub mod numbers;
 pub mod numeric;
 pub mod primitives;
+pub mod temporal;
 pub mod validation;
 
 pub use ids::service_id;

@@ -1,3 +1,16 @@
+# encoding/canonical/decimal.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The written form itself is defined in `numeric/decimal/canonical.rs`. This file reads it strictly.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only the one form is read: `1.50` is refused | `only_the_one_form_is_read` |
+| The places a number was stated with can be kept beside it | `the_places_a_number_was_stated_with_are_kept_beside_it` |
+
 <!-- Common decimal contract; planned design only, no implementation claimed. -->
 
 # Ownership

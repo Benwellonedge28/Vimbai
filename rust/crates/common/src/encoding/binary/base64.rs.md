@@ -1,3 +1,15 @@
+# encoding/binary/base64.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The examples published in RFC 4648 hold | `the_published_examples_hold` |
+| Every byte comes back at every length, and one byte over the limit is refused | `every_byte_comes_back_at_every_length` |
+| A second way of writing the same bytes, or the other alphabet, is refused | `a_second_way_of_writing_the_same_bytes_is_refused` |
+
 <!-- Common base64 contract; planned design only, no implementation claimed. -->
 
 # Ownership

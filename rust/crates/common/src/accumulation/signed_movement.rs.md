@@ -1,3 +1,14 @@
+# accumulation/signed_movement.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Opening balance and movements give the closing balance, and the difference from a stated one keeps its sign | `opening_and_movements_give_the_closing_balance` |
+| A size with a minus and another unit are refused | `a_minus_in_front_of_a_size_and_another_unit_are_refused` |
+
 <!-- Common signed movement contract; planned design only, no implementation claimed. -->
 
 # Ownership

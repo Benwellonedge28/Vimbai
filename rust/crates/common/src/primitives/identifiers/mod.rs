@@ -6,7 +6,7 @@ mod parsing;
 mod representation;
 mod validation;
 
-pub use generation::{random_key, RandomSource};
+pub use generation::{derived_key, random_key, RandomSource};
 pub use namespace::Namespace;
 pub use parsing::{read_key, Spelling};
 pub use representation::Identifier;

@@ -1,3 +1,16 @@
+# encoding/structured/extraction.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| JSON with a field given twice is refused, however deep it is | `a_field_given_twice_is_refused_however_deep_it_is` |
+| Broken, very deep and oversized JSON is refused | `broken_deep_and_oversized_json_is_refused` |
+| A number keeps every digit or is refused. One with a point has to be sent as text | `a_number_keeps_every_digit_or_is_refused` |
+| A value of another kind is an error that names its field | `a_value_of_another_kind_is_an_error_at_its_field` |
+
 <!-- Common extraction contract; planned design only, no implementation claimed. -->
 
 # Ownership

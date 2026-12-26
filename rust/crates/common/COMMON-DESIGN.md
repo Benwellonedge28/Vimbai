@@ -1852,7 +1852,8 @@ Statistics already has files for matrices and optimisation.
 | Consumer lists in the CO and DA tables | They show who uses a meaning. They are not permission to import. The dependencies are those in section 32, which has no cycles |
 | Budgets | `src/validation/resource_budget.rs` is the only budget type |
 | Calendar dates | A valid date and simple date arithmetic are here. Holidays, business days and day counts are in Calendar |
-| SHA-256 | One implementation, chosen and reviewed here, and used by Ledger Core |
+| SHA-256 | One implementation, chosen and reviewed here, and used by Ledger Core. It is the `sha2` library, which Ledger Core and sign-in already used. `cryptography/hashing` wraps it, `hash.rs` calls that, and the copy written by hand is now only a test that no digest has changed |
+| JSON from outside | An object with a field given twice is refused. A number with a point has to come as text, because a JSON number can lose digits while it is read |
 
 ### Rules for the sixteen specialists
 
@@ -1890,7 +1891,7 @@ tests are beside the code. Two of its habits are kept for existing users and mus
 1. Fix `Money::allocate`. Done.
 2. `errors`, `foundation`, `validation/resource_budget.rs`. Done.
 3. `numeric` except `approximation`, then `monetary`. Done.
-4. `primitives` and the rest of `validation`. Done. Then `temporal`, `encoding`, `cryptography`, `accumulation`.
+4. `primitives`, `temporal`, `encoding`, `cryptography`, `accumulation`. Done.
 5. `numeric/approximation`, then `compatibility`.
 6. Move users, one existing file at a time.
 

@@ -1,3 +1,12 @@
+# temporal/clocks/contract.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Two kinds of clock: one tells the present moment and may jump when somebody sets it, the other measures how long something takes and never
+runs backwards. They are tested through `supplied.rs` and `system.rs`.
+
 <!-- Common contract contract; planned design only, no implementation claimed. -->
 
 # Ownership

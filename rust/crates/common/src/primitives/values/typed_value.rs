@@ -4,6 +4,7 @@ use crate::errors::CompatibilityError;
 use crate::monetary::representation::CurrencyAmount;
 use crate::numeric::decimal::Decimal;
 use crate::primitives::identifiers::Identifier;
+use crate::temporal::{CivilDate, Instant};
 
 /// The text "5", the number 5 and five dollars are three different values, and none turns into another.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -12,6 +13,8 @@ pub enum TypedValue {
     Number(Decimal),
     Amount(CurrencyAmount),
     Text(String),
+    Date(CivilDate),
+    Moment(Instant),
     Identifier(Identifier),
 }
 
@@ -21,6 +24,8 @@ pub enum ValueKind {
     Number,
     Amount,
     Text,
+    Date,
+    Moment,
     Identifier,
 }
 
@@ -31,6 +36,8 @@ impl TypedValue {
             TypedValue::Number(_) => ValueKind::Number,
             TypedValue::Amount(_) => ValueKind::Amount,
             TypedValue::Text(_) => ValueKind::Text,
+            TypedValue::Date(_) => ValueKind::Date,
+            TypedValue::Moment(_) => ValueKind::Moment,
             TypedValue::Identifier(_) => ValueKind::Identifier,
         }
     }

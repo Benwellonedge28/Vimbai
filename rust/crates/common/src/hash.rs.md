@@ -1,5 +1,17 @@
 # Shared SHA-256 digest
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`sha256_hex` keeps its name and its answers. Since 2026-12-26 it calls `cryptography/hashing`. The copy of SHA-256 that was written by hand is
+kept in the tests of this file.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The published answers hold | `the_published_vectors_hold` |
+| Digests stored before the change stay the same | `digests_stored_before_the_change_stay_the_same` |
+
 Pinned source: [rust/crates/common/src/hash.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/common/src/hash.rs). Git blob `d594ca880ce8314235789b428afc40426067b420`.
 
 **Observed at the pin.** sha256_hex computes a canonical hexadecimal digest of provided bytes via one compression implementation with published vectors.

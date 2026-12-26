@@ -1,3 +1,17 @@
+# temporal/interval.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A period of dates has both its first and its last day in it. A span between two moments does not have its end in it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two months in a row leave no day out and share none | `two_months_in_a_row_leave_no_day_out_and_share_none` |
+| The same days can be given by the day after the last | `the_same_days_can_be_given_by_the_day_after` |
+| An end before the start is refused | `an_end_before_the_start_is_refused` |
+
 <!-- Common interval contract; planned design only, no implementation claimed. -->
 
 # Ownership

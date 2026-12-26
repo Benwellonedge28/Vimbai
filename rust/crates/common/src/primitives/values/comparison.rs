@@ -47,6 +47,8 @@ pub fn compare_values(
             compare_decimal(&a, &b, budget)
         }
         (TypedValue::Text(a), TypedValue::Text(b)) => Ok(a.cmp(b)),
+        (TypedValue::Date(a), TypedValue::Date(b)) => Ok(a.cmp(b)),
+        (TypedValue::Moment(a), TypedValue::Moment(b)) => Ok(a.cmp(b)),
         _ if a.kind() == b.kind() => Err(CompatibilityError::UnsupportedCapability.into()),
         _ => Err(CompatibilityError::TypeMismatch.into()),
     }
@@ -60,6 +62,7 @@ mod tests {
     use crate::numeric::decimal::parse_decimal;
     use crate::primitives::identifiers::{Identifier, Namespace};
     use crate::primitives::values::ValueKind;
+    use crate::temporal::{CivilDate, Instant};
     use crate::validation::WorkCost;
     use crate::Money;
 
@@ -87,12 +90,14 @@ mod tests {
     }
 
     #[test]
-    fn five_as_text_as_a_number_and_as_money_cannot_be_compared() {
+    fn two_kinds_of_five_cannot_be_compared() {
         let fives = [
             TypedValue::Text("5".into()),
             number("5"),
             amount("5", "USD"),
             id("user", "5"),
+            TypedValue::Date(CivilDate::from_day_number(5).expect("a date")),
+            TypedValue::Moment(Instant::from_unix_seconds(5).expect("a moment")),
         ];
         for a in &fives {
             for b in fives.iter().filter(|b| b.kind() != a.kind()) {

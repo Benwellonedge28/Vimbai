@@ -4,15 +4,15 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-Makes a version 4 UUID from random bytes that the program supplies.
+Makes a version 4 UUID from random bytes that the program supplies, or a key that the same content always has.
 
 | Rule | Where it is tested |
 | --- | --- |
 | The key is the bytes given, with the version marked | `a_key_is_the_bytes_given_with_the_version_marked` |
 | No randomness means no key. There is no fallback to a clock or a counter | `no_randomness_means_no_key` |
+| The same content has one key in each place, on every device | `the_same_content_has_one_key_in_each_place` |
 
-Still to do: the part that asks the operating system for randomness, whose library is not approved yet, and keys worked out from a namespace
-and content, which need `cryptography`. Until then `service_id` in `src/ids.rs` stays as it is.
+Still to do: the part that asks the operating system for randomness, whose library is not approved yet. Until then `service_id` in `src/ids.rs` stays as it is.
 
 <!-- Common generation contract; planned design only, no implementation claimed. -->
 

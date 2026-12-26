@@ -1,3 +1,12 @@
+# encoding/structured/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `presence`, `extraction` and `validation`. The older `payload_text`, which turns a missing field into empty text, stays until its
+users have moved in step 6.
+
 # Ownership
 
 This file owns the planned `src/encoding/structured/mod.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Separate payload structure, field presence and semantic validation without inventing defaults.

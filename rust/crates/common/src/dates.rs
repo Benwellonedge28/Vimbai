@@ -11,6 +11,8 @@
 //! day part is taken and the days are counted from it. A date that cannot be read has no day, so a caller
 //! can tell a missing date from the epoch rather than being handed a silent zero.
 
+use crate::temporal::{date_on_day, day_number};
+
 /// The calendar month written in a business date, with the day and time ignored.
 pub fn month_of(date: &str) -> Option<String> {
     let date = date.trim();
@@ -43,7 +45,7 @@ pub fn day_of(value: &str) -> Option<i64> {
     if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
         return None;
     }
-    Some(civil_day(year, month, day))
+    Some(day_number(year, month, day))
 }
 
 /// Days from `earlier` to `later`, both written as dates. Negative when `later` is the first of the two.
@@ -55,42 +57,13 @@ pub fn days_between(later: &str, earlier: &str) -> Option<i64> {
 ///
 /// The inverse of [`day_of`], so a due date thirty days out can be written down rather than only measured.
 pub fn date_of(days: i64) -> String {
-    let shifted = days + 719_468;
-    let era = if shifted >= 0 {
-        shifted
-    } else {
-        shifted - 146_096
-    } / 146_097;
-    let day_of_era = shifted - era * 146_097;
-    let year_of_era =
-        (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
-    let year = year_of_era + era * 400;
-    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
-    let month_from_march = (5 * day_of_year + 2) / 153;
-    let day = day_of_year - (153 * month_from_march + 2) / 5 + 1;
-    let month = if month_from_march < 10 {
-        month_from_march + 3
-    } else {
-        month_from_march - 9
-    };
-    let year = if month <= 2 { year + 1 } else { year };
+    let (year, month, day) = date_on_day(days);
     format!("{year:04}-{month:02}-{day:02}")
 }
 
 /// Days after a date, written back as a date: `30` days after `2026-01-31` is `2026-03-02`.
 pub fn date_after(date: &str, days: i64) -> Option<String> {
     Some(date_of(day_of(date)? + days))
-}
-
-/// The same day arithmetic the calendar uses, in closed form (no leap-year tables to get wrong).
-fn civil_day(year: i64, month: i64, day: i64) -> i64 {
-    let year = if month <= 2 { year - 1 } else { year };
-    let era = if year >= 0 { year } else { year - 399 } / 400;
-    let year_of_era = year - era * 400;
-    let month_from_march = (month + 9) % 12;
-    let day_of_year = (153 * month_from_march + 2) / 5 + day - 1;
-    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
-    era * 146_097 + day_of_era - 719_468
 }
 
 #[cfg(test)]

@@ -54,6 +54,9 @@ Settled from the designs' own text:
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
+- **Open:** the customer and supplier balances in the sales and purchases ledgers are added up by `rust/crates/common/src/ledger.rs`, which counts an
+  entry whose amount is missing or unreadable as zero. The balance is then wrong and nobody is told. It moves to `accumulation`, which refuses
+  such an entry, in step 6.
 - **Changed for outside callers:** the till summary, the till metrics and the GraphQL `convert_currency` answer now send amounts as text, such
   as `"150.50"`, where they sent a JSON number. A JSON number cannot be relied on to keep a long amount. The app does not read these answers.
 - **Fixed:** `Money::allocate` in `rust/crates/common/src/money.rs` never returned for ordinary amounts such as 200.00 over twelve months.

@@ -1,3 +1,14 @@
+# encoding/binary/hexadecimal.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every byte comes back, zeros in front stay, and capitals are read only when the caller allows them | `every_byte_comes_back_and_zeros_in_front_stay` |
+| Half a byte, a strange letter and too much are refused | `half_a_byte_a_strange_letter_and_too_much_are_refused` |
+
 <!-- Common hexadecimal contract; planned design only, no implementation claimed. -->
 
 # Ownership

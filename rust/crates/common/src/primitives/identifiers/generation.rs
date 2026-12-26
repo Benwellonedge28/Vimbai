@@ -1,6 +1,12 @@
 //! Making a new key.
 
+use super::Namespace;
+use crate::cryptography::hashing::sha256;
+use crate::encoding::canonical::write_record;
 use crate::errors::{CommonError, ValidationError};
+use crate::foundation::{Name, SemanticEdition};
+use crate::primitives::values::Presence;
+use crate::validation::WorkBudget;
 
 /// Where randomness comes from. The program supplies one that asks the operating system; a test supplies fixed bytes.
 ///
@@ -33,10 +39,58 @@ pub fn random_key(source: &mut impl RandomSource) -> Result<String, CommonError>
     .join("-"))
 }
 
+/// The key that `content` always has in `namespace`, on every device: 64 hexadecimal digits. The same content elsewhere has another.
+///
+/// Anyone who knows the content can work the key out, so it does not keep the content secret.
+pub fn derived_key(
+    namespace: &Namespace,
+    content: &[u8],
+    budget: &mut WorkBudget,
+) -> Result<String, CommonError> {
+    let meaning = SemanticEdition::new(Name::new("common.derived_key")?, 1)?;
+    let scope = match namespace.scope() {
+        Some(scope) => Presence::Present(scope.as_bytes()),
+        None => Presence::Absent,
+    };
+    let fields = vec![
+        (
+            "kind",
+            Presence::Present(namespace.kind().as_str().as_bytes()),
+        ),
+        ("scope", scope),
+        ("content", Presence::Present(content)),
+    ];
+    Ok(sha256(&write_record(&meaning, fields, budget)?).hex())
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::{read_key, Spelling};
     use super::*;
+    use crate::validation::WorkCost;
+
+    #[test]
+    fn the_same_content_has_one_key_in_each_place() {
+        let kind = || Name::new("import").expect("a name");
+        let key = |namespace: &Namespace, content: &str| {
+            let mut budget = WorkBudget::new(WorkCost {
+                work: 1000,
+                bytes: 1000,
+            });
+            derived_key(namespace, content.as_bytes(), &mut budget).expect("a key")
+        };
+        let one = Namespace::within(kind(), "book-1").expect("a namespace");
+        let two = Namespace::within(kind(), "book-2").expect("a namespace");
+        let everywhere = Namespace::everywhere(kind());
+        // fixed for good: keys that are stored somewhere must keep coming out the same
+        assert_eq!(
+            key(&one, "row 7"),
+            "6417851b0396d60d3d403b645b279c5adcf237d19afe4a18a432c791497f0361"
+        );
+        for (namespace, content) in [(&two, "row 7"), (&everywhere, "row 7"), (&one, "row 8")] {
+            assert_ne!(key(namespace, content), key(&one, "row 7"));
+        }
+    }
 
     struct Fixed(u8);
 

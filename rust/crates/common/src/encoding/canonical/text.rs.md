@@ -1,3 +1,16 @@
+# encoding/canonical/text.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| For searching, case and extra spaces do not count | `names_that_differ_only_in_case_and_spaces_compare_equal` |
+| In bytes, where one piece ends and the next begins is never unclear | `where_one_piece_ends_and_the_next_begins_is_never_unclear` |
+
+An accented letter can be stored in two ways that look alike. These still count as different; the internationalisation crate will settle that.
+
 <!-- Common text contract; planned design only, no implementation claimed. -->
 
 # Ownership

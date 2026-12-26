@@ -1,3 +1,13 @@
+# encoding/canonical/integer.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A whole number has one form and keeps every digit | `a_whole_number_has_one_form_and_keeps_every_digit` |
+
 <!-- Common integer contract; planned design only, no implementation claimed. -->
 
 # Ownership
