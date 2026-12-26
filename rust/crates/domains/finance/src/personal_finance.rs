@@ -260,14 +260,28 @@ fn scheduled_payment(principal: &Money, annual_rate: &Money, term_months: i64) -
     if monthly_rate.is_zero() || monthly_rate.is_negative() {
         return principal.over(&months);
     }
-    // p * r / (1 - (1 + r) ^ -n), worked in a float because it is the one place a power is needed, then handed back
-    // to the exact arithmetic at the cent.
-    let rate = monthly_rate.to_f64_lossy();
-    let power = (1.0 + rate).powi(-(term_months.max(1) as i32));
-    let factor = principal.to_f64_lossy() * rate / (1.0 - power);
-    Money::from_f64_shortest(factor)
-        .map(|value| value.round(2))
-        .unwrap_or_else(|_| principal.over(&months))
+    // p * r / (1 - (1 + r) ^ -n), rounded once, at the cent
+    let one = Money::from_i64(1);
+    let discount = shrinking_power(&one.over(&one.plus(&monthly_rate)), term_months.max(1));
+    principal
+        .times(&monthly_rate)
+        .over(&one.minus(&discount))
+        .round(2)
+}
+
+/// A number below one raised to a whole power, held to forty decimal places so that a long term cannot grow it without end.
+fn shrinking_power(base: &Money, exponent: i64) -> Money {
+    let mut result = Money::from_i64(1);
+    let mut square = base.clone();
+    let mut left = exponent;
+    while left > 0 {
+        if left & 1 == 1 {
+            result = result.times(&square).round(40);
+        }
+        square = square.times(&square).round(40);
+        left >>= 1;
+    }
+    result
 }
 
 /// The debt after replaying its payments: interest accrues daily and only the rest of a payment reduces the principal.
@@ -806,6 +820,20 @@ mod tests {
         // with no rate it is simply the principal spread over the months
         let free = scheduled_payment(&Money::parse("1200").unwrap(), &Money::zero(), 12);
         assert_eq!(free.to_fixed(2), "100.00");
+        // a principal of twenty-four digits keeps its cents: 88.848788678... for each thousand, times 10^21
+        let large = scheduled_payment(
+            &Money::parse("1000000000000000000000000").unwrap(),
+            &Money::parse("12").unwrap(),
+            12,
+        );
+        assert_eq!(large.to_fixed(2), "88848788678341707339987.83");
+        // an absurd term is answered at once: only the interest is ever paid
+        let forever = scheduled_payment(
+            &Money::parse("1000").unwrap(),
+            &Money::parse("12").unwrap(),
+            i64::MAX,
+        );
+        assert_eq!(forever.to_fixed(2), "10.00");
     }
 
     #[test]

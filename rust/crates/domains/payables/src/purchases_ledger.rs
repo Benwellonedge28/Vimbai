@@ -315,7 +315,8 @@ pub fn purchases_reconcile(
     let control =
         Money::parse(&text(&control, "closing_balance")).unwrap_or_else(|_| Money::zero());
     let difference = control.minus(&ledger).abs();
-    let reconciled = difference.to_f64_lossy() < 0.01;
+    let one_cent = Money::from_i64(1).over(&Money::from_i64(100));
+    let reconciled = difference.lt(&one_cent);
 
     Ok(json!({
         "control_account_balance": wire(&control),

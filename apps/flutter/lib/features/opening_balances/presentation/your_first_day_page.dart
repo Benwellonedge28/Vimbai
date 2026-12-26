@@ -19,6 +19,7 @@ import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_ser
 import 'package:vimbai_mobile_client/features/accounting/models/accounting_models.dart';
 import 'package:vimbai_mobile_client/features/accounting/presentation/account_picker_sheet.dart';
 import 'package:vimbai_mobile_client/features/opening_balances/data/opening_balances_posting.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 /// One line the person is stating: an account, which side it sits on, and what it comes to.
 class _Row {
@@ -288,7 +289,7 @@ class _YourFirstDayPageState extends State<YourFirstDayPage> {
         dense: true,
         title: Text(_named(line.accountNumber)),
         subtitle: Text(line.side),
-        trailing: Text(line.figure),
+        trailing: WholeAmount(child: Text(line.figure)),
       ),
     if (_stated.notes.trim().isNotEmpty) ...[
       const SizedBox(height: 8),

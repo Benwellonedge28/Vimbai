@@ -1,3 +1,17 @@
+# numeric/integer/conversion.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Going from a number of any length to a machine number, and from a decimal to a whole number.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A number that does not fit is refused, not cut down | `a_number_that_does_not_fit_is_refused_not_cut_down` |
+| A decimal with a fraction is not a whole number | `twelve_and_a_half_does_not_become_twelve` |
+| A scale below zero is written out only within the budget | `a_scale_below_zero_is_written_out_within_the_budget` |
+
 <!-- Common conversion contract; planned design only, no implementation claimed. -->
 
 # Ownership

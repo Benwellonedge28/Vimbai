@@ -1,3 +1,12 @@
+# numeric/precision/context.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+How many significant digits to keep, and which way to round. `round_to_digits` in `../rounding/quantization.rs` uses it, and its test is there:
+`significant_digits_are_counted_from_the_first_that_is_not_zero`.
+
 <!-- Common context contract; planned design only, no implementation claimed. -->
 
 # Ownership

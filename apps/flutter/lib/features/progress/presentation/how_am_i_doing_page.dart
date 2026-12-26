@@ -17,6 +17,7 @@ import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/progress/data/measures_reading.dart';
 import 'package:vimbai_mobile_client/features/progress/data/progress_reading.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 /// A day as the engine states it: 2026-11-25.
 String writtenDay(DateTime day) =>
@@ -493,7 +494,7 @@ class _HowAmIDoingPageState extends State<HowAmIDoingPage> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(account.name),
                 subtitle: Text(account.kind),
-                trailing: Text(_money(account.balance)),
+                trailing: WholeAmount(child: Text(_money(account.balance))),
               ),
           ],
         ),
@@ -529,7 +530,12 @@ class _HowAmIDoingPageState extends State<HowAmIDoingPage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
-          Text(_money(amount), style: Theme.of(context).textTheme.bodyMedium),
+          WholeAmount(
+            child: Text(
+              _money(amount),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
         ],
       ),
     );

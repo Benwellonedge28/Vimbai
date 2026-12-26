@@ -10,6 +10,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/customer_register.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/invoicing_service.dart';
 import 'package:vimbai_mobile_client/features/invoicing/presentation/customer_statement_page.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class CustomerRegisterPage extends StatefulWidget {
   const CustomerRegisterPage({super.key, this.service});
@@ -235,14 +236,17 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  row.owed.isZero
-                      ? 'nothing owing'
-                      : row.owed.toDecimalString(),
-                  style: TextStyle(
-                    fontWeight: row.owed.isZero
-                        ? FontWeight.normal
-                        : FontWeight.bold,
+                WholeAmount(
+                  share: 0.35,
+                  child: Text(
+                    row.owed.isZero
+                        ? 'nothing owing'
+                        : row.owed.toDecimalString(),
+                    style: TextStyle(
+                      fontWeight: row.owed.isZero
+                          ? FontWeight.normal
+                          : FontWeight.bold,
+                    ),
                   ),
                 ),
                 PopupMenuButton<String>(

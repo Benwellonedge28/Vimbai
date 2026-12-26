@@ -1,5 +1,11 @@
 # pos.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The till summary and metrics send amounts as text with two decimal places, such as `"150.50"`. They were JSON numbers before.
+
 **Batch 071 implementation handoff reconciliation.** Retain legacy one-method POS and pending payment behavior; do not infer custody allocation, cash deposit or owner remittance from sale record. See [operation contracts](../../../../../review/BATCH-071-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-071-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST6-048 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun

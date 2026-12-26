@@ -22,7 +22,7 @@ pub fn exchange_rate(currency: &str, value: Option<&Value>) -> Result<Option<Mon
     let stated = value
         .as_str()
         .map(|text| text.trim().to_string())
-        .or_else(|| value.as_f64().map(|number| number.to_string()))
+        .or_else(|| value.as_number().map(|number| number.to_string()))
         .unwrap_or_default();
     if stated.is_empty() {
         return Ok(None);

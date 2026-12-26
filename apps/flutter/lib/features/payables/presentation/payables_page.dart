@@ -10,6 +10,7 @@ import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/payables/data/payables_service.dart';
 import 'package:vimbai_mobile_client/features/payables/presentation/supplier_account_page.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class PayablesPage extends StatefulWidget {
   const PayablesPage({super.key, this.service, this.today});
@@ -167,9 +168,11 @@ class _PayablesPageState extends State<PayablesPage> {
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      supplier.balance.toDecimalString(),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    WholeAmount(
+                      child: Text(
+                        supplier.balance.toDecimalString(),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                     IconButton(
                       tooltip: 'Record a bill, payment or note',

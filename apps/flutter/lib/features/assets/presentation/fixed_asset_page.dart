@@ -10,6 +10,7 @@ import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/assets/data/fixed_asset_register.dart';
 import 'package:vimbai_mobile_client/features/assets/data/fixed_assets_service.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class FixedAssetPage extends StatefulWidget {
   const FixedAssetPage({
@@ -359,13 +360,15 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
                   : theme.textTheme.bodyMedium,
             ),
           ),
-          Text(
-            amount,
-            style: strong
-                ? theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  )
-                : theme.textTheme.bodyMedium,
+          WholeAmount(
+            child: Text(
+              amount,
+              style: strong
+                  ? theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    )
+                  : theme.textTheme.bodyMedium,
+            ),
           ),
         ],
       ),
@@ -390,9 +393,11 @@ class _FixedAssetPageState extends State<FixedAssetPage> {
               ],
             ),
           ),
-          Text(
-            charge.amount.toDecimalString(),
-            style: theme.textTheme.bodyMedium,
+          WholeAmount(
+            child: Text(
+              charge.amount.toDecimalString(),
+              style: theme.textTheme.bodyMedium,
+            ),
           ),
         ],
       ),

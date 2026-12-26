@@ -99,14 +99,14 @@ void main() {
     await PersonalFinanceService.instance.createDebt(
       name: 'Car loan',
       principal: ExactAmount.parse('1000'),
-      annualRate: 12,
+      annualRate: ExactAmount.parse('12.5'),
       termMonths: 12,
       startedAt: '2026-01-01',
     );
 
     final body = jsonDecode(asked.body) as Map<String, dynamic>;
     expect(body['term_months'], 12);
-    expect(body['annual_rate'], 12);
+    expect(body['annual_rate'], '12.500000');
     expect(asked.url.path, endsWith('/debts'));
   });
 }

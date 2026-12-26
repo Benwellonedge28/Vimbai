@@ -6,6 +6,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 
 import 'package:vimbai_mobile_client/features/household_finance/data/household_finance_service.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class HouseholdFinancePage extends StatefulWidget {
   const HouseholdFinancePage({super.key, this.service});
@@ -397,7 +398,7 @@ class _HouseholdFinancePageState extends State<HouseholdFinancePage> {
                       _kv('Total income', _result!['total_income']),
                       _kv('Total expenses', _result!['total_expenses']),
                       _kv('Surplus / deficit', _result!['surplus_deficit']),
-                      _kv('Savings rate', _result!['savings_rate']),
+                      _kv('Savings rate', '${_result!['savings_rate']}%'),
                       _kv('Net worth', _result!['net_worth']),
                       _kv('Budget health', _result!['budget_health']),
                       const Divider(height: 20),
@@ -424,7 +425,7 @@ class _HouseholdFinancePageState extends State<HouseholdFinancePage> {
   Widget _kv(String k, dynamic v) {
     String s;
     if (v is num) {
-      s = v is int ? v.toString() : v.toStringAsFixed(2);
+      s = ExactAmount.fromJson(v).toDecimalString();
     } else {
       s = '$v';
     }
@@ -433,7 +434,9 @@ class _HouseholdFinancePageState extends State<HouseholdFinancePage> {
       child: Row(
         children: [
           Expanded(child: Text(k)),
-          Text(s, style: const TextStyle(fontWeight: FontWeight.bold)),
+          WholeAmount(
+            child: Text(s, style: const TextStyle(fontWeight: FontWeight.bold)),
+          ),
         ],
       ),
     );

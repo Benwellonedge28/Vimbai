@@ -12,6 +12,7 @@ import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_ser
 import 'package:vimbai_mobile_client/features/cashbook/data/cashbook_service.dart';
 import 'package:vimbai_mobile_client/features/cashbook/presentation/post_cash_entry_sheet.dart';
 import 'package:vimbai_mobile_client/features/cashbook/presentation/reconcile_sheet.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class CashAccountPage extends StatefulWidget {
   const CashAccountPage({
@@ -263,13 +264,15 @@ class _CashAccountPageState extends State<CashAccountPage> {
                 if (_posted.contains(entry.id)) 'in the ledger',
               ].join(' · '),
             ),
-            trailing: Text(
-              '${entry.moneyIn ? '+' : '−'}${entry.amount.toDecimalString()}',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: entry.moneyIn
-                    ? Colors.green.shade700
-                    : Colors.red.shade700,
+            trailing: WholeAmount(
+              child: Text(
+                '${entry.moneyIn ? '+' : '−'}${entry.amount.toDecimalString()}',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: entry.moneyIn
+                      ? Colors.green.shade700
+                      : Colors.red.shade700,
+                ),
               ),
             ),
             onTap: () => _post(entry),

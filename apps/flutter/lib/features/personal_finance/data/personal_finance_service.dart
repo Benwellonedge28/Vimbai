@@ -102,7 +102,7 @@ class PersonalFinanceService {
   Future<void> createDebt({
     required String name,
     required ExactAmount principal,
-    required double annualRate,
+    required ExactAmount annualRate,
     required int termMonths,
     required String startedAt,
   }) async {
@@ -112,7 +112,7 @@ class PersonalFinanceService {
       body: jsonEncode({
         'name': name,
         'principal': principal.toLedgerString(),
-        'annual_rate': annualRate,
+        'annual_rate': annualRate.toLedgerString(),
         'term_months': termMonths,
         'started_at': startedAt,
       }),
@@ -144,7 +144,7 @@ class PersonalFinanceService {
   Future<void> createInvestment({
     required String name,
     String assetClass = 'equity',
-    double initialUnits = 0,
+    ExactAmount initialUnits = ExactAmount.zero,
     ExactAmount initialPrice = ExactAmount.zero,
   }) async {
     await _client.post(
@@ -153,7 +153,7 @@ class PersonalFinanceService {
       body: jsonEncode({
         'name': name,
         'asset_class': assetClass,
-        'initial_units': initialUnits,
+        'initial_units': initialUnits.toLedgerString(),
         'initial_price': initialPrice.toLedgerString(),
       }),
     );
@@ -162,7 +162,7 @@ class PersonalFinanceService {
   Future<void> trade(
     String id, {
     required String side,
-    required double units,
+    required ExactAmount units,
     required ExactAmount price,
   }) async {
     await _client.post(
@@ -170,7 +170,7 @@ class PersonalFinanceService {
       headers: _headers,
       body: jsonEncode({
         'side': side,
-        'units': units,
+        'units': units.toLedgerString(),
         'price': price.toLedgerString(),
       }),
     );

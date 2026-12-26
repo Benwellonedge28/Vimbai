@@ -40,6 +40,22 @@ Settled from the designs' own text:
 
 ## Faults in running code
 
+- **Fixed:** some amounts were written in a short form such as `1E+20`, and several places read an amount sent as a JSON number through a float,
+  which changes the end of a whole number longer than about sixteen digits. Both are corrected in `rust/crates/common/src/money.rs` and its
+  callers. Corrected on 2026-12-26, with tests. Amounts the app sends as text were always read exactly.
+- **Fixed:** the app showed a wrong figure for a whole number above about 9.2 trillion sent as a JSON number, and `0.00` for a figure with more
+  than six decimal places. On narrow screens a long amount ran off the edge. All are corrected, in `apps/flutter/lib/core/api/amount.dart` and
+  `apps/flutter/lib/core/widgets/whole_amount.dart`. Corrected on 2026-12-26, with tests.
+- **Fixed:** asset revaluation ignored a fair value sent as text and used the asset's cost instead, which gives a wrong gain. It now reads it, and
+  refuses one it cannot read. Corrected on 2026-12-26, with tests.
+- **Fixed:** a cash account's minimum balance and interest rate, when sent as text, were stored as nothing. Corrected on 2026-12-26, with a test.
+  Accounts saved that way before then keep the nothing they were given and have to be entered again.
+- **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
+  the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
+  purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. The
+  rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
+- **Changed for outside callers:** the till summary, the till metrics and the GraphQL `convert_currency` answer now send amounts as text, such
+  as `"150.50"`, where they sent a JSON number. A JSON number cannot be relied on to keep a long amount. The app does not read these answers.
 - **Fixed:** `Money::allocate` in `rust/crates/common/src/money.rs` never returned for ordinary amounts such as 200.00 over twelve months.
   Prepayments, exchange settlement, cost apportionment and revenue all call it. Corrected on 2026-12-26, with tests.
 - **Fixed:** when a foreign-currency bill was paid in parts, the cleared parts could differ from the bill by a cent. The engine now takes each

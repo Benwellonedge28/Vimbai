@@ -95,6 +95,12 @@ impl WorkBudget {
         Ok(())
     }
 
+    /// Charge for a step that frees its memory when it ends. The memory has to be available, and then counts as returned.
+    pub fn charge_passing(&mut self, cost: WorkCost) -> Result<(), ResourceError> {
+        self.charge(cost)?;
+        self.release(cost.bytes)
+    }
+
     /// Charge for `count` items that each cost `each`. A total too large to count is refused, not wrapped round.
     pub fn charge_each(&mut self, count: usize, each: WorkCost) -> Result<(), ResourceError> {
         let count = u64::try_from(count).map_err(|_| ResourceError::CostOverflow)?;
@@ -233,6 +239,18 @@ mod tests {
         assert_eq!((left(&budget), budget.bytes_peak()), ((2, 50), 60));
         assert_eq!(budget.release(51), Err(ResourceError::UnmatchedReturn));
         assert_eq!(left(&budget), (2, 50));
+    }
+
+    #[test]
+    fn a_passing_step_needs_the_memory_and_then_returns_it() {
+        let mut budget = WorkBudget::new(cost(10, 100));
+        assert_eq!(budget.charge_passing(cost(3, 100)), Ok(()));
+        assert_eq!((left(&budget), budget.bytes_peak()), ((7, 100), 100));
+        assert_eq!(
+            budget.charge_passing(cost(3, 101)),
+            Err(ResourceError::MemoryExceeded)
+        );
+        assert_eq!(left(&budget), (7, 100));
     }
 
     #[test]

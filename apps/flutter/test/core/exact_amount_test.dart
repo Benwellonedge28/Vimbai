@@ -78,6 +78,38 @@ void main() {
     expect(exactAmountFromJson(null), ExactAmount.zero);
   });
 
+  test('a whole number past nine trillion is read digit for digit', () {
+    expect(
+      ExactAmount.fromJson(9223372036854775807).toDecimalString(),
+      '9223372036854775807.00',
+    );
+    expect(
+      ExactAmount.fromJson(-9223372036854775807 - 1).toDecimalString(),
+      '-9223372036854775808.00',
+    );
+    expect(
+      ExactAmount.units(9300000000000).toDecimalString(),
+      '9300000000000.00',
+    );
+  });
+
+  test(
+    'a figure with more than six places is carried, never shown as nothing',
+    () {
+      String read(Object value) =>
+          ExactAmount.fromJson(value).toDecimalString();
+      expect(read('0.3333333333'), '0.333333');
+      expect(read('-12345678901234567890.9999995'), '-12345678901234567891.00');
+      expect(read('1.0000005'), '1.00');
+      expect(read('1.0000015'), '1.000002');
+      expect(read(33.33333333333333), '33.333333');
+      expect(read(0.1 + 0.2), '0.30');
+      expect(read(1e21), '1000000000000000000000.00');
+      expect(read(1e-7), '0.00');
+      expect(read('1.2345678x'), '0.00');
+    },
+  );
+
   test('sums a hundred thousand lines exactly', () {
     final total = ExactAmount.sum(
       List.generate(100000, (_) => ExactAmount.parse('1234.567891')),

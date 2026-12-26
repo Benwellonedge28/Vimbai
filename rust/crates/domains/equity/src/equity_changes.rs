@@ -19,7 +19,7 @@ use vimbai_store::{BookScope, Graph, Records, StoreError, EQUITY_STATEMENT, EQUI
 
 fn money_in(value: Option<&Value>, field: &str) -> Result<Money, StoreError> {
     match value {
-        Some(Value::Number(number)) => Money::from_f64_shortest(number.as_f64().unwrap_or(0.0))
+        Some(Value::Number(number)) => Money::from_number(number)
             .map_err(|error| StoreError::Invalid(format!("{field}: {error}"))),
         Some(Value::String(text)) => {
             Money::parse(text).map_err(|error| StoreError::Invalid(format!("{field}: {error}")))

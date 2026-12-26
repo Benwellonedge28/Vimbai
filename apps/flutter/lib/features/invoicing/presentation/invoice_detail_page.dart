@@ -20,6 +20,7 @@ import 'package:vimbai_mobile_client/features/invoicing/presentation/take_a_sale
 import 'package:vimbai_mobile_client/features/tax/data/sale_tax.dart';
 import 'package:vimbai_mobile_client/features/tax/data/tax_table.dart';
 import 'package:vimbai_mobile_client/features/invoicing/presentation/take_payment_in_sheet.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class InvoiceDetailPage extends StatefulWidget {
   const InvoiceDetailPage({
@@ -435,7 +436,7 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                       '${line.unitPrice.toDecimalString()}',
                     ),
                   ),
-                  Text(line.amount.toDecimalString()),
+                  WholeAmount(child: Text(line.amount.toDecimalString())),
                 ],
               ),
             ),
@@ -520,9 +521,11 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           label,
           style: TextStyle(fontWeight: bold ? FontWeight.bold : null),
         ),
-        Text(
-          value,
-          style: TextStyle(fontWeight: bold ? FontWeight.bold : null),
+        WholeAmount(
+          child: Text(
+            value,
+            style: TextStyle(fontWeight: bold ? FontWeight.bold : null),
+          ),
         ),
       ],
     ),

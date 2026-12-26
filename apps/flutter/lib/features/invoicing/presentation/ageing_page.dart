@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/invoicing_service.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class AgeingPage extends StatefulWidget {
   const AgeingPage({super.key, this.service, this.today});
@@ -152,22 +153,24 @@ class _AgeingPageState extends State<AgeingPage> {
             ? 'Nothing late'
             : '${row.late.toDecimalString()} late · ${late.join(' · ')}',
       ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            row.owed.toDecimalString(),
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          if (row.late.isZero)
-            Text('not yet due', style: Theme.of(context).textTheme.bodySmall)
-          else
+      trailing: WholeAmount(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
             Text(
-              '${row.oldestDaysLate}d',
-              style: TextStyle(color: Colors.orange.shade900),
+              row.owed.toDecimalString(),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-        ],
+            if (row.late.isZero)
+              Text('not yet due', style: Theme.of(context).textTheme.bodySmall)
+            else
+              Text(
+                '${row.oldestDaysLate}d',
+                style: TextStyle(color: Colors.orange.shade900),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -177,7 +180,12 @@ class _AgeingPageState extends State<AgeingPage> {
     child: Row(
       children: [
         Expanded(child: Text(label)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+        WholeAmount(
+          child: Text(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
       ],
     ),
   );

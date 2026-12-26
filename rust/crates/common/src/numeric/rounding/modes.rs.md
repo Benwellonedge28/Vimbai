@@ -1,3 +1,17 @@
+# numeric/rounding/modes.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The seven ways to round, each with a code that is stored and read back.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every mode reads back from its code, and an unknown code is refused | `every_mode_reads_back_and_an_unknown_one_is_refused` |
+
+What each mode does to ties and to negative numbers is tested in `quantization.rs`.
+
 <!-- Common modes contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -71,7 +71,7 @@ async fn a_query_answers_the_fields_it_asks_for_and_a_journal_entry_must_balance
     .await;
     assert_eq!(
         converted["data"]["convert_currency"]["converted_amount"],
-        json!(12.5)
+        json!("12.50")
     );
     assert_eq!(
         converted["data"]["convert_currency"]["rate_used"],

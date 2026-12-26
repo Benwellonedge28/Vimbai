@@ -133,12 +133,23 @@ impl Money {
         Money::parse(&format!("{value}"))
     }
 
+    /// The number written in a JSON body, digit for digit as far as JSON
+    /// kept it. Whole numbers longer than fifteen digits stay as they are; a
+    /// float in between would change their last digits.
+    pub fn from_number(number: &serde_json::Number) -> Result<Self, MoneyError> {
+        let text = number.to_string();
+        // JSON writes the whole float 1000000 as `1000000.0`; the `.0` is not a
+        // place anybody gave
+        Money::parse(text.strip_suffix(".0").unwrap_or(&text))
+    }
+
     /// Read a money figure as it arrives on the wire, exactly.
     ///
     /// A decimal string keeps every digit it carries, which is the only way a
     /// figure beyond a double's reach survives the trip. A JSON number is taken
-    /// at the value it already holds (it became a float before it arrived, so a
-    /// caller that cares about its digits must send text). Null is nothing owed.
+    /// at the digits JSON kept: all of a whole number, but only about sixteen
+    /// of a number with a fraction, so a caller that has more must send text.
+    /// Null is nothing owed.
     ///
     /// This lives here, once, because every calculator that reads an amount from
     /// a request needs the same three rules: a copy per module drifts.
@@ -146,13 +157,15 @@ impl Money {
         use serde_json::Value;
         match value {
             Value::String(text) => Money::parse(text).map_err(|e| e.0),
-            Value::Number(number) => {
-                let lossy = number.as_f64().unwrap_or(0.0);
-                Money::from_f64_shortest(lossy).map_err(|e| format!("{number}: {e}"))
-            }
+            Value::Number(number) => Money::from_number(number).map_err(|e| e.0),
             Value::Null => Ok(Money::zero()),
             other => Err(format!("expected an amount, found {other}")),
         }
+    }
+
+    /// An amount from an exact decimal.
+    pub(crate) fn from_decimal(value: BigDecimal) -> Self {
+        Money(value)
     }
 
     /// The underlying decimal, for callers that need bigdecimal directly.
@@ -357,9 +370,14 @@ fn zero_dec() -> BigDecimal {
     BigDecimal::from(0)
 }
 
+/// Every digit, however many there are. The decimal's own `Display` changes to
+/// `1E+20` or `1E-7` for some amounts, and a person must never be shown that.
 impl fmt::Display for Money {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.0)
+        if self.is_zero() {
+            return f.write_str("0");
+        }
+        self.0.write_plain_string(f)
     }
 }
 
@@ -375,7 +393,7 @@ impl Serialize for Money {
     /// Always a string, never a JSON number: the whole point of the type is
     /// that no consumer re-parses it as a binary float.
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(&self.0.to_string())
+        serializer.serialize_str(&self.to_string())
     }
 }
 
@@ -384,9 +402,7 @@ impl<'de> Deserialize<'de> for Money {
         let raw = serde_json::Value::deserialize(deserializer)?;
         match &raw {
             serde_json::Value::String(s) => Money::parse(s).map_err(serde::de::Error::custom),
-            serde_json::Value::Number(n) => {
-                Money::parse(&n.to_string()).map_err(serde::de::Error::custom)
-            }
+            serde_json::Value::Number(n) => Money::from_number(n).map_err(serde::de::Error::custom),
             other => Err(serde::de::Error::custom(format!(
                 "amount must be a string or number, got {other}"
             ))),
@@ -530,6 +546,37 @@ mod tests {
         // and a 400-digit integer parses without complaint
         let long = "9".repeat(400);
         assert_eq!(m(&long).to_string(), long);
+    }
+
+    #[test]
+    fn every_digit_of_an_amount_is_written_out() {
+        let zeros = |count| "0".repeat(count);
+        for (text, written) in [
+            ("1e16", format!("1{}", zeros(16))),
+            ("-12e2000", format!("-12{}", zeros(2_000))),
+            ("0.0000001", "0.0000001".to_string()),
+            ("1e-2000", format!("0.{}1", zeros(1_999))),
+            ("0e-9", "0".to_string()),
+            ("1234567890.50", "1234567890.50".to_string()),
+        ] {
+            let amount = m(text);
+            assert_eq!(amount.to_string(), written);
+            assert_eq!(serde_json::json!(amount), serde_json::json!(written));
+            assert_eq!(m(&written), amount);
+        }
+    }
+
+    #[test]
+    fn a_long_whole_number_in_json_keeps_its_last_digits() {
+        let read = |text: &str| Money::from_json(&serde_json::from_str(text).expect("json"));
+        assert_eq!(read("12345678901234567891"), Ok(m("12345678901234567891")));
+        assert_eq!(read("-9007199254740993"), Ok(m("-9007199254740993")));
+        assert_eq!(read("0.1"), Ok(m("0.1")));
+        assert_eq!(
+            read("1000000.0").map(|m| m.to_string()),
+            Ok("1000000".into())
+        );
+        assert_eq!(read("1e30").map(|m| m.to_string().len()), Ok(31));
     }
 
     #[test]

@@ -1,5 +1,13 @@
 # cash_optimization.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The balance, the minimum and the interest rate of a cash account are read exactly, as text or as a number, and one that cannot be read is refused | `a_minimum_and_a_rate_sent_as_text_are_kept_and_unreadable_ones_refused` |
+
 **Contract:** TRUST9-099 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/treasury/src/cash_optimization.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

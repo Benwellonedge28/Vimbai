@@ -1,3 +1,15 @@
+# numeric/decimal/comparison.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Values are ordered by what they are worth, not by how they are written | `values_are_ordered_by_what_they_are_worth`, `it_agrees_with_whole_number_comparison_over_many_scales` |
+| The last digit of a long number counts | `the_last_digit_of_a_long_number_counts` |
+| `compare_decimal` is refused when the budget cannot pay for it | `a_comparison_the_budget_cannot_pay_for_is_refused` |
+
 <!-- Common comparison contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,17 @@
+# numeric/precision/representability.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Answers whether a fraction can be written in full as a decimal, and with how many places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An eighth ends and a third does not | `an_eighth_ends_and_a_third_does_not` |
+| A value may fit one scale and not another | `a_value_may_fit_one_scale_and_not_another` |
+| Running out of budget is an error, not a "no" | `running_out_is_not_an_answer` |
+
 <!-- Common representability contract; planned design only, no implementation claimed. -->
 
 # Ownership

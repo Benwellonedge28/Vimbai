@@ -48,7 +48,7 @@ class ExactAmount implements Comparable<ExactAmount> {
   }
 
   /// An exact amount from whole units, for constants and tests.
-  factory ExactAmount.units(int units) => ExactAmount.micros(units * 1000000);
+  factory ExactAmount.units(int units) => ExactAmount.parse('$units');
 
   /// The value of [text], or null when it is not a plain decimal figure.
   ///
@@ -97,17 +97,42 @@ class ExactAmount implements Comparable<ExactAmount> {
 
   /// Reads an amount from whatever the engine or the local store sends: a decimal string, a whole number, or nothing.
   ///
-  /// A `double` that has already lost digits is read for what it says rather than refused - refusing would blank a
-  /// screen over a value the phone itself never should have stored.
+  /// A whole number is read from its digits, however long it is. A figure with more than six decimal places is carried
+  /// to six, half to even as the engine does it: refusing it would show an amount that is there as nothing. A `double`
+  /// that has already lost digits is read for what it says.
   factory ExactAmount.fromJson(Object? value) {
     if (value == null) return zero;
-    if (value is String) return tryParse(value) ?? zero;
-    if (value is int) return ExactAmount.micros(value * 1000000);
+    if (value is String) return tryParse(value) ?? _carried(value) ?? zero;
+    if (value is int) return tryParse(value.toString()) ?? zero;
     if (value is double) {
       if (value.isNaN || value.isInfinite) return zero;
-      return tryParse(value.toString()) ?? zero;
+      // Above 1e21 Dart writes a double with an exponent; its whole digits are asked for instead.
+      final text = value.abs() < 1e21
+          ? value.toStringAsFixed(20)
+          : BigInt.from(value).toString();
+      final written = value.toString();
+      return tryParse(written) ?? _carried(written) ?? _carried(text) ?? zero;
     }
     return zero;
+  }
+
+  /// A plain figure with more decimal places than [scale], carried to [scale] places half to even. Null for anything
+  /// that is not a plain figure.
+  static ExactAmount? _carried(String text) {
+    final trimmed = text.trim();
+    final dot = trimmed.indexOf('.');
+    if (dot < 0 || trimmed.length - dot - 1 <= scale) return tryParse(trimmed);
+    final kept = tryParse(trimmed.substring(0, dot + 1 + scale));
+    final rest = trimmed.substring(dot + 1 + scale);
+    if (kept == null || !_isDigits(rest)) return null;
+    final half = '5'.padRight(rest.length, '0');
+    final order = rest.compareTo(half);
+    final odd = kept.digits.codeUnitAt(kept.digits.length - 1).isOdd;
+    if (order < 0 || (order == 0 && !odd)) return kept;
+    return ExactAmount._(
+      trimmed.startsWith('-'),
+      _strip(_addDigits(kept.digits, '1')),
+    );
   }
 
   /// This amount as a `double`, for a caller that counts in floating point on purpose - a ratio, a percentage, a chart

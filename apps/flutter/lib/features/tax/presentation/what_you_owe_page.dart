@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/tax/data/tax_due.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class WhatYouOwePage extends StatefulWidget {
   const WhatYouOwePage({super.key, this.service, this.today});
@@ -152,9 +153,11 @@ class _WhatYouOwePageState extends State<WhatYouOwePage> {
               subtitle: Text(
                 'On a total of ${document.total.toDecimalString()}',
               ),
-              trailing: Text(
-                '${document.isSale ? '+' : '-'}${document.tax.toDecimalString()}',
-                style: Theme.of(context).textTheme.titleSmall,
+              trailing: WholeAmount(
+                child: Text(
+                  '${document.isSale ? '+' : '-'}${document.tax.toDecimalString()}',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
               ),
             ),
           ),

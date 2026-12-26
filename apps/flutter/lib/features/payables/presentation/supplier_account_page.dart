@@ -23,6 +23,7 @@ import 'package:vimbai_mobile_client/features/payables/data/vendor_bill_posting.
 import 'package:vimbai_mobile_client/features/payables/data/supplier_account.dart';
 import 'package:vimbai_mobile_client/features/payables/presentation/pay_supplier_out_sheet.dart';
 import 'package:vimbai_mobile_client/features/tax/data/taxed_amounts.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class SupplierAccountPage extends StatefulWidget {
   const SupplierAccountPage({
@@ -492,9 +493,11 @@ class _SupplierAccountPageState extends State<SupplierAccountPage> {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-            Text(
-              account.balance.toDecimalString(),
-              style: const TextStyle(fontWeight: FontWeight.bold),
+            WholeAmount(
+              child: Text(
+                account.balance.toDecimalString(),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
@@ -552,27 +555,29 @@ class _SupplierAccountPageState extends State<SupplierAccountPage> {
               ),
             ),
             const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  // a movement the ledger does not count is shown as it is, not dressed up as a payment
-                  line.moves
-                      ? (adds
-                            ? line.amount.toDecimalString()
-                            : '−${line.amount.toDecimalString()}')
-                      : '—',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: line.moves && !adds ? Colors.green.shade800 : null,
-                  ),
-                ),
-                if (postable)
+            WholeAmount(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
                   Text(
-                    'Post to books',
-                    style: Theme.of(context).textTheme.bodySmall,
+                    // a movement the ledger does not count is shown as it is, not dressed up as a payment
+                    line.moves
+                        ? (adds
+                              ? line.amount.toDecimalString()
+                              : '−${line.amount.toDecimalString()}')
+                        : '—',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: line.moves && !adds ? Colors.green.shade800 : null,
+                    ),
                   ),
-              ],
+                  if (postable)
+                    Text(
+                      'Post to books',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                ],
+              ),
             ),
           ],
         ),

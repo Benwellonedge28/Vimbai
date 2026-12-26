@@ -115,19 +115,17 @@ pub fn add_account<G: Graph + ?Sized>(
         Some(Value::String(text)) => {
             Money::parse(text).map_err(|error| StoreError::Invalid(format!("balance: {error}")))?
         }
-        Some(Value::Number(number)) => Money::from_f64_shortest(number.as_f64().unwrap_or(0.0))
+        Some(Value::Number(number)) => Money::from_number(number)
             .map_err(|error| StoreError::Invalid(format!("balance: {error}")))?,
         _ => return Err(StoreError::Invalid("balance is required".into())),
     };
     let minimum = match payload.get("min_required") {
-        Some(value) => Money::parse(&value.to_string())
-            .or_else(|_| Money::from_f64_shortest(value.as_f64().unwrap_or(0.0)))
+        Some(value) => Money::from_json(value)
             .map_err(|error| StoreError::Invalid(format!("min_required: {error}")))?,
         None => Money::zero(),
     };
     let rate = match payload.get("interest_rate") {
-        Some(value) => Money::parse(&value.to_string())
-            .or_else(|_| Money::from_f64_shortest(value.as_f64().unwrap_or(0.0)))
+        Some(value) => Money::from_json(value)
             .map_err(|error| StoreError::Invalid(format!("interest_rate: {error}")))?,
         None => Money::zero(),
     };
@@ -423,6 +421,25 @@ mod tests {
             json!("Move excess operating cash to higher-yield investment account (5.0% APR)")
         );
         assert_eq!(out[0]["priority"], json!("high"));
+    }
+
+    #[test]
+    fn a_minimum_and_a_rate_sent_as_text_are_kept_and_unreadable_ones_refused() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let scope = BookScope::new("user-1", "book-1");
+        let mut payload = json!({
+            "company_id": "c-1", "account_name": "Ops", "account_type": "operating",
+            "balance": 9_007_199_254_740_993_i64, "min_required": "500.25", "interest_rate": "0.05"
+        });
+        add_account(&graph, &scope, &payload).expect("stored");
+        let stored = Records::new(&graph, CASH_ACCOUNT)
+            .list(&scope, 10)
+            .expect("listed");
+        assert_eq!(stored[0]["balance"], json!("9007199254740993.000000"));
+        assert_eq!(stored[0]["min_required"], json!("500.250000"));
+        assert_eq!(stored[0]["interest_rate"], json!("0.050000"));
+        payload["min_required"] = json!("some");
+        assert!(add_account(&graph, &scope, &payload).is_err());
     }
 
     #[test]

@@ -86,14 +86,9 @@ fn allocations_from(payload: &Value) -> Result<Vec<(String, Money)>, StoreError>
             Value::String(raw) => Money::parse(raw).map_err(|_| {
                 StoreError::Invalid(format!("appropriations.{kind} is not an amount"))
             })?,
-            Value::Number(number) => {
-                Money::from_f64_shortest(number.as_f64().ok_or_else(|| {
-                    StoreError::Invalid(format!("appropriations.{kind} is not an amount"))
-                })?)
-                .map_err(|_| {
-                    StoreError::Invalid(format!("appropriations.{kind} is not an amount"))
-                })?
-            }
+            Value::Number(number) => Money::from_number(number).map_err(|_| {
+                StoreError::Invalid(format!("appropriations.{kind} is not an amount"))
+            })?,
             _ => {
                 return Err(StoreError::Invalid(format!(
                     "appropriations.{kind} is not an amount"

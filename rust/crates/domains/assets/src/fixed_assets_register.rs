@@ -150,7 +150,7 @@ pub fn create_asset<G: Graph + ?Sized>(
     // only a reducing-balance asset reads this, but a rate of nothing or of more than the whole asset a year is a
     // mistake wherever it is written down, and the person is told now rather than when the charge comes out wrong
     let rate = stored_amount(payload, "depreciation_rate")?;
-    if rate.to_f64_lossy() < 0.0 || rate.to_f64_lossy() > 100.0 {
+    if rate.is_negative() || rate.gt(&Money::from_i64(100)) {
         return Err(StoreError::Invalid(format!(
             "depreciation_rate must be a percentage of the asset a year, between 0 and 100; got {}",
             rate.to_fixed(2)
@@ -177,7 +177,7 @@ pub fn create_asset<G: Graph + ?Sized>(
         "net_book_value": wire(&cost),
         "status": "active",
     });
-    if rate.to_f64_lossy() > 0.0 {
+    if rate.gt(&Money::zero()) {
         fields["depreciation_rate"] = wire(&rate);
     }
     if let Some(notes) = payload.get("notes").and_then(Value::as_str) {
@@ -239,7 +239,7 @@ fn method_of(asset: &Value) -> Result<&str, StoreError> {
 /// ten-year one is charged 10% rather than wearing out in five.
 fn annual_percent(asset: &Value, life: i64) -> Money {
     let stated = stored_amount(asset, "depreciation_rate").unwrap_or_else(|_| Money::zero());
-    if stated.to_f64_lossy() > 0.0 {
+    if stated.gt(&Money::zero()) {
         stated
     } else if life > 0 {
         Money::from_i64(100).over(&Money::from_i64(life))
@@ -360,12 +360,8 @@ fn charge_for(asset: &Value, period: &str) -> Result<Money, StoreError> {
     };
 
     let remaining = cost.minus(&salvage).minus(&accumulated);
-    if charge.to_f64_lossy() > remaining.to_f64_lossy() {
-        Ok(if remaining.to_f64_lossy() > 0.0 {
-            remaining
-        } else {
-            Money::zero()
-        })
+    if charge.gt(&remaining) {
+        Ok(remaining.max_zero())
     } else {
         Ok(charge)
     }
@@ -463,7 +459,7 @@ fn depreciate_once<G: Graph + ?Sized>(
     let accumulated = stored_amount(&asset, "accumulated_depreciation")?.plus(&charge);
     let mut net_book_value = cost.minus(&accumulated);
     let mut new_status = "active";
-    if net_book_value.to_f64_lossy() <= salvage.to_f64_lossy() {
+    if !net_book_value.gt(&salvage) {
         // the service pinned the value at salvage and called the asset disposed
         net_book_value = salvage.clone();
         new_status = "disposed";

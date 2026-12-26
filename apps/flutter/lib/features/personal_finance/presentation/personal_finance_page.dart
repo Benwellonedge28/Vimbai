@@ -386,12 +386,17 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                 _say('Principal must be a number, such as 5000');
                 return;
               }
+              final yearly = ExactAmount.tryParse(rate.text);
+              if (yearly == null) {
+                _say('Annual rate must be a number, such as 12.5');
+                return;
+              }
               Navigator.pop(ctx);
               _pf
                   .createDebt(
                     name: name.text,
                     principal: typed,
-                    annualRate: double.tryParse(rate.text) ?? 0,
+                    annualRate: yearly,
                     termMonths: int.tryParse(term.text) ?? 1,
                     startedAt: DateTime.now().toIso8601String().substring(
                       0,
@@ -494,11 +499,16 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                 _say('Price must be a number, such as 12.50');
                 return;
               }
+              final held = ExactAmount.tryParse(units.text);
+              if (held == null) {
+                _say('Units must be a number, such as 10');
+                return;
+              }
               Navigator.pop(ctx);
               _pf
                   .createInvestment(
                     name: name.text,
-                    initialUnits: double.tryParse(units.text) ?? 0,
+                    initialUnits: held,
                     initialPrice: typed,
                   )
                   .then((_) => _reload());

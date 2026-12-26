@@ -12,6 +12,7 @@ import 'package:vimbai_mobile_client/features/invoicing/data/discounts.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/invoicing_service.dart';
 import 'package:vimbai_mobile_client/features/invoicing/presentation/invoice_detail_page.dart';
 import 'package:vimbai_mobile_client/features/invoicing/presentation/who_owes_what_page.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class InvoicesPage extends StatefulWidget {
   const InvoicesPage({super.key, this.service, this.discountService});
@@ -195,9 +196,11 @@ class _InvoicesPageState extends State<InvoicesPage> {
             '${invoice.invoiceNumber} · ${_customerName(invoice.customerId)}',
           ),
           subtitle: Text('${invoice.invoiceDate} · ${_standing(invoice)}'),
-          trailing: Text(
-            invoice.total.toDecimalString(),
-            style: const TextStyle(fontWeight: FontWeight.bold),
+          trailing: WholeAmount(
+            child: Text(
+              invoice.total.toDecimalString(),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         );
       },
@@ -635,9 +638,11 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
                   'Total',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                Text(
-                  _total.toDecimalString(),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                WholeAmount(
+                  child: Text(
+                    _total.toDecimalString(),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             ),

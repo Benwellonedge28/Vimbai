@@ -1843,6 +1843,8 @@ Statistics already has files for matrices and optimisation.
 | Question | Decision |
 | --- | --- |
 | Floating point | The owner's rule of 2026-12-09 holds: no `f32` or `f64` in new code, storage, decoding or approximation. Where this design allows legacy float adapters, and where the other half still lists `f64` in the interfaces of FC-019, FC-105, FC-109 and FC-110, those take original text or exact numbers instead |
+| Money is always decimal | The owner's rule of 2026-12-26: from the key a person presses to the store and back. A JSON number is read from its own digits with `Money::from_number`. Calculators that still work in floats move in step 6 |
+| Showing amounts | The owner's rule of 2026-12-26: every digit, however many. No exponent, no thousands or millions, no "…". A long amount goes on to another line |
 | Existing float functions | They stay until each user has moved, and get no new users |
 | Old hashes made from floats | They must keep verifying. Rebuild the same digits with exact integers; [ledger-core](../kernel/ledger-core/src/canonicalisation/mod.rs.md) says how |
 | Approximate mathematics | Decimal, with proven bounds. Only `numeric/approximation` implements it; specialists call it |
@@ -1887,7 +1889,7 @@ tests are beside the code. Two of its habits are kept for existing users and mus
 
 1. Fix `Money::allocate`. Done.
 2. `errors`, `foundation`, `validation/resource_budget.rs`. Done.
-3. `numeric` except `approximation`, then `monetary`.
+3. `numeric` except `approximation`. Done. Then `monetary`.
 4. `primitives`, `temporal`, `encoding`, `cryptography`, `accumulation`.
 5. `numeric/approximation`, then `compatibility`.
 6. Move users, one existing file at a time.

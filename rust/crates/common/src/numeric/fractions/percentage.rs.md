@@ -1,3 +1,15 @@
+# numeric/fractions/percentage.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A percentage is a type of its own, so 12.5 per cent and the ratio 12.5 cannot be mistaken for each other.
+
+| Rule | Where it is tested |
+| --- | --- |
+| 12.5 per cent is an eighth, both ways | `an_eighth_is_twelve_and_a_half_per_cent_both_ways` |
+
 <!-- Common percentage contract; planned design only, no implementation claimed. -->
 
 # Ownership

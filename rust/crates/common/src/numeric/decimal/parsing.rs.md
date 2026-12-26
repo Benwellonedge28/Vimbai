@@ -1,3 +1,19 @@
+# numeric/decimal/parsing.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Reads a decimal from text. Only digits, one minus sign in front and one point are accepted: no exponent, no thousands separators, no spaces.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What is written is read exactly | `digits_a_minus_and_a_point_are_read_exactly` |
+| Anything else is refused | `anything_else_is_refused` |
+| A long number is paid for from the budget before it is built | `a_long_number_is_paid_for_before_it_is_built` |
+
+`Money::parse` is more lenient: it also reads an exponent, because older callers send one.
+
 <!-- Common parsing contract; planned design only, no implementation claimed. -->
 
 # Ownership

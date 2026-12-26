@@ -1,3 +1,19 @@
+# numeric/decimal/canonical.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The one way to write a decimal where two copies must match exactly, as when a record is hashed. It is named `common.decimal_text`, edition 1.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Equal values are written alike, with every digit and no exponent | `equal_values_are_written_alike` |
+| Another name or edition is refused | `another_edition_or_format_is_refused` |
+| Zeros past the budget are not written | `zeros_past_the_budget_are_not_written` |
+
+The accounts store amounts with six decimal places and hash them as stored. That has not changed.
+
 <!-- Common canonical contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -15,6 +15,7 @@ pub mod ledger;
 pub mod money;
 pub mod normal;
 pub mod numbers;
+pub mod numeric;
 pub mod validation;
 
 pub use ids::service_id;

@@ -76,7 +76,7 @@ pub fn claim_expense(
         )));
     }
     let amount = amount_or_zero(payload, "amount")?;
-    if amount.to_f64_lossy() <= 0.0 {
+    if !amount.gt(&Money::zero()) {
         return Err(refused("amount must be greater than zero"));
     }
 

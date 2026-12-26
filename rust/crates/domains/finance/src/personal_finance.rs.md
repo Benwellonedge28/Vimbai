@@ -1,5 +1,13 @@
 # personal_finance.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A debt's monthly payment is worked out in decimals and rounded once, at the cent | `the_scheduled_payment_is_the_level_payment_over_the_term` |
+
 **Contract:** TRUST9-057 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/finance/src/personal_finance.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

@@ -4,7 +4,7 @@
 
 This section describes the current code. Everything below it is the earlier design; where the two differ, this section is right.
 
-New modules are declared as they are built: `errors`, `foundation` and `validation` (the resource budget only). Their tests are listed on their
+New modules are declared as they are built: `errors`, `foundation`, `numeric` (all but `approximation`) and `validation` (the resource budget only). Their tests are listed on their
 own pages. The other modules are unchanged.
 
 Pinned source: [rust/crates/common/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/common/src/lib.rs). Git blob `73ad8040a697df04af553b24bb660f5b624d1a4a`.

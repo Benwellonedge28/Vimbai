@@ -292,7 +292,13 @@ impl<'a> Cursor<'a> {
                 Ok(match written.parse::<i64>() {
                     Ok(whole) => json!(whole),
                     Err(_) => match written.parse::<f64>() {
-                        Ok(fraction) => json!(fraction),
+                        // a float that would change the figure is passed on as the text it was written as
+                        Ok(fraction)
+                            if Money::from_f64_shortest(fraction) == Money::parse(&written) =>
+                        {
+                            json!(fraction)
+                        }
+                        Ok(_) => json!(written),
                         Err(_) => return Err(format!("{written} is not a number")),
                     },
                 })
@@ -667,8 +673,8 @@ fn convert_currency(field: &Field) -> Result<Value, String> {
     Ok(json!({
         "from_currency": from,
         "to_currency": to,
-        "original_amount": amount.round(2).to_f64_lossy(),
-        "converted_amount": amount.times(&rate).round(2).to_f64_lossy(),
+        "original_amount": amount.to_fixed(2),
+        "converted_amount": amount.times(&rate).to_fixed(2),
         "rate_used": rate.round(6).to_f64_lossy(),
     }))
 }
@@ -775,6 +781,18 @@ mod tests {
     }
 
     #[test]
+    fn a_long_amount_is_converted_to_the_last_digit() {
+        let answer = ask(
+            r#"mutation { convert_currency(input: {from_currency: "USD", to_currency: "USD", amount: 12345678901234567890.12})
+            { original_amount } }"#,
+        );
+        assert_eq!(
+            answer["data"]["convert_currency"]["original_amount"],
+            json!("12345678901234567890.12")
+        );
+    }
+
+    #[test]
     fn a_conversion_of_an_unknown_pair_is_a_copy_and_says_so_in_its_rate() {
         let known = ask(
             r#"mutation { convert_currency(input: {from_currency: "USD", to_currency: "GBP", amount: 100})
@@ -782,7 +800,7 @@ mod tests {
         );
         assert_eq!(
             known["data"]["convert_currency"]["converted_amount"],
-            json!(79.0)
+            json!("79.00")
         );
         assert_eq!(known["data"]["convert_currency"]["rate_used"], json!(0.79));
 
@@ -793,7 +811,7 @@ mod tests {
         );
         assert_eq!(
             unknown["data"]["convert_currency"]["converted_amount"],
-            json!(100.0)
+            json!("100.00")
         );
         assert_eq!(unknown["data"]["convert_currency"]["rate_used"], json!(1.0));
     }

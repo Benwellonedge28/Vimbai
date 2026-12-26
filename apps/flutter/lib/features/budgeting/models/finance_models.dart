@@ -193,9 +193,9 @@ class BudgetItemCreate {
 class BudgetVarianceItem {
   final String category;
   final String accountNumber;
-  final double budgetedAmount;
-  final double actualAmount;
-  final double variance;
+  final ExactAmount budgetedAmount;
+  final ExactAmount actualAmount;
+  final ExactAmount variance;
   final double variancePercentage;
 
   BudgetVarianceItem({
@@ -211,9 +211,9 @@ class BudgetVarianceItem {
     return BudgetVarianceItem(
       category: json['category'] ?? '',
       accountNumber: json['account_number'] ?? '',
-      budgetedAmount: amountFromJson(json['budgeted_amount']),
-      actualAmount: amountFromJson(json['actual_amount']),
-      variance: amountFromJson(json['variance']),
+      budgetedAmount: ExactAmount.fromJson(json['budgeted_amount']),
+      actualAmount: ExactAmount.fromJson(json['actual_amount']),
+      variance: ExactAmount.fromJson(json['variance']),
       variancePercentage: amountFromJson(json['variance_percentage']),
     );
   }
@@ -225,9 +225,9 @@ class BudgetVarianceReport {
   final String budgetName;
   final DateTime startDate;
   final DateTime endDate;
-  final double totalBudgeted;
-  final double totalActual;
-  final double totalVariance;
+  final ExactAmount totalBudgeted;
+  final ExactAmount totalActual;
+  final ExactAmount totalVariance;
   final List<BudgetVarianceItem> varianceItems;
   final DateTime generatedAt;
 
@@ -262,9 +262,9 @@ class BudgetVarianceReport {
       endDate: json['end_date'] != null
           ? DateTime.parse(json['end_date'])
           : DateTime.now(),
-      totalBudgeted: amountFromJson(json['total_budgeted']),
-      totalActual: amountFromJson(json['total_actual']),
-      totalVariance: amountFromJson(json['total_variance']),
+      totalBudgeted: ExactAmount.fromJson(json['total_budgeted']),
+      totalActual: ExactAmount.fromJson(json['total_actual']),
+      totalVariance: ExactAmount.fromJson(json['total_variance']),
       varianceItems: itemsList,
       generatedAt: json['generated_at'] != null
           ? DateTime.parse(json['generated_at'])
@@ -382,9 +382,9 @@ class EfficiencyRatios {
 }
 
 class MarketValueRatios {
-  final double? earningsPerShare;
+  final ExactAmount? earningsPerShare;
   final double? priceToEarningsRatio;
-  final double? bookValuePerShare;
+  final ExactAmount? bookValuePerShare;
 
   MarketValueRatios({
     this.earningsPerShare,
@@ -394,10 +394,10 @@ class MarketValueRatios {
 
   factory MarketValueRatios.fromJson(Map<String, dynamic> json) {
     return MarketValueRatios(
-      earningsPerShare: amountFromJson(json['earnings_per_share']),
+      earningsPerShare: ExactAmount.fromJson(json['earnings_per_share']),
       priceToEarningsRatio: (json['price_to_earnings_ratio'] as num?)
           ?.toDouble(),
-      bookValuePerShare: amountFromJson(json['book_value_per_share']),
+      bookValuePerShare: ExactAmount.fromJson(json['book_value_per_share']),
     );
   }
 }

@@ -67,7 +67,7 @@ pub fn record_revaluation<G: Graph + ?Sized>(
     let new_value = amount(payload, "new_value")?;
     let adjustment = amount_or_zero(payload, "depreciation_adjustment")?;
 
-    let risen = new_value.to_f64_lossy() > previous.to_f64_lossy();
+    let risen = new_value.gt(&previous);
     let gain = if risen {
         new_value.minus(&previous)
     } else {
@@ -201,7 +201,7 @@ pub fn record_utilization<G: Graph + ?Sized>(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     let amount_moved = amount(payload, "amount")?;
-    if amount_moved.to_f64_lossy() < 0.0 {
+    if amount_moved.is_negative() {
         return Err(StoreError::Invalid("amount cannot be negative".to_string()));
     }
     let utilization_type = required_text(payload, "utilization_type")?;

@@ -1,3 +1,18 @@
+# numeric/integer/checked.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Whole numbers of any length: add, subtract, multiply, divide with remainder, and powers of ten.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Numbers past the largest machine number carry on; they do not wrap round | `one_more_than_the_largest_machine_number_does_not_wrap_round` |
+| Quotient times divisor plus remainder is the number that was divided | `a_division_gives_back_what_it_was_given` |
+| A number the budget cannot pay for is refused, never shortened | `a_long_number_past_the_budget_is_refused_and_not_shortened` |
+| A power is paid for before it is built | `an_enormous_power_is_refused_before_it_is_built`, `the_cost_of_a_power_covers_what_is_built` |
+
 <!-- Common checked contract; planned design only, no implementation claimed. -->
 
 # Ownership

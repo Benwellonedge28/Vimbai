@@ -10,6 +10,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_service.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/general_ledger.dart';
 import 'package:vimbai_mobile_client/features/accounting/presentation/ledger_page.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 /// The window the report runs over. A report of a whole Book is read for a period, so the periods people actually ask for
 /// are offered by name rather than left to two date pickers.
@@ -195,7 +196,10 @@ class _Figure extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [Text(label), Text(amount.toDecimalString())],
+      children: [
+        Text(label),
+        WholeAmount(child: Text(amount.toDecimalString())),
+      ],
     );
   }
 }
@@ -267,7 +271,7 @@ class _Row extends StatelessWidget {
                   row.description.isEmpty ? row.sourceModule : row.description,
                 ),
               ),
-              Text('$side $amount'),
+              WholeAmount(child: Text('$side $amount')),
             ],
           ),
           Text(

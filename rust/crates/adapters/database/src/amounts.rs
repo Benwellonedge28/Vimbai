@@ -19,7 +19,7 @@ use crate::StoreError;
 /// An amount the caller supplied, exact.
 pub fn amount(payload: &Value, key: &str) -> Result<Money, StoreError> {
     match payload.get(key) {
-        Some(Value::Number(number)) => Money::from_f64_shortest(number.as_f64().unwrap_or(0.0))
+        Some(Value::Number(number)) => Money::from_number(number)
             .map_err(|error| StoreError::Invalid(format!("{key}: {error}"))),
         Some(Value::String(text)) => {
             Money::parse(text).map_err(|error| StoreError::Invalid(format!("{key}: {error}")))
@@ -43,7 +43,7 @@ pub fn amount_or_zero(payload: &Value, key: &str) -> Result<Money, StoreError> {
 /// An amount already stored on a record.
 pub fn stored_amount(record: &Value, key: &str) -> Result<Money, StoreError> {
     match record.get(key) {
-        Some(Value::Number(number)) => Money::from_f64_shortest(number.as_f64().unwrap_or(0.0))
+        Some(Value::Number(number)) => Money::from_number(number)
             .map_err(|error| StoreError::Invalid(format!("{key}: {error}"))),
         Some(Value::String(text)) => {
             Money::parse(text).map_err(|error| StoreError::Invalid(format!("{key}: {error}")))
@@ -77,6 +77,14 @@ mod tests {
         let exact = "12345678901234567890.55";
         let read = amount(&json!({ "contract_value": exact }), "contract_value").unwrap();
         assert_eq!(read.to_fixed(2), exact);
+    }
+
+    #[test]
+    fn a_long_whole_number_sent_as_a_number_keeps_its_last_digits() {
+        let payload = json!({ "cost": 9_007_199_254_740_993_i64 });
+        for read in [amount(&payload, "cost"), stored_amount(&payload, "cost")] {
+            assert_eq!(read.unwrap().to_fixed(0), "9007199254740993");
+        }
     }
 
     #[test]

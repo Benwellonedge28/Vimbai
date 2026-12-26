@@ -1356,18 +1356,15 @@ mod typed_adapters {
         // credited rather than dropping out of the journal
         assert_eq!(out["journal_entries"].as_array().map(Vec::len), Some(9));
         let lines = out["journal_entries"].as_array().expect("lines");
-        let debit: f64 = lines
-            .iter()
-            .map(|line| line["debit"].as_f64().unwrap_or(0.0))
-            .sum();
-        let credit: f64 = lines
-            .iter()
-            .map(|line| line["credit"].as_f64().unwrap_or(0.0))
-            .sum();
-        assert!(
-            (debit - credit).abs() < 0.005,
-            "debits {debit} against credits {credit}"
-        );
+        let side = |key: &str| {
+            let amounts: Vec<common::Money> = lines
+                .iter()
+                .map(|line| common::Money::from_json(&line[key]).expect("an amount"))
+                .collect();
+            common::Money::sum(&amounts)
+        };
+        assert_eq!(side("debit"), side("credit"));
+        assert!(!side("debit").is_zero());
     }
 
     #[test]

@@ -1,3 +1,11 @@
+# numeric/fractions/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `rational`, `ratio` and `percentage`. Their rules and tests are on their own pages.
+
 # Ownership
 
 This file owns the planned `src/numeric/fractions/mod.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Expose canonical ratio/rational/percentage types; zero denominators are typed failures, not absent values.

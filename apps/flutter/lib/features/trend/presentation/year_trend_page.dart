@@ -12,6 +12,7 @@ import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_ser
 import 'package:vimbai_mobile_client/features/accounting/models/accounting_models.dart';
 import 'package:vimbai_mobile_client/features/accounting/presentation/income_statement_page.dart';
 import 'package:vimbai_mobile_client/features/trend/data/month_trend.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 abstract class YearTrendSource {
   /// The month that starts [start] and ends the day before [end].
@@ -198,11 +199,13 @@ class _YearTrendPageState extends State<YearTrendPage> {
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
-                Text(
-                  month.wasQuiet ? '' : month.profit!.toDecimalString(),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: loss ? theme.colorScheme.error : null,
+                WholeAmount(
+                  child: Text(
+                    month.wasQuiet ? '' : month.profit!.toDecimalString(),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: loss ? theme.colorScheme.error : null,
+                    ),
                   ),
                 ),
               ],

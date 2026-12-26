@@ -1,3 +1,14 @@
+# numeric/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Exact numbers of any length: whole numbers, decimals, fractions and percentages, and the rules for rounding them. Nothing here uses a float.
+Every operation that can grow takes a work budget and is refused, not shortened, when the budget runs out.
+
+`approximation` is not built yet. It comes later in the build order in `COMMON-DESIGN.md`.
+
 # Ownership
 
 This file owns the planned `src/numeric/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Compose exact and explicitly approximate primitives while avoiding accounting formulas, statistical models or business policies.

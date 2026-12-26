@@ -9,6 +9,7 @@
 // place, not an account anybody holds.
 import 'package:flutter/material.dart';
 
+import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/suspense/data/suspense_clearing.dart';
 
@@ -69,11 +70,11 @@ class _ClearSuspensePageState extends State<ClearSuspensePage> {
     if (typed.isEmpty) {
       return 'Say what the amount comes to, as 500.00.';
     }
-    final figure = double.tryParse(typed);
+    final figure = ExactAmount.tryParse(typed);
     if (figure == null) {
       return 'That is not a figure the books can carry. Say it as 500.00.';
     }
-    if (figure <= 0) {
+    if (figure <= ExactAmount.zero) {
       return 'A clearing has to be more than nothing: say what the amount comes to.';
     }
     return null;

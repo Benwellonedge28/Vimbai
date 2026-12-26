@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/payroll/data/payroll_service.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class PayrollPage extends StatefulWidget {
   const PayrollPage({super.key, this.service, this.clock});
@@ -826,7 +827,7 @@ class _PayrollPageState extends State<PayrollPage> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(child: Text(label)),
-        Text(amount.toDecimalString()),
+        WholeAmount(child: Text(amount.toDecimalString())),
       ],
     ),
   );

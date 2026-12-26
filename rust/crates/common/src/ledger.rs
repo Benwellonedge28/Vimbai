@@ -18,7 +18,7 @@ use crate::money::Money;
 fn amount(value: Option<&Value>) -> Option<Money> {
     match value? {
         Value::String(text) => Money::parse(text).ok(),
-        Value::Number(number) => Money::from_f64_shortest(number.as_f64()?).ok(),
+        Value::Number(number) => Money::from_number(number).ok(),
         _ => None,
     }
 }

@@ -8,9 +8,13 @@ This section describes the current code. Everything below it is the earlier desi
 | --- | --- |
 | Amounts are exact at any size; `1e400` and a 400-digit integer are both read | `survives_hyperinflation_and_scientific_notation` |
 | An exponent may add at most 100,000 zeros to the digits written. Digits written in full have no limit here | `a_short_text_cannot_ask_for_endless_work` |
+| Every digit of an amount is written out, however many there are, and never as `1E+20` (the owner's rule of 2026-12-26) | `every_digit_of_an_amount_is_written_out` |
+| A whole number sent as a JSON number keeps all its digits. `Money::from_number` is the one place that reads one | `a_long_whole_number_in_json_keeps_its_last_digits` |
 
-The second rule protects the machine; it is not a limit on what an amount may be. Plus and minus cannot fail, so it has to be checked when the
-text is read. Code that has a budget of its own will use `src/numeric/decimal/parsing.rs` once that exists.
+A JSON number with a fraction keeps only about sixteen digits, because the JSON reader holds it as a float. A longer amount has to be sent as text.
+
+The exponent rule protects the machine; it is not a limit on what an amount may be. Plus and minus cannot fail, so it has to be checked when the
+text is read. Code that has a budget of its own uses [`numeric/decimal/parsing.rs`](numeric/decimal/parsing.rs.md).
 
 Pinned source: [rust/crates/common/src/money.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/common/src/money.rs). Git blob `26ce98e6c0dde373f2e631422e5a35ef0e399f94`.
 

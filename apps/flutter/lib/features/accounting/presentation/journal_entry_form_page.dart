@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart'; // NEW for local UUID
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/api/api_client.dart';
 import 'package:vimbai_mobile_client/features/accounting/presentation/account_picker_sheet.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class JournalEntryFormPage extends StatefulWidget {
   const JournalEntryFormPage({super.key, this.service});
@@ -360,8 +361,18 @@ class _JournalEntryFormPageState extends State<JournalEntryFormPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Total Debits: ${_totalDebits().toDecimalString()}'),
-                  Text('Total Credits: ${_totalCredits().toDecimalString()}'),
+                  WholeAmount(
+                    share: 0.42,
+                    child: Text(
+                      'Total Debits: ${_totalDebits().toDecimalString()}',
+                    ),
+                  ),
+                  WholeAmount(
+                    share: 0.42,
+                    child: Text(
+                      'Total Credits: ${_totalCredits().toDecimalString()}',
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 10),

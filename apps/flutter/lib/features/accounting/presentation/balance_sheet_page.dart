@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_service.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/position.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class BalanceSheetPage extends StatefulWidget {
   const BalanceSheetPage({super.key, this.asOf, this.service});
@@ -188,7 +189,7 @@ class _BalanceSheetPageState extends State<BalanceSheetPage> {
                 child: Row(
                   children: [
                     Expanded(child: Text(row.category)),
-                    Text(row.amount.toDecimalString()),
+                    WholeAmount(child: Text(row.amount.toDecimalString())),
                   ],
                 ),
               ),
@@ -230,7 +231,7 @@ class _BalanceSheetPageState extends State<BalanceSheetPage> {
                   style: theme.textTheme.bodySmall,
                 ),
               ),
-              Text(position.assets.total.toDecimalString()),
+              WholeAmount(child: Text(position.assets.total.toDecimalString())),
             ],
           ),
           Row(
@@ -241,7 +242,7 @@ class _BalanceSheetPageState extends State<BalanceSheetPage> {
                   style: theme.textTheme.bodySmall,
                 ),
               ),
-              Text(owed.toDecimalString()),
+              WholeAmount(child: Text(owed.toDecimalString())),
             ],
           ),
           const SizedBox(height: 6),

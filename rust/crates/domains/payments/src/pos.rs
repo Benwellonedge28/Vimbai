@@ -464,7 +464,7 @@ pub fn pos_sales_summary(
 
     let mut methods = serde_json::Map::new();
     for (name, total) in by_method {
-        methods.insert(name, json!(total.round(2).to_f64_lossy()));
+        methods.insert(name, json!(total.to_fixed(2)));
     }
     Ok(json!({
         "device_id": device,
@@ -476,10 +476,10 @@ pub fn pos_sales_summary(
             text(payload, "group_by")
         },
         "total_transactions": rows.len(),
-        "total_sales": sales.round(2).to_f64_lossy(),
-        "total_refunds": refunds.round(2).to_f64_lossy(),
-        "total_voids": voids.round(2).to_f64_lossy(),
-        "net_sales": sales.minus(&refunds).minus(&voids).round(2).to_f64_lossy(),
+        "total_sales": sales.to_fixed(2),
+        "total_refunds": refunds.to_fixed(2),
+        "total_voids": voids.to_fixed(2),
+        "net_sales": sales.minus(&refunds).minus(&voids).to_fixed(2),
         "by_payment_method": Value::Object(methods),
         "by_type": {
             "sale": by_type[0].1,
@@ -559,10 +559,7 @@ fn cents(held: Option<&Value>) -> Result<Value, StoreError> {
         None => json!(0),
     };
     let amount = money_or_nothing(&json!({"amount": inner}), "amount")?;
-    Ok(json!(amount
-        .over(&Money::from_i64(100))
-        .round(2)
-        .to_f64_lossy()))
+    Ok(json!(amount.over(&Money::from_i64(100)).to_fixed(2)))
 }
 
 /// `GET /metrics`: what this Book's tills have taken.
@@ -584,7 +581,7 @@ pub fn pos_metrics(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<V
         "synced": count_of("synced"),
         "pending": count_of("pending"),
         "failed": count_of("failed"),
-        "total_amount_processed": total.round(2).to_f64_lossy(),
+        "total_amount_processed": total.to_fixed(2),
         // a socket is a transport, and this process opens none
         "connected_devices": 0,
         "registered_devices": devices.len(),
@@ -804,11 +801,11 @@ mod tests {
         )
         .expect("a summary");
         assert_eq!(summary["total_transactions"], json!(4));
-        assert_eq!(summary["total_sales"], json!(150.5));
-        assert_eq!(summary["total_refunds"], json!(20.25));
-        assert_eq!(summary["total_voids"], json!(5.0));
-        assert_eq!(summary["net_sales"], json!(125.25));
-        assert_eq!(summary["by_payment_method"]["cash"], json!(175.75));
+        assert_eq!(summary["total_sales"], json!("150.50"));
+        assert_eq!(summary["total_refunds"], json!("20.25"));
+        assert_eq!(summary["total_voids"], json!("5.00"));
+        assert_eq!(summary["net_sales"], json!("125.25"));
+        assert_eq!(summary["by_payment_method"]["cash"], json!("175.75"));
         assert_eq!(
             summary["by_type"],
             json!({"sale": 2, "refund": 1, "void": 1})
@@ -834,7 +831,7 @@ mod tests {
         assert_eq!(metrics["pending"], json!(5));
         assert_eq!(metrics["registered_devices"], json!(1));
         assert_eq!(metrics["connected_devices"], json!(0));
-        assert_eq!(metrics["total_amount_processed"], json!(1951.75));
+        assert_eq!(metrics["total_amount_processed"], json!("1951.75"));
     }
 
     #[test]

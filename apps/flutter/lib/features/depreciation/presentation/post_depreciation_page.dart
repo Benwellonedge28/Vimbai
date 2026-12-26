@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/depreciation/data/depreciation_posting.dart';
+import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 class PostDepreciationPage extends StatefulWidget {
   const PostDepreciationPage({super.key, this.posting});
@@ -184,9 +185,11 @@ class _PostDepreciationPageState extends State<PostDepreciationPage> {
                       contentPadding: EdgeInsets.zero,
                       dense: true,
                       title: Text(charge.called),
-                      trailing: Text(
-                        charge.amount,
-                        style: theme.textTheme.bodyMedium,
+                      trailing: WholeAmount(
+                        child: Text(
+                          charge.amount,
+                          style: theme.textTheme.bodyMedium,
+                        ),
                       ),
                     ),
                   const SizedBox(height: 8),
@@ -241,7 +244,9 @@ class _PostDepreciationPageState extends State<PostDepreciationPage> {
                                 contentPadding: EdgeInsets.zero,
                                 dense: true,
                                 title: Text(charge.called),
-                                trailing: Text(charge.amount),
+                                trailing: WholeAmount(
+                                  child: Text(charge.amount),
+                                ),
                               ),
                           ],
                           if (done.alreadyPosted.isNotEmpty) ...[

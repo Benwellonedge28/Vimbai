@@ -14,8 +14,7 @@ use vimbai_common::Money;
 fn money_of(value: &Value) -> Result<Money, String> {
     match value {
         Value::String(text) => Money::parse(text).map_err(|e| e.0),
-        Value::Number(number) => Money::from_f64_shortest(number.as_f64().unwrap_or(0.0))
-            .map_err(|e| format!("{}: {e}", number)),
+        Value::Number(number) => Money::from_number(number).map_err(|e| format!("{}: {e}", number)),
         Value::Null => Ok(Money::zero()),
         other => Err(format!("expected an amount, found {other}")),
     }
