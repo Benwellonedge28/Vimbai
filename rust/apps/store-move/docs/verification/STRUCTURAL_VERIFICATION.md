@@ -2,7 +2,7 @@
 
 This file owns the proposed documentary boundary for source destination structural inventory comparison evidence. Exact master path: `rust/apps/store-move/docs/verification/STRUCTURAL_VERIFICATION.md`.
 
-Source: [STORE-MOVE-DESIGN.md](../../STORE-MOVE-DESIGN.md) line 2816, SHA-256 `dc4e104a75baee27b2a3e7db4b280379df0270c168b008f1d85b00106cd24cb6`. Preview pin ad1ab92eba34d692aa4ab992876ee5d7a72c7b52 with 136, 138 and current 139 documentary overlays. This file is an inert design only.
+Source: [STORE-MOVE-DESIGN.md](../../STORE-MOVE-DESIGN.md) line 2816, SHA-256 `4201802cb1ccda8718bef866f898b71d12aad6ae4af51579b2923fe7753587ef`. Preview pin ad1ab92eba34d692aa4ab992876ee5d7a72c7b52 with 136, 138 and current 139 documentary overlays. This file is an inert design only.
 
 # Does not own
 

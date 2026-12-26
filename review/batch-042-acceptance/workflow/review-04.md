@@ -1,6 +1,6 @@
 # REVIEW-04
 
-**Proposed synthetic acceptance contract / NotRun.** [AUTOMATION-DESIGN.md](../../../rust/crates/domains/automation/AUTOMATION-DESIGN.md) · [WORKFLOW-DESIGN.md](../../../rust/crates/domains/workflow/WORKFLOW-DESIGN.md) · [RUNTIME-DESIGN.md](../../../rust/crates/runtime/RUNTIME-DESIGN.md). [Gate rules](../../BATCH-042-IMPLEMENTATION-GATES.md).
+**Proposed synthetic acceptance contract / NotRun.** [AUTOMATION-DESIGN.md](../../../rust/crates/domains/automation/AUTOMATION-DESIGN.md) · [WORKFLOW-DESIGN.md](../../../rust/crates/domains/workflow/WORKFLOW-DESIGN.md) · [RUNTIME-DESIGN.md](../../../rust/crates/platform/runtime/RUNTIME-DESIGN.md). [Gate rules](../../BATCH-042-IMPLEMENTATION-GATES.md).
 
 ## Given and required test action
 

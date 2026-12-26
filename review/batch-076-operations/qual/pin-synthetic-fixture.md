@@ -2,7 +2,7 @@
 
 **Design contract, synthetic, NotRun.** [Handoff](../../BATCH-076-SCOPED-BOOK-PORTABILITY-HANDOFF.md) · [Source trace](../../BATCH-076-SOURCE-TRACE.md).
 
-**Scope and design owners:** [DATA-DESIGN.md](../../../rust/crates/domains/data/DATA-DESIGN.md) · [RUNTIME-DESIGN.md](../../../rust/crates/runtime/RUNTIME-DESIGN.md) · [EXPORT_RECORDS.md](../../../rust/crates/platform/integrations/docs/operations/EXPORT_RECORDS.md)
+**Scope and design owners:** [DATA-DESIGN.md](../../../rust/crates/domains/data/DATA-DESIGN.md) · [RUNTIME-DESIGN.md](../../../rust/crates/platform/runtime/RUNTIME-DESIGN.md) · [EXPORT_RECORDS.md](../../../rust/crates/platform/integrations/docs/operations/EXPORT_RECORDS.md)
 
 **Typed input / prestate:** BookB1, CutC1, DecoderRev
 

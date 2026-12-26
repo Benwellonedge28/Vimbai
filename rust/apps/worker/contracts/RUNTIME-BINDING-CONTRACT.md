@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns runtime work identity and host lifecycle observation relationship. The owner master declares the exact location at [`rust/apps/worker/WORKER-DESIGN.md`](../WORKER-DESIGN.md#L3198). The existing application's implementation-facing baseline is [`rust/apps/worker/src/lib.rs.md`](../src/lib.rs.md); the related ownership boundary is [`rust/crates/runtime/RUNTIME-DESIGN.md`](../../../crates/runtime/RUNTIME-DESIGN.md). This is a documentary contract for the named runtime binding contract, not a runtime implementation or execution result.
+This file owns runtime work identity and host lifecycle observation relationship. The owner master declares the exact location at [`rust/apps/worker/WORKER-DESIGN.md`](../WORKER-DESIGN.md#L3198). The existing application's implementation-facing baseline is [`rust/apps/worker/src/lib.rs.md`](../src/lib.rs.md); the related ownership boundary is [`rust/crates/platform/runtime/RUNTIME-DESIGN.md`](../../../crates/platform/runtime/RUNTIME-DESIGN.md). This is a documentary contract for the named runtime binding contract, not a runtime implementation or execution result.
 
 # Does not own
 

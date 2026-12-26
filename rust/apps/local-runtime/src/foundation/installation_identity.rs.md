@@ -48,4 +48,4 @@ Version the boundary fields `application_ref`, `instance_ref`, `profile_rev`, `s
 
 File-specific proposed acceptance (NotRun): Upgrade fixture installation I1 from release R1 to R2 and retain I1. Create independent fixture I2 under R2 and verify that it does not inherit I1's Book scope merely because the app and version match.
 
-Shared acceptance context: Apply [D147-L](../../../../crates/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.
+Shared acceptance context: Apply [D147-L](../../../../crates/platform/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.

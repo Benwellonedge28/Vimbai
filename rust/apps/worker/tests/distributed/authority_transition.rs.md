@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed test-only contract for synthetic ownership transition report lineage fixture at `rust/apps/worker/tests/distributed/authority_transition.rs` (companion design only). Exact [master](../../WORKER-DESIGN.md) line 3621, SHA-256 `5fe091c9213070eadec2968738d39f03ecca24fb6969e50a6175a7737feaf60e`; reviewed main f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 and previous documentary overlays.
+This file owns the proposed test-only contract for synthetic ownership transition report lineage fixture at `rust/apps/worker/tests/distributed/authority_transition.rs` (companion design only). Exact [master](../../WORKER-DESIGN.md) line 3621, SHA-256 `07ba95d2a2b7d5d2a31626f14c08742d30716dfdede727d7539684d8c514042c`; reviewed main f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 and previous documentary overlays.
 
 
 

@@ -103,10 +103,10 @@ The repository now contains both of the following design documents:
 
 | Design document                           | Repository size | Responsibility                              |
 | ----------------------------------------- | --------------- | ------------------------------------------- |
-| rust/crates/runtime/RUNTIME-DESIGN.md     | 81,098 bytes    | Universal reusable execution infrastructure |
+| rust/crates/platform/runtime/RUNTIME-DESIGN.md     | 81,098 bytes    | Universal reusable execution infrastructure |
 | rust/apps/api-server/API-SERVER-DESIGN.md | 157,212 bytes   | API hosting and request execution boundary  |
 
-The `rust/crates/runtime/` directory currently contains its design document but no Rust implementation at the inspected commit.
+The `rust/crates/platform/runtime/` directory currently contains its design document but no Rust implementation at the inspected commit.
 
 Therefore, the local-runtime application must become a consumer of the proposed shared runtime crate as it is implemented.
 
@@ -114,7 +114,7 @@ It must not become another universal execution engine.
 
 The distinction shall be:
 
-* `crates/runtime/` determines how Vimbai executes work.
+* `crates/platform/runtime/` determines how Vimbai executes work.
 
 * `apps/api-server/` determines how Vimbai exposes application operations through its API.
 
@@ -231,7 +231,7 @@ The application shall provide:
 
 | Authoritative component           | Responsibility that local-runtime must not duplicate                                                     |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| crates/runtime/                   | Execution, scheduling, concurrency, parallelism, resource governance, supervision, distributed execution |
+| crates/platform/runtime/                   | Execution, scheduling, concurrency, parallelism, resource governance, supervision, distributed execution |
 | apps/api-server/                  | HTTP handlers, API contracts, request parsing, API response construction                                 |
 | adapters/gateway/                 | Gateway routing and request admission enforcement                                                        |
 | adapters/database/                | SQLite/PostgreSQL persistence, transactions, database migrations and physical recovery                   |
@@ -282,7 +282,7 @@ apps/api-server
 
 Shared API engine
 
-crates/runtime
+crates/platform/runtime
 
 Shared execution infrastructure
 
@@ -314,7 +314,7 @@ The intended dependency direction is:
 
 ```text
 apps/local-runtime
-    ├── crates/runtime
+    ├── crates/platform/runtime
     ├── apps/api-server (reusable library interface)
     ├── adapters/gateway
     └── published component construction interfaces
@@ -323,7 +323,7 @@ apps/local-runtime
 The following dependencies shall be prohibited:
 
 ```text
-crates/runtime ────────────> apps/local-runtime
+crates/platform/runtime ────────────> apps/local-runtime
 kernel/ledger-core ────────> apps/local-runtime
 domains/* ─────────────────> apps/local-runtime
 platform/* ────────────────> apps/local-runtime
@@ -1153,7 +1153,7 @@ src/runtime_binding/
 └── health_binding.rs
 ```
 
-This is the primary integration boundary with `crates/runtime/`.
+This is the primary integration boundary with `crates/platform/runtime/`.
 
 The following shall not exist as independent execution subsystems inside local-runtime:
 
@@ -1581,7 +1581,7 @@ src/resource_binding/
 └── status.rs
 ```
 
-Resource management algorithms remain within `crates/runtime/`.
+Resource management algorithms remain within `crates/platform/runtime/`.
 
 The local application supplies device-specific information and configuration.
 
@@ -3539,7 +3539,7 @@ The following repository resources were inspected at commit `0f033a6eac9284fe972
 
 Outstanding work and limitations: The proposed directory structure, additional deployment profiles, CLI commands, configuration schema and platform bindings are design decisions, not existing repository features. I have not completely reread every previous design document, every applicable ADR, all repository governance files or every dependent crate during this inspection. The individual supporting documents have been specified but not separately authored. No source code has been modified, no tests have been executed, and D4 readiness has not been certified.
 
-The central architectural decision is that `apps/local-runtime/` shall be Vimbai's independent local application host, while `crates/runtime/` remains its universal execution infrastructure. Both shall use the same authoritative financial, security, storage and application components without duplication.
+The central architectural decision is that `apps/local-runtime/` shall be Vimbai's independent local application host, while `crates/platform/runtime/` remains its universal execution infrastructure. Both shall use the same authoritative financial, security, storage and application components without duplication.
 
 
 ---
@@ -3605,7 +3605,7 @@ Proposed acceptance IDs DR07, DR10, DR12 in PROFILE-ACCEPTANCE.md. These cases a
 [Original pinned companion retained verbatim above.]
 ## Rev147: Local Runtime file-level readiness
 
-[Acceptance and compatibility gates](../../crates/runtime/RUNTIME-ACCEPTANCE-147.md): 32 previously uncovered mapped Rust targets now have colocated designs. These do not change implementation or deployment. Runtime acceptance remains NotRun.
+[Acceptance and compatibility gates](../../crates/platform/runtime/RUNTIME-ACCEPTANCE-147.md): 32 previously uncovered mapped Rust targets now have colocated designs. These do not change implementation or deployment. Runtime acceptance remains NotRun.
 
 ## Rev176: Local Runtime file-level implementation readiness
 

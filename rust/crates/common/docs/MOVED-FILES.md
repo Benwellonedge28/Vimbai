@@ -6,6 +6,7 @@ are the old ones, kept because recorded hashes depend on the exact text. Use thi
 
 | Old path | Now |
 | --- | --- |
+| `rust/crates/runtime/` (every file) | `rust/crates/platform/runtime/`, same names ([ADR-019](../../../../docs/decisions/ADR-019-specialist-common-crates.md)) |
 | `docs/design/DESIGN.md` | `review/design-coverage/DESIGN-AUTHORITY.md` |
 | `docs/design/components/apps/flutter/lib/features/books/data/book_sync_service.dart.md` | `apps/flutter/lib/features/books/data/book_sync_service.dart.md` (merged) |
 | `docs/design/components/apps/flutter/lib/features/organisations/data/organisation_service.dart.md` | `apps/flutter/lib/features/organisations/data/organisation_service.dart.md` (merged) |

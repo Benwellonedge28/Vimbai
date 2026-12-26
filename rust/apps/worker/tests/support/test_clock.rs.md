@@ -2,7 +2,7 @@
 
 This file owns the planned documentary contract for synthetic clock-report fixture specification, located at `rust/apps/worker/tests/support/test_clock.rs`.
 
-Source: [WORKER-DESIGN.md](../../WORKER-DESIGN.md) line 3527 (SHA-256 `5fe091c9213070eadec2968738d39f03ecca24fb6969e50a6175a7737feaf60e`). Pinned preview: `ad1ab92eba34d692aa4ab992876ee5d7a72c7b52`. This is a proposed administrative/evidence metadata design, not an implementation or operational approval.
+Source: [WORKER-DESIGN.md](../../WORKER-DESIGN.md) line 3527 (SHA-256 `07ba95d2a2b7d5d2a31626f14c08742d30716dfdede727d7539684d8c514042c`). Pinned preview: `ad1ab92eba34d692aa4ab992876ee5d7a72c7b52`. This is a proposed administrative/evidence metadata design, not an implementation or operational approval.
 
 # Does not own
 

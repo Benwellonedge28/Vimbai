@@ -44,11 +44,11 @@ Version the boundary fields `application_ref`, `instance_ref`, `profile_rev`, `s
 
 # Testing
 
-Apply [D147-L](../../../../crates/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.
+Apply [D147-L](../../../../crates/platform/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.
 
 ## Module-specific acceptance gate
 
-The [pinned owning layout](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/apps/local-runtime/LOCAL-RUNTIME-DESIGN.md#L435) declares this planned module, not an active implementation. Extend [D147-L](../../../../crates/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) using isolated synthetic fixtures only.
+The [pinned owning layout](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/apps/local-runtime/LOCAL-RUNTIME-DESIGN.md#L435) declares this planned module, not an active implementation. Extend [D147-L](../../../../crates/platform/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) using isolated synthetic fixtures only.
 
 Compare default core and explicit full foundation contexts against the same build identity. Contexts retain their distinct profile and installation references but use one engine. Startup using an unresolved data-directory owner must not infer successful restore or initialize an empty replacement.
 

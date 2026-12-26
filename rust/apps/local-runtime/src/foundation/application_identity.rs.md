@@ -48,4 +48,4 @@ Version the boundary fields `application_ref`, `instance_ref`, `profile_rev`, `s
 
 File-specific proposed acceptance (NotRun): Start two synthetic installations of the same declared app on different Books. Both report the same application reference and distinct installation/Book references, with no added grants from the common identifier.
 
-Shared acceptance context: Apply [D147-L](../../../../crates/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.
+Shared acceptance context: Apply [D147-L](../../../../crates/platform/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.

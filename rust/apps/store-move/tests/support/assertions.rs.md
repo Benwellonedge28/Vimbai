@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed test-only contract for independent migration fixture comparison evidence contracts at `rust/apps/store-move/tests/support/assertions.rs` (companion design only). Exact [master](../../STORE-MOVE-DESIGN.md) line 2968, SHA-256 `dc4e104a75baee27b2a3e7db4b280379df0270c168b008f1d85b00106cd24cb6`; reviewed main f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 and previous documentary overlays.
+This file owns the proposed test-only contract for independent migration fixture comparison evidence contracts at `rust/apps/store-move/tests/support/assertions.rs` (companion design only). Exact [master](../../STORE-MOVE-DESIGN.md) line 2968, SHA-256 `4201802cb1ccda8718bef866f898b71d12aad6ae4af51579b2923fe7753587ef`; reviewed main f92f21c4bca020860b7ecc05f7cb6133a3fa2a87 and previous documentary overlays.
 
 
 

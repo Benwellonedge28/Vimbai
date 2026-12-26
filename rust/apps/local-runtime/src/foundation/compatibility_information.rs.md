@@ -44,11 +44,11 @@ Version the boundary fields `application_ref`, `instance_ref`, `profile_rev`, `s
 
 # Testing
 
-Apply [D147-L](../../../../crates/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.
+Apply [D147-L](../../../../crates/platform/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.
 
 ## Module-specific acceptance gate
 
-The [pinned owning layout](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/apps/local-runtime/LOCAL-RUNTIME-DESIGN.md#L443) declares this planned module, not an active implementation. Extend [D147-L](../../../../crates/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) using isolated synthetic fixtures only.
+The [pinned owning layout](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/apps/local-runtime/LOCAL-RUNTIME-DESIGN.md#L443) declares this planned module, not an active implementation. Extend [D147-L](../../../../crates/platform/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) using isolated synthetic fixtures only.
 
 Compare an older schema that can be read but not safely written with the selected local build and profile. Report read compatible/write blocked separately; do not auto-migrate or fall back to an alternate store.
 

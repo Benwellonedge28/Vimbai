@@ -48,8 +48,8 @@ Version the boundary fields `instance_ref`, `profile_rev`, `scope`, `state`. Use
 
 # Testing
 
-Apply [D147-L](../../../crates/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.
+Apply [D147-L](../../../crates/platform/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.
 
 **File-specific proposed acceptance (NotRun):** Toy local runtime has staged Book data but current owner store unavailable. Report staged/unready, no new Book or owner effect.
 
-Original acceptance trace: `rust/crates/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l`. This is design qualification only; execution and owner acceptance remain NotRun.
+Original acceptance trace: `rust/crates/platform/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l`. This is design qualification only; execution and owner acceptance remain NotRun.

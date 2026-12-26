@@ -44,11 +44,11 @@ Version the boundary fields `command_id`, `instance_ref`, `scope`, `owner_receip
 
 # Testing
 
-Apply [D147-L](../../../../../crates/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.
+Apply [D147-L](../../../../../crates/platform/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) (NotRun). Reproduce existing CLI behavior and show requested, unavailable and verified actions separately. Exercise the stated invariant and assert exact original operation behavior.
 
 ## Module-specific acceptance gate
 
-The [pinned implementation layout](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/apps/local-runtime/LOCAL-RUNTIME-DESIGN.md#L506) declares this planned path. Nothing here asserts implemented behavior. Extend [D147-L](../../../../../crates/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) using only scoped synthetic fixtures:
+The [pinned implementation layout](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/apps/local-runtime/LOCAL-RUNTIME-DESIGN.md#L506) declares this planned path. Nothing here asserts implemented behavior. Extend [D147-L](../../../../../crates/platform/runtime/RUNTIME-ACCEPTANCE-147.md#d147-l) using only scoped synthetic fixtures:
 
 Verify staged data whose directory opens but owner proof is incomplete. Produce blocked verification with exact scope and no activation, not a verified restore merely because file readback succeeded.
 
