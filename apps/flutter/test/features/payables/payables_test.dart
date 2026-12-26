@@ -125,6 +125,25 @@ void main() {
   );
 
   test(
+    'money a supplier pays back can be recorded when they were paid too much',
+    () async {
+      final fake = _Fake();
+      await fake.service.record(
+        supplierId: 'paperco',
+        supplierName: 'Paper Co',
+        movement: SupplierMovement.refund,
+        amount: ExactAmount.parse('20'),
+        outstandingBefore: ExactAmount.parse('-20'),
+        dueDate: '2026-11-30',
+      );
+      final sent = jsonDecode(fake.sent.single.body) as Map<String, dynamic>;
+      expect(sent['transaction_type'], 'refund');
+      expect(sent['amount'], '20.000000');
+      expect(sent.containsKey('due_date'), isFalse);
+    },
+  );
+
+  test(
     'a bill received may be any amount, because nothing is owed yet',
     () async {
       final fake = _Fake();

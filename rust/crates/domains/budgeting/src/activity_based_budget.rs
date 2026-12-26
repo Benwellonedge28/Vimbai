@@ -16,7 +16,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::read::{decimal, field, optional, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, ACTIVITY, ACTIVITY_BUDGET};
@@ -91,8 +91,7 @@ pub fn create_budget(
             .ok_or_else(|| refused(&format!("Activity {activity_id} not found")))?;
 
         let volume = amount(wanted, "expected_driver_volume")?;
-        let rate =
-            Money::parse(&decimal(activity, "driver_rate", "0")).unwrap_or_else(|_| Money::zero());
+        let rate = amount_on(activity, "driver_rate")?;
         let budgeted = volume.times(&rate);
         total = total.plus(&budgeted);
 

@@ -16,6 +16,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
+use vimbai_store::amounts::amount_on;
 use vimbai_store::read::{decimal, refused, whole_signed};
 use vimbai_store::StoreError;
 
@@ -127,8 +128,7 @@ pub fn compare(payload: &Value) -> Result<Value, StoreError> {
             .and_then(Value::as_str)
             .unwrap_or("Unknown")
             .to_string();
-        let invested = Money::parse(&decimal(&project, "initial_investment", "0"))
-            .unwrap_or_else(|_| Money::zero());
+        let invested = amount_on(&project, "initial_investment")?;
         let series = flows(&project, "cash_flows").unwrap_or_default();
         if series.is_empty() || invested.is_zero() {
             continue;

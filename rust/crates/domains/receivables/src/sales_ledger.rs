@@ -22,7 +22,7 @@ use serde_json::{json, Value};
 use vimbai_common::dates::day_of;
 use vimbai_common::ledger::{entry_amount, replayed_balances, UnreadableAmount};
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, wire};
+use vimbai_store::amounts::{amount_on, amount_or_zero, wire};
 use vimbai_store::read::{field, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, DEBTOR_TRANSACTION};
@@ -222,8 +222,7 @@ pub fn reconcile(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Val
     let rows = transactions(graph, scope)?;
     let ledger = Money::sum(replayed(&rows)?.iter().map(|(_, balance)| balance));
     let control = control_of(&rows, &json!({}))?;
-    let control =
-        Money::parse(&text(&control, "closing_balance")).unwrap_or_else(|_| Money::zero());
+    let control = amount_on(&control, "closing_balance")?;
     let difference = control.minus(&ledger).abs();
     let one_cent = Money::from_i64(1).over(&Money::from_i64(100));
     let reconciled = difference.lt(&one_cent);

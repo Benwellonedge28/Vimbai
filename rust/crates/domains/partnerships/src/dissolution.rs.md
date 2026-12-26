@@ -1,5 +1,15 @@
 # dissolution.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A partnership is ended.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amount that cannot be read is refused and nothing is kept | `a_share_that_cannot_be_read_stops_the_dissolution` |
+
 **Contract:** TRUST9-065 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/partnerships/src/dissolution.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

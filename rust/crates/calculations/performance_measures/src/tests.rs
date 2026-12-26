@@ -291,3 +291,22 @@ fn hedging_without_a_forward_rate_uses_the_spot_rate() {
     assert_eq!(result.potential_loss_unhedged, 0.0);
     assert!(hedge(&HedgeRequest::new("co", "ZZZ", 1.0, 0.5)).is_err());
 }
+
+#[test]
+fn an_amount_sent_as_text_is_read_and_one_that_cannot_be_read_is_refused() {
+    let asked = |cost: serde_json::Value| {
+        crate::inventory::calculate_from_json(&serde_json::json!({
+            "company_id": "co", "method": "fifo",
+            "purchases": [{"date": "2026-01-01", "quantity": 10, "unit_cost": cost}],
+            "sales": [{"date": "2026-01-02", "quantity": 4, "unit_price": "20.00"}]
+        }))
+    };
+    let text = asked(serde_json::json!("12.50")).expect("read");
+    assert_eq!(text["cost_of_goods_sold"], serde_json::json!(50.0));
+    assert_eq!(text["total_sales_revenue"], serde_json::json!(80.0));
+    assert_eq!(text, asked(serde_json::json!(12.5)).expect("read"));
+    assert!(asked(serde_json::json!("12.5O")).is_err());
+
+    let wrong = serde_json::json!({"selling_price": "1OO", "selling_cost": 5});
+    assert!(crate::realizable::net_realizable_value_from_json(&wrong).is_err());
+}

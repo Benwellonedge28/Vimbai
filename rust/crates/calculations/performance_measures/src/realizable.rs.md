@@ -1,5 +1,16 @@
 # Net realizable and residual estimates
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Net realizable value, scrap value and residual value. Answers are still floats; that change is open.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amount that cannot be read is refused | `an_amount_sent_as_text_is_read_and_one_that_cannot_be_read_is_refused` |
+| A number keeps the digits it was sent with, without passing through a float | Not tested in this file |
+
 Pinned source: [rust/crates/calculations/performance_measures/src/realizable.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/performance_measures/src/realizable.rs). Git blob `dbeb1ed9ad9290453089ea6afdf46efea6dd78a1`.
 
 **Observed at the pin.** Provides net_realizable_value, scrap_value, residual_value, inventory_nrv and compare_cost_nrv and JSON adapters using Common Money internally for subtractions.

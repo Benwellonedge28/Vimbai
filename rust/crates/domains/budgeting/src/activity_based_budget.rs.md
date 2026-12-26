@@ -9,6 +9,7 @@ A budget built from activities.
 | Rule | Where it is tested |
 | --- | --- |
 | Every activity is found | Not tested in this file; the reading itself is tested in the database part |
+| A rate that cannot be read is an error | Not tested in this file; `amount_on` itself is tested in the database part |
 
 **Contract:** TRUST8-051 · **Owner lane:** Budgeting · **Status:** Proposed · **Acceptance:** NotRun
 

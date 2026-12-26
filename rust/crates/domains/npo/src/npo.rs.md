@@ -1,5 +1,15 @@
 # npo.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Non-profit organisations: funds, grants, donors.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A donor whose total cannot be read is refused; it was saved as zero before | Not tested in this file |
+
 **Batch 065 implementation handoff reconciliation.** Preserve existing fundraising and contribution routes and response statuses; legacy labels are not independently reconciled bank, Accounting or restriction evidence. See [operation contracts](../../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST9-061 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun

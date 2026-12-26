@@ -20,7 +20,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_on, wire};
+use vimbai_store::amounts::{amount, amount_on, wire};
 use vimbai_store::read::{decimal, field, money, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{
@@ -48,17 +48,17 @@ fn hundred() -> Money {
     Money::parse("100").unwrap_or_else(|_| Money::zero())
 }
 
-/// Where one band ends: `None` for the top band.
-fn band_top(band: &Value) -> Option<Money> {
-    let up_to = band.get("up_to")?;
-    if up_to.is_null() {
-        return None;
+/// Where one band ends: `None` for the top band. A limit that cannot be read is an error, because taking it for the top band
+/// would tax everything above it at that band's rate.
+fn band_top(band: &Value) -> Result<Option<Money>, StoreError> {
+    match band.get("up_to") {
+        None | Some(Value::Null) => Ok(None),
+        Some(_) => amount(band, "up_to").map(Some),
     }
-    Money::parse(up_to.to_string().trim_matches('"')).ok()
 }
 
-fn band_rate(band: &Value) -> Money {
-    Money::parse(&decimal(band, "rate", "0")).unwrap_or_else(|_| Money::zero())
+fn band_rate(band: &Value) -> Result<Money, StoreError> {
+    amount_on(band, "rate")
 }
 
 fn shipped_bands() -> Vec<Value> {
@@ -80,14 +80,17 @@ fn bands_of(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Vec<Valu
     if stored.is_empty() {
         return Ok(shipped_bands());
     }
-    let mut bands = stored;
-    bands.sort_by(|one, two| match (band_top(one), band_top(two)) {
+    let mut bands = Vec::with_capacity(stored.len());
+    for band in stored {
+        bands.push((band_top(&band)?, band));
+    }
+    bands.sort_by(|(one, _), (two, _)| match (one, two) {
         (Some(left), Some(right)) => left.as_decimal().cmp(right.as_decimal()),
         (Some(_), None) => std::cmp::Ordering::Less,
         (None, Some(_)) => std::cmp::Ordering::Greater,
         (None, None) => std::cmp::Ordering::Equal,
     });
-    Ok(bands)
+    Ok(bands.into_iter().map(|(_, band)| band).collect())
 }
 
 /// `GET /tax/brackets`.
@@ -110,23 +113,19 @@ pub fn replace_bands(
         return Err(refused("brackets cannot be empty"));
     }
 
-    let rates: Vec<String> = bands
-        .iter()
-        .map(|band| band_rate(band).to_fixed(6))
-        .collect();
-    let mut sorted_rates = rates.clone();
-    sorted_rates.sort();
-    if rates != sorted_rates {
+    let mut read = Vec::with_capacity(bands.len());
+    for band in &bands {
+        read.push((band_top(band)?, band_rate(band)?));
+    }
+    let falls = |one: &Money, two: &Money| one.as_decimal() > two.as_decimal();
+    if read.windows(2).any(|pair| falls(&pair[0].1, &pair[1].1)) {
         return Err(refused("brackets must be ordered by rate"));
     }
-
-    let tops: Vec<Money> = bands.iter().filter_map(band_top).collect();
-    let mut sorted_tops = tops.clone();
-    sorted_tops.sort_by(|left, right| left.as_decimal().cmp(right.as_decimal()));
-    if tops != sorted_tops {
+    let tops: Vec<&Money> = read.iter().filter_map(|(top, _)| top.as_ref()).collect();
+    if tops.windows(2).any(|pair| falls(pair[0], pair[1])) {
         return Err(refused("band upper limits must ascend"));
     }
-    if band_top(bands.last().unwrap_or(&Value::Null)).is_some() {
+    if read.last().is_some_and(|(top, _)| top.is_some()) {
         return Err(refused("final band must be the top band (up_to null)"));
     }
 
@@ -134,13 +133,13 @@ pub fn replace_bands(
     for existing in records.list(scope, 200)? {
         records.delete(scope, field(&existing, "id"))?;
     }
-    for band in &bands {
-        let up_to = band_top(band).map(|top| wire(&top));
+    for (top, rate) in &read {
+        let up_to = top.as_ref().map(wire);
         remember(
             graph,
             scope,
             PERSONAL_TAX_BRACKET,
-            json!({"up_to": up_to, "rate": wire(&band_rate(band))}),
+            json!({"up_to": up_to, "rate": wire(rate)}),
         )?;
     }
 
@@ -148,15 +147,15 @@ pub fn replace_bands(
 }
 
 /// The tax on a taxable amount, and the rate of the band the last slice fell in.
-fn tax_on(taxable: &Money, bands: &[Value]) -> (Money, Money) {
+fn tax_on(taxable: &Money, bands: &[Value]) -> Result<(Money, Money), StoreError> {
     let mut tax = Money::zero();
     let mut lower = Money::zero();
     let mut marginal = Money::zero();
 
     for band in bands {
-        let rate = band_rate(band);
+        let rate = band_rate(band)?;
         if taxable.as_decimal() > lower.as_decimal() {
-            let top = match band_top(band) {
+            let top = match band_top(band)? {
                 Some(limit) => {
                     if taxable.as_decimal() < limit.as_decimal() {
                         taxable.clone()
@@ -169,7 +168,7 @@ fn tax_on(taxable: &Money, bands: &[Value]) -> (Money, Money) {
             tax = tax.plus(&top.minus(&lower).times(&rate));
             marginal = rate;
         }
-        match band_top(band) {
+        match band_top(band)? {
             Some(limit) => {
                 if taxable.as_decimal() <= limit.as_decimal() {
                     break;
@@ -180,7 +179,7 @@ fn tax_on(taxable: &Money, bands: &[Value]) -> (Money, Money) {
         }
     }
 
-    (tax, marginal)
+    Ok((tax, marginal))
 }
 
 /// `POST /tax/estimate`.
@@ -204,7 +203,7 @@ pub fn estimate_tax(
     }
 
     let bands = bands_of(graph, scope)?;
-    let (tax, marginal) = tax_on(&taxable, &bands);
+    let (tax, marginal) = tax_on(&taxable, &bands)?;
     let effective = if gross.is_zero() || gross.is_negative() {
         Money::zero()
     } else {
@@ -550,5 +549,25 @@ mod tests {
         keep("1O.00");
         assert!(list_income(&graph, &scope()).is_err());
         assert!(overview(&graph, &scope(), &json!({"today": "2026-01-31"})).is_err());
+    }
+
+    #[test]
+    fn a_band_whose_limit_or_rate_cannot_be_read_is_refused_and_rates_are_ordered_as_numbers() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let set = |limit: &str, first: &str, second: &str| {
+            let bands = json!({"brackets": [{"up_to": limit, "rate": first}, {"up_to": null, "rate": second}]});
+            replace_bands(&graph, &scope(), &bands)
+        };
+        assert!(set("1O000", "0.10", "0.20").is_err());
+        assert!(set("10000", "0.1O", "0.20").is_err());
+        assert!(set("10000", "0.20", "0.10").is_err());
+        // as text, 10 comes before 9
+        assert!(set("10000", "9", "10").is_ok());
+
+        // one already stored wrongly is not taken for the top band
+        let kept = json!({"up_to": "1O000", "rate": "0.10"});
+        remember(&graph, &scope(), PERSONAL_TAX_BRACKET, kept).expect("kept");
+        let asked = json!({"annual_income": "50000"});
+        assert!(estimate_tax(&graph, &scope(), &asked).is_err());
     }
 }

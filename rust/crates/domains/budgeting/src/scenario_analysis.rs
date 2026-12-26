@@ -20,30 +20,23 @@ use crate::figures::{amount, hundred, rate, rounded};
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
-use vimbai_store::read::{decimal, field, refused, text};
+use vimbai_store::amounts::{amount_on, wire};
+use vimbai_store::read::{field, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, SCENARIO};
 
 /// An assumption carried in the payload, where an omitted figure keeps the rate the service shipped.
-fn assumption(payload: &Value) -> Value {
+fn assumption(payload: &Value) -> Result<Value, StoreError> {
     // a rate given as a number or as text counts as stated; anything absent keeps the shipped rate
-    let unstated = |key: &str, fallback: &str| -> Money {
-        let stated = decimal(payload, key, "");
-        if stated.is_empty() {
-            Money::parse(fallback).unwrap_or_else(|_| Money::zero())
-        } else {
-            Money::parse(&stated).unwrap_or_else(|_| Money::zero())
-        }
-    };
-    json!({
-        "revenue_growth": wire(&unstated("revenue_growth", "0.1")),
-        "cost_growth": wire(&unstated("cost_growth", "0.05")),
-        "interest_rate": wire(&unstated("interest_rate", "0.05")),
-        "tax_rate": wire(&unstated("tax_rate", "0.25")),
-        "capex": wire(&Money::parse(&decimal(payload, "capex", "0")).unwrap_or_else(|_| Money::zero())),
+    let unstated = |key: &str, fallback: &str| amount(payload, key, fallback);
+    Ok(json!({
+        "revenue_growth": wire(&unstated("revenue_growth", "0.1")?),
+        "cost_growth": wire(&unstated("cost_growth", "0.05")?),
+        "interest_rate": wire(&unstated("interest_rate", "0.05")?),
+        "tax_rate": wire(&unstated("tax_rate", "0.25")?),
+        "capex": wire(&amount_on(payload, "capex")?),
         "description": text(payload, "description"),
-    })
+    }))
 }
 
 /// One case worked through from the base figures.
@@ -54,10 +47,10 @@ fn case(
     cost: &Money,
     interest: &Money,
     depreciation: &Money,
-) -> Value {
+) -> Result<Value, StoreError> {
     let one = Money::parse("1").unwrap_or_else(|_| Money::zero());
-    let projected_revenue = revenue.times(&one.plus(&rate(assumption, "revenue_growth")));
-    let projected_cost = cost.times(&one.plus(&rate(assumption, "cost_growth")));
+    let projected_revenue = revenue.times(&one.plus(&rate(assumption, "revenue_growth")?));
+    let projected_cost = cost.times(&one.plus(&rate(assumption, "cost_growth")?));
     let ebit = projected_revenue.minus(&projected_cost).minus(depreciation);
     let pretax = ebit.minus(interest);
     // a loss carries no charge
@@ -66,7 +59,7 @@ fn case(
     } else {
         pretax.clone()
     };
-    let tax = taxable.times(&rate(assumption, "tax_rate"));
+    let tax = taxable.times(&rate(assumption, "tax_rate")?);
     let net = pretax.minus(&tax);
     let margin = if projected_revenue.is_zero() {
         Money::zero()
@@ -74,7 +67,7 @@ fn case(
         net.over(&projected_revenue).times(&hundred())
     };
 
-    json!({
+    Ok(json!({
         "name": name,
         "description": text(assumption, "description"),
         "projected_revenue": rounded(&projected_revenue),
@@ -83,11 +76,11 @@ fn case(
         "pretax_income": rounded(&pretax),
         "net_income": rounded(&net),
         "net_margin": rounded(&margin),
-    })
+    }))
 }
 
-fn net_of(case: &Value) -> Money {
-    Money::parse(field(case, "net_income")).unwrap_or_else(|_| Money::zero())
+fn net_of(case: &Value) -> Result<Money, StoreError> {
+    amount_on(case, "net_income")
 }
 
 /// `POST /analyze`.
@@ -99,36 +92,36 @@ pub fn analyze(payload: &Value) -> Result<Value, StoreError> {
 
     let best = case(
         "Best Case",
-        &assumption(payload.get("best_case").unwrap_or(&Value::Null)),
+        &assumption(payload.get("best_case").unwrap_or(&Value::Null))?,
         &revenue,
         &cost,
         &interest,
         &depreciation,
-    );
+    )?;
     let base = case(
         "Base Case",
-        &assumption(payload.get("base_case").unwrap_or(&Value::Null)),
+        &assumption(payload.get("base_case").unwrap_or(&Value::Null))?,
         &revenue,
         &cost,
         &interest,
         &depreciation,
-    );
+    )?;
     let worst = case(
         "Worst Case",
-        &assumption(payload.get("worst_case").unwrap_or(&Value::Null)),
+        &assumption(payload.get("worst_case").unwrap_or(&Value::Null))?,
         &revenue,
         &cost,
         &interest,
         &depreciation,
-    );
+    )?;
 
-    let sensitivity_revenue = net_of(&best).minus(&net_of(&worst));
-    let sensitivity_cost = net_of(&base).minus(&net_of(&worst));
+    let sensitivity_revenue = net_of(&best)?.minus(&net_of(&worst)?);
+    let sensitivity_cost = net_of(&base)?.minus(&net_of(&worst)?);
 
     // "profitable" means a positive net, so nothing negative and nothing nil
-    let recommendation = if !net_of(&worst).is_negative() && !net_of(&worst).is_zero() {
+    let recommendation = if !net_of(&worst)?.is_negative() && !net_of(&worst)?.is_zero() {
         "All scenarios profitable - proceed with current strategy"
-    } else if !net_of(&base).is_negative() && !net_of(&base).is_zero() {
+    } else if !net_of(&base)?.is_negative() && !net_of(&base)?.is_zero() {
         "Base case profitable but worst case shows losses - implement cost controls"
     } else {
         "Base case unprofitable - immediate restructuring required"
@@ -210,11 +203,9 @@ pub fn compare_assumptions(
     let mut best = &scenarios[0];
     let mut worst = &scenarios[0];
     for scenario in &scenarios {
-        let net = Money::parse(field(scenario, "net_projection")).unwrap_or_else(|_| Money::zero());
-        let best_net =
-            Money::parse(field(best, "net_projection")).unwrap_or_else(|_| Money::zero());
-        let worst_net =
-            Money::parse(field(worst, "net_projection")).unwrap_or_else(|_| Money::zero());
+        let net = amount_on(scenario, "net_projection")?;
+        let best_net = amount_on(best, "net_projection")?;
+        let worst_net = amount_on(worst, "net_projection")?;
         if net.as_decimal() > best_net.as_decimal() {
             best = scenario;
         }
@@ -223,8 +214,8 @@ pub fn compare_assumptions(
         }
     }
 
-    let best_net = Money::parse(field(best, "net_projection")).unwrap_or_else(|_| Money::zero());
-    let worst_net = Money::parse(field(worst, "net_projection")).unwrap_or_else(|_| Money::zero());
+    let best_net = amount_on(best, "net_projection")?;
+    let worst_net = amount_on(worst, "net_projection")?;
 
     Ok(json!({
         "best_case": text(best, "name"),
@@ -319,8 +310,8 @@ mod tests {
             "worst_case": {"revenue_growth": -0.5, "cost_growth": 0.3}
         }))
         .expect("analysed");
-        assert!(net_of(&answer["worst_case"]).is_negative());
-        assert!(!net_of(&answer["base_case"]).is_negative());
+        assert!(net_of(&answer["worst_case"]).expect("read").is_negative());
+        assert!(!net_of(&answer["base_case"]).expect("read").is_negative());
         assert_eq!(
             answer["recommendation"],
             json!("Base case profitable but worst case shows losses - implement cost controls")
@@ -352,5 +343,11 @@ mod tests {
     fn a_scenario_worth_keeping_needs_a_name() {
         let graph = FakeGraph::returning(vec![]);
         assert!(open_scenario(&graph, &scope(), &json!({"company_id": "c-1"})).is_err());
+    }
+
+    #[test]
+    fn a_rate_that_cannot_be_read_is_refused_and_not_taken_for_zero() {
+        let asked = json!({"base_revenue": "1000", "best_case": {"tax_rate": "25%"}});
+        assert!(analyze(&asked).is_err());
     }
 }

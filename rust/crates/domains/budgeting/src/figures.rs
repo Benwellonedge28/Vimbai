@@ -9,6 +9,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::{py_round, Money};
+use vimbai_store::amounts::amount_on;
 use vimbai_store::read::{decimal, refused};
 use vimbai_store::StoreError;
 
@@ -28,9 +29,9 @@ pub(crate) fn amount(payload: &Value, key: &str, fallback: &str) -> Result<Money
         .map_err(|_| refused(&format!("{key} must be an amount")))
 }
 
-/// A payload field read as a rate, where an absent or unreadable figure counts as nothing.
-pub(crate) fn rate(payload: &Value, key: &str) -> Money {
-    Money::parse(&decimal(payload, key, "0")).unwrap_or_else(|_| Money::zero())
+/// A payload field read as a rate, where an absent figure counts as nothing and an unreadable one is an error.
+pub(crate) fn rate(payload: &Value, key: &str) -> Result<Money, StoreError> {
+    amount_on(payload, key)
 }
 
 /// An answer figure: money rounded to two places and given as its digits.
@@ -65,9 +66,12 @@ mod tests {
 
     #[test]
     fn a_rate_that_is_absent_counts_as_nothing() {
-        assert!(rate(&json!({}), "growth").is_zero());
+        assert!(rate(&json!({}), "growth").expect("read").is_zero());
+        assert!(rate(&json!({"growth": "5%"}), "growth").is_err());
         assert_eq!(
-            rate(&json!({"growth": 0.05}), "growth").to_fixed(4),
+            rate(&json!({"growth": 0.05}), "growth")
+                .expect("read")
+                .to_fixed(4),
             "0.0500"
         );
     }

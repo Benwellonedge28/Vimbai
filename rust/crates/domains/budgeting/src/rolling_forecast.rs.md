@@ -1,5 +1,15 @@
 # rolling_forecast.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The rolling forecast.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A forecast value that cannot be read stops the comparison with the actual value | Not tested in this file; `amount_on` itself is tested in the database part |
+
 **Contract:** TRUST7-066 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/budgeting/src/rolling_forecast.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

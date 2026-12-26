@@ -265,7 +265,7 @@ pub fn inbox_of(
         return Err(StoreError::Forbidden("Access denied".to_string()));
     }
     let mut held: Vec<Value> = Records::new(graph, NOTICE)
-        .list(&inbox(caller, user_id), 1000)?
+        .every_newest_first(&inbox(caller, user_id))?
         .into_iter()
         .filter(|notice| field(notice, "owner") == user_id)
         .collect();
@@ -334,7 +334,7 @@ pub fn mark_all_read(
     }
     let records = Records::new(graph, NOTICE);
     let held: Vec<Value> = records
-        .list(&inbox(caller, user_id), 1000)?
+        .every_newest_first(&inbox(caller, user_id))?
         .into_iter()
         .filter(|notice| field(notice, "owner") == user_id)
         .collect();
@@ -392,7 +392,7 @@ pub fn save_preferences(
     });
     fields["updated_at"] = json!(text(payload, "updated_at"));
     // a person has one set of preferences: saving again replaces them rather than piling up
-    let existing = records.list(caller, 1000)?;
+    let existing = records.every_newest_first(caller)?;
     let saved = match existing.iter().find(|held| field(held, "owner") == user_id) {
         Some(held) => records.update(caller, field(held, "id"), &fields)?,
         None => {
@@ -433,7 +433,7 @@ pub fn preferences_of(
     if user_id != caller.user_id {
         return Err(StoreError::Forbidden("Access denied".to_string()));
     }
-    let held = Records::new(graph, PREFERENCES).list(caller, 1000)?;
+    let held = Records::new(graph, PREFERENCES).every_newest_first(caller)?;
     match held.iter().find(|record| field(record, "owner") == user_id) {
         Some(record) => Ok(preferences_answer(record)),
         // never set: no channel choices, email batched every hour, no quiet hours
@@ -664,7 +664,7 @@ pub fn notification_totals(
 ) -> Result<Value, StoreError> {
     let mut by_status: BTreeMap<String, i64> = BTreeMap::new();
     let held: Vec<Value> = Records::new(graph, NOTICE)
-        .list(caller, 1000)?
+        .every_newest_first(caller)?
         .into_iter()
         .filter(|notice| field(notice, "owner") == caller.user_id)
         .collect();
@@ -947,5 +947,25 @@ mod tests {
         let counted = notification_totals(&graph, &mine()).expect("a count");
         assert_eq!(counted["total_notifications"], json!(1));
         assert_eq!(counted["active_connections"], json!(0));
+    }
+
+    #[test]
+    fn everything_in_an_inbox_is_counted_and_marked_read() {
+        let graph = MemoryGraph::new();
+        let me = BookScope::new("user-1", "book-1");
+        for _ in 0..1005 {
+            let notice = json!({"owner": "user-1", "status": "sent"});
+            Records::new(&graph, NOTICE)
+                .create(&inbox(&me, "user-1"), &notice)
+                .expect("kept");
+        }
+        let held = || {
+            Records::new(&graph, NOTICE)
+                .every(&inbox(&me, "user-1"))
+                .expect("read")
+        };
+        assert_eq!(held().iter().filter(|row| !is_read(row)).count(), 1005);
+        mark_all_read(&graph, &me, "user-1", &json!({"read_at": "2026-01-01"})).expect("marked");
+        assert_eq!(held().iter().filter(|row| !is_read(row)).count(), 0);
     }
 }

@@ -22,7 +22,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::query::query_page;
 use vimbai_store::read::{decimal, field, optional, refused, text};
 use vimbai_store::write::remember;
@@ -286,8 +286,8 @@ fn shrinking_power(base: &Money, exponent: i64) -> Money {
 
 /// The debt after replaying its payments: interest accrues daily and only the rest of a payment reduces the principal.
 fn debt_state(debt: &Value, payments: &[Value], today: &str) -> Result<Value, StoreError> {
-    let principal = Money::parse(field(debt, "principal")).unwrap_or_else(|_| Money::zero());
-    let annual_rate = Money::parse(field(debt, "annual_rate")).unwrap_or_else(|_| Money::zero());
+    let principal = amount_on(debt, "principal")?;
+    let annual_rate = amount_on(debt, "annual_rate")?;
     let term = field(debt, "term_months").parse::<i64>().unwrap_or(0);
     let daily_rate = annual_rate.over(&hundred()).over(&Money::from_i64(365));
 
@@ -300,7 +300,7 @@ fn debt_state(debt: &Value, payments: &[Value], today: &str) -> Result<Value, St
     ordered.sort_by(|one, two| field(one, "paid_at").cmp(field(two, "paid_at")));
 
     for payment in &ordered {
-        let paid = Money::parse(field(payment, "amount")).unwrap_or_else(|_| Money::zero());
+        let paid = amount_on(payment, "amount")?;
         let paid_at = parse_moment(field(payment, "paid_at"));
         let days = match (paid_at, since) {
             (Some(then), Some(from)) => ((then - from) as f64 / 86_400.0).max(0.0),
@@ -537,10 +537,9 @@ pub fn debt_schedule(
     let payments = payments_of(graph, scope, debt_id)?;
     let state = debt_state(&debt, &payments, &text(query, "today"))?;
 
-    let mut balance = Money::parse(field(&state, "balance")).unwrap_or_else(|_| Money::zero());
-    let payment =
-        Money::parse(field(&state, "scheduled_monthly_payment")).unwrap_or_else(|_| Money::zero());
-    let annual_rate = Money::parse(field(&debt, "annual_rate")).unwrap_or_else(|_| Money::zero());
+    let mut balance = amount_on(&state, "balance")?;
+    let payment = amount_on(&state, "scheduled_monthly_payment")?;
+    let annual_rate = amount_on(&debt, "annual_rate")?;
     let monthly_rate = annual_rate.over(&hundred()).over(&Money::from_i64(12));
     let almost_nothing = Money::parse("0.005").unwrap_or_else(|_| Money::zero());
     let carried = balance.clone();
@@ -649,8 +648,8 @@ pub fn add_trade(
     let price = positive(payload, "price")?;
     let traded_at = text(payload, "traded_at");
 
-    let held = Money::parse(field(&investment, "units")).unwrap_or_else(|_| Money::zero());
-    let avg_cost = Money::parse(field(&investment, "avg_cost")).unwrap_or_else(|_| Money::zero());
+    let held = amount_on(&investment, "units")?;
+    let avg_cost = amount_on(&investment, "avg_cost")?;
 
     let (new_units, new_avg, proceeds, realised) = if side == "buy" {
         let total_units = held.plus(&units);

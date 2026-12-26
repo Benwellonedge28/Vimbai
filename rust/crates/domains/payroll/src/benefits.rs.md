@@ -9,6 +9,7 @@ Benefits and leave of staff.
 | Rule | Where it is tested |
 | --- | --- |
 | Leave carries on from the person's last accrual, however many the Book holds | Not tested in this file; the reading itself is tested in the database part |
+| A leave balance that cannot be read is an error; the balance began at zero before | Not tested in this file; `amount_on` itself is tested in the database part |
 
 **Batch 058 implementation handoff reconciliation.** Retain the existing benefits/enrollment/leave behavior; eligibility and accrued leave do not certify payroll earnings, deductions or payment. See [operation contracts](../../../../../review/BATCH-058-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-058-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 

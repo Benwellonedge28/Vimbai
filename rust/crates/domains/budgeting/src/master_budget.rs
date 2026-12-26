@@ -24,6 +24,7 @@ use crate::figures::{amount, hundred, rounded};
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
+use vimbai_store::amounts::amount_on;
 use vimbai_store::read::{decimal, field, optional, refused, text};
 use vimbai_store::StoreError;
 
@@ -411,8 +412,8 @@ pub fn rolling_forecast(payload: &Value) -> Result<Value, StoreError> {
     let mut optimistic = Vec::new();
     let mut pessimistic = Vec::new();
     for row in &base_arm {
-        let revenue = Money::parse(field(row, "revenue")).unwrap_or_else(|_| Money::zero());
-        let expenses = Money::parse(field(row, "expenses")).unwrap_or_else(|_| Money::zero());
+        let revenue = amount_on(row, "revenue")?;
+        let expenses = amount_on(row, "expenses")?;
 
         let better_revenue = scaled(&revenue, 1.1);
         let better_expenses = scaled(&expenses, 0.95);

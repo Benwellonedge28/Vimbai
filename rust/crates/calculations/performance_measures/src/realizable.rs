@@ -11,18 +11,20 @@ use serde_json::Value;
 use vimbai_common::numbers::python_float;
 use vimbai_common::Money;
 
-/// A number from the service payload, as the decimal the library works in.
-fn decimal(value: f64) -> Money {
-    Money::parse(&value.to_string()).unwrap_or_else(|_| Money::zero())
+/// An amount in a payload, given as a number or as text. One that cannot be read is an error.
+pub(crate) fn amount_in(payload: &Value, key: &str) -> Result<Money, String> {
+    let given = match payload.get(key) {
+        None | Some(Value::Null) => return Ok(Money::zero()),
+        Some(Value::String(text)) if text.trim().is_empty() => return Ok(Money::zero()),
+        Some(Value::String(text)) => text.trim().to_string(),
+        Some(other) => other.to_string(),
+    };
+    Money::parse(&given).map_err(|_| format!("{key} is not an amount that can be read"))
 }
 
-/// A typed float from a JSON payload.
-fn number(payload: &Value, key: &str) -> Money {
-    match payload.get(key) {
-        Some(Value::Number(n)) => decimal(n.as_f64().unwrap_or(0.0)),
-        Some(Value::String(text)) => Money::parse(text).unwrap_or_else(|_| Money::zero()),
-        _ => Money::zero(),
-    }
+/// A plain number, as the decimal the library works in.
+fn decimal(value: f64) -> Money {
+    Money::parse(&value.to_string()).unwrap_or_else(|_| Money::zero())
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -64,15 +66,15 @@ pub fn net_realizable_value(
 pub fn net_realizable_value_from_json(payload: &Value) -> Result<Value, String> {
     let pick = |lower: &str, upper: &str| {
         if payload.get(lower).is_some() {
-            number(payload, lower)
+            amount_in(payload, lower)
         } else {
-            number(payload, upper)
+            amount_in(payload, upper)
         }
     };
     let result = net_realizable_value(
-        pick("selling_price", "selling_Price"),
-        pick("completion_cost", "Completion_Cost"),
-        number(payload, "selling_cost"),
+        pick("selling_price", "selling_Price")?,
+        pick("completion_cost", "Completion_Cost")?,
+        amount_in(payload, "selling_cost")?,
     );
     serde_json::to_value(result).map_err(|e| e.to_string())
 }
@@ -118,10 +120,10 @@ pub fn scrap_value(
 /// `/scrap-value`.
 pub fn scrap_value_from_json(payload: &Value) -> Result<Value, String> {
     let result = scrap_value(
-        number(payload, "original_cost"),
-        number(payload, "accumulated_depreciation"),
-        number(payload, "disposal_cost"),
-        number(payload, "proceeds_from_sale"),
+        amount_in(payload, "original_cost")?,
+        amount_in(payload, "accumulated_depreciation")?,
+        amount_in(payload, "disposal_cost")?,
+        amount_in(payload, "proceeds_from_sale")?,
     );
     serde_json::to_value(result).map_err(|e| e.to_string())
 }
@@ -163,7 +165,7 @@ pub fn residual_value(
 /// `/residual-value`.
 pub fn residual_value_from_json(payload: &Value) -> Result<Value, String> {
     let result = residual_value(
-        number(payload, "original_cost"),
+        amount_in(payload, "original_cost")?,
         payload
             .get("depreciation_rate")
             .and_then(|v| v.as_f64())
@@ -206,9 +208,9 @@ pub fn inventory_nrv(
 /// `/NRV-inventory`.
 pub fn inventory_nrv_from_json(payload: &Value) -> Result<Value, String> {
     let result = inventory_nrv(
-        number(payload, "estimated_selling_price"),
-        number(payload, "estimated_completion_cost"),
-        number(payload, "estimated_selling_expenses"),
+        amount_in(payload, "estimated_selling_price")?,
+        amount_in(payload, "estimated_completion_cost")?,
+        amount_in(payload, "estimated_selling_expenses")?,
     );
     serde_json::to_value(result).map_err(|e| e.to_string())
 }
@@ -266,10 +268,10 @@ pub fn compare_cost_nrv(
 /// `/compare-cost-nrv`.
 pub fn compare_cost_nrv_from_json(payload: &Value) -> Result<Value, String> {
     let result = compare_cost_nrv(
-        number(payload, "cost"),
-        number(payload, "selling_price"),
-        number(payload, "completion_cost"),
-        number(payload, "selling_cost"),
+        amount_in(payload, "cost")?,
+        amount_in(payload, "selling_price")?,
+        amount_in(payload, "completion_cost")?,
+        amount_in(payload, "selling_cost")?,
     );
     serde_json::to_value(result).map_err(|e| e.to_string())
 }

@@ -16,7 +16,7 @@
 use serde_json::{json, Value};
 use vimbai_common::Money;
 
-use vimbai_store::amounts::{amount, stored_amount, wire};
+use vimbai_store::amounts::{amount, amount_on, stored_amount, wire};
 use vimbai_store::read::required;
 use vimbai_store::{
     BookScope, Graph, Records, StoreError, APPORTIONMENT_RESULT, APPORTIONMENT_RULE,
@@ -146,7 +146,7 @@ pub fn apportion<G: Graph + ?Sized>(
         names.push(required(centre, "cost_centre_name")?.to_owned());
         ids.push(required(centre, "cost_centre_id")?.to_owned());
         // a centre with no figure for the basis takes none of the cost, as it always did
-        weights.push(amount(centre, basis.key).unwrap_or_else(|_| Money::zero()));
+        weights.push(amount_on(centre, basis.key)?);
     }
 
     let basis_total = Money::sum(&weights);
@@ -367,5 +367,18 @@ mod tests {
         let rent = results(&graph, &scope(), Some("rent")).unwrap();
         assert_eq!(rent["results"].as_array().unwrap().len(), 1);
         assert_eq!(rent["results"][0]["id"], json!("ap-1"));
+    }
+
+    #[test]
+    fn a_figure_that_cannot_be_read_is_refused_rather_than_moving_its_cost_to_others() {
+        let centres = |area: Value| {
+            json!({"cost_type": "rent", "total_cost": "100.00", "cost_centre_data": [
+                {"cost_centre_name": "A", "cost_centre_id": "a", BASES[0].key: "50"},
+                {"cost_centre_name": "B", "cost_centre_id": "b", BASES[0].key: area}]})
+        };
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let scope = BookScope::new("user-1", "book-1");
+        assert!(apportion(&graph, &scope, 0, &centres(Value::Null)).is_ok());
+        assert!(apportion(&graph, &scope, 0, &centres(json!("5O"))).is_err());
     }
 }

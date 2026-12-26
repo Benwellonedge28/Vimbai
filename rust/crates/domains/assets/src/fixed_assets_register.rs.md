@@ -10,6 +10,7 @@ This section describes the current code for the points listed. Everything below 
 | A charge and the asset's new value are written together or not at all. A disposal and its record too | `a_charge_that_cannot_be_recorded_leaves_the_asset_as_it_was` |
 | Charges made at the same moment take each month once | `many_charges_at_once_take_each_month_once` |
 | The summary adds up every asset. The list itself still shows 1,000 at most | `the_summary_adds_up_to_the_last_asset` |
+| A depreciation rate that cannot be read is an error; the rate from the asset's life was used before | Not tested in this file; `amount_on` itself is tested in the database part |
 
 **Batch 059 implementation handoff reconciliation.** The legacy disposed label can arise from depreciation or explicit disposal; do not auto-migrate it into qualified retirement. See [operation contracts](../../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 

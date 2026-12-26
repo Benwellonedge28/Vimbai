@@ -18,15 +18,10 @@
 
 use serde_json::{json, Value};
 
-use vimbai_common::Money;
-use vimbai_store::amounts::wire;
-use vimbai_store::read::{decimal, field, optional, refused, text};
+use vimbai_store::amounts::{amount_on, wire};
+use vimbai_store::read::{field, optional, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, PARTNER_CHANGE};
-
-fn money(record: &Value, key: &str) -> Money {
-    Money::parse(&decimal(record, key, "0")).unwrap_or_else(|_| Money::zero())
-}
 
 /// The first eight characters a journal reference carries; ids shorter than that are used whole.
 fn short(id: &str) -> String {
@@ -45,8 +40,8 @@ pub fn admit(
     }
     let partner_id = text(payload, "new_partner_id");
     let admitted_on = text(payload, "admission_date");
-    let capital = money(payload, "capital_contribution");
-    let goodwill = money(payload, "goodwill_paid");
+    let capital = amount_on(payload, "capital_contribution")?;
+    let goodwill = amount_on(payload, "goodwill_paid")?;
 
     let mut drafts = Vec::new();
     if !capital.is_zero() && !capital.is_negative() {
@@ -94,9 +89,9 @@ pub fn retire(
         return Err(refused("partner_name is required"));
     }
     let partner_id = text(payload, "partner_id");
-    let capital = money(payload, "capital_balance");
-    let current = money(payload, "current_account_balance");
-    let goodwill = money(payload, "goodwill_amount");
+    let capital = amount_on(payload, "capital_balance")?;
+    let current = amount_on(payload, "current_account_balance")?;
+    let goodwill = amount_on(payload, "goodwill_amount")?;
     let payable = capital.plus(&current).plus(&goodwill);
 
     let draft = json!({
@@ -133,9 +128,9 @@ pub fn record_death(
     if name.is_empty() {
         return Err(refused("partner_name is required"));
     }
-    let capital = money(payload, "capital_balance");
+    let capital = amount_on(payload, "capital_balance")?;
     // no goodwill on a death: what is owed is the two balances
-    let payable = capital.plus(&money(payload, "current_account_balance"));
+    let payable = capital.plus(&amount_on(payload, "current_account_balance")?);
 
     let mut body = payload.clone();
     if let Some(fields) = body.as_object_mut() {

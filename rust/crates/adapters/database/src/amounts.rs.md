@@ -10,6 +10,7 @@ Reading an amount from what a caller sent or from a stored record.
 | --- | --- |
 | An amount that is not there may be zero; one that cannot be read is an error that names the record | `an_amount_that_cannot_be_read_is_an_error_and_a_missing_one_is_zero` |
 | All digits of an amount are kept when it is read | `a_long_whole_number_sent_as_a_number_keeps_its_last_digits` |
+| A blank is read as nothing given, so it is zero | `an_amount_that_cannot_be_read_is_an_error_and_a_missing_one_is_zero` |
 
 **Contract:** TRUST6-002 · **Owner lane:** Database adapter · **Status:** Proposed · **Acceptance:** NotRun
 

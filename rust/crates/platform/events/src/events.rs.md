@@ -1,5 +1,17 @@
 # events.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Events and those who listen for them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every subscription and event is counted | `every_subscription_and_event_is_counted_past_the_old_limits` |
+| An event is sent to every subscription, not to the newest 500 | Not tested past 500; it reads with the same function |
+| The lists of events and subscriptions are read page by page | Tested for alert rules, in the API tests |
+
 **Contract:** TRUST7-125 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/events/src/events.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

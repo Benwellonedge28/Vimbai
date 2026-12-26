@@ -17,7 +17,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::query::query_page;
 use vimbai_store::read::{decimal, field, money, optional, refused, text};
 use vimbai_store::write::remember;
@@ -151,11 +151,9 @@ fn totals(holdings: &[Value]) -> Result<(Money, Money), StoreError> {
     let mut value = Money::zero();
     let mut cost = Money::zero();
     for holding in holdings {
-        let quantity = Money::parse(field(holding, "quantity")).unwrap_or_else(|_| Money::zero());
-        let current =
-            Money::parse(field(holding, "current_price")).unwrap_or_else(|_| Money::zero());
-        let purchase =
-            Money::parse(field(holding, "purchase_price")).unwrap_or_else(|_| Money::zero());
+        let quantity = amount_on(holding, "quantity")?;
+        let current = amount_on(holding, "current_price")?;
+        let purchase = amount_on(holding, "purchase_price")?;
         value = value.plus(&quantity.times(&current));
         cost = cost.plus(&quantity.times(&purchase));
     }
@@ -249,8 +247,8 @@ pub fn update_price(
         }),
     )?;
 
-    let quantity = Money::parse(field(&found, "quantity")).unwrap_or_else(|_| Money::zero());
-    let purchase = Money::parse(field(&found, "purchase_price")).unwrap_or_else(|_| Money::zero());
+    let quantity = amount_on(&found, "quantity")?;
+    let purchase = amount_on(&found, "purchase_price")?;
     let gain = price.minus(&purchase).times(&quantity);
 
     Ok(json!({

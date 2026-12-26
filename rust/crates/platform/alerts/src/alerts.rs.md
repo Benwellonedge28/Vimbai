@@ -1,5 +1,17 @@
 # alerts.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Alert rules and alerts.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every alert is counted | `every_alert_is_counted_past_the_first_thousand` |
+| Every rule is checked against new data | Not tested past 1,000; it reads with the same function |
+| The lists of rules and alerts answer at most 1,000 at once; a caller reaches the rest page by page | `every_row_of_a_book_bigger_than_the_cap_is_reachable`, in the API tests |
+
 **Contract:** TRUST8-127 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/alerts/src/alerts.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

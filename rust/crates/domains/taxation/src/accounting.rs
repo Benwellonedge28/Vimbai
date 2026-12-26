@@ -21,7 +21,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, stored_amount, wire};
+use vimbai_store::amounts::{amount_on, amount_or_zero, wire};
 use vimbai_store::read::{field, money, money_or_nothing, optional, or_default, text};
 use vimbai_store::write::remember;
 use vimbai_store::{
@@ -289,10 +289,12 @@ fn in_period<'a>(rows: &'a [Value], body: &Value) -> Vec<&'a Value> {
         .collect()
 }
 
-fn total(rows: &[&Value], key: &str) -> Money {
-    rows.iter().fold(Money::zero(), |running, row| {
-        running.plus(&stored_amount(row, key).unwrap_or_else(|_| Money::zero()))
-    })
+fn total(rows: &[&Value], key: &str) -> Result<Money, StoreError> {
+    let mut running = Money::zero();
+    for row in rows {
+        running = running.plus(&amount_on(row, key)?);
+    }
+    Ok(running)
 }
 
 pub fn create_return<G: Graph + ?Sized>(
@@ -317,13 +319,13 @@ pub fn create_return<G: Graph + ?Sized>(
         .filter(|row| field(row, "transaction_type") == "purchase")
         .collect();
 
-    let collected = total(&sales, "tax_amount");
-    let paid = total(&purchases, "tax_amount");
+    let collected = total(&sales, "tax_amount")?;
+    let paid = total(&purchases, "tax_amount")?;
     let adjustments = money_or_nothing(payload, "tax_adjustments")?;
 
     let mut body = payload.clone();
-    body["gross_sales"] = wire(&total(&sales, "gross_amount"));
-    body["gross_purchases"] = wire(&total(&purchases, "gross_amount"));
+    body["gross_sales"] = wire(&total(&sales, "gross_amount")?);
+    body["gross_purchases"] = wire(&total(&purchases, "gross_amount")?);
     body["tax_collected"] = wire(&collected);
     body["tax_paid"] = wire(&paid);
     // collected less paid, then whatever the caller stated as an adjustment
@@ -458,8 +460,8 @@ pub fn summary_report<G: Graph + ?Sized>(
         .copied()
         .filter(|row| field(row, "transaction_type") == "purchase")
         .collect();
-    let collected = total(&sales, "tax_amount");
-    let paid = total(&purchases, "tax_amount");
+    let collected = total(&sales, "tax_amount")?;
+    let paid = total(&purchases, "tax_amount")?;
 
     let details: Vec<Value> = period
         .iter()
@@ -484,14 +486,14 @@ pub fn summary_report<G: Graph + ?Sized>(
             "total_transactions": period.len(),
             "total_sales": sales.len(),
             "total_purchases": purchases.len(),
-            "gross_sales": wire(&total(&sales, "gross_amount")),
-            "gross_purchases": wire(&total(&purchases, "gross_amount")),
+            "gross_sales": wire(&total(&sales, "gross_amount")?),
+            "gross_purchases": wire(&total(&purchases, "gross_amount")?),
             "tax_collected": wire(&collected),
             "tax_paid": wire(&paid),
             "net_tax_position": wire(&collected.minus(&paid)),
         },
         "details": details,
-        "total_tax": wire(&total(&period, "tax_amount")),
+        "total_tax": wire(&total(&period, "tax_amount")?),
     });
     remember(graph, scope, TAX_REPORT, report)
 }
@@ -537,7 +539,7 @@ pub fn vat_by_jurisdiction<G: Graph + ?Sized>(
                 order.len() - 1
             }
         };
-        let tax = stored_amount(&row, "tax_amount").unwrap_or_else(|_| Money::zero());
+        let tax = amount_on(&row, "tax_amount")?;
         if field(&row, "transaction_type") == "sale" {
             collected[at] = collected[at].plus(&tax);
         } else {
@@ -620,12 +622,11 @@ pub fn liability_schedule<G: Graph + ?Sized>(
                 && (status.is_empty() || field(row, "status") == status)
         })
         .collect();
-    let outstanding = returns
+    let filed: Vec<&Value> = returns
         .iter()
         .filter(|row| field(row, "status") == "filed")
-        .fold(Money::zero(), |running, row| {
-            running.plus(&stored_amount(row, "net_tax_due").unwrap_or_else(|_| Money::zero()))
-        });
+        .collect();
+    let outstanding = total(&filed, "net_tax_due")?;
     Ok(json!({
         "returns": returns,
         "total_outstanding": wire(&outstanding),
@@ -882,5 +883,15 @@ mod tests {
         let answers = answer.as_array().expect("a list");
         assert_eq!(answers.len(), 2);
         assert_eq!(money_of(&answers[1], "tax_amount"), "40.000000");
+    }
+
+    #[test]
+    fn a_tax_amount_that_cannot_be_read_is_an_error_and_not_zero() {
+        let good = json!({"tax_amount": "15.00"});
+        let wrong = json!({"id": "t-1", "tax_amount": "1S.00"});
+        let read = total(&[&good, &json!({})], "tax_amount").expect("added up");
+        assert_eq!(read.to_fixed(2), "15.00");
+        let refused = total(&[&good, &wrong], "tax_amount").expect_err("refused");
+        assert!(refused.to_string().contains("t-1"), "{refused}");
     }
 }

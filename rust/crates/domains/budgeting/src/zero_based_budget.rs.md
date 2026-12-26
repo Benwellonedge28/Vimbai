@@ -9,6 +9,7 @@ A budget built from nothing each time.
 | Rule | Where it is tested |
 | --- | --- |
 | The summary adds up every package | Not tested in this file; the reading itself is tested in the database part |
+| An item whose amount cannot be read is an error | `an_item_whose_amount_cannot_be_read_is_an_error` |
 
 **Contract:** TRUST8-057 · **Owner lane:** Budgeting · **Status:** Proposed · **Acceptance:** NotRun
 

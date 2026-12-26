@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::realizable::amount_in;
 use vimbai_common::Money;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -247,41 +248,36 @@ pub fn calculate_from_json(payload: &serde_json::Value) -> Result<serde_json::Va
                 .unwrap_or("weighted_average"),
         ),
     );
-    let money = |value: &serde_json::Value| {
-        Money::parse(&value.to_string()).unwrap_or_else(|_| Money::zero())
+    let day = |row: &serde_json::Value| {
+        let given = row.get("date").and_then(|v| v.as_str());
+        given.unwrap_or_default().to_string()
     };
-    if let Some(list) = payload.get("purchases").and_then(|v| v.as_array()) {
-        request.purchases = list
-            .iter()
-            .map(|p| PurchaseRecord {
-                date: p
-                    .get("date")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or_default()
-                    .to_string(),
-                quantity: p.get("quantity").and_then(|v| v.as_i64()).unwrap_or(0),
-                unit_cost: p.get("unit_cost").map(money).unwrap_or_else(Money::zero),
-            })
-            .collect();
+    let quantity = |row: &serde_json::Value| row.get("quantity").and_then(|v| v.as_i64());
+    for row in payload
+        .get("purchases")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
+        request.purchases.push(PurchaseRecord {
+            date: day(row),
+            quantity: quantity(row).unwrap_or(0),
+            unit_cost: amount_in(row, "unit_cost")?,
+        });
     }
-    if let Some(list) = payload.get("sales").and_then(|v| v.as_array()) {
-        request.sales = list
-            .iter()
-            .map(|s| SaleRecord {
-                date: s
-                    .get("date")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or_default()
-                    .to_string(),
-                quantity: s.get("quantity").and_then(|v| v.as_i64()).unwrap_or(0),
-                unit_price: s.get("unit_price").map(money).unwrap_or_else(Money::zero),
-            })
-            .collect();
+    for row in payload
+        .get("sales")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
+        request.sales.push(SaleRecord {
+            date: day(row),
+            quantity: quantity(row).unwrap_or(0),
+            unit_price: amount_in(row, "unit_price")?,
+        });
     }
-    request.opening_inventory = payload
-        .get("opening_inventory")
-        .map(money)
-        .unwrap_or_else(Money::zero);
+    request.opening_inventory = amount_in(payload, "opening_inventory")?;
     request.opening_qty = payload
         .get("opening_qty")
         .and_then(|v| v.as_i64())

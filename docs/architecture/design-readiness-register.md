@@ -81,15 +81,23 @@ Settled from the designs' own text:
 - **Fixed:** some 30 more functions that add up read every record now, among them the cash book, tax due, equity, personal money and the till.
 - **Open:** a report on a Book with very many entries takes longer, because everything is read each time. Balances kept up to date would solve that; that
   belongs to `ledger-core`, the next part.
-- **Open:** other places in `rust/crates` still read a fixed number of records. Most only show a list. Known to matter: `platform/alerts`, `events` and
-  `notifications`, which count, or send to, the first 500 or 1,000 only.
-- **Open:** unreadable amounts still count as zero in `domains/budgeting`, `finance`, `partnerships`, `taxation`, `treasury/src/foreign_exchange.rs` and
-  a few others.
+- **Fixed:** alerts, events and notifications counted, or sent to, the newest 500 or 1,000 only. Marking all notifications as read left older ones
+  unread. All are read now. Tested.
+- **Open:** other places in `rust/crates` still read a fixed number of records. Most only show a list.
+- **Fixed:** an unreadable amount counted as zero in budgeting, personal money, investments, trade finance, partnerships, tax returns, leave, donors and
+  cost splitting. It is an error now. A tax band with an unreadable limit was taken for the top band, and a discount with an unreadable minimum
+  was given on every invoice. Corrected on 2026-12-26, partly tested; each page says which.
+- **Fixed:** the stock valuation calculator took an amount sent as text, such as `"12.50"`, for zero. Corrected on 2026-12-26, with a test.
+- **Open:** on purpose or for want of a rule, an unreadable figure still counts as zero in two places: the size band of a non-profit
+  organisation, and budget scenarios (`scenario_modeling.rs`), where a figure may also be a word.
+- **Open:** two group consolidation calculators, in `group_accounting` and `ratios_statements`, answer with a cash flow that is a fixed
+  example (2,000,000 from operations, 710,000 in all) whatever is sent. They also split assets
+  60/40 and liabilities 40/60 between long and short term. These figures need to come from the companies, or be left out.
 - **Fixed:** a refund to a customer lowered what they owe; it now raises it, as the owner decided on 2026-12-26. Balances of customers with a refund
   change. The control accounts of customers and suppliers leave refunds out no longer, so the reconciliations agree. Tested.
-- **Open:** a refund from a supplier also lowers what is owed to them, and should raise it: after paying 120 on a bill of 100 the balance is -20, and
-  getting 20 back should give 0, not -40. Kept until the owner decides, because it changes balances. `open_bills`, behind the payment plan, then
-  has to take refunds off what was paid.
+- **Fixed:** a refund from a supplier lowered what is owed to them; it now raises it, as the owner decided on 2026-12-26. After paying 120 on a bill of 100
+  the balance is -20, and getting 20 back gives 0. The payment plan opens a bill again when its payment is refunded. Balances with such a refund change.
+  The app refused such a refund; it accepts it now. Tested.
 - **Changed for outside callers:** the till summary, the till metrics and the GraphQL `convert_currency` answer now send amounts as text, such
   as `"150.50"`, where they sent a JSON number. A JSON number cannot be relied on to keep a long amount. The app does not read these answers.
 - **Fixed:** `Money::allocate` in `rust/crates/common/src/money.rs` never returned for ordinary amounts such as 200.00 over twelve months.

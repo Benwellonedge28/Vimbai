@@ -68,10 +68,17 @@ pub fn wire(money: &Money) -> Value {
 /// The current decimal-string wire scale used by the store and ledger clients.
 pub const WIRE_AMOUNT_SCALE: i64 = 6;
 
-/// An amount on a stored record. None at all is zero; one that cannot be read is an error that names the record.
+/// An amount on a stored record or in what a caller sent. None at all, or a blank, is zero; one that cannot be read is an
+/// error that names the record.
 pub fn amount_on(record: &Value, key: &str) -> Result<Money, StoreError> {
+    if matches!(record.get(key), Some(Value::String(given)) if given.trim().is_empty()) {
+        return Ok(Money::zero());
+    }
     stored_amount(record, key).map_err(|_| {
         let id = field(record, "id");
+        if id.is_empty() {
+            return StoreError::Invalid(format!("{key} is not an amount that can be read"));
+        }
         StoreError::Invalid(format!("record {id} has {key} that cannot be read"))
     })
 }
@@ -115,6 +122,9 @@ mod tests {
             "10.00"
         );
         assert!(amount_on(&record, "none").expect("read").is_zero());
+        assert!(amount_on(&json!({"blank": " "}), "blank")
+            .expect("read")
+            .is_zero());
         let refused = amount_on(&record, "wrong").expect_err("refused");
         assert!(refused.to_string().contains("r-1"), "{refused}");
     }

@@ -18,8 +18,7 @@
 use serde_json::{json, Value};
 
 use crate::figures::{partner_contribution, partners_of, total_capital};
-use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::read::{decimal, field, maybe_flag, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, PARTNERSHIP_AGREEMENT};
@@ -128,9 +127,7 @@ pub fn add_partner(
 
     let mut partners = partners_of(&agreement);
     partners.push(partner.clone());
-    let capital = Money::parse(&decimal(&agreement, "capital_amount", "0"))
-        .unwrap_or_else(|_| Money::zero())
-        .plus(&added);
+    let capital = amount_on(&agreement, "capital_amount")?.plus(&added);
 
     Records::new(graph, PARTNERSHIP_AGREEMENT).update(
         scope,

@@ -448,7 +448,7 @@ pub fn create_donor(
     if let Some(object) = recorded.as_object_mut() {
         object.insert(
             "total_donated".into(),
-            wire(&money_or_nothing(payload, "total_donated").unwrap_or_else(|_| Money::zero())),
+            wire(&money_or_nothing(payload, "total_donated")?),
         );
     }
     remember(graph, scope, NPO_DONOR, recorded)

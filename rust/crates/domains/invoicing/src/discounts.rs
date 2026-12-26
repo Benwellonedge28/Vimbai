@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 
 use vimbai_common::ids::service_id;
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, wire};
+use vimbai_store::amounts::{amount_on, amount_or_zero, wire};
 use vimbai_store::read::{refused, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
@@ -63,20 +63,22 @@ struct Rule {
 }
 
 impl Rule {
-    fn from_record(record: &Value) -> Option<Rule> {
+    /// The rule a record holds, or nothing when it has no name. A figure that cannot be read is an error: a minimum taken for
+    /// zero would give the discount on every invoice.
+    fn from_record(record: &Value) -> Result<Option<Rule>, StoreError> {
         let name = text(record, "name");
         if name.is_empty() {
-            return None;
+            return Ok(None);
         }
         let kind = match text(record, "kind").as_str() {
             PERCENT => PERCENT,
             _ => AMOUNT,
         };
-        Some(Rule {
+        Ok(Some(Rule {
             id: text(record, "id"),
             name,
             kind: kind.to_string(),
-            value: amount_or_zero(record, "value").ok()?,
+            value: amount_on(record, "value")?,
             compulsory: record
                 .get("compulsory")
                 .and_then(Value::as_bool)
@@ -96,10 +98,10 @@ impl Rule {
                         .collect()
                 })
                 .unwrap_or_default(),
-            min_total: amount_or_zero(record, "min_total").unwrap_or_else(|_| Money::zero()),
+            min_total: amount_on(record, "min_total")?,
             from: text(record, "effective_from"),
             until: text(record, "effective_to"),
-        })
+        }))
     }
 
     /// Whether this rule is meant for this customer on this invoice.
@@ -377,11 +379,14 @@ pub fn asked_rules(payload: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// Every discount the Book has defined, in the order it was declared. That order is the one they come off in, and the
-/// store lists newest first.
+/// Every discount the Book has defined, in the order it was declared. That order is the one they come off in.
 fn all_rules<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Rule>, StoreError> {
-    let records = Records::new(graph, DISCOUNT_RULE).list(scope, 500)?;
-    Ok(records.iter().rev().filter_map(Rule::from_record).collect())
+    let records = Records::new(graph, DISCOUNT_RULE).every(scope)?;
+    let mut rules = Vec::with_capacity(records.len());
+    for record in &records {
+        rules.extend(Rule::from_record(record)?);
+    }
+    Ok(rules)
 }
 
 fn until_or_forever(until: &str) -> String {
@@ -729,5 +734,12 @@ mod tests {
         )
         .expect("a discount from a day to a day");
         assert_eq!(held["effective_to"], json!("2026-12-31"));
+    }
+
+    #[test]
+    fn a_minimum_that_cannot_be_read_does_not_give_the_discount_to_everyone() {
+        let wrong = json!({"id": "d-1", "name": "Big orders", "value": "10", "min_total": "1OOO"});
+        let refused = Rule::from_record(&wrong).expect_err("refused");
+        assert!(refused.to_string().contains("d-1"), "{refused}");
     }
 }

@@ -2,7 +2,7 @@
 //! purchases-ledger-control-service: creditor transactions, the balance each creditor runs, and the control account.
 //!
 //! The ledger is the transactions and nothing else. A creditor's balance is replayed from them in creation
-//! order - a purchase invoice adds, a debit note, payment and refund each take away - so the balance
+//! order - a purchase invoice adds, a debit note and a payment take away, a refund undoes a payment - so the balance
 //! is never a stored figure that can drift from the entries behind it.
 //!
 //! Behaviours kept as shipped, each pinned by a test:
@@ -12,7 +12,7 @@
 //! * a type that neither adds nor takes away (a discount, per the shipped sign table, and anything unknown) is
 //!   accepted and moves nothing;
 //! * the control account reports invoices, debit notes, payments and refunds, and its closing figure is invoices
-//!   less the other three - which is also what the per-creditor replay reaches;
+//!   and refunds less the other two - which is also what the per-creditor replay reaches;
 //! * the reconciliation counts anything under a cent as reconciled;
 //! * an as-at date keeps the transactions up to that day, read as calendar days rather than by clock time.
 
@@ -23,20 +23,22 @@ use serde_json::{json, Value};
 use vimbai_common::dates::day_of;
 use vimbai_common::ledger::{entry_amount, replayed_balances, UnreadableAmount};
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, wire};
+use vimbai_store::amounts::{amount, amount_or_zero, wire};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, CREDITOR_TRANSACTION};
 
 const PURCHASE_INVOICE: &str = "purchase_invoice";
-const TAKING_AWAY: [&str; 3] = ["debit_note", "payment", "refund"];
+/// Money the supplier paid back. It undoes a payment, so it raises what is owed to them.
+const REFUND: &str = "refund";
+const TAKING_AWAY: [&str; 2] = ["debit_note", "payment"];
 
 /// Which way a transaction type moves a creditor balance, in one place.
 ///
 /// A discount is in neither list: the shipped service accepted it as a type but left it out of both sign
 /// sets, so a discount entry is recorded and moves nothing. Kept as shipped, pinned by a test.
 fn movement(kind: &str) -> i8 {
-    if kind == PURCHASE_INVOICE {
+    if kind == PURCHASE_INVOICE || kind == REFUND {
         1
     } else if TAKING_AWAY.contains(&kind) {
         -1
@@ -152,7 +154,7 @@ fn control_of(rows: &[Value], query: &Value) -> Result<Value, StoreError> {
             PURCHASE_INVOICE => invoices = invoices.plus(&moved),
             "debit_note" => debit_notes = debit_notes.plus(&moved),
             "payment" => payments = payments.plus(&moved),
-            "refund" => refunds = refunds.plus(&moved),
+            REFUND => refunds = refunds.plus(&moved),
             _ => {}
         }
         counted += 1;
@@ -162,10 +164,7 @@ fn control_of(rows: &[Value], query: &Value) -> Result<Value, StoreError> {
         }
     }
 
-    let closing = invoices
-        .minus(&debit_notes)
-        .minus(&payments)
-        .minus(&refunds);
+    let closing = invoices.plus(&refunds).minus(&debit_notes).minus(&payments);
 
     Ok(json!({
         "as_of_date": as_at.unwrap_or_default(),
@@ -284,19 +283,16 @@ pub fn creditor_account(
     for row in &theirs {
         let kind = text(row, "transaction_type");
         let moved = moved_by(row)?;
+        match kind.as_str() {
+            PURCHASE_INVOICE => invoices = invoices.plus(&moved),
+            "debit_note" => debit_notes = debit_notes.plus(&moved),
+            "payment" => payments = payments.plus(&moved),
+            REFUND => refunds = refunds.plus(&moved),
+            _ => {}
+        }
         match movement(&kind) {
-            1 => {
-                invoices = invoices.plus(&moved);
-                running = running.plus(&moved);
-            }
-            -1 => {
-                match kind.as_str() {
-                    "debit_note" => debit_notes = debit_notes.plus(&moved),
-                    "payment" => payments = payments.plus(&moved),
-                    _ => refunds = refunds.plus(&moved),
-                }
-                running = running.minus(&moved);
-            }
+            1 => running = running.plus(&moved),
+            -1 => running = running.minus(&moved),
             _ => {}
         }
         let day = text(row, "date");
@@ -340,8 +336,7 @@ pub fn purchases_reconcile(
     let rows = transactions(graph, scope)?;
     let ledger = Money::sum(replayed(&rows)?.iter().map(|(_, balance)| balance));
     let control = control_of(&rows, &json!({}))?;
-    let control =
-        Money::parse(&text(&control, "closing_balance")).unwrap_or_else(|_| Money::zero());
+    let control = amount(&control, "closing_balance")?;
     let difference = control.minus(&ledger).abs();
     let one_cent = Money::from_i64(1).over(&Money::from_i64(100));
     let reconciled = difference.lt(&one_cent);
@@ -589,9 +584,43 @@ mod tests {
         let control = purchases_control_summary(&graph, &scope(), &json!({})).expect("summarised");
         assert_eq!(control["total_refunds"], json!("20.000000"));
         let answer = purchases_reconcile(&graph, &scope()).expect("reconciled");
-        assert_eq!(answer["control_account_balance"], json!("730.500000"));
+        assert_eq!(answer["control_account_balance"], json!("770.500000"));
         assert_eq!(answer["difference"], json!("0.000000"));
         assert_eq!(answer["reconciled"], json!(true));
+    }
+
+    #[test]
+    fn a_refund_undoes_a_payment_on_the_account_and_in_the_payment_plan() {
+        let row = |id: &str, kind: &str, amount: &str| {
+            json!({"id": id, "creditor_id": "c-1", "creditor_name": "Paper Co", "transaction_type": kind,
+                   "amount": amount, "date": "2026-01-01", "due_date": "2026-01-31"})
+        };
+        let balance = |rows: &[Value]| {
+            let account = creditor_account(&stored(rows.to_vec()), &scope(), "c-1").expect("read");
+            text(&account, "balance")
+        };
+        let plan = |rows: &[Value]| due_plan(rows, "2026-02-10").expect("planned");
+
+        // 120 paid by mistake on a bill of 100, and the 20 comes back
+        let mut rows = vec![
+            row("t-1", "purchase_invoice", "100.00"),
+            row("t-2", "payment", "120.00"),
+        ];
+        assert_eq!(balance(&rows), "-20.000000");
+        rows.push(row("t-3", "refund", "20.00"));
+        assert_eq!(balance(&rows), "0.000000");
+        assert_eq!(plan(&rows)["overdue"], json!("0.000000"));
+
+        // 30 more comes back, so 30 of the bill is open again and late
+        rows.push(row("t-4", "refund", "30.00"));
+        assert_eq!(balance(&rows), "30.000000");
+        assert_eq!(plan(&rows)["overdue"], json!("30.000000"));
+
+        // more than was ever paid: the rest is owed without a day
+        rows.push(row("t-5", "refund", "80.00"));
+        assert_eq!(balance(&rows), "110.000000");
+        assert_eq!(plan(&rows)["overdue"], json!("100.000000"));
+        assert_eq!(plan(&rows)["undated"], json!("10.000000"));
     }
 
     #[test]
@@ -819,7 +848,10 @@ fn open_bills(theirs: &[&Value]) -> Result<Vec<OpenBill>, StoreError> {
     let mut paid = Money::zero();
     for &row in theirs {
         let moved = moved_by(row)?;
-        match movement(&text(row, "transaction_type")) {
+        let kind = text(row, "transaction_type");
+        match movement(&kind) {
+            // money paid back is money not paid, so a bill it had settled is open again
+            1 if kind == REFUND => paid = paid.minus(&moved),
             1 => bills.push((row, moved)),
             -1 => paid = paid.plus(&moved),
             _ => {}
@@ -836,6 +868,14 @@ fn open_bills(theirs: &[&Value]) -> Result<Vec<OpenBill>, StoreError> {
     });
 
     let mut open = Vec::new();
+    if paid.is_negative() {
+        // more came back than was ever paid: it is owed, but no bill says when, so it is reported without a day
+        open.push(OpenBill {
+            due: String::new(),
+            amount: paid.abs(),
+        });
+        paid = Money::zero();
+    }
     for (row, amount) in bills {
         if paid >= amount {
             paid = paid.minus(&amount);

@@ -32,8 +32,10 @@ enum SupplierMovement {
   final String wire;
   final String label;
 
-  /// True when the movement takes money off what is owed rather than adding to it.
-  bool get reduces => this != SupplierMovement.bill;
+  /// True when the movement cannot be more than what is owed. A refund undoes a payment, so it raises what is owed and may
+  /// be recorded when the supplier was paid too much.
+  bool get reduces =>
+      this != SupplierMovement.bill && this != SupplierMovement.refund;
 }
 
 /// One supplier, as the ledger lists them: what they are owed, and enough to recognise them by.
@@ -206,7 +208,8 @@ class PayablesService {
         if (description.isNotEmpty) 'description': description,
         // a bill carries the day it falls due, so "when you must pay" can order it; money already paid has
         // no day to fall due, so the rule lives here rather than at each caller
-        if (dueDate.isNotEmpty && !movement.reduces) 'due_date': dueDate,
+        if (dueDate.isNotEmpty && movement == SupplierMovement.bill)
+          'due_date': dueDate,
       }),
     );
     if (answer.statusCode != 200 && answer.statusCode != 201) {

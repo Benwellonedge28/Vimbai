@@ -20,7 +20,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::read::{
     decimal, field, money_or_nothing, optional, or_default, refused, text, whole,
 };
@@ -2215,22 +2215,12 @@ pub fn report_consolidated(
     // what was booked at head office belongs to no branch, and is still the organisation's
     let hq_given = side(&donations, None)?;
     let hq_spent = side(&expenses, None)?;
-    let total_given = Money::sum(
-        &branches
-            .iter()
-            .map(|branch| {
-                Money::parse(field(branch, "donations")).unwrap_or_else(|_| Money::zero())
-            })
-            .collect::<Vec<Money>>(),
-    )
-    .plus(&hq_given);
-    let total_spent = Money::sum(
-        &branches
-            .iter()
-            .map(|branch| Money::parse(field(branch, "expenses")).unwrap_or_else(|_| Money::zero()))
-            .collect::<Vec<Money>>(),
-    )
-    .plus(&hq_spent);
+    let mut total_given = hq_given.clone();
+    let mut total_spent = hq_spent.clone();
+    for branch in &branches {
+        total_given = total_given.plus(&amount_on(branch, "donations")?);
+        total_spent = total_spent.plus(&amount_on(branch, "expenses")?);
+    }
 
     Ok(json!({
         "service": "npo-scale-service",

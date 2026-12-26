@@ -43,7 +43,7 @@ use std::collections::BTreeMap;
 use serde_json::{json, Value};
 use vimbai_common::{dates, ids::service_id, Money};
 
-use vimbai_store::amounts::{amount, stored_amount, wire};
+use vimbai_store::amounts::{amount, amount_on, stored_amount, wire};
 use vimbai_store::read::{field, key_under, required_text, text, whole_signed};
 use vimbai_store::{
     BookScope, BookTextQuery, Graph, RecordKind, Records, StoreError, ASSET_DISPOSAL,
@@ -237,15 +237,15 @@ fn method_of(asset: &Value) -> Result<&str, StoreError> {
 /// The rate the asset states wins, because a business writing a machine down faster than its life says so has said
 /// so. With no stated rate the share is the life's own, so a five-year asset is still charged the shipped 20% and a
 /// ten-year one is charged 10% rather than wearing out in five.
-fn annual_percent(asset: &Value, life: i64) -> Money {
-    let stated = stored_amount(asset, "depreciation_rate").unwrap_or_else(|_| Money::zero());
-    if stated.gt(&Money::zero()) {
+fn annual_percent(asset: &Value, life: i64) -> Result<Money, StoreError> {
+    let stated = amount_on(asset, "depreciation_rate")?;
+    Ok(if stated.gt(&Money::zero()) {
         stated
     } else if life > 0 {
         Money::from_i64(100).over(&Money::from_i64(life))
     } else {
         Money::zero()
-    }
+    })
 }
 
 /// The first and last day of a `YYYY-MM` period, counted in days from 1970-01-01.
@@ -348,7 +348,7 @@ fn charge_for(asset: &Value, period: &str) -> Result<Money, StoreError> {
             }
         }
         "reducing_balance" => net_book_value
-            .times(&annual_percent(asset, life))
+            .times(&annual_percent(asset, life)?)
             .over(&Money::from_i64(1200))
             .round(2),
         "time_based" => time_based_charge(asset, period, &cost, &salvage, life)?,

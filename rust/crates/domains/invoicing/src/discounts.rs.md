@@ -1,5 +1,16 @@
 # discounts.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Discount rules of a Book.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A minimum that cannot be read is an error; it was zero before, so every invoice had the discount | `a_minimum_that_cannot_be_read_does_not_give_the_discount_to_everyone` |
+| Every rule of the Book is used, not the newest 500 | Not tested in this file; the reading itself is tested in the database part |
+
 **Contract:** TRUST6-041 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/invoicing/src/discounts.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

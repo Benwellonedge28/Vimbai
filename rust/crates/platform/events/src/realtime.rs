@@ -99,7 +99,7 @@ fn already_carried(
     window: usize,
 ) -> Result<bool, StoreError> {
     let deliveries = Records::new(graph, DELIVERY);
-    let held = deliveries.list(scope, 1000)?;
+    let held = deliveries.every_newest_first(scope)?;
     if let Some(seen) = held
         .iter()
         .find(|held| held.get("event_id").and_then(Value::as_str) == Some(id))
@@ -226,7 +226,7 @@ pub fn channel_stats(
     let connections = sockets.total();
 
     // messages, not events: one per listening socket at the moment it was carried
-    let deliveries = Records::new(graph, DELIVERY).list(scope, 1000)?;
+    let deliveries = Records::new(graph, DELIVERY).every_newest_first(scope)?;
     let mut sent: i64 = deliveries
         .iter()
         .map(|held| {
@@ -235,7 +235,7 @@ pub fn channel_stats(
                 .unwrap_or(0)
         })
         .sum();
-    for held in Records::new(graph, BROADCAST).list(scope, 1000)? {
+    for held in Records::new(graph, BROADCAST).every_newest_first(scope)? {
         sent += held
             .get("delivered_to")
             .and_then(Value::as_i64)

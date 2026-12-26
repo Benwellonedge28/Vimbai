@@ -18,6 +18,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
+use vimbai_store::amounts::amount_on;
 use vimbai_store::read::{decimal, field, optional, or_default, refused, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
@@ -222,7 +223,8 @@ pub fn accrue_leave(
     earlier.sort_by_key(|accrual| field(accrual, "created_at").to_string());
     let carried = earlier
         .last()
-        .and_then(|accrual| Money::parse(field(accrual, "balance_days")).ok())
+        .map(|accrual| amount_on(accrual, "balance_days"))
+        .transpose()?
         .unwrap_or_else(Money::zero);
     let balance = carried.plus(&accrued).minus(&taken);
 

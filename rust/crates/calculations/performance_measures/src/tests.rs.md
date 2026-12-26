@@ -1,5 +1,15 @@
 # Performance parity tests
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Tests of this crate.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Amounts sent as text, as numbers and unreadable | `an_amount_sent_as_text_is_read_and_one_that_cannot_be_read_is_refused` |
+
 Pinned source: [rust/crates/calculations/performance_measures/src/tests.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/performance_measures/src/tests.rs). Git blob `82fca7b88f2332549a67ad10b495ecbd999680b9`.
 
 **Observed at the pin.** Tests cover six service fixtures, scorecard and hedge scale quirks, inclusive controls bands, profit unrounded, inventory method differences, NRV and spot fallback.

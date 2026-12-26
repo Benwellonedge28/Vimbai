@@ -1,5 +1,15 @@
 # trade_finance.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Trade finance instruments.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amount that cannot be read is an error; it gave a fee of zero and a low risk before | Not tested in this file; `amount_on` itself is tested in the database part |
+
 **Contract:** TRUST9-059 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/finance/src/trade_finance.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

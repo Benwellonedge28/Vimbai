@@ -165,7 +165,7 @@ fn dispatch(
     let event_id = text(event, "id");
     let mut delivered = 0;
     let mut failed = 0;
-    for subscription in Records::new(graph, SUBSCRIPTION).list(scope, 500)? {
+    for subscription in Records::new(graph, SUBSCRIPTION).every_newest_first(scope)? {
         if !flag(&subscription, "enabled") {
             // switched off means silent, not slow
             continue;
@@ -455,7 +455,7 @@ pub fn event_deliveries(
 ) -> Result<Value, StoreError> {
     Records::new(graph, EVENT).get(scope, event_id)?;
     let mut rows: Vec<(i64, Value)> = Records::new(graph, DELIVERY)
-        .list(scope, 1000)?
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|delivery| text(delivery, "event_id") == event_id)
         .map(|delivery| ((number(&delivery, "created_at") * 1000.0) as i64, delivery))
@@ -476,7 +476,7 @@ pub fn event_types() -> Value {
 
 /// `GET /bus/metrics`: what this Book's bus is doing.
 pub fn metrics(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {
-    let events = Records::new(graph, EVENT).list(scope, 1000)?;
+    let events = Records::new(graph, EVENT).every_newest_first(scope)?;
     let mut counts = Map::new();
     for event in &events {
         let kind = text(event, "type");
@@ -486,7 +486,7 @@ pub fn metrics(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value
     Ok(json!({
         "total_events": events.len(),
         "event_counts_by_type": Value::Object(counts),
-        "total_subscriptions": Records::new(graph, SUBSCRIPTION).list(scope, 500)?.len(),
+        "total_subscriptions": Records::new(graph, SUBSCRIPTION).every_newest_first(scope)?.len(),
         // the store is the bus here: no message broker is behind this port
         "broker_connected": false,
     }))
@@ -609,8 +609,8 @@ pub fn health(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value,
         "status": "healthy",
         "service": "message-bus",
         "connected": false,
-        "events_stored": Records::new(graph, EVENT).list(scope, 1000)?.len(),
-        "subscriptions": Records::new(graph, SUBSCRIPTION).list(scope, 500)?.len(),
+        "events_stored": Records::new(graph, EVENT).every_newest_first(scope)?.len(),
+        "subscriptions": Records::new(graph, SUBSCRIPTION).every_newest_first(scope)?.len(),
     }))
 }
 
@@ -860,5 +860,24 @@ mod tests {
         )
         .expect("events");
         assert_eq!(only.as_array().map(Vec::len), Some(1));
+    }
+
+    #[test]
+    fn every_subscription_and_event_is_counted_past_the_old_limits() {
+        let graph = MemoryGraph::new();
+        for _ in 0..505 {
+            Records::new(&graph, SUBSCRIPTION)
+                .create(&talked(), &json!({"enabled": true}))
+                .expect("kept");
+        }
+        for _ in 0..1005 {
+            Records::new(&graph, EVENT)
+                .create(&talked(), &json!({"type": "a"}))
+                .expect("kept");
+        }
+        let counted = metrics(&graph, &talked()).expect("counted");
+        assert_eq!(counted["total_subscriptions"], json!(505));
+        assert_eq!(counted["total_events"], json!(1005));
+        assert_eq!(counted["event_counts_by_type"]["a"], json!(1005));
     }
 }

@@ -18,7 +18,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount, amount_or_zero, stored_amount, wire};
+use vimbai_store::amounts::{amount, amount_on, amount_or_zero, stored_amount, wire};
 use vimbai_store::read::{field, label, refused, text};
 use vimbai_store::{BookScope, Graph, Records, StoreError, CURRENCY, EXCHANGE_RATE};
 
@@ -661,8 +661,7 @@ pub fn triangulate(
         "rounding_mode": "HALF_UP",
     });
 
-    let direct_amount =
-        Money::parse(field(&direct, "converted_amount")).unwrap_or_else(|_| Money::zero());
+    let direct_amount = amount_on(&direct, "converted_amount")?;
     let cross_amount = crossed;
     let difference = direct_amount.minus(&cross_amount).abs();
     let hundred = Money::from_i64(100);
