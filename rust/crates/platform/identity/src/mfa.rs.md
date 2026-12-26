@@ -1,5 +1,31 @@
 # mfa.rs
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design and review history; where that says the file accepts any six
+digits, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only the code the person's authenticator app shows is accepted, one step of clock drift either way, and each code once | `only_the_code_the_app_shows_is_accepted_and_only_once` |
+| The server's clock decides. `now` and `now_plus_five` in a request are ignored | `a_caller_cannot_name_the_moment` |
+| Five wrong codes in a row stop checking for 15 minutes | `five_wrong_codes_stop_the_checking_for_a_quarter_of_an_hour` |
+| People sharing a Book each have their own enrolment and challenges | `two_people_in_one_book_keep_their_own_factor` |
+| An enrolment made before this change does not count; enrolling again replaces it | `an_enrolment_from_before_codes_were_checked_does_not_count` |
+| A challenge lasts five minutes, ends exactly then, and is spent once. Only authenticator apps are supported | `a_challenge_lasts_five_minutes_and_is_spent_when_it_verifies` |
+
+Each check writes the outcome (`MfaAttempt`, never the code) together with the enrolment, and only if the enrolment has not changed since it was
+read. Two requests with the same code cannot both succeed; the loser is answered 409. That race has no test yet.
+
+Secrets and backup codes come from the operating system's randomness. Backup codes are stored as hashes.
+
+Not done yet:
+
+- Backup codes are issued and counted, but no address accepts one. The account sign-in in `apps/api-server/src/identity.rs` has working recovery codes.
+- The secret itself is stored unencrypted.
+- Enrolling again does not ask for a code from the old app first.
+- An enrolment belongs to one Book, not to the person across Books. The master wants one enrolment per person, shared with the account sign-in.
+
 **Contract:** TRUST5-107 · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust subject](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/identity/src/mfa.rs) · [Governing master](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/identity/PLATFORM-IDENTITY-DESIGN.md).

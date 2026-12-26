@@ -5647,8 +5647,8 @@ today.
 - Most file specifications describe references and boundaries more than behaviour. Check each one before building from it, and add the fields and
   rules it lacks.
 - Which verification policies apply in each country. That needs a qualified person, not a design.
-- `platform/identity` accepts any six digits as a second factor. It is a separate crate, but no sign-in evidence should be relied on until that is
-  replaced.
+- `platform/identity` checks authenticator codes properly since 2026-12-26, but its sign-in route does not yet count wrong codes. It is a separate
+  crate. Close that before relying on a second factor as strong evidence.
 
 No test named in this design has been run.
 

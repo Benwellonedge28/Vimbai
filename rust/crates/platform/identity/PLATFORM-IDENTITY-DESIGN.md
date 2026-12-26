@@ -826,6 +826,10 @@ src/multifactor/
 
 ### 23\. Mandatory correction of existing MFA
 
+**As built, 2026-12-26.** `mfa.rs` no longer accepts arbitrary six-digit codes. It verifies through `totp.rs`, uses the server's clock, spends each
+code and challenge once, and stops for 15 minutes after five wrong codes. Still to do from the table below: verify before replacing an enrolment,
+a versioned challenge lifetime, a configurable recovery-code profile, and one factor lifecycle in place of two. What follows is the original finding.
+
 The actual `mfa.rs` documents and tests the legacy behaviour of accepting arbitrary six-digit codes.
 
 The existing `totp.rs`, however, implements RFC 6238 functionality and reports the matched time step so callers can prevent reuse.

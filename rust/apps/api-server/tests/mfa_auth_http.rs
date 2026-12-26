@@ -15,6 +15,21 @@ use tower::ServiceExt;
 
 const CALLER: &str = "user-mfa";
 
+/// The code the caller's authenticator app is showing now.
+fn shown(secret: &Value) -> String {
+    let now = common::clock::unix_seconds().unwrap();
+    mfa::totp::code_at(secret.as_str().unwrap(), now).unwrap()
+}
+
+/// Six digits the app is not showing, now or a minute either side.
+fn wrong_code(secret: &Value) -> String {
+    let now = common::clock::unix_seconds().unwrap();
+    (0..10)
+        .map(|digit| format!("{digit:06}"))
+        .find(|code| mfa::totp::verify_at(secret.as_str().unwrap(), code, now, 3).is_none())
+        .unwrap()
+}
+
 fn router() -> axum::Router {
     vimbai_api::records::router(Arc::new(MemoryGraph::new()))
 }
@@ -103,7 +118,7 @@ async fn verifying_before_enrolling_says_so_rather_than_rejecting_a_code() {
         "{answer}"
     );
 
-    call(
+    let (_, enrolled) = call(
         &app,
         Method::POST,
         "/mfa-auth/setup",
@@ -111,18 +126,26 @@ async fn verifying_before_enrolling_says_so_rather_than_rejecting_a_code() {
     )
     .await;
 
-    let (status, good) = call(
+    // any six digits used to do; now they have to be the ones on the person's phone
+    let (status, wrong) = call(
         &app,
         Method::POST,
         "/mfa-auth/verify",
-        json!({"user_id": CALLER, "code": "654321", "now": "2026-11-14T09:00:00Z"}),
+        json!({"user_id": CALLER, "code": wrong_code(&enrolled["secret"])}),
     )
     .await;
+    assert_eq!(status, StatusCode::OK, "{wrong}");
+    assert_eq!(wrong["verified"], false, "{wrong}");
+
+    let right = json!({"user_id": CALLER, "code": shown(&enrolled["secret"])});
+    let (status, good) = call(&app, Method::POST, "/mfa-auth/verify", right.clone()).await;
     assert_eq!(status, StatusCode::OK, "{good}");
     assert_eq!(good["verified"], true, "{good}");
     assert_eq!(good["access_token"].as_str().unwrap().len(), 64, "{good}");
 
-    // the shipped check wanted six digits and nothing else, and the port keeps that answer
+    let (_, again) = call(&app, Method::POST, "/mfa-auth/verify", right).await;
+    assert_eq!(again["verified"], false, "a code worked twice: {again}");
+
     let (_, short) = call(
         &app,
         Method::POST,
@@ -150,15 +173,12 @@ async fn nobody_enrols_a_second_factor_for_someone_else() {
 #[tokio::test]
 async fn a_challenge_is_raised_for_the_caller_and_spent_once() {
     let app = router();
+    let (_, enrolled) = call(&app, Method::POST, "/mfa-auth/setup", json!({})).await;
     let (status, raised) = call(
         &app,
         Method::POST,
         "/mfa-auth/challenge",
-        json!({
-            "user_id": CALLER,
-            "now": "2026-11-14T09:00:00Z",
-            "now_plus_five": "2026-11-14T09:05:00Z",
-        }),
+        json!({"user_id": CALLER}),
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{raised}");
@@ -171,11 +191,19 @@ async fn a_challenge_is_raised_for_the_caller_and_spent_once() {
         &app,
         Method::POST,
         &format!("/mfa-auth/challenge/{id}/verify"),
-        json!({"code": "000000", "now": "2026-11-14T09:01:00Z"}),
+        json!({"code": wrong_code(&enrolled["secret"])}),
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{wrong}");
     assert_eq!(wrong["verified"], false, "{wrong}");
+
+    let right = json!({"code": shown(&enrolled["secret"])});
+    let address = format!("/mfa-auth/challenge/{id}/verify");
+    let (status, spent) = call(&app, Method::POST, &address, right.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{spent}");
+    assert_eq!(spent["verified"], true, "{spent}");
+    let (status, gone) = call(&app, Method::POST, &address, right).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{gone}");
 
     // an unknown challenge is missing rather than refused
     let (status, missing) = call(
@@ -189,24 +217,23 @@ async fn a_challenge_is_raised_for_the_caller_and_spent_once() {
 }
 
 #[tokio::test]
-async fn a_challenge_past_its_five_minutes_is_expired_and_dropped() {
+async fn a_caller_cannot_name_the_moment_a_code_is_checked_at() {
     let app = router();
-    let (_, raised) = call(
-        &app,
-        Method::POST,
-        "/mfa-auth/challenge",
-        json!({"now": "2026-11-14T09:00:00Z", "now_plus_five": "2026-11-14T09:05:00Z"}),
-    )
-    .await;
-    let id = raised["challenge_id"].as_str().unwrap().to_string();
-
+    let (_, enrolled) = call(&app, Method::POST, "/mfa-auth/setup", json!({})).await;
+    // the code the app showed at nine that morning, sent with that moment. Expiry itself is pinned beside the rule
+    let then = 1_794_646_800;
+    let old = mfa::totp::code_at(enrolled["secret"].as_str().unwrap(), then).unwrap();
+    let now = common::clock::unix_seconds().unwrap();
+    if mfa::totp::verify_at(enrolled["secret"].as_str().unwrap(), &old, now, 3).is_some() {
+        return; // one draw in a hundred thousand: the old code happens to be showing again
+    }
     let (status, late) = call(
         &app,
         Method::POST,
-        &format!("/mfa-auth/challenge/{id}/verify"),
-        json!({"code": "000000", "now": "2026-11-14T10:00:00Z"}),
+        "/mfa-auth/verify",
+        json!({"code": old, "now": "2026-11-14T09:00:00Z"}),
     )
     .await;
-    assert_ne!(status, StatusCode::OK, "{late}");
-    assert_ne!(late["verified"], true, "{late}");
+    assert_eq!(status, StatusCode::OK, "{late}");
+    assert_eq!(late["verified"], false, "{late}");
 }

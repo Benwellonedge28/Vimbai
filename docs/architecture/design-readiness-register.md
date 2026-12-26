@@ -46,6 +46,12 @@ Settled from the designs' own text:
   part as the fall in what is still owed, from one calculation in `domains/accounting/src/fx_balances.rs`, and the app sends what was already paid.
   Corrected on 2026-12-26, with tests. Entries posted before then are not changed. A caller that leaves out `units_already_paid` can still be a
   cent out.
+- **Fixed:** `rust/crates/platform/identity/src/mfa.rs`, behind `/mfa` and `/mfa-auth`, took any six digits as a valid code. It now accepts only
+  what the person's authenticator app shows, once each, by the server's clock, and stops for 15 minutes after five wrong codes. The same file
+  also mixed up the members of a shared Book and drew secrets from the clock; both are corrected. Corrected on 2026-12-26, with tests. Anyone
+  enrolled through those addresses before then must enrol again. The app's own sign-in uses `/identity` and already checked codes properly.
+- **Open:** the sign-in route `/identity/users/login/verify-mfa` does not count wrong codes, so someone who already has a person's password can
+  keep guessing. In the same file, a code raised without an authenticator app can be used up to three times instead of once.
 
 ## The two halves of a design
 
@@ -123,5 +129,3 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
   documentation-only change.
 - `regulatory/SHA256SUMS` does not match `IMPLEMENTATION-HANDOFF.md` or `REGULATORY-DESIGN.md`. It did not match before this work either.
 - `infrastructure/compose/compose.yaml` still starts Neo4j, against ADR-007. That is a configuration change.
-- `rust/crates/platform/identity/src/mfa.rs` accepts any six digits as a valid code. The file records this as a preserved
-  behaviour. It must be replaced by real verification before anyone relies on it as a second factor.
