@@ -5,6 +5,7 @@
 //! once, counted by the schoolbook method, so the count is the same on every machine. Memory is charged for the length of
 //! one operation; a caller that keeps many results charges for keeping them.
 
+pub mod approximation;
 pub mod decimal;
 pub mod fractions;
 pub mod integer;

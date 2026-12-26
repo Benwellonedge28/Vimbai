@@ -50,10 +50,18 @@ Settled from the designs' own text:
   refuses one it cannot read. Corrected on 2026-12-26, with tests.
 - **Fixed:** a cash account's minimum balance and interest rate, when sent as text, were stored as nothing. Corrected on 2026-12-26, with a test.
   Accounts saved that way before then keep the nothing they were given and have to be entered again.
+- **Fixed:** the calculators for capital projects, payment planning, disposals of a group company and audit samples read a whole number in a request
+  through a float, which changes the end of one longer than about sixteen digits. Corrected on 2026-12-26 in `amount_of`, with a test. They still
+  read a missing amount as zero; that is part of step 6.
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
+- **Open:** the sales and purchases ledgers load only the newest 2,000 transactions of a Book, in `transactions` of
+  `rust/crates/domains/receivables/src/sales_ledger.rs` and `rust/crates/domains/payables/src/purchases_ledger.rs`. In a Book with more, customer and
+  supplier balances leave out the older ones. The reconciliation does not notice, because it reads the same 2,000. About 360 other places in
+  `rust/crates` also read a fixed number of records. Those that only show a list are fine; those that add up have to be found. Seen in the code, not
+  yet reproduced in a test.
 - **Open:** the customer and supplier balances in the sales and purchases ledgers are added up by `rust/crates/common/src/ledger.rs`, which counts an
   entry whose amount is missing or unreadable as zero. The balance is then wrong and nobody is told. It moves to `accumulation`, which refuses
   such an entry, in step 6.

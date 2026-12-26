@@ -1,5 +1,16 @@
 # compatibility/legacy_decimal_text.rs
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The amount is exact and the old text is kept letter for letter (LDT-01 to LDT-04) | `the_amount_is_exact_and_the_old_text_is_kept` |
+| Nothing unreadable becomes zero, and an enormous exponent is refused at once (LDT-05, LDT-06) | `nothing_unreadable_becomes_zero` |
+
+LDT-07, on journal amounts that are already stored, is done when Ledger Core moves over.
+
 Design only. The Rust file does not exist and every test is **NotRun**. Required by FC-106 in
 [RECONCILED-REQUIREMENTS.md](../../RECONCILED-REQUIREMENTS.md). It replaces the planned `legacy_float.rs`: see "How the two halves
 fit together" in [COMMON-DESIGN.md](../../COMMON-DESIGN.md).

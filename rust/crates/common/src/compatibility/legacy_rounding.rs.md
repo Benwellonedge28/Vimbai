@@ -1,3 +1,15 @@
+# compatibility/legacy_rounding.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Follows the two roundings of `Money`. The old rounding of floats in `numbers.rs` is not repeated, because it would need a float.
+
+| Rule | Where it is tested |
+| --- | --- |
+| It agrees with the old functions | `it_agrees_with_the_old_functions` |
+
 <!-- Common legacy rounding contract; planned design only, no implementation claimed. -->
 
 # Ownership

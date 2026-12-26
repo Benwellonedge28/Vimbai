@@ -1892,7 +1892,7 @@ tests are beside the code. Two of its habits are kept for existing users and mus
 2. `errors`, `foundation`, `validation/resource_budget.rs`. Done.
 3. `numeric` except `approximation`, then `monetary`. Done.
 4. `primitives`, `temporal`, `encoding`, `cryptography`, `accumulation`. Done.
-5. `numeric/approximation`, then `compatibility`.
+5. `numeric/approximation`, then `compatibility`. Done.
 6. Move users, one existing file at a time.
 
 This replaces the order of phases 5 to 11 in section 49, which put Money before the errors and budgets it needs. The specialists follow in the

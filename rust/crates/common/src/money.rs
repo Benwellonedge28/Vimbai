@@ -491,8 +491,7 @@ pub fn amount_of(value: Option<&serde_json::Value>) -> Result<Money, String> {
     use serde_json::Value;
     match value {
         Some(Value::String(text)) => Money::parse(text).map_err(|e| e.0),
-        Some(Value::Number(number)) => Money::from_f64_shortest(number.as_f64().unwrap_or(0.0))
-            .map_err(|e| format!("{}: {e}", number)),
+        Some(Value::Number(number)) => Money::from_number(number).map_err(|e| e.0),
         Some(Value::Null) | None => Ok(Money::zero()),
         Some(other) => Err(format!("expected an amount, found {other}")),
     }
@@ -504,6 +503,15 @@ mod tests {
 
     fn m(text: &str) -> Money {
         Money::parse(text).expect("valid amount")
+    }
+
+    #[test]
+    fn a_long_whole_number_in_a_body_keeps_its_last_digit() {
+        let body = serde_json::json!({"a": 9_007_199_254_740_993_u64, "b": 1_000_000.0, "c": 0.1});
+        for (key, digits) in [("a", "9007199254740993"), ("b", "1000000"), ("c", "0.1")] {
+            let read = amount_of(body.get(key)).map(|amount| amount.to_string());
+            assert_eq!(read.as_deref(), Ok(digits));
+        }
     }
 
     #[test]

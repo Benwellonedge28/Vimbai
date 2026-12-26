@@ -3,6 +3,7 @@
 
 pub mod accumulation;
 pub mod clock;
+pub mod compatibility;
 pub mod cryptography;
 pub mod currencies;
 pub mod dates;

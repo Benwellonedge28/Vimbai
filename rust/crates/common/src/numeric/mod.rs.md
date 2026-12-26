@@ -7,7 +7,7 @@ This section describes the current code. Everything below it is the earlier desi
 Exact numbers of any length: whole numbers, decimals, fractions and percentages, and the rules for rounding them. Nothing here uses a float.
 Every operation that can grow takes a work budget and is refused, not shortened, when the budget runs out.
 
-`approximation` is not built yet. It comes later in the build order in `COMMON-DESIGN.md`.
+`approximation` is for answers whose digits never end. It gives two decimals with the true answer between them.
 
 # Ownership
 

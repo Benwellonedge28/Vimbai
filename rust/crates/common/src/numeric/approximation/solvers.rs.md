@@ -1,5 +1,28 @@
 # numeric/approximation: solvers.rs, transcendental.rs and interpolation.rs
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+All three files exist. `interpolate` gives an exact fraction and not a pair of ends, because nothing in it has to be approximated.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Published values of exponentials, logarithms and roots are inside the answer, which is as narrow as asked (APX-03) | `published_values_are_inside` |
+| Growth for part of a year keeps every digit asked for | `interest_for_part_of_a_year_keeps_every_digit_asked_for` |
+| Answers that are exact are said to be (APX-01) | `the_answers_that_are_exact_are_said_to_be` |
+| The logarithm of zero, and the root of a negative number, are errors (APX-02) | `where_there_is_no_answer_none_is_given` |
+| A logarithm undoes an exponential (APX-04) | `a_logarithm_undoes_an_exponential` |
+| An answer too long for the budget is refused (APX-07) | `a_very_small_answer_is_near_zero_and_a_very_large_one_runs_out_of_budget` |
+| The square root of two is closed in on to 40 places (APX-05) | `the_square_root_of_two_is_closed_in_on_to_forty_places` |
+| A zero that is hit is exact | `a_zero_that_is_hit_is_exact` |
+| Without a change of sign, a clear sign or enough budget there is no root (APX-06, APX-07) | `without_a_change_of_sign_a_clear_sign_or_a_budget_there_is_no_answer` |
+| A straight line between points is exact (APX-08) | `a_straight_line_is_exact_even_where_the_digits_never_end` |
+| A rate can hold until the next one is set | `a_rate_can_hold_until_the_next_one_is_set` |
+| Repeated points, no points and places beyond them are refused (APX-09, APX-10) | `repeated_points_no_points_and_places_beyond_them_are_refused` |
+
+APX-11, the same digits on two kinds of computer, has not been run. The code uses whole numbers only, so nothing in it depends on the computer.
+
 Design only. None of the three Rust files exists and every test is **NotRun**. The reconciled half added them (FC-021, FC-022 and
 FC-023 in [RECONCILED-REQUIREMENTS.md](../../../RECONCILED-REQUIREMENTS.md)); one page covers them because they share one result
 type and one budget.

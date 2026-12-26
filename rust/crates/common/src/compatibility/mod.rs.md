@@ -1,3 +1,11 @@
+# compatibility/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Reading what older versions wrote. Nothing uses it yet.
+
 # Ownership
 
 This file owns the planned `src/compatibility/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Expose versioned adapters to Common semantics, not a shadow implementation of finance or temporal rules.
