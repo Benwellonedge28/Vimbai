@@ -1,5 +1,17 @@
 # Translation rate-by-item model
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The books of a foreign company in another currency, by IAS 21. Address `foreign-currency-translation-translate`. Costs and debts are sent below zero.
+
+| Rule | Where it is tested |
+| --- | --- |
+| All net assets are translated at the closing rate, stock and buildings as well; income at the average rate; the difference is what is left over, and the one on goodwill is added | `a_foreign_company_is_translated_by_ias_21` |
+
+One rate stands for all that was there before this year. A company with several earlier rates has to send their weighted average.
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/fx_translation.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/fx_translation.rs). Git blob `2b65ce40a2afeba6ce642fd2ec2bf200c672c6aa`.
 
 **Observed at the pin.** translate_financials chooses rates by monetary flag, returns detail classification and separately computes modeled translation adjustment.

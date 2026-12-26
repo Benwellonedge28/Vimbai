@@ -100,7 +100,7 @@ async fn payment_optimization_decides_on_the_wire() {
             "available_cash": "100000",
             "payments": [
                 {"payment_id": "p1", "amount": "50000", "due_date": "2026-03-31",
-                 "discount_available": "10", "discount_days": 10},
+                 "discount_available": "1000", "discount_days": 10},
             ],
         })),
     )

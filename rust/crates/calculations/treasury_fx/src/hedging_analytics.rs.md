@@ -1,5 +1,23 @@
 # Futures, commodity and rate models
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Hedges with futures, hedges of what a company buys and sells, and changes of the interest rate. Addresses `futures-hedging-analyze`,
+`commodity-hedging-analyze` and `interest-rate-hedging-analyze`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Futures are measured against what they cover | `futures_are_measured_against_what_they_cover` |
+| A hedge that is too large is made smaller | `a_futures_hedge_that_is_too_large_is_made_smaller` |
+| A commodity has one budget; `budget_rate` goes first | `a_commodity_is_over_or_under_one_budget` |
+| Futures above a swing of 25%, options below | `the_plan_goes_by_how_far_a_price_swings` |
+| `ebitda_impact_pct` is a part of `ebitda`, and null without it | `a_change_of_the_rate_costs_that_much_of_the_variable_debt` |
+| When debt is fixed and when it is made longer | `debt_is_fixed_or_made_longer` |
+
+Open, for the owner: the rates 5% plus the slope for new debt, the cost of 15% of the swing, and that the plan says futures where the advice says options.
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/hedging_analytics.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/hedging_analytics.rs). Git blob `eb9d37a921e1c4291ad1ecd490865a3fc36045c7`.
 
 **Observed at the pin.** Separate analyzers model future positions, commodity exposure and interest-rate sensitivity; do not share one recommendation threshold.

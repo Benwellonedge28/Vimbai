@@ -1,5 +1,17 @@
 # Forward book compatibility metrics
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What forward contracts are worth. Address `forward-contracts-analyze`. Each contract needs `years_to_delivery`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A contract is compared with the rate that would be agreed today for the same day | `a_contract_is_compared_with_the_forward_rate_of_today` |
+| `hedge_ratio` is how much of `exposure_amount` is covered, and null without it | `the_hedge_ratio_is_how_much_of_the_exposure_is_covered` |
+| All contracts of a request are in one pair | `two_pairs_cannot_share_one_rate` |
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/forwards.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/forwards.rs). Git blob `0ee19b7f632daf0205f445b911e1ca4d88e5e218`.
 
 **Observed at the pin.** analyze_forward_contracts uses notional times forward-minus-spot, half-year sensitivity; delta repeats value; hedge_ratio absolute net mark over notional.

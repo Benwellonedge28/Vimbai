@@ -1,5 +1,18 @@
 # Exact operations rollup with fixed compliance label
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The movements and the cash of a treasury desk. Address `treasury-operations-analyze`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A failed payment is counted and not added up; the compliance rate is worked out from `max_single` | `a_failed_payment_moves_nothing` |
+| When an alert is given | `an_alert_needs_more_than_the_limit` |
+| Another word than inflow or outflow is refused; no limit gives no rate | `a_movement_with_no_direction_is_refused_and_no_limit_is_no_rate` |
+| Advice below 1,000,000 of cash | `little_cash_gives_advice` |
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/operations.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/operations.rs). Git blob `81f5ec963ad42395a3beee3dad5e549432d6c916`.
 
 **Observed at the pin.** analyze_treasury_operations totals exact Money inflows/outflows and flags failures/pending; compliance rate fixed .95.

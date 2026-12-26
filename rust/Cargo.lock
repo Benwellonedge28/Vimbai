@@ -4035,10 +4035,10 @@ dependencies = [
 name = "vimbai_treasury_fx"
 version = "0.1.0"
 dependencies = [
- "bigdecimal",
  "serde",
  "serde_json",
  "vimbai_common",
+ "vimbai_market_risk",
 ]
 
 [[package]]

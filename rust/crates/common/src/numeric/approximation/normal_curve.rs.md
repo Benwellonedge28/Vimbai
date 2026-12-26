@@ -2,8 +2,8 @@
 
 ## As built, 2026-12-26
 
-The bell curve, as two decimals with the true answer between them. It takes the place of `norm_cdf` and `norm_pdf` in `normal.rs`, which stay until the
-currency calculators have moved. When Statistics is built, it uses this and does not make its own.
+The bell curve, as two decimals with the true answer between them. It takes the place of `norm_cdf` and `norm_pdf` in `normal.rs`. Nothing uses those any more; they stay
+as old names. The sum is made in whole units, rounded outward at each step. When Statistics is built, it uses this and does not make its own.
 
 | Rule | Where it is tested |
 | --- | --- |

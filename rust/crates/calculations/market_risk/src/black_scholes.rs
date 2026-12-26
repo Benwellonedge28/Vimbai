@@ -2,12 +2,9 @@
 //!
 //! No dividend. The rate is compounded continuously.
 
-use vimbai_common::numeric::approximation::{
-    exponential, natural_logarithm, normal_below, normal_height,
-};
 use vimbai_common::Money;
 
-use crate::{budget, decimal, one_end};
+use crate::growth;
 
 /// How many places every step keeps.
 pub const PLACES: u16 = 34;
@@ -49,7 +46,6 @@ pub fn value(terms: &Terms) -> Result<Valued, String> {
             return Err(format!("{name}: it has to be above zero"));
         }
     }
-    let mut budget = budget();
     let keep = |figure: Money| figure.round(i64::from(PLACES));
     let one = Money::from_i64(1);
     let two = Money::from_i64(2);
@@ -59,17 +55,14 @@ pub fn value(terms: &Terms) -> Result<Valued, String> {
     if spread.is_zero() {
         return Err("volatility: it is too small to work with".to_string());
     }
-    let ratio = decimal(&terms.spot.over(&terms.strike))?;
-    let ratio = one_end(natural_logarithm(&ratio, PLACES, &mut budget))?;
+    let ratio = growth::logarithm(&terms.spot.over(&terms.strike), PLACES)?;
     let drift = terms.volatility.pow(2).over(&two).plus(&terms.rate);
     let d1 = keep(ratio.plus(&drift.times(&terms.years)).over(&spread));
     let d2 = d1.minus(&spread);
 
-    let mut below = |x: &Money| one_end(normal_below(&decimal(x)?, PLACES, &mut budget));
-    let (below_1, below_2) = (below(&d1)?, below(&d2)?);
-    let height = one_end(normal_height(&decimal(&d1)?, PLACES, &mut budget))?;
-    let years = terms.rate.times(&terms.years).negate();
-    let discount = one_end(exponential(&decimal(&years)?, PLACES, &mut budget))?;
+    let (below_1, below_2) = (growth::below(&d1, PLACES)?, growth::below(&d2, PLACES)?);
+    let height = growth::height(&d1, PLACES)?;
+    let discount = growth::e_to(&terms.rate.times(&terms.years).negate(), PLACES)?;
     let strike_today = keep(terms.strike.times(&discount));
 
     let (delta, strike_part) = if terms.to_buy {

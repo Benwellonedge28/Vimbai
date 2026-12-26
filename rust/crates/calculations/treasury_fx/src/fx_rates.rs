@@ -1,10 +1,12 @@
-//! Currency master data and conversion: direct, inverse and USD-cross
-//! rates, rounding to a currency's decimal places, triangulation,
-//! formatting and multi-currency transaction validation.
-use serde::{Deserialize, Serialize};
+//! Currencies and their rates: converting an amount, comparing the way through the dollar, writing an amount down, and a
+//! transaction in more than one currency.
 
-/// One currency's master record.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+use serde::{Deserialize, Serialize};
+use vimbai_common::money::every_place;
+use vimbai_common::Money;
+
+/// One currency.
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct Currency {
     pub code: String,
     pub name: String,
@@ -13,24 +15,24 @@ pub struct Currency {
     pub is_active: bool,
 }
 
-/// One stored exchange rate. The date is carried but never used when
-/// selecting a rate.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+/// One unit of the first currency is worth `rate` of the second, from that day on.
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct ExchangeRate {
     pub from_currency: String,
     pub to_currency: String,
-    pub rate: f64,
+    pub rate: Money,
+    /// `YYYY-MM-DD`.
     pub effective_date: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CurrencyError {
-    /// No direct, inverse or USD-cross rate exists for the pair.
+    /// There is no rate for the two, nor one the other way round, nor two through the dollar.
     NoRate { from: String, to: String },
-    /// The base currency of a transaction is not in the currency master.
+    /// The base currency of a transaction is not in the list.
     UnsupportedBase { code: String },
-    /// A conversion could not be rounded because the rate is not finite.
-    NonFiniteRate { from: String, to: String },
+    /// A rate that is zero or below.
+    BadRate { from: String, to: String },
 }
 
 impl std::fmt::Display for CurrencyError {
@@ -42,8 +44,8 @@ impl std::fmt::Display for CurrencyError {
             CurrencyError::UnsupportedBase { code } => {
                 write!(f, "Base currency {code} not supported")
             }
-            CurrencyError::NonFiniteRate { from, to } => {
-                write!(f, "exchange rate for {from} to {to} is not a finite number")
+            CurrencyError::BadRate { from, to } => {
+                write!(f, "the exchange rate for {from} to {to} must be above zero")
             }
         }
     }
@@ -51,53 +53,28 @@ impl std::fmt::Display for CurrencyError {
 
 impl std::error::Error for CurrencyError {}
 
-/// Round half away from zero at `dp` places, matching Python's
-/// `Decimal(str(x)).quantize(..., ROUND_HALF_UP)` on the shortest
-/// round-trip representation of the value.
-pub fn round_half_up(value: f64, dp: u32) -> f64 {
-    if !value.is_finite() {
-        return value;
-    }
-    let scale = 10f64.powi(dp as i32);
-    let sign = if value < 0.0 { -1.0 } else { 1.0 };
-    let scaled = value.abs() * scale;
-    let floored = scaled.floor();
-    let fraction = scaled - floored;
-    // The slack absorbs binary representation error in ties like 2.675.
-    let rounded = if fraction > 0.5 - 1e-9 {
-        floored + 1.0
-    } else {
-        floored
-    };
-    sign * rounded / scale
-}
-
-/// Round half to even, matching Python's built-in `round(value, dp)`.
-pub fn round_half_even(value: f64, dp: u32) -> f64 {
-    if !value.is_finite() {
-        return value;
-    }
-    // Rust's float formatting rounds the EXACT binary value with
-    // ties-to-even, which is what Python's round() does: 2.675 is really
-    // 2.67499999... in binary, so it goes DOWN to 2.67.
-    format!("{:.*}", dp as usize, value)
-        .parse::<f64>()
-        .unwrap_or(value)
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct Conversion {
     pub from_currency: String,
     pub to_currency: String,
-    pub original_amount: f64,
-    pub converted_amount: f64,
-    pub rate_used: f64,
+    #[serde(serialize_with = "every_place")]
+    pub original_amount: Money,
+    #[serde(serialize_with = "every_place")]
+    pub converted_amount: Money,
+    pub rate_used: Money,
+    /// The day that was asked for.
     pub rate_date: String,
     pub rounding_mode: String,
 }
 
-/// The caller's rate book plus currency master data.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+/// A rate as two amounts, `worth` for every `of`, so that nothing is rounded before the end.
+#[derive(Debug, Clone, PartialEq)]
+struct Rate {
+    worth: Money,
+    of: Money,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct RateBook {
     pub rates: Vec<ExchangeRate>,
     pub currencies: Vec<Currency>,
@@ -108,242 +85,237 @@ impl RateBook {
         Self { rates, currencies }
     }
 
-    fn lookup(&self, from: &str, to: &str) -> Option<f64> {
-        // Last record for a pair wins: the book is not date-aware.
-        self.rates
+    /// The newest rate that was there on that day; the newest of all when no day was asked for. Of two on the same day the
+    /// last one counts.
+    fn lookup(&self, from: &str, to: &str, on: &str) -> Result<Option<Money>, CurrencyError> {
+        let found = self
+            .rates
             .iter()
-            .rev()
-            .find(|r| r.from_currency == from && r.to_currency == to)
-            .map(|r| r.rate)
+            .filter(|rate| rate.from_currency == from && rate.to_currency == to)
+            .filter(|rate| on.is_empty() || rate.effective_date.as_str() <= on)
+            .max_by(|a, b| a.effective_date.cmp(&b.effective_date));
+        match found {
+            Some(rate) if rate.rate <= Money::zero() => Err(CurrencyError::BadRate {
+                from: from.to_string(),
+                to: to.to_string(),
+            }),
+            found => Ok(found.map(|rate| rate.rate.clone())),
+        }
     }
 
-    /// Direct rate, then the inverse of the opposite pair, then a cross
-    /// through USD. The date argument exists in the source but is ignored.
-    pub fn get_rate(&self, from: &str, to: &str) -> Option<f64> {
-        if let Some(rate) = self.lookup(from, to) {
-            return Some(rate);
+    fn beside(&self, from: &str, to: &str, on: &str) -> Result<Option<Rate>, CurrencyError> {
+        let one = Money::from_i64(1);
+        if from == to {
+            return Ok(Some(Rate {
+                worth: one.clone(),
+                of: one,
+            }));
         }
-        if let Some(inverse) = self.lookup(to, from) {
-            return Some(1.0 / inverse);
+        if let Some(worth) = self.lookup(from, to, on)? {
+            return Ok(Some(Rate { worth, of: one }));
         }
-        if from != "USD" && to != "USD" {
-            let from_usd = self.get_rate("USD", from)?;
-            let usd_to = self.get_rate("USD", to)?;
-            return Some(usd_to / from_usd);
-        }
-        None
+        let turned = self.lookup(to, from, on)?;
+        Ok(turned.map(|of| Rate { worth: one, of }))
     }
 
-    fn decimal_places(&self, code: &str) -> u32 {
+    /// The rate between the two, the opposite one turned round, or both through the dollar.
+    fn rate(&self, from: &str, to: &str, on: &str) -> Result<Rate, CurrencyError> {
+        if let Some(rate) = self.beside(from, to, on)? {
+            return Ok(rate);
+        }
+        match (self.beside(from, "USD", on)?, self.beside("USD", to, on)?) {
+            (Some(first), Some(second)) => Ok(Rate {
+                worth: first.worth.times(&second.worth),
+                of: first.of.times(&second.of),
+            }),
+            _ => Err(CurrencyError::NoRate {
+                from: from.to_string(),
+                to: to.to_string(),
+            }),
+        }
+    }
+
+    /// What one unit of the first currency was worth in the second on that day. An empty day asks for the newest rate.
+    pub fn get_rate(&self, from: &str, to: &str, on: &str) -> Result<Money, CurrencyError> {
+        let rate = self.rate(from, to, on)?;
+        Ok(rate.worth.over(&rate.of))
+    }
+
+    fn currency(&self, code: &str) -> Option<&Currency> {
         self.currencies
             .iter()
-            .find(|c| c.code == code)
-            .map(|c| c.decimal_places)
-            .unwrap_or(2)
+            .find(|currency| currency.code == code)
     }
 
-    fn symbol(&self, code: &str) -> String {
-        self.currencies
-            .iter()
-            .find(|c| c.code == code)
-            .map(|c| c.symbol.clone())
-            .unwrap_or_default()
+    /// Two, for a currency that is not in the list.
+    fn decimal_places(&self, code: &str) -> i64 {
+        self.currency(code)
+            .map_or(2, |currency| i64::from(currency.decimal_places))
     }
 
-    /// `/convert`. The amount is rounded half up to the TARGET currency's
-    /// decimal places; the rounding_mode argument is recorded but both of
-    /// its branches round half up.
+    /// `/convert`: at the rate of that day, rounded once, to the places of the second currency.
+    ///
+    /// Until 2026-12-26 the day was written in the answer and not looked at: the last rate in the list was used.
     pub fn convert(
         &self,
         from: &str,
         to: &str,
-        amount: f64,
-        rate_date: &str,
+        amount: &Money,
+        on: &str,
     ) -> Result<Conversion, CurrencyError> {
-        let rate = self
-            .get_rate(from, to)
-            .ok_or_else(|| CurrencyError::NoRate {
-                from: from.to_string(),
-                to: to.to_string(),
-            })?;
-        if !rate.is_finite() {
-            return Err(CurrencyError::NonFiniteRate {
-                from: from.to_string(),
-                to: to.to_string(),
-            });
-        }
-        let converted = round_half_up(amount * rate, self.decimal_places(to));
-
+        let rate = self.rate(from, to, on)?;
+        let converted = amount.times(&rate.worth).over(&rate.of);
         Ok(Conversion {
             from_currency: from.to_string(),
             to_currency: to.to_string(),
-            original_amount: amount,
-            converted_amount: converted,
-            rate_used: rate,
-            rate_date: rate_date.to_string(),
+            original_amount: amount.clone(),
+            converted_amount: converted.round_half_up(self.decimal_places(to)),
+            rate_used: rate.worth.over(&rate.of),
+            rate_date: on.to_string(),
             rounding_mode: "HALF_UP".to_string(),
         })
     }
 
-    /// `/format`.
-    // `% 3` rather than `usize::is_multiple_of`: the wheel is built in the
-    // maturin image, whose Rust is older than that method.
-    #[allow(clippy::manual_is_multiple_of)]
-    pub fn format_amount(&self, code: &str, amount: f64) -> String {
-        let dp = self.decimal_places(code) as usize;
-        let negative = amount < 0.0;
-        let body = format!("{:.*}", dp, amount.abs());
-        let (whole, fraction) = match body.split_once('.') {
-            Some((w, f)) => (w.to_string(), f.to_string()),
-            None => (body.clone(), String::new()),
+    /// `/format`: with its symbol, its decimal places and a comma after every thousand.
+    pub fn format_amount(&self, code: &str, amount: &Money) -> String {
+        let places = self.decimal_places(code);
+        let written = amount.abs().round_half_up(places).to_fixed(places);
+        let (whole, rest) = match written.find('.') {
+            Some(point) => written.split_at(point),
+            None => (written.as_str(), ""),
         };
-
-        // Insert thousand separators into the integer part.
         let mut grouped = String::new();
-        let digits: Vec<char> = whole.chars().collect();
-        for (i, ch) in digits.iter().enumerate() {
-            if i > 0 && (digits.len() - i) % 3 == 0 {
+        for (place, digit) in whole.chars().enumerate() {
+            if place > 0 && (whole.len() - place) % 3 == 0 {
                 grouped.push(',');
             }
-            grouped.push(*ch);
+            grouped.push(digit);
         }
-        let formatted = if fraction.is_empty() {
-            grouped
-        } else {
-            format!("{grouped}.{fraction}")
-        };
-
-        format!(
-            "{}{}{}",
-            self.symbol(code),
-            if negative { "-" } else { "" },
-            formatted
-        )
+        let symbol = self.currency(code).map_or("", |currency| &currency.symbol);
+        let sign = if amount.is_negative() { "-" } else { "" };
+        format!("{symbol}{sign}{grouped}{rest}")
     }
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct Triangulation {
-    pub direct_conversion: Option<Conversion>,
+    pub direct_conversion: Conversion,
     pub cross_conversion: Option<Conversion>,
-    pub difference: Option<f64>,
-    pub potential_savings_percent: Option<f64>,
+    /// How much more, or less, the way through the dollar gives.
+    pub difference: Option<Money>,
+    /// The same in hundredths of what the direct way gives.
+    pub potential_savings_percent: Option<Money>,
     pub recommendation: String,
 }
 
-/// `/triangulate`. The cross leg is converted from the ALREADY ROUNDED
-/// intermediate amount, as in the source, and the recommendation switches
-/// at a tenth of a per cent.
+/// `/triangulate`: is it better to change into dollars first? Yes when that gives over a tenth of a percent more. The
+/// dollars in between are rounded, because that is what the bank pays out.
+///
+/// Until 2026-12-26 the advice was the wrong way round: it sent people through the dollar when that gave them less.
 pub fn triangulate(
     book: &RateBook,
     from: &str,
     to: &str,
-    amount: f64,
+    amount: &Money,
 ) -> Result<Triangulation, CurrencyError> {
     let direct = book.convert(from, to, amount, "")?;
-
-    if from != "USD" && to != "USD" {
-        let mid = book.convert(from, "USD", amount, "")?;
-        let cross = book.convert("USD", to, mid.converted_amount, "")?;
-        let difference = (direct.converted_amount - cross.converted_amount).abs();
-        let savings = if direct.converted_amount > 0.0 {
-            (1.0 - cross.converted_amount / direct.converted_amount) * 100.0
-        } else {
-            0.0
-        };
+    if from == "USD" || to == "USD" {
         return Ok(Triangulation {
-            difference: Some(difference),
-            potential_savings_percent: Some(savings),
-            recommendation: if savings > 0.1 {
-                "Use cross-rate".to_string()
-            } else {
-                "Use direct rate".to_string()
-            },
-            direct_conversion: Some(direct),
-            cross_conversion: Some(cross),
+            direct_conversion: direct,
+            recommendation: "No triangulation needed (same base currency)".to_string(),
+            ..Default::default()
         });
     }
-
+    let dollars = book.convert(from, "USD", amount, "")?;
+    let cross = book.convert("USD", to, &dollars.converted_amount, "")?;
+    let more = cross.converted_amount.minus(&direct.converted_amount);
+    let saved = crate::percent(&more, &direct.converted_amount.abs());
+    let tenth = Money::from_i64(1).over(&Money::from_i64(10));
+    let better = saved.as_ref().is_some_and(|saved| *saved > tenth);
     Ok(Triangulation {
-        direct_conversion: Some(direct),
-        cross_conversion: None,
-        difference: None,
-        potential_savings_percent: None,
-        recommendation: "No triangulation needed (same base currency)".to_string(),
+        direct_conversion: direct,
+        cross_conversion: Some(cross),
+        difference: Some(more),
+        potential_savings_percent: saved.map(|saved| saved.round(4)),
+        recommendation: if better {
+            "Use cross-rate"
+        } else {
+            "Use direct rate"
+        }
+        .to_string(),
     })
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default)]
 pub struct TransactionLine {
+    /// The base currency when it is empty.
     pub currency: String,
-    pub amount: f64,
+    pub amount: Money,
     pub account: Option<String>,
     pub description: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct ConvertedLine {
     pub original_currency: String,
-    pub original_amount: f64,
-    pub converted_amount: f64,
+    #[serde(serialize_with = "every_place")]
+    pub original_amount: Money,
+    #[serde(serialize_with = "every_place")]
+    pub converted_amount: Money,
     pub converted_to: String,
     pub account: Option<String>,
     pub description: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct ValidatedTransaction {
     pub valid: bool,
     pub base_currency: String,
-    pub total_in_base: f64,
+    #[serde(serialize_with = "every_place")]
+    pub total_in_base: Money,
     pub line_count: usize,
     pub lines: Vec<ConvertedLine>,
 }
 
-/// `/validate-transaction`. Each line is converted INTO the base currency
-/// (the direction was fixed in the Python source), rounded at that currency's
-/// places, then summed. The base currency must exist in the master data.
+/// `/validate-transaction`: every line in the base currency, rounded to its places, and then added up. The base currency has
+/// to be in the list.
 pub fn validate_multi_currency_transaction(
     book: &RateBook,
     base_currency: &str,
     lines: &[TransactionLine],
 ) -> Result<ValidatedTransaction, CurrencyError> {
     let base = base_currency.to_uppercase();
-    if !book.currencies.iter().any(|c| c.code == base) {
+    if book.currency(&base).is_none() {
         return Err(CurrencyError::UnsupportedBase { code: base });
     }
-
-    let mut converted_lines = Vec::new();
-    let mut total = 0.0;
-
+    let mut converted = Vec::new();
     for line in lines {
         let currency = if line.currency.is_empty() {
             base.clone()
         } else {
             line.currency.to_uppercase()
         };
-        let converted_amount = if currency != base {
-            book.convert(&currency, &base, line.amount, "")?
-                .converted_amount
+        let amount = if currency == base {
+            line.amount.clone()
         } else {
-            line.amount
+            book.convert(&currency, &base, &line.amount, "")?
+                .converted_amount
         };
-        total += converted_amount;
-        converted_lines.push(ConvertedLine {
+        converted.push(ConvertedLine {
             original_currency: currency,
-            original_amount: line.amount,
-            converted_amount,
+            original_amount: line.amount.clone(),
+            converted_amount: amount,
             converted_to: base.clone(),
             account: line.account.clone(),
             description: line.description.clone(),
         });
     }
-
     Ok(ValidatedTransaction {
         valid: true,
+        total_in_base: Money::sum(converted.iter().map(|line| &line.converted_amount)),
         base_currency: base,
-        total_in_base: total,
         line_count: lines.len(),
-        lines: converted_lines,
+        lines: converted,
     })
 }

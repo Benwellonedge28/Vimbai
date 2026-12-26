@@ -12,6 +12,7 @@ pub mod black_scholes;
 pub mod credit;
 pub mod distress;
 pub mod fraud;
+pub mod growth;
 pub mod operational;
 pub mod options;
 pub mod regulatory;

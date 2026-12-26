@@ -191,6 +191,14 @@ impl Money {
         self.to_fixed(self.0.normalized().fractional_digit_count().max(2))
     }
 
+    /// To so many decimals, with a half going away from zero, as banks do when they change money.
+    pub fn round_half_up(&self, scale: i64) -> Money {
+        Money(
+            self.0
+                .with_scale_round(scale, bigdecimal::RoundingMode::HalfUp),
+        )
+    }
+
     /// Round to `scale` decimals using banker's rounding, matching the
     /// `py_round` helper used everywhere else in the workspace.
     pub fn round(&self, scale: i64) -> Self {
@@ -521,6 +529,18 @@ pub fn amount_of(value: Option<&serde_json::Value>) -> Result<Money, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_half_can_go_away_from_zero() {
+        let half_up = |text: &str| Money::parse(text).unwrap().round_half_up(2).to_fixed(2);
+        assert_eq!(half_up("2.675"), "2.68");
+        assert_eq!(half_up("2.665"), "2.67");
+        assert_eq!(half_up("-2.665"), "-2.67");
+        assert_eq!(
+            half_up("123456789012345678901234.565"),
+            "123456789012345678901234.57"
+        );
+    }
 
     #[test]
     fn a_square_root_is_worked_out_in_decimals() {

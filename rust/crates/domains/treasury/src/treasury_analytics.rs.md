@@ -1,5 +1,14 @@
 # treasury_analytics.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Works out the first figures of a treasurer with `treasury_fx::analytics`, stores them, and reads the newest back. A figure that could not be worked out is
+stored and answered as null. `investment_income` can be sent; without it there is no yield.
+
+Tested in `apps/api-server/tests/treasury_analytics_http.rs`.
+
 **Contract:** TRUST9-106 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/treasury/src/treasury_analytics.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

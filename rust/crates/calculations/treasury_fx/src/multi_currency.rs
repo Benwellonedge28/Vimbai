@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize, Serializer};
 use vimbai_common::money::{every_place, two_places};
 use vimbai_common::Money;
 
+use crate::above_zero;
+
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default)]
 pub struct CurrencyConversionRequest {
@@ -87,13 +89,6 @@ pub struct TransactionResponse {
     pub exchange_rate_used: Money,
     /// Always `calculated`: nothing is written to the accounts here.
     pub booking_status: String,
-}
-
-fn above_zero(rate: &Money, name: &str) -> Result<(), String> {
-    if rate.is_zero() || rate.is_negative() {
-        return Err(format!("{name} is needed and must be above zero"));
-    }
-    Ok(())
 }
 
 /// `/transaction`: the amount in the company's own currency, and what was gained or lost if it was paid at another rate.

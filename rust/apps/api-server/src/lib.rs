@@ -651,10 +651,7 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "discounted-payback",
         (|p| discounted_payback(p)) as Calculator,
     );
-    map.insert(
-        "treasury-analytics",
-        (|p| treasury_analytics(p)) as Calculator,
-    );
+    map.insert("treasury-analytics", treasury_fx::analytics::from_json);
     map.insert(
         "accounting-rate-return-calculate",
         (|p| arr_calculate(p)) as Calculator,
@@ -730,23 +727,56 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "currency-hedging-analyze",
-        (|p| currency_hedging_analyze(p)) as Calculator,
+        treasury_fx::fx_hedging::analyze_from_json,
     );
     map.insert(
         "commodity-hedging-analyze",
-        (|p| commodity_hedging_analyze(p)) as Calculator,
+        treasury_fx::hedging_analytics::commodities_from_json,
     );
     map.insert(
         "futures-hedging-analyze",
-        (|p| futures_hedging_analyze(p)) as Calculator,
+        treasury_fx::hedging_analytics::futures_from_json,
     );
     map.insert(
         "interest-rate-hedging-analyze",
-        (|p| interest_rate_hedging_analyze(p)) as Calculator,
+        treasury_fx::hedging_analytics::interest_from_json,
     );
     map.insert(
         "cross-currency-swap-value",
-        (|p| cross_currency_swap_value(p)) as Calculator,
+        treasury_fx::derivatives::cross_currency_from_json,
+    );
+    map.insert("cash-optimization", treasury_fx::cash::optimize_from_json);
+    map.insert(
+        "bank-reconciliation",
+        treasury_fx::cash::reconcile_from_json,
+    );
+    map.insert("liquidity-ratios", treasury_fx::cash::ratios_from_json);
+    map.insert("cash-flow-forecast", treasury_fx::cash_forecast::from_json);
+    map.insert(
+        "credit-derivatives-analyze",
+        treasury_fx::credit_derivatives::from_json,
+    );
+    map.insert("swap-value", treasury_fx::derivatives::swaps_from_json);
+    map.insert("exotic-derivatives-price", treasury_fx::exotics::from_json);
+    map.insert(
+        "forward-contracts-analyze",
+        treasury_fx::forwards::from_json,
+    );
+    map.insert(
+        "liquidity-forecast",
+        treasury_fx::liquidity::forecast_from_json,
+    );
+    map.insert(
+        "liquidity-analyze",
+        treasury_fx::liquidity::coverage_from_json,
+    );
+    map.insert(
+        "liquidity-risk-analyze",
+        treasury_fx::liquidity::risk_from_json,
+    );
+    map.insert(
+        "treasury-operations-analyze",
+        treasury_fx::operations::from_json,
     );
     map.insert(
         "multi-currency-convert",
@@ -762,7 +792,7 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "foreign-currency-translation-translate",
-        (|p| foreign_currency_translate(p)) as Calculator,
+        treasury_fx::fx_translation::from_json,
     );
     map.insert(
         "provisions-contingencies-assess",
@@ -1303,13 +1333,6 @@ fn discounted_payback(payload: &Value) -> Result<Value, String> {
         number(payload, "discount_rate")?,
     );
     to_value(&output)
-}
-
-fn treasury_analytics(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::analytics::TreasuryAnalyticsRequest =
-        serde_json::from_value(payload.clone())
-            .map_err(|error| format!("invalid treasury analytics request: {error}"))?;
-    to_value(&treasury_fx::analytics::analyze_treasury(&request))
 }
 
 #[cfg(test)]
@@ -2284,40 +2307,6 @@ where
     serde_json::from_value(payload.clone()).map_err(|error| format!("{what}: {error}"))
 }
 
-fn currency_hedging_analyze(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::fx_hedging::CurrencyHedgingRequest = hedged(payload, "exposures")?;
-    to_value(&treasury_fx::fx_hedging::analyze_currency_hedge(&request))
-}
-
-fn commodity_hedging_analyze(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::hedging_analytics::CommodityHedgingRequest =
-        hedged(payload, "exposures")?;
-    to_value(&treasury_fx::hedging_analytics::analyze_commodity_hedge(
-        &request,
-    ))
-}
-
-fn futures_hedging_analyze(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::hedging_analytics::FuturesHedgingRequest =
-        hedged(payload, "positions")?;
-    to_value(&treasury_fx::hedging_analytics::analyze_futures_hedge(
-        &request,
-    ))
-}
-
-fn interest_rate_hedging_analyze(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::hedging_analytics::InterestRateHedgingRequest =
-        hedged(payload, "exposures")?;
-    to_value(&treasury_fx::hedging_analytics::analyze_interest_rate_hedge(&request))
-}
-
-fn cross_currency_swap_value(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::derivatives::CrossCurrencySwapRequest = hedged(payload, "swaps")?;
-    to_value(&treasury_fx::derivatives::value_cross_currency_swaps(
-        &request,
-    ))
-}
-
 #[cfg(test)]
 mod hedging_adapters {
     use super::*;
@@ -2422,7 +2411,7 @@ mod hedging_adapters {
             }),
         );
         assert_eq!(out["position_analysis"].as_array().unwrap().len(), 1);
-        assert!(out["optimal_hedge_ratio"].is_number());
+        assert_eq!(out["optimal_hedge_ratio"], "0.7500");
     }
 
     #[test]
@@ -2475,11 +2464,6 @@ fn multi_currency_transaction(payload: &Value) -> Result<Value, String> {
     let request: treasury_fx::multi_currency::TransactionRequest =
         hedged(payload, "transaction_id")?;
     to_value(&treasury_fx::multi_currency::process_transaction(&request)?)
-}
-
-fn foreign_currency_translate(payload: &Value) -> Result<Value, String> {
-    let request: treasury_fx::fx_translation::TranslationRequest = hedged(payload, "net_assets")?;
-    to_value(&treasury_fx::fx_translation::translate_financials(&request))
 }
 
 #[cfg(test)]
@@ -2560,7 +2544,7 @@ mod currency_adapters {
     }
 
     #[test]
-    fn translation_reports_the_same_adjustment_twice() {
+    fn a_foreign_company_is_translated_at_its_doors() {
         let out = calculate(
             "foreign-currency-translation-translate",
             json!({
@@ -2576,11 +2560,9 @@ mod currency_adapters {
                 "income_statement": [{"account": "revenue", "amount": 500.0, "is_monetary": false}]
             }),
         );
-        assert_eq!(
-            out["cumulative_translation_adjustment"],
-            out["exchange_differences"]
-        );
-        assert_eq!(out["cumulative_translation_adjustment"], json!(2000.0));
+        // 1,000 at 30, less the profit of 500 at 28 and the other 500 at 25
+        assert_eq!(out["exchange_differences"], json!("3500.00"));
+        assert_eq!(out["cumulative_translation_adjustment"], json!("3500.00"));
     }
 }
 

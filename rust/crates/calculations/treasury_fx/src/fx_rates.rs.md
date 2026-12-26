@@ -1,5 +1,22 @@
 # Compatibility conversion book
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Converting between currencies. The whole file works on the rates it is given and has none of its own. The addresses for currencies use
+`multi_currency.rs`; nothing outside the tests uses this file yet.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A rate is used directly, turned round, or through the dollar | `a_rate_is_found_directly_turned_round_or_through_the_dollar` |
+| An answer is rounded once, a half going up, to the places of the second currency | `a_conversion_is_rounded_once_to_the_places_of_the_second_currency` |
+| The newest rate on the day that was asked for counts | `the_rate_of_the_day_counts` |
+| A rate of zero is refused | `a_rate_of_zero_is_refused` |
+| The way through the dollar is advised only when it gives over a tenth of a percent more | `the_way_through_the_dollar_is_advised_when_it_gives_more` |
+| Every digit is written | `an_amount_is_written_with_its_symbol_and_every_digit` |
+| The lines of a transaction are added up in the base currency | `the_lines_of_a_transaction_are_added_up_in_the_base_currency` |
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/fx_rates.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/fx_rates.rs). Git blob `0b9923cfd69b2958b0b971ae09b5b03ea7497ee7`.
 
 **Observed at the pin.** get_rate chooses direct then inverse then USD cross; convert applies target half-up compatibility; triangulate compares direct and rounded two legs.

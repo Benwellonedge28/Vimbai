@@ -1,458 +1,347 @@
-//! Futures, commodity and interest rate hedge analytics.
-use serde::{Deserialize, Serialize};
+//! Hedges with futures, hedges of what a company buys and sells, and what a change of the interest rate does to its debt.
+
 use std::collections::BTreeMap;
 
-use crate::fx_rates::round_half_even;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::Money;
 
-// -------------------------------------------------------------- futures
+use crate::{hundredths, percent, ratio, read, text, text_or_null};
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct FuturePosition {
     pub future_id: String,
+    #[serde(default)]
     pub contract_month: String,
-    pub position_size: f64,
-    pub entry_price: f64,
-    pub current_price: f64,
-    pub contract_size: f64,
+    /// How many contracts. Below zero when they were sold.
+    pub position_size: Money,
+    pub entry_price: Money,
+    pub current_price: Money,
+    /// How much one contract is for.
+    pub contract_size: Money,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct FuturesHedgingRequest {
+    #[serde(default)]
     pub company_id: String,
     pub positions: Vec<FuturePosition>,
-    pub spot_exposure: f64,
-    pub target_hedge_ratio: f64,
-    pub basis_risk: f64,
+    pub spot_exposure: Money,
+    pub target_hedge_ratio: Money,
+    /// How far the future and what it covers can drift apart, as a part of 1.
+    pub basis_risk: Money,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct PositionAnalysis {
-    pub future_id: String,
-    pub contract_month: String,
-    pub position_size: f64,
-    pub entry_price: f64,
-    pub current_price: f64,
-    pub contract_value: f64,
-    pub unrealized_pnl: f64,
-    pub pnl_percentage: f64,
-    pub daily_var: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct HedgeEffectiveness {
-    pub current_ratio: f64,
-    pub target_ratio: f64,
-    pub effectiveness: f64,
-    pub basis_risk: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct FuturesHedgingResult {
-    pub company_id: String,
-    pub position_analysis: Vec<PositionAnalysis>,
-    pub hedge_effectiveness: HedgeEffectiveness,
-    pub optimal_hedge_ratio: f64,
-    pub recommendations: Vec<String>,
-}
-
-/// `/analyze` on the futures hedging service.
+/// `/analyze` of the futures.
 ///
-/// PYTHON QUIRKS, preserved:
-/// - the current hedge ratio is contract value over spot exposure, with no
-///   regard to direction, so a short hedge reads as positive cover;
-/// - effectiveness is simply `1 - basis_risk` presented as a percentage;
-/// - the optimal ratio is capped at 95%, and the shortfall can be negative
-///   (an over-hedge) but a recommendation is only emitted when it is
-///   positive, so an over-hedged book is never told to sell;
-/// - the deviation message renders the gap as a percentage with two
-///   decimals, and that message is built from the raw ratio, not the
-///   rounded one.
-pub fn analyze_futures_hedge(req: &FuturesHedgingRequest) -> FuturesHedgingResult {
-    let mut position_analysis = Vec::new();
-    let mut total_exposure = 0.0;
-
-    for pos in &req.positions {
-        let contract_value = pos.position_size * pos.contract_size;
-        let unrealized_pnl =
-            (pos.current_price - pos.entry_price) * pos.position_size * pos.contract_size;
-        let daily_var = pos.contract_size * pos.position_size * req.basis_risk;
-
-        position_analysis.push(PositionAnalysis {
-            future_id: pos.future_id.clone(),
-            contract_month: pos.contract_month.clone(),
-            position_size: pos.position_size,
-            entry_price: pos.entry_price,
-            current_price: pos.current_price,
-            contract_value: round_half_even(contract_value, 2),
-            unrealized_pnl: round_half_even(unrealized_pnl, 2),
-            pnl_percentage: round_half_even(
-                if contract_value != 0.0 {
-                    unrealized_pnl / contract_value * 100.0
-                } else {
-                    0.0
-                },
-                4,
-            ),
-            daily_var: round_half_even(daily_var, 2),
-        });
-        total_exposure += contract_value;
+/// - the hedge ratio is what the contracts are for, bought less sold, as a part of the exposure. Which of the two covers it
+///   is not looked at: one that points the wrong way gives a ratio below zero;
+/// - the best ratio is the target, and never more than 95%;
+/// - what is lost in a day in a bad case is the size of the contracts times the basis risk.
+///
+/// Until 2026-12-26 a hedge that was too large was never told to become smaller.
+pub fn analyze_futures_hedge(req: &FuturesHedgingRequest) -> Value {
+    let hundred = Money::from_i64(100);
+    let mut covered = Money::zero();
+    let mut lines = Vec::new();
+    for position in &req.positions {
+        let size = position.position_size.times(&position.contract_size);
+        let gained = position
+            .current_price
+            .minus(&position.entry_price)
+            .times(&size);
+        let paid = size.abs().times(&position.entry_price);
+        lines.push(json!({
+            "future_id": position.future_id,
+            "contract_month": position.contract_month,
+            "position_size": position.position_size,
+            "entry_price": position.entry_price,
+            "current_price": position.current_price,
+            "contract_value": text(&size, 2),
+            "unrealized_pnl": text(&gained, 2),
+            "pnl_percentage": text_or_null(percent(&gained, &paid).as_ref(), 4),
+            "daily_var": text(&size.abs().times(&req.basis_risk), 2),
+        }));
+        covered = covered.plus(&size);
     }
-
-    let current_ratio = if req.spot_exposure != 0.0 {
-        total_exposure / req.spot_exposure
+    let covers = ratio(&covered, &req.spot_exposure);
+    let most = hundredths(95);
+    let best = if req.target_hedge_ratio < most {
+        &req.target_hedge_ratio
     } else {
-        0.0
+        &most
     };
-    let optimal = req.target_hedge_ratio.min(0.95);
-    let shortfall = req.spot_exposure * (optimal - current_ratio);
+    let missing = req.spot_exposure.times(best).minus(&covered);
 
     let mut recommendations = Vec::new();
-    let deviation = (current_ratio - req.target_hedge_ratio).abs();
-    if deviation > 0.1 {
-        recommendations.push(format!(
-            "Hedge ratio deviates from target by {:.2}%",
-            deviation * 100.0
-        ));
+    if let Some(covers) = &covers {
+        let apart = covers.minus(&req.target_hedge_ratio).abs();
+        if apart > hundredths(10) {
+            let apart = apart.times(&hundred).to_fixed(2);
+            recommendations.push(format!("Hedge ratio deviates from target by {apart}%"));
+        }
     }
-    if req.basis_risk > 0.02 {
+    if req.basis_risk > hundredths(2) {
         recommendations.push("Basis risk is elevated - monitor spread closely".to_string());
     }
-    if shortfall > 0.0 {
+    if missing > Money::zero() {
+        let missing = missing.to_fixed(0);
         recommendations.push(format!(
-            "Add {shortfall:.0} notional to reach optimal hedge ratio"
+            "Add {missing} notional to reach optimal hedge ratio"
+        ));
+    } else if missing.is_negative() {
+        let extra = missing.abs().to_fixed(0);
+        recommendations.push(format!(
+            "Reduce {extra} notional to reach optimal hedge ratio"
         ));
     }
-
-    FuturesHedgingResult {
-        company_id: req.company_id.clone(),
-        position_analysis,
-        hedge_effectiveness: HedgeEffectiveness {
-            current_ratio: round_half_even(current_ratio, 4),
-            target_ratio: req.target_hedge_ratio,
-            effectiveness: round_half_even((1.0 - req.basis_risk) * 100.0, 2),
-            basis_risk: round_half_even(req.basis_risk * 100.0, 2),
+    json!({
+        "company_id": req.company_id,
+        "position_analysis": lines,
+        "hedge_effectiveness": {
+            "current_ratio": text_or_null(covers.as_ref(), 4),
+            "target_ratio": req.target_hedge_ratio,
+            "effectiveness": text(&Money::from_i64(1).minus(&req.basis_risk).times(&hundred), 2),
+            "basis_risk": text(&req.basis_risk.times(&hundred), 2),
         },
-        optimal_hedge_ratio: round_half_even(optimal, 4),
-        recommendations,
-    }
+        "optimal_hedge_ratio": text(best, 4),
+        "recommendations": recommendations,
+    })
 }
 
-// ------------------------------------------------------------ commodity
+pub fn futures_from_json(payload: &Value) -> Result<Value, String> {
+    Ok(analyze_futures_hedge(&read(payload)?))
+}
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct CommodityExposure {
     pub commodity: String,
+    #[serde(default)]
     pub exposure_type: String,
-    pub volume: f64,
+    pub volume: Money,
+    #[serde(default)]
     pub unit: String,
-    pub current_price: f64,
-    pub budget_price: f64,
-    pub volatility: f64,
+    pub current_price: Money,
+    pub budget_price: Money,
+    /// The swing of a year, as a part of 1.
+    pub volatility: Money,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct CommodityHedgingRequest {
+    #[serde(default)]
     pub company_id: String,
     pub exposures: Vec<CommodityExposure>,
-    pub hedge_ratio: f64,
-    /// Commodity → budget price. Sent as a JSON object by the service.
-    pub budget_rate: BTreeMap<String, f64>,
+    pub hedge_ratio: Money,
+    /// The price in the budget for each commodity. It goes before the one in the exposure.
+    #[serde(default)]
+    pub budget_rate: BTreeMap<String, Money>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct CommodityExposureAnalysis {
-    pub commodity: String,
-    pub exposure_type: String,
-    pub volume: f64,
-    pub unit: String,
-    pub current_price: f64,
-    pub exposure_value: f64,
-    pub budget_price: f64,
-    pub budget_value: f64,
-    pub volatility: f64,
-    pub upside_risk: f64,
-    pub downside_risk: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct CommodityHedgePlan {
-    pub commodity: String,
-    pub hedge_type: String,
-    pub hedge_volume: f64,
-    pub hedge_percentage: f64,
-    pub estimated_cost: f64,
-    pub protection_level: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct BudgetImpact {
-    pub total_exposure: f64,
-    pub budget_value: f64,
-    pub variance: f64,
-    pub variance_pct: f64,
-    pub status: String,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct CommodityHedgingResult {
-    pub company_id: String,
-    pub exposure_analysis: Vec<CommodityExposureAnalysis>,
-    pub hedge_plan: Vec<CommodityHedgePlan>,
-    pub budget_impact: BudgetImpact,
-    pub recommendations: Vec<String>,
-}
-
-/// `/analyze` on the commodity hedging service.
+/// `/analyze` of what a company buys and sells.
 ///
-/// PYTHON QUIRKS, preserved:
-/// - the budget value uses the `budget_rate` entry for that commodity when
-///   one exists and otherwise the exposure's own `budget_price`, so the
-///   two budget fields can disagree within one row;
-/// - upside and downside risk both use the exposure's `budget_price`, not
-///   the rate that priced the budget value;
-/// - the instrument is chosen purely on volatility, futures above 25% and
-///   options at or below;
-/// - the protection level is a price, `current * (1 - volatility)`, and
-///   goes NEGATIVE for a volatility above 100%;
-/// - a zero variance reports "Under Budget".
-pub fn analyze_commodity_hedge(req: &CommodityHedgingRequest) -> CommodityHedgingResult {
-    let mut exposure_analysis = Vec::new();
-    let mut hedge_plan = Vec::new();
-    let mut total_exposure_value = 0.0;
-    let mut total_budget_value = 0.0;
-
-    for exp in &req.exposures {
-        let exposure_value = exp.volume * exp.current_price;
-        let budget_price = req
+/// - above a swing of 25% the plan is futures, and options below;
+/// - a hedge costs 15% of the swing;
+/// - the protection level is the price less its swing, and never below zero.
+///
+/// Until 2026-12-26 the budget came from `budget_rate` and the risk from the price in the exposure, so one line could be
+/// over and under its budget at once.
+pub fn analyze_commodity_hedge(req: &CommodityHedgingRequest) -> Value {
+    let hundred = Money::from_i64(100);
+    let one = Money::from_i64(1);
+    let mut lines = Vec::new();
+    let mut plan = Vec::new();
+    let (mut costs, mut planned) = (Money::zero(), Money::zero());
+    for exposure in &req.exposures {
+        let price = &exposure.current_price;
+        let budget = req
             .budget_rate
-            .get(&exp.commodity)
-            .copied()
-            .unwrap_or(exp.budget_price);
-        let budget_value = exp.volume * budget_price;
-        let price_upside = (exp.current_price - exp.budget_price).max(0.0) * exp.volume;
-        let price_downside = (exp.budget_price - exp.current_price).max(0.0) * exp.volume;
-
-        exposure_analysis.push(CommodityExposureAnalysis {
-            commodity: exp.commodity.clone(),
-            exposure_type: exp.exposure_type.clone(),
-            volume: exp.volume,
-            unit: exp.unit.clone(),
-            current_price: exp.current_price,
-            exposure_value: round_half_even(exposure_value, 2),
-            budget_price: exp.budget_price,
-            budget_value: round_half_even(budget_value, 2),
-            volatility: round_half_even(exp.volatility * 100.0, 2),
-            upside_risk: round_half_even(price_upside, 2),
-            downside_risk: round_half_even(price_downside, 2),
-        });
-
-        let hedged_volume = exp.volume * req.hedge_ratio;
-        let hedge_cost = hedged_volume * exp.current_price * exp.volatility * 0.15;
-        hedge_plan.push(CommodityHedgePlan {
-            commodity: exp.commodity.clone(),
-            hedge_type: if exp.volatility > 0.25 {
-                "Futures".to_string()
-            } else {
-                "Options".to_string()
-            },
-            hedge_volume: round_half_even(hedged_volume, 2),
-            hedge_percentage: round_half_even(req.hedge_ratio * 100.0, 2),
-            estimated_cost: round_half_even(hedge_cost, 2),
-            protection_level: round_half_even(exp.current_price * (1.0 - exp.volatility), 2),
-        });
-
-        total_exposure_value += exposure_value;
-        total_budget_value += budget_value;
+            .get(&exposure.commodity)
+            .unwrap_or(&exposure.budget_price);
+        let value = exposure.volume.times(price);
+        let in_budget = exposure.volume.times(budget);
+        let more = price.minus(budget);
+        lines.push(json!({
+            "commodity": exposure.commodity,
+            "exposure_type": exposure.exposure_type,
+            "volume": exposure.volume,
+            "unit": exposure.unit,
+            "current_price": price,
+            "exposure_value": text(&value, 2),
+            "budget_price": budget,
+            "budget_value": text(&in_budget, 2),
+            "volatility": text(&exposure.volatility.times(&hundred), 2),
+            "upside_risk": text(&more.max_zero().times(&exposure.volume), 2),
+            "downside_risk": text(&more.negate().max_zero().times(&exposure.volume), 2),
+        }));
+        let hedged = exposure.volume.times(&req.hedge_ratio);
+        let cost = hedged
+            .times(price)
+            .times(&exposure.volatility)
+            .times(&hundredths(15));
+        let protected = price.times(&one.minus(&exposure.volatility)).max_zero();
+        plan.push(json!({
+            "commodity": exposure.commodity,
+            "hedge_type": if exposure.volatility > hundredths(25) { "Futures" } else { "Options" },
+            "hedge_volume": text(&hedged, 2),
+            "hedge_percentage": text(&req.hedge_ratio.times(&hundred), 2),
+            "estimated_cost": text(&cost, 2),
+            "protection_level": text(&protected, 2),
+        }));
+        costs = costs.plus(&value);
+        planned = planned.plus(&in_budget);
     }
-
-    let variance = total_exposure_value - total_budget_value;
-    let variance_pct = if total_budget_value != 0.0 {
-        variance / total_budget_value * 100.0
-    } else {
-        0.0
-    };
-
+    let over = costs.minus(&planned);
     let mut recommendations = Vec::new();
-    if variance > total_budget_value * 0.1 {
-        recommendations
-            .push("Commodity costs significantly over budget - increase hedges".to_string());
+    if over > planned.times(&hundredths(10)) {
+        recommendations.push("Commodity costs significantly over budget - increase hedges");
     }
-    if req.hedge_ratio < 0.5 {
-        recommendations.push("Low hedge ratio - consider increasing coverage".to_string());
+    if req.hedge_ratio < hundredths(50) {
+        recommendations.push("Low hedge ratio - consider increasing coverage");
     }
-    if exposure_analysis.iter().any(|e| e.volatility > 30.0) {
-        recommendations.push("High volatility commodities need options-based hedging".to_string());
+    if req
+        .exposures
+        .iter()
+        .any(|exposure| exposure.volatility > hundredths(30))
+    {
+        recommendations.push("High volatility commodities need options-based hedging");
     }
-
-    CommodityHedgingResult {
-        company_id: req.company_id.clone(),
-        budget_impact: BudgetImpact {
-            total_exposure: round_half_even(total_exposure_value, 2),
-            budget_value: round_half_even(total_budget_value, 2),
-            variance: round_half_even(variance, 2),
-            variance_pct: round_half_even(variance_pct, 2),
-            status: if variance > 0.0 {
-                "Over Budget".to_string()
-            } else {
-                "Under Budget".to_string()
-            },
+    let status = if over > Money::zero() {
+        "Over Budget"
+    } else if over.is_zero() {
+        "On Budget"
+    } else {
+        "Under Budget"
+    };
+    json!({
+        "company_id": req.company_id,
+        "exposure_analysis": lines,
+        "hedge_plan": plan,
+        "budget_impact": {
+            "total_exposure": text(&costs, 2),
+            "budget_value": text(&planned, 2),
+            "variance": text(&over, 2),
+            "variance_pct": text_or_null(percent(&over, &planned).as_ref(), 2),
+            "status": status,
         },
-        exposure_analysis,
-        hedge_plan,
-        recommendations,
-    }
+        "recommendations": recommendations,
+    })
 }
 
-// -------------------------------------------------- interest rate risk
+pub fn commodities_from_json(payload: &Value) -> Result<Value, String> {
+    Ok(analyze_commodity_hedge(&read(payload)?))
+}
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct DebtExposure {
+    #[serde(default)]
     pub debt_id: String,
-    pub principal: f64,
-    pub current_rate: f64,
+    pub principal: Money,
+    #[serde(default)]
     pub rate_type: String,
-    pub maturity_years: f64,
-    pub reference_rate: String,
+    pub maturity_years: Money,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct InterestRateHedgingRequest {
+    #[serde(default)]
     pub company_id: String,
     pub exposures: Vec<DebtExposure>,
-    pub total_debt: f64,
-    pub variable_debt: f64,
-    pub rate_shock_scenarios: Vec<f64>,
-    pub yield_curve_slope: f64,
+    pub total_debt: Money,
+    /// The part of it whose interest moves with the market.
+    pub variable_debt: Money,
+    /// Changes of the rate to look at, as parts of 1: 0.01 is one percent more.
+    pub rate_shock_scenarios: Vec<Money>,
+    pub yield_curve_slope: Money,
+    /// What the company earns in a year before interest, tax and write-offs. Without it nobody can say how much of it a
+    /// change takes.
+    #[serde(default)]
+    pub ebitda: Option<Money>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct ExposureSummary {
-    pub total_debt: f64,
-    pub variable_debt: f64,
-    pub fixed_debt: f64,
-    pub variable_debt_pct: f64,
-    pub fixed_debt_pct: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct SensitivityRow {
-    pub rate_shock_bp: f64,
-    pub additional_annual_cost: f64,
-    pub monthly_impact: f64,
-    pub ebitda_impact_pct: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct HedgeAction {
-    pub action: String,
-    pub amount: f64,
-    pub instrument: String,
-    pub target_rate: f64,
-    pub tenor: String,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct InterestRateHedgingResult {
-    pub company_id: String,
-    pub exposure_summary: ExposureSummary,
-    pub sensitivity_analysis: Vec<SensitivityRow>,
-    pub hedge_recommendations: Vec<HedgeAction>,
-    pub recommendations: Vec<String>,
-}
-
-/// `/analyze` on the interest rate hedging service.
+/// `/analyze` of the interest on the debt.
 ///
-/// PYTHON QUIRKS, preserved:
-/// - the sensitivity baseline is a hard-coded 5% on the variable debt, not
-///   the loans' own rates, so every shock scenario is measured against a
-///   rate nobody holds;
-/// - the EBITDA impact divides by TOTAL debt rather than EBITDA, so it is
-///   a percentage of the debt book and explodes as total debt shrinks;
-/// - the fixed rate offered on a swap is 5% plus TWICE the curve slope,
-///   twice the adjustment used for the bond in the maturity action;
-/// - the fixed-debt percentage is derived as the complement of the variable
-///   percentage, so it silently absorbs any debt that is neither;
-/// - the weighted average maturity is principal-weighted and ignores the
-///   rate type entirely.
-pub fn analyze_interest_rate_hedge(req: &InterestRateHedgingRequest) -> InterestRateHedgingResult {
-    let variable_debt_pct = if req.total_debt != 0.0 {
-        req.variable_debt / req.total_debt
-    } else {
-        0.0
+/// - a change of the rate costs that much of the variable debt in a year;
+/// - above 60% of variable debt there is advice to fix 30% of it, at 5% plus twice the slope of the curve;
+/// - when the debt ends within two years on average there is advice to make 20% of it longer, at 5% plus the slope. A debt
+///   counts for its size.
+///
+/// Until 2026-12-26 `ebitda_impact_pct` was the part of the debt, not of the earnings.
+pub fn analyze_interest_rate_hedge(req: &InterestRateHedgingRequest) -> Value {
+    let variable = ratio(&req.variable_debt, &req.total_debt).unwrap_or_else(Money::zero);
+    let one = Money::from_i64(1);
+    let hundred = Money::from_i64(100);
+    let five = hundredths(5);
+    let shocks: Vec<Value> = req
+        .rate_shock_scenarios
+        .iter()
+        .map(|shock| {
+            let more = req.variable_debt.times(shock);
+            let of_earnings = req
+                .ebitda
+                .as_ref()
+                .and_then(|earned| percent(&more, earned));
+            json!({
+                "rate_shock_bp": text(&shock.times(&Money::from_i64(10_000)), 0),
+                "additional_annual_cost": text(&more, 2),
+                "monthly_impact": text(&more.over(&Money::from_i64(12)), 2),
+                "ebitda_impact_pct": text_or_null(of_earnings.as_ref(), 2),
+            })
+        })
+        .collect();
+
+    let principal = Money::sum(req.exposures.iter().map(|debt| &debt.principal));
+    let years = req.exposures.iter().fold(Money::zero(), |sum, debt| {
+        sum.plus(&debt.principal.times(&debt.maturity_years))
+    });
+    // without a debt there is nothing that ends too soon
+    let ends = ratio(&years, &principal);
+    let within = |half_years: i64| {
+        let limit = hundredths(50 * half_years);
+        ends.as_ref().is_some_and(|ends| *ends < limit)
     };
 
-    let mut sensitivity_analysis = Vec::new();
-    for shock in &req.rate_shock_scenarios {
-        let current_interest = req.variable_debt * 0.05;
-        let shocked_interest = req.variable_debt * (0.05 + shock);
-        let additional_cost = shocked_interest - current_interest;
-
-        sensitivity_analysis.push(SensitivityRow {
-            rate_shock_bp: round_half_even(shock * 10_000.0, 0),
-            additional_annual_cost: round_half_even(additional_cost, 2),
-            monthly_impact: round_half_even(additional_cost / 12.0, 2),
-            ebitda_impact_pct: round_half_even(
-                if req.total_debt != 0.0 {
-                    additional_cost / req.total_debt * 100.0
-                } else {
-                    0.0
-                },
-                2,
-            ),
-        });
+    let mut actions = Vec::new();
+    if variable > hundredths(60) {
+        actions.push(json!({
+            "action": "FIX",
+            "amount": text(&req.variable_debt.times(&hundredths(30)), 2),
+            "instrument": "Interest Rate Swap",
+            "target_rate": text(&five.plus(&req.yield_curve_slope.times(&Money::from_i64(2))), 4),
+            "tenor": "3 years",
+        }));
     }
-
-    let principal_total: f64 = req.exposures.iter().map(|e| e.principal).sum();
-    let weighted_avg_maturity = if req.exposures.is_empty() || principal_total == 0.0 {
-        0.0
-    } else {
-        req.exposures
-            .iter()
-            .map(|e| e.principal * e.maturity_years)
-            .sum::<f64>()
-            / principal_total
-    };
-
-    let mut hedge_recommendations = Vec::new();
-    if variable_debt_pct > 0.6 {
-        hedge_recommendations.push(HedgeAction {
-            action: "FIX".to_string(),
-            amount: round_half_even(req.variable_debt * 0.3, 2),
-            instrument: "Interest Rate Swap".to_string(),
-            target_rate: round_half_even(0.05 + req.yield_curve_slope * 2.0, 4),
-            tenor: "3 years".to_string(),
-        });
+    if within(4) {
+        actions.push(json!({
+            "action": "EXTEND",
+            "amount": text(&req.total_debt.times(&hundredths(20)), 2),
+            "instrument": "Fixed Rate Bond",
+            "target_rate": text(&five.plus(&req.yield_curve_slope), 4),
+            "tenor": "5 years",
+        }));
     }
-    if weighted_avg_maturity < 2.0 {
-        hedge_recommendations.push(HedgeAction {
-            action: "EXTEND".to_string(),
-            amount: round_half_even(req.total_debt * 0.2, 2),
-            instrument: "Fixed Rate Bond".to_string(),
-            target_rate: round_half_even(0.05 + req.yield_curve_slope, 4),
-            tenor: "5 years".to_string(),
-        });
-    }
-
     let mut recommendations = Vec::new();
-    if variable_debt_pct > 0.7 {
-        recommendations
-            .push("High variable rate exposure - consider swapping to fixed".to_string());
+    if variable > hundredths(70) {
+        recommendations.push("High variable rate exposure - consider swapping to fixed");
     }
-    if weighted_avg_maturity < 1.5 {
-        recommendations.push("Short debt maturity - extend to reduce refinancing risk".to_string());
+    if within(3) {
+        recommendations.push("Short debt maturity - extend to reduce refinancing risk");
     }
-
-    InterestRateHedgingResult {
-        company_id: req.company_id.clone(),
-        exposure_summary: ExposureSummary {
-            total_debt: req.total_debt,
-            variable_debt: req.variable_debt,
-            fixed_debt: req.total_debt - req.variable_debt,
-            variable_debt_pct: round_half_even(variable_debt_pct * 100.0, 2),
-            fixed_debt_pct: round_half_even((1.0 - variable_debt_pct) * 100.0, 2),
+    json!({
+        "company_id": req.company_id,
+        "exposure_summary": {
+            "total_debt": text(&req.total_debt, 2),
+            "variable_debt": text(&req.variable_debt, 2),
+            "fixed_debt": text(&req.total_debt.minus(&req.variable_debt), 2),
+            "variable_debt_pct": text(&variable.times(&hundred), 2),
+            "fixed_debt_pct": text(&one.minus(&variable).times(&hundred), 2),
         },
-        sensitivity_analysis,
-        hedge_recommendations,
-        recommendations,
-    }
+        "sensitivity_analysis": shocks,
+        "hedge_recommendations": actions,
+        "recommendations": recommendations,
+    })
+}
+
+pub fn interest_from_json(payload: &Value) -> Result<Value, String> {
+    Ok(analyze_interest_rate_hedge(&read(payload)?))
 }

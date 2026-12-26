@@ -1,5 +1,15 @@
 # Treasury numerical facade
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The parts of this crate and the small helpers they share. Every part works in exact decimals. Amounts are answered as text with two decimals and
+ratios as text with four, unless a page says otherwise. A figure that cannot be worked out is null, and one that cannot be read is refused.
+
+Names are used through their own file, such as `treasury_fx::cash`. The crate no longer repeats them at the top. Every calculator has an address under
+`/calc/`; its name is in the page of its file.
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/lib.rs). Git blob `2fb690a8709349a85b7c183dec631719e8a5a68e`.
 
 **Observed at the pin.** Exports analytics, cash, FX, liquidity and derivative model modules under stable public paths.

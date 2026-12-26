@@ -88,7 +88,16 @@ Settled from the designs' own text:
   months together, and no longer that of one month. Same date, tested.
 - **Fixed:** market risk (`calculations/market_risk`). The daily loss of an option used the wrong point of the curve, and the wrong sign for a put. The
   range around a default rate was always that of 95% or 99%, whatever was asked. A risk indicator without a value was green, and an unreadable loss
-  counted as 0. Corrected on 2026-12-26, tested. `treasury_fx/src/options.rs` still has the first fault, until that crate is converted.
+  counted as 0. Corrected on 2026-12-26, tested. `treasury_fx/src/options.rs` had the first fault too, and uses the same calculator now.
+- **Fixed:** treasury and currencies (`calculations/treasury_fx`). Many answers were invented or the wrong way round. A discount was taken when it was bad and
+  left when it was good. The bank balance of a reconciliation was the book balance plus 500. Foreign stock and buildings were translated at the wrong rate.
+  A swap that pays the fixed rate was valued as one that receives it. Rent was left out of the cash forecast. Every company had the same liquidity gap, a
+  yield of 5% and a compliance rate of 0.95. The date of an exchange rate was not looked at. Each page has its own list. Corrected on 2026-12-26, tested.
+- **Changed for outside callers:** these addresses need more figures now, and answer null or refuse without them. `treasury-analytics`:
+  `investment_income`. `interest-rate-hedging-analyze`: `ebitda`. `cross-currency-swap-value`: the rate of each pair. `payment-optimization` can take
+  `cost_of_money`. Twelve calculators that had no address have one, such as `cash-optimization`; each page names it.
+- **Open, for the owner:** fixed figures in `treasury_fx`: a hedge costs 10% of the swing, or 15% for goods; new debt costs 5% plus the slope; money costs 20%
+  unless sent; the funding ratio of a bank takes 95% of its debts and half of its assets.
 - **Fixed:** four rules in market risk. Operational capital is no longer multiplied by 12.5; that figure is answered as risk-weighted assets. Value at
   risk uses the correlation that is sent. CET1 needs its own figure, `cet1_capital`. The return on a loan needs its `margin`, and is null without it.
   Corrected on 2026-12-26 as the owner decided, tested.
@@ -99,7 +108,7 @@ Settled from the designs' own text:
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
-  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax` and `market_risk`; these answer amounts as text. The
+  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk` and `treasury_fx`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.

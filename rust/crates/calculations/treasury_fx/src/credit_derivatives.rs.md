@@ -1,5 +1,18 @@
 # Credit derivative approximation
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What insurance against somebody not paying is worth. Address `credit-derivatives-analyze`. Each position needs the spread of today.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A position is worth the agreed spread less the one of today, for as long as nobody fails | `a_position_is_worth_the_spread_it_is_ahead_of_the_market` |
+| Insurance that was bought is worth the opposite | `insurance_that_was_bought_is_worth_the_opposite` |
+| Without a rate and a chance of failing, every year counts in full | `without_a_rate_or_a_chance_of_failing_every_year_counts_in_full` |
+| A name without a spread of today is refused | `a_name_without_a_market_spread_is_refused` |
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/credit_derivatives.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/credit_derivatives.rs). Git blob `9440d2e1c9f60cfaeb558917ec4bf6386c5a42ef`.
 
 **Observed at the pin.** analyze_credit_derivatives discounts maturity and models expected loss with fixed .01; CDS premium less protection, spread bps.

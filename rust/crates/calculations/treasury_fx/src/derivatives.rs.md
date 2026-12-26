@@ -1,5 +1,19 @@
 # Swap valuation models
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What swaps are worth. Addresses `cross-currency-swap-value` and `swap-value`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A swap in two currencies: the second is divided by the rate, and a part of a year has interest | `a_swap_in_two_currencies_is_worth_what_comes_in_less_what_goes_out` |
+| What is held is signed; worths in different currencies are not added up | `what_is_held_in_each_currency_is_signed` |
+| A pair without a rate, and a swap over more than a hundred years, are refused | `a_pair_without_a_rate_is_refused` |
+| A swap that pays the fixed rate is worth the opposite of one that receives it. Monthly payments count | `a_swap_is_worth_the_difference_for_the_side_the_company_is_on` |
+| Other words are refused | `a_swap_with_an_unknown_word_is_refused` |
+
 Pinned source: [rust/crates/calculations/treasury_fx/src/derivatives.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/treasury_fx/src/derivatives.rs). Git blob `c58c06fa7b9a1c1e14b57e3e2d351e192ba3a983`.
 
 **Observed at the pin.** value_cross_currency_swaps discounts two notionals using OIS or leg rate fallback, translates leg2; value_swaps fixed PV less floating using frequency periods.

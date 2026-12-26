@@ -1,350 +1,221 @@
-//! Treasury cash management: investment optimisation, bank reconciliation
-//! and liquidity ratios.
-//!
-//! Amounts here are [`Money`] rather than `f64` on purpose. These are the
-//! figures a treasury desk actually keys in, and a group balance can run to
-//! dozens of digits in a hyperinflating currency; a decimal keeps every
-//! unit of it. The `f64`-based modules elsewhere exist for parity with
-//! Python services that already computed in float.
-use serde::{Deserialize, Serialize};
+//! Cash management: where to put cash that is not needed, a bank reconciliation, and how well the bills are covered.
 
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::dates::date_after;
 use vimbai_common::Money;
 
-// ------------------------------------------------------------ optimisation
+use crate::{hundredths, ratio, read, text, text_or_null};
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct InvestmentOption {
     pub name: String,
-    /// The source treats this as a CAP on the allocation, not a floor. `None`
-    /// means the key was absent, which the source defaults to 10,000; an
-    /// explicit zero caps the allocation at nothing.
+    /// The least that can be put in. Zero when it was not sent.
     #[serde(default)]
-    pub min_investment: Option<Money>,
+    pub min_investment: Money,
+    /// The yield of a year as a part of 1.
     pub yield_rate: Money,
     pub maturity_days: i64,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct CashOptimizationRequest {
+    #[serde(default)]
     pub company_id: String,
-    /// Supplied by the caller. The source hard-coded a 750,000 cash balance
-    /// because it had no input for it; here the real figure is used.
     pub current_cash: Money,
     pub target_cash_balance: Money,
+    #[serde(default)]
     pub investment_options: Vec<InvestmentOption>,
-    pub risk_tolerance: String,
+    /// The day the money is put in, `YYYY-MM-DD`.
+    pub as_of: String,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct RecommendedInvestment {
-    pub instrument: String,
-    pub amount: Money,
-    pub yield_rate: Money,
-    pub maturity_days: i64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct MaturityEntry {
-    pub date: String,
-    pub amount: Money,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct CashOptimizationResult {
-    pub company_id: String,
-    pub current_cash: Money,
-    pub target_cash: Money,
-    pub excess_cash: Money,
-    pub recommended_investments: Vec<RecommendedInvestment>,
-    /// A flat 4.5% for the whole plan regardless of the instruments chosen.
-    pub expected_yield: Money,
-    pub maturity_schedule: Vec<MaturityEntry>,
-}
-
-/// `/cash-optimization` on the treasury cash service.
+/// What to do with the cash above the target.
 ///
-/// PYTHON QUIRKS, preserved:
-/// - `min_investment` is applied as `min(excess * 0.3, min_investment)`, so a
-///   HIGHER stated minimum produces a SMALLER investment and an instrument
-///   with no minimum takes 30% of the excess;
-/// - every instrument is offered the same 30% slice rather than sharing one
-///   pot, so the recommendations can together exceed the excess cash;
-/// - `expected_yield` is a fixed 4.5% and ignores the instruments' own
-///   quoted yields entirely;
-/// - `risk_tolerance` is accepted and never consulted.
+/// The best yield goes first. One instrument never gets more than 30% of what is spare, nor more than what is left, and it
+/// is passed over when that is less than its minimum. The expected yield is that of the plan, each part counting for its
+/// size.
 ///
-/// The maturity schedule needs a calendar date, so the caller passes the
-/// as-of date instead of the source reading the clock.
-pub fn optimize_cash_flow(req: &CashOptimizationRequest, as_of: &str) -> CashOptimizationResult {
-    let excess = req.current_cash.minus(&req.target_cash_balance);
-    let excess_cash = if excess.is_negative() {
-        Money::zero()
-    } else {
-        excess
-    };
-    let share = excess_cash.percentage(&Money::parse("0.3").expect("constant"), 2);
+/// Until 2026-12-26 the minimum was used as a maximum, the parts together could be more than there was, and the expected
+/// yield was always 4.5%. `risk_tolerance` is accepted and not used, as before.
+pub fn optimize_cash_flow(req: &CashOptimizationRequest) -> Result<Value, String> {
+    let spare = req.current_cash.minus(&req.target_cash_balance).max_zero();
+    let most = spare.percentage(&hundredths(30), 2);
+    let mut options: Vec<_> = req.investment_options.iter().collect();
+    options.sort_by(|a, b| b.yield_rate.cmp(&a.yield_rate));
 
-    let mut recommended_investments = Vec::new();
-    for opt in &req.investment_options {
-        let cap = opt
-            .min_investment
-            .clone()
-            .unwrap_or_else(|| Money::parse("10000").expect("constant"));
-        let allocation = if share < cap { share.clone() } else { cap };
-        if allocation.is_zero() {
+    let mut left = spare.clone();
+    let mut earned = Money::zero();
+    let mut chosen = Vec::new();
+    let mut schedule = Vec::new();
+    for option in options {
+        let amount = if most < left { &most } else { &left }.clone();
+        if amount.is_zero() || amount < option.min_investment {
             continue;
         }
-        recommended_investments.push(RecommendedInvestment {
-            instrument: if opt.name.is_empty() {
-                "T-Bill".to_string()
-            } else {
-                opt.name.clone()
-            },
-            amount: allocation.round(2),
-            yield_rate: opt.yield_rate.clone(),
-            maturity_days: opt.maturity_days,
-        });
+        let ends = date_after(&req.as_of, option.maturity_days)
+            .ok_or_else(|| format!("as_of: {} is not a date", req.as_of))?;
+        left = left.minus(&amount);
+        earned = earned.plus(&amount.times(&option.yield_rate));
+        schedule.push(json!({ "date": ends, "amount": text(&amount, 2) }));
+        chosen.push(json!({
+            "instrument": option.name,
+            "amount": text(&amount, 2),
+            "yield_rate": option.yield_rate,
+            "maturity_days": option.maturity_days,
+        }));
     }
-
-    let maturity_schedule = recommended_investments
-        .iter()
-        .map(|inv| MaturityEntry {
-            date: add_days(as_of, inv.maturity_days),
-            amount: inv.amount.clone(),
-        })
-        .collect();
-
-    CashOptimizationResult {
-        company_id: req.company_id.clone(),
-        current_cash: req.current_cash.round(2),
-        target_cash: req.target_cash_balance.round(2),
-        excess_cash: excess_cash.round(2),
-        recommended_investments,
-        expected_yield: Money::parse("0.045").expect("constant"),
-        maturity_schedule,
-    }
+    Ok(json!({
+        "company_id": req.company_id,
+        "current_cash": text(&req.current_cash, 2),
+        "target_cash": text(&req.target_cash_balance, 2),
+        "excess_cash": text(&spare, 2),
+        "not_invested": text(&left, 2),
+        "recommended_investments": chosen,
+        "expected_yield": text_or_null(ratio(&earned, &spare.minus(&left)).as_ref(), 4),
+        "maturity_schedule": schedule,
+    }))
 }
 
-// ---------------------------------------------------------- reconciliation
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct BankReconciliationRequest {
-    pub company_id: String,
-    pub bank_account_id: String,
-    pub statement_date: String,
-    pub book_balance: Money,
+pub fn optimize_from_json(payload: &Value) -> Result<Value, String> {
+    optimize_cash_flow(&read(payload)?)
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct OutstandingItem {
     pub reference: String,
     pub amount: Money,
+    #[serde(default)]
     pub date: String,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct ReconciliationDifference {
+/// Something the bank did that the books do not have yet: interest is above zero, a charge below.
+#[derive(Debug, Clone, Deserialize)]
+pub struct BookAdjustment {
     pub description: String,
     pub amount: Money,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct BankReconciliationResult {
+#[derive(Debug, Clone, Deserialize)]
+pub struct BankReconciliationRequest {
+    #[serde(default)]
     pub company_id: String,
+    #[serde(default)]
     pub bank_account_id: String,
+    #[serde(default)]
+    pub statement_date: String,
     pub book_balance: Money,
+    /// The balance on the statement.
     pub bank_balance: Money,
-    pub adjusted_book_balance: Money,
-    pub adjusted_bank_balance: Money,
-    pub differences: Vec<ReconciliationDifference>,
+    /// Paid in the books, not yet by the bank.
+    #[serde(default)]
     pub outstanding_checks: Vec<OutstandingItem>,
+    /// Received in the books, not yet at the bank.
+    #[serde(default)]
     pub deposits_in_transit: Vec<OutstandingItem>,
-    pub reconciliation_status: String,
+    #[serde(default)]
+    pub book_adjustments: Vec<BookAdjustment>,
 }
 
-/// `/bank-reconciliation` on the treasury cash service.
+/// The books and the bank, each corrected for what the other already knows. They agree when nothing at all is left between
+/// them.
 ///
-/// PYTHON QUIRKS, preserved:
-/// - the outstanding checks and the deposit in transit are FIXED CONSTANTS,
-///   identical for every company and account, and the transactions actually
-///   posted on the request are discarded;
-/// - the bank balance is the book balance plus a flat 500, so it is derived
-///   from the ledger rather than from any statement;
-/// - the adjusted BANK balance is also built from the BOOK balance plus the
-///   deposits, so the two adjustments share a single starting figure and the
-///   reconciliation can never detect a genuine bank-side error;
-/// - the status tolerance is an absolute one unit, with no materiality
-///   scale relative to the balance.
-pub fn reconcile_bank(req: &BankReconciliationRequest) -> BankReconciliationResult {
-    let checks = vec![
-        OutstandingItem {
-            reference: "1001".to_string(),
-            amount: Money::parse("5000").expect("constant"),
-            date: "2024-01-15".to_string(),
-        },
-        OutstandingItem {
-            reference: "1002".to_string(),
-            amount: Money::parse("3500").expect("constant"),
-            date: "2024-01-18".to_string(),
-        },
-    ];
-    let deposits = vec![OutstandingItem {
-        reference: "D001".to_string(),
-        amount: Money::parse("12000").expect("constant"),
-        date: "2024-01-28".to_string(),
-    }];
-
-    let total_checks = Money::sum(checks.iter().map(|c| &c.amount));
-    let total_deposits = Money::sum(deposits.iter().map(|d| &d.amount));
-
-    let bank_balance = req
-        .book_balance
-        .plus(&Money::parse("500").expect("constant"));
-    let adjusted_book = req.book_balance.minus(&total_checks);
-    let adjusted_bank = req.book_balance.plus(&total_deposits);
-    let gap = adjusted_book.minus(&adjusted_bank).abs();
-
-    BankReconciliationResult {
-        company_id: req.company_id.clone(),
-        bank_account_id: req.bank_account_id.clone(),
-        book_balance: req.book_balance.round(2),
-        bank_balance: bank_balance.round(2),
-        adjusted_book_balance: adjusted_book.round(2),
-        adjusted_bank_balance: adjusted_bank.round(2),
-        differences: Vec::new(),
-        outstanding_checks: checks,
-        deposits_in_transit: deposits,
-        reconciliation_status: if gap < Money::from_i64(1) {
-            "balanced".to_string()
-        } else {
-            "review_needed".to_string()
-        },
-    }
+/// Until 2026-12-26 the statement was not asked for: the bank balance was the book balance plus 500, and every company had
+/// the same two cheques and one deposit.
+pub fn reconcile_bank(req: &BankReconciliationRequest) -> Value {
+    let list = |items: &[OutstandingItem]| -> Vec<Value> {
+        let line = |item: &OutstandingItem| json!({ "reference": item.reference, "amount": text(&item.amount, 2), "date": item.date });
+        items.iter().map(line).collect()
+    };
+    let checks = Money::sum(req.outstanding_checks.iter().map(|item| &item.amount));
+    let deposits = Money::sum(req.deposits_in_transit.iter().map(|item| &item.amount));
+    let adjustments = Money::sum(req.book_adjustments.iter().map(|item| &item.amount));
+    let books = req.book_balance.plus(&adjustments);
+    let bank = req.bank_balance.minus(&checks).plus(&deposits);
+    let difference = bank.minus(&books);
+    let differences: Vec<Value> = req
+        .book_adjustments
+        .iter()
+        .map(|item| json!({ "description": item.description, "amount": text(&item.amount, 2) }))
+        .collect();
+    json!({
+        "company_id": req.company_id,
+        "bank_account_id": req.bank_account_id,
+        "statement_date": req.statement_date,
+        "book_balance": text(&req.book_balance, 2),
+        "bank_balance": text(&req.bank_balance, 2),
+        "adjusted_book_balance": text(&books, 2),
+        "adjusted_bank_balance": text(&bank, 2),
+        "unexplained_difference": text(&difference, 2),
+        "differences": differences,
+        "outstanding_checks": list(&req.outstanding_checks),
+        "deposits_in_transit": list(&req.deposits_in_transit),
+        "reconciliation_status": if difference.is_zero() { "balanced" } else { "review_needed" },
+    })
 }
 
-// -------------------------------------------------------------- ratios
+pub fn reconcile_from_json(payload: &Value) -> Result<Value, String> {
+    Ok(reconcile_bank(&read(payload)?))
+}
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct LiquidityRatioRequest {
+    #[serde(default)]
     pub company_id: String,
     pub current_assets: Money,
     pub current_liabilities: Money,
+    #[serde(default)]
     pub inventory: Money,
+    #[serde(default)]
     pub cash_and_equivalents: Money,
+    #[serde(default)]
     pub marketable_securities: Money,
+    /// What the company spends in a day. Without it nobody can say how many days the cash lasts.
+    #[serde(default)]
+    pub daily_expenses: Option<Money>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct LiquidityRatioResult {
-    pub company_id: String,
-    pub current_ratio: Money,
-    pub quick_ratio: Money,
-    pub cash_ratio: Money,
-    pub defensive_interval: Money,
-    pub liquidity_index: Money,
-    pub assessment: String,
-}
-
-/// `/liquidity-ratios` on the treasury cash service.
+/// How many times the bills that are due soon are covered.
 ///
-/// PYTHON QUIRKS, preserved:
-/// - the defensive interval divides by a hard-coded 50,000 daily burn, so it
-///   is a ratio of the balance to a constant rather than to real spending;
-/// - the liquidity index blends the current, quick and cash ratios with
-///   0.3/0.4/0.3 weights, which means it adds ratios that share a
-///   denominator and is not itself a ratio;
-/// - the assessment looks only at the current ratio, so a company can be
-///   rated strong while its quick and cash ratios are collapsing;
-/// - a zero denominator yields zero rather than an error or infinity.
-pub fn calculate_liquidity_ratios(req: &LiquidityRatioRequest) -> LiquidityRatioResult {
-    let current_ratio = req
-        .current_assets
-        .ratio_pct(&req.current_liabilities, 4)
-        .over(&Money::from_i64(100));
-    // inventory above current assets gives a NEGATIVE quick ratio, as in the
-    // source, which never floors the numerator
-    let quick_numerator = req.current_assets.minus(&req.inventory);
-    let quick_ratio = quick_numerator
-        .ratio_pct(&req.current_liabilities, 4)
-        .over(&Money::from_i64(100));
-    let cash_numerator = req.cash_and_equivalents.plus(&req.marketable_securities);
-    let cash_ratio = cash_numerator
-        .ratio_pct(&req.current_liabilities, 4)
-        .over(&Money::from_i64(100));
-
-    let daily_burn = Money::parse("50000").expect("constant");
-    let defensive_interval = if daily_burn.is_zero() {
-        Money::zero()
-    } else {
-        cash_numerator.over(&daily_burn)
-    };
-
-    let liquidity_index = current_ratio
-        .times(&Money::parse("0.3").expect("constant"))
-        .plus(&quick_ratio.times(&Money::parse("0.4").expect("constant")))
-        .plus(&cash_ratio.times(&Money::parse("0.3").expect("constant")));
-
-    let assessment = if current_ratio > Money::from_i64(2) {
-        "strong"
-    } else if current_ratio > Money::parse("1.5").expect("constant") {
-        "adequate"
-    } else {
-        "weak"
-    };
-
-    LiquidityRatioResult {
-        company_id: req.company_id.clone(),
-        current_ratio: current_ratio.round(4),
-        quick_ratio: quick_ratio.round(4),
-        cash_ratio: cash_ratio.round(4),
-        defensive_interval: defensive_interval.round(2),
-        liquidity_index: liquidity_index.round(4),
-        assessment: assessment.to_string(),
-    }
+/// A company with nothing due soon has no such ratio, and is answered null. The index is 30% of the current ratio, 40% of
+/// the quick and 30% of the cash ratio; the word goes by the current ratio alone: strong above 2, adequate above 1.5.
+///
+/// Until 2026-12-26 every company was taken to spend 50,000 a day.
+pub fn calculate_liquidity_ratios(req: &LiquidityRatioRequest) -> Value {
+    let covered = |by: &Money| ratio(by, &req.current_liabilities);
+    let ready = req.cash_and_equivalents.plus(&req.marketable_securities);
+    let current = covered(&req.current_assets);
+    let quick = covered(&req.current_assets.minus(&req.inventory));
+    let cash = covered(&ready);
+    let index = [(&current, 30), (&quick, 40), (&cash, 30)]
+        .into_iter()
+        .try_fold(Money::zero(), |sum, (part, weight)| {
+            Some(sum.plus(&part.as_ref()?.times(&hundredths(weight))))
+        });
+    let days = req
+        .daily_expenses
+        .as_ref()
+        .and_then(|spent| ratio(&ready, spent));
+    let word = current.as_ref().map(|current| {
+        if *current > Money::from_i64(2) {
+            "strong"
+        } else if *current > hundredths(150) {
+            "adequate"
+        } else {
+            "weak"
+        }
+    });
+    json!({
+        "company_id": req.company_id,
+        "current_ratio": text_or_null(current.as_ref(), 4),
+        "quick_ratio": text_or_null(quick.as_ref(), 4),
+        "cash_ratio": text_or_null(cash.as_ref(), 4),
+        "defensive_interval": text_or_null(days.as_ref(), 2),
+        "liquidity_index": text_or_null(index.as_ref(), 4),
+        "assessment": word,
+    })
 }
 
-// ------------------------------------------------------------- calendar
-
-/// Add days to a `YYYY-MM-DD` date, returning the input unchanged when it
-/// cannot be parsed. Uses the civil-from-days algorithm so the workspace
-/// needs no date library.
-pub fn add_days(iso: &str, days: i64) -> String {
-    let parts: Vec<&str> = iso.split('-').collect();
-    if parts.len() != 3 {
-        return iso.to_string();
-    }
-    let (y, m, d) = match (
-        parts[0].parse::<i64>(),
-        parts[1].parse::<u32>(),
-        parts[2].parse::<u32>(),
-    ) {
-        (Ok(y), Ok(m), Ok(d)) if (1..=12).contains(&m) && (1..=31).contains(&d) => (y, m, d),
-        _ => return iso.to_string(),
-    };
-    let serial = days_from_civil(y, m, d) + days;
-    let (ny, nm, nd) = civil_from_days(serial);
-    format!("{ny:04}-{nm:02}-{nd:02}")
-}
-
-fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
-    let y = if m <= 2 { y - 1 } else { y };
-    let era = if y >= 0 { y } else { y - 399 } / 400;
-    let yoe = y - era * 400;
-    let mp = ((m + 9) % 12) as i64;
-    let doy = (153 * mp + 2) / 5 + d as i64 - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    era * 146_097 + doe - 719_468
-}
-
-fn civil_from_days(z: i64) -> (i64, u32, u32) {
-    let z = z + 719_468;
-    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
-    let y = yoe + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
-    (if m <= 2 { y + 1 } else { y }, m, d)
+pub fn ratios_from_json(payload: &Value) -> Result<Value, String> {
+    Ok(calculate_liquidity_ratios(&read(payload)?))
 }

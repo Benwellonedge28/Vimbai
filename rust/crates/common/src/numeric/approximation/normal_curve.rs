@@ -1,11 +1,12 @@
 //! The bell curve: how likely a chance result is to stay below a value, and how high the curve is there.
 
-use bigdecimal::num_bigint::Sign;
+use bigdecimal::num_bigint::{BigInt, Sign};
 
 use super::{exponential, Enclosure, Method};
 use crate::errors::{CommonError, ValidationError};
 use crate::numeric::decimal::{compare_decimal, multiply_decimal, parse_decimal, Decimal};
 use crate::numeric::fractions::Rational;
+use crate::numeric::integer::{checked_divide, checked_multiply, power_of_ten};
 use crate::numeric::precision::{PrecisionContext, Scale};
 use crate::numeric::rounding::RoundingMode;
 use crate::validation::WorkBudget;
@@ -48,31 +49,41 @@ pub fn normal_below(
             .unwrap_or(std::num::NonZeroU32::MIN),
         rounding: RoundingMode::HalfEven,
     };
-    let square = Enclosure::exact(square);
-    let enough = unit(places + 5);
-    let mut term = Enclosure::exact(x.clone());
-    let mut sum = term.clone();
+    // counted in whole units of the last place but twelve, the lower end cut off and the upper one raised
+    let (x_units, square) = (
+        Rational::from_decimal(x, budget)?,
+        Rational::from_decimal(&square, budget)?,
+    );
+    let finest = places + 12;
+    let one = power_of_ten(u64::from(finest), budget)?;
+    let enough = power_of_ten(7, budget)?;
+    let first = checked_multiply(x_units.numerator(), &one, budget)?;
+    let mut low = checked_divide(&first, x_units.denominator(), budget)?.0;
+    let mut high: BigInt = &low + 1;
+    let (mut sum_low, mut sum_high) = (low.clone(), high.clone());
     let mut number = 1_i64;
     loop {
         number += 2;
-        let raised = term.times(&square, budget)?;
-        term = part(&raised, number, &context, budget)?;
-        sum = part(&sum.plus(&term, budget)?, 1, &context, budget)?;
+        let by = checked_multiply(square.denominator(), &number.into(), budget)?;
+        let raised = checked_multiply(&low, square.numerator(), budget)?;
+        low = checked_divide(&raised, &by, budget)?.0;
+        let raised = checked_multiply(&high, square.numerator(), budget)?;
+        high = checked_divide(&raised, &by, budget)?.0 + 1;
+        sum_low += &low;
+        sum_high += &high;
         // once each term is at most half of the one before, everything after the last is no more than the last
-        let halving = Decimal::from_integer(number / 2);
-        if compare_decimal(square.upper(), &halving, budget)?.is_le()
-            && compare_decimal(term.upper(), &enough, budget)?.is_le()
-        {
+        let halving = checked_multiply(square.denominator(), &(number / 2).into(), budget)?;
+        if *square.numerator() <= halving && high <= enough {
             break;
         }
     }
-    let rest = Enclosure::new(
-        Decimal::from_integer(0),
-        term.upper().clone(),
+    let scale = Scale::new(i32::from(finest));
+    let sum = Enclosure::new(
+        Decimal::from_parts(sum_low, scale),
+        Decimal::from_parts(sum_high + high, scale),
         Method::NormalSeries1,
         budget,
     )?;
-    let sum = sum.plus(&rest, budget)?;
     // the sum can be as large as the curve is low, so the curve needs that many places more
     let above_half = normal_height(x, 3 * places + 12, budget)?.times(&sum, budget)?;
     let answer = part(&above_half, 1, &context, budget)?.plus(&Enclosure::exact(half), budget)?;
@@ -152,19 +163,19 @@ mod tests {
         for (x, below) in [
             (
                 "0.35",
-                "0.636830651175619071223259952427735517623557227102170399356820",
+                "0.63683065117561907122325995242773551762355722710217039935681998760510751128",
             ),
             (
                 "1",
-                "0.841344746068542948585232545632037922477912966726604390987394",
+                "0.84134474606854294858523254563203792247791296672660439098739445024299144198",
             ),
             (
                 "-2.5",
-                "0.006209665325776135166978104574192221127897746923092768268563",
+                "0.00620966532577613516697810457419222112789774692309276826856285470333023640",
             ),
             (
                 "6",
-                "0.999999999013412354962301859299135867601957981330208750020971",
+                "0.99999999901341235496230185929913586760195798133020875002097127752298478382",
             ),
         ] {
             for places in [4, 20, 50] {
