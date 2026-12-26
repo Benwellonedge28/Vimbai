@@ -20,8 +20,10 @@
     "total_budget": 3250.25,
     "allocated": 2750.25,
     "contingency": 500.0,
-    "remaining": 500.0,
-    "variance_alerts": []
+    "remaining": null,
+    "variance_alerts": [],
+    "spent": null
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: what remains is the budget less what was spent, and this request does not say what was spent. The Python service gave the contingency, 500.00."
 }

@@ -1,5 +1,12 @@
 # Report calculation facade
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The parts of this crate. Every part works in exact decimals; amounts are answered as text. Names are used through their own file, such as
+`reporting::esg`. Every report has an address under `/calc/`, named in the page of its file.
+
 Pinned source: [rust/crates/calculations/reporting/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/reporting/src/lib.rs). Git blob `d44c243e2b413fed5e0630036d0ed3589c77b0e3`.
 
 **Observed at the pin.** Exports nine modules; JSON helpers delegate document generation, project calculations, ESG and XBRL to respective modules.

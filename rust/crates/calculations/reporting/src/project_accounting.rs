@@ -1,175 +1,232 @@
-//! Project cost, budget and work in progress, as the service reported them.
-//!
-//! Three behaviours here look like mistakes and are kept anyway, because a screen prints them:
-//!
-//! * labor is charged at a flat 75 per hour whatever the person, and the cost breakdown calls the
-//!   material total "materials" even though it is every cost line;
-//! * `margin` divides by billable *excluding* labor, while `profit` subtracts labor - so margin and
-//!   profit disagree on the same project;
-//! * `utilization_rate` is the constant 85.5, not a measurement, and `remaining` in a budget is the
-//!   contingency rather than what is left unspent.
+//! What a project costs, how much of its budget is left, and the work that was done and not yet billed.
 
-use serde_json::{Map, Value};
+use std::collections::BTreeMap;
 
-fn round2(value: f64) -> f64 {
-    vimbai_common::numbers::round_dp(value, 2)
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::Money;
+
+use crate::{percent, read, text, text_or_null};
+
+#[derive(Debug, Clone, Deserialize)]
+struct Cost {
+    amount: Money,
 }
 
-fn number(item: &Value, key: &str) -> f64 {
-    item.get(key).and_then(Value::as_f64).unwrap_or(0.0)
+#[derive(Debug, Clone, Deserialize)]
+struct CostsRequest {
+    #[serde(default)]
+    project_id: Value,
+    #[serde(default)]
+    costs: Vec<Cost>,
+    /// The hours of each person or group.
+    #[serde(default)]
+    labor_hours: BTreeMap<String, Money>,
+    /// What an hour of work costs.
+    #[serde(default)]
+    labor_rate: Option<Money>,
+    /// The hours the same people could have worked.
+    #[serde(default)]
+    available_hours: Option<Money>,
+    #[serde(default)]
+    billable_amounts: BTreeMap<String, Money>,
 }
 
-fn sum_amounts(items: &Value) -> f64 {
-    items
-        .as_array()
-        .map(|rows| rows.iter().map(|row| number(row, "amount")).sum())
-        .unwrap_or(0.0)
-}
-
-fn sum_values(map: Option<&Value>) -> f64 {
-    map.and_then(Value::as_object)
-        .map(|object| object.values().filter_map(Value::as_f64).sum())
-        .unwrap_or(0.0)
-}
-
-/// `POST /costs`.
-pub fn costs(payload: &Value) -> Result<Value, String> {
-    let materials = sum_amounts(payload.get("costs").unwrap_or(&Value::Null));
-    let labor_hours = sum_values(payload.get("labor_hours"));
-    let labor = labor_hours * 75.0;
-    let billable = sum_values(payload.get("billable_amounts"));
-    let margin = if billable == 0.0 {
-        0.0
-    } else {
-        (billable - materials) / billable * 100.0
+/// What a project costs and earns.
+///
+/// - `materials` is every cost line that was sent, whatever it was for;
+/// - work costs its hours times `labor_rate`. With hours and no rate, the cost of the work and all that follows from it is
+///   null;
+/// - the margin is the profit as a part of what is billed.
+///
+/// Until 2026-12-26 every hour cost 75, the margin left the work out while the profit did not, and every project used 85.5%
+/// of its hours.
+pub fn costs_from_json(payload: &Value) -> Result<Value, String> {
+    let request: CostsRequest = read(payload)?;
+    let materials = Money::sum(request.costs.iter().map(|cost| &cost.amount));
+    let hours = Money::sum(request.labor_hours.values());
+    let billable = Money::sum(request.billable_amounts.values());
+    let labor = match &request.labor_rate {
+        _ if hours.is_zero() => Some(Money::zero()),
+        rate => rate.as_ref().map(|rate| hours.times(rate)),
     };
-
-    let mut out = Map::new();
-    out.insert(
-        "project_id".into(),
-        payload.get("project_id").cloned().unwrap_or(Value::Null),
-    );
-    out.insert("total_cost".into(), Value::from(round2(materials + labor)));
-    out.insert("total_billable".into(), Value::from(round2(billable)));
-    out.insert(
-        "profit".into(),
-        Value::from(round2(billable - materials - labor)),
-    );
-    out.insert("margin".into(), Value::from(round2(margin)));
-    out.insert(
-        "cost_breakdown".into(),
-        serde_json::json!({"materials": materials, "labor": labor}),
-    );
-    out.insert("utilization_rate".into(), Value::from(85.5));
-    Ok(Value::Object(out))
+    let total = labor.as_ref().map(|labor| materials.plus(labor));
+    let profit = total.as_ref().map(|total| billable.minus(total));
+    let margin = profit
+        .as_ref()
+        .and_then(|profit| percent(profit, &billable));
+    let used = request
+        .available_hours
+        .as_ref()
+        .and_then(|all| percent(&hours, all));
+    Ok(json!({
+        "project_id": request.project_id,
+        "total_cost": text_or_null(total.as_ref(), 2),
+        "total_billable": text(&billable, 2),
+        "profit": text_or_null(profit.as_ref(), 2),
+        "margin": text_or_null(margin.as_ref(), 2),
+        "cost_breakdown": {
+            "materials": text(&materials, 2),
+            "labor": text_or_null(labor.as_ref(), 2),
+        },
+        "utilization_rate": text_or_null(used.as_ref(), 2),
+    }))
 }
 
-/// `POST /budget`.
-pub fn budget(payload: &Value) -> Result<Value, String> {
-    let allocated = sum_amounts(payload.get("budget_items").unwrap_or(&Value::Null));
-    let contingencies = payload
-        .get("contingencies")
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0);
-
-    let mut out = Map::new();
-    out.insert(
-        "project_id".into(),
-        payload.get("project_id").cloned().unwrap_or(Value::Null),
-    );
-    out.insert(
-        "total_budget".into(),
-        Value::from(round2(allocated + contingencies)),
-    );
-    out.insert("allocated".into(), Value::from(round2(allocated)));
-    out.insert("contingency".into(), Value::from(round2(contingencies)));
-    out.insert("remaining".into(), Value::from(round2(contingencies)));
-    out.insert("variance_alerts".into(), serde_json::json!([]));
-    Ok(Value::Object(out))
+#[derive(Debug, Clone, Deserialize)]
+struct BudgetItem {
+    #[serde(default)]
+    name: String,
+    amount: Money,
+    #[serde(default)]
+    spent: Option<Money>,
 }
 
-/// `POST /wip`.
-pub fn wip(payload: &Value) -> Result<Value, String> {
-    let incurred = payload
-        .get("costs_incurred")
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0);
-    let recognized = payload
-        .get("recognized_revenue")
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0);
-    let total = payload
-        .get("total_revenue")
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0);
+#[derive(Debug, Clone, Deserialize)]
+struct BudgetRequest {
+    #[serde(default)]
+    project_id: Value,
+    #[serde(default)]
+    budget_items: Vec<BudgetItem>,
+    #[serde(default)]
+    contingencies: Money,
+}
 
-    let mut out = Map::new();
-    out.insert(
-        "project_id".into(),
-        payload.get("project_id").cloned().unwrap_or(Value::Null),
-    );
-    out.insert("wip_value".into(), Value::from(round2(incurred)));
-    out.insert("billable_wip".into(), Value::from(round2(incurred * 1.3)));
-    out.insert("recognized_to_date".into(), Value::from(round2(recognized)));
-    out.insert(
-        "pending_revenue".into(),
-        Value::from(round2(total - recognized)),
-    );
-    Ok(Value::Object(out))
+/// The budget of a project. What remains is the whole budget less what was spent, and is known only when `spent` was sent for
+/// every item. An item that went over its amount is in `variance_alerts`.
+///
+/// Until 2026-12-26 what remained was always the contingency, and there never was an alert.
+pub fn budget_from_json(payload: &Value) -> Result<Value, String> {
+    let request: BudgetRequest = read(payload)?;
+    let items = &request.budget_items;
+    let allocated = Money::sum(items.iter().map(|item| &item.amount));
+    let total = allocated.plus(&request.contingencies);
+    let spent = items
+        .iter()
+        .try_fold(Money::zero(), |sum, item| {
+            Some(sum.plus(item.spent.as_ref()?))
+        })
+        .filter(|_| !items.is_empty());
+    let alerts: Vec<Value> = items
+        .iter()
+        .filter_map(|item| {
+            let over = item.spent.as_ref()?.minus(&item.amount);
+            (over > Money::zero()).then(|| json!({ "item": item.name, "over_by": text(&over, 2) }))
+        })
+        .collect();
+    Ok(json!({
+        "project_id": request.project_id,
+        "total_budget": text(&total, 2),
+        "allocated": text(&allocated, 2),
+        "contingency": text(&request.contingencies, 2),
+        "spent": text_or_null(spent.as_ref(), 2),
+        "remaining": text_or_null(spent.map(|spent| total.minus(&spent)).as_ref(), 2),
+        "variance_alerts": alerts,
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct ProgressRequest {
+    #[serde(default)]
+    project_id: Value,
+    costs_incurred: Money,
+    recognized_revenue: Money,
+    total_revenue: Money,
+    /// What is added to the costs when they are billed, in hundredths.
+    #[serde(default)]
+    markup: Option<Money>,
+}
+
+/// Work that was done and not yet billed. `billable_wip` is its cost with `markup` added, and null when that was not sent.
+///
+/// Until 2026-12-26 it was 30% for every project.
+pub fn progress_from_json(payload: &Value) -> Result<Value, String> {
+    let request: ProgressRequest = read(payload)?;
+    let costs = &request.costs_incurred;
+    let hundred = Money::from_i64(100);
+    let billed = request
+        .markup
+        .map(|markup| costs.times(&hundred.plus(&markup)).over(&hundred));
+    Ok(json!({
+        "project_id": request.project_id,
+        "wip_value": text(costs, 2),
+        "billable_wip": text_or_null(billed.as_ref(), 2),
+        "recognized_to_date": text(&request.recognized_revenue, 2),
+        "pending_revenue": text(&request.total_revenue.minus(&request.recognized_revenue), 2),
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
-    #[test]
-    fn labour_is_seventy_five_an_hour_and_lands_in_the_cost() {
-        let out = costs(&json!({
-            "project_id": "p-1", "costs": [{"amount": 100.0}],
-            "labor_hours": {"eng": 2.0}, "billable_amounts": {"a": 1000.0}
-        }))
-        .unwrap();
-        assert_eq!(out["cost_breakdown"]["labor"], json!(150.0));
-        assert_eq!(out["total_cost"], json!(250.0));
+    fn project() -> Value {
+        json!({
+            "project_id": "p-1", "costs": [{ "amount": 500 }], "labor_hours": { "eng": 2, "ops": "0.5" },
+            "labor_rate": 60, "available_hours": 4, "billable_amounts": { "a": 1000 },
+        })
     }
 
     #[test]
-    fn margin_leaves_labour_out_while_profit_subtracts_it() {
-        let out = costs(&json!({
-            "project_id": "p-1", "costs": [{"amount": 500.0}],
-            "labor_hours": {"eng": 2.0}, "billable_amounts": {"a": 1000.0}
-        }))
-        .unwrap();
-        assert_eq!(out["profit"], json!(350.0));
-        assert_eq!(out["margin"], json!(50.0));
+    fn the_margin_and_the_profit_agree() {
+        let out = costs_from_json(&project()).unwrap();
+        assert_eq!(
+            out["cost_breakdown"],
+            json!({ "materials": "500.00", "labor": "150.00" })
+        );
+        assert_eq!(out["total_cost"], "650.00");
+        assert_eq!(out["profit"], "350.00");
+        assert_eq!(out["margin"], "35.00");
+        assert_eq!(out["utilization_rate"], "62.50");
     }
 
     #[test]
-    fn billing_nothing_reports_a_zero_margin_rather_than_dividing() {
-        let out = costs(&json!({"project_id": "p-1"})).unwrap();
-        assert_eq!(out["margin"], json!(0.0));
-        assert_eq!(out["utilization_rate"], json!(85.5));
+    fn work_without_a_rate_has_no_cost() {
+        let mut asked = project();
+        asked["labor_rate"] = Value::Null;
+        asked["available_hours"] = Value::Null;
+        let out = costs_from_json(&asked).unwrap();
+        for figure in ["total_cost", "profit", "margin", "utilization_rate"] {
+            assert!(out[figure].is_null(), "{figure}");
+        }
+        // without any work the rate is not needed
+        let idle =
+            costs_from_json(&json!({ "project_id": "p-1", "costs": [{ "amount": 3 }] })).unwrap();
+        assert_eq!(idle["profit"], "-3.00");
+        assert!(idle["margin"].is_null());
     }
 
     #[test]
-    fn a_budgets_remaining_is_its_contingency() {
-        let out = budget(&json!({
-            "project_id": "p-1", "budget_items": [{"amount": 2000.0}], "contingencies": 500.0
-        }))
-        .unwrap();
-        assert_eq!(out["total_budget"], json!(2500.0));
-        assert_eq!(out["remaining"], json!(500.0));
+    fn what_remains_of_a_budget_is_what_was_not_spent() {
+        let mut asked = json!({
+            "project_id": "p-1", "contingencies": 500,
+            "budget_items": [{ "name": "steel", "amount": 2000, "spent": 2100 }, { "name": "paint", "amount": 300 }],
+        });
+        let out = budget_from_json(&asked).unwrap();
+        assert_eq!(out["total_budget"], "2800.00");
+        assert!(out["remaining"].is_null());
+        assert_eq!(
+            out["variance_alerts"],
+            json!([{ "item": "steel", "over_by": "100.00" }])
+        );
+        asked["budget_items"][1]["spent"] = json!(100);
+        assert_eq!(budget_from_json(&asked).unwrap()["remaining"], "600.00");
     }
 
     #[test]
-    fn billable_work_in_progress_is_half_again_the_cost() {
-        let out = wip(&json!({
-            "project_id": "p-1", "costs_incurred": 4000.0,
-            "recognized_revenue": 5000.0, "total_revenue": 9000.0
-        }))
-        .unwrap();
-        assert_eq!(out["billable_wip"], json!(5200.0));
-        assert_eq!(out["pending_revenue"], json!(4000.0));
+    fn work_in_progress_is_billed_with_its_own_markup() {
+        let mut asked = json!({
+            "project_id": "p-1", "costs_incurred": 4000, "recognized_revenue": 5000, "total_revenue": 9000,
+        });
+        let out = progress_from_json(&asked).unwrap();
+        assert!(out["billable_wip"].is_null());
+        assert_eq!(out["pending_revenue"], "4000.00");
+        asked["markup"] = json!(30);
+        assert_eq!(
+            progress_from_json(&asked).unwrap()["billable_wip"],
+            "5200.00"
+        );
+        asked["costs_incurred"] = json!("many");
+        assert!(progress_from_json(&asked).is_err());
     }
 }

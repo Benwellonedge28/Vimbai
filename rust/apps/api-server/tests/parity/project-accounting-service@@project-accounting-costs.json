@@ -23,15 +23,16 @@
   },
   "response": {
     "project_id": "p-1",
-    "total_cost": 2150.5,
+    "total_cost": null,
     "total_billable": 7500.0,
-    "profit": 5349.5,
-    "margin": 83.33,
+    "profit": null,
+    "margin": null,
     "cost_breakdown": {
       "materials": 1250.5,
-      "labor": 900.0
+      "labor": null
     },
-    "utilization_rate": 85.5
+    "utilization_rate": null
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: this request does not say what an hour costs. The Python service took 75 for every hour, which gave labor 900.00, a total cost of 2150.50, a profit of 5349.50 and a margin of 83.33 without the labor; and 85.5 as the utilization of every project."
 }

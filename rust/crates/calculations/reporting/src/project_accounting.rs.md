@@ -1,5 +1,18 @@
 # Project estimates and WIP compatibility
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `project-accounting-costs`, `project-accounting-budget` and `project-accounting-wip`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The margin is the profit as a part of what is billed. It left the work out before | `the_margin_and_the_profit_agree` |
+| Hours without `labor_rate` have no cost. They cost 75 before | `work_without_a_rate_has_no_cost` |
+| What remains of a budget is what was not spent. It was the contingency before | `what_remains_of_a_budget_is_what_was_not_spent` |
+| Work in progress is billed with its own `markup`. It was 30% before | `work_in_progress_is_billed_with_its_own_markup` |
+
 Pinned source: [rust/crates/calculations/reporting/src/project_accounting.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/reporting/src/project_accounting.rs). Git blob `c126d35a853bb4a07cc2946f08604aa88eb289e7`.
 
 **Observed at the pin.** costs, budget and wip retain legacy labour75 per hour, utilization85.5, contingency labelled remaining, and differing margin/profit bases.

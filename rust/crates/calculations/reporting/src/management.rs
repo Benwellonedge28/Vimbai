@@ -1,270 +1,216 @@
-//! management-reporting-service: budget variance, headline performance and the
-//! handful of KPIs a management pack leads with.
-//!
-//! PYTHON QUIRK: the variance lines follow the order the caller's actuals
-//! arrive in, not a fixed order, so the report is built from an ordered map.
-//! Two budgets default to 1 rather than 0, which is why an empty budget gives a
-//! zero variance instead of a division by zero.
-use serde::{Deserialize, Serialize};
-use serde_json::Map;
-use vimbai_common::py_round2;
+//! The pack for the managers: every line against its budget, and the figures at the top.
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct ManagementReportingRequest {
-    pub company_id: String,
+use serde::Deserialize;
+use serde_json::{json, Map, Value};
+use vimbai_common::Money;
+
+use crate::financial::Lines;
+use crate::{percent, read, text_or_null};
+
+#[derive(Debug, Clone, Deserialize)]
+struct Request {
     #[serde(default)]
-    pub period: String,
+    company_id: String,
     #[serde(default)]
-    pub actuals: Map<String, serde_json::Value>,
+    report_date: Option<String>,
     #[serde(default)]
-    pub budget: Map<String, serde_json::Value>,
+    period: String,
+    #[serde(default)]
+    actuals: Map<String, Value>,
+    #[serde(default)]
+    budget: Map<String, Value>,
+    /// The lines that are costs, where less is better.
+    #[serde(default)]
+    cost_lines: Option<Vec<String>>,
+    /// The revenue that was expected, for how good that was.
+    #[serde(default)]
+    revenue_forecast: Option<Money>,
 }
 
-impl ManagementReportingRequest {
-    fn actual(&self, key: &str) -> f64 {
-        self.actuals
-            .get(key)
-            .and_then(|v| v.as_f64())
-            .unwrap_or(0.0)
+impl Request {
+    /// Without `cost_lines`: `cogs`, `opex`, and every name with cost or expense in it.
+    fn is_cost(&self, name: &str) -> bool {
+        match &self.cost_lines {
+            Some(names) => names.iter().any(|one| one == name),
+            None => {
+                let name = name.to_lowercase();
+                ["cogs", "opex"].contains(&name.as_str())
+                    || name.contains("cost")
+                    || name.contains("expense")
+            }
+        }
     }
-
-    fn budgeted(&self, key: &str, fallback: f64) -> f64 {
-        self.budget
-            .get(key)
-            .and_then(|v| v.as_f64())
-            .unwrap_or(fallback)
-    }
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct VarianceLine {
-    pub line_item: String,
-    pub actual: f64,
-    pub budget: f64,
-    pub variance: f64,
-    pub variance_pct: f64,
-    pub status: String,
+/// How far an amount is from the one that was planned, in hundredths of that.
+fn off_by(actual: Option<&Money>, planned: Option<&Money>) -> Option<Money> {
+    let (actual, planned) = actual.zip(planned)?;
+    percent(&actual.minus(planned), &planned.abs())
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct PerformanceSummary {
-    pub total_revenue: f64,
-    pub total_costs: f64,
-    pub gross_margin: f64,
-    pub ebitda: f64,
-    pub net_margin: f64,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct ManagementKpis {
-    pub revenue_variance: f64,
-    pub cost_variance: f64,
-    /// Fixed at 92.5 by the service; nothing behind it is measured.
-    pub forecast_accuracy: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct ManagementReport {
-    pub company_id: String,
-    pub report_date: String,
-    pub period: String,
-    pub variance_analysis: Vec<VarianceLine>,
-    pub performance_summary: PerformanceSummary,
-    pub kpis: ManagementKpis,
-    pub recommendations: Vec<String>,
-}
-
-/// `/generate`. `report_date` is supplied by the caller so the report is
-/// reproducible; the service stamps the wall clock.
-pub fn generate_management_report(
-    req: &ManagementReportingRequest,
-    report_date: &str,
-) -> ManagementReport {
-    let mut variance_analysis = Vec::with_capacity(req.actuals.len());
-    for key in req.actuals.keys() {
-        let actual = req.actual(key);
-        let budget = req.budgeted(key, 0.0);
-        let variance = actual - budget;
-        let variance_pct = if budget != 0.0 {
-            variance / budget * 100.0
-        } else {
-            0.0
+/// The pack, with the lines in the order they were sent.
+///
+/// - more than the budget is good for income and bad for a cost;
+/// - a line without a budget has no variance. A figure that needs a line that was not sent is null;
+/// - `forecast_accuracy` is 100 less how far the revenue is from `revenue_forecast`, in hundredths of the revenue.
+///
+/// Until 2026-12-26 a cost above its budget was favourable, a missing budget was one dollar for the figures at the top, and
+/// every forecast was 92.5% right.
+pub fn report_from_json(payload: &Value) -> Result<Value, String> {
+    let request: Request = read(payload)?;
+    let (actuals, budget) = (Lines::of(&request.actuals), Lines::of(&request.budget));
+    let mut lines = Vec::new();
+    let mut bad = 0;
+    for name in request.actuals.keys() {
+        let (actual, planned) = (actuals.read(name)?, budget.read(name)?);
+        let change = actual
+            .as_ref()
+            .zip(planned.as_ref())
+            .map(|(now, plan)| now.minus(plan));
+        let part = off_by(actual.as_ref(), planned.as_ref());
+        let status = match &change {
+            None => "No budget",
+            Some(change) if change.is_zero() => "On budget",
+            Some(change) if change.is_negative() == request.is_cost(name) => "Favorable",
+            Some(_) => {
+                bad += usize::from(
+                    part.as_ref()
+                        .is_none_or(|part| part.abs() > Money::from_i64(5)),
+                );
+                "Unfavorable"
+            }
         };
-        variance_analysis.push(VarianceLine {
-            line_item: key.clone(),
-            actual: py_round2(actual),
-            budget: py_round2(budget),
-            variance: py_round2(variance),
-            variance_pct: py_round2(variance_pct),
-            status: if variance > 0.0 {
-                "Favorable".to_string()
-            } else {
-                "Unfavorable".to_string()
-            },
-        });
+        lines.push(json!({
+            "line_item": name,
+            "actual": text_or_null(actual.as_ref(), 2),
+            "budget": text_or_null(planned.as_ref(), 2),
+            "variance": text_or_null(change.as_ref(), 2),
+            "variance_pct": text_or_null(part.as_ref(), 2),
+            "status": status,
+        }));
     }
 
-    let total_revenue = req.actual("revenue");
-    let cogs = req.actual("cogs");
-    let total_costs = cogs + req.actual("opex");
-
-    let performance_summary = PerformanceSummary {
-        total_revenue: py_round2(total_revenue),
-        total_costs: py_round2(total_costs),
-        gross_margin: if total_revenue != 0.0 {
-            py_round2((total_revenue - cogs) / total_revenue * 100.0)
-        } else {
-            0.0
-        },
-        ebitda: py_round2(total_revenue - total_costs),
-        net_margin: if total_revenue != 0.0 {
-            py_round2(req.actual("net_income") / total_revenue * 100.0)
-        } else {
-            0.0
-        },
+    let both = |lines: &Lines| -> Result<Option<Money>, String> {
+        Ok(lines
+            .read("cogs")?
+            .zip(lines.read("opex")?)
+            .map(|(goods, rest)| goods.plus(&rest)))
     };
-
-    // both budgets fall back to one, so an absent budget reads as zero variance
-    let budget_revenue = req.budgeted("revenue", 1.0);
-    let budget_costs = req.budgeted("cogs", 1.0) + req.budgeted("opex", 1.0);
-    let kpis = ManagementKpis {
-        revenue_variance: py_round2((total_revenue - budget_revenue) / budget_revenue * 100.0),
-        cost_variance: py_round2((total_costs - budget_costs) / budget_costs * 100.0),
-        forecast_accuracy: 92.5,
+    let (revenue, costs) = (actuals.read("revenue")?, both(&actuals)?);
+    let less = |costs: Option<&Money>| {
+        revenue
+            .as_ref()
+            .zip(costs)
+            .map(|(revenue, costs)| revenue.minus(costs))
     };
-
-    let over: Vec<&VarianceLine> = variance_analysis
-        .iter()
-        .filter(|v| v.status == "Unfavorable" && v.variance_pct.abs() > 5.0)
+    let of_revenue = |part: Option<&Money>| {
+        part.zip(revenue.as_ref())
+            .and_then(|(part, revenue)| percent(part, revenue))
+    };
+    let gross = less(actuals.read("cogs")?.as_ref());
+    let hundred = Money::from_i64(100);
+    let accuracy = off_by(request.revenue_forecast.as_ref(), revenue.as_ref())
+        .map(|off| hundred.minus(&off.abs()).max_zero());
+    let more = off_by(revenue.as_ref(), budget.read("revenue")?.as_ref());
+    let costlier = off_by(costs.as_ref(), both(&budget)?.as_ref());
+    let recommendations: Vec<String> = (bad > 0)
+        .then(|| format!("{bad} items significantly worse than budget - review drivers"))
+        .into_iter()
         .collect();
-    let recommendations = if over.is_empty() {
-        Vec::new()
-    } else {
-        vec![format!(
-            "{} items significantly over budget - review drivers",
-            over.len()
-        )]
-    };
-
-    ManagementReport {
-        company_id: req.company_id.clone(),
-        report_date: report_date.to_string(),
-        period: req.period.clone(),
-        variance_analysis,
-        performance_summary,
-        kpis,
-        recommendations,
-    }
+    Ok(json!({
+        "company_id": request.company_id,
+        "report_date": request.report_date,
+        "period": request.period,
+        "variance_analysis": lines,
+        "performance_summary": {
+            "total_revenue": text_or_null(revenue.as_ref(), 2),
+            "total_costs": text_or_null(costs.as_ref(), 2),
+            "gross_margin": text_or_null(of_revenue(gross.as_ref()).as_ref(), 2),
+            "ebitda": text_or_null(less(costs.as_ref()).as_ref(), 2),
+            "net_margin": text_or_null(of_revenue(actuals.read("net_income")?.as_ref()).as_ref(), 2),
+        },
+        "kpis": {
+            "revenue_variance": text_or_null(more.as_ref(), 2),
+            "cost_variance": text_or_null(costlier.as_ref(), 2),
+            "forecast_accuracy": text_or_null(accuracy.as_ref(), 2),
+        },
+        "recommendations": recommendations,
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
-    fn request() -> ManagementReportingRequest {
-        serde_json::from_value(json!({
-            "company_id": "c1",
-            "period": "2026-10",
-            "actuals": {"revenue": 1000000, "cogs": 600000, "opex": 250000, "net_income": 90000},
-            "budget": {"revenue": 950000, "cogs": 620000, "opex": 240000}
-        }))
-        .unwrap()
+    fn asked() -> Value {
+        json!({
+            "company_id": "c1", "period": "2026-10", "revenue_forecast": 900000,
+            "actuals": { "revenue": 1000000, "cogs": 600000, "opex": "250000", "net_income": 90000 },
+            "budget": { "revenue": 950000, "cogs": 620000, "opex": 240000 },
+        })
     }
 
     #[test]
-    fn the_lines_follow_the_callers_order() {
-        let report = generate_management_report(&request(), "2026-11-02T00:00:00");
-        let names: Vec<&str> = report
-            .variance_analysis
-            .iter()
-            .map(|v| v.line_item.as_str())
-            .collect();
-        assert_eq!(names, vec!["revenue", "cogs", "opex", "net_income"]);
-        assert_eq!(report.variance_analysis[0].status, "Favorable");
-        assert_eq!(report.variance_analysis[1].status, "Unfavorable");
-    }
-
-    #[test]
-    fn the_summary_reads_the_headline_lines() {
-        let summary = generate_management_report(&request(), "x").performance_summary;
-        assert_eq!(summary.total_revenue, 1_000_000.0);
-        assert_eq!(summary.total_costs, 850_000.0);
-        assert_eq!(summary.gross_margin, 40.0);
-        assert_eq!(summary.ebitda, 150_000.0);
-        assert_eq!(summary.net_margin, 9.0);
-    }
-
-    #[test]
-    fn an_absent_budget_reads_as_zero_variance() {
-        let req = ManagementReportingRequest {
-            company_id: "c1".to_string(),
-            period: "2026-10".to_string(),
-            actuals: serde_json::from_value(json!({"revenue": 500})).unwrap(),
-            budget: Map::new(),
-        };
-        let report = generate_management_report(&req, "x");
-        // the line's budget default is 0 ...
-        assert_eq!(report.variance_analysis[0].budget, 0.0);
-        assert_eq!(report.variance_analysis[0].variance_pct, 0.0);
-        // ... but the KPI default is 1, so revenue variance is 49900%
-        assert_eq!(report.kpis.revenue_variance, 49_900.0);
-    }
-
-    #[test]
-    fn only_shortfalls_over_five_percent_earn_a_recommendation() {
-        // every line here is at or above budget, so nothing is flagged
-        let report = generate_management_report(&request(), "x");
-        assert!(report.recommendations.is_empty());
-        let short = generate_management_report(
-            &ManagementReportingRequest {
-                company_id: "c1".to_string(),
-                actuals: serde_json::from_value(json!({"revenue": 800000})).unwrap(),
-                budget: serde_json::from_value(json!({"revenue": 950000})).unwrap(),
-                ..Default::default()
-            },
-            "x",
-        );
+    fn a_cost_above_its_budget_is_bad() {
+        let out = report_from_json(&asked()).unwrap();
+        let line = |place: usize, field: &str| out["variance_analysis"][place][field].clone();
+        let names: Vec<Value> = (0..4).map(|place| line(place, "line_item")).collect();
+        assert_eq!(names, ["revenue", "cogs", "opex", "net_income"]);
+        let states: Vec<Value> = (0..4).map(|place| line(place, "status")).collect();
         assert_eq!(
-            short.recommendations,
-            vec!["1 items significantly over budget - review drivers".to_string()]
+            states,
+            ["Favorable", "Favorable", "Unfavorable", "No budget"]
         );
+        assert_eq!(line(1, "variance"), "-20000.00");
+        assert_eq!(line(2, "variance_pct"), "4.17");
+        // it is over by less than 5%
+        assert_eq!(out["recommendations"], json!([]));
     }
 
     #[test]
-    fn spending_over_budget_reads_as_favourable() {
-        // the test is actual minus budget, so an overspent cost line passes it
-        let report = generate_management_report(&request(), "x");
-        let opex = report
-            .variance_analysis
-            .iter()
-            .find(|v| v.line_item == "opex")
-            .unwrap();
-        assert_eq!(opex.variance, 10_000.0);
-        assert_eq!(opex.status, "Favorable");
+    fn the_figures_at_the_top() {
+        let out = report_from_json(&asked()).unwrap();
+        let top = json!({ "total_revenue": "1000000.00", "total_costs": "850000.00", "gross_margin": "40.00",
+                          "ebitda": "150000.00", "net_margin": "9.00" });
+        assert_eq!(out["performance_summary"], top);
+        let kpis = json!({ "revenue_variance": "5.26", "cost_variance": "-1.16", "forecast_accuracy": "90.00" });
+        assert_eq!(out["kpis"], kpis);
     }
 
     #[test]
-    fn nothing_above_budget_is_unfavourable() {
-        // a variance of exactly zero counts as unfavourable, as in the service
-        let report = generate_management_report(
-            &ManagementReportingRequest {
-                company_id: "c1".to_string(),
-                actuals: serde_json::from_value(json!({"revenue": 100})).unwrap(),
-                budget: serde_json::from_value(json!({"revenue": 100})).unwrap(),
-                ..Default::default()
-            },
-            "x",
+    fn without_a_budget_there_is_no_variance() {
+        let out = report_from_json(&json!({ "actuals": { "revenue": 500 } })).unwrap();
+        assert_eq!(out["variance_analysis"][0]["status"], "No budget");
+        for figure in ["revenue_variance", "cost_variance", "forecast_accuracy"] {
+            assert!(out["kpis"][figure].is_null(), "{figure}");
+        }
+        assert!(out["performance_summary"]["ebitda"].is_null());
+    }
+
+    #[test]
+    fn a_line_much_worse_than_its_budget_is_reported() {
+        let mut asked = asked();
+        asked["actuals"] = json!({ "revenue": 800000, "transport": 90 });
+        asked["budget"] = json!({ "revenue": 950000, "transport": 50 });
+        let count = |asked: &Value| report_from_json(asked).unwrap()["recommendations"][0].clone();
+        assert_eq!(
+            count(&asked),
+            "1 items significantly worse than budget - review drivers"
         );
-        assert_eq!(report.variance_analysis[0].status, "Unfavorable");
-        assert_eq!(report.kpis.forecast_accuracy, 92.5);
+        asked["cost_lines"] = json!(["transport"]);
+        assert_eq!(
+            count(&asked),
+            "2 items significantly worse than budget - review drivers"
+        );
+        asked["actuals"]["transport"] = json!("much");
+        assert!(report_from_json(&asked).unwrap_err().contains("transport"));
     }
 
     #[test]
-    fn an_empty_book_does_not_divide() {
-        let report = generate_management_report(&ManagementReportingRequest::default(), "x");
-        assert_eq!(report.performance_summary.gross_margin, 0.0);
-        assert_eq!(report.performance_summary.net_margin, 0.0);
-        assert!(report.variance_analysis.is_empty());
+    fn exactly_the_budget_is_on_budget() {
+        let asked = json!({ "actuals": { "revenue": 100 }, "budget": { "revenue": "100.00" } });
+        let out = report_from_json(&asked).unwrap();
+        assert_eq!(out["variance_analysis"][0]["status"], "On budget");
+        assert_eq!(out["kpis"]["revenue_variance"], "0.00");
     }
 }

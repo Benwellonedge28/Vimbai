@@ -96,6 +96,14 @@ Settled from the designs' own text:
 - **Changed for outside callers:** these addresses need more figures now, and answer null or refuse without them. `treasury-analytics`:
   `investment_income`. `interest-rate-hedging-analyze`: `ebitda`. `cross-currency-swap-value`: the rate of each pair. `payment-optimization` can take
   `cost_of_money`. Twelve calculators that had no address have one, such as `cash-optimization`; each page names it.
+- **Fixed:** the reports (`calculations/reporting`). Every hour of a project cost 75, every company had the same rating of three agencies, and every forecast
+  was 92.5% right. A cost above its budget was favourable, a company without interest had broken its loan conditions, a large exposure nobody sent was
+  within its limit, a price that could not be read was billed at nothing, and an annual report was due before its year had ended. Corrected on 2026-12-26,
+  tested. The four saved answers of the old service that changed say so in `corrected`, with the old figures.
+- **Changed for outside callers:** `reporting` answers amounts as text. `labor_rate`, `available_hours`, `markup`, `spent`, `agency_ratings`,
+  `revenue_forecast` and `industry_benchmark` are needed for the figures that use them, and an XBRL concept needs its value. Six reports that had no
+  address have one.
+- **Open, for the owner:** the filings on related parties, money laundering and foreign money are only checked for having any figures.
 - **Fixed:** the advisers (`calculations/advisory`). Every fund earned 8%, the disclosure of directors' pay was compared with itself, and an unreadable amount
   of a household counted as zero. The app sends how often an income comes, and it was not looked at: the income of a year counted in each month. A company
   with a loss met the conditions of its loan, a control nobody tested was effective, and a contract without an estimate was taken as finished. Each page has
@@ -116,7 +124,7 @@ Settled from the designs' own text:
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
-  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx` and `advisory`; these answer amounts as text. The
+  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx`, `advisory` and `reporting`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.

@@ -1,219 +1,220 @@
-//! financial-reporting-service: the three statements plus the four metrics a
-//! reader asks for first.
-//!
-//! PYTHON QUIRK: equity is derived, never read, so a balance sheet that does
-//! not balance still reports a total. The current ratio falls back to a
-//! liability of one, so a missing denominator reads as the asset total rather
-//! than failing.
-use serde::{Deserialize, Serialize};
-use serde_json::Map;
-use vimbai_common::py_round2;
+//! The three statements with their totals, and the four figures a reader asks for first.
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct FinancialReportingRequest {
-    pub company_id: String,
+use serde::Deserialize;
+use serde_json::{json, Map, Value};
+use vimbai_common::money::amount_of;
+use vimbai_common::Money;
+
+use crate::{percent, ratio, read, text_or_null};
+
+#[derive(Debug, Clone, Deserialize)]
+struct Request {
     #[serde(default)]
-    pub period: String,
+    company_id: String,
     #[serde(default)]
-    pub balance_sheet: Map<String, serde_json::Value>,
+    report_date: Option<String>,
     #[serde(default)]
-    pub income_statement: Map<String, serde_json::Value>,
+    period: String,
     #[serde(default)]
-    pub cash_flow: Map<String, serde_json::Value>,
+    balance_sheet: Map<String, Value>,
+    #[serde(default)]
+    income_statement: Map<String, Value>,
+    #[serde(default)]
+    cash_flow: Map<String, Value>,
 }
 
-fn value(map: &Map<String, serde_json::Value>, key: &str, fallback: f64) -> f64 {
-    map.get(key).and_then(|v| v.as_f64()).unwrap_or(fallback)
+/// The lines of a statement by name, and the names of those that were asked for and are not there.
+pub(crate) struct Lines<'a> {
+    pub lines: &'a Map<String, Value>,
+    pub missing: Vec<String>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct KeyMetrics {
-    pub roe: f64,
-    pub roa: f64,
-    pub current_ratio: f64,
-    pub debt_to_equity: f64,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct FinancialReport {
-    pub company_id: String,
-    pub report_date: String,
-    pub period: String,
-    /// Balance sheet, income statement and cash flow, each with the totals and
-    /// margins the service folds in.
-    pub financial_statements: Map<String, serde_json::Value>,
-    pub key_metrics: KeyMetrics,
-    pub report_status: String,
-    pub recommendations: Vec<String>,
-}
-
-/// `/generate`. `report_date` comes from the caller; the service stamps now.
-pub fn generate_financial_report(
-    req: &FinancialReportingRequest,
-    report_date: &str,
-) -> FinancialReport {
-    let bs = &req.balance_sheet;
-    let is = &req.income_statement;
-    let current_assets = value(bs, "current_assets", 0.0);
-    let total_assets = current_assets + value(bs, "non_current_assets", 0.0);
-    let total_liabilities =
-        value(bs, "current_liabilities", 0.0) + value(bs, "non_current_liabilities", 0.0);
-    let equity = total_assets - total_liabilities;
-
-    let revenue = value(is, "revenue", 0.0);
-    let net_income = value(is, "net_income", 0.0);
-
-    let mut balance_sheet = bs.clone();
-    balance_sheet.insert("total_assets".to_string(), py_round2(total_assets).into());
-    balance_sheet.insert(
-        "total_liabilities".to_string(),
-        py_round2(total_liabilities).into(),
-    );
-    balance_sheet.insert("total_equity".to_string(), py_round2(equity).into());
-
-    let mut income_statement = is.clone();
-    income_statement.insert(
-        "gross_margin".to_string(),
-        if revenue != 0.0 {
-            py_round2((revenue - value(is, "cogs", 0.0)) / revenue * 100.0)
-        } else {
-            0.0
+impl<'a> Lines<'a> {
+    pub fn of(lines: &'a Map<String, Value>) -> Self {
+        Self {
+            lines,
+            missing: Vec::new(),
         }
-        .into(),
-    );
-    income_statement.insert(
-        "net_margin".to_string(),
-        if revenue != 0.0 {
-            py_round2(net_income / revenue * 100.0)
-        } else {
-            0.0
+    }
+
+    /// One line; nothing when it was not sent. One that cannot be read is refused.
+    pub fn read(&self, name: &str) -> Result<Option<Money>, String> {
+        match self.lines.get(name) {
+            None | Some(Value::Null) => Ok(None),
+            sent => amount_of(sent)
+                .map(Some)
+                .map_err(|why| format!("{name}: {why}")),
         }
-        .into(),
-    );
+    }
 
-    let mut statements = Map::new();
-    statements.insert(
-        "balance_sheet".to_string(),
-        serde_json::Value::Object(balance_sheet),
-    );
-    statements.insert(
-        "income_statement".to_string(),
-        serde_json::Value::Object(income_statement),
-    );
-    statements.insert(
-        "cash_flow".to_string(),
-        serde_json::Value::Object(req.cash_flow.clone()),
-    );
+    /// The same, and it is noted when it is not there.
+    pub fn need(&mut self, name: &str) -> Result<Option<Money>, String> {
+        let line = self.read(name)?;
+        if line.is_none() {
+            self.missing.push(name.to_string());
+        }
+        Ok(line)
+    }
+}
 
-    let key_metrics = KeyMetrics {
-        roe: if equity != 0.0 {
-            py_round2(net_income / equity * 100.0)
-        } else {
-            0.0
-        },
-        roa: if total_assets != 0.0 {
-            py_round2(net_income / total_assets * 100.0)
-        } else {
-            0.0
-        },
-        // a missing current liability falls back to one
-        current_ratio: py_round2(current_assets / value(bs, "current_liabilities", 1.0)),
-        debt_to_equity: if equity != 0.0 {
-            py_round2(total_liabilities / equity)
-        } else {
-            0.0
-        },
+/// The report. The lines that were sent are answered as they were sent, with the totals beside them.
+///
+/// - the equity is what is left of the assets after the debts;
+/// - a line that was not sent is in `missing_figures`, what needs it is null, and the report is `Incomplete`. A company without
+///   such debts sends 0;
+/// - without any equity there is no return on it.
+///
+/// Until 2026-12-26 a missing line was zero, one sent as text was zero too, and a company without current debts had one
+/// dollar of them.
+pub fn report_from_json(payload: &Value) -> Result<Value, String> {
+    let request: Request = read(payload)?;
+    let mut sheet = Lines::of(&request.balance_sheet);
+    let current = sheet.need("current_assets")?;
+    let assets = current
+        .as_ref()
+        .zip(sheet.need("non_current_assets")?)
+        .map(|(a, b)| a.plus(&b));
+    let soon = sheet.need("current_liabilities")?;
+    let debts = soon
+        .as_ref()
+        .zip(sheet.need("non_current_liabilities")?)
+        .map(|(a, b)| a.plus(&b));
+    let equity = assets
+        .as_ref()
+        .zip(debts.as_ref())
+        .map(|(assets, debts)| assets.minus(debts));
+    let mut income = Lines::of(&request.income_statement);
+    let revenue = income.need("revenue")?;
+    let cogs = income.need("cogs")?;
+    let profit = income.need("net_income")?;
+    let mut missing = sheet.missing;
+    missing.extend(income.missing);
+
+    let part = |part: Option<&Money>, whole: Option<&Money>| {
+        part.zip(whole)
+            .and_then(|(part, whole)| percent(part, whole))
     };
+    let own = equity.as_ref().filter(|equity| **equity > Money::zero());
+    let gross = revenue
+        .as_ref()
+        .zip(cogs.as_ref())
+        .map(|(revenue, cogs)| revenue.minus(cogs));
+    let on_equity = part(profit.as_ref(), own);
+    let liquid = current
+        .as_ref()
+        .zip(soon.as_ref())
+        .and_then(|(have, owe)| ratio(have, owe));
+    let geared = debts
+        .as_ref()
+        .zip(own)
+        .and_then(|(debts, own)| ratio(debts, own));
+
+    let mut sheet = request.balance_sheet.clone();
+    for (name, total) in [
+        ("total_assets", &assets),
+        ("total_liabilities", &debts),
+        ("total_equity", &equity),
+    ] {
+        sheet.insert(name.to_string(), text_or_null(total.as_ref(), 2));
+    }
+    let mut statement = request.income_statement.clone();
+    for (name, amount) in [("gross_margin", &gross), ("net_margin", &profit)] {
+        let margin = part(amount.as_ref(), revenue.as_ref());
+        statement.insert(name.to_string(), text_or_null(margin.as_ref(), 2));
+    }
 
     let mut recommendations = Vec::new();
-    if key_metrics.roe < 10.0 {
-        recommendations.push("Low ROE - improve profitability or efficiency".to_string());
+    if equity.as_ref().is_some_and(Money::is_negative) {
+        recommendations.push("Liabilities exceed assets - review the capital of the company");
     }
-    if key_metrics.current_ratio < 1.5 {
-        recommendations.push("Low liquidity - improve working capital".to_string());
+    if on_equity
+        .as_ref()
+        .is_some_and(|part| *part < Money::from_i64(10))
+    {
+        recommendations.push("Low ROE - improve profitability or efficiency");
     }
-
-    FinancialReport {
-        company_id: req.company_id.clone(),
-        report_date: report_date.to_string(),
-        period: req.period.clone(),
-        financial_statements: statements,
-        key_metrics,
-        report_status: "Ready".to_string(),
-        recommendations,
+    let enough = Money::from_i64(3).over(&Money::from_i64(2));
+    if liquid.as_ref().is_some_and(|times| *times < enough) {
+        recommendations.push("Low liquidity - improve working capital");
     }
+    Ok(json!({
+        "company_id": request.company_id,
+        "report_date": request.report_date,
+        "period": request.period,
+        "financial_statements": {
+            "balance_sheet": sheet,
+            "income_statement": statement,
+            "cash_flow": request.cash_flow,
+        },
+        "key_metrics": {
+            "roe": text_or_null(on_equity.as_ref(), 2),
+            "roa": text_or_null(part(profit.as_ref(), assets.as_ref()).as_ref(), 2),
+            "current_ratio": text_or_null(liquid.as_ref(), 2),
+            "debt_to_equity": text_or_null(geared.as_ref(), 2),
+        },
+        "report_status": if missing.is_empty() { "Ready" } else { "Incomplete" },
+        "missing_figures": missing,
+        "recommendations": recommendations,
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
-    fn request() -> FinancialReportingRequest {
-        serde_json::from_value(json!({
-            "company_id": "c1",
-            "period": "2026",
-            "balance_sheet": {"current_assets": 400000, "non_current_assets": 1600000,
-                              "current_liabilities": 250000, "non_current_liabilities": 500000},
-            "income_statement": {"revenue": 2000000, "cogs": 1100000, "net_income": 150000},
-            "cash_flow": {"operating": 300000, "investing": -100000, "financing": -50000}
-        }))
-        .unwrap()
+    fn asked() -> Value {
+        json!({
+            "company_id": "c1", "period": "2026", "report_date": "2026-11-02",
+            "balance_sheet": { "current_assets": 400000, "non_current_assets": "1600000",
+                               "current_liabilities": 250000, "non_current_liabilities": 500000 },
+            "income_statement": { "revenue": 2000000, "cogs": 1100000, "net_income": 150000 },
+            "cash_flow": { "operating": 300000, "investing": -100000 },
+        })
     }
 
     #[test]
-    fn equity_is_derived_rather_than_read() {
-        let report = generate_financial_report(&request(), "2026-11-02");
-        let balance = &report.financial_statements["balance_sheet"];
-        assert_eq!(balance["total_assets"], 2_000_000.0);
-        assert_eq!(balance["total_liabilities"], 750_000.0);
-        assert_eq!(balance["total_equity"], 1_250_000.0);
-        assert_eq!(report.key_metrics.debt_to_equity, 0.6);
-    }
-
-    #[test]
-    fn the_metrics_follow_from_the_statement_totals() {
-        let metrics = generate_financial_report(&request(), "x").key_metrics;
-        assert_eq!(metrics.roe, 12.0);
-        assert_eq!(metrics.roa, 7.5);
-        assert_eq!(metrics.current_ratio, 1.6);
-    }
-
-    #[test]
-    fn a_thin_return_and_tight_liquidity_are_both_flagged() {
-        let report = generate_financial_report(&request(), "x");
-        assert!(report.recommendations.is_empty());
-        let weak = generate_financial_report(
-            &serde_json::from_value(json!({
-                "company_id": "c1",
-                "balance_sheet": {"current_assets": 100, "current_liabilities": 100},
-                "income_statement": {"revenue": 1000, "net_income": 5},
-                "cash_flow": {}
-            }))
-            .unwrap(),
-            "x",
+    fn the_totals_and_the_figures_follow_from_the_lines() {
+        let out = report_from_json(&asked()).unwrap();
+        let sheet = &out["financial_statements"]["balance_sheet"];
+        assert_eq!(sheet["total_assets"], "2000000.00");
+        assert_eq!(sheet["total_liabilities"], "750000.00");
+        assert_eq!(sheet["total_equity"], "1250000.00");
+        let income = &out["financial_statements"]["income_statement"];
+        assert_eq!(
+            (&income["gross_margin"], &income["net_margin"]),
+            (&json!("45.00"), &json!("7.50"))
         );
-        assert_eq!(weak.recommendations.len(), 2);
-        assert_eq!(weak.key_metrics.current_ratio, 1.0);
+        assert_eq!(income["revenue"], 2000000);
+        let figures = json!({ "roe": "12.00", "roa": "7.50", "current_ratio": "1.60", "debt_to_equity": "0.60" });
+        assert_eq!(out["key_metrics"], figures);
+        assert_eq!(out["report_status"], "Ready");
+        assert_eq!(out["recommendations"], json!([]));
     }
 
     #[test]
-    fn the_margins_ride_on_the_income_statement() {
-        let statements = generate_financial_report(&request(), "x").financial_statements;
-        assert_eq!(statements["income_statement"]["gross_margin"], 45.0);
-        assert_eq!(statements["income_statement"]["net_margin"], 7.5);
-        // the live figures keep their places next to the folded-in ones
-        assert_eq!(statements["income_statement"]["revenue"], 2_000_000.0);
-        assert_eq!(statements["cash_flow"]["operating"], 300_000.0);
+    fn a_line_that_was_not_sent_is_named() {
+        let mut asked = asked();
+        asked["balance_sheet"]["current_liabilities"] = Value::Null;
+        let out = report_from_json(&asked).unwrap();
+        assert_eq!(out["report_status"], "Incomplete");
+        assert_eq!(out["missing_figures"], json!(["current_liabilities"]));
+        assert!(out["key_metrics"]["current_ratio"].is_null());
+        assert!(out["key_metrics"]["roe"].is_null());
+        assert_eq!(out["key_metrics"]["roa"], "7.50");
+        asked["balance_sheet"]["current_assets"] = json!("lots");
+        assert!(report_from_json(&asked)
+            .unwrap_err()
+            .contains("current_assets"));
     }
 
     #[test]
-    fn an_empty_statement_does_not_divide() {
-        let report = generate_financial_report(&FinancialReportingRequest::default(), "x");
-        assert_eq!(report.key_metrics.roe, 0.0);
-        assert_eq!(report.key_metrics.roa, 0.0);
-        // no current liabilities means the fallback of one applies
-        assert_eq!(report.key_metrics.current_ratio, 0.0);
-        assert_eq!(report.report_status, "Ready");
+    fn a_company_that_owes_more_than_it_has_has_no_return_on_equity() {
+        let mut asked = asked();
+        asked["balance_sheet"]["current_liabilities"] = json!(2000000);
+        let out = report_from_json(&asked).unwrap();
+        assert!(
+            out["key_metrics"]["roe"].is_null() && out["key_metrics"]["debt_to_equity"].is_null()
+        );
+        assert_eq!(out["recommendations"].as_array().unwrap().len(), 2);
     }
 }

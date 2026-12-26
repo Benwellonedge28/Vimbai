@@ -83,7 +83,25 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "suspense-error-analyze",
         accounting::suspense::suspense_error_from_json,
     );
-    map.insert("kpi-tracking-track", reporting::kpi_tracking_from_json);
+    map.insert(
+        "bank-fees-analyze",
+        reporting::analysis::bank_fees_from_json,
+    );
+    map.insert(
+        "interest-coverage-analyze",
+        reporting::analysis::coverage_from_json,
+    );
+    map.insert("annual-report-prepare", reporting::annual::report_from_json);
+    map.insert("financial-report-generate", |payload| {
+        reporting::financial::report_from_json(&dated(payload, "report_date"))
+    });
+    map.insert("management-report-generate", |payload| {
+        reporting::management::report_from_json(&dated(payload, "report_date"))
+    });
+    map.insert("regulatory-report-generate", |payload| {
+        reporting::regulatory::report_from_json(&dated(payload, "prepared_on"))
+    });
+    map.insert("kpi-tracking-track", reporting::analysis::goals_from_json);
     map.insert("eps", ratios_statements::eps_from_json);
     map.insert(
         "payroll-accounting-process",
@@ -174,11 +192,11 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "business-documents-generate",
-        reporting::business_documents_generate_from_json,
+        reporting::documents::document_from_json,
     );
     map.insert(
         "business-documents-generate-batch",
-        reporting::business_documents_generate_batch_from_json,
+        reporting::documents::documents_from_json,
     );
     map.insert(
         "management-accounts-prepare",
@@ -855,13 +873,16 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "project-accounting-costs",
-        reporting::project_costs_from_json,
+        reporting::project_accounting::costs_from_json,
     );
     map.insert(
         "project-accounting-budget",
-        reporting::project_budget_from_json,
+        reporting::project_accounting::budget_from_json,
     );
-    map.insert("project-accounting-wip", reporting::project_wip_from_json);
+    map.insert(
+        "project-accounting-wip",
+        reporting::project_accounting::progress_from_json,
+    );
     map.insert(
         "business-combination-acquire",
         group_accounting::business_combination_from_json,
@@ -876,11 +897,8 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         assurance::corporate_governance_from_json,
     );
     map.insert("due-diligence-assess", assurance::due_diligence_from_json);
-    map.insert("esg-reporting-report", reporting::esg_report_from_json);
-    map.insert(
-        "xbrl-reporting-generate",
-        reporting::xbrl_generate_from_json,
-    );
+    map.insert("esg-reporting-report", reporting::esg::report_from_json);
+    map.insert("xbrl-reporting-generate", reporting::xbrl::filing_from_json);
     map.insert(
         "ratio-analysis-ratios",
         ratios_statements::ratio_analysis_ratios_from_json,
@@ -1881,7 +1899,7 @@ mod typed_adapters {
             ]}),
         );
         assert_eq!(kpis["kpi_summary"]["on_track"], json!(1));
-        assert_eq!(kpis["kpi_analysis"][0]["achievement"], json!(106.67));
+        assert_eq!(kpis["kpi_analysis"][0]["achievement"], json!("106.67"));
     }
 
     #[test]
@@ -2542,6 +2560,18 @@ mod currency_adapters {
         let dated = json!({"company_id": "c-1", "assessment_date": "2026-06-30"});
         let out = calculate("going-concern-assess", dated);
         assert_eq!(out["assessment_date"], json!("2026-06-30"));
+    }
+
+    #[test]
+    fn a_report_is_dated_today_unless_it_says_otherwise() {
+        let out = calculate("financial-report-generate", json!({}));
+        assert_eq!(out["report_date"], json!(today()));
+        assert_eq!(out["report_status"], json!("Incomplete"));
+        let asked = json!({"report_type": "aml", "prepared_on": "2026-11-02"});
+        let out = calculate("regulatory-report-generate", asked);
+        assert_eq!(out["submission_deadline"], json!("2026-12-02"));
+        let out = calculate("annual-report-prepare", json!({"fiscal_year": "2026"}));
+        assert_eq!(out["filing_deadlines"]["agm"], json!("2027-06-30"));
     }
 
     #[test]

@@ -1,5 +1,19 @@
 # Management variance summary
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The pack for the managers. Address `management-report-generate`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A cost above its budget is bad. It was favourable before | `a_cost_above_its_budget_is_bad` |
+| The figures at the top; `forecast_accuracy` needs `revenue_forecast` | `the_figures_at_the_top` |
+| Without a budget there is no variance | `without_a_budget_there_is_no_variance` |
+| A line more than 5% worse than its budget is reported; `cost_lines` names the costs | `a_line_much_worse_than_its_budget_is_reported` |
+| Exactly the budget is on budget | `exactly_the_budget_is_on_budget` |
+
 Pinned source: [rust/crates/calculations/reporting/src/management.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/reporting/src/management.rs). Git blob `d1952773366df64ec3d8c4b1dbb72723612aa1c7`.
 
 **Observed at the pin.** generate_management_report iterates actuals in caller arrival order; two budgets have legacy fallback1; generates performance summary/KPIs.
