@@ -1715,6 +1715,16 @@ mod tests {
     /// The month carries the cost and owes it: nothing has been billed, so nothing is paid, and the cost is an expense
     /// with a liability standing in its place.
     #[test]
+    fn a_cover_whose_months_round_up_is_still_shared_out_exactly() {
+        // 16.666... rounds up, so twelve months at the nearest cent would come to four cents more than was paid
+        let total = Money::parse("200.00").expect("an amount");
+        let shares = share_out(&total, 12);
+        assert_eq!(Money::sum(&shares), total);
+        assert_eq!(shares[0].to_fixed(2), "16.67");
+        assert_eq!(shares[11].to_fixed(2), "16.66");
+    }
+
+    #[test]
     fn an_accrual_charges_the_month_and_owes_the_cost() {
         let (graph, scope) = business();
         let accrual = record_accrual(

@@ -17,6 +17,7 @@ use std::num::NonZeroUsize;
 use std::ops::{Add, Div, Mul, Neg, Sub};
 use std::str::FromStr;
 
+use bigdecimal::num_bigint::{BigInt, BigUint};
 use bigdecimal::{BigDecimal, RoundingMode, ToPrimitive};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -271,57 +272,66 @@ impl Money {
         items.into_iter().fold(Money::zero(), |acc, m| acc.plus(m))
     }
 
-    /// Split an amount across weights so that the parts add back to the
-    /// total to the last minor unit. Undistributed minor units go to the
-    /// largest fractional remainders, ties broken by position, which is the
-    /// behaviour the accounting services want and float arithmetic cannot
-    /// guarantee. Negative weights are treated as zero.
+    /// Split an amount across weights so that the parts add back to the amount, rounded to `scale`, to the last minor
+    /// unit. Every share is first rounded toward zero; the units still undistributed go one each to the largest
+    /// fractional remainders, ties broken by position. Among remainders of exactly half a unit an odd share goes before an
+    /// even one, as banker's rounding would have it. A negative amount splits exactly as the positive one does, with the
+    /// sign put back. Negative weights are treated as zero, and weights that are all zero split the amount evenly.
     pub fn allocate(&self, weights: &[Money], scale: i64) -> Vec<Money> {
         if weights.is_empty() {
             return Vec::new();
         }
-        let factor = pow10(scale);
-        let target_minor = self.round(scale).times(&factor).round(0);
-        let effective: Vec<Money> = weights
+        let scale = scale.max(0);
+        let (target, _) = self
+            .0
+            .with_scale_round(scale, RoundingMode::HalfEven)
+            .into_bigint_and_scale();
+        let units = target.magnitude();
+
+        // whole-number weights in the same proportions, so that no quota is ever an approximation
+        let finest = weights
             .iter()
-            .map(|w| {
-                if w.is_negative() {
-                    Money::zero()
-                } else {
-                    w.clone()
-                }
+            .map(|weight| weight.0.fractional_digit_count())
+            .max()
+            .unwrap_or(0);
+        let mut whole: Vec<BigUint> = weights
+            .iter()
+            .map(|weight| {
+                let (digits, _) = weight.0.with_scale(finest).into_bigint_and_scale();
+                digits.to_biguint().unwrap_or_default()
             })
             .collect();
-        let weight_total = Money::sum(&effective);
-
-        if weight_total.is_zero() {
-            return split_evenly(&target_minor, weights.len(), scale);
+        let mut weight_total: BigUint = whole.iter().sum();
+        if weight_total == BigUint::default() {
+            whole = vec![BigUint::from(1_u8); weights.len()];
+            weight_total = BigUint::from(weights.len());
         }
 
-        let mut floors = Vec::with_capacity(effective.len());
-        let mut remainders = Vec::with_capacity(effective.len());
-        for (i, weight) in effective.iter().enumerate() {
-            let share = target_minor.times(weight).over(&weight_total);
-            let floor = share.round(0);
-            remainders.push((i, share.minus(&floor)));
-            floors.push(floor);
+        let mut shares = Vec::with_capacity(whole.len());
+        let mut remainders = Vec::with_capacity(whole.len());
+        for (position, weight) in whole.iter().enumerate() {
+            let quota = units * weight;
+            let share = &quota / &weight_total;
+            let remainder = quota % &weight_total;
+            let odd_half = share.bit(0) && &remainder + &remainder == weight_total;
+            shares.push(share);
+            remainders.push((remainder, odd_half, position));
         }
 
-        let mut allocated = Money::sum(&floors);
-        let mut leftover = target_minor.minus(&allocated);
-        remainders.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-        let mut idx = 0;
-        while !leftover.is_zero() {
-            let (target, _) = remainders[idx % remainders.len()];
-            floors[target] = floors[target].plus(&Money::from_i64(1));
-            leftover = leftover.minus(&Money::from_i64(1));
-            allocated = allocated.plus(&Money::from_i64(1));
-            idx += 1;
+        // the remainders add up to `spare` whole units and each is below one unit, so there are always fewer spare units
+        // than positions and no position takes two
+        let spare = units - shares.iter().sum::<BigUint>();
+        let spare = spare.to_usize().unwrap_or(remainders.len());
+        remainders.sort_by(|a, b| (&b.0, b.1, a.2).cmp(&(&a.0, a.1, b.2)));
+        for (_, _, position) in remainders.iter().take(spare) {
+            shares[*position] += 1_u8;
         }
-        let _ = allocated;
-        floors
+        shares
             .into_iter()
-            .map(|m| m.over(&factor).round(scale))
+            .map(|share| {
+                let signed = BigInt::from_biguint(target.sign(), share);
+                Money(BigDecimal::new(signed, scale))
+            })
             .collect()
     }
 }
@@ -329,36 +339,6 @@ impl Money {
 /// An exact BigDecimal zero.
 fn zero_dec() -> BigDecimal {
     BigDecimal::from(0)
-}
-
-/// 10^scale as an exact decimal.
-fn pow10(scale: i64) -> Money {
-    let mut acc = Money::from_i64(1);
-    for _ in 0..scale.max(0) {
-        acc = acc.times(&Money::from_i64(10));
-    }
-    acc
-}
-
-/// Distribute an integer amount of minor units evenly, giving the spare units
-/// to the earliest positions.
-fn split_evenly(total_minor: &Money, parts: usize, scale: i64) -> Vec<Money> {
-    let factor = pow10(scale);
-    let n = Money::from_i64(parts as i64);
-    let base = total_minor.over(&n).round(0);
-    let mut result: Vec<Money> = vec![base.clone(); parts];
-    let covered = base.times(&n);
-    let mut spare = total_minor.minus(&covered).round(0);
-    let mut i = 0;
-    while !spare.is_zero() && i < parts {
-        result[i] = result[i].plus(&Money::from_i64(1));
-        spare = spare.minus(&Money::from_i64(1));
-        i += 1;
-    }
-    result
-        .into_iter()
-        .map(|m| m.over(&factor).round(scale))
-        .collect()
 }
 
 impl fmt::Display for Money {
@@ -590,6 +570,70 @@ mod tests {
         assert_eq!(Money::sum(&odd).to_fixed(2), "100.01");
         assert_eq!(odd[0].to_fixed(2), "50.01");
         assert_eq!(odd[1].to_fixed(2), "50.00");
+    }
+
+    /// Every amount here either never returned or did not add back while shares were rounded to the nearest unit.
+    #[test]
+    fn allocation_finishes_when_nearest_rounding_would_overshoot() {
+        let even = |total: &str, parts: usize, scale: i64| -> Vec<String> {
+            m(total)
+                .allocate(&vec![Money::from_i64(1); parts], scale)
+                .iter()
+                .map(|part| part.to_fixed(scale))
+                .collect()
+        };
+        assert_eq!(even("2", 3, 0), ["1", "1", "0"]);
+        assert_eq!(even("5", 3, 0), ["2", "2", "1"]);
+        assert_eq!(even("-1", 3, 0), ["-1", "0", "0"]);
+        assert_eq!(even("-2", 3, 0), ["-1", "-1", "0"]);
+
+        let months = even("200.00", 12, 2);
+        assert_eq!(months[..8], ["16.67"; 8]);
+        assert_eq!(months[8..], ["16.66"; 4]);
+
+        let unweighted = m("3").allocate(&[Money::zero(), Money::zero()], 0);
+        assert_eq!(unweighted, [m("2"), m("1")]);
+    }
+
+    #[test]
+    fn allocation_breaks_an_exact_half_the_way_bankers_rounding_does() {
+        // quotas of 0.5 and 1.5, in either order: the odd share takes the spare unit
+        assert_eq!(m("2").allocate(&[m("1"), m("3")], 0), [m("0"), m("2")]);
+        assert_eq!(m("2").allocate(&[m("3"), m("1")], 0), [m("2"), m("0")]);
+        // 0.5 and 0.5: nothing tells them apart but their position
+        assert_eq!(m("1").allocate(&[m("1"), m("1")], 0), [m("1"), m("0")]);
+    }
+
+    #[test]
+    fn allocation_conserves_and_stays_within_a_unit_of_the_quota() {
+        let recipients = 4_u32;
+        for total in 0..=20_i64 {
+            for code in 0..4_i64.pow(recipients) {
+                let weights: Vec<i64> = (0..recipients)
+                    .map(|position| code / 4_i64.pow(position) % 4)
+                    .collect();
+                let weight_total: i64 = weights.iter().sum();
+                if weight_total == 0 {
+                    continue;
+                }
+                let exact: Vec<Money> = weights.iter().map(|w| Money::from_i64(*w)).collect();
+                let parts = Money::from_i64(total).allocate(&exact, 0);
+                assert_eq!(Money::sum(&parts), Money::from_i64(total));
+                let mirrored: Vec<Money> = Money::from_i64(-total)
+                    .allocate(&exact, 0)
+                    .iter()
+                    .map(Money::negate)
+                    .collect();
+                assert_eq!(mirrored, parts, "{total} over {weights:?}");
+                for (part, weight) in parts.iter().zip(&weights) {
+                    let part: i64 = part.to_fixed(0).parse().expect("a whole number");
+                    assert!(
+                        (part * weight_total - total * weight).abs() < weight_total,
+                        "{total} over {weights:?}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]
