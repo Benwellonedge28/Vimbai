@@ -8,6 +8,8 @@ This section describes the current code. Everything below it is the earlier desi
 | --- | --- |
 | An answer is rounded, and so can become an amount, only when both ends round to the same value | `it_is_rounded_only_when_both_ends_agree` |
 | Ends the wrong way round are refused, and an unclear sign is said to be unclear | `ends_the_wrong_way_round_are_refused_and_an_unclear_sign_is_said_to_be` |
+| Adding, subtracting, multiplying and squaring ranges gives a range with every answer in it | `a_range_holds_every_answer` |
+| A fraction is exact when it fits in the digits asked for; otherwise its ends go outward | `a_fraction_is_exact_when_it_fits_and_goes_outward_when_not` |
 
 <!-- Common error bounds contract; planned design only, no implementation claimed. -->
 

@@ -70,6 +70,9 @@ Settled from the designs' own text:
 - **Fixed:** three answers in `assurance` said more than was checked: the going concern check always had the date 2024-06-30, the audit committee always
   passed, and a company to buy that sent no figures was called profitable. The date is today's or the caller's, and the other two say what was not
   checked or not sent. Corrected on 2026-12-26, tested.
+- **Decided by the owner on 2026-12-26:** all design documents are approved. "Proposed" and "not approved" in a page now read "approved". Choices a page
+  leaves open, and the points marked "Open, for the owner" here, still need an answer. The fifteen files for rates of change, matrices and finding the best
+  answer (`common/src/numeric`) are built and tested; no calculator uses them yet.
 - **Fixed:** the yearly budget always answered assets of 1,000,000, equity of 600,000 and a stock of 1,000 units. They are the caller's figures now, or
   null and named in `not_sent`. Corrected on 2026-12-26 as the owner decided, tested.
 - **Fixed:** the cash budget counted the amount of a quarter in each of its three months. It is spread over them, to the cent. Same date, tested.

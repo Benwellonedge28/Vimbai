@@ -1834,9 +1834,12 @@ the specialist's design, 54 are for a `mod.rs` that is not, and the other 121 ar
 
 Error types live in `src/errors/`, not `foundation/errors`.
 
-**Not approved, kept as proposals:** fifteen files for derivatives, matrices and optimisation, listed in
-[NUMERICAL-EXTENSION-ADMISSION-DECISIONS.md](docs/assurance/NUMERICAL-EXTENSION-ADMISSION-DECISIONS.md). Do not create them without approval.
-Statistics already has files for matrices and optimisation.
+**Approved on 2026-12-26 and built:** fifteen files for [rates of change](src/numeric/differentiation/mod.rs.md), [matrices](src/numeric/linear_algebra/mod.rs.md)
+and [finding the best answer](src/numeric/optimisation/mod.rs.md). Statistics has files for matrices and optimisation in its design. They use these and do
+not make a second `Matrix` or a second search.
+
+**The owner approved all design documents on 2026-12-26.** Where a page still says "proposed", "conditional" or "not approved", read "approved". Where a page
+leaves a choice open, or two pages disagree, the choice still has to be made.
 
 ### Decisions
 

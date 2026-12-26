@@ -9,9 +9,12 @@ mod solvers;
 mod tolerance;
 mod transcendental;
 
+#[cfg(test)]
+pub(super) use error_bounds::tests;
 pub use error_bounds::{Enclosure, Method};
 pub use finite::read_finite;
 pub use interpolation::{interpolate, Between, Outside};
+pub(super) use solvers::near_middle;
 pub use solvers::{solve_root, Root};
 pub use tolerance::Tolerance;
 pub use transcendental::{exponential, natural_logarithm, power, square_root};

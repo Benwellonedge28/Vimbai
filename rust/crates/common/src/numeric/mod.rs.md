@@ -9,6 +9,9 @@ Every operation that can grow takes a work budget and is refused, not shortened,
 
 `approximation` is for answers whose digits never end. It gives two decimals with the true answer between them.
 
+Since 2026-12-26 there are also [`differentiation`](differentiation/mod.rs.md) (rates of change), [`linear_algebra`](linear_algebra/mod.rs.md) (tables and
+equations) and [`optimisation`](optimisation/mod.rs.md) (the best answer).
+
 # Ownership
 
 This file owns the planned `src/numeric/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Compose exact and explicitly approximate primitives while avoiding accounting formulas, statistical models or business policies.

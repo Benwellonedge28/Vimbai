@@ -1,5 +1,8 @@
 # Batch 149 — Numerical extension admission decisions
 
+**Settled on 2026-12-26.** The owner approved the fifteen files, and they are built: [rates of change](../../src/numeric/differentiation/mod.rs.md),
+[matrices](../../src/numeric/linear_algebra/mod.rs.md) and [finding the best answer](../../src/numeric/optimisation/mod.rs.md). What follows is the history.
+
 Archive-based review of Batch 134 contracts and Batch 148 type decisions. No fresh repository retrieval. Conditional design acceptance is not canonical admission.
 
 | Candidate path | Disposition | Required qualification |

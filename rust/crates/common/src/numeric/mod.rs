@@ -7,7 +7,10 @@
 
 pub mod approximation;
 pub mod decimal;
+pub mod differentiation;
 pub mod fractions;
 pub mod integer;
+pub mod linear_algebra;
+pub mod optimisation;
 pub mod precision;
 pub mod rounding;

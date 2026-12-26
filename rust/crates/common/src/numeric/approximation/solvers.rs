@@ -67,7 +67,10 @@ pub fn solve_root(
 }
 
 /// A short decimal within a tenth of the width of the true middle, so that the numbers do not grow longer at every step.
-fn near_middle(place: &Enclosure, budget: &mut WorkBudget) -> Result<Decimal, CommonError> {
+pub(in crate::numeric) fn near_middle(
+    place: &Enclosure,
+    budget: &mut WorkBudget,
+) -> Result<Decimal, CommonError> {
     let width = Rational::from_decimal(&place.width(budget)?, budget)?;
     let one_digit = PrecisionContext {
         digits: NonZeroU32::MIN,
