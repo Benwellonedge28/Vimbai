@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `BookScope` from the store is the scope, and every function takes it. Reason and full list: [the folder page](mod.rs.md). The rest of this page is kept as
+> design history.
+
 <!-- Verified payroll run ownership scope; planned design only, no implementation claimed. -->
 
 # Ownership

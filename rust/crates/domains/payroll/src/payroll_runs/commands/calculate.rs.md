@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `open` in `registry.rs` works the run out as it opens it. Reason and full list: [the folder page](../mod.rs.md). The rest of this page is kept as
+> design history.
+
 <!-- Calculate with approved hours only; planned design only, no implementation claimed. -->
 
 # Ownership

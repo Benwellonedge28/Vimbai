@@ -1,5 +1,9 @@
 # lib.rs design contract
 
+## As built, 2026-12-26
+
+`realtime` and `financial` are declared. `financial` holds one use case, [posting a pay run](financial/payroll/mod.rs.md). Everything below is the earlier design.
+
 **Contract:** TRUST8-028 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/application/src/lib.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

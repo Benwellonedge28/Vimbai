@@ -52,6 +52,8 @@ services:
   - GET /accounting/ledgers/{}
   - GET /accounting/measures
   - GET /accounting/opening-balances
+  - GET /accounting/pay-runs
+  - GET /accounting/pay-runs/{}
   - GET /accounting/payroll
   - GET /accounting/petty-cash-entries
   - GET /accounting/petty-cash-funds
@@ -111,6 +113,10 @@ services:
   - POST /accounting/offline-journal-receipts
   - POST /accounting/offline-journal-submissions
   - POST /accounting/opening-balances
+  - POST /accounting/pay-runs
+  - POST /accounting/pay-runs/{}/approve
+  - POST /accounting/pay-runs/{}/cancel
+  - POST /accounting/pay-runs/{}/post
   - POST /accounting/payroll
   - POST /accounting/petty-cash-entries
   - POST /accounting/petty-cash-funds
@@ -135,6 +141,7 @@ services:
   - POST /accounting/year-end-close
   - PUT /accounting/accounts/{}
   - PUT /accounting/journal-entries/{}
+  - PUT /accounting/pay-runs/{}
 - name: accounting-standards-service
   domain: accounting
   target: rust/crates/domains/accounting

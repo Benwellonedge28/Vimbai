@@ -3845,3 +3845,25 @@ The file-level contracts for modules named in the master tree are **planned path
 5. Migrate through exact worker/contract mappings and immutable payslip/run/receipt evidence rather than equal row counts. A foreign contract or missing scope fails the affected cutover and keeps old authority. Version historical policy and change generation only after readback. Don't expose new scope from read-only restored records.
 
 The WFX cases are proposed and **NotRun**. Require independent observation of calculation coverage, durable result/no-effect, linked Ledger receipt and external payment application on the named build and backend before promotion.
+
+## Built so far, 2026-12-26
+
+This section says what runs. Everything above it is design.
+
+| Master section | State |
+| --- | --- |
+| 29 Payroll runs | Built, with limits: [page](src/payroll_runs/mod.rs.md) |
+| 56 to 58 Gross pay, net pay and employer cost | Built inside a run, from stated items |
+| 61 Rounding | Each payslip line is rounded once, to the money's smallest coin; totals add the rounded lines |
+| 88 Accounting integration | Built for an approved run: [page](../../application/src/financial/payroll/mod.rs.md) |
+| 25 to 28 Groups, calendar, periods and cycles | Specified, not built |
+| 43 Benefits and leave | The older `benefits.rs` runs. Its move to Human Resources has not started |
+| Everything else | Design |
+
+**Layout.** A run is six files, not the 29 the master lists, because one record and one set of moves do the work. The folder page maps each other name to
+the file that does its job. Its three unbuilt steps keep their files.
+
+**Rates.** No tax or contribution rate is written in this crate, and none may be (PAY-030, [ADR-014](../../../../docs/decisions/ADR-014-nothing-business-specific.md)). An item nobody stated is not
+taken off.
+
+**Next.** In this order: the app's payroll screen on these runs, then groups with standing items, then tax bands from Taxation, then corrections.

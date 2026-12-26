@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `payroll_commitment.rs` in the application layer does this. Reason and full list: [the folder page](../mod.rs.md). The rest of this page is kept as
+> design history.
+
 <!-- Accounting submission and posting distinction; planned design only, no implementation claimed. -->
 
 # Ownership

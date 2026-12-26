@@ -384,6 +384,12 @@ pub const PREPAYMENT: RecordKind = RecordKind::new("Prepayment", "OWNS_PREPAYMEN
 /// A month's wages: what it cost, what was withheld, what the staff are owed, and the entry that posted it.
 pub const PAYROLL_RUN: RecordKind = RecordKind::new("PayrollRun", "OWNS_PAYROLL_RUN");
 
+/// A pay run: who is paid for a month and what each takes home, from draft until its `PAYROLL_RUN` is in the books.
+pub const PAY_RUN: RecordKind = RecordKind::new("PayRun", "OWNS_PAY_RUN");
+
+/// What a pay run was before each move, and who moved it.
+pub const PAY_RUN_REVISION: RecordKind = RecordKind::new("PayRunRevision", "OWNS_PAY_RUN_REVISION");
+
 /// The posting of an estimate of what customers will not pay: the figure it was raised to, what stood before, and the entry
 /// that moved it. The estimate itself is the receivables domain's `DOUBTFUL_PROVISION`; this is the journal that puts one
 /// into the books, so the two are named apart rather than one standing in for the other.

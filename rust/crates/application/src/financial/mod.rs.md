@@ -1,6 +1,6 @@
 # Financial use cases: `src/financial`
 
-Design only. No Rust file named here exists and every test is **NotRun**. Governed by [the master design](../../APPLICATION-DESIGN.md).
+`mod.rs` exists and declares `payroll`. The other folders are design only and every test is **NotRun**. Governed by [the master design](../../APPLICATION-DESIGN.md).
 
 ## Purpose and scope
 

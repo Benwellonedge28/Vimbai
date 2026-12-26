@@ -1,3 +1,11 @@
+# payroll_runs.rs: a pay run from draft to posted
+
+**Built 2026-12-26.** Eight tests on the in-memory and SQLite stores: the whole life of a run, approval lost on change, one regular run per person per month,
+one run per request, a posting taken over only after it has stopped, lists without names, a store move, and refused statements. Last run on 2026-12-26:
+all passed. The rules are on [the folder page](../src/payroll_runs/mod.rs.md).
+
+The earlier design follows. Its case, a closed run corrected by a later one, is not built.
+
 # Ownership
 
 This file owns the design for test contract for immutable payroll run identity. Planned source `rust/crates/domains/payroll/tests/payroll_runs.rs`, listed in `rust/crates/domains/payroll/PAYROLL-DESIGN.md` line 3056. This is a proposed test/benchmark design, not test code or execution evidence. Payroll owns remuneration calculation candidates and their domain evidence. Human Resources owns employment, time and leave source records; Taxation, Pensions and Insurance own their respective authority; Accounting recognition and Ledger Services/Ledger Core posting and receipts are independent.

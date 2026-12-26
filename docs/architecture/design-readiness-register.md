@@ -13,7 +13,7 @@ collision each keeps a crate out of that state. This page records facts and open
 | Tracked files | 117,420, of which 115,451 are Markdown |
 | Rust file specifications (`X.rs.md`) | 86,795; 1,198 sit beside a Rust file that exists |
 | Rust files named in a master design's directory tree | 84,882 |
-| Named files with no specification | about 5,580, including about 1,000 `mod.rs`. An earlier count of 2,454 on this page was too low |
+| Named files with no specification | about 5,540, including about 1,000 `mod.rs`. An earlier count of 2,454 on this page was too low |
 | Specifications that mark their own tests `NotRun` | all but 96 |
 | Module directories with neither a `mod.rs` nor a sibling specification | 494 |
 | Specified crates with no `Cargo.toml` and no `Cargo.toml.md` | 44, plus `rust/tests/conformance` |
@@ -61,6 +61,12 @@ Settled from the designs' own text:
   Corrected on 2026-12-26, with tests.
 - **Fixed:** a crash between lowering an asset's value and recording the charge could charge that month twice. Both are now one write, and so is a
   disposal. Corrected on 2026-12-26, with tests.
+- **Open:** moving a store, or restoring its dump, reports success but leaves out every kind of record declared outside `rust/crates/adapters/database`.
+  There are about 60, among them Books, automation rules, leave balances, benefit plans, notifications and documents. The list is `KINDS` in
+  `adapters/database/src/dump.rs`. Shown on 2026-12-26 with a benefit plan. Do not rely on a store move until this is fixed.
+- **Open:** the app's payroll screen takes tax and contributions off at rates nobody chose: PAYE 25%, NSSA 3% and pension 5%, and 7% and 3% from the
+  employer. They are defaults in `rust/crates/calculations/equity_payroll/src/payroll_accounting.rs`. The new pay runs have no built-in rates, but the
+  screen does not use them yet.
 - **Open:** a sign-in code for a method other than the app is never sent, and setting one up writes the code into the audit record.
 
 ## The two halves of a design
@@ -86,7 +92,7 @@ what the others say about existing behaviour against the code before relying on 
 
 | Area | Named files with no specification |
 | --- | --- |
-| `rust/crates/domains/payroll` | 1,180 |
+| `rust/crates/domains/payroll` | 1,144 |
 | `rust/xtask` | 1,127 |
 | `rust/apps/worker` | 732 |
 | `rust/tests` | 707 |

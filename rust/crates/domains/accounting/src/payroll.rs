@@ -32,9 +32,11 @@
 use serde_json::{json, Value};
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
-use vimbai_store::read::{field, money, money_or_nothing, refused, text};
+use vimbai_store::read::{field, journal_amount, money, money_or_nothing, refused, text};
 use vimbai_store::write::remember;
-use vimbai_store::{BookScope, Graph, Records, StoreError, PAYROLL_RUN};
+use vimbai_store::{
+    BookScope, BookTextQuery, Graph, Records, StoreError, JOURNAL_ENTRY, PAYROLL_RUN,
+};
 
 use crate::ledger_book;
 use crate::periods;
@@ -315,15 +317,18 @@ pub fn post_run(
     };
     // dated in the month whose profit it changes, not on the day somebody pressed the button
     let dated = json!({"entry_date": entry_date, "created_at": text(payload, "created_at")});
-    let entry_id = post_lines(
-        graph,
-        scope,
-        &dated,
-        description,
-        reference.trim(),
-        "Payroll",
-        &lines,
-    )?;
+    let entry_id = match interrupted(graph, scope, reference.trim(), &entry_date, &lines)? {
+        Some(entry_id) => entry_id,
+        None => post_lines(
+            graph,
+            scope,
+            &dated,
+            description,
+            reference.trim(),
+            "Payroll",
+            &lines,
+        )?,
+    };
     let total_cost = gross.plus(&employer);
     let run = json!({
         "period": period,
@@ -345,6 +350,68 @@ pub fn post_run(
         "entry_date": entry_date,
     });
     remember(graph, scope, PAYROLL_RUN, run)
+}
+
+/// The journal entry carrying this payroll reference, if the Book has one.
+pub fn entry_for(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    reference: &str,
+) -> Result<Option<Value>, StoreError> {
+    let found = Records::new(graph, JOURNAL_ENTRY)
+        .list_by_text(
+            scope,
+            BookTextQuery {
+                equals: Some(("reference_number", reference)),
+                missing: None,
+                order_by: "id",
+                descending: false,
+                after_id: None,
+                limit: 5000,
+            },
+        )?
+        .into_iter()
+        .find(|entry| field(entry, "source_module") == "Payroll");
+    match found {
+        Some(entry) => ledger_book::get_entry(graph, scope, field(&entry, "id")).map(Some),
+        None => Ok(None),
+    }
+}
+
+/// The entry of a posting that stopped after its journal was written and before the run was recorded.
+///
+/// Only an entry with this date and exactly these lines is taken up. Anything else goes on to be refused as a reference
+/// already used, which is what a second payroll under the same name is.
+fn interrupted(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    reference: &str,
+    entry_date: &str,
+    lines: &[(String, Money, Money, String)],
+) -> Result<Option<String>, StoreError> {
+    let Some(entry) = entry_for(graph, scope, reference)? else {
+        return Ok(None);
+    };
+    let recorded = Records::new(graph, PAYROLL_RUN)
+        .list(scope, 5000)?
+        .iter()
+        .any(|run| field(run, "journal_entry_id") == field(&entry, "id"));
+    if recorded || field(&entry, "entry_date") != entry_date {
+        return Ok(None);
+    }
+    let held = entry["lines"].as_array().map_or(&[][..], Vec::as_slice);
+    if held.len() != lines.len() {
+        return Ok(None);
+    }
+    for (row, (account, debit, credit, _)) in held.iter().zip(lines) {
+        if field(row, "account_number") != account
+            || journal_amount(row, "debit")? != *debit
+            || journal_amount(row, "credit")? != *credit
+        {
+            return Ok(None);
+        }
+    }
+    Ok(Some(field(&entry, "id").to_string()))
 }
 
 /// `GET /payroll`: the runs this Book has posted, newest month first, for one month when asked.
@@ -417,6 +484,33 @@ mod tests {
             credits = credits.plus(&money(line, "credit").expect("a credit"));
         }
         debits == credits
+    }
+
+    #[test]
+    fn a_posting_that_stopped_halfway_is_finished_and_not_repeated() {
+        let (graph, scope) = business();
+        let asked = json!({"period": "2026-11", "reference": "PAY 1", "gross": "1000.00", "paye": "200.00"});
+        let first = post_run(&graph, &scope, &asked).expect("posted");
+        // as a process that stopped after the journal and before the run was recorded leaves it
+        Records::new(&graph, PAYROLL_RUN)
+            .delete(&scope, field(&first, "id"))
+            .expect("gone");
+
+        // another month's figures under that name are still refused
+        let other = json!({"period": "2026-11", "reference": "PAY 1", "gross": "1100.00", "paye": "200.00"});
+        assert!(post_run(&graph, &scope, &other).is_err());
+
+        let again = post_run(&graph, &scope, &asked).expect("finished");
+        assert_eq!(again["journal_entry_id"], first["journal_entry_id"]);
+        assert_eq!(
+            Records::new(&graph, JOURNAL_ENTRY)
+                .list(&scope, 10)
+                .expect("entries")
+                .len(),
+            1
+        );
+        // and once it is recorded, the same reference is a second payroll
+        assert!(post_run(&graph, &scope, &asked).is_err());
     }
 
     #[test]

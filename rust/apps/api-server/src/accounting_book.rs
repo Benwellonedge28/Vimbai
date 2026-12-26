@@ -1,5 +1,6 @@
 //! accounting-service on HTTP: the chart of accounts, the journal, and the reports over it.
 
+use ::payroll::payroll_runs::{registry as pay_runs, revision as pay_run_moves};
 use accounting::accruals;
 use accounting::aged_payables;
 use accounting::aged_receivables;
@@ -31,8 +32,10 @@ use axum::{
     routing::{delete, get, post},
     Json, Router,
 };
+use common::clock::moment;
 use serde_json::{json, Value};
 use store::protected_ledger_read::LedgerResource;
+use store::read::text;
 
 use crate::records::{answer, query_object, scope_of, GraphHandle};
 
@@ -1382,6 +1385,132 @@ async fn post_payroll(
     answer(payroll::post_run(graph.as_ref(), &scope, &body_of(payload)))
 }
 
+/// A pay run is worked out in the Book's own money.
+async fn open_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let currency = accounting::document_currency::book_currency(graph.as_ref(), &scope);
+    answer(pay_runs::open(
+        graph.as_ref(),
+        &scope,
+        &currency,
+        &body_of(payload),
+        moment(),
+    ))
+}
+
+async fn list_pay_runs(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(pay_runs::runs(
+        graph.as_ref(),
+        &scope,
+        &query_object(query.as_deref()),
+    ))
+}
+
+async fn get_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(pay_runs::run(graph.as_ref(), &scope, &run_id))
+}
+
+async fn change_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(pay_run_moves::change(
+        graph.as_ref(),
+        &scope,
+        &run_id,
+        &body_of(payload),
+        moment(),
+    ))
+}
+
+async fn approve_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let revision = text(&body_of(payload), "revision");
+    answer(pay_run_moves::approve(
+        graph.as_ref(),
+        &scope,
+        &run_id,
+        &revision,
+        moment(),
+    ))
+}
+
+async fn cancel_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let revision = text(&body_of(payload), "revision");
+    answer(pay_run_moves::cancel(
+        graph.as_ref(),
+        &scope,
+        &run_id,
+        &revision,
+        moment(),
+    ))
+}
+
+async fn post_pay_run(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(calculation::financial::payroll::payroll_commitment::commit(
+        graph.as_ref(),
+        &scope,
+        &run_id,
+        &body_of(payload),
+        moment(),
+    ))
+}
+
 async fn list_payroll(
     State(graph): GraphState,
     headers: HeaderMap,
@@ -2486,6 +2615,27 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(
                 &format!("{prefix}/payroll"),
                 post(post_payroll).get(list_payroll),
+            )
+            // the run behind it: who is paid, what is taken off, approved before it reaches the books
+            .route(
+                &format!("{prefix}/pay-runs"),
+                post(open_pay_run).get(list_pay_runs),
+            )
+            .route(
+                &format!("{prefix}/pay-runs/:run_id"),
+                get(get_pay_run).put(change_pay_run),
+            )
+            .route(
+                &format!("{prefix}/pay-runs/:run_id/approve"),
+                post(approve_pay_run),
+            )
+            .route(
+                &format!("{prefix}/pay-runs/:run_id/cancel"),
+                post(cancel_pay_run),
+            )
+            .route(
+                &format!("{prefix}/pay-runs/:run_id/post"),
+                post(post_pay_run),
             )
             .route(
                 &format!("{prefix}/cash-receipts-journal"),

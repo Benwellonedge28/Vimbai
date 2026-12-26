@@ -1,12 +1,26 @@
 # Payroll: `src/financial/payroll`
 
-Design only. No Rust file named here exists and every test is **NotRun**. This one page specifies every file in the folder. Governed by [the master design](../../../APPLICATION-DESIGN.md).
+`payroll_commitment.rs` is built. The other files are design only and every test under Acceptance is **NotRun**. This one page specifies every file in the folder. Governed by [the master design](../../../APPLICATION-DESIGN.md).
 
 ## Purpose and scope
 
 One pay run from gathering hours to paid staff. The owner is `domains/payroll`; the arithmetic is in `calculations/equity_payroll`.
 
 What `_binding`, `_observation`, `_coordination` and `_completion` mean in a file name is defined once, in [Use cases](../../use_cases/mod.rs.md).
+
+## As built, 2026-12-26
+
+`payroll_commitment.rs` puts an approved [pay run](../../../../domains/payroll/src/payroll_runs/mod.rs.md) into the books as one journal entry dated on the last day
+of its month. It works out nothing: it hands Payroll's totals to Accounting and writes the entry's id back on the run.
+
+| Rule | Test |
+| --- | --- |
+| However often it is asked, one run is one entry | `an_approved_run_is_one_entry_however_often_it_is_posted` |
+| Stopped after the journal and before the run was told, it is finished by asking again after two minutes | `a_posting_that_stopped_before_the_run_was_told_is_finished` |
+| Refused by the books, the run goes back to approved | `a_run_the_books_refuse_can_be_tried_again` |
+| A payroll typed by hand under the same name is not taken for this one | `a_payroll_of_the_same_name_with_other_figures_is_not_taken_for_this_one` |
+
+Approval is bound to the run's revision, not yet to a hash of the figures.
 
 ## Files
 

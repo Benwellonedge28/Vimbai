@@ -1,5 +1,14 @@
 # payroll.rs design contract
 
+## As built, 2026-12-26
+
+| Rule | Where it is tested |
+| --- | --- |
+| A posting that stopped after its journal and before its register row is finished by the same request, with no second journal | `a_posting_that_stopped_halfway_is_finished_and_not_repeated` |
+| The same reference with other figures is refused | the same test |
+
+`entry_for` is public so the application layer can ask whether a run already has a journal. Everything below is the earlier design.
+
 **Contract:** TRUST7-049 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/payroll.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

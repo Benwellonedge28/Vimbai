@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `approve` in `revision.rs` does this. Reason and full list: [the folder page](../mod.rs.md). The rest of this page is kept as
+> design history.
+
 <!-- Run review version approval; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -3466,7 +3466,9 @@ dependencies = [
  "serde_json",
  "vimbai_assets",
  "vimbai_capital_valuation",
+ "vimbai_service_accounting",
  "vimbai_service_finance",
+ "vimbai_service_payroll",
  "vimbai_service_treasury",
  "vimbai_store",
 ]

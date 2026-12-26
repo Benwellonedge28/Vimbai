@@ -1,5 +1,10 @@
 # postgres_engine_http.rs design contract
 
+## As built, 2026-12-26
+
+`a_pay_run_posted_by_many_at_once_is_one_entry_in_postgres`: six requests post the same approved pay run at once. One journal entry results, and the run
+names it. Everything below is the earlier design.
+
 **Contract:** TRUST9-013 · **Owner lane:** API server · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/api-server/tests/postgres_engine_http.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

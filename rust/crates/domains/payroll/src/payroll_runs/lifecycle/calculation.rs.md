@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `open` in `registry.rs` does this. Reason and full list: [the folder page](../mod.rs.md). The rest of this page is kept as
+> design history.
+
 <!-- Calculation lifecycle view records actual result proof; planned design only, no implementation claimed. -->
 
 # Ownership
