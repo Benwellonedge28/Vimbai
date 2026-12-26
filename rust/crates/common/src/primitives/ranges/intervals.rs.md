@@ -1,3 +1,16 @@
+# primitives/ranges/intervals.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Ranges placed end to end count nothing twice | `two_ranges_end_to_end_count_nothing_twice` |
+| An empty range is an answer; one the wrong way round is an error | `empty_is_an_answer_and_backwards_is_an_error` |
+| Two ranges with a gap between them are not joined, even when the gap is one value | `a_gap_is_not_joined_over_even_of_a_single_value` |
+| Overlap and join agree with looking at every value, for every pair of ranges over 0 to 3 | `overlap_and_join_agree_with_looking_at_every_value` |
+
 <!-- Common intervals contract; planned design only, no implementation claimed. -->
 
 # Ownership

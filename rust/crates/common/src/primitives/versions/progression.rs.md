@@ -1,3 +1,16 @@
+# primitives/versions/progression.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A version that is proposed, in use, or merely seen are three types.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only a later version replaces the one in use | `one_point_ten_is_later_than_one_point_nine` |
+| A counter stops at its end | `a_counter_stops_at_its_end` |
+
 <!-- Common progression contract; planned design only, no implementation claimed. -->
 
 # Ownership

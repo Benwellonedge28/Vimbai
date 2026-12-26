@@ -1,3 +1,14 @@
+# validation/presence.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A missing value is never checked, and never passes for a wrong one | `a_missing_value_is_never_checked_and_never_passes_for_a_wrong_one` |
+| An optional value may be left out, but may not be null or wrong | `an_optional_value_may_be_left_out_but_not_null_or_wrong` |
+
 <!-- Common presence contract; planned design only, no implementation claimed. -->
 
 # Ownership

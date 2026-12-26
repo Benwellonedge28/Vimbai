@@ -17,6 +17,7 @@ pub mod money;
 pub mod normal;
 pub mod numbers;
 pub mod numeric;
+pub mod primitives;
 pub mod validation;
 
 pub use ids::service_id;

@@ -4,8 +4,7 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-Only [resource_budget.rs](resource_budget.rs.md) exists so far. `presence`, `text`, `numeric` and `range` need `primitives` and `numeric` and are
-built after them.
+Declares `presence`, `range`, `numeric`, `text` and `resource_budget`. Their rules and tests are on their own pages.
 
 # Ownership
 

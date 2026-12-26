@@ -1,3 +1,13 @@
+# validation/numeric.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Badly written, outside the range, too many places and too long for the budget are four different errors | `each_way_of_being_wrong_has_its_own_error` |
+
 <!-- Common numeric contract; planned design only, no implementation claimed. -->
 
 # Ownership

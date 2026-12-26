@@ -1,3 +1,12 @@
+# primitives/sequences/representation.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A place is a sequence and a number. Number 5 of two sequences is not the same place, and two such places have no order. It is tested in
+`progression.rs`: `two_sequences_are_never_compared`.
+
 <!-- Common representation contract; planned design only, no implementation claimed. -->
 
 # Ownership

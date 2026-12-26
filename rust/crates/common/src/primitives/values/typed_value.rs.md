@@ -1,3 +1,14 @@
+# primitives/values/typed_value.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A value together with its kind: true or false, a number, an amount with its currency, text, or an identifier. It is tested in `comparison.rs`:
+`five_as_text_as_a_number_and_as_money_cannot_be_compared`.
+
+Still to do: dates and moments, which come with `temporal`.
+
 <!-- Common typed value contract; planned design only, no implementation claimed. -->
 
 # Ownership

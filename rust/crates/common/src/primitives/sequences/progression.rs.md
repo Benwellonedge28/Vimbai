@@ -1,3 +1,15 @@
+# primitives/sequences/progression.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only a caller who saw the latest place may move on | `only_a_caller_who_saw_the_latest_place_may_move_on` |
+| A gap and a repeat are both refused | `a_gap_and_a_repeat_are_refused` |
+| Two sequences are never compared | `two_sequences_are_never_compared` |
+
 <!-- Common progression contract; planned design only, no implementation claimed. -->
 
 # Ownership

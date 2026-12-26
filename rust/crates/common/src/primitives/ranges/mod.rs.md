@@ -1,3 +1,11 @@
+# primitives/ranges/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `bounds` and `intervals`. Their rules and tests are on their own pages.
+
 # Ownership
 
 This file owns the planned `src/primitives/ranges/mod.rs` responsibility in the [Common design](../../../COMMON-DESIGN.md). Expose range algebra and shape checks without assigning business-period policy.

@@ -1,3 +1,13 @@
+# validation/range.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A value outside the range is refused, and not moved to the nearest end | `a_value_outside_is_refused_and_not_moved_to_the_end` |
+
 <!-- Common range contract; planned design only, no implementation claimed. -->
 
 # Ownership

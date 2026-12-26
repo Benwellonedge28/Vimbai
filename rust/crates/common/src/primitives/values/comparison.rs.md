@@ -1,3 +1,15 @@
+# primitives/values/comparison.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Comparing two kinds is an error and not a "no", because a rule saying "is not equal" would otherwise pass by mistake | `five_as_text_as_a_number_and_as_money_cannot_be_compared` |
+| Numbers and amounts are compared by value, and two currencies not at all | `numbers_and_amounts_are_compared_by_value` |
+| True and false, and identifiers, are equal or not but have no order | `true_and_identifiers_are_equal_or_not_but_have_no_order` |
+
 <!-- Common comparison contract; planned design only, no implementation claimed. -->
 
 # Ownership

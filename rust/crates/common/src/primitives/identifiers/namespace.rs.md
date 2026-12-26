@@ -1,3 +1,11 @@
+# primitives/identifiers/namespace.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The kind of thing a key names, and the place its keys are unique in, such as one Book. It is tested in `representation.rs`.
+
 <!-- Common namespace contract; planned design only, no implementation claimed. -->
 
 # Ownership

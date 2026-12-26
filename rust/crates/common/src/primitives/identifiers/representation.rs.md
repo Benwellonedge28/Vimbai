@@ -1,3 +1,17 @@
+# primitives/identifiers/representation.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+An identifier is a key and where the key belongs. Holding one proves neither that the thing exists nor that the holder may see it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The same key in another Book, or of another kind, is another thing | `the_same_key_in_another_book_or_of_another_kind_is_another_thing` |
+| A key is kept letter for letter, or refused | `a_key_is_kept_as_it_is_or_refused` |
+| One read from a file is checked | `it_comes_back_from_a_file_and_is_checked_on_the_way` |
+
 <!-- Common representation contract; planned design only, no implementation claimed. -->
 
 # Ownership

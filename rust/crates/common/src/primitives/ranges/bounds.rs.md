@@ -1,3 +1,15 @@
+# primitives/ranges/bounds.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The ends themselves are Rust's own `Bound`: in, out or open.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An end that takes in its value reaches further than one that does not | `an_end_that_takes_in_its_value_reaches_further` |
+
 <!-- Common bounds contract; planned design only, no implementation claimed. -->
 
 # Ownership
