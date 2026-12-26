@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### Vimbai — Internationalisation Crate Design Specification
 
@@ -2780,3 +2780,43 @@ The mapped tree now has 546 colocated Rust companions. No source, manifest, data
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-239 | `compatibility/versions.rs` | `versioning/compatibility.rs`, `historical/resolution.rs`, `historical/unavailable_version.rs` |
+| FC-241 | `currency/presentation.rs` | `formatting/monetary/currency_symbols.rs`, `formatting/monetary/currency_codes.rs`, `formatting/monetary/precision_display.rs` |
+| FC-243 | `dates/presentation.rs` | `formatting/temporal/date_patterns.rs`, `formatting/temporal/date_fields.rs` |
+| FC-244 | `locale/identity.rs` | `locales/identifier.rs`, `locales/inheritance/fallback.rs`, `locales/inheritance/cycle_detection.rs` |
+| FC-247 | `numbers/formatting.rs` | `formatting/numbers/decimals.rs`, `formatting/numbers/grouping.rs` |
+| FC-249 | `numbers/parsing.rs` | `parsing/numbers/decimals.rs`, `parsing/ambiguity.rs`, `parsing/validation/full_consumption.rs` |
+| FC-250 | `text/direction.rs` | `directionality/isolation.rs`, `directionality/validation.rs`, `security/bidi_controls.rs` |
+| FC-251 | `text/messages.rs` | `messages/resolution.rs`, `messages/validation/argument_types.rs`, `messages/validation/missing_arguments.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Dependencies | None beyond Common. Section 76 passes plain values in, so Currency and Calendar are not needed as crates |
+| Rounding for display | It never changes the amount, and the result says that digits were dropped |
+| Missing specifications | The `terminology/` folder and all the tests had none. [One page](src/terminology/mod.rs.md) and [another](tests/suite.rs.md) now cover the 73 files |
+| Tests in folders | Cargo would not run them as laid out. `tests/suite.rs` is added to do so |
+
+### Still open
+
+- The Unicode and CLDR version and library are not chosen.
+
+No test named in this design has been run.

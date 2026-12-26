@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Contracts Infrastructure
 
@@ -3544,3 +3544,55 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-268 | `amendments/lineage.rs` | `historical/amendment_lineage.rs`, `amendments/amendment_validation.rs` |
+| FC-271 | `evidence/validation.rs` | `evidence/evidence_validation.rs`, `evidence/evidence_reference.rs`, `integrity/signature_evidence_reference.rs` |
+| FC-273 | `identity/revisions.rs` | `identity/contract_id.rs`, `identity/contract_revision_id.rs`, `historical/contract_revision.rs` |
+| FC-275 | `terms/consideration.rs` | `consideration/consideration.rs`, `consideration/consideration_validation.rs` |
+| FC-276 | `terms/contingencies.rs` | `conditions/condition_status.rs`, `conditions/condition_evidence.rs`, `contingencies/contingency.rs` |
+| FC-278 | `terms/rights.rs` | `rights/contractual_right.rs`, `obligations/contractual_obligation.rs` |
+| FC-279 | `terms/schedules.rs` | `payment_terms/payment_schedule.rs`, `temporal/schedule_reference.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| What this crate is for | The terms themselves. The Contracts domain owns negotiation, approval and performance over time |
+| Two amendments that conflict | Both are kept and the conflict is reported. The order they arrived in does not settle it |
+| Condition with no evidence | "Unresolved". It never switches an obligation on |
+| Quantities | Obligations can be in goods, so this crate may depend on Units. Section 32 of the common design did not list it |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `evidence/performance_evidence.rs` | `performance/performance_evidence.rs` |
+| `performance/performance_status.rs` | `lifecycle/performance_status.rs` |
+| `options/purchase_option.rs` | `contract_types/leasing/purchase_option.rs` |
+| `options/renewal_option.rs` | `contract_types/leasing/renewal_option.rs` |
+| `termination/termination_terms.rs` | `contract_types/employment/termination_terms.rs` |
+
+### Still open
+
+- No approved list of contract types to build first.
+
+No test named in this design has been run.

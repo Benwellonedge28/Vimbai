@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Financial Mathematics Infrastructure
 
@@ -2919,3 +2919,55 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-310 | `cash_flows/present_value.rs` | `time_value/present_value.rs`, `cash_flows/dated_cash_flow.rs`, `capital_budgeting_math/dated_net_present_value.rs` |
+| FC-311 | `curves/interpolation.rs` | `financial_curves/curve_interpolation_reference.rs`, `financial_curves/curve_math_validation.rs` |
+| FC-314 | `rates/conventions.rs` | `rates/rate_basis.rs`, `rates/nominal_rate.rs`, `rates/effective_rate.rs`, `compounding/compounding_convention.rs` |
+| FC-317 | `results/quantisation.rs` | `precision/rounding_boundary.rs`, `precision/rounding_policy.rs`, `precision/rounding_residual.rs`, `provenance/rounding_evidence.rs` |
+| FC-318 | `schedules/amortisation.rs` | `amortisation/amortisation_schedule.rs`, `amortisation/rounding_reconciliation.rs` |
+| FC-320 | `sensitivity/derivatives.rs` | `sensitivity.rs` (new file) |
+| FC-322 | `solvers/irr.rs` | `capital_budgeting_math/internal_rate_of_return.rs`, `solvers/root_isolation.rs`, `solvers/root_selection.rs`, `solvers/multiple_roots.rs` |
+| FC-324 | `time_value/discounting.rs` | `discounting/discount_factor.rs`, `compounding/compounding_factor.rs`, `discounting/dated_discount.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Converting currencies | `currency_math/` owns the arithmetic of a given rate, including its direction and its inverse. It takes FC-160 and FC-162 from Currency. It never chooses a rate |
+| Splitting an amount | `allocation/` chooses weights and calls Common. It has no splitting method of its own |
+| Solving for a rate | Common finds one root inside a bracket. `solvers/` here looks for the brackets, reports every root found and says what range was searched. Flows of -100, 230, -132 have two answers, 10% and 20% |
+| `numerical/` and `precision/` | They name Common's types and policies for this crate. No arithmetic of their own |
+| Sensitivity | FC-320 had no file. [sensitivity.rs](src/sensitivity.rs.md) is added |
+| Direction of dependency | Section 4.2 considers wrappers in Common that call this crate. ADR-019 forbids that |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `discounting/discount_factor_conversion.rs` | `financial_curves/discount_factor_conversion.rs` |
+| `inflation/indexed_payment.rs` | `contractual_math/indexed_payment.rs` |
+
+### Still open
+
+- `domains/finance` and `calculations/capital_valuation` calculate the same things in floating point today. Moving them needs side-by-side results.
+
+No test named in this design has been run.

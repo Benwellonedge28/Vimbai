@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Economic Events Infrastructure
 
@@ -3009,3 +3009,41 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-295 | `effects/references.rs` | `effects/economic_effect.rs`, `effects/effect_validation.rs` |
+| FC-297 | `evidence/provenance.rs` | `provenance/source_reference.rs`, `evidence/evidence_reference.rs`, `integrity/integrity_evidence.rs` |
+| FC-299 | `facts/resources.rs` | `resources/resource_quantity.rs`, `effects/resource_effect.rs` |
+| FC-301 | `identity/occurrence.rs` | `identity/event_id.rs`, `identity/event_namespace.rs`, `corrections/duplicate_resolution.rs` |
+| FC-303 | `relationships/causality.rs` | `relationships/causal_relationship.rs` |
+| FC-305 | `taxonomy/kinds.rs` | `registry/event_type_registry.rs`, `classification/classification_version.rs`, `identity/event_type_id.rs` |
+| FC-308 | `temporal/occurrence.rs` | `temporal/occurrence_time.rs`, `temporal/knowledge_time.rs`, `temporal/temporal_validation.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Same event twice | Same id and same content is a repeat. Same id and different content is a conflict, and both are kept. Storage keeps ids unique, not this crate |
+| Correcting an event | A correction is a new event that points to the old one. It does not reverse a journal |
+| Missing amount | Different from zero. Old records that turned one into the other are set aside for review |
+
+### Still open
+
+- Old records with amounts that defaulted to zero need a migration plan from Accounting.
+
+No test named in this design has been run.

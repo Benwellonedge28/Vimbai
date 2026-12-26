@@ -2657,7 +2657,7 @@ modules until every user has moved.
 - An entry's hash covers its id, date, description, reference, source, status, lines and the entry it reverses. It does not cover the Book,
   currency, dimensions or recording time.
 - `legacy_payload` reads a damaged old amount as zero. The replacement must report damage.
-- `Money::allocate`, in Common, can loop for ever. See the same section of [COMMON-DESIGN.md](../../common/COMMON-DESIGN.md).
+- `Money::allocate`, in Common, could loop for ever. Fixed on 2026-12-26. See the same section of [COMMON-DESIGN.md](../../common/COMMON-DESIGN.md).
 
 ### Specifications
 

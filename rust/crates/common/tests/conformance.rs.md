@@ -28,14 +28,15 @@ if a required group is missing, listed twice or empty. `tests/secret.rs` already
 
 ## Allocation cases that must be here first
 
-`Money::allocate` in `src/money.rs` fails these today. Amounts are in the smallest unit:
+`Money::allocate` in `src/money.rs` failed these until 2026-12-26. It is fixed, and its own tests cover the first four. The new
+`monetary/allocation` must pass all five. Amounts are in the smallest unit:
 
-| Total | Weights | Today | Required |
+| Total | Weights | Before the fix | Required |
 | --- | --- | --- | --- |
-| 2 | 1, 1, 1 | never returns | 1, 1, 0 |
-| 5 | 1, 1, 1 | never returns | 2, 2, 1 |
-| -1 | 1, 1, 1 | never returns | -1, 0, 0 |
-| 20000 | twelve equal | never returns | adds to 20000 |
+| 2 | 1, 1, 1 | never returned | 1, 1, 0 |
+| 5 | 1, 1, 1 | never returned | 2, 2, 1 |
+| -1 | 1, 1, 1 | never returned | -1, 0, 0 |
+| 20000 | twelve equal | never returned | adds to 20000 |
 | 3 | 0, 0 | 3, 3 | 2, 1 under a stated even policy, otherwise an error |
 
 Run them under a time limit. The correct method is in

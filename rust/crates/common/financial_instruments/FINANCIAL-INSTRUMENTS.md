@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Financial Instruments Infrastructure
 
@@ -2345,3 +2345,55 @@ Proposed acceptance IDs IV01, IV02, IV13 in PROFILE-ACCEPTANCE.md. These cases a
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-280 | `classification/evidence.rs` | `classification/classification_mapping.rs`, `validation/classification.rs` |
+| FC-283 | `history/revisions.rs` | `contractual_terms/term_version.rs`, `contractual_terms/amendment.rs`, `historical/historical_terms.rs` |
+| FC-285 | `identity/registry.rs` | `identity/identity_resolution.rs`, `identity/instrument_id.rs`, `registry/lookup.rs` |
+| FC-287 | `terms/cash_flows.rs` | `cash_flow_terms/cash_flow_definition.rs`, `cash_flow_terms/contingent_payment.rs` |
+| FC-288 | `terms/collective.rs` | `instruments/funds/fund_interest.rs`, `instruments/funds/unit_trust.rs` |
+| FC-289 | `terms/contingent.rs` | `contractual_terms/conditions/trigger.rs`, `contractual_terms/conditions/conditional_terms.rs`, `obligations/contingent_obligation.rs` |
+| FC-290 | `terms/debt.rs` | `instruments/debt/`, `cash_flow_terms/coupon_terms.rs`, `cash_flow_terms/principal_terms.rs` |
+| FC-291 | `terms/derivatives.rs` | `instruments/derivatives/`, `underlying/underlying_reference.rs` |
+| FC-292 | `terms/equity.rs` | `instruments/equity/equity_instrument.rs`, `rights/financial_right.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Fund value, prices and holdings | Not here. Market Data, Valuation and Investment own them |
+| Market Data identities | Market Data depends on this crate, so a benchmark is held here as an opaque id. A direct dependency would be a cycle |
+| Classification for accounting | This crate supplies evidence. Accounting decides |
+| Missing maturity | Different from "perpetual", which must be stated |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `contractual_terms/amendment.rs` | `lifecycle/amendment.rs` |
+| `cash_flow_terms/fixed_rate.rs` | `instruments/debt/bonds/fixed_rate.rs` |
+| `cash_flow_terms/floating_rate.rs` | `instruments/debt/bonds/floating_rate.rs` |
+
+### Still open
+
+- ISIN, CFI and FIGI data are licensed. No source is chosen.
+
+No test named in this design has been run.

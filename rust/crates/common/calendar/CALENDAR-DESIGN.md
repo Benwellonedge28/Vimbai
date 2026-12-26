@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Calendar and Temporal Infrastructure
 
@@ -2789,3 +2789,54 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-179 | `business/adjustment.rs` | `conventions/business_day/` |
+| FC-180 | `business/editions.rs` | `business_days/business_calendar_definition.rs`, `business_days/business_calendar.rs` |
+| FC-184 | `compatibility/legacy.rs` | `compatibility/legacy_dates.rs`, `compatibility/legacy_timestamp.rs`, `compatibility/legacy_epoch_seconds.rs` |
+| FC-186 | `day_count/conventions.rs` | `conventions/day_count/` |
+| FC-188 | `intervals/boundaries.rs` | `intervals/bound.rs`, `intervals/containment.rs`, `boundaries/` |
+| FC-192 | `temporal/zones.rs` | `timezones/local_resolution.rs`, `timezones/ambiguous_time.rs`, `timezones/nonexistent_time.rs`, `timezones/timezone_version.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Direction of dependency | Section 4.3 lets Common depend on this crate during migration. ADR-019 forbids that. This crate depends on Common, and `dates.rs` and `clock.rs` stay in Common until their users have moved |
+| Dates, instants, durations and clocks | Common owns the basic types. `primitives/`, `civil/date.rs` and `clock/` use them and add calendar meaning. Only Common reads the system clock, through `temporal/clocks/system.rs` |
+| Local times that happen twice or never | The caller says how to resolve them. There is no default |
+| Old dates that are not valid | They are reported and kept as written. `dates.rs` accepts them today, and nothing may quietly repair them |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `primitives/duration.rs` | `arithmetic/duration.rs` |
+| `holidays/exceptional_closure.rs` | `market_calendars/exceptional_closure.rs` |
+| `recurrence/frequency.rs` | `schedules/frequency.rs` |
+| `recurrence/anchor.rs` | `schedules/anchor.rs` |
+| `clock/clock_quality.rs` | `diagnostics/clock_quality.rs` |
+
+### Still open
+
+- The time-zone data, the holiday sources and their licences are not chosen.
+
+No test named in this design has been run.

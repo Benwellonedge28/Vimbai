@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Commodities Infrastructure
 
@@ -2644,3 +2644,52 @@ The pinned map contains 451 Rust paths. This overlay adds 438 scoped colocated c
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-254 | `delivery/reference.rs` | `commercial/delivery_location_reference.rs`, `commercial/deliverable_specification.rs` |
+| FC-256 | `grades/specifications.rs` | `grades/grade_definition.rs`, `grades/grade_requirement.rs`, `specifications/specification_version.rs` |
+| FC-257 | `history/mapping.rs` | `historical/historical_lookup.rs`, `definition/commodity_alias.rs` |
+| FC-260 | `identity/registry.rs` | `identity/identity_resolution.rs`, `identity/commodity_id.rs`, `registry/lookup.rs` |
+| FC-263 | `pricing/reference.rs` | `commercial/benchmark_reference.rs`, `commercial/commercial_quantity_basis.rs` |
+| FC-264 | `quality/evidence.rs` | `quality/quality_evidence.rs`, `quality/quality_evaluation.rs`, `quality/quality_status.rs` |
+| FC-266 | `quantity/basis.rs` | `measurement/measurement_basis.rs`, `measurement/dry_basis.rs`, `measurement/wet_basis.rs`, `measurement/gross_basis.rs`, `measurement/net_basis.rs`, `measurement/moisture_context.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Quotation basis | FC-263 has no `pricing` folder here, rightly: prices belong to Market Data. What a quote is per (grade, place, unit) is held in `commercial/` |
+| Moisture | The basis must be stated. 1,000 kg at 12% moisture of the wet weight is 880 kg dry. No moisture, density or purity is ever assumed |
+| Missing test result | "Unresolved". It is not a pass and not a fail |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `grades/grade_equivalence.rs` | `equivalence/grade_equivalence.rs` |
+| `quality/quality_profile.rs` | `categories/agriculture/cereals/quality_profile.rs` |
+| `sustainability/recycled_content.rs` | `categories/recycled/recycled_content.rs` |
+
+### Still open
+
+- Grade and quality standards are often licensed. None is chosen.
+
+No test named in this design has been run.

@@ -13,7 +13,7 @@ collision each keeps a crate out of that state. This page records facts and open
 | Tracked files | 117,420, of which 115,451 are Markdown |
 | Rust file specifications (`X.rs.md`) | 86,795; 1,198 sit beside a Rust file that exists |
 | Rust files named in a master design's directory tree | 84,882 |
-| Named files with no specification | about 7,260, including about 1,200 `mod.rs`. An earlier count of 2,454 on this page was too low |
+| Named files with no specification | about 7,190, including about 1,200 `mod.rs`. An earlier count of 2,454 on this page was too low |
 | Specifications that mark their own tests `NotRun` | all but 96 |
 | Module directories with neither a `mod.rs` nor a sibling specification | 494 |
 | Specified crates with no `Cargo.toml` and no `Cargo.toml.md` | 44, plus `rust/tests/conformance` |
@@ -38,11 +38,13 @@ Settled from the designs' own text:
   `RECONCILED-REQUIREMENTS.md` beside the designs they complete.
 - **`common/contracts`** covers business agreements, not API contracts, so it does not conflict with ADR-003.
 
-## Fault in running code
+## Faults in running code
 
-`Money::allocate` in `rust/crates/common/src/money.rs` never returns for ordinary amounts such as 200.00 over twelve months. Prepayments,
-exchange settlement, cost apportionment and revenue all call it. It was reproduced on 2026-12-26 and is not fixed. Details and the correct
-method are in [COMMON-DESIGN.md](../../rust/crates/common/COMMON-DESIGN.md), last section.
+- **Fixed:** `Money::allocate` in `rust/crates/common/src/money.rs` never returned for ordinary amounts such as 200.00 over twelve months.
+  Prepayments, exchange settlement, cost apportionment and revenue all call it. Corrected on 2026-12-26, with tests.
+- **Not fixed:** when a foreign-currency document is paid in parts, `domains/accounting/src/fx_settlement.rs` works out each part by itself. The
+  cleared parts can then differ from the document by a cent: two equal halves of an amount with an odd last cent both round up. The function
+  needs to be told what earlier payments already cleared.
 
 ## The two halves of a design
 
@@ -52,8 +54,8 @@ that they agree.
 | Part | State |
 | --- | --- |
 | [ledger-core](../../rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) | Harmonised 2026-12-26. One layout of 589 Rust files, each with a specification |
-| [common](../../rust/crates/common/COMMON-DESIGN.md) | Harmonised 2026-12-26 for the root crate. 159 requirements aimed at specialists still need a home |
-| The sixteen specialists under `rust/crates/common/` | Not compared yet |
+| [common](../../rust/crates/common/COMMON-DESIGN.md) | Harmonised 2026-12-26, including the rules shared by all specialists |
+| The sixteen specialists under `rust/crates/common/` | Harmonised 2026-12-26. Every requirement has a home. Most of their file specifications are still the shared template, so check each one before building from it |
 | `rust/crates/domains/identity`, earlier design | Not compared yet |
 
 In a harmonised design the last section, "How the two halves fit together", settles every difference found and lists what is open. The
@@ -75,7 +77,6 @@ what the others say about existing behaviour against the code before relying on 
 | `rust/apps/store-move` | 558 |
 | `rust/crates/domains/identity` | 325 |
 | `rust/crates/platform/access-control` | 266 |
-| `rust/crates/common/internationalisation` | 73 |
 | `rust/crates/kernel/ledger-services` | 70 |
 | 43 other areas | 943 |
 

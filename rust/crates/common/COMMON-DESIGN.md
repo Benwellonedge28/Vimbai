@@ -1818,9 +1818,8 @@ was not approved. [ADR-019](../../../docs/decisions/ADR-019-specialist-common-cr
 | `tests/specialists.rs`, `tests/cross_component.rs` | [rust/tests/conformance](../../tests/conformance/CONFORMANCE-DESIGN.md), because this crate may not depend on specialists |
 | `specifications/<NAME>.md`, `conformance/<NAME>.md` | `docs/specifications/<NAME>.md`, `docs/conformance/<NAME>.md` |
 
-Each specialist's own master design decides its file names. Of the 244 specialist file contracts in the other half, 85 land on a file that
-exists in the specialist's design. **The other 159 have no agreed home yet.** They are requirements, not files to create, and each is to be
-placed when that specialist is harmonised. Sections 3.1 and 32.1, the packaging sentence in section 53 of the other half, and Batch 15's
+Each specialist's own master design decides its file names. Of the 244 specialist file contracts in the other half, 69 name a file that is in
+the specialist's design, 54 are for a `mod.rs` that is not, and the other 121 are placed one by one in the last section of the specialist's design. Sections 3.1 and 32.1, the packaging sentence in section 53 of the other half, and Batch 15's
 "root-internal" placement are settled by ADR-019.
 
 **Changes to the tree in section 4:**
@@ -1837,6 +1836,7 @@ Error types live in `src/errors/`, not `foundation/errors`.
 
 **Not approved, kept as proposals:** fifteen files for derivatives, matrices and optimisation, listed in
 [NUMERICAL-EXTENSION-ADMISSION-DECISIONS.md](docs/assurance/NUMERICAL-EXTENSION-ADMISSION-DECISIONS.md). Do not create them without approval.
+Statistics already has files for matrices and optimisation.
 
 ### Decisions
 
@@ -1852,20 +1852,40 @@ Error types live in `src/errors/`, not `foundation/errors`.
 | Calendar dates | A valid date and simple date arithmetic are here. Holidays, business days and day counts are in Calendar |
 | SHA-256 | One implementation, chosen and reviewed here, and used by Ledger Core |
 
-### Fault in today's code that blocks this work
+### Rules for the sixteen specialists
 
-`Money::allocate` in `src/money.rs` rounds each share to the nearest unit and assumes the shares never add up to more than the total. When they
-do, its loop adds units for ever. **Splitting 200.00 over twelve months never returns.** Neither does 100.00 over six. This was run, not only
-read, on 2026-12-26. With every weight zero, 3 units over two people gives 3 and 3.
+These apply to every specialist crate. Each specialist's design ends with its own section of the same name as this one, for what only it needs.
 
-Four places call it: prepayment schedules (`domains/accounting/src/accruals.rs`), exchange settlement
-(`domains/accounting/src/fx_settlement.rs`), cost apportionment (`domains/costing/src/basis_apportionment.rs`) and revenue
-(`calculations/ifrs/src/revenue.rs`). The correct method, which rounds shares down first, is in
-[SIGNED-ALLOCATION-REGRESSION-SPECIFICATION.md](docs/assurance/SIGNED-ALLOCATION-REGRESSION-SPECIFICATION.md). It is a code change, so it was not made here.
+| Subject | Rule |
+| --- | --- |
+| "Not admitted", "root-internal", "package decision pending" | History. ADR-019 settled it: each is its own crate |
+| Files | The specialist's master design decides. The table in its last section says where each differently named requirement goes |
+| Requirements for a `mod.rs` | Follow them in that folder's own `mod.rs`, or in `lib.rs` for the top one. If the folder is not in the design, nothing needs creating |
+| `docs/specifications/`, `test_vectors/`, `tests/contracts.rs` | Placed as in the first table above |
+| Who may depend on whom | Section 32, with one addition: Contracts may also use Units. A specialist may depend on this crate. This crate depends on none of them, whatever a specialist's design says |
+| Tables of "integrations" in a design | They show who works with whom. They are not permission to import. Where section 32 has no dependency, hold the other part's identifier as plain data |
+| Numbers | Decimals, fractions and whole numbers only, no `f32` or `f64`. An approximate result carries proven bounds |
+| Files named `numeric`, `precision`, `allocation`, `solvers` or `rounding` in a specialist | They choose policies and call this crate. They do not repeat its arithmetic |
+| Files named `integrity`, `digest_reference`, `verifier` | They use this crate's encoding and SHA-256. Security decides which signatures to trust |
+| `execution`, budgets and cancellation | The caller supplies the budget, using this crate's one budget type. Specialists start no threads, timers or network calls |
+| `registry` and `repository` | Fixed, versioned data handed in by the caller. Downloading, storing and approving it belong to the platform |
+| A missing value | An error or "unavailable". Never zero, never a default, never the latest edition instead of the one asked for |
+| Two files with one name | One defines, the other uses. `validation/` runs checks that other files define. `diagnostics/` only reports. `mod.rs` holds no logic |
+| Existing code in `crates/common/src` that a specialist will take over | It stays, with its results unchanged, until every user has moved. This crate does not re-export the specialist |
+
+### Splitting an amount: fault found and fixed
+
+`Money::allocate` in `src/money.rs` used to round each share to the nearest unit and could then loop for ever. Splitting 200.00 over twelve
+months never returned. It was fixed on 2026-12-26: shares are rounded down first, then the units left over go to the largest remainders. The
+tests are beside the code. Two of its habits are kept for existing users and must not be copied into the new `monetary/allocation`:
+
+- Negative weights count as zero, and all-zero weights split evenly. New code reports an error unless the caller chose an even split.
+- When two shares are tied at exactly half a unit, an odd unit count goes before an even one, then position decides. This keeps the results that
+  bankers' rounding gave before. New code decides ties by recipient id.
 
 ### Build order
 
-1. Fix `Money::allocate`, with the cases in [tests/conformance.rs.md](tests/conformance.rs.md).
+1. Fix `Money::allocate`. Done.
 2. `errors`, `foundation`, `validation/resource_budget.rs`.
 3. `numeric` except `approximation`, then `monetary`.
 4. `primitives`, `temporal`, `encoding`, `cryptography`, `accumulation`.
@@ -1877,9 +1897,8 @@ order of section 32.
 
 ### Still open
 
-- The 159 specialist contracts without a home, and the harmonising of each specialist.
 - The random source and library for new identifiers. Section 8.3 sets the rule but no library is approved.
 - More than six decimal places at the journal boundary, which needs its own approved change.
 - The seventeen OVL findings in section 48, which need evidence from code.
 
-No test named here has been run, apart from the allocation cases above.
+No test named here has been run, apart from those for `Money::allocate`.

@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Valuation Infrastructure
 
@@ -3360,3 +3360,68 @@ The pinned map contains 701 Rust paths. This overlay adds the remaining 701 colo
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-381 | `approaches/cost.rs` | `approaches/cost/cost_approach.rs`, `approaches/cost/cost_approach_result.rs` |
+| FC-382 | `approaches/income.rs` | `approaches/income/income_approach.rs`, `approaches/income/discounted_cash_flow.rs` |
+| FC-383 | `approaches/market.rs` | `approaches/market/market_approach.rs`, `approaches/market/comparable_validation.rs` |
+| FC-386 | `history/reproduction.rs` | `historical/valuation_reconstruction.rs`, `historical/historical_input_snapshot.rs`, `provenance/reproducibility_manifest.rs` |
+| FC-387 | `inputs/evidence.rs` | `inputs/input_set.rs`, `inputs/input_validation.rs`, `inputs/missing_input.rs`, `assumptions/assumption_set.rs` |
+| FC-389 | `measurement/hierarchy.rs` | `fair_value/hierarchy_assessment.rs`, `fair_value/input_hierarchy.rs` |
+| FC-391 | `measurement/recoverable.rs` | `recoverability/recoverable_amount.rs`, `recoverability/recoverability_comparison.rs` |
+| FC-393 | `methods/registry.rs` | `registry/model_lookup.rs`, `registry/version_index.rs` |
+| FC-396 | `pricing/options.rs` | `financial_instruments/derivatives/options/` |
+| FC-398 | `results/quantisation.rs` | `numerical/rounding_boundary.rs`, `results/valuation_amount.rs` |
+| FC-400 | `uncertainty/sensitivity.rs` | `sensitivity/parameter_perturbation.rs`, `sensitivity/sensitivity_result.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Black-Scholes | `financial_instruments/derivatives/options/` here owns option models. It takes the normal distribution from Statistics |
+| Discounting | Financial Mathematics does the arithmetic. `discounting/` here chooses the rate and records why |
+| Built-in multiples and weights | The defaults in today's code (10, 15, 12%, 5% and 40/40/20) do not move here. A missing input makes the method unavailable |
+| Actuarial results | `actuarial_bridge/` holds them as supplied evidence. There is no dependency on Actuarial |
+| Uncertain results | If the proven bounds round to different amounts, no single amount is given |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `recoverability/recoverable_amount.rs` | `measurement/recoverable_amount.rs` |
+| `recoverability/net_realisable_value.rs` | `measurement/net_realisable_value.rs` |
+| `recoverability/value_in_use.rs` | `measurement/value_in_use.rs` |
+| `approaches/cost/replacement_cost.rs` | `measurement/replacement_cost.rs` |
+| `approaches/cost/reproduction_cost.rs` | `measurement/reproduction_cost.rs` |
+| `assumptions/market_participant_assumption.rs` | `fair_value/market_participant_assumption.rs` |
+| `measurement/current_operational_value.rs` | `public_sector/current_operational_value.rs` |
+| `adjustments/marketability_adjustment.rs` | `business/marketability_adjustment.rs` |
+| `adjustments/marketability_adjustment.rs` | `approaches/market/marketability_adjustment.rs` |
+| `adjustments/control_adjustment.rs` | `business/control_adjustment.rs` |
+| `adjustments/liquidity_adjustment.rs` | `financial_instruments/adjustments/liquidity_adjustment.rs` |
+| `adjustments/location_adjustment.rs` | `tangible_assets/location_adjustment.rs` |
+| `adjustments/condition_adjustment.rs` | `tangible_assets/condition_adjustment.rs` |
+
+### Still open
+
+- Users of today's built-in defaults must supply their own figures before the old code can go.
+
+No test named in this design has been run.

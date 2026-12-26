@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Classification Infrastructure
 
@@ -2581,3 +2581,40 @@ The pinned map contains 408 Rust paths. This overlay adds 408 scoped colocated c
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-210 | `concepts/hierarchy.rs` | `taxonomy/directed_acyclic_graph.rs`, `taxonomy/polyhierarchy.rs`, `traversal/cycle_detection.rs`, `validation/hierarchy.rs` |
+| FC-213 | `extensions/namespaces.rs` | `custom/extension.rs`, `identity/namespace.rs`, `validation/namespace.rs` |
+| FC-215 | `history/retirement.rs` | `lifecycle/deprecation.rs`, `lifecycle/replacement.rs`, `lifecycle/withdrawal.rs`, `relationships/successor.rs` |
+| FC-216 | `labels/localisation.rs` | `localisation/translated_label.rs`, `localisation/fallback.rs`, `concepts/preferred_label.rs` |
+| FC-218 | `mappings/crosswalk.rs` | `crosswalks/crosswalk.rs`, `crosswalks/verification.rs`, `mappings/mapping.rs`, `mappings/mapping_cardinality.rs` |
+| FC-221 | `schemes/identity.rs` | `identity/scheme_id.rs`, `identity/scheme_revision_id.rs`, `schemes/scheme.rs`, `schemes/revision.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| One scheme or two | `relationships/` links concepts inside one scheme. `mappings/relations/` links concepts in different schemes. The names match but the meanings do not |
+| Rules and search | The other half left their owner open. This design has `rules/` and `search/`, so they are here. Rules are data, never program code, and never decide how something is booked |
+| Codes | Text, not numbers: `001` keeps its zeros. The same code in two editions is two references |
+
+### Still open
+
+- Many schemes are sold under licence (GICS, ICB and others). Each needs permission before its codes are shipped.
+
+No test named in this design has been run.

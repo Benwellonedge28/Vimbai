@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Statistical and Quantitative Infrastructure
 
@@ -3588,3 +3588,58 @@ Use the pinned existing Common checks for CDF at zero and saturation, PDF refere
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-327 | `aggregation/scenarios.rs` | `forecasting/scenario_forecast.rs`, `observations/observation_weight.rs`, `descriptive/central_tendency/weighted_mean.rs` |
+| FC-329 | `descriptive/moments.rs` | `descriptive/moments/` |
+| FC-330 | `distributions/continuous.rs` | `distributions/continuous/`, `distributions/log_probability.rs` |
+| FC-331 | `distributions/discrete.rs` | `distributions/discrete/` |
+| FC-334 | `estimation/regression.rs` | `regression/design_matrix.rs`, `regression/coefficient.rs`, `regression/diagnostics/` |
+| FC-336 | `forecasting/time_series.rs` | `forecasting/forecast_request.rs`, `forecasting/forecast_origin.rs`, `forecasting/forecast_result.rs` |
+| FC-339 | `probability/weights.rs` | `probability/probability_bounds.rs`, `observations/observation_weight.rs`, `numeric/probability_value.rs` |
+| FC-341 | `ranking/quantiles.rs` | `descriptive/order_statistics/quantile.rs`, `descriptive/order_statistics/quantile_method.rs`, `descriptive/order_statistics/rank.rs` |
+| FC-343 | `sampling/reproducibility.rs` | `randomness/random_stream.rs`, `randomness/stream_partition.rs`, `randomness/seed.rs`, `randomness/random_algorithm.rs` |
+| FC-344 | `uncertainty/intervals.rs` | `inference/confidence_interval.rs`, `inference/prediction_interval.rs`, `uncertainty/uncertainty_propagation.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Floating point | Section 9 of this design allows it and section 8 shows `f64` in the distribution interface. The owner's rule of 2026-12-09 forbids both. Inputs are decimals, and results are values with proven bounds, computed through Common's `numeric/approximation`. This will be slower than floating point, so measure it before moving heavy simulations |
+| `normal.rs` in Common | It uses floating point and stays until its users have moved. The Black-Scholes functions in it belong to Valuation, not here |
+| Files that exist only because floats lose digits | `numeric/compensated_sum.rs` and `pairwise_sum.rs` call Common's exact sum |
+| Matrices and optimisation | `linear_algebra/`, `optimisation/` and `numerical_analysis/` here own them for all of Vimbai. The fifteen Common files proposed for the same work are not needed |
+| Random numbers | Repeatable streams for simulation. Never for passwords, keys or identifiers |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `inference/prediction_interval.rs` | `forecasting/prediction_interval.rs` |
+| `sampling/importance_sampling.rs` | `simulation/variance_reduction/importance_sampling.rs` |
+| `regression/hierarchical/random_effects.rs` | `econometrics/random_effects.rs` |
+| `observations/missing_observation.rs` | `diagnostics/missing_observation.rs` |
+
+### Still open
+
+- Decimal speed for large simulations is unmeasured.
+
+No test named in this design has been run.

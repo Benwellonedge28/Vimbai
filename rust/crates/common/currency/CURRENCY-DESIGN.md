@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Currency Infrastructure
 
@@ -1685,3 +1685,53 @@ The pinned map contains 294 Rust paths. This overlay adds 294 scoped colocated c
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-157 | `compatibility/legacy.rs` | `compatibility/legacy_lookup.rs`, `compatibility/legacy_code.rs`, `compatibility/legacy_precision.rs` |
+| FC-160 | `conversion/rates.rs` | **Financial Mathematics**: `currency_math/exchange_rate_direction.rs`, `currency_math/reciprocal_rate.rs` |
+| FC-161 | `conversion/redenomination.rs` | `redenomination/event.rs`, `redenomination/ratio.rs`, `redenomination/effective_date.rs`, `redenomination/legal_reference.rs` |
+| FC-162 | `conversion/rounding.rs` | **Financial Mathematics**: `currency_math/currency_conversion.rs`, `currency_math/conversion_difference.rs`; rounding itself is Common's |
+| FC-166 | `identity/registry.rs` | `identity/identity_resolution.rs`, `historical/code_reuse.rs`, `historical/historical_lookup.rs`, `registry/lookup.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Converting money | This crate does not convert. Section 5.1 of this design gives conversion to exchange-rate code, so FC-160 and FC-162 go to Financial Mathematics. Banking still approves rates (ADR-012). `crates/common/src/fx.rs` stays until its users have moved |
+| Direction of dependency | Section 29.3 has Common depend on this crate. ADR-019 forbids that. This crate depends on Common, and `currencies.rs` and `iso_currencies.rs` stay in Common until their users have moved |
+| Unknown currency | It has no decimal places. The two-place default in `currencies.rs` is kept only for old callers |
+| A change of currency units | 1,000 old to 1 new is a dated legal event between two identities. It is never an exchange rate and never edits an old amount |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `denomination/subdivision.rs` | `precision/subdivision.rs` |
+| `precision/minor_units.rs` | `standards/iso_4217/minor_units.rs` |
+| `historical/predecessor.rs` | `redenomination/predecessor.rs` |
+| `historical/successor.rs` | `redenomination/successor.rs` |
+| `issuing_authorities/historical_authority.rs` | `historical/historical_authority.rs` |
+
+### Still open
+
+- The source of official currency data, and its licence, are not chosen.
+
+No test named in this design has been run.

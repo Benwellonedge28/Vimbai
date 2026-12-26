@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Market Data Infrastructure
 
@@ -3292,3 +3292,53 @@ The pinned map contains 599 Rust paths. This overlay adds the remaining 599 colo
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-364 | `curves/observations.rs` | `curves/published_curve.rs`, `curves/curve_point.rs`, `curves/curve_snapshot.rs` |
+| FC-366 | `datasets/portability.rs` | `interoperability/export.rs`, `offline/offline_dataset.rs` |
+| FC-367 | `exchange_rates/authority.rs` | `sources/source_authority.rs`, `foreign_exchange/rate_observation.rs`, `foreign_exchange/rate_validation.rs` |
+| FC-370 | `observations/identity.rs` | `identity/observation_id.rs`, `observation/observation.rs` |
+| FC-372 | `observations/time.rs` | `temporal/observation_time.rs`, `temporal/receipt_time.rs`, `temporal/knowledge_time.rs`, `historical/point_in_time.rs` |
+| FC-373 | `quality/eligibility.rs` | `freshness/freshness_policy.rs`, `quality/quality_policy.rs`, `resolution/resolution_policy.rs` |
+| FC-376 | `quotes/normalisation.rs` | `normalisation/quotation_mapping.rs`, `normalisation/unit_mapping.rs`, `normalisation/normalisation_report.rs` |
+| FC-377 | `selection/evidence.rs` | `resolution/source_selection.rs`, `resolution/conflict_resolution.rs`, `resolution/resolution_evidence.rs` |
+| FC-380 | `series/revisions.rs` | `observation/observation_revision.rs`, `time_series/series_revision.rs`, `historical/historical_revision.rs` |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| A price or rate that is missing | "Unavailable". Never zero, never one, never the nearest date unless the caller's policy says so |
+| Two sources that disagree | Reported as ambiguous unless a stated policy ranks them. The order they arrived in does not count |
+| Approving a rate for posting | Banking does that (ADR-012). An observation here is not an approval |
+| Curves | Published points are here. Drawing a line between them is Financial Mathematics |
+
+### One definition each
+
+These pairs share a name and would define the same thing twice. The file on the left defines it. The one on the right uses it and adds only
+what its own folder needs.
+
+| Defines | Uses |
+| --- | --- |
+| `markets/custom_market.rs` | `custom/custom_market.rs` |
+
+### Still open
+
+- No data provider or licence is chosen. The fixed rate table in today's performance measures must not be used for posting.
+
+No test named in this design has been run.

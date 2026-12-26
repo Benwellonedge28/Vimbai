@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI — Universal Units of Measurement Infrastructure
 
@@ -2600,3 +2600,41 @@ The mapped tree now has 488 colocated Rust companions. No source, manifest, data
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The rules shared by all sixteen specialists are in
+[COMMON-DESIGN.md](../COMMON-DESIGN.md), under "Rules for the sixteen specialists".
+
+### Where each requirement goes
+
+This design's file layout stands. The other half names some files that are not in it. Each such requirement (FC) goes to the files on the
+right, under `src/`, and is not a file to create. The first file listed holds the function; the others hold the types and checks it uses.
+
+| Requirement | Named in the other half as | Belongs to |
+| --- | --- | --- |
+| FC-168 | `conversion/affine.rs` | `conversion/affine/absolute_value.rs`, `conversion/affine/interval.rs`, `conversion/affine/scale_offset.rs` |
+| FC-169 | `conversion/contextual.rs` | `conversion/contextual/context.rs`, `conversion/contextual/context_validation.rs`, `conversion/contextual/density_reference.rs` |
+| FC-170 | `conversion/linear.rs` | `conversion/linear/`, `conversion/conversion_factor.rs` |
+| FC-172 | `dimensions/algebra.rs` | `dimensions/dimension_vector.rs`, `dimensions/dimension_exponent.rs`, `dimensions/semantic/compatibility.rs` |
+| FC-175 | `identity/registry.rs` | `identity/identity_resolution.rs`, `identity/unit_id.rs`, `registry/lookup.rs` |
+| FC-177 | `quantities/allocation.rs` | `quantities/allocation.rs` (new file, [specification](src/quantities/allocation.rs.md)) |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Conversion paths | If two routes between the same units give different factors, the registry edition is refused. The first route found is never simply used |
+| Temperature and other offset scales | The offset applies to a reading, not to a difference: 0 °C is 273.15 K, and a change of 1 °C is a change of 1 K |
+| Litres to kilograms, boxes to pieces | Only with evidence supplied by the caller. Water is never assumed |
+| Numbers | `numeric/` names Common's decimal, fraction and whole-number types for this crate. It holds no arithmetic of its own |
+
+### Still open
+
+- The source of the unit tables and its licence are not chosen.
+
+No test named in this design has been run.
