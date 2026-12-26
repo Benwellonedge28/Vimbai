@@ -22,7 +22,7 @@ use serde_json::{json, Value};
 use crate::rates::{share_of, stored_rate};
 use vimbai_common::dates::{day_of, days_between};
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, stored_amount, wire};
+use vimbai_store::amounts::{amount, amount_on, amount_or_zero, stored_amount, wire};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, DOUBTFUL_DEBTOR, DOUBTFUL_PROVISION};
@@ -104,7 +104,7 @@ pub fn assess_debtor(
         given => given,
     };
     let rate = rate_for(&grade);
-    let outstanding = stored_amount(&debtor, "outstanding").unwrap_or_else(|_| Money::zero());
+    let outstanding = amount_on(&debtor, "outstanding")?;
 
     let mut patch = json!({
         "risk_assessment": grade,
@@ -136,10 +136,11 @@ pub fn calculate_provision(
         given => given,
     };
 
-    let debtors = Records::new(graph, DOUBTFUL_DEBTOR).list(scope, 2000)?;
+    let debtors = Records::new(graph, DOUBTFUL_DEBTOR).every(scope)?;
     let mut total = Money::zero();
     let mut outstanding = Money::zero();
     let mut entries = Vec::new();
+    let mut changes = Vec::new();
 
     for debtor in debtors {
         let due = field(&debtor, "due_date").to_owned();
@@ -150,21 +151,20 @@ pub fn calculate_provision(
         };
         let carried = stored_rate(&debtor, "provision_percent", "0")?;
         let (grade, rate) = escalated(overdue, field(&debtor, "risk_assessment"), &carried);
-        let owed = stored_amount(&debtor, "outstanding").unwrap_or_else(|_| Money::zero());
+        let owed = amount_on(&debtor, "outstanding")?;
         let amount = share_of(&owed, &rate);
         total = total.plus(&amount);
         outstanding = outstanding.plus(&owed);
 
-        Records::new(graph, DOUBTFUL_DEBTOR).update(
-            scope,
-            field(&debtor, "id"),
-            &json!({
+        changes.push((
+            field(&debtor, "id").to_owned(),
+            json!({
                 "days_overdue": overdue,
                 "risk_assessment": grade,
                 "provision_percent": wire(&rate),
                 "provision_amount": wire(&amount),
             }),
-        )?;
+        ));
 
         entries.push(json!({
             "debtor_id": field(&debtor, "debtor_id"),
@@ -175,6 +175,11 @@ pub fn calculate_provision(
             "provision_percent": wire(&rate),
             "provision_amount": wire(&amount),
         }));
+    }
+
+    // only now, so that a debtor that cannot be worked out leaves the others as they were
+    for (id, change) in &changes {
+        Records::new(graph, DOUBTFUL_DEBTOR).update(scope, id, change)?;
     }
 
     Ok(json!({
@@ -212,10 +217,7 @@ pub fn create_provision(
         .unwrap_or_default();
     let (entries, required) = if asked.is_empty() {
         let calculated = calculate_provision(graph, scope, payload)?;
-        let total = calculated
-            .get("total_provision_required")
-            .and_then(|asked| stored_amount(asked, "total_provision_required").ok())
-            .unwrap_or_else(Money::zero);
+        let total = amount(&calculated, "total_provision_required")?;
         (
             calculated
                 .get("entries")
@@ -225,10 +227,10 @@ pub fn create_provision(
             total,
         )
     } else {
-        let total = asked
-            .iter()
-            .filter_map(|entry| stored_amount(entry, "provision_amount").ok())
-            .fold(Money::zero(), |sum, amount| sum.plus(&amount));
+        let mut total = Money::zero();
+        for entry in &asked {
+            total = total.plus(&stored_amount(entry, "provision_amount")?);
+        }
         (asked, total)
     };
     let adjustment = required.minus(&opening);
@@ -269,7 +271,7 @@ pub fn list_debtors(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vimbai_store::fake::FakeGraph;
+    use vimbai_store::fake::{FakeGraph, MemoryGraph};
 
     fn scope() -> BookScope {
         BookScope::new("user-1", "book-1")
@@ -359,6 +361,39 @@ mod tests {
             .expect("calculated");
         assert_eq!(answer["entries"][0]["days_overdue"], json!(0));
         assert_eq!(answer["entries"][0]["risk_assessment"], json!("medium"));
+    }
+
+    #[test]
+    fn a_provision_without_entries_records_what_was_worked_out() {
+        let graph = MemoryGraph::new();
+        for (name, owed) in [("Ana", "1000.00"), ("Ben", "250.00")] {
+            let debtor = json!({"debtor_name": name, "amount": owed,
+                                "due_date": "2026-01-01", "risk_assessment": "low"});
+            add_debtor(&graph, &scope(), &debtor).expect("added");
+        }
+        let asked = json!({"period_end": "2026-12-31", "provision_opening": "100.00"});
+        let kept = create_provision(&graph, &scope(), &asked).expect("kept");
+        // 1,250.00 at 75%, less the 100.00 there was
+        assert_eq!(kept["provision_required"], json!("937.500000"));
+        assert_eq!(kept["provision_adjustment"], json!("837.500000"));
+        assert_eq!(kept["total_debtors"], json!(2));
+
+        let wrong = json!({"period_end": "2026-12-31", "entries": [{"provision_amount": "1O"}]});
+        assert!(create_provision(&graph, &scope(), &wrong).is_err());
+    }
+
+    #[test]
+    fn a_debtor_that_cannot_be_read_stops_the_calculation_before_anything_is_changed() {
+        let graph = MemoryGraph::new();
+        for owed in ["1000.00", "1O.00"] {
+            let debtor = json!({"debtor_name": "Ana", "outstanding": owed, "due_date": "2026-01-01",
+                                "risk_assessment": "low"});
+            remember(&graph, &scope(), DOUBTFUL_DEBTOR, debtor).expect("kept");
+        }
+        let before = list_debtors(&graph, &scope()).expect("listed");
+        let query = json!({"period_end": "2026-12-31"});
+        assert!(calculate_provision(&graph, &scope(), &query).is_err());
+        assert_eq!(list_debtors(&graph, &scope()).expect("listed"), before);
     }
 
     #[test]

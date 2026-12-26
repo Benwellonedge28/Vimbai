@@ -1,5 +1,16 @@
 # provision.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A provision for bad debts by age, and its journal.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every customer is counted. If one cannot be read, nothing is changed | `a_debtor_that_cannot_be_read_stops_the_calculation_before_anything_is_changed` |
+| A rate of the policy that cannot be read is an error. A rate that is not there is the default one | `a_rate_that_cannot_be_read_is_an_error_and_not_the_default` |
+
 **Contract:** TRUST8-085 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/receivables/src/provision.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

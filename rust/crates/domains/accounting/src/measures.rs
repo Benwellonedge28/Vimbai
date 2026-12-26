@@ -26,7 +26,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount, wire};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
@@ -340,15 +340,11 @@ fn read(
                     )))
                 }
             };
-            Ok(Read::Money(
-                Money::parse(field(&answer, "total_balance_due")).unwrap_or_else(|_| Money::zero()),
-            ))
+            Ok(Read::Money(amount(&answer, "total_balance_due")?))
         }
         "tax" => {
             let answer = tax_ledger::tax_ledger(graph, scope, &json!({"from": from, "to": to}))?;
-            Ok(Read::Money(
-                Money::parse(field(&answer["totals"], "closing")).unwrap_or_else(|_| Money::zero()),
-            ))
+            Ok(Read::Money(amount(&answer["totals"], "closing")?))
         }
         "entries" => {
             let wanted = text(row, "status");

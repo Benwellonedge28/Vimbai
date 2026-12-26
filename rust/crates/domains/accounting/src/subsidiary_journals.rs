@@ -1478,7 +1478,7 @@ pub fn receivables_ledger(
     let mut customers: Vec<String> = Vec::new();
     let mut overdue = 0;
 
-    for record in Records::new(graph, SALES_JOURNAL).list(scope, 2000)? {
+    for record in Records::new(graph, SALES_JOURNAL).every_newest_first(scope)? {
         let invoice_date = field(&record, "invoice_date").to_string();
         if as_of
             .as_deref()
@@ -1551,7 +1551,7 @@ pub fn payables_ledger(
     let mut vendors: Vec<String> = Vec::new();
     let mut overdue = 0;
 
-    for record in Records::new(graph, PURCHASES_JOURNAL).list(scope, 2000)? {
+    for record in Records::new(graph, PURCHASES_JOURNAL).every_newest_first(scope)? {
         let bill_date = field(&record, "purchase_date").to_string();
         if as_of
             .as_deref()
@@ -1625,7 +1625,7 @@ pub fn fixed_assets_ledger<G: Graph + ?Sized>(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, FIXED_ASSET).list(scope, 5000)?;
+    let rows = Records::new(graph, FIXED_ASSET).every_newest_first(scope)?;
 
     let mut entries: Vec<Value> = Vec::new();
     let mut total_cost = Money::zero();
@@ -2750,5 +2750,23 @@ mod inventory_ledger_tests {
                 .contains("no quantities"),
             "{ledger}"
         );
+    }
+
+    #[test]
+    fn the_ledgers_are_added_up_to_the_last_document() {
+        let scope = BookScope::new("me", "book-1");
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        for number in 0..2005 {
+            let sale = json!({"customer_id": "c-1", "invoice_number": format!("I-{number}"),
+                              "invoice_date": "2026-01-01", "total_amount": "1.00", "status": "invoiced"});
+            vimbai_store::write::remember(&graph, &scope, SALES_JOURNAL, sale).expect("kept");
+            let bought = json!({"vendor_id": "v-1", "invoice_number": format!("B-{number}"),
+                                "purchase_date": "2026-01-01", "total_amount": "1.00", "status": "invoiced"});
+            vimbai_store::write::remember(&graph, &scope, PURCHASES_JOURNAL, bought).expect("kept");
+        }
+        let owed = receivables_ledger(&graph, &scope, &json!({})).expect("read");
+        assert_eq!(owed["total_balance_due"], json!("2005.000000"));
+        let owing = payables_ledger(&graph, &scope, &json!({})).expect("read");
+        assert_eq!(owing["total_balance_due"], json!("2005.000000"));
     }
 }

@@ -1,5 +1,15 @@
 # aged_receivables.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What customers owe, and how late it is.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every invoice and every receipt of the Book is read, not only the newest 5,000 | `what_is_owed_is_added_up_to_the_last_invoice_and_receipt` |
+
 **Batch 073 implementation handoff reconciliation.** Retain legacy fallback ages and receipt allocation views; proposed qualification uses a named cut, scoped posted evidence and explicit missing-due state. See [operation contracts](../../../../../review/BATCH-073-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-073-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Batch 067 implementation handoff reconciliation.** Open-item outstanding after application is independently qualified; unapplied advance is displayed separately, never a guessed aging offset. See [operation contracts](../../../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.

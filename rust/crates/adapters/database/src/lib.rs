@@ -2932,10 +2932,15 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
     /// and says nothing about what it left out. It is one read, so nothing changes half-way, and a cursor on the scope is
     /// ignored, because a total from a page is wrong.
     pub fn every(&self, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
-        // more than any store can hold in memory
-        let mut rows = self.graph.store_list(self.kind, scope, u32::MAX as usize)?;
+        let mut rows = self.every_newest_first(scope)?;
         rows.reverse();
         Ok(rows)
+    }
+
+    /// The same as [`Records::every`], the other way round: for a listing that is also added up.
+    pub fn every_newest_first(&self, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
+        // more than any store can hold in memory
+        self.graph.store_list(self.kind, scope, u32::MAX as usize)
     }
 
     pub fn list(&self, scope: &BookScope, limit: usize) -> Result<Vec<Value>, StoreError> {

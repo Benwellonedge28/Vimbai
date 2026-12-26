@@ -764,20 +764,18 @@ fn rule_matches(rule: &Value, transaction: &Value) -> bool {
         _ => return false,
     };
     // an amount band is measured against the absolute amount, so a debit of 500 is inside 100 to 1000
-    let magnitude = stored_amount(transaction, "amount")
-        .map(|held| held.abs())
-        .unwrap_or_else(|_| Money::zero());
-    if let Some(stated) = conditions.get("amount_min") {
-        let floor =
-            Money::parse(stated.to_string().trim_matches('"')).unwrap_or_else(|_| Money::zero());
-        if magnitude < floor {
+    // a band or an amount that cannot be read is not a match: guessing one would file the money in the wrong place
+    for (bound, is_floor) in [("amount_min", true), ("amount_max", false)] {
+        let Some(stated) = conditions.get(bound) else {
+            continue;
+        };
+        let (Ok(magnitude), Ok(limit)) = (
+            stored_amount(transaction, "amount").map(|held| held.abs()),
+            Money::parse(stated.to_string().trim_matches('"')),
+        ) else {
             return false;
-        }
-    }
-    if let Some(stated) = conditions.get("amount_max") {
-        let ceiling =
-            Money::parse(stated.to_string().trim_matches('"')).unwrap_or_else(|_| Money::zero());
-        if magnitude > ceiling {
+        };
+        if (is_floor && magnitude < limit) || (!is_floor && magnitude > limit) {
             return false;
         }
     }
@@ -1177,5 +1175,16 @@ mod tests {
             .expect("received");
         assert_eq!(answer["status"], json!("received"));
         assert_eq!(graph.statements(), 0);
+    }
+
+    #[test]
+    fn a_rule_whose_band_or_a_transaction_whose_amount_cannot_be_read_matches_nothing() {
+        let rule = |band: Value| json!({"active": true, "auto_match_enabled": true, "match_conditions": band});
+        let paid = json!({"amount": "50.00"});
+        assert!(rule_matches(&rule(json!({"amount_min": "10"})), &paid));
+        assert!(!rule_matches(&rule(json!({"amount_min": "1O"})), &paid));
+        assert!(!rule_matches(&rule(json!({"amount_max": "1O"})), &paid));
+        let unread = json!({"amount": "5O.00"});
+        assert!(!rule_matches(&rule(json!({"amount_max": "100"})), &unread));
     }
 }

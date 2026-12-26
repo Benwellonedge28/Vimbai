@@ -1,5 +1,15 @@
 # petty_cash.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Petty cash funds, what went in and out, and what they hold.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A fund holds what all its transactions left in it, not only the newest 2,000 of the Book | `a_fund_holds_what_its_every_transaction_left_in_it` |
+
 **Contract:** TRUST9-104 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/treasury/src/petty_cash.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

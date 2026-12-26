@@ -578,7 +578,7 @@ fn dispose_once<G: Graph + ?Sized>(
 
 /// `/summary`: the register totals, in exact amounts.
 pub fn summary<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, FIXED_ASSET).list(scope, 1000)?;
+    let rows = Records::new(graph, FIXED_ASSET).every(scope)?;
 
     let mut total_cost = Money::zero();
     let mut total_accumulated = Money::zero();
@@ -1140,5 +1140,17 @@ mod tests {
         // 1200 months of service, so the charge is the cost over 1200
         assert_eq!(charge.to_fixed(2), "102880657510288065.75");
         assert_eq!(graph.statements(), 0);
+    }
+
+    #[test]
+    fn the_summary_adds_up_to_the_last_asset() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        for _ in 0..1005 {
+            let asset = json!({"status": "active", "category": "van", "acquisition_cost": "1.00",
+                               "net_book_value": "1.00"});
+            vimbai_store::write::remember(&graph, &scope(), FIXED_ASSET, asset).expect("kept");
+        }
+        let added = summary(&graph, &scope()).expect("added up");
+        assert_eq!(added["by_category"]["van"]["count"], json!(1005));
     }
 }

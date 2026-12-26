@@ -14,6 +14,7 @@
 use serde_json::{json, Value};
 use vimbai_common::Money;
 
+use crate::read::field;
 use crate::StoreError;
 
 /// An amount the caller supplied, exact.
@@ -67,6 +68,14 @@ pub fn wire(money: &Money) -> Value {
 /// The current decimal-string wire scale used by the store and ledger clients.
 pub const WIRE_AMOUNT_SCALE: i64 = 6;
 
+/// An amount on a stored record. None at all is zero; one that cannot be read is an error that names the record.
+pub fn amount_on(record: &Value, key: &str) -> Result<Money, StoreError> {
+    stored_amount(record, key).map_err(|_| {
+        let id = field(record, "id");
+        StoreError::Invalid(format!("record {id} has {key} that cannot be read"))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -96,5 +105,17 @@ mod tests {
     #[test]
     fn an_absent_optional_amount_is_zero() {
         assert!(amount_or_zero(&json!({}), "cost").unwrap().is_zero());
+    }
+
+    #[test]
+    fn an_amount_that_cannot_be_read_is_an_error_and_a_missing_one_is_zero() {
+        let record = json!({"id": "r-1", "wrong": "1O.00", "right": "10.00"});
+        assert_eq!(
+            amount_on(&record, "right").expect("read").to_fixed(2),
+            "10.00"
+        );
+        assert!(amount_on(&record, "none").expect("read").is_zero());
+        let refused = amount_on(&record, "wrong").expect_err("refused");
+        assert!(refused.to_string().contains("r-1"), "{refused}");
     }
 }

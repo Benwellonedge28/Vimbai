@@ -10,9 +10,10 @@ Transactions of suppliers, and the balances worked out from them. Every transact
 | --- | --- |
 | A balance and the payment plan are added up to the last transaction, also when the request follows a page cursor | `a_long_ledger_is_added_up_to_the_last_transaction` |
 | Transactions of one day stay in the order they were written, and a supplier has the name last used | `a_long_ledger_is_added_up_to_the_last_transaction` |
+| The control account has the refunds in it and agrees with the balances | `the_control_account_knows_of_refunds` |
 | An amount that cannot be read gives an error that names the transaction. Other suppliers can still be opened | `an_unreadable_amount_gives_an_error_that_names_the_transaction` |
 
-Open: a refund lowers the balance but is not in the control account, so the reconciliation then reports a difference.
+Open: a refund lowers what is owed to the supplier. Money that a supplier pays back should raise it. The owner has still to decide.
 
 **Contract:** TRUST6-046 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 

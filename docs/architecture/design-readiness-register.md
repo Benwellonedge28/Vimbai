@@ -64,12 +64,23 @@ Settled from the designs' own text:
   their oldest transaction, and transactions of one day were shown in reverse. Corrected on 2026-12-26, with tests.
 - **Fixed:** an amount that cannot be read counted as zero in these balances. The answer is now an error that names the transaction, for that customer or
   supplier and for the totals. Others can still be opened. A transaction recorded without any amount still counts as zero, because both ledgers accept one.
-- **Open:** about 360 other places in `rust/crates` read a fixed number of records. Those that only show a list are fine; those that add up have to be
+- **Fixed:** a provision for doubtful debts made without entries was recorded as 0.00, whatever had been worked out. Two customers owing 1,250.00, long
+  overdue, now give 937.50. Provisions recorded this way before 2026-12-26 are still 0.00 in the Book and have to be made again. Tested.
+- **Fixed:** these also added up a part of the records only, and now read all of them: what customers and suppliers owe by age, the ledgers of customers,
+  suppliers and assets, both provisions, bad debts, petty cash, the summaries of assets, disposals and control account errors, and the cash book when a
+  bank statement is matched. In the same places an amount that cannot be read is an error now; it counted as zero. Tested, except where a page says not.
+- **Fixed:** two bank amounts that could not be read were both zero, and so matched each other. Now an error. Tested.
+- **Changed for outside callers:** the summary of expense claims counted 100 claims unless told otherwise. It now counts all of them; with a `limit` it
+  counts that page, as before.
+- **Open:** other places in `rust/crates` still read a fixed number of records. Those that only show a list are fine; those that add up have to be
   found and moved to `Records::every`.
-- **Open:** `rust/crates/domains/receivables/src/{bad_debts,doubtful,provision,rates}.rs` still take an unreadable amount or rate for zero.
-- **Open:** a refund lowers a customer's or supplier's balance, but the control account leaves refunds out, so the reconciliation reports a difference
-  as soon as there is one. Paying money back to a customer would normally raise what they owe, not lower it. The sign is kept as it was until the owner
-  decides, because it changes balances.
+- **Open:** unreadable amounts still count as zero in `domains/budgeting`, `finance`, `partnerships`, `taxation`, `treasury/src/foreign_exchange.rs` and
+  a few others.
+- **Fixed:** a refund to a customer lowered what they owe; it now raises it, as the owner decided on 2026-12-26. Balances of customers with a refund
+  change. The control accounts of customers and suppliers leave refunds out no longer, so the reconciliations agree. Tested.
+- **Open:** a refund from a supplier also lowers what is owed to them, and should raise it: after paying 120 on a bill of 100 the balance is -20, and
+  getting 20 back should give 0, not -40. Kept until the owner decides, because it changes balances. `open_bills`, behind the payment plan, then
+  has to take refunds off what was paid.
 - **Changed for outside callers:** the till summary, the till metrics and the GraphQL `convert_currency` answer now send amounts as text, such
   as `"150.50"`, where they sent a JSON number. A JSON number cannot be relied on to keep a long amount. The app does not read these answers.
 - **Fixed:** `Money::allocate` in `rust/crates/common/src/money.rs` never returned for ordinary amounts such as 200.00 over twelve months.

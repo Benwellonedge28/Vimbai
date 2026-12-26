@@ -1,5 +1,17 @@
 # doubtful.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A provision for customers who may not pay, by grade and by days late.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A provision made without entries is worked out from the customers and recorded. Before 2026-12-26 it was recorded as 0.00 | `a_provision_without_entries_records_what_was_worked_out` |
+| Every customer is counted. If one cannot be read, nothing is changed | `a_debtor_that_cannot_be_read_stops_the_calculation_before_anything_is_changed` |
+| An entry with an amount that cannot be read is an error; it is not left out | `a_provision_without_entries_records_what_was_worked_out` |
+
 **Batch 073 implementation handoff reconciliation.** Legacy risk grades and fixed rates remain observable, not automatic authorized impairment, statutory result or Ledger posting. See [operation contracts](../../../../../review/BATCH-073-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-073-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST8-084 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun

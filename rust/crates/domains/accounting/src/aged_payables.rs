@@ -71,8 +71,8 @@ pub(crate) fn open_bills<G: Graph + ?Sized>(
     scope: &BookScope,
     as_of: &str,
 ) -> Result<OwedOnADay, StoreError> {
-    let bills = Records::new(graph, VENDOR_BILL).list(scope, 5000)?;
-    let payments = Records::new(graph, CASH_DISBURSEMENTS_JOURNAL).list(scope, 5000)?;
+    let bills = Records::new(graph, VENDOR_BILL).every_newest_first(scope)?;
+    let payments = Records::new(graph, CASH_DISBURSEMENTS_JOURNAL).every_newest_first(scope)?;
 
     let mut open: Vec<Owed> = Vec::new();
     for row in &bills {
@@ -186,8 +186,8 @@ pub fn aged_payables<G: Graph + ?Sized>(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    let bills = Records::new(graph, VENDOR_BILL).list(scope, 5000)?;
-    let payments = Records::new(graph, CASH_DISBURSEMENTS_JOURNAL).list(scope, 5000)?;
+    let bills = Records::new(graph, VENDOR_BILL).every_newest_first(scope)?;
+    let payments = Records::new(graph, CASH_DISBURSEMENTS_JOURNAL).every_newest_first(scope)?;
 
     let asked = optional(query, "as_of_date").or_else(|| optional(query, "as_of"));
     let (as_of, aged_from) = match asked
@@ -613,5 +613,17 @@ mod tests {
         assert_eq!(wire(&open[1].outstanding), "100.000000");
         assert_eq!(open[0].display, "steel Traders");
         assert!(overpaid.is_empty());
+    }
+
+    #[test]
+    fn what_is_owed_is_added_up_to_the_last_bill() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        for number in 0..5005 {
+            let bill = json!({"vendor_id": "v-1", "vendor_name": "Ana", "bill_number": format!("B-{number}"),
+                              "invoice_date": "2026-01-01", "total_amount": "1.00", "status": "open"});
+            vimbai_store::write::remember(&graph, &scope(), VENDOR_BILL, bill).expect("kept");
+        }
+        let owed = open_bills(&graph, &scope(), "2026-01-31").expect("read");
+        assert_eq!(owed.bills.len(), 5005);
     }
 }

@@ -274,7 +274,7 @@ fn transactions_of(
     fund_id: Option<&str>,
 ) -> Result<Vec<Value>, StoreError> {
     let mut rows: Vec<Value> = Records::new(graph, PETTY_CASH_TRANSACTION)
-        .list(scope, 2000)?
+        .every_newest_first(scope)?
         .into_iter()
         .filter(|row| {
             fund_id
@@ -392,7 +392,7 @@ pub fn fund_summary(
     // the originals counted transactions whose status was "pending"; a transaction has no status, so that
     // count was always zero. What is actually outstanding is a voucher still waiting, so that is counted.
     let outstanding = Records::new(graph, PETTY_CASH_VOUCHER)
-        .list(scope, 2000)?
+        .every(scope)?
         .into_iter()
         .filter(|row| field(row, "fund_id") == fund_id && field(row, "status") == "pending")
         .count();
@@ -696,7 +696,7 @@ pub fn cash_position(
     let mut funds = Vec::new();
     let mut total = Money::zero();
 
-    for fund in Records::new(graph, PETTY_CASH_FUND).list(scope, 2000)? {
+    for fund in Records::new(graph, PETTY_CASH_FUND).every_newest_first(scope)? {
         let fund_id = text(&fund, "id");
         let balance = balance_of(graph, scope, &fund_id)?;
         let maximum = money_or_nothing(&fund, "maximum_balance")?;
@@ -959,5 +959,22 @@ mod tests {
         assert_eq!(answer["total_transactions"], json!(2));
         assert_eq!(answer["total_amount"], json!("100.000000"));
         assert_eq!(answer["categories"]["travel"]["count"], json!(2));
+    }
+
+    #[test]
+    fn a_fund_holds_what_its_every_transaction_left_in_it() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let keep =
+            |kind, row| vimbai_store::write::remember(&graph, &scope(), kind, row).expect("kept");
+        let fund = keep(PETTY_CASH_FUND, json!({"fund_name": "Till"}));
+        for _ in 0..2005 {
+            keep(
+                PETTY_CASH_TRANSACTION,
+                json!({"fund_id": field(&fund, "id"), "transaction_type": "receipt", "amount": "1.00",
+                       "date": "2026-01-01"}),
+            );
+        }
+        let held = balance_of(&graph, &scope(), field(&fund, "id")).expect("read");
+        assert_eq!(held.to_fixed(2), "2005.00");
     }
 }

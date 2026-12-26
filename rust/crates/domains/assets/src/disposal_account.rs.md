@@ -1,5 +1,15 @@
 # disposal_account.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Assets sold or scrapped, and the profit or loss on them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The summary adds up every disposal, and an amount that cannot be read is an error | `the_summary_adds_up_to_the_last_disposal_and_refuses_an_amount_it_cannot_read` |
+
 **Batch 059 implementation handoff reconciliation.** Legacy posted disposal stores a journal-shaped payload; only a qualifying Ledger Services outcome establishes durable posting in the pilot. See [operation contracts](../../../../../review/BATCH-059-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-059-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST8-038 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun

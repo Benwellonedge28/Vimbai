@@ -63,8 +63,8 @@ pub fn aged_receivables<G: Graph + ?Sized>(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    let invoices = Records::new(graph, SALES_JOURNAL).list(scope, 5000)?;
-    let receipts = Records::new(graph, CASH_RECEIPTS_JOURNAL).list(scope, 5000)?;
+    let invoices = Records::new(graph, SALES_JOURNAL).every_newest_first(scope)?;
+    let receipts = Records::new(graph, CASH_RECEIPTS_JOURNAL).every_newest_first(scope)?;
 
     let asked = optional(query, "as_of_date").or_else(|| optional(query, "as_of"));
     let (as_of, aged_from) = match asked
@@ -215,7 +215,7 @@ pub fn aged_receivables<G: Graph + ?Sized>(
     names.sort();
     names.dedup();
 
-    let mut rows: Vec<Value> = Vec::new();
+    let mut rows: Vec<(Money, Value)> = Vec::new();
     let mut owed_all = Money::zero();
     let mut late_all = Money::zero();
     let mut credit_all = Money::zero();
@@ -333,12 +333,9 @@ pub fn aged_receivables<G: Graph + ?Sized>(
             let aged = columns(&bands);
             row = Value::Object(fields.into_iter().chain(aged).collect());
         }
-        rows.push(row);
+        rows.push((owed, row));
     }
-    rows.sort_by(|left, right| {
-        let owed = |row: &Value| row["owed"].as_str().unwrap_or("0").to_string();
-        let left_owed = Money::parse(&owed(left)).unwrap_or_else(|_| Money::zero());
-        let right_owed = Money::parse(&owed(right)).unwrap_or_else(|_| Money::zero());
+    rows.sort_by(|(left_owed, left), (right_owed, right)| {
         right_owed
             .as_decimal()
             .cmp(left_owed.as_decimal())
@@ -349,6 +346,7 @@ pub fn aged_receivables<G: Graph + ?Sized>(
             })
     });
 
+    let rows: Vec<Value> = rows.into_iter().map(|(_, row)| row).collect();
     let count = rows.len();
     let summary = if count == 0 {
         format!("nothing is owed as of {as_of}: this Book holds no unpaid invoice on that day")
@@ -774,5 +772,22 @@ mod tests {
         assert_eq!(answer["customers"][0]["customer_id"], json!("zenith"));
         assert_eq!(answer["customers"][1]["customer_id"], json!("acme"));
         assert_eq!(answer["totals"]["owed"], json!("1000.000000"));
+    }
+
+    #[test]
+    fn what_is_owed_is_added_up_to_the_last_invoice_and_receipt() {
+        let graph = MemoryGraph::new();
+        let keep =
+            |kind, row| vimbai_store::write::remember(&graph, &scope(), kind, row).expect("kept");
+        for number in 0..5005 {
+            keep(
+                SALES_JOURNAL,
+                json!({"customer_id": "c-1", "customer_name": "Ana", "invoice_number": format!("I-{number}"),
+                       "invoice_date": "2026-01-01", "total_amount": "1.00", "status": "invoiced"}),
+            );
+        }
+        let asked = json!({"as_of_date": "2026-01-31"});
+        let answer = aged_receivables(&graph, &scope(), &asked).expect("aged");
+        assert_eq!(answer["customers"][0]["owed"], json!("5005.000000"));
     }
 }

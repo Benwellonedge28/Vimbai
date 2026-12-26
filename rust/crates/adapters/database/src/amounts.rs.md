@@ -1,5 +1,16 @@
 # amounts.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Reading an amount from what a caller sent or from a stored record.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amount that is not there may be zero; one that cannot be read is an error that names the record | `an_amount_that_cannot_be_read_is_an_error_and_a_missing_one_is_zero` |
+| All digits of an amount are kept when it is read | `a_long_whole_number_sent_as_a_number_keeps_its_last_digits` |
+
 **Contract:** TRUST6-002 · **Owner lane:** Database adapter · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/amounts.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

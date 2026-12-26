@@ -1,5 +1,16 @@
 # bad_debts.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Debts written off, and what came back of them since.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The summary adds up every debt of the Book, however many there are | Not tested in this file; the reading itself is, by `a_page_seeks_from_a_place_rather_than_counting_from_the_top` in the database part |
+| An amount that cannot be read gives an error that names the record; it no longer counts as zero | `an_amount_that_cannot_be_read_is_an_error_and_a_missing_one_is_zero` in `amounts.rs` |
+
 **Batch 073 implementation handoff reconciliation.** Legacy recovery record/journal-shaped output is not a confirmed source credit or durable Ledger effect; cap new allocations against exact eligible written-off slice. See [operation contracts](../../../../../review/BATCH-073-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-073-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST8-083 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun

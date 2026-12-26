@@ -23,7 +23,7 @@
 
 use serde_json::{json, Value};
 use vimbai_common::Money;
-use vimbai_store::amounts::wire;
+use vimbai_store::amounts::{amount, wire};
 use vimbai_store::read::{field, refused};
 use vimbai_store::{BookScope, Graph, StoreError};
 
@@ -148,12 +148,12 @@ fn traded(
 ) -> Result<(Money, Money, Money), StoreError> {
     let statement =
         ledger_book::income_statement(graph, scope, &json!({"start_date": from, "end_date": to}))?;
-    let amount = |key: &str| -> Result<Money, StoreError> {
+    let stated = |key: &str| -> Result<Money, StoreError> {
         let stated = field(&statement, key);
         Money::parse(stated)
             .map_err(|_| refused(&format!("the statement answered {key} as \"{stated}\"")))
     };
-    let net = amount("net_income")?;
+    let net = stated("net_income")?;
     // the statement's net income is revenue less costs, so costs are what is left when profit is taken from revenue
     let revenue = {
         let mut total = Money::zero();
@@ -163,8 +163,7 @@ fn traded(
             .map(Vec::as_slice)
             .unwrap_or(&[])
         {
-            total =
-                total.plus(&Money::parse(field(row, "amount")).unwrap_or_else(|_| Money::zero()));
+            total = total.plus(&amount(row, "amount")?);
         }
         total
     };
@@ -181,8 +180,7 @@ fn money_held(
     let mut total = Money::zero();
     let mut rows = Vec::new();
     for account in answer.as_array().map(Vec::as_slice).unwrap_or(&[]) {
-        let held =
-            Money::parse(field(account, "current_balance")).unwrap_or_else(|_| Money::zero());
+        let held = amount(account, "current_balance")?;
         total = total.plus(&held);
         rows.push(json!({
             "name": field(account, "account_name"),
@@ -243,17 +241,16 @@ pub fn progress<G: Graph + ?Sized>(
     let owed_to_you = {
         let answer =
             subsidiary_journals::receivables_ledger(graph, scope, &json!({"as_of_date": closed}))?;
-        Money::parse(field(&answer, "total_balance_due")).unwrap_or_else(|_| Money::zero())
+        amount(&answer, "total_balance_due")?
     };
     let owed_by_you = {
         let answer =
             subsidiary_journals::payables_ledger(graph, scope, &json!({"as_of_date": closed}))?;
-        Money::parse(field(&answer, "total_balance_due")).unwrap_or_else(|_| Money::zero())
+        amount(&answer, "total_balance_due")?
     };
     let (tax_owed, tax_accounts) = {
         let answer = tax_ledger::tax_ledger(graph, scope, &json!({"from": opened, "to": closed}))?;
-        let owed =
-            Money::parse(field(&answer["totals"], "closing")).unwrap_or_else(|_| Money::zero());
+        let owed = amount(&answer["totals"], "closing")?;
         let counted = answer
             .get("account_count")
             .and_then(Value::as_u64)

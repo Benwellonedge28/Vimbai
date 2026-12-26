@@ -1,5 +1,15 @@
 # subsidiary_journals.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The journals beside the general ledger, and the ledgers of customers, suppliers, assets and stock.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The ledgers of customers and suppliers add up every document, not only the newest 2,000. The asset ledger reads every asset | `the_ledgers_are_added_up_to_the_last_document` |
+
 **Contract:** TRUST6-037 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/subsidiary_journals.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

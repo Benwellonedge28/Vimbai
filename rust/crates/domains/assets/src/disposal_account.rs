@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::{stored_amount, wire};
+use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::read::text;
 use vimbai_store::{BookScope, Graph, Records, StoreError, ASSET_DISPOSAL};
 
@@ -234,15 +234,14 @@ pub fn list_disposals<G: Graph + ?Sized>(
 
 /// `/summary`: what the posted disposals came to.
 pub fn summary<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, ASSET_DISPOSAL).list(scope, 2000)?;
+    let rows = Records::new(graph, ASSET_DISPOSAL).every(scope)?;
     let mut proceeds = Money::zero();
     let mut profit = Money::zero();
     let mut loss = Money::zero();
     for row in &rows {
-        proceeds =
-            proceeds.plus(&stored_amount(row, "disposal_proceeds").unwrap_or_else(|_| zero()));
-        profit = profit.plus(&stored_amount(row, "profit_on_disposal").unwrap_or_else(|_| zero()));
-        loss = loss.plus(&stored_amount(row, "loss_on_disposal").unwrap_or_else(|_| zero()));
+        proceeds = proceeds.plus(&amount_on(row, "disposal_proceeds")?);
+        profit = profit.plus(&amount_on(row, "profit_on_disposal")?);
+        loss = loss.plus(&amount_on(row, "loss_on_disposal")?);
     }
     Ok(json!({
         "total_disposals": rows.len(),
@@ -371,5 +370,23 @@ mod tests {
             calculate_from_json(&serde_json::json!({"asset_id": "A1", "original_cost": "lots"}))
                 .expect_err("refused");
         assert!(bad.contains("invalid request"), "{bad}");
+    }
+
+    #[test]
+    fn the_summary_adds_up_to_the_last_disposal_and_refuses_an_amount_it_cannot_read() {
+        let scope = BookScope::new("me", "book-1");
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let keep = |proceeds: &str| {
+            let row = json!({"disposal_proceeds": proceeds});
+            vimbai_store::write::remember(&graph, &scope, ASSET_DISPOSAL, row).expect("kept");
+        };
+        for _ in 0..2005 {
+            keep("1.00");
+        }
+        let added = summary(&graph, &scope).expect("added up");
+        assert_eq!(added["total_disposals"], json!(2005));
+        assert_eq!(added["total_proceeds"], json!("2005.000000"));
+        keep("1O.00");
+        assert!(summary(&graph, &scope).is_err());
     }
 }

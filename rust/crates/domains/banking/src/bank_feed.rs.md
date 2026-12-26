@@ -1,5 +1,15 @@
 # bank_feed.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Transactions from the bank, and the rules that recognise them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A rule with an amount that cannot be read, or a transaction with one, matches nothing | `a_rule_whose_band_or_a_transaction_whose_amount_cannot_be_read_matches_nothing` |
+
 **Batch 072 implementation handoff reconciliation.** Retain per-connection duplicate behavior and placeholder balance compatibility; quarantine changed native rows in the new typed pilot. See [operation contracts](../../../../../review/BATCH-072-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-072-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST9-038 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun

@@ -2,7 +2,7 @@
 //! purchases-ledger-control-service: creditor transactions, the balance each creditor runs, and the control account.
 //!
 //! The ledger is the transactions and nothing else. A creditor's balance is replayed from them in creation
-//! order - a purchase invoice adds, a debit note, payment, refund and discount each take away - so the balance
+//! order - a purchase invoice adds, a debit note, payment and refund each take away - so the balance
 //! is never a stored figure that can drift from the entries behind it.
 //!
 //! Behaviours kept as shipped, each pinned by a test:
@@ -11,8 +11,8 @@
 //!   can never disagree about which way a type moves;
 //! * a type that neither adds nor takes away (a discount, per the shipped sign table, and anything unknown) is
 //!   accepted and moves nothing;
-//! * the control account reports invoices, debit notes and payments, and its closing figure is invoices less
-//!   debit notes less payments - which is also what the per-creditor replay reaches;
+//! * the control account reports invoices, debit notes, payments and refunds, and its closing figure is invoices
+//!   less the other three - which is also what the per-creditor replay reaches;
 //! * the reconciliation counts anything under a cent as reconciled;
 //! * an as-at date keeps the transactions up to that day, read as calendar days rather than by clock time.
 
@@ -136,6 +136,7 @@ fn control_of(rows: &[Value], query: &Value) -> Result<Value, StoreError> {
     let mut invoices = Money::zero();
     let mut debit_notes = Money::zero();
     let mut payments = Money::zero();
+    let mut refunds = Money::zero();
     let mut counted = 0usize;
     let mut creditors: BTreeSet<&str> = BTreeSet::new();
 
@@ -151,6 +152,7 @@ fn control_of(rows: &[Value], query: &Value) -> Result<Value, StoreError> {
             PURCHASE_INVOICE => invoices = invoices.plus(&moved),
             "debit_note" => debit_notes = debit_notes.plus(&moved),
             "payment" => payments = payments.plus(&moved),
+            "refund" => refunds = refunds.plus(&moved),
             _ => {}
         }
         counted += 1;
@@ -160,13 +162,17 @@ fn control_of(rows: &[Value], query: &Value) -> Result<Value, StoreError> {
         }
     }
 
-    let closing = invoices.minus(&debit_notes).minus(&payments);
+    let closing = invoices
+        .minus(&debit_notes)
+        .minus(&payments)
+        .minus(&refunds);
 
     Ok(json!({
         "as_of_date": as_at.unwrap_or_default(),
         "total_invoices": wire(&invoices),
         "total_debit_notes": wire(&debit_notes),
         "total_payments": wire(&payments),
+        "total_refunds": wire(&refunds),
         "closing_balance": wire(&closing),
         "transaction_count": counted,
         "creditor_count": creditors.len(),
@@ -571,6 +577,19 @@ mod tests {
         let answer = purchases_reconcile(&graph, &scope()).expect("reconciled");
         assert_eq!(answer["control_account_balance"], json!("750.500000"));
         assert_eq!(answer["purchases_ledger_total"], json!("750.500000"));
+        assert_eq!(answer["difference"], json!("0.000000"));
+        assert_eq!(answer["reconciled"], json!(true));
+    }
+
+    #[test]
+    fn the_control_account_knows_of_refunds() {
+        let mut rows = ledger();
+        rows.push(json!({"id": "t-5", "creditor_id": "c-1", "transaction_type": "refund", "amount": "20.000000", "date": "2026-02-02"}));
+        let graph = stored(rows);
+        let control = purchases_control_summary(&graph, &scope(), &json!({})).expect("summarised");
+        assert_eq!(control["total_refunds"], json!("20.000000"));
+        let answer = purchases_reconcile(&graph, &scope()).expect("reconciled");
+        assert_eq!(answer["control_account_balance"], json!("730.500000"));
         assert_eq!(answer["difference"], json!("0.000000"));
         assert_eq!(answer["reconciled"], json!(true));
     }

@@ -20,7 +20,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, stored_amount, wire};
+use vimbai_store::amounts::{amount_on, amount_or_zero, wire};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{
@@ -156,8 +156,7 @@ pub fn reconcile_control_account(
     let ledger_total = amount_or_zero(payload, "ledger_total")?;
     let difference = control_balance.minus(&ledger_total);
 
-    let mut pending = Records::new(graph, RECONCILIATION_ERROR).list(scope, 2000)?;
-    pending.reverse();
+    let mut pending = Records::new(graph, RECONCILIATION_ERROR).every(scope)?;
     pending.retain(|row| {
         field(row, "control_account_type") == account_type && field(row, "status") == PENDING
     });
@@ -203,8 +202,7 @@ pub fn reconciliation_summary(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    let mut errors = Records::new(graph, RECONCILIATION_ERROR).list(scope, 2000)?;
-    errors.reverse();
+    let errors = Records::new(graph, RECONCILIATION_ERROR).every(scope)?;
 
     let mut pending_variance = Money::zero();
     let mut pending = 0usize;
@@ -222,8 +220,7 @@ pub fn reconciliation_summary(
         match field(row, "status") {
             PENDING => {
                 pending += 1;
-                pending_variance = pending_variance
-                    .plus(&stored_amount(row, "variance").unwrap_or_else(|_| Money::zero()));
+                pending_variance = pending_variance.plus(&amount_on(row, "variance")?);
             }
             RESOLVED => resolved += 1,
             _ => {}
@@ -339,5 +336,21 @@ mod tests {
         assert_eq!(answer["resolved_errors"], json!(1));
         assert_eq!(answer["total_variance"], json!("10.000000"));
         assert_eq!(answer["by_type"]["rounding_error"], json!(1));
+    }
+
+    #[test]
+    fn the_summary_adds_up_every_error_and_refuses_a_variance_it_cannot_read() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let keep = |variance: &str| {
+            let row = json!({"status": PENDING, "variance": variance});
+            remember(&graph, &scope(), RECONCILIATION_ERROR, row).expect("kept");
+        };
+        for _ in 0..2005 {
+            keep("1.00");
+        }
+        let added = reconciliation_summary(&graph, &scope()).expect("added up");
+        assert!(added.to_string().contains("\"2005.000000\""), "{added}");
+        keep("1O.00");
+        assert!(reconciliation_summary(&graph, &scope()).is_err());
     }
 }

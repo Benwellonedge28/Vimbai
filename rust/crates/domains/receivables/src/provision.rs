@@ -20,10 +20,10 @@
 
 use serde_json::{json, Value};
 
-use crate::rates::share_of;
+use crate::rates::{rung, share_of};
 use vimbai_common::dates::days_between;
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, stored_amount, wire};
+use vimbai_store::amounts::{amount, amount_on, amount_or_zero, wire};
 use vimbai_store::read::{field, refused, text, whole};
 use vimbai_store::write::remember;
 use vimbai_store::{
@@ -41,31 +41,26 @@ fn ladder(policy: Option<&Value>) -> Value {
 }
 
 /// Which rung an age falls in, and the status its name carries.
-fn rung_for(days: u32, rules: &Value) -> (String, Money) {
+///
+/// A rung without a rate has the default one. A rate that cannot be read is an error: the policy meant something by it.
+fn rung_for(days: u32, rules: &Value) -> Result<(String, Money), StoreError> {
     if days >= 365 {
-        return ("bad".to_owned(), Money::from_i64(100));
+        return Ok(("bad".to_owned(), Money::from_i64(100)));
     }
     for (threshold, fallback) in DEFAULT_LADDER {
         let age: u32 = threshold.parse().unwrap_or(0);
         if days >= age {
-            let rate = rules
-                .get(threshold)
-                .map(|named| match named {
-                    Value::String(spelled) => spelled.clone(),
-                    other => other.to_string(),
-                })
-                .and_then(|named| Money::parse(&named).ok())
-                .unwrap_or_else(|| Money::parse(fallback).unwrap_or_else(|_| Money::zero()));
+            let rate = rung(rules, age, fallback)?;
             let status = match age {
                 180 => "overdue_180",
                 90 => "overdue_90",
                 60 => "overdue_60",
                 _ => "overdue_30",
             };
-            return (status.to_owned(), rate);
+            return Ok((status.to_owned(), rate));
         }
     }
-    ("current".to_owned(), Money::zero())
+    Ok(("current".to_owned(), Money::zero()))
 }
 
 fn policy_of(
@@ -163,30 +158,29 @@ pub fn calculate_provision(
     let policy = policy_of(graph, scope, &text(query, "policy_id"))?;
     let rules = ladder(policy.as_ref());
 
-    let debtors = Records::new(graph, DEBTOR_RECORD).list(scope, 2000)?;
+    let debtors = Records::new(graph, DEBTOR_RECORD).every(scope)?;
     let mut required = Money::zero();
     let mut ages: Vec<(String, Money)> = Vec::new();
     let mut entries = Vec::new();
+    let mut changes = Vec::new();
 
     for debtor in debtors {
         let stored = whole(&debtor, "days_outstanding") as i64;
         let days = (elapsed + stored).max(0) as u32;
-        let (status, rate) = rung_for(days, &rules);
-        let outstanding =
-            stored_amount(&debtor, "outstanding_amount").unwrap_or_else(|_| Money::zero());
+        let (status, rate) = rung_for(days, &rules)?;
+        let outstanding = amount_on(&debtor, "outstanding_amount")?;
         let amount = share_of(&outstanding, &rate);
         required = required.plus(&amount);
 
-        Records::new(graph, DEBTOR_RECORD).update(
-            scope,
-            field(&debtor, "id"),
-            &json!({
+        changes.push((
+            field(&debtor, "id").to_owned(),
+            json!({
                 "days_outstanding": days,
                 "status": status,
                 "provision_percent": wire(&rate),
                 "provision_amount": wire(&amount),
             }),
-        )?;
+        ));
 
         ages.push((status.clone(), outstanding.clone()));
         entries.push(json!({
@@ -201,11 +195,12 @@ pub fn calculate_provision(
     }
 
     let sent = amount_or_zero(query, "total_debtors")?;
+    // only now, so that a debtor that cannot be worked out leaves the others as they were
+    for (id, change) in &changes {
+        Records::new(graph, DEBTOR_RECORD).update(scope, id, change)?;
+    }
     let total = if sent.is_zero() {
-        entries
-            .iter()
-            .filter_map(|entry| Money::parse(&text(entry, "outstanding_amount")).ok())
-            .fold(Money::zero(), |total, amount| total.plus(&amount))
+        Money::sum(ages.iter().map(|(_, outstanding)| outstanding))
     } else {
         sent
     };
@@ -258,8 +253,7 @@ pub fn create_journal(
             "today": text(payload, "today"),
         }),
     )?;
-    let required =
-        Money::parse(&text(&calculation, "provision_required")).unwrap_or_else(|_| Money::zero());
+    let required = amount(&calculation, "provision_required")?;
     let adjustment = required.minus(&opening);
 
     let (debit, credit) = if adjustment.is_negative() {
@@ -323,29 +317,59 @@ mod tests {
     #[test]
     fn an_age_falls_in_the_rung_below_it() {
         let rules = ladder(None);
-        assert_eq!(rung_for(0, &rules).0, "current");
-        assert_eq!(rung_for(29, &rules).0, "current");
-        assert_eq!(rung_for(30, &rules).1.to_fixed(2), "1.00");
-        assert_eq!(rung_for(95, &rules).0, "overdue_90");
-        assert_eq!(rung_for(365, &rules).0, "bad");
-        assert_eq!(rung_for(365, &rules).1.to_fixed(2), "100.00");
+        assert_eq!(rung_for(0, &rules).expect("a rung").0, "current");
+        assert_eq!(rung_for(29, &rules).expect("a rung").0, "current");
+        assert_eq!(rung_for(30, &rules).expect("a rung").1.to_fixed(2), "1.00");
+        assert_eq!(rung_for(95, &rules).expect("a rung").0, "overdue_90");
+        assert_eq!(rung_for(365, &rules).expect("a rung").0, "bad");
+        assert_eq!(
+            rung_for(365, &rules).expect("a rung").1.to_fixed(2),
+            "100.00"
+        );
     }
 
     #[test]
     fn a_rung_the_policy_names_wins_over_the_default() {
         let rules = json!({"30": "2.5", "60": 7});
-        assert_eq!(rung_for(45, &rules).1.to_fixed(2), "2.50");
-        assert_eq!(rung_for(70, &rules).1.to_fixed(2), "7.00");
+        assert_eq!(rung_for(45, &rules).expect("a rung").1.to_fixed(2), "2.50");
+        assert_eq!(rung_for(70, &rules).expect("a rung").1.to_fixed(2), "7.00");
+    }
+
+    #[test]
+    fn a_rate_that_cannot_be_read_is_an_error_and_not_the_default() {
+        assert!(rung_for(90, &json!({"90": "ten"})).is_err());
+        let default = rung_for(90, &json!({"90": null})).expect("a rung");
+        assert_eq!(default.1.to_fixed(2), "10.00");
+    }
+
+    #[test]
+    fn a_debtor_that_cannot_be_read_stops_the_calculation_before_anything_is_changed() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        for owed in ["1000.00", "1O.00"] {
+            let debtor =
+                json!({"debtor_name": "Ana", "outstanding_amount": owed, "days_outstanding": 95});
+            remember(&graph, &scope(), DEBTOR_RECORD, debtor).expect("kept");
+        }
+        let held = || {
+            Records::new(&graph, DEBTOR_RECORD)
+                .every(&scope())
+                .expect("read")
+        };
+        let before = held();
+        let query = json!({"period_end": "2026-12-31"});
+        assert!(calculate_provision(&graph, &scope(), &query).is_err());
+        assert_eq!(held(), before);
     }
 
     #[test]
     fn the_calculation_ages_each_debtor_and_adds_the_rates_up() {
         let graph = FakeGraph::queue(vec![
             vec![
-                json!({"id": "d-1", "debtor_id": "d-1", "debtor_name": "Ana",
-                       "outstanding_amount": "1000.000000", "days_outstanding": 0}),
+                // newest first, as every store answers
                 json!({"id": "d-2", "debtor_id": "d-2", "debtor_name": "Bongani",
                        "outstanding_amount": "500.000000", "days_outstanding": 30}),
+                json!({"id": "d-1", "debtor_id": "d-1", "debtor_name": "Ana",
+                       "outstanding_amount": "1000.000000", "days_outstanding": 0}),
             ],
             vec![json!({"id": "d-1"})],
             vec![json!({"id": "d-2"})],

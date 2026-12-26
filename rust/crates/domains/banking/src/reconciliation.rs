@@ -19,7 +19,7 @@ use serde_json::{json, Map, Value};
 
 use vimbai_common::Money;
 use vimbai_ledger_services::accounts::account_for_purpose;
-use vimbai_store::amounts::{amount_or_zero, stored_amount, wire};
+use vimbai_store::amounts::{amount_on, amount_or_zero, stored_amount, wire};
 use vimbai_store::read::{field, label, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{
@@ -53,7 +53,7 @@ fn cash_entries(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Vec<Value>, StoreError> {
-    Records::new(graph, BANK_REC_CASH_ENTRY).list(scope, 2000)
+    Records::new(graph, BANK_REC_CASH_ENTRY).every_newest_first(scope)
 }
 
 fn reconciliations(
@@ -299,7 +299,11 @@ pub fn create_reconciliation(
 }
 
 /// The references and amounts that agree, taken in one pass so the answer counts what it matched.
-fn matches(lines: &mut [Value], entries: &mut [Value], reconciliation_id: &str) -> usize {
+fn matches(
+    lines: &mut [Value],
+    entries: &mut [Value],
+    reconciliation_id: &str,
+) -> Result<usize, StoreError> {
     let mut matched = 0;
     for line in lines.iter_mut() {
         if flag(line, "matched") {
@@ -309,7 +313,7 @@ fn matches(lines: &mut [Value], entries: &mut [Value], reconciliation_id: &str) 
         if reference.is_empty() {
             continue;
         }
-        let moved = stored_amount(line, "amount").unwrap_or_else(|_| Money::zero());
+        let moved = amount_on(line, "amount")?;
         let limit = Money::parse(ONE_CENT).expect("a cent");
         for entry in entries.iter_mut() {
             if flag(entry, "matched") {
@@ -318,7 +322,7 @@ fn matches(lines: &mut [Value], entries: &mut [Value], reconciliation_id: &str) 
             if field(entry, "reference") != reference {
                 continue;
             }
-            let theirs = stored_amount(entry, "amount").unwrap_or_else(|_| Money::zero());
+            let theirs = amount_on(entry, "amount")?;
             let gap = moved.minus(&theirs).abs();
             if gap.as_decimal() < limit.as_decimal() {
                 line["matched"] = json!(true);
@@ -331,7 +335,7 @@ fn matches(lines: &mut [Value], entries: &mut [Value], reconciliation_id: &str) 
             }
         }
     }
-    matched
+    Ok(matched)
 }
 
 /// `POST /reconcile/{id}/auto-match`: match a statement against the cash book, keep what is left over.
@@ -348,7 +352,7 @@ pub fn auto_match(
     let mut entries = cash_entries(graph, scope)?;
 
     let mut lines = lines_of(&statement, "lines");
-    let matched = matches(&mut lines, &mut entries, reconciliation_id);
+    let matched = matches(&mut lines, &mut entries, reconciliation_id)?;
     statement["lines"] = Value::Array(lines.clone());
 
     // the statement's lines were matched in place; the store holds them as a property, so the whole list is
@@ -772,7 +776,7 @@ mod tests {
             entry("e-2", "B", "301.000000"),
             entry("e-3", "", "100.000000"),
         ];
-        let matched = matches(&mut lines, &mut entries, "rec-1");
+        let matched = matches(&mut lines, &mut entries, "rec-1").expect("matched");
         // A agrees to within a cent; B is a pound out and is left alone; a reference nobody stated never matches
         assert_eq!(matched, 1);
         assert_eq!(lines[0]["matched"], json!(true));
@@ -781,6 +785,12 @@ mod tests {
         assert_eq!(entries[0]["matched"], json!(true));
         assert_eq!(entries[0]["bank_reconciliation_id"], json!("rec-1"));
         assert_eq!(entries[1]["matched"], json!(false));
+
+        // two amounts that cannot be read are not the same amount
+        let mut lines = vec![line("l-4", "C", "1O.00")];
+        let mut entries = vec![entry("e-4", "C", "9O.00")];
+        assert!(matches(&mut lines, &mut entries, "rec-1").is_err());
+        assert_eq!(lines[0]["matched"], json!(false));
     }
 
     #[test]
