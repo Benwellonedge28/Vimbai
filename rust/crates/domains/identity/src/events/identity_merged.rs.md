@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`events/identity_consolidated.rs`](identity_consolidated.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed domain identity interface for `identity_merged` at `src/events/identity_merged.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4870; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. IdentityMergeEventDescription {event_ref, proposal_ref, source_record_edition_refs, owner_reported_outcome, publication_state}

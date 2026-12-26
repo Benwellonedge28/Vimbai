@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`verification/lifecycle/revocation.rs`](../verification/lifecycle/revocation.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `revocation` at `src/lifecycle/revocation.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4820; pinned master verified against f92f21c. RevocationObservation {record_ref, prior_edition, scoped_owner_evidence_ref?, reported_status}

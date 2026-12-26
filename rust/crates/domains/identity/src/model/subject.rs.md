@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`subjects/subject.rs`](../subjects/subject.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design contract for shared domain-identity economic subject record shape. The planned source placement is `rust/crates/domains/identity/src/model/subject.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3511 (11\. Foundation). This companion specifies documentary record semantics only, not active processing or assurance behavior.

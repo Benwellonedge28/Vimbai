@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`identifiers/internal/external_reference_mapping.rs`](external_reference_mapping.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed economic identity interface for `external_reference` at `src/identifiers/internal/external_reference.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3739, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. OpaqueExternalReferenceDescriptor {external_namespace_ref, reference_kind, fictional_label, edition}

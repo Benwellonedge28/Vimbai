@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`contracts/assessment_result.rs`](assessment_result.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design of abstract operation-outcome status contract at the exact planned owner-local path `src/contracts/operation_outcome.rs`. Documentary source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3532. This is an abstract record-reference/evidence interface specification; it does not implement operations.

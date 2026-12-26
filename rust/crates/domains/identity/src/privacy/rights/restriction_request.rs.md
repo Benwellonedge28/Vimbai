@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`privacy/corrections/restriction_request_reference.rs`](../corrections/restriction_request_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `restriction_request` at `src/privacy/rights/restriction_request.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4382; pinned master verified against f92f21c. RightsRestrictionRequestDescription {request_ref, record_kind_scope, policy_edition, owner_reported_state}

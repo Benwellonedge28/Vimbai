@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`business_identity/registration/registration_status.rs`](../../business_identity/registration/registration_status.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design contract for documentary registration status attribute reference. The planned source placement is `rust/crates/domains/identity/src/attributes/organisational/registration_status.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3687 (14\. Identity attributes). This companion specifies documentary record semantics only, not active processing or assurance behavior.

@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`privacy/processing_purpose_reference.rs`](processing_purpose_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `processing_purpose` at `src/privacy/processing_purpose.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4354; pinned master verified against f92f21c. ProcessingPurposeDescriptor {purpose_kind_ref, definition_edition, declared_scope_ref, owner_attribution_ref?}

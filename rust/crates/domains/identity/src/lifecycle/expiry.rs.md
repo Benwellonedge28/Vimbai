@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`lifecycle/reassessment/evidence_expiry.rs`](reassessment/evidence_expiry.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design of identity lifecycle expiry description at the exact planned owner-local path `src/lifecycle/expiry.rs`. Documentary source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4819. This is an abstract record-reference/evidence interface specification; it does not implement operations.

@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### VIMBAI DOMAIN IDENTITY
 
@@ -5537,3 +5537,616 @@ Pinned source rust/crates/domains/identity/IDENTITY-DESIGN.md (blob 86403a57154d
 Proposed: Treat the planned credential-oriented sections as economic evidence, preserving source wording/history and using Platform Identity for authentication.
 
 Acceptance: IA74-04 (NotRun): An economic representative is verified but has no Book permission. Expected: The relationship is recorded; protected operations still require current Tenancy, Access Control and Security evidence. IA74-05 (NotRun): A profile marked verified by legacy document threshold is migrated without primary verification evidence. Expected: Retain historical status and source but don't upgrade assurance. Missing evidence remains explicit.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. Parts I to XXIV above are the newer design. Part XXI below them, "Capabilities retained from the earlier identity
+design", is the older one. This section settles where they differ. Read it first: where it speaks, it governs both.
+
+The table under "Proposed Revision 211 compatibility bridge" and the "completion map" compare the two halves by meaning. They were marked as
+proposals. **Their preserved behaviour is now required**, with the file locations given here. That approval covers the design only: no code
+changes follow from it by itself.
+
+### Where files go
+
+The newer layout stands. The older design names 444 source files that the newer layout does not have. 398 of them are placed one by one in the
+tables at the end. 38 are `mod.rs` files of folders that are not created. The other eight are seven files kept where they were and the `mod.rs` of
+`privacy/rights/`.
+
+**Nine files are added to the newer layout**, because nothing in it did their job. Seven are the kept ones and the last two have a new place:
+
+| Added under `src/` | Why |
+| --- | --- |
+| `attributes/names/transliteration_binding.rs` | Keeps a name and its spelling in another script together, without treating them as proof of identity |
+| `identifiers/internal/pseudonymous_reference.rs` | A stand-in id for one purpose, which cannot be linked across purposes |
+| `evidence/provenance/transformation_history.rs` | What was done to a document after it was collected |
+| `assurance/dimensions/evidence_freshness.rs` | How old the evidence is, as its own measure |
+| `subjects/natural_person/capacity_evidence.rs` | Evidence that a person may act for themselves |
+| `privacy/rights/erasure_request.rs`, `portability_request.rs` | Two rights that `privacy/corrections/` does not cover |
+| `business_identity/registration/operating_authority.rs` | Being registered is not being licensed |
+| `lifecycle/reconciliation/incomplete_disclosure.rs` | Sharing that was interrupted |
+
+A specification of an earlier file that is not to be built says so in its first line and stays, because its requirements still apply.
+
+**Other files:**
+
+| Subject | Rule |
+| --- | --- |
+| `docs/components/…-CONTRACT.md`, `docs/subsystems/…` | Not created. The specification beside each file, and the folder's `mod.rs.md`, do this |
+| `docs/architecture/` | The lower-case names that exist are used, such as `subject-model.md` for `SUBJECT_MODEL.md` |
+| `examples/` | Seven examples. `fixtures/` holds made-up data, not Rust files |
+| Tests | Both lists apply. Cargo runs only files directly inside `tests/`, so add `tests/suite.rs`, which names every test file in the folders. Earlier test folders follow the tables at the end: `kyc` is `customer_identity`, `federation` is `identity_exchange`, `credentials` is `attestations`, `screening` is `compliance_integration` |
+| `contracts/*.schema.json` | The names in section 48. The earlier `kyc-case`, `kyb-case`, `identity-credential` and `federated-assertion` are `customer-identity-case`, `business-identity-case`, `identity-attestation` and `exchanged-assertion`. `identity-document` belongs to Documents |
+| `IDENTITY-DESIGN.md` | Does not exist any more. It is the earlier half of this file |
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Domain identity or platform identity | This crate knows who a customer, supplier or company is. `platform/identity` knows who is signing in. Neither proves the other |
+| Credentials | Passwords, passkeys and sign-in tokens belong to `platform/identity`. Here an "attestation" is a statement by some authority about a person or business |
+| Screening, sanctions and transaction monitoring | Compliance does them. This crate sends who to check and keeps a reference to the answer |
+| Fraud | This crate reports that evidence does not match. Risk and Security decide what it means |
+| Biometrics | Only a reference to a result and its permission. Never the fingerprint, face or voice data. Another way to prove identity is always offered |
+| Where data is stored | Policy from Compliance, applied by the platform. No global Vimbai identity database exists |
+| Risk score | None here. The fixed 0, 20 and 80 of `kyc.rs` are kept only as history |
+| Number of documents | Never enough by itself. Two copies from one source count once |
+| Income | Exact decimal with its currency, or unknown. Never zero for unknown |
+| Verified | Always "this claim, on this evidence, under this policy, on this date". There is no single "verified person" flag |
+| Two records for one person | Suggested by the system, decided by a reviewer, and reversible. Ledger references never change |
+| Death or closure | A date and evidence. The record stays readable, and new activity is checked separately |
+| Consent withdrawn | Stops new uses that depended on it. It does not erase what the law requires to be kept |
+| Dependencies | `vimbai_common` and `vimbai_store`, as today. No other domain is imported; the application layer passes references and results in |
+
+### State rules
+
+The four files in `contracts/state_machines/` must allow these steps and no others. Every step records who, when, why and the version it changed. A
+step taken from an old version is refused.
+
+| Record | From | To |
+| --- | --- | --- |
+| Profile | (new) | Registered |
+| | Registered | Active, Retired |
+| | Active | Suspended, Retired |
+| | Suspended | Active, Retired |
+| | Retired | Archived |
+| Evidence | (new) | Submitted |
+| | Submitted | Accepted, Rejected |
+| | Accepted | Expired, Revoked, Replaced |
+| Verification | (new) | Unverified |
+| | Unverified | Evidence submitted |
+| | Evidence submitted | Under assessment |
+| | Under assessment | Verified, Partly verified, Rejected, Undetermined |
+| | Verified, Partly verified | Reassessment required, Suspended, Expired, Disputed, Revoked |
+| | Rejected, Undetermined | Reassessment required |
+| | Reassessment required, Suspended, Expired, Disputed | Under assessment, Revoked |
+| Attestation | (new) | Requested |
+| | Requested | Issued, Refused |
+| | Issued | Suspended, Expired, Revoked, Replaced |
+| | Suspended | Issued, Expired, Revoked |
+
+- Archived, Rejected evidence, Refused, Replaced and Revoked have no way out. A person who is verified again gets a new case that points to the old
+  one.
+- While reassessment is required, the claim no longer counts as verified. Today's code leaves the old "verified" in place, which is one of the
+  faults this design corrects.
+- These are the states of whole records. The state of one attribute (unknown, declared, observed, corroborated, verified, disputed, expired,
+  revoked) is worked out from its source, dates and checks. It is not stored as one more status.
+
+### Build order
+
+Section 65, with one change: phases 1 to 3 are done as far as this document can do them. Start at phase 4, tests that pin what `kyc.rs` does
+today.
+
+### Still open
+
+- The contents of the JSON schemas in section 48. The names, owners and state steps are settled. The fields are to be taken from the file
+  specifications when each type is built.
+- Most file specifications describe references and boundaries more than behaviour. Check each one before building from it, and add the fields and
+  rules it lacks.
+- Which verification policies apply in each country. That needs a qualified person, not a design.
+- `platform/identity` accepts any six digits as a second factor. It is a separate crate, but no sign-in evidence should be relied on until that is
+  replaced.
+
+No test named in this design has been run.
+
+### The 398 earlier files, one by one
+
+Paths are under `src/`, without `.rs`.
+
+**`assurance/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `assurance_policy` | `policies/assurance/assurance_requirements` |
+| `lifecycle/assurance_downgrade`, `lifecycle/assurance_upgrade` | `assurance/lifecycle/reassessment` |
+| `lifecycle/assurance_expiry` | `assurance/lifecycle/validity` |
+| `lifecycle/assurance_issuance` | `assurance/lifecycle/issuance` |
+| `lifecycle/assurance_revocation` | `assurance/lifecycle/withdrawal` |
+
+**`attributes/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `contact/contact_verification` | `verification/checks/contact_verification` |
+| `economic/financial_fact_binding` | `attributes/economic/income_evidence` |
+| `organisational/business_classification` | `business_identity/business_classification` |
+| `organisational/legal_form` | `attributes/organisational/legal_form_reference` |
+| `organisational/registration_status` | `business_identity/registration/registration_status` |
+
+**`authorities/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `sources/community_attestation` | `authorities/sources/community_authority` |
+| `verification/authority_revocation`, `verification/authority_validation` | `authorities/verification/authority_validity` |
+| `verification/authority_status` | `authorities/authority_status` |
+| `verification/evidence_reliability` | `assurance/dimensions/issuer_reliability` |
+| `verification/jurisdiction_applicability` | `authorities/authority_capabilities` |
+
+**`biometric_evidence/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `alternative_verification` | `evidence/biometric/alternative_verification` |
+| `biometric_evidence_reference` | `evidence/biometric/evidence_reference` |
+| `collection_authorisation`, `processing_purpose` | `privacy/processing_purpose_reference` |
+| `deletion_binding`, `retention_binding` | `evidence/biometric/retention_binding` |
+| `liveness_result_binding` | `evidence/biometric/liveness_result_binding` |
+| `subject_association_binding` | `evidence/biometric/subject_association` |
+| `verification_result_binding` | `evidence/biometric/verification_result_binding` |
+
+**`concurrency/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `attribute_revision_guard`, `expected_state`, `operation_version`, `profile_revision_guard` | `lifecycle/revisions/revision_guard` |
+| `conflict_classification`, `reconciliation_binding` | `lifecycle/reconciliation/reconciliation_result` |
+| `credential_revocation_guard` | `identity_attestations/lifecycle/revocation` |
+| `evidence_submission_guard` | `evidence/collection/submission` |
+| `identity_merge_guard` | `resolution/consolidation/consolidation_plan` |
+| `registration_guard` | `profiles/registration/registration_validation` |
+| `verification_transition_guard` | `lifecycle/transition_validation` |
+
+**`contracts/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `disclosure_provider` | `privacy/disclosure/disclosure_request` |
+| `operation_outcome` | `contracts/assessment_result` |
+| `policy_provider` | `contracts/policy_requirements` |
+
+**`counterparties/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `beneficiary_identity` | `counterparties/roles/beneficiary` |
+| `borrower_identity` | `counterparties/roles/borrower` |
+| `customer_identity` | `counterparties/roles/customer` |
+| `donor_identity` | `counterparties/roles/donor` |
+| `employee_identity` | `counterparties/roles/employee` |
+| `institutional_identity` | `counterparties/roles/institutional_participant` |
+| `investor_identity` | `counterparties/roles/investor` |
+| `lender_identity` | `counterparties/roles/lender` |
+| `supplier_identity` | `counterparties/roles/supplier` |
+
+**`credentials/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `assertions/assertion_validity`, `lifecycle/expiry` | `identity_attestations/lifecycle/validity` |
+| `assertions/assurance_assertion` | `identity_attestations/assertions/assurance_assertion` |
+| `assertions/attribute_assertion` | `identity_attestations/assertions/attribute_assertion` |
+| `assertions/identity_assertion` | `identity_attestations/assertions/identity_assertion` |
+| `assertions/verification_assertion` | `identity_attestations/assertions/verification_assertion` |
+| `credential_registry` | `identity_attestations/attestation_registry` |
+| `credential_schema` | `identity_attestations/attestation_schema` |
+| `credential_type` | `identity_attestations/attestation_type` |
+| `identity_credential` | `identity_attestations/attestation` |
+| `issuer_reference` | `identity_attestations/issuer_reference` |
+| `lifecycle/issuance` | `identity_attestations/lifecycle/issuance_request` |
+| `lifecycle/presentation`, `verifiable/presentation_binding` | `identity_attestations/verifiable_claims/presentation_reference` |
+| `lifecycle/renewal` | `identity_attestations/lifecycle/replacement` |
+| `lifecycle/revocation` | `identity_attestations/lifecycle/revocation` |
+| `lifecycle/suspension` | `identity_attestations/lifecycle/suspension` |
+| `subject_binding` | `identity_attestations/subject_binding` |
+| `verifiable/credential_binding`, `verifiable/credential_status_binding` | `identity_attestations/verifiable_claims/credential_reference` |
+| `verifiable/proof_verification_binding` | `identity_attestations/verifiable_claims/proof_result_binding` |
+| `verifiable/selective_disclosure_binding` | `identity_attestations/verifiable_claims/selective_disclosure_binding` |
+
+**`distributed/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `assertion_consistency`, `conflicting_identity_claims` | `identity_exchange/reconciliation/conflicting_assertions` |
+| `authority_transfer`, `identity_authority_scope` | `authorities/authority` |
+| `concurrent_registration` | `resolution/deduplication/duplicate_candidate` |
+| `data_locality_binding` | `policies/external_requirements/jurisdiction_binding` |
+| `distributed_profile_version` | `identity_exchange/reconciliation/revision_resolution` |
+| `distributed_subject_reference` | `identity_exchange/external_subject_reference` |
+| `namespace_resolution` | `identity_exchange/reconciliation/namespace_resolution` |
+| `partition_context` | `identity_exchange/exchange_context` |
+| `reconciliation_binding` | `integration/offline_sync/reconciliation_binding` |
+| `revocation_propagation_binding` | `offline/revocation_freshness` |
+
+**`documents/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `document_reference` | `evidence/documents/document_reference` |
+| `document_registry` | `evidence/evidence_registry` |
+| `document_requirements` | `evidence/documents/document_requirements` |
+| `document_type`, `organisational/constitutional_document`, `organisational/incorporation_certificate`, `organisational/institutional_document`, `organisational/operating_licence`, `organisational/registration_certificate`, `organisational/tax_certificate`, `personal/alternative_document`, `personal/birth_certificate`, `personal/driving_licence`, `personal/national_identity`, `personal/passport`, `personal/residence_permit`, `supporting/address_evidence`, `supporting/employment_evidence`, `supporting/income_evidence` | `evidence/evidence_type` |
+| `identity_document` | `evidence/documents/identity_evidence_binding` |
+| `processing/document_consistency` | `evidence/inconsistencies/conflicting_attributes` |
+| `processing/extracted_attribute_mapping` | `integration/multimodal/extracted_attribute_binding` |
+| `processing/extraction_binding`, `processing/multimodal_binding`, `processing/ocr_binding` | `evidence/documents/extraction_result_binding` |
+| `processing/human_review` | `verification/review/manual_review` |
+| `supporting/ownership_evidence_binding` | `business_identity/ownership/ownership_evidence` |
+| `supporting/representation_evidence` | `relationships/representation/representation_evidence` |
+
+**`events/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `credential_revoked` | `events/attestation_revoked` |
+| `identity_merged` | `events/identity_consolidated` |
+
+**`evidence/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `collection/collection_policy` | `policies/evidence_acceptance/acceptable_evidence` |
+| `evidence_provenance` | `foundation/provenance` |
+| `lifecycle/expiry` | `evidence/lifecycle/expiration` |
+
+**`federation/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `exchange/assurance_exchange` | `identity_exchange/exchange/assurance_exchange` |
+| `exchange/attribute_exchange` | `identity_exchange/exchange/attribute_exchange` |
+| `exchange/disclosure_binding` | `privacy/disclosure/disclosure_result` |
+| `exchange/evidence_reference_exchange` | `identity_exchange/exchange/evidence_reference_exchange` |
+| `exchange/identity_request` | `identity_exchange/exchange/identity_request` |
+| `exchange/identity_response` | `identity_exchange/exchange/identity_response` |
+| `external_authority` | `identity_exchange/external_authority` |
+| `federated_profile` | `identity_exchange/external_profile_reference` |
+| `federated_subject` | `identity_exchange/external_subject_reference` |
+| `federation_context` | `identity_exchange/exchange_context` |
+| `identity_namespace` | `identity_exchange/identity_namespace` |
+| `reconciliation/authority_precedence`, `reconciliation/conflicting_assertions` | `identity_exchange/reconciliation/conflicting_assertions` |
+| `reconciliation/external_subject_resolution` | `identity_exchange/reconciliation/namespace_resolution` |
+| `reconciliation/reconciliation_result` | `identity_exchange/reconciliation/exchange_outcome` |
+| `reconciliation/revocation_binding` | `identity_exchange/reconciliation/revision_resolution` |
+| `trust/assurance_equivalence` | `identity_exchange/equivalence/assurance_equivalence` |
+| `trust/issuer_acceptance` | `identity_exchange/equivalence/issuer_acceptance_binding` |
+| `trust/trust_agreement`, `trust/trust_revocation`, `trust/trust_scope` | `authorities/authority_trust_binding` |
+
+**`foundation/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `identifiers` | `identifiers/identifier` |
+| `identity_authority` | `authorities/authority` |
+
+**`fraud_evidence/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `compromised_evidence`, `document_manipulation_binding` | `evidence/inconsistencies/compromised_evidence_reference` |
+| `conflicting_identifiers` | `evidence/inconsistencies/conflicting_identifiers` |
+| `duplicate_document` | `evidence/validation/duplicate_evidence` |
+| `fraud_signal`, `risk_escalation_binding`, `suspicious_registration` | `integration/risk/identity_risk_signal` |
+| `identity_theft_report` | `disputes/identity_theft_claim` |
+| `incident_binding` | `evidence/inconsistencies/escalation_binding` |
+| `remediation` | `disputes/resolution` |
+| `suspected_impersonation` | `evidence/inconsistencies/subject_mismatch` |
+
+**`identifiers/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `internal/external_reference` | `identifiers/internal/external_reference_mapping` |
+| `personal/alternative_identifier` | `identifiers/identifier_scheme` |
+
+**`import/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `duplicate_resolution` | `import/duplicate_resolution_binding` |
+
+**`integration/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `access_control/abac_binding` | `integration/access_control/abac_attribute_binding` |
+| `access_control/authorisation_evidence` | `integration/access_control/permission_reference` |
+| `access_control/rbac_binding` | `integration/access_control/rbac_result_binding` |
+| `accounting/economic_participant` | `integration/accounting/economic_participant_reference` |
+| `accounting/financial_fact_reference` | `attributes/economic/financial_relationship_reference` |
+| `audit/disclosure_evidence` | `privacy/disclosure/disclosure_result` |
+| `audit/identity_change_evidence` | `integration/audit/historical_record_binding` |
+| `audit/verification_evidence` | `integration/audit/assessment_evidence_reference` |
+| `compliance/regulatory_evidence` | `integration/compliance/result_validity_binding` |
+| `compliance/screening_results` | `integration/compliance/screening_result_binding` |
+| `multimodal/document_extraction`, `multimodal/verification_evidence` | `integration/multimodal/extraction_result_reference` |
+| `multimodal/extracted_attributes` | `integration/multimodal/extracted_attribute_binding` |
+| `platform_identity/authenticated_actor` | `integration/platform_identity/authenticated_actor_reference` |
+| `platform_identity/authentication_evidence` | `integration/platform_identity/account_reference` |
+| `risk/counterparty_risk_binding`, `risk/risk_assessment_reference` | `integration/risk/risk_assessment_binding` |
+
+**`kyb/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `assessment/assurance_result` | `verification/verification_result` |
+| `assessment/business_verification` | `business_identity/assessment/business_verification` |
+| `assessment/compliance_binding` | `business_identity/assessment/compliance_binding` |
+| `assessment/ownership_verification_binding` | `business_identity/assessment/ownership_evidence_assessment` |
+| `assessment/representative_verification` | `business_identity/assessment/representative_verification` |
+| `business_case`, `lifecycle/closure` | `business_identity/business_case` |
+| `business_classification` | `business_identity/business_classification` |
+| `business_identity` | `business_identity/business_identity` |
+| `governance/authorised_representative` | `business_identity/governance/representative_reference` |
+| `governance/authority_evidence` | `relationships/representation/representation_evidence` |
+| `governance/director_reference` | `business_identity/governance/director_reference` |
+| `governance/officer_reference` | `business_identity/governance/officer_reference` |
+| `governance/trustee_reference` | `business_identity/governance/trustee_reference` |
+| `lifecycle/onboarding` | `business_identity/lifecycle/onboarding` |
+| `lifecycle/ownership_change` | `business_identity/lifecycle/ownership_change_binding` |
+| `lifecycle/periodic_review` | `business_identity/lifecycle/reassessment` |
+| `lifecycle/registration_change` | `business_identity/lifecycle/registration_change` |
+| `ownership/beneficial_owner_binding` | `business_identity/ownership/beneficial_owner_binding` |
+| `ownership/controlling_person_binding` | `business_identity/ownership/controlling_person_binding` |
+| `ownership/ownership_binding` | `business_identity/ownership/ownership_binding` |
+| `ownership/ownership_evidence` | `business_identity/ownership/ownership_evidence` |
+| `ownership/unresolved_ownership` | `business_identity/ownership/unresolved_ownership` |
+| `registration/incorporation_evidence` | `business_identity/registration/incorporation_evidence` |
+| `registration/operating_authority` | `business_identity/registration/operating_authority` |
+| `registration/registration_evidence` | `business_identity/registration/registration_evidence` |
+| `registration/registration_status` | `business_identity/registration/registration_status` |
+| `registration/registry_binding` | `business_identity/registration/registry_binding` |
+
+**`kyc/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `assessment/assurance_binding` | `customer_identity/assessment/assurance_binding` |
+| `assessment/decision` | `customer_identity/assessment/identity_assessment` |
+| `assessment/requirement_evaluation` | `customer_identity/assessment/requirement_evaluation` |
+| `assessment/risk_binding` | `customer_identity/assessment/risk_result_binding` |
+| `assessment/screening_binding` | `customer_identity/assessment/screening_result_binding` |
+| `case` | `customer_identity/case` |
+| `case_registry` | `customer_identity/case_registry` |
+| `customer_classification` | `customer_identity/customer_classification` |
+| `customer_context` | `customer_identity/customer_context` |
+| `due_diligence/compliance_binding`, `due_diligence/simplified`, `due_diligence/standard`, `onboarding_requirements` | `customer_identity/due_diligence/requirement_binding` |
+| `due_diligence/enhanced` | `customer_identity/due_diligence/additional_evidence` |
+| `due_diligence/expected_activity` | `customer_identity/due_diligence/expected_activity_assertion` |
+| `due_diligence/purpose_of_relationship` | `customer_identity/due_diligence/purpose_of_relationship` |
+| `due_diligence/source_of_funds_evidence` | `customer_identity/due_diligence/source_of_funds_evidence` |
+| `due_diligence/source_of_wealth_evidence` | `customer_identity/due_diligence/source_of_wealth_evidence` |
+| `identification/customer_identity` | `customer_identity/identification/customer_identity` |
+| `identification/identity_attributes` | `customer_identity/identification/identity_attributes` |
+| `identification/identity_evidence` | `customer_identity/identification/identity_evidence` |
+| `identification/identity_verification` | `verification/verification_request` |
+| `lifecycle/closure` | `customer_identity/lifecycle/closure` |
+| `lifecycle/event_driven_review`, `lifecycle/remediation`, `lifecycle/suspension` | `customer_identity/lifecycle/review` |
+| `lifecycle/onboarding` | `customer_identity/lifecycle/onboarding` |
+| `lifecycle/periodic_review` | `customer_identity/lifecycle/periodic_reassessment` |
+
+**`lifecycle/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `activation` | `lifecycle/transitions/activation` |
+| `archival` | `lifecycle/transitions/archival` |
+| `closure` | `lifecycle/transitions/retirement` |
+| `entity_dissolution_evidence` | `lifecycle/transitions/entity_dissolution_evidence` |
+| `expiry` | `lifecycle/reassessment/evidence_expiry` |
+| `profile_revision` | `lifecycle/revisions/revision` |
+| `reactivation` | `lifecycle/transitions/reactivation` |
+| `reassessment` | `lifecycle/reassessment/reassessment_trigger` |
+| `registration` | `lifecycle/transitions/registration` |
+| `revocation` | `verification/lifecycle/revocation` |
+| `subject_death_evidence` | `lifecycle/transitions/subject_death_evidence` |
+| `suspension` | `lifecycle/transitions/suspension` |
+| `verification` | `verification/verification_status` |
+
+**`model/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `assertion` | `identity_attestations/attestation` |
+| `assurance` | `assurance/assurance_result` |
+| `attribute` | `attributes/attribute` |
+| `disclosure` | `privacy/disclosure/disclosure_result` |
+| `evidence` | `evidence/evidence` |
+| `profile` | `profiles/profile` |
+| `relationship` | `relationships/relationship` |
+| `status` | `lifecycle/lifecycle_state` |
+| `subject` | `subjects/subject` |
+| `verification` | `verification/verification_case` |
+
+**`monitoring/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `assurance_expiry` | `lifecycle/reassessment/assurance_expiry` |
+| `attribute_change` | `lifecycle/reassessment/attribute_change` |
+| `authority_status_change` | `lifecycle/reassessment/authority_status_change` |
+| `conflicting_evidence` | `lifecycle/reassessment/conflicting_evidence` |
+| `evidence_expiry` | `lifecycle/reassessment/evidence_expiry` |
+| `monitoring_requirements` | `policies/assurance/assurance_validity` |
+| `notification_binding` | `events/publication_binding` |
+| `ownership_change_binding` | `business_identity/lifecycle/ownership_change_binding` |
+| `reassessment_trigger` | `lifecycle/reassessment/reassessment_trigger` |
+| `registration_status_change` | `lifecycle/reassessment/registration_status_change` |
+| `resolution` | `lifecycle/reconciliation/reconciliation_result` |
+
+**`offline/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `local_subject_registration` | `offline/local_registration` |
+
+**`policies/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `jurisdiction/business_identity_requirements`, `jurisdiction/jurisdiction_context`, `jurisdiction/legal_identity_requirements` | `policies/external_requirements/jurisdiction_binding` |
+| `jurisdiction/compliance_binding`, `privacy/collection_policy`, `privacy/disclosure_policy` | `policies/external_requirements/compliance_binding` |
+| `jurisdiction/identifier_scheme_binding` | `identifiers/identifier_scheme` |
+| `organisational/approval_requirements`, `organisational/counterparty_policy`, `organisational/onboarding_policy` | `policies/external_requirements/organisational_requirement_binding` |
+| `organisational/reviewer_requirements` | `policies/verification/review_requirements` |
+| `policy_applicability` | `policies/applicability` |
+| `policy_validation` | `policies/validation` |
+| `privacy/retention_policy` | `privacy/retention/retention_policy_binding` |
+| `privacy/sensitive_attribute_policy` | `privacy/sensitive_attribute_reference` |
+| `verification/assurance_requirements` | `policies/assurance/assurance_requirements` |
+| `verification/evidence_acceptance` | `policies/evidence_acceptance/acceptable_evidence` |
+| `verification/reassessment_policy` | `policies/assurance/assurance_validity` |
+
+**`privacy/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `consent/consent_binding`, `consent/consent_evidence`, `consent/consent_scope`, `consent/consent_withdrawal` | `privacy/consent_reference` |
+| `consent/processing_reassessment` | `lifecycle/reassessment/reassessment_trigger` |
+| `data_minimisation` | `privacy/identity_data_minimisation` |
+| `disclosure/disclosure_policy` | `policies/external_requirements/compliance_binding` |
+| `disclosure/disclosure_receipt` | `privacy/disclosure/disclosure_result` |
+| `disclosure/disclosure_scope` | `privacy/disclosure/disclosure_request` |
+| `disclosure/redaction` | `privacy/disclosure/field_selection` |
+| `disclosure/selective_disclosure` | `privacy/disclosure/selective_claim_projection` |
+| `lawful_basis_binding` | `privacy/lawful_basis_reference` |
+| `privacy_context` | `foundation/identity_context` |
+| `processing_purpose` | `privacy/processing_purpose_reference` |
+| `retention/anonymisation_binding`, `retention/disposal_binding` | `privacy/retention/disposal_result_binding` |
+| `retention/legal_hold_binding`, `retention/retention_period` | `privacy/retention/retention_policy_binding` |
+| `rights/access_request` | `privacy/corrections/access_request_reference` |
+| `rights/correction_request` | `privacy/corrections/correction_request` |
+| `rights/restriction_request` | `privacy/corrections/restriction_request_reference` |
+| `sensitive_attributes` | `privacy/sensitive_attribute_reference` |
+
+**`profiles/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `management/profile_archival` | `profiles/management/profile_retirement` |
+| `management/profile_linking` | `resolution/linking/profile_link` |
+| `registration/duplicate_detection` | `resolution/matching/candidate_generation` |
+| `registration/registration_evidence` | `profiles/registration/registration_validation` |
+| `registration/subject_registration` | `profiles/registration/registration_request` |
+| `views/public_profile`, `views/restricted_profile` | `profiles/views/authorised_projection` |
+
+**`recovery/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `incomplete_disclosure` | `lifecycle/reconciliation/incomplete_disclosure` |
+| `interrupted_credential_operation`, `uncertain_external_verification` | `lifecycle/reconciliation/uncertain_external_result` |
+| `interrupted_evidence_submission` | `lifecycle/reconciliation/incomplete_evidence_submission` |
+| `interrupted_identity_merge` | `lifecycle/reconciliation/incomplete_identity_consolidation` |
+| `interrupted_registration` | `lifecycle/reconciliation/incomplete_registration` |
+| `interrupted_verification` | `lifecycle/reconciliation/incomplete_verification` |
+| `reconciliation`, `recovery_plan`, `recovery_verification` | `lifecycle/reconciliation/reconciliation_result` |
+
+**`relationships/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `organisational/membership_binding` | `relationships/organisational/membership_reference` |
+| `personal/authorised_representative`, `representation/representative_identity` | `relationships/representation/representative` |
+| `representation/authorisation_binding`, `representation/authority_document`, `representation/representation_claim` | `relationships/representation/representation_evidence` |
+| `representation/authority_scope` | `relationships/representation/representation_scope` |
+| `representation/authority_validity` | `relationships/representation/representation_validity` |
+
+**`resolution/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `consolidation/merge_approval` | `resolution/consolidation/consolidation_request` |
+| `consolidation/merge_history` | `resolution/consolidation/reference_preservation` |
+| `consolidation/merge_proposal`, `consolidation/merge_validation` | `resolution/consolidation/consolidation_plan` |
+| `consolidation/split_identity` | `resolution/consolidation/correction` |
+| `deduplication/duplicate_resolution` | `resolution/deduplication/resolution_outcome` |
+| `matching/ambiguity` | `resolution/matching/confidence` |
+
+**`screening/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `adverse_information_binding`, `politically_exposed_person_binding`, `potential_match`, `sanctions_binding`, `transaction_monitoring_binding` | `integration/compliance/screening_result_binding` |
+| `applicable_requirements`, `identity_eligibility`, `transaction_context` | `contracts/transaction_requirements` |
+| `compliance_result`, `screening_freshness` | `integration/compliance/result_validity_binding` |
+| `counterparty_assurance` | `counterparties/transaction_binding/counterparty_assurance` |
+| `false_positive_review` | `resolution/deduplication/false_match` |
+| `identity_evidence_binding` | `counterparties/transaction_binding/identity_evidence_binding` |
+| `participant_reference` | `counterparties/transaction_binding/participant_reference` |
+| `reassessment` | `lifecycle/reassessment/reassessment_trigger` |
+| `screening_request` | `integration/compliance/screening_request_reference` |
+| `subject_mapping` | `integration/compliance/subject_mapping` |
+
+**`security/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `authenticated_actor_binding`, `subject_actor_distinction` | `integration/platform_identity/authenticated_actor_reference` |
+| `book_scope`, `organisation_scope` | `foundation/identity_scope` |
+| `disclosure_enforcement`, `export_authorisation` | `integration/security/protective_decision_reference` |
+| `encryption_binding` | `integration/security/obligation_reference` |
+| `field_level_access` | `privacy/disclosure/field_selection` |
+| `permission_binding` | `integration/access_control/permission_reference` |
+| `reviewer_authorisation`, `segregation_of_duties` | `verification/review/reviewer_reference` |
+| `security_context_binding` | `integration/security/security_context_reference` |
+| `security_evidence` | `integration/security/security_evidence_binding` |
+| `sensitive_data_binding` | `privacy/sensitive_attribute_reference` |
+| `verification_authority_binding` | `integration/security/verification_authority_reference` |
+
+**`sovereignty/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `cross_border_disclosure`, `data_residency_binding`, `jurisdiction_binding` | `policies/external_requirements/jurisdiction_binding` |
+| `identity_authority` | `authorities/authority` |
+| `independent_verification` | `offline/offline_verification` |
+| `local_identity_control` | `offline/local_profile_management` |
+| `portability_binding` | `integration/books/portability_binding` |
+| `sovereignty_evidence` | `foundation/provenance` |
+
+**`subjects/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `collective/association` | `subjects/collective/association_reference` |
+| `collective/community` | `subjects/collective/community_reference` |
+| `collective/cooperative` | `subjects/collective/cooperative_reference` |
+| `collective/household` | `subjects/collective/household_reference` |
+| `collective/informal_group` | `subjects/collective/collective_identity` |
+| `institutional/custom_entity` | `subjects/subject_type` |
+| `institutional/foundation`, `institutional/trust` | `subjects/institutional/institutional_identity` |
+| `institutional/government` | `subjects/institutional/government_reference` |
+| `institutional/international_organisation` | `subjects/institutional/international_entity_reference` |
+| `institutional/public_institution` | `subjects/institutional/public_authority_reference` |
+| `legal_entity/dissolution` | `lifecycle/transitions/entity_dissolution_evidence` |
+| `legal_entity/legal_name` | `attributes/names/legal_name` |
+| `natural_person/nationality` | `attributes/civil/nationality` |
+| `natural_person/residency` | `attributes/civil/residency` |
+
+**`verification/`**
+
+| Earlier file | Build it in |
+| --- | --- |
+| `checks/conflicting_evidence` | `evidence/inconsistencies/conflicting_attributes` |
+| `evaluation/verification_receipt` | `verification/verification_result` |
+| `lifecycle/evidence_collection` | `evidence/collection/evidence_request` |
+| `lifecycle/expiry` | `assurance/lifecycle/validity` |
+| `lifecycle/initiation` | `verification/verification_request` |
+| `requirements/applicability` | `policies/applicability` |
+| `requirements/policy_resolution` | `policies/policy_resolution` |
+| `requirements/requirement` | `verification/requirements/requirement_set` |
+| `review/independent_review`, `review/reviewer_binding` | `verification/review/reviewer_reference` |

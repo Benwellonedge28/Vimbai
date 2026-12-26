@@ -13,7 +13,7 @@ collision each keeps a crate out of that state. This page records facts and open
 | Tracked files | 117,420, of which 115,451 are Markdown |
 | Rust file specifications (`X.rs.md`) | 86,795; 1,198 sit beside a Rust file that exists |
 | Rust files named in a master design's directory tree | 84,882 |
-| Named files with no specification | about 7,190, including about 1,200 `mod.rs`. An earlier count of 2,454 on this page was too low |
+| Named files with no specification | about 6,860, including about 1,200 `mod.rs`. An earlier count of 2,454 on this page was too low |
 | Specifications that mark their own tests `NotRun` | all but 96 |
 | Module directories with neither a `mod.rs` nor a sibling specification | 494 |
 | Specified crates with no `Cargo.toml` and no `Cargo.toml.md` | 44, plus `rust/tests/conformance` |
@@ -42,9 +42,10 @@ Settled from the designs' own text:
 
 - **Fixed:** `Money::allocate` in `rust/crates/common/src/money.rs` never returned for ordinary amounts such as 200.00 over twelve months.
   Prepayments, exchange settlement, cost apportionment and revenue all call it. Corrected on 2026-12-26, with tests.
-- **Not fixed:** when a foreign-currency document is paid in parts, `domains/accounting/src/fx_settlement.rs` works out each part by itself. The
-  cleared parts can then differ from the document by a cent: two equal halves of an amount with an odd last cent both round up. The function
-  needs to be told what earlier payments already cleared.
+- **Fixed:** when a foreign-currency bill was paid in parts, the cleared parts could differ from the bill by a cent. The engine now takes each
+  part as the fall in what is still owed, from one calculation in `domains/accounting/src/fx_balances.rs`, and the app sends what was already paid.
+  Corrected on 2026-12-26, with tests. Entries posted before then are not changed. A caller that leaves out `units_already_paid` can still be a
+  cent out.
 
 ## The two halves of a design
 
@@ -56,7 +57,7 @@ that they agree.
 | [ledger-core](../../rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) | Harmonised 2026-12-26. One layout of 589 Rust files, each with a specification |
 | [common](../../rust/crates/common/COMMON-DESIGN.md) | Harmonised 2026-12-26, including the rules shared by all specialists |
 | The sixteen specialists under `rust/crates/common/` | Harmonised 2026-12-26. Every requirement has a home. Most of their file specifications are still the shared template, so check each one before building from it |
-| `rust/crates/domains/identity`, earlier design | Not compared yet |
+| [identity](../../rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md), two designs | Harmonised 2026-12-26. All 444 files that only the earlier design named have a home. Its JSON schemas still need their fields |
 
 In a harmonised design the last section, "How the two halves fit together", settles every difference found and lists what is open. The
 comparison covered layouts, decisions, interfaces and controlling rules. The long traceability registers were matched by script, not read
@@ -75,7 +76,6 @@ what the others say about existing behaviour against the code before relying on 
 | `rust/apps/worker` | 732 |
 | `rust/tests` | 707 |
 | `rust/apps/store-move` | 558 |
-| `rust/crates/domains/identity` | 325 |
 | `rust/crates/platform/access-control` | 266 |
 | `rust/crates/kernel/ledger-services` | 70 |
 | 43 other areas | 943 |

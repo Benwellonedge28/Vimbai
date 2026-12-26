@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`relationships/representation/representation_scope.rs`](representation_scope.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed domain identity interface for `authority_scope` at `src/relationships/representation/authority_scope.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4215; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. RepresentationScopeDescription {representation_ref, claim_scope_ref, authority_document_ref?, owner_observation_state}

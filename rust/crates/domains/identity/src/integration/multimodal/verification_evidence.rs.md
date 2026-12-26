@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`integration/multimodal/extraction_result_reference.rs`](extraction_result_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed description contract for `verification_evidence` at `src/integration/multimodal/verification_evidence.rs`. Master anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4756, byte-verified against f92f21c. Its abstract metadata interface is `MultimodalEvidenceBinding {result_ref, evidence_ref, document_edition_ref, owner_reported_state}`. Producer: Multimodal result-evidence descriptor. Consumer: Domain Identity assessment evidence consumer.

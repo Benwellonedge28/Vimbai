@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`subjects/institutional/institutional_identity.rs`](institutional_identity.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design contract for descriptive institutional foundation subject record. The planned source placement is `rust/crates/domains/identity/src/subjects/institutional/foundation.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3586 (12\. Subject management). This companion specifies documentary record semantics only, not active processing or assurance behavior.

@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`lifecycle/revisions/revision_guard.rs`](../lifecycle/revisions/revision_guard.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design of expected record-edition description at the exact planned owner-local path `src/concurrency/expected_state.rs`. Documentary source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4571. This is an abstract record-reference/evidence interface specification; it does not implement operations.

@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`verification/review/manual_review.rs`](../../verification/review/manual_review.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed descriptive interface of `human_review` at `src/documents/processing/human_review.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3849 and byte-checked against f92f21c. DocumentReviewObservation {document_edition_ref, opaque_review_case_ref, reported_review_state, owner_result_ref?} records review evidence not reviewer identity or approval.

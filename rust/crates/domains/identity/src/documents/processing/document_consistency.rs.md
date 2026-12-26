@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`evidence/inconsistencies/conflicting_attributes.rs`](../../evidence/inconsistencies/conflicting_attributes.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed descriptive interface of `document_consistency` at `src/documents/processing/document_consistency.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3848 and byte-checked against f92f21c. DocumentConsistencyObservation {document_edition_ref, compared_scope_ref, source_evidence_refs, owner_reported_state} describes evidence scope only, never contents.

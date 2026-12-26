@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`privacy/disclosure/disclosure_result.rs`](../../privacy/disclosure/disclosure_result.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed description contract for `disclosure_evidence` at `src/integration/audit/disclosure_evidence.rs`. Master anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4768, byte-verified against f92f21c. Its abstract metadata interface is `DisclosureObservationRef {scope_descriptor_ref, disclosure_event_ref, owner_result_ref?, reported_status}`. Producer: Domain Identity disclosure observation metadata. Consumer: Audit evidence documentation.

@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`verification/review/reviewer_reference.rs`](reviewer_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed interface design for `independent_review` under `src/verification/review/independent_review.rs`. Exact owner architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3904. IndependentReviewObservation {case_ref, case_edition, opaque_review_evidence_ref?, reported_status} separates review existence and result.

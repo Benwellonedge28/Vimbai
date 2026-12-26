@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`subjects/institutional/public_authority_reference.rs`](public_authority_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design contract for descriptive public institution economic record. The planned source placement is `rust/crates/domains/identity/src/subjects/institutional/public_institution.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3583 (12\. Subject management). This companion specifies documentary record semantics only, not active processing or assurance behavior.

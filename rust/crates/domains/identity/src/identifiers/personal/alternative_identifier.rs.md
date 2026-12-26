@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`identifiers/identifier_scheme.rs`](../identifier_scheme.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `alternative_identifier` at `src/identifiers/personal/alternative_identifier.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3725; pinned master verified against f92f21c. AlternativeIdentifierKindDescriptor {scheme_kind_ref, definition_edition, applicable_scope_ref, owner_observation_state}

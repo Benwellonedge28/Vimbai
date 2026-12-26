@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`lifecycle/transitions/archival.rs`](transitions/archival.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design of historical archival status description at the exact planned owner-local path `src/lifecycle/archival.rs`. Documentary source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4821. This is an abstract record-reference/evidence interface specification; it does not implement operations.

@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`relationships/representation/representation_evidence.rs`](representation_evidence.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed domain identity interface for `authority_document` at `src/relationships/representation/authority_document.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4214; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. RepresentationAuthorityDocumentRef {claim_ref, Documents-owned_document_ref, document_edition, owner_evidence_ref?}

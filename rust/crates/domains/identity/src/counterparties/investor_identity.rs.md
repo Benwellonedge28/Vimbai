@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`counterparties/roles/investor.rs`](roles/investor.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design contract for descriptive investor economic record reference. The planned source placement is `rust/crates/domains/identity/src/counterparties/investor_identity.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 4092 (23\. Counterparty identity). This companion specifies documentary record semantics only, not active processing or assurance behavior.

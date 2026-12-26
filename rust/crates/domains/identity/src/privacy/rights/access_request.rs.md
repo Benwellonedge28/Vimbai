@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`privacy/corrections/access_request_reference.rs`](../corrections/access_request_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `access_request` at `src/privacy/rights/access_request.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4379; pinned master verified against f92f21c. RightsAccessRequestDescription {request_ref, scope_kind_ref, policy_edition, reported_stage, owner_result_ref?}

@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`foundation/provenance.rs`](../foundation/provenance.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed design of `evidence_provenance` at `src/evidence/evidence_provenance.rs`, based on `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3761. EvidenceProvenanceRef comprises evidence revision, opaque source owner and acquisition description reference. Result is Attributed or Unattributed, without fetching content.

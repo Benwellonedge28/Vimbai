@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`authorities/authority.rs`](../authorities/authority.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `identity_authority` at `src/foundation/identity_authority.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3501; pinned master verified against f92f21c. AuthorityDescriptorRef {owner_kind, authority_ref, claim_scope_ref, edition}

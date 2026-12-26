@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`policies/assurance/assurance_requirements.rs`](../policies/assurance/assurance_requirements.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed economic identity interface for `assurance_policy` at `src/assurance/assurance_policy.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3932, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. AssurancePolicyRef {policy_owner_ref, policy_edition, requirement_refs, scope_ref, owner_attribution_status}

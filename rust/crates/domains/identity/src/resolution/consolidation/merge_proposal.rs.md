@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`resolution/consolidation/consolidation_plan.rs`](consolidation_plan.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed domain identity interface for `merge_proposal` at `src/resolution/consolidation/merge_proposal.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4172; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. MergeProposalDescription {proposal_ref, candidate_descriptor_refs, scope_ref, owner_review_state}

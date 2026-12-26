@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`attributes/civil/nationality.rs`](../../attributes/civil/nationality.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed economic identity interface for `nationality` at `src/subjects/natural_person/nationality.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3557, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. NationalityReferenceKind {subject_kind_ref, attribute_definition_ref, jurisdiction_kind_ref, evidence_status_ref?}

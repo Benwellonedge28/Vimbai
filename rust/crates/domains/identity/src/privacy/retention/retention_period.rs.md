@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`privacy/retention/retention_policy_binding.rs`](retention_policy_binding.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `retention_period` at `src/privacy/retention/retention_period.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4388; pinned master verified against f92f21c. RetentionPeriodDescription {record_kind_ref, policy_edition, duration_description_ref, owner_evidence_state}

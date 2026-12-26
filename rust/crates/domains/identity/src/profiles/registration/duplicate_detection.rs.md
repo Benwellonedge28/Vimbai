@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`resolution/matching/candidate_generation.rs`](../../resolution/matching/candidate_generation.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed economic identity interface for `duplicate_detection` at `src/profiles/registration/duplicate_detection.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3610, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. RegistrationDuplicateObservation {case_scope_ref, candidate_descriptor_refs, owner_reported_state}

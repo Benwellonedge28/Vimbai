@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`evidence/documents/extraction_result_binding.rs`](../../evidence/documents/extraction_result_binding.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed descriptive interface of `ocr_binding` at `src/documents/processing/ocr_binding.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3845 and byte-checked against f92f21c. OcrResultReference {document_edition_ref, extraction_result_ref, owner_ref, declared_extraction_state} describes an OCR result reference only.

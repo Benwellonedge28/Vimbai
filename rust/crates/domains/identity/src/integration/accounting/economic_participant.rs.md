@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`integration/accounting/economic_participant_reference.rs`](economic_participant_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed description contract for `economic_participant` at `src/integration/accounting/economic_participant.rs`. Master anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4760, byte-verified against f92f21c. Its abstract metadata interface is `EconomicParticipantBinding {participant_ref, participant_kind_ref, record_edition, provenance_ref?}`. Producer: Domain Identity economic participant descriptor. Consumer: Accounting reference consumer.

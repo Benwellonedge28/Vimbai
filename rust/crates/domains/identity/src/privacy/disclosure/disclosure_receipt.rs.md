@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`privacy/disclosure/disclosure_result.rs`](disclosure_result.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `disclosure_receipt` at `src/privacy/disclosure/disclosure_receipt.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4367; pinned master verified against f92f21c. DisclosureReceiptReference {request_ref, scope_ref, owner_result_ref?, reported_receipt_state}

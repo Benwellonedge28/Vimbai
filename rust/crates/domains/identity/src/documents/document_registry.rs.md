@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`evidence/evidence_registry.rs`](../evidence/evidence_registry.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed descriptive interface of `document_registry` at `src/documents/document_registry.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3812 and byte-checked against f92f21c. DocumentKindInventoryDescription {owner_registry_ref, edition, declared_document_type_refs, reported_inventory_status} describes the owner's type catalogue.

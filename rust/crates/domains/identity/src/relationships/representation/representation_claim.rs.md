@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`relationships/representation/representation_evidence.rs`](representation_evidence.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed domain identity interface for `representation_claim` at `src/relationships/representation/representation_claim.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4213; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. RepresentationClaimDescription {represented_subject_descriptor_ref, representative_role_kind_ref, claim_scope_ref, edition, reported_state}

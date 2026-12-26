@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`counterparties/roles/donor.rs`](roles/donor.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design contract for descriptive donor economic record reference. The planned source placement is `rust/crates/domains/identity/src/counterparties/donor_identity.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 4093 (23\. Counterparty identity). This companion specifies documentary record semantics only, not active processing or assurance behavior.

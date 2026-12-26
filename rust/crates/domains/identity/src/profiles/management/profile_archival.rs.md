@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`profiles/management/profile_retirement.rs`](profile_retirement.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed interface design for `profile_archival` under `src/profiles/management/profile_archival.rs`. Exact owner architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3620. ProfileArchivalObservation {profile_ref, edition, historical_ref, owner_reported_archive_state} describes archival metadata only.

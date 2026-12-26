@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`privacy/consent_reference.rs`](../consent_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `consent_scope` at `src/privacy/consent/consent_scope.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4372; pinned master verified against f92f21c. ConsentScopeDescription {consent_descriptor_ref, purpose_kind_ref, scope_ref, edition, owner_observation_state}

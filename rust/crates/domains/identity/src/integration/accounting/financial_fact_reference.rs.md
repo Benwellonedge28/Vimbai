@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`attributes/economic/financial_relationship_reference.rs`](../../attributes/economic/financial_relationship_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the descriptive design of Accounting financial-fact reference boundary, at the planned owner-local path `src/integration/accounting/financial_fact_reference.rs`. Exact architecture anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4762. The contract concerns fictional opaque reference metadata only.

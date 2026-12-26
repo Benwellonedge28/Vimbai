@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`policies/applicability.rs`](../../policies/applicability.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed design of `applicability` at `src/verification/requirements/applicability.rs`, based on `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3872. ApplicabilityObservation describes requirement edition, claim-kind scope and owner-reported applicability {Applicable, NotApplicable, Unknown}; this module does not decide real applicability.

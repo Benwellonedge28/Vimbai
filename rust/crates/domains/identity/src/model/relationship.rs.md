@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`relationships/relationship.rs`](../relationships/relationship.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design contract for descriptive subject-to-subject relation record. The planned source placement is `rust/crates/domains/identity/src/model/relationship.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3518 (11\. Foundation). This companion specifies documentary record semantics only, not active processing or assurance behavior.

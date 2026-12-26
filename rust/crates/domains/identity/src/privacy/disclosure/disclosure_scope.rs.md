@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`privacy/disclosure/disclosure_request.rs`](disclosure_request.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `disclosure_scope` at `src/privacy/disclosure/disclosure_scope.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4363; pinned master verified against f92f21c. DisclosureScopeDescriptor {scope_ref, requested_field_kind_refs, purpose_ref, owner_policy_edition, reported_scope_state}

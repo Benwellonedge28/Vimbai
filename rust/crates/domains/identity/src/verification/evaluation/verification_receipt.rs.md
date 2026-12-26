@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`verification/verification_result.rs`](../verification_result.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed design of `verification_receipt` at `src/verification/evaluation/verification_receipt.rs`, based on `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3896. VerificationReceiptRef associates case revision, owner-attributed outcome label and evidence references with receipt publication status.

@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`identity_exchange/external_subject_reference.rs`](../identity_exchange/external_subject_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the design contract for descriptive external subject link with source namespace. The planned source placement is `rust/crates/domains/identity/src/distributed/distributed_subject_reference.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 4547 (36\. Distributed identity). This companion specifies documentary record semantics only, not active processing or assurance behavior.

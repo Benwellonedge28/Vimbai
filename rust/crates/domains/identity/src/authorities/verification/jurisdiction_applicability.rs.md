@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`authorities/authority_capabilities.rs`](../authority_capabilities.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed descriptive interface of `jurisdiction_applicability` at `src/authorities/verification/jurisdiction_applicability.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4296 and byte-checked against f92f21c. JurisdictionApplicabilityObservation {authority_ref, jurisdiction_descriptor_ref, requirement_edition, owner_reported_applicability} documents scope only.

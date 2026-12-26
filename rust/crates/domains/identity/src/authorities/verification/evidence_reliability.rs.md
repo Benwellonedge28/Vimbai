@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`assurance/dimensions/issuer_reliability.rs`](../../assurance/dimensions/issuer_reliability.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed descriptive interface of `evidence_reliability` at `src/authorities/verification/evidence_reliability.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4297 and byte-checked against f92f21c. ReliabilityEvidenceObservation {authority_evidence_ref, evidence_kind_ref, edition, owner_reported_state} describes evidence status only.

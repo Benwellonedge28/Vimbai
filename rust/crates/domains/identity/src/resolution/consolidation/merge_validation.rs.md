@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`resolution/consolidation/consolidation_plan.rs`](consolidation_plan.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed domain identity interface for `merge_validation` at `src/resolution/consolidation/merge_validation.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4173; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. MergeValidationObservation {proposal_edition_ref, required_reference_preservation_scope, owner_reported_result}

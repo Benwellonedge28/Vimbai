@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`evidence/documents/document_reference.rs`](../evidence/documents/document_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed descriptive interface of `document_reference` at `src/documents/document_reference.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3814 and byte-checked against f92f21c. IdentityDocumentRef {documents_owner_ref, opaque_document_ref, document_edition, type_ref} identifies a reference to a document, not content.

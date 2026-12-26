@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`evidence/documents/extraction_result_binding.rs`](../../evidence/documents/extraction_result_binding.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed descriptive interface of `extraction_binding` at `src/documents/processing/extraction_binding.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3844 and byte-checked against f92f21c. ExtractionBindingDescription {multimodal_result_ref, document_edition_ref, output_kind_refs, result_status} references a Multimodal-owned result without extracted values.

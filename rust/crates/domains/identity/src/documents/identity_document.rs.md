@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`evidence/documents/identity_evidence_binding.rs`](../evidence/documents/identity_evidence_binding.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed descriptive interface of `identity_document` at `src/documents/identity_document.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3810 and byte-checked against f92f21c. IdentityDocumentDescription {document_ref, edition, declared_document_kind, claim_association_ref?, owner_evidence_status} is an inert reference aggregate.

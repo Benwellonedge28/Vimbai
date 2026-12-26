@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`resolution/matching/confidence.rs`](confidence.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the abstract typed domain identity interface for `ambiguity` at `src/resolution/matching/ambiguity.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4152; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. AmbiguityObservation {candidate_scope_ref, candidate_descriptor_refs, owner_reported_state}

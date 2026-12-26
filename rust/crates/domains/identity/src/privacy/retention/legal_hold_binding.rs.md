@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`privacy/retention/retention_policy_binding.rs`](retention_policy_binding.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `legal_hold_binding` at `src/privacy/retention/legal_hold_binding.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4389; pinned master verified against f92f21c. LegalHoldReferenceBinding {record_kind_ref, hold_descriptor_ref, edition, owner_reported_state}

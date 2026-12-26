@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`lifecycle/reconciliation/reconciliation_result.rs`](../lifecycle/reconciliation/reconciliation_result.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the descriptive design of record-revision conflict description, at the planned owner-local path `src/concurrency/conflict_classification.rs`. Exact architecture anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4579. The contract concerns fictional opaque reference metadata only.

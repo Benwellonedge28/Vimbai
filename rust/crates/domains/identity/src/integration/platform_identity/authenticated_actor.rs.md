@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`integration/platform_identity/authenticated_actor_reference.rs`](authenticated_actor_reference.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed description contract for `authenticated_actor` at `src/integration/platform_identity/authenticated_actor.rs`. Master anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4724, byte-verified against f92f21c. Its abstract metadata interface is `ActorContextDescription {actor_descriptor_ref, context_edition, owner_evidence_ref?, reported_state}`. Producer: Platform Identity actor descriptor. Consumer: Domain Identity request-context consumer.

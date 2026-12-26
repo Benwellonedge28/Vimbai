@@ -1,3 +1,5 @@
+> **Do not create this Rust file.** It comes from the earlier identity design. [`verification/verification_status.rs`](../verification/verification_status.rs.md) does this job and must also meet the requirements below.
+
 # Ownership
 
 This file owns the proposed typed domain identity reference interface of `verification` at `src/lifecycle/verification.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4815; pinned master verified against f92f21c. VerificationLifecycleLink {record_ref, assessment_scope_ref, assessment_edition, owner_outcome_ref?, lifecycle_label}
