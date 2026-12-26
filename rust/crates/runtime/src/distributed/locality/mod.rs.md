@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the distributed / locality module surface contract for Runtime `distributed/locality`. Planned Rust target `src/distributed/locality/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 930. This contract does not claim the target is already implemented.
+This file owns the distributed / locality module surface contract for Runtime `distributed/locality`. Planned Rust target `src/distributed/locality/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 1076. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../../RUNTIME-DESIGN.md) line 1076; design only, not implementation or execution evidence.
 

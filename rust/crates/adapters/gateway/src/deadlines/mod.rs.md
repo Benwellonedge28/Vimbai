@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the deadlines module surface contract for Gateway `deadlines`. The planned target `src/deadlines/mod.rs` appears in the [pinned master](../../RUST-GATEWAY-DESIGN.md) at source line 1648.
+This file owns the deadlines module surface contract for Gateway `deadlines`. The planned target `src/deadlines/mod.rs` appears in the [pinned master](../../RUST-GATEWAY-DESIGN.md) at source line 1639.
 
 Exact planned location: [pinned master](../../RUST-GATEWAY-DESIGN.md) line 1639; design only, not implementation or execution evidence.
 

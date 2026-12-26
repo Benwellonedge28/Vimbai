@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the distributed / communication module surface contract for Runtime `distributed/communication`. Planned Rust target `src/distributed/communication/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 867. This contract does not claim the target is already implemented.
+This file owns the distributed / communication module surface contract for Runtime `distributed/communication`. Planned Rust target `src/distributed/communication/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 1013. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../../RUNTIME-DESIGN.md) line 1013; design only, not implementation or execution evidence.
 

@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the filesystem contract for Runtime `platform`. Planned Rust target `src/platform/filesystem.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 645. This contract does not claim the target is already implemented. The pinned owner design declares `src/platform/filesystem.rs` at line 747.
+This file owns the filesystem contract for Runtime `platform`. Planned Rust target `src/platform/filesystem.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 747. This contract does not claim the target is already implemented. The pinned owner design declares `src/platform/filesystem.rs` at line 747.
 
 # Does not own
 

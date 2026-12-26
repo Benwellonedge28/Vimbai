@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the local execution contract for Runtime `offline`. Planned Rust target `src/offline/local_execution.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 922. This contract does not claim the target is already implemented. The pinned owner design declares `src/offline/local_execution.rs` at line 1105.
+This file owns the local execution contract for Runtime `offline`. Planned Rust target `src/offline/local_execution.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 1105. This contract does not claim the target is already implemented. The pinned owner design declares `src/offline/local_execution.rs` at line 1105.
 
 # Does not own
 

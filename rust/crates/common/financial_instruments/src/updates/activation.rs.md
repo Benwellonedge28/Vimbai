@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the activation contract in Financial Instruments `updates`. Planned Rust target: `src/updates/activation.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 926. This is not an implemented target at the pin.
+This file owns the activation contract in Financial Instruments `updates`. Planned Rust target: `src/updates/activation.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 930. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../FINANCIAL-INSTRUMENTS.md) at source line 930; design contract only, not source implementation or execution assertion.
 

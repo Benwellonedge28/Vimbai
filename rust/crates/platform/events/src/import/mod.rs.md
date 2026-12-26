@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the import module surface contract for Events `import`. The planned target `src/import/mod.rs` appears in the [pinned master](../../PLATFORM-EVENTS-DESIGN.md) at source line 2724.
+This file owns the import module surface contract for Events `import`. The planned target `src/import/mod.rs` appears in the [pinned master](../../PLATFORM-EVENTS-DESIGN.md) at source line 2713.
 
 Exact owning design pin: [rust/crates/platform/events/PLATFORM-EVENTS-DESIGN.md:2713](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/events/PLATFORM-EVENTS-DESIGN.md#L2713).
 

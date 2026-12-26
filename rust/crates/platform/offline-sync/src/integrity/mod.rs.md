@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the integrity module surface contract for Offline Sync `integrity`. The planned target `src/integrity/mod.rs` appears in the [pinned master](../../OFFLINE-SYNC-DESIGN.md) at source line 1477.
+This file owns the integrity module surface contract for Offline Sync `integrity`. The planned target `src/integrity/mod.rs` appears in the [pinned master](../../OFFLINE-SYNC-DESIGN.md) at source line 1467.
 
 Exact owning design pin: [rust/crates/platform/offline-sync/OFFLINE-SYNC-DESIGN.md:1467](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/offline-sync/OFFLINE-SYNC-DESIGN.md#L1467).
 

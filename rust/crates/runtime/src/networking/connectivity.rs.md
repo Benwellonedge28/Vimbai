@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the connectivity contract for Runtime `networking`. Planned Rust target `src/networking/connectivity.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 768. This contract does not claim the target is already implemented. The pinned owner design declares `src/networking/connectivity.rs` at line 914.
+This file owns the connectivity contract for Runtime `networking`. Planned Rust target `src/networking/connectivity.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 914. This contract does not claim the target is already implemented. The pinned owner design declares `src/networking/connectivity.rs` at line 914.
 
 # Does not own
 

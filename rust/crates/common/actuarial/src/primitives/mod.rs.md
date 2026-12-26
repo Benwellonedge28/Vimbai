@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the primitives module surface contract in Actuarial `primitives`. Planned Rust target: `src/primitives/mod.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 370. This is not an implemented target at the pin.
+This file owns the primitives module surface contract in Actuarial `primitives`. Planned Rust target: `src/primitives/mod.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 382. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 382; design contract only, not source implementation or execution assertion.
 

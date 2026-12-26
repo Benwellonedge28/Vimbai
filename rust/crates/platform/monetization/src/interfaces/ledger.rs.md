@@ -1,5 +1,8 @@
 <!-- Interfaces / ledger; planned design only, no implementation claimed. -->
 
+> **Not a separate Rust target.** The [master](../../MONETIZATION-DESIGN.md) declares only `src/integration/ledger.rs`; its authoritative specification is
+> [`src/integration/ledger.rs`](../integration/ledger.rs.md). Do not create `src/interfaces/ledger.rs`. The text below is retained as supporting boundary notes only.
+
 # Ownership
 
 This file owns the ledger contract for Monetization `interfaces`. The planned target `src/interfaces/ledger.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 2090.

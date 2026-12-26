@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the metrics module surface contract for Workflow `metrics`. The planned target `src/metrics/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 2371.
+This file owns the metrics module surface contract for Workflow `metrics`. The planned target `src/metrics/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 2356.
 
 Exact planned location: [pinned master](../../WORKFLOW-DESIGN.md) line 2356; design only, not implementation or execution evidence.
 

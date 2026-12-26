@@ -1,8 +1,8 @@
-<!-- Severity / priority policy; planned design only, no implementation claimed. -->
+<!-- Priority / priority policy; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the priority policy contract for Alerts `severity`. The planned target `src/severity/priority_policy.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 495.
+This file owns the priority policy contract for Alerts `priority`. The planned target `src/priority/priority_policy.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 495.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Evaluate typed predicates over frozen scoped evidence. Missing input, verified z
 ~~~text
 qualified domain observations and approved rule editions
    ↓
-Severity / priority policy
+Priority / priority policy
    ↓
 alert occurrence admission
 ~~~
@@ -40,8 +40,8 @@ Return `ObservationUnknown`, `RuleUnqualified`, `ScopeMismatch`, `BudgetExceeded
 
 # Serialization
 
-Version `observation_id`, `rule_edition`, `resource_scope`, `trigger_kind`, `severity`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
+Version `observation_id`, `rule_edition`, `resource_scope`, `trigger_kind`, `priority`. Preserve exact decimals and explicit currencies where relevant, scoped IDs and distinct owner receipt kinds. Absent, invalid and verified zero differ.
 
 # Testing
 
-**Proposed; NotRun.** At src/severity/priority_policy.rs, use an isolated fixture for this contract: For priority policy, record the severity fact with effective scope and source edition. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+**Proposed; NotRun.** At src/priority/priority_policy.rs, use an isolated fixture for this contract: For priority policy, record the severity fact with effective scope and source edition. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

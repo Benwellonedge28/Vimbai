@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the distributed module surface contract for Runtime `distributed`. Planned Rust target `src/distributed/mod.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 780. This contract does not claim the target is already implemented.
+This file owns the distributed module surface contract for Runtime `distributed`. Planned Rust target `src/distributed/mod.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 926. This contract does not claim the target is already implemented.
 
 Exact owning design pin: [rust/crates/runtime/RUNTIME-DESIGN.md:926](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/runtime/RUNTIME-DESIGN.md#L926).
 

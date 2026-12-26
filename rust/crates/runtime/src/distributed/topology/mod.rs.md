@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the distributed / topology module surface contract for Runtime `distributed/topology`. Planned Rust target `src/distributed/topology/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 786. This contract does not claim the target is already implemented.
+This file owns the distributed / topology module surface contract for Runtime `distributed/topology`. Planned Rust target `src/distributed/topology/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 932. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../../RUNTIME-DESIGN.md) line 932; design only, not implementation or execution evidence.
 

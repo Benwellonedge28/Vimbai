@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the rolling upgrade contract for Runtime `upgrades`. Planned Rust target `src/upgrades/rolling_upgrade.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 1035. This contract does not claim the target is already implemented. The pinned owner design declares `src/upgrades/rolling_upgrade.rs` at line 1245.
+This file owns the rolling upgrade contract for Runtime `upgrades`. Planned Rust target `src/upgrades/rolling_upgrade.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 1245. This contract does not claim the target is already implemented. The pinned owner design declares `src/upgrades/rolling_upgrade.rs` at line 1245.
 
 # Does not own
 

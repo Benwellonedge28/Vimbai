@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the workflow binding module surface contract for Events `workflow_binding`. The planned target `src/workflow_binding/mod.rs` appears in the [pinned master](../../PLATFORM-EVENTS-DESIGN.md) at source line 2444.
+This file owns the workflow binding module surface contract for Events `workflow_binding`. The planned target `src/workflow_binding/mod.rs` appears in the [pinned master](../../PLATFORM-EVENTS-DESIGN.md) at source line 2436.
 
 Exact owning design pin: [rust/crates/platform/events/PLATFORM-EVENTS-DESIGN.md:2436](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/events/PLATFORM-EVENTS-DESIGN.md#L2436).
 

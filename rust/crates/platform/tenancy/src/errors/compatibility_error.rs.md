@@ -1,8 +1,8 @@
-<!-- Diagnostics / compatibility error; planned design only, no implementation claimed. -->
+<!-- Errors / compatibility error; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the compatibility error contract for Tenancy `diagnostics`. The planned target `src/diagnostics/compatibility_error.rs` appears in the [pinned master](../../TENANCY-DESIGN.md) at source line 1495.
+This file owns the compatibility error contract for Tenancy `errors`. The planned target `src/errors/compatibility_error.rs` appears in the [pinned master](../../TENANCY-DESIGN.md) at source line 1495.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Events expose exact committed lifecycle facts only to eligible consumers; transp
 ~~~text
 committed tenant changes and sanitized fixture metadata
    ↓
-Diagnostics / compatibility error
+Errors / compatibility error
    ↓
 scoped observability and verification
 ~~~
@@ -44,4 +44,4 @@ Version `tenant_id`, `event_id`, `source_revision`, `access_ref`, `receipt_ref`.
 
 # Testing
 
-**Proposed; NotRun.** At src/diagnostics/compatibility_error.rs, use an isolated fixture for this contract: For compatibility error, preserve original IDs, cutoff and metadata; verify scoped crosswalks and retain read-only staging until independently authorized. Remove one independently qualifying reference; report unavailable, incomplete, or unknown rather than promoting readiness.
+**Proposed; NotRun.** At src/errors/compatibility_error.rs, use an isolated fixture for this contract: For compatibility error, preserve original IDs, cutoff and metadata; verify scoped crosswalks and retain read-only staging until independently authorized. Remove one independently qualifying reference; report unavailable, incomplete, or unknown rather than promoting readiness.

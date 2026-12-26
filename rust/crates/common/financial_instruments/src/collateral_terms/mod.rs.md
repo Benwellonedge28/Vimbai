@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the collateral terms module surface contract in Financial Instruments `collateral_terms`. Planned Rust target: `src/collateral_terms/mod.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 725. This is not an implemented target at the pin.
+This file owns the collateral terms module surface contract in Financial Instruments `collateral_terms`. Planned Rust target: `src/collateral_terms/mod.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 729. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../FINANCIAL-INSTRUMENTS.md) at source line 729; design contract only, not source implementation or execution assertion.
 

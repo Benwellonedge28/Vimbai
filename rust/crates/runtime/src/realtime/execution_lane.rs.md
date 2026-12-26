@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the execution lane contract for Runtime `realtime`. Planned Rust target `src/realtime/execution_lane.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 997. This contract does not claim the target is already implemented. The pinned owner design declares `src/realtime/execution_lane.rs` at line 1195.
+This file owns the execution lane contract for Runtime `realtime`. Planned Rust target `src/realtime/execution_lane.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 1195. This contract does not claim the target is already implemented. The pinned owner design declares `src/realtime/execution_lane.rs` at line 1195.
 
 # Does not own
 

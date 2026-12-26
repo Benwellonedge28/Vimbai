@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the federation contract contract for Runtime `distributed/federation`. Planned Rust target `src/distributed/federation/federation_contract.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 913. This contract does not claim the target is already implemented.
+This file owns the federation contract contract for Runtime `distributed/federation`. Planned Rust target `src/distributed/federation/federation_contract.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 1059. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../../RUNTIME-DESIGN.md) line 1059; design only, not implementation or execution evidence.
 

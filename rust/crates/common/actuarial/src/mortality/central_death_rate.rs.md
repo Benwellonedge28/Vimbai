@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the central death rate contract in Actuarial `mortality`. Planned Rust target: `src/mortality/central_death_rate.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 471. This is not an implemented target at the pin.
+This file owns the central death rate contract in Actuarial `mortality`. Planned Rust target: `src/mortality/central_death_rate.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 483. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 483; design contract only, not source implementation or execution assertion.
 

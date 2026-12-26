@@ -1,8 +1,8 @@
-<!-- Diagnostics / compatibility error; planned design only, no implementation claimed. -->
+<!-- Errors / compatibility error; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the compatibility error contract for Offline Sync `diagnostics`. The planned target `src/diagnostics/compatibility_error.rs` appears in the [pinned master](../../OFFLINE-SYNC-DESIGN.md) at source line 2587.
+This file owns the compatibility error contract for Offline Sync `errors`. The planned target `src/errors/compatibility_error.rs` appears in the [pinned master](../../OFFLINE-SYNC-DESIGN.md) at source line 2587.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Verified contents alone cannot activate writers. Preserve unresolved operations 
 ~~~text
 qualified local checkpoints and frozen recovery inputs
    ↓
-Diagnostics / compatibility error
+Errors / compatibility error
    ↓
 read-only restoration and restart verification
 ~~~
@@ -44,4 +44,4 @@ Version `archive_ref`, `original_operation_id`, `scope_ref`, `checkpoint_revisio
 
 # Testing
 
-**Proposed; NotRun.** At src/diagnostics/compatibility_error.rs, use an isolated fixture for this contract: For compatibility error, preserve original IDs, cutoff and metadata; verify scoped crosswalks and retain read-only staging until independently authorized. Remove one independently qualifying reference; report unavailable, incomplete, or unknown rather than promoting readiness.
+**Proposed; NotRun.** At src/errors/compatibility_error.rs, use an isolated fixture for this contract: For compatibility error, preserve original IDs, cutoff and metadata; verify scoped crosswalks and retain read-only staging until independently authorized. Remove one independently qualifying reference; report unavailable, incomplete, or unknown rather than promoting readiness.

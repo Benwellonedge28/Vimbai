@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the recurrence rate contract in Actuarial `morbidity`. Planned Rust target: `src/morbidity/recurrence_rate.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 531. This is not an implemented target at the pin.
+This file owns the recurrence rate contract in Actuarial `morbidity`. Planned Rust target: `src/morbidity/recurrence_rate.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 543. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 543; design contract only, not source implementation or execution assertion.
 

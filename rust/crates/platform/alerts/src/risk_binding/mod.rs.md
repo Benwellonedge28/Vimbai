@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the risk binding module surface contract for Alerts `risk_binding`. The planned target `src/risk_binding/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 1480.
+This file owns the risk binding module surface contract for Alerts `risk_binding`. The planned target `src/risk_binding/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 1470.
 
 Exact owning design pin: [rust/crates/platform/alerts/ALERTS-DESIGN.md:1470](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/alerts/ALERTS-DESIGN.md#L1470).
 

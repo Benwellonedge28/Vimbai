@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the signature reference contract in Economic Events `integrity`. Planned Rust target: `src/integrity/signature_reference.rs`. See pinned [Economic Events design](../../ECONOMIC-EVENTS-DESIGN.md) at source line 1013. This is not an implemented target at the pin.
+This file owns the signature reference contract in Economic Events `integrity`. Planned Rust target: `src/integrity/signature_reference.rs`. See pinned [Economic Events design](../../ECONOMIC-EVENTS-DESIGN.md) at source line 1021. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ECONOMIC-EVENTS-DESIGN.md) at source line 1021; design contract only, not source implementation or execution assertion.
 

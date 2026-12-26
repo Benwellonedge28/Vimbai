@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the protocols / http module surface contract for Integrations `protocols/http`. The planned target `src/protocols/http/mod.rs` appears in the [pinned master](../../../INTEGRATIONS-DESIGN.md) at source line 825.
+This file owns the protocols / http module surface contract for Integrations `protocols/http`. The planned target `src/protocols/http/mod.rs` appears in the [pinned master](../../../INTEGRATIONS-DESIGN.md) at source line 816.
 
 Exact planned location: [pinned master](../../../INTEGRATIONS-DESIGN.md) line 816; design only, not implementation or execution evidence.
 

@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the transport health contract for Runtime `networking`. Planned Rust target `src/networking/transport_health.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 772. This contract does not claim the target is already implemented. The pinned owner design declares `src/networking/transport_health.rs` at line 918.
+This file owns the transport health contract for Runtime `networking`. Planned Rust target `src/networking/transport_health.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 918. This contract does not claim the target is already implemented. The pinned owner design declares `src/networking/transport_health.rs` at line 918.
 
 # Does not own
 

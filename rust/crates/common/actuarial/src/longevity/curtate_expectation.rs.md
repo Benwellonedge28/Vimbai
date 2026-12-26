@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the curtate expectation contract in Actuarial `longevity`. Planned Rust target: `src/longevity/curtate_expectation.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 517. This is not an implemented target at the pin.
+This file owns the curtate expectation contract in Actuarial `longevity`. Planned Rust target: `src/longevity/curtate_expectation.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 529. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 529; design contract only, not source implementation or execution assertion.
 

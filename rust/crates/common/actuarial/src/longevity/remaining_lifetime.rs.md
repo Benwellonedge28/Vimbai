@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the remaining lifetime contract in Actuarial `longevity`. Planned Rust target: `src/longevity/remaining_lifetime.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 515. This is not an implemented target at the pin.
+This file owns the remaining lifetime contract in Actuarial `longevity`. Planned Rust target: `src/longevity/remaining_lifetime.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 527. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 527; design contract only, not source implementation or execution assertion.
 

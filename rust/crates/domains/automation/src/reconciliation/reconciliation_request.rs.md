@@ -1,8 +1,8 @@
-<!-- Recovery / reconciliation request; planned design only, no implementation claimed. -->
+<!-- Reconciliation / reconciliation request; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the reconciliation request contract for Automation `recovery`. The planned target `src/recovery/reconciliation_request.rs` appears in the [pinned master](../../AUTOMATION-DESIGN.md) at source line 1687.
+This file owns the reconciliation request contract for Automation `reconciliation`. The planned target `src/reconciliation/reconciliation_request.rs` appears in the [pinned master](../../AUTOMATION-DESIGN.md) at source line 1687.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Commit owned outcome and idempotency state where qualified. Cancellation/timeout
 ~~~text
 original scoped request and independent durable outcomes
    ↓
-Recovery / reconciliation request
+Reconciliation / reconciliation request
    ↓
 bounded automation recovery and evidence
 ~~~
@@ -44,4 +44,4 @@ Version `OriginalOperationId`, `Scope`, `Fence`, `ExpectedRevision`, `SourceSequ
 
 # Testing
 
-**Proposed; NotRun.** At src/recovery/reconciliation_request.rs, use an isolated fixture for this contract: Carry reconciliation request as an explicit recovery record within approved scope, keeping planned, acknowledged and independently applied states separate. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+**Proposed; NotRun.** At src/reconciliation/reconciliation_request.rs, use an isolated fixture for this contract: Carry reconciliation request as an explicit recovery record within approved scope, keeping planned, acknowledged and independently applied states separate. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

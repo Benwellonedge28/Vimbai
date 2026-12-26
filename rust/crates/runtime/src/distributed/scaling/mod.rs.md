@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the distributed / scaling module surface contract for Runtime `distributed/scaling`. Planned Rust target `src/distributed/scaling/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 857. This contract does not claim the target is already implemented.
+This file owns the distributed / scaling module surface contract for Runtime `distributed/scaling`. Planned Rust target `src/distributed/scaling/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 1003. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../../RUNTIME-DESIGN.md) line 1003; design only, not implementation or execution evidence.
 

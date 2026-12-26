@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the rollback contract for Runtime `upgrades`. Planned Rust target `src/upgrades/rollback.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 1034. This contract does not claim the target is already implemented. The pinned owner design declares `src/upgrades/rollback.rs` at line 1244.
+This file owns the rollback contract for Runtime `upgrades`. Planned Rust target `src/upgrades/rollback.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 1244. This contract does not claim the target is already implemented. The pinned owner design declares `src/upgrades/rollback.rs` at line 1244.
 
 # Does not own
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the survival function contract in Actuarial `survival`. Planned Rust target: `src/survival/survival_function.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 498. This is not an implemented target at the pin.
+This file owns the survival function contract in Actuarial `survival`. Planned Rust target: `src/survival/survival_function.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 510. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 510; design contract only, not source implementation or execution assertion.
 

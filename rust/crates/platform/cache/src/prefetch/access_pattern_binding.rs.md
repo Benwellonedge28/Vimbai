@@ -1,8 +1,8 @@
-<!-- Warming / access pattern binding; planned design only, no implementation claimed. -->
+<!-- Prefetch / access pattern binding; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the access pattern binding contract for Cache `warming`. The planned target `src/warming/access_pattern_binding.rs` appears in the [pinned master](../../CACHE-DESIGN.md) at source line 1478.
+This file owns the access pattern binding contract for Cache `prefetch`. The planned target `src/prefetch/access_pattern_binding.rs` appears in the [pinned master](../../CACHE-DESIGN.md) at source line 1478.
 
 # Does not own
 
@@ -10,14 +10,14 @@ This file does not own source records, Book permissions, Accounting values, subs
 
 # Invariants
 
-Use configuration for workload capacity; isolate pressure and coalesce only semantically identical authorized loads. Eviction does not delete owner data or affect ledger semantics. For access pattern binding, link the warming record to its original source edition, scope and cutoff. Incomplete evidence may not become a qualified read or published edition. A derived cache record is never source authority; absent, stale, or unknown do not mean verified zero.
+Use configuration for workload capacity; isolate pressure and coalesce only semantically identical authorized loads. Eviction does not delete owner data or affect ledger semantics. For access pattern binding, link the prefetch record to its original source edition, scope and cutoff. Incomplete evidence may not become a qualified read or published edition. A derived cache record is never source authority; absent, stale, or unknown do not mean verified zero.
 
 # Integration
 
 ~~~text
 authorized workload estimates and runtime budget
    ↓
-Warming / access pattern binding
+Prefetch / access pattern binding
    ↓
 bounded cache loader and durable fallback
 ~~~
@@ -44,4 +44,4 @@ Version `work_id`, `scope_ref`, `budget_edition`, `load_state`, `eviction_reason
 
 # Testing
 
-**Proposed; NotRun.** At src/warming/access_pattern_binding.rs, use an isolated fixture for this contract: For access pattern binding, link the warming record to its original source edition, scope and cutoff. Keep count and display label equal, swap the single owner ID or edition governed here, and require an explicit incompatibility without coalescing old records.
+**Proposed; NotRun.** At src/prefetch/access_pattern_binding.rs, use an isolated fixture for this contract: For access pattern binding, link the prefetch record to its original source edition, scope and cutoff. Keep count and display label equal, swap the single owner ID or edition governed here, and require an explicit incompatibility without coalescing old records.

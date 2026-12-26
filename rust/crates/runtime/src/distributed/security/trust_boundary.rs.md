@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the trust boundary contract for Runtime `distributed/security`. Planned Rust target `src/distributed/security/trust_boundary.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 925. This contract does not claim the target is already implemented.
+This file owns the trust boundary contract for Runtime `distributed/security`. Planned Rust target `src/distributed/security/trust_boundary.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 1071. This contract does not claim the target is already implemented.
 
 Exact owning design pin: [rust/crates/runtime/RUNTIME-DESIGN.md:1071](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/runtime/RUNTIME-DESIGN.md#L1071).
 

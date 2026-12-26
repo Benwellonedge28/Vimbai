@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the signature envelope contract in Calendar `integrity`. Planned Rust target: `src/integrity/signature_envelope.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 894. This target is not implemented at the pin.
+This file owns the signature envelope contract in Calendar `integrity`. Planned Rust target: `src/integrity/signature_envelope.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 900. This target is not implemented at the pin.
 
 Exact planned placement: [pinned master](../../CALENDAR-DESIGN.md) at source line 900; design contract only, not source implementation or execution assertion.
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the capability exchange contract for Runtime `distributed/federation`. Planned Rust target `src/distributed/federation/capability_exchange.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 912. This contract does not claim the target is already implemented.
+This file owns the capability exchange contract for Runtime `distributed/federation`. Planned Rust target `src/distributed/federation/capability_exchange.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 1058. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../../RUNTIME-DESIGN.md) line 1058; design only, not implementation or execution evidence.
 

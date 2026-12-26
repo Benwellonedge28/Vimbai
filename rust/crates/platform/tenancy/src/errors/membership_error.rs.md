@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the membership error contract for Tenancy `diagnostics`. The planned target `src/diagnostics/membership_error.rs` appears in the pinned master at source line 1488.
+This file owns the membership error contract for Tenancy `errors`. The planned target `src/errors/membership_error.rs` appears in the pinned master at source line 1488.
 
 # Does not own
 

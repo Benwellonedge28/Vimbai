@@ -1,8 +1,8 @@
-<!-- Recovery / reconciliation evidence; planned design only, no implementation claimed. -->
+<!-- Evidence / reconciliation evidence; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the reconciliation evidence contract for Automation `recovery`. The planned target `src/recovery/reconciliation_evidence.rs` appears in the [pinned master](../../AUTOMATION-DESIGN.md) at source line 1696.
+This file owns the reconciliation evidence contract for Automation `evidence`. The planned target `src/evidence/reconciliation_evidence.rs` appears in the [pinned master](../../AUTOMATION-DESIGN.md) at source line 1987.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Commit owned outcome and idempotency state where qualified. Cancellation/timeout
 ~~~text
 original scoped request and independent durable outcomes
    ↓
-Recovery / reconciliation evidence
+Evidence / reconciliation evidence
    ↓
 bounded automation recovery and evidence
 ~~~
@@ -44,4 +44,4 @@ Version `OriginalOperationId`, `Scope`, `Fence`, `ExpectedRevision`, `SourceSequ
 
 # Testing
 
-**Proposed; NotRun.** At src/recovery/reconciliation_evidence.rs, use an isolated fixture for this contract: Record exact meaning and original owner of reconciliation evidence; plans, delivery acknowledgments and durable owner results are not interchangeable. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+**Proposed; NotRun.** At src/evidence/reconciliation_evidence.rs, use an isolated fixture for this contract: Record exact meaning and original owner of reconciliation evidence; plans, delivery acknowledgments and durable owner results are not interchangeable. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

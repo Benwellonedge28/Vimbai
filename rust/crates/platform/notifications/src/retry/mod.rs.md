@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the retry module surface contract for Notifications `retry`. The planned target `src/retry/mod.rs` appears in the [pinned master](../../NOTIFICATIONS-DESIGN.md) at source line 1346.
+This file owns the retry module surface contract for Notifications `retry`. The planned target `src/retry/mod.rs` appears in the [pinned master](../../NOTIFICATIONS-DESIGN.md) at source line 1332.
 
 Exact owning design pin: [rust/crates/platform/notifications/NOTIFICATIONS-DESIGN.md:1332](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/notifications/NOTIFICATIONS-DESIGN.md#L1332).
 

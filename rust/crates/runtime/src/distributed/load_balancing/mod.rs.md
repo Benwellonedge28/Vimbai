@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the distributed / load balancing module surface contract for Runtime `distributed/load_balancing`. Planned Rust target `src/distributed/load_balancing/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 849. This contract does not claim the target is already implemented.
+This file owns the distributed / load balancing module surface contract for Runtime `distributed/load_balancing`. Planned Rust target `src/distributed/load_balancing/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 995. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../../RUNTIME-DESIGN.md) line 995; design only, not implementation or execution evidence.
 

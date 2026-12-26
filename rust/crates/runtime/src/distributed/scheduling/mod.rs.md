@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the distributed / scheduling module surface contract for Runtime `distributed/scheduling`. Planned Rust target `src/distributed/scheduling/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 831. This contract does not claim the target is already implemented.
+This file owns the distributed / scheduling module surface contract for Runtime `distributed/scheduling`. Planned Rust target `src/distributed/scheduling/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 977. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../../RUNTIME-DESIGN.md) line 977; design only, not implementation or execution evidence.
 

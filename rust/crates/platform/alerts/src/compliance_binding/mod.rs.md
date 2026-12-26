@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the compliance binding module surface contract for Alerts `compliance_binding`. The planned target `src/compliance_binding/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 1541.
+This file owns the compliance binding module surface contract for Alerts `compliance_binding`. The planned target `src/compliance_binding/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 1532.
 
 Exact owning design pin: [rust/crates/platform/alerts/ALERTS-DESIGN.md:1532](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/alerts/ALERTS-DESIGN.md#L1532).
 

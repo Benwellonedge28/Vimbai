@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the cancellation module surface contract for Workflow `cancellation`. The planned target `src/cancellation/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 1646.
+This file owns the cancellation module surface contract for Workflow `cancellation`. The planned target `src/cancellation/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 1633.
 
 Exact owning design pin: [rust/crates/domains/workflow/WORKFLOW-DESIGN.md:1633](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/workflow/WORKFLOW-DESIGN.md#L1633).
 

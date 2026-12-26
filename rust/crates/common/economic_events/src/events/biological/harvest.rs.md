@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the harvest contract in Economic Events `events/biological`. Planned Rust target: `src/events/biological/harvest.rs`. See pinned [Economic Events design](../../../ECONOMIC-EVENTS-DESIGN.md) at source line 726. This is not an implemented target at the pin.
+This file owns the harvest contract in Economic Events `events/biological`. Planned Rust target: `src/events/biological/harvest.rs`. See pinned [Economic Events design](../../../ECONOMIC-EVENTS-DESIGN.md) at source line 734. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../../ECONOMIC-EVENTS-DESIGN.md) at source line 734; design contract only, not source implementation or execution assertion.
 

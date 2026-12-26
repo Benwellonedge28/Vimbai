@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the connection budget contract for Runtime `networking`. Planned Rust target `src/networking/connection_budget.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 771. This contract does not claim the target is already implemented. The pinned owner design declares `src/networking/connection_budget.rs` at line 917.
+This file owns the connection budget contract for Runtime `networking`. Planned Rust target `src/networking/connection_budget.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 917. This contract does not claim the target is already implemented. The pinned owner design declares `src/networking/connection_budget.rs` at line 917.
 
 # Does not own
 

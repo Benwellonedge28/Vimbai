@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the process contract for Runtime `isolation`. Planned Rust target `src/isolation/process.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 669. This contract does not claim the target is already implemented. The pinned owner design declares `src/isolation/process.rs` at line 778.
+This file owns the process contract for Runtime `isolation`. Planned Rust target `src/isolation/process.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 778. This contract does not claim the target is already implemented. The pinned owner design declares `src/isolation/process.rs` at line 778.
 
 # Does not own
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the recovery contract in Financial Instruments `updates`. Planned Rust target: `src/updates/recovery.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 929. This is not an implemented target at the pin.
+This file owns the recovery contract in Financial Instruments `updates`. Planned Rust target: `src/updates/recovery.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 933. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../FINANCIAL-INSTRUMENTS.md) at source line 933; design contract only, not source implementation or execution assertion.
 

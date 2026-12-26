@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the repository contract for Monetization `promotions`. The planned target `src/promotions/repository.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 1573.
+This file owns the repository contract for Monetization `promotions`. The planned target `src/promotions/repository.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 1545.
 
 # Does not own
 

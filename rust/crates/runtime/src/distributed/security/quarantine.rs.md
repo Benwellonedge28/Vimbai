@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the quarantine contract for Runtime `distributed/security`. Planned Rust target `src/distributed/security/quarantine.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 927. This contract does not claim the target is already implemented.
+This file owns the quarantine contract for Runtime `distributed/security`. Planned Rust target `src/distributed/security/quarantine.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 1073. This contract does not claim the target is already implemented.
 
 Exact owning design pin: [rust/crates/runtime/RUNTIME-DESIGN.md:1073](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/runtime/RUNTIME-DESIGN.md#L1073).
 

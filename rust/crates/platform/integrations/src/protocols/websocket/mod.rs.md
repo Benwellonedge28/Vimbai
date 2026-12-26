@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the protocols / websocket module surface contract for Integrations `protocols/websocket`. The planned target `src/protocols/websocket/mod.rs` appears in the [pinned master](../../../INTEGRATIONS-DESIGN.md) at source line 875.
+This file owns the protocols / websocket module surface contract for Integrations `protocols/websocket`. The planned target `src/protocols/websocket/mod.rs` appears in the [pinned master](../../../INTEGRATIONS-DESIGN.md) at source line 857.
 
 Exact owning design pin: [rust/crates/platform/integrations/INTEGRATIONS-DESIGN.md:857](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/integrations/INTEGRATIONS-DESIGN.md#L857).
 

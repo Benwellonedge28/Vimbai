@@ -1,8 +1,8 @@
-<!-- Occurrences / recurrence statistics; planned design only, no implementation claimed. -->
+<!-- Recurrence / recurrence statistics; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the recurrence statistics contract for Alerts `occurrences`. The planned target `src/occurrences/recurrence_statistics.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 925.
+This file owns the recurrence statistics contract for Alerts `recurrence`. The planned target `src/recurrence/recurrence_statistics.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 925.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Delivery, read, acknowledgement, assignment, dismissal and independently verifie
 ~~~text
 authorized responder and immutable alert revision
    ↓
-Occurrences / recurrence statistics
+Recurrence / recurrence statistics
    ↓
 scoped follow-up and owning remediation service
 ~~~
@@ -44,4 +44,4 @@ Version `alert_id`, `revision`, `assignee_ref`, `acknowledgement_ref`, `resoluti
 
 # Testing
 
-**Proposed; NotRun.** At src/occurrences/recurrence_statistics.rs, use an isolated fixture for this contract: For recurrence statistics, record the occurrences fact with effective scope and source edition. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+**Proposed; NotRun.** At src/recurrence/recurrence_statistics.rs, use an isolated fixture for this contract: For recurrence statistics, record the occurrences fact with effective scope and source edition. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

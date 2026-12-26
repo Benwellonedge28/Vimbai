@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the lib contract in Economic Events `src`. Planned Rust target: `src/lib.rs`. See pinned [Economic Events design](../ECONOMIC-EVENTS-DESIGN.md) at source line 393. This is not an implemented target at the pin.
+This file owns the lib contract in Economic Events `src`. Planned Rust target: `src/lib.rs`. See pinned [Economic Events design](../ECONOMIC-EVENTS-DESIGN.md) at source line 401. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../ECONOMIC-EVENTS-DESIGN.md) at source line 401; design contract only, not source implementation or execution assertion.
 

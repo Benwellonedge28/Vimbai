@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the networking module surface contract for Runtime `networking`. Planned Rust target `src/networking/mod.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 767. This contract does not claim the target is already implemented.
+This file owns the networking module surface contract for Runtime `networking`. Planned Rust target `src/networking/mod.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 913. This contract does not claim the target is already implemented.
 
 Exact owning design pin: [rust/crates/runtime/RUNTIME-DESIGN.md:913](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/runtime/RUNTIME-DESIGN.md#L913).
 

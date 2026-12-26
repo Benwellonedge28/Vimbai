@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the survival module surface contract in Actuarial `survival`. Planned Rust target: `src/survival/mod.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 496. This is not an implemented target at the pin.
+This file owns the survival module surface contract in Actuarial `survival`. Planned Rust target: `src/survival/mod.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 508. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 508; design contract only, not source implementation or execution assertion.
 

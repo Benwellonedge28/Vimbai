@@ -1,5 +1,8 @@
 <!-- Interfaces / offline sync; planned design only, no implementation claimed. -->
 
+> **Not a separate Rust target.** The [master](../../MONETIZATION-DESIGN.md) declares only `src/integration/offline_sync.rs`; its authoritative specification is
+> [`src/integration/offline_sync.rs`](../integration/offline_sync.rs.md). Do not create `src/interfaces/offline_sync.rs`. The text below is retained as supporting boundary notes only.
+
 # Ownership
 
 This file owns the offline sync contract for Monetization `interfaces`. The planned target `src/interfaces/offline_sync.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 2095.

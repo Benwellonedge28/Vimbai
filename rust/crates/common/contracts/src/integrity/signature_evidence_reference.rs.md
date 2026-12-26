@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the signature evidence reference contract in Common Contracts `integrity`. Planned Rust target: `src/integrity/signature_evidence_reference.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 1276. This is not an implemented target at the pin.
+This file owns the signature evidence reference contract in Common Contracts `integrity`. Planned Rust target: `src/integrity/signature_evidence_reference.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 1284. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../CONTRACTS-DESIGN.md) at source line 1284; design contract only, not source implementation or execution assertion.
 

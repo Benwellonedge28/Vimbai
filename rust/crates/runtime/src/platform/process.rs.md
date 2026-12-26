@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the process contract for Runtime `platform`. Planned Rust target `src/platform/process.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 648. This contract does not claim the target is already implemented. The pinned owner design declares `src/platform/process.rs` at line 750.
+This file owns the process contract for Runtime `platform`. Planned Rust target `src/platform/process.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 750. This contract does not claim the target is already implemented. The pinned owner design declares `src/platform/process.rs` at line 750.
 
 # Does not own
 

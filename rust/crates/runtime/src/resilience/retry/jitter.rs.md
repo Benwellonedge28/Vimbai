@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the jitter contract for Runtime `resilience/retry`. Planned Rust target `src/resilience/retry/jitter.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 714. This contract does not claim the target is already implemented. The pinned owner design declares `src/resilience/retry/jitter.rs` at line 834.
+This file owns the jitter contract for Runtime `resilience/retry`. Planned Rust target `src/resilience/retry/jitter.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 834. This contract does not claim the target is already implemented. The pinned owner design declares `src/resilience/retry/jitter.rs` at line 834.
 
 # Does not own
 

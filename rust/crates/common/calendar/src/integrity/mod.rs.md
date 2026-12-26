@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the integrity module surface contract in Calendar `integrity`. Planned Rust target: `src/integrity/mod.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 891. This target is not implemented at the pin.
+This file owns the integrity module surface contract in Calendar `integrity`. Planned Rust target: `src/integrity/mod.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 897. This target is not implemented at the pin.
 
 Exact planned placement: [pinned master](../../CALENDAR-DESIGN.md) at source line 897; design contract only, not source implementation or execution assertion.
 

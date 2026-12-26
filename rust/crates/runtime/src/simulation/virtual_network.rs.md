@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the virtual network contract for Runtime `simulation`. Planned Rust target `src/simulation/virtual_network.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 1049. This contract does not claim the target is already implemented. The pinned owner design declares `src/simulation/virtual_network.rs` at line 1268.
+This file owns the virtual network contract for Runtime `simulation`. Planned Rust target `src/simulation/virtual_network.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 1268. This contract does not claim the target is already implemented. The pinned owner design declares `src/simulation/virtual_network.rs` at line 1268.
 
 # Does not own
 

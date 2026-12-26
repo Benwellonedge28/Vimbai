@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the consent module surface contract for Notifications `consent`. The planned target `src/consent/mod.rs` appears in the [pinned master](../../NOTIFICATIONS-DESIGN.md) at source line 1567.
+This file owns the consent module surface contract for Notifications `consent`. The planned target `src/consent/mod.rs` appears in the [pinned master](../../NOTIFICATIONS-DESIGN.md) at source line 1555.
 
 Exact owning design pin: [rust/crates/platform/notifications/NOTIFICATIONS-DESIGN.md:1555](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/notifications/NOTIFICATIONS-DESIGN.md#L1555).
 

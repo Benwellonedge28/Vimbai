@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the interoperability contract for Runtime `distributed/federation`. Planned Rust target `src/distributed/federation/interoperability.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 916. This contract does not claim the target is already implemented.
+This file owns the interoperability contract for Runtime `distributed/federation`. Planned Rust target `src/distributed/federation/interoperability.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 1062. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../../RUNTIME-DESIGN.md) line 1062; design only, not implementation or execution evidence.
 

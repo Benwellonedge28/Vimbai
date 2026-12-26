@@ -1,8 +1,8 @@
-<!-- Diagnostics / sequence error; planned design only, no implementation claimed. -->
+<!-- Errors / sequence error; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the sequence error contract for Offline Sync `diagnostics`. The planned target `src/diagnostics/sequence_error.rs` appears in the [pinned master](../../OFFLINE-SYNC-DESIGN.md) at source line 2578.
+This file owns the sequence error contract for Offline Sync `errors`. The planned target `src/errors/sequence_error.rs` appears in the [pinned master](../../OFFLINE-SYNC-DESIGN.md) at source line 2578.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Verified contents alone cannot activate writers. Preserve unresolved operations 
 ~~~text
 qualified local checkpoints and frozen recovery inputs
    ↓
-Diagnostics / sequence error
+Errors / sequence error
    ↓
 read-only restoration and restart verification
 ~~~
@@ -44,4 +44,4 @@ Version `archive_ref`, `original_operation_id`, `scope_ref`, `checkpoint_revisio
 
 # Testing
 
-**Proposed; NotRun.** At src/diagnostics/sequence_error.rs, use an isolated fixture for this contract: For sequence error, bind original scoped identity and durable evidence; resume only the qualified range or operation. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+**Proposed; NotRun.** At src/errors/sequence_error.rs, use an isolated fixture for this contract: For sequence error, bind original scoped identity and durable evidence; resume only the qualified range or operation. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

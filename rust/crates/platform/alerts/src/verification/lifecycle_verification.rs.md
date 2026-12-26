@@ -1,8 +1,8 @@
-<!-- Evidence / lifecycle verification; planned design only, no implementation claimed. -->
+<!-- Verification / lifecycle verification; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the lifecycle verification contract for Alerts `evidence`. The planned target `src/evidence/lifecycle_verification.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 2099.
+This file owns the lifecycle verification contract for Alerts `verification`. The planned target `src/verification/lifecycle_verification.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 2099.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Risk flags and simulation are observations, not findings or instructions; eviden
 ~~~text
 approved rule and allowed evidence projection
    ↓
-Evidence / lifecycle verification
+Verification / lifecycle verification
    ↓
 review, policy owners and authorized metrics
 ~~~
@@ -44,4 +44,4 @@ Version `scope_ref`, `tag_kind`, `evidence_ref`, `report_revision`, `simulation_
 
 # Testing
 
-**Proposed; NotRun.** At src/evidence/lifecycle_verification.rs, use an isolated fixture for this contract: For lifecycle verification, record the evidence fact with effective scope and source edition. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+**Proposed; NotRun.** At src/verification/lifecycle_verification.rs, use an isolated fixture for this contract: For lifecycle verification, record the evidence fact with effective scope and source edition. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

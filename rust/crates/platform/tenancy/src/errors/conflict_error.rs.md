@@ -1,8 +1,8 @@
-<!-- Diagnostics / conflict error; planned design only, no implementation claimed. -->
+<!-- Errors / conflict error; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the conflict error contract for Tenancy `diagnostics`. The planned target `src/diagnostics/conflict_error.rs` appears in the [pinned master](../../TENANCY-DESIGN.md) at source line 1494.
+This file owns the conflict error contract for Tenancy `errors`. The planned target `src/errors/conflict_error.rs` appears in the [pinned master](../../TENANCY-DESIGN.md) at source line 1494.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Events expose exact committed lifecycle facts only to eligible consumers; transp
 ~~~text
 committed tenant changes and sanitized fixture metadata
    ↓
-Diagnostics / conflict error
+Errors / conflict error
    ↓
 scoped observability and verification
 ~~~
@@ -44,4 +44,4 @@ Version `tenant_id`, `event_id`, `source_revision`, `access_ref`, `receipt_ref`.
 
 # Testing
 
-**Proposed; NotRun.** At src/diagnostics/conflict_error.rs, use an isolated fixture for this contract: For conflict error, distinguish duplicate from divergent revision and keep all competing evidenced variants until approved resolution. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+**Proposed; NotRun.** At src/errors/conflict_error.rs, use an isolated fixture for this contract: For conflict error, distinguish duplicate from divergent revision and keep all competing evidenced variants until approved resolution. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the integrity module surface contract in Financial Instruments `integrity`. Planned Rust target: `src/integrity/mod.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 889. This is not an implemented target at the pin.
+This file owns the integrity module surface contract in Financial Instruments `integrity`. Planned Rust target: `src/integrity/mod.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 893. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../FINANCIAL-INSTRUMENTS.md) at source line 893; design contract only, not source implementation or execution assertion.
 

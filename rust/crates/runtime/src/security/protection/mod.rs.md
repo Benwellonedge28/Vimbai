@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the security / protection module surface contract for Runtime `security/protection`. Planned Rust target `src/security/protection/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 951. This contract does not claim the target is already implemented.
+This file owns the security / protection module surface contract for Runtime `security/protection`. Planned Rust target `src/security/protection/mod.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 1137. This contract does not claim the target is already implemented.
 
 Exact owning design pin: [rust/crates/runtime/RUNTIME-DESIGN.md:1137](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/runtime/RUNTIME-DESIGN.md#L1137).
 

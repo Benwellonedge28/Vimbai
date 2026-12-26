@@ -1,8 +1,8 @@
-<!-- Diagnostics / tenant error; planned design only, no implementation claimed. -->
+<!-- Errors / tenant error; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the tenant error contract for Tenancy `diagnostics`. The planned target `src/diagnostics/tenant_error.rs` appears in the [pinned master](../../TENANCY-DESIGN.md) at source line 1486.
+This file owns the tenant error contract for Tenancy `errors`. The planned target `src/errors/tenant_error.rs` appears in the [pinned master](../../TENANCY-DESIGN.md) at source line 1486.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Events expose exact committed lifecycle facts only to eligible consumers; transp
 ~~~text
 committed tenant changes and sanitized fixture metadata
    ↓
-Diagnostics / tenant error
+Errors / tenant error
    ↓
 scoped observability and verification
 ~~~
@@ -44,4 +44,4 @@ Version `tenant_id`, `event_id`, `source_revision`, `access_ref`, `receipt_ref`.
 
 # Testing
 
-**Proposed; NotRun.** At src/diagnostics/tenant_error.rs, use an isolated fixture for this contract: For tenant error, pin current role, scope, decision edition and effective interval. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+**Proposed; NotRun.** At src/errors/tenant_error.rs, use an isolated fixture for this contract: For tenant error, pin current role, scope, decision edition and effective interval. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

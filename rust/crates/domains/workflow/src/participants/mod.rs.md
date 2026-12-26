@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the participants module surface contract for Workflow `participants`. The planned target `src/participants/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 901.
+This file owns the participants module surface contract for Workflow `participants`. The planned target `src/participants/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 877.
 
 Exact owning design pin: [rust/crates/domains/workflow/WORKFLOW-DESIGN.md:877](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/workflow/WORKFLOW-DESIGN.md#L877).
 

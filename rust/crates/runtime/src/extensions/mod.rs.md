@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the extensions module surface contract for Runtime `extensions`. Planned Rust target `src/extensions/mod.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 1011. This contract does not claim the target is already implemented.
+This file owns the extensions module surface contract for Runtime `extensions`. Planned Rust target `src/extensions/mod.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 1216. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../RUNTIME-DESIGN.md) line 1216; design only, not implementation or execution evidence.
 

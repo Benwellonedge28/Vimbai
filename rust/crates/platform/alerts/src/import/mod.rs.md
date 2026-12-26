@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the import module surface contract for Alerts `import`. The planned target `src/import/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 2363.
+This file owns the import module surface contract for Alerts `import`. The planned target `src/import/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 2352.
 
 Exact planned location: [pinned master](../../ALERTS-DESIGN.md) line 2352; design only, not implementation or execution evidence.
 

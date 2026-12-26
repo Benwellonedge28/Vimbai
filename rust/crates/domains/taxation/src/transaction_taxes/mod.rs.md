@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the transaction taxes module surface contract for Taxation `transaction_taxes`. The planned target `src/transaction_taxes/mod.rs` appears in the [pinned master](../../TAXATION-DESIGN.md) at source line 1469.
+This file owns the transaction taxes module surface contract for Taxation `transaction_taxes`. The planned target `src/transaction_taxes/mod.rs` appears in the [pinned master](../../TAXATION-DESIGN.md) at source line 1447.
 
 Exact owning design pin: [rust/crates/domains/taxation/TAXATION-DESIGN.md:1447](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/domains/taxation/TAXATION-DESIGN.md#L1447).
 

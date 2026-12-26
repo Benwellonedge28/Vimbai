@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the morbidity module surface contract in Actuarial `morbidity`. Planned Rust target: `src/morbidity/mod.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 526. This is not an implemented target at the pin.
+This file owns the morbidity module surface contract in Actuarial `morbidity`. Planned Rust target: `src/morbidity/mod.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 538. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 538; design contract only, not source implementation or execution assertion.
 

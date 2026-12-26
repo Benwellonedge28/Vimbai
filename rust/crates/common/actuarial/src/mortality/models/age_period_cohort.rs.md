@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the age period cohort contract in Actuarial `mortality/models`. Planned Rust target: `src/mortality/models/age_period_cohort.rs`. See pinned [Actuarial design](../../../ACTUARIAL-DESIGN.md) at source line 492. This is not an implemented target at the pin.
+This file owns the age period cohort contract in Actuarial `mortality/models`. Planned Rust target: `src/mortality/models/age_period_cohort.rs`. See pinned [Actuarial design](../../../ACTUARIAL-DESIGN.md) at source line 504. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../../ACTUARIAL-DESIGN.md) at source line 504; design contract only, not source implementation or execution assertion.
 

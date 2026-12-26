@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the provider contract for Runtime `distributed/discovery`. Planned Rust target `src/distributed/discovery/provider.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 799. This contract does not claim the target is already implemented.
+This file owns the provider contract for Runtime `distributed/discovery`. Planned Rust target `src/distributed/discovery/provider.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 945. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../../RUNTIME-DESIGN.md) line 945; design only, not implementation or execution evidence.
 

@@ -1,8 +1,8 @@
-<!-- Diagnostics / federation error; planned design only, no implementation claimed. -->
+<!-- Errors / federation error; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the federation error contract for Tenancy `diagnostics`. The planned target `src/diagnostics/federation_error.rs` appears in the [pinned master](../../TENANCY-DESIGN.md) at source line 1493.
+This file owns the federation error contract for Tenancy `errors`. The planned target `src/errors/federation_error.rs` appears in the [pinned master](../../TENANCY-DESIGN.md) at source line 1493.
 
 # Does not own
 
@@ -10,14 +10,14 @@ This file does not own authentication, Book containers, ledger posting, general 
 
 # Invariants
 
-Events expose exact committed lifecycle facts only to eligible consumers; transport receipt and diagnostic visibility confer no access grants. For federation error, bind the diagnostics record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. This is limited to administrative identifiers, evidence, read models and history. No membership, role, permission, or device state can be issued or changed here.
+Events expose exact committed lifecycle facts only to eligible consumers; transport receipt and diagnostic visibility confer no access grants. For federation error, bind the errors record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. This is limited to administrative identifiers, evidence, read models and history. No membership, role, permission, or device state can be issued or changed here.
 
 # Integration
 
 ~~~text
 committed tenant changes and sanitized fixture metadata
    ↓
-Diagnostics / federation error
+Errors / federation error
    ↓
 scoped observability and verification
 ~~~
@@ -44,4 +44,4 @@ Version `tenant_id`, `event_id`, `source_revision`, `access_ref`, `receipt_ref`.
 
 # Testing
 
-**Proposed; NotRun.** At src/diagnostics/federation_error.rs, use an isolated fixture for this contract: For federation error, bind the diagnostics record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Keep the display amount while varying the exact unit, currency or commercial version applicable to this file; reject unintended coercion and leave prior scope unchanged.
+**Proposed; NotRun.** At src/errors/federation_error.rs, use an isolated fixture for this contract: For federation error, bind the errors record to a stable scoped reference and effective edition; separate the planned, applied and independently verified states. Keep the display amount while varying the exact unit, currency or commercial version applicable to this file; reject unintended coercion and leave prior scope unchanged.

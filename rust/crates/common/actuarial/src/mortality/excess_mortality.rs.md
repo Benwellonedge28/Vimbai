@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the excess mortality contract in Actuarial `mortality`. Planned Rust target: `src/mortality/excess_mortality.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 477. This is not an implemented target at the pin.
+This file owns the excess mortality contract in Actuarial `mortality`. Planned Rust target: `src/mortality/excess_mortality.rs`. See pinned [Actuarial design](../../ACTUARIAL-DESIGN.md) at source line 489. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../ACTUARIAL-DESIGN.md) at source line 489; design contract only, not source implementation or execution assertion.
 

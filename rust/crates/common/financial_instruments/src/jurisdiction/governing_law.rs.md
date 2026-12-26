@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the governing law contract in Financial Instruments `jurisdiction`. Planned Rust target: `src/jurisdiction/governing_law.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 836. This is not an implemented target at the pin.
+This file owns the governing law contract in Financial Instruments `jurisdiction`. Planned Rust target: `src/jurisdiction/governing_law.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 840. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../FINANCIAL-INSTRUMENTS.md) at source line 840; design contract only, not source implementation or execution assertion.
 

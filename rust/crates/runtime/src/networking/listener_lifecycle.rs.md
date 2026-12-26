@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the listener lifecycle contract for Runtime `networking`. Planned Rust target `src/networking/listener_lifecycle.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 769. This contract does not claim the target is already implemented. The pinned owner design declares `src/networking/listener_lifecycle.rs` at line 915.
+This file owns the listener lifecycle contract for Runtime `networking`. Planned Rust target `src/networking/listener_lifecycle.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 915. This contract does not claim the target is already implemented. The pinned owner design declares `src/networking/listener_lifecycle.rs` at line 915.
 
 # Does not own
 

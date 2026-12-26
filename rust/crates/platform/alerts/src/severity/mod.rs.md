@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the severity module surface contract for Alerts `severity`. The planned target `src/severity/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 493.
+This file owns the severity module surface contract for Alerts `severity`. The planned target `src/severity/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 482.
 
 Exact planned location: [pinned master](../../ALERTS-DESIGN.md) line 482; design only, not implementation or execution evidence.
 
@@ -10,7 +10,7 @@ This file does not own event transport, notification delivery, workflow action d
 
 # Invariants
 
-Evaluate typed predicates over frozen scoped evidence. Missing input, verified zero and rule false are distinct; alert severity does not prove loss, admission or fraud. Expose the mapped local interfaces: `assignment_priority.rs`, `deadline_priority.rs`, `escalation_priority.rs`, `fairness_binding.rs`, `impact_binding.rs`, `priority_definition.rs`, `priority_policy.rs`, `priority_resolution.rs`, `severity_definition.rs`, `severity_evidence.rs`, `severity_policy.rs`, `severity_registry.rs`, `severity_resolution.rs`, `severity_transition.rs`, `starvation_prevention.rs`, `urgency_binding.rs`. Importing does not call a provider, dispatch delivery or apply effects.
+Evaluate typed predicates over frozen scoped evidence. Missing input, verified zero and rule false are distinct; alert severity does not prove loss, admission or fraud. Expose the mapped local interfaces: `assignment_priority.rs`, `deadline_priority.rs`, `escalation_priority.rs`, `fairness_binding.rs`, `impact_binding.rs`, `priority_definition.rs`, `priority_resolution.rs`, `severity_definition.rs`, `severity_evidence.rs`, `severity_policy.rs`, `severity_registry.rs`, `severity_resolution.rs`, `severity_transition.rs`, `starvation_prevention.rs`, `urgency_binding.rs`. Importing does not call a provider, dispatch delivery or apply effects.
 
 Reconciliation rule: Severity facade retains original classification edition and distinguishes unknown from observed severity. Exact direct child contracts: `impact_binding.rs`, `severity_definition.rs`, `severity_evidence.rs`, `severity_policy.rs`, `severity_registry.rs`, `severity_resolution.rs`, `severity_transition.rs`, `urgency_binding.rs`.
 

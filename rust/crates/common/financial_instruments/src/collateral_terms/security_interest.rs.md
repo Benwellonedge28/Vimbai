@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the security interest contract in Financial Instruments `collateral_terms`. Planned Rust target: `src/collateral_terms/security_interest.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 729. This is not an implemented target at the pin.
+This file owns the security interest contract in Financial Instruments `collateral_terms`. Planned Rust target: `src/collateral_terms/security_interest.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 733. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../FINANCIAL-INSTRUMENTS.md) at source line 733; design contract only, not source implementation or execution assertion.
 

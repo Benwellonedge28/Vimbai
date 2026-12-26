@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the suppression module surface contract for Alerts `suppression`. The planned target `src/suppression/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 1023.
+This file owns the suppression module surface contract for Alerts `suppression`. The planned target `src/suppression/mod.rs` appears in the [pinned master](../../ALERTS-DESIGN.md) at source line 1011.
 
 Exact owning design pin: [rust/crates/platform/alerts/ALERTS-DESIGN.md:1011](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/platform/alerts/ALERTS-DESIGN.md#L1011).
 

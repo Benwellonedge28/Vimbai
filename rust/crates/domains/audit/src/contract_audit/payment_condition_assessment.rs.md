@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the payment condition assessment contract within Audit `grant_audit`. Planned target `src/grant_audit/payment_condition_assessment.rs` appears in the [pinned master](../../AUDIT-DESIGN.md) at source line 2324. The pinned owner design declares `src/grant_audit/payment_condition_assessment.rs` at line 2324.
+This file owns the payment condition assessment contract within Audit `contract_audit`. Planned target `src/contract_audit/payment_condition_assessment.rs` appears in the [pinned master](../../AUDIT-DESIGN.md) at source line 2324. The pinned owner design declares `src/contract_audit/payment_condition_assessment.rs` at line 2324.
 
 # Does not own
 

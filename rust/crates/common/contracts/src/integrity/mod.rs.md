@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the integrity module surface contract in Common Contracts `integrity`. Planned Rust target: `src/integrity/mod.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 1273. This is not an implemented target at the pin.
+This file owns the integrity module surface contract in Common Contracts `integrity`. Planned Rust target: `src/integrity/mod.rs`. See pinned [Common Contracts design](../../CONTRACTS-DESIGN.md) at source line 1281. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../CONTRACTS-DESIGN.md) at source line 1281; design contract only, not source implementation or execution assertion.
 

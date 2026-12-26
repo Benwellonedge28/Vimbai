@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the signature envelope contract in Financial Instruments `integrity`. Planned Rust target: `src/integrity/signature_envelope.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 893. This is not an implemented target at the pin.
+This file owns the signature envelope contract in Financial Instruments `integrity`. Planned Rust target: `src/integrity/signature_envelope.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 897. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../FINANCIAL-INSTRUMENTS.md) at source line 897; design contract only, not source implementation or execution assertion.
 

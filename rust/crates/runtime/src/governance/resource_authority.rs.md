@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the resource authority contract for Runtime `governance`. Planned Rust target `src/governance/resource_authority.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 969. This contract does not claim the target is already implemented.
+This file owns the resource authority contract for Runtime `governance`. Planned Rust target `src/governance/resource_authority.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 1162. This contract does not claim the target is already implemented.
 
 Exact owning design pin: [rust/crates/runtime/RUNTIME-DESIGN.md:1162](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/runtime/RUNTIME-DESIGN.md#L1162).
 

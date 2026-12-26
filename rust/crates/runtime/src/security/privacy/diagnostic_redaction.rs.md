@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the diagnostic redaction contract for Runtime `security/privacy`. Planned Rust target `src/security/privacy/diagnostic_redaction.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 962. This contract does not claim the target is already implemented.
+This file owns the diagnostic redaction contract for Runtime `security/privacy`. Planned Rust target `src/security/privacy/diagnostic_redaction.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 1148. This contract does not claim the target is already implemented.
 
 Exact owning design pin: [rust/crates/runtime/RUNTIME-DESIGN.md:1148](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/runtime/RUNTIME-DESIGN.md#L1148).
 

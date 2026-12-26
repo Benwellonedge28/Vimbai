@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the verifier contract in Financial Instruments `integrity`. Planned Rust target: `src/integrity/verifier.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 894. This is not an implemented target at the pin.
+This file owns the verifier contract in Financial Instruments `integrity`. Planned Rust target: `src/integrity/verifier.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 898. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../FINANCIAL-INSTRUMENTS.md) at source line 898; design contract only, not source implementation or execution assertion.
 

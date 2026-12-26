@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the instruments module surface contract in Financial Instruments `instruments`. Planned Rust target: `src/instruments/mod.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 443. This is not an implemented target at the pin.
+This file owns the instruments module surface contract in Financial Instruments `instruments`. Planned Rust target: `src/instruments/mod.rs`. See pinned [Financial Instruments design](../../FINANCIAL-INSTRUMENTS.md) at source line 447. This is not an implemented target at the pin.
 
 Exact planned placement: [pinned master](../../FINANCIAL-INSTRUMENTS.md) at source line 447; design contract only, not source implementation or execution assertion.
 

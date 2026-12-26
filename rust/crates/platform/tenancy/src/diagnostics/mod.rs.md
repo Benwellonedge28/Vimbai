@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the own-module composition and compatible declared child surfaces `association_diagnostics.rs`, `association_error.rs`, `boundary_error.rs`, `compatibility_error.rs`, `conflict_error.rs`, `federation_error.rs`, `isolation_diagnostics.rs`, `lifecycle_diagnostics.rs`, `lifecycle_error.rs`, `membership_error.rs`, `organisation_error.rs`, `ownership_diagnostics.rs`, `ownership_error.rs`, `redacted_projection.rs`, `tenant_diagnostics.rs`, `tenant_error.rs`. The pinned owner design declares `src/diagnostics/mod.rs` at line 1485.
+This file owns the own-module composition and compatible declared child surfaces `association_diagnostics.rs`, `isolation_diagnostics.rs`, `lifecycle_diagnostics.rs`, `ownership_diagnostics.rs`, `redacted_projection.rs`, `tenant_diagnostics.rs`. The pinned owner design declares `src/diagnostics/mod.rs` at line 1485.
 
 # Does not own
 
@@ -10,7 +10,7 @@ This file does not own transferring child responsibility, replacing owner result
 
 # Invariants
 
-Events expose exact committed lifecycle facts only to eligible consumers; transport receipt and diagnostic visibility confer no access grants. Expose only these mapped local interfaces: `association_diagnostics.rs`, `association_error.rs`, `boundary_error.rs`, `compatibility_error.rs`, `conflict_error.rs`, `federation_error.rs`, `isolation_diagnostics.rs`, `lifecycle_diagnostics.rs`, `lifecycle_error.rs`, `membership_diagnostics.rs`, `membership_error.rs`, `organisation_error.rs`, `ownership_diagnostics.rs`, `ownership_error.rs`, `redacted_projection.rs`, `tenant_diagnostics.rs`, `tenant_error.rs`. Importing the module changes no authority or durable state. Verify the declared composition of these previously qualified child contracts: `association_diagnostics.rs`, `association_error.rs`, `boundary_error.rs`, `compatibility_error.rs`, `conflict_error.rs`, `federation_error.rs`, `isolation_diagnostics.rs`, `lifecycle_diagnostics.rs`, `lifecycle_error.rs`, `membership_error.rs`, `organisation_error.rs`, `ownership_diagnostics.rs`, `ownership_error.rs`, `redacted_projection.rs`, `tenant_diagnostics.rs`, `tenant_error.rs`. The containing module does not absorb or silently grant a sibling role.
+Events expose exact committed lifecycle facts only to eligible consumers; transport receipt and diagnostic visibility confer no access grants. Expose only these mapped local interfaces: `association_diagnostics.rs`, `isolation_diagnostics.rs`, `lifecycle_diagnostics.rs`, `membership_diagnostics.rs`, `ownership_diagnostics.rs`, `redacted_projection.rs`, `tenant_diagnostics.rs`. Importing the module changes no authority or durable state. Verify the declared composition of these previously qualified child contracts: `association_diagnostics.rs`, `isolation_diagnostics.rs`, `lifecycle_diagnostics.rs`, `ownership_diagnostics.rs`, `redacted_projection.rs`, `tenant_diagnostics.rs`. The containing module does not absorb or silently grant a sibling role.
 
 # Integration
 
@@ -44,4 +44,4 @@ Version `tenant_id`, `event_id`, `source_revision`, `access_ref`, `receipt_ref`.
 
 # Testing
 
-**Proposed; NotRun.** NotRun. One queued membership event precedes revocation; recipient checks are repeated at delivery, and the message cannot authorize protected activity. For this module, compare closure over `association_diagnostics.rs`, `association_error.rs`, `boundary_error.rs`, `compatibility_error.rs`, `conflict_error.rs`, `federation_error.rs`, `isolation_diagnostics.rs`, `lifecycle_diagnostics.rs`, `lifecycle_error.rs`, `membership_error.rs`, `organisation_error.rs`, `ownership_diagnostics.rs`, `ownership_error.rs`, `redacted_projection.rs`, `tenant_diagnostics.rs`, `tenant_error.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.
+**Proposed; NotRun.** NotRun. One queued membership event precedes revocation; recipient checks are repeated at delivery, and the message cannot authorize protected activity. For this module, compare closure over `association_diagnostics.rs`, `isolation_diagnostics.rs`, `lifecycle_diagnostics.rs`, `ownership_diagnostics.rs`, `redacted_projection.rs`, `tenant_diagnostics.rs` at one compatible edition versus an unavailable required child. The second case remains explicitly incomplete; a present sibling cannot fill the missing owner result and no external effect is observed.

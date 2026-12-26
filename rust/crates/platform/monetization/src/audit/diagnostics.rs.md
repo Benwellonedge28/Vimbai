@@ -1,5 +1,8 @@
 <!-- Audit / diagnostics; planned design only, no implementation claimed. -->
 
+> **Not a separate Rust target.** The [master](../../MONETIZATION-DESIGN.md) declares only `src/observability/diagnostics.rs`; its authoritative specification is
+> [`src/observability/diagnostics.rs`](../observability/diagnostics.rs.md). Do not create `src/audit/diagnostics.rs`. The text below is retained as supporting boundary notes only.
+
 # Ownership
 
 This file owns the diagnostics contract for Monetization `audit`. The planned target `src/audit/diagnostics.rs` appears in the [pinned master](../../MONETIZATION-DESIGN.md) at source line 1967.

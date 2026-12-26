@@ -1,8 +1,8 @@
-<!-- History / approval evidence; planned design only, no implementation claimed. -->
+<!-- Evidence / approval evidence; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the approval evidence contract for Automation `history`. The planned target `src/history/approval_evidence.rs` appears in the [pinned master](../../AUTOMATION-DESIGN.md) at source line 1984.
+This file owns the approval evidence contract for Automation `evidence`. The planned target `src/evidence/approval_evidence.rs` appears in the [pinned master](../../AUTOMATION-DESIGN.md) at source line 1984.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Commit owned outcome and idempotency state where qualified. Cancellation/timeout
 ~~~text
 original scoped request and independent durable outcomes
    ↓
-History / approval evidence
+Evidence / approval evidence
    ↓
 bounded automation recovery and evidence
 ~~~
@@ -44,4 +44,4 @@ Version `OriginalOperationId`, `Scope`, `Fence`, `ExpectedRevision`, `SourceSequ
 
 # Testing
 
-**Proposed; NotRun.** At src/history/approval_evidence.rs, use an isolated fixture for this contract: Qualify approval evidence against current scoped entitlement, independent roles and immutable payload edition. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+**Proposed; NotRun.** At src/evidence/approval_evidence.rs, use an isolated fixture for this contract: Qualify approval evidence against current scoped entitlement, independent roles and immutable payload edition. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

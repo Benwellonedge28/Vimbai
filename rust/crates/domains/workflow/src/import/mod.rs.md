@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the import module surface contract for Workflow `import`. The planned target `src/import/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 2781.
+This file owns the import module surface contract for Workflow `import`. The planned target `src/import/mod.rs` appears in the [pinned master](../../WORKFLOW-DESIGN.md) at source line 2769.
 
 Exact planned location: [pinned master](../../WORKFLOW-DESIGN.md) line 2769; design only, not implementation or execution evidence.
 

@@ -1,8 +1,8 @@
-<!-- Warming / prefetch authorisation; planned design only, no implementation claimed. -->
+<!-- Prefetch / prefetch authorisation; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the prefetch authorisation contract for Cache `warming`. The planned target `src/warming/prefetch_authorisation.rs` appears in the [pinned master](../../CACHE-DESIGN.md) at source line 1481.
+This file owns the prefetch authorisation contract for Cache `prefetch`. The planned target `src/prefetch/prefetch_authorisation.rs` appears in the [pinned master](../../CACHE-DESIGN.md) at source line 1481.
 
 # Does not own
 
@@ -10,14 +10,14 @@ This file does not own source records, Book permissions, Accounting values, subs
 
 # Invariants
 
-Use configuration for workload capacity; isolate pressure and coalesce only semantically identical authorized loads. Eviction does not delete owner data or affect ledger semantics. For prefetch authorisation, link the warming record to its original source edition, scope and cutoff. Incomplete evidence may not become a qualified read or published edition. A derived cache record is never source authority; absent, stale, or unknown do not mean verified zero.
+Use configuration for workload capacity; isolate pressure and coalesce only semantically identical authorized loads. Eviction does not delete owner data or affect ledger semantics. For prefetch authorisation, link the prefetch record to its original source edition, scope and cutoff. Incomplete evidence may not become a qualified read or published edition. A derived cache record is never source authority; absent, stale, or unknown do not mean verified zero.
 
 # Integration
 
 ~~~text
 authorized workload estimates and runtime budget
    ↓
-Warming / prefetch authorisation
+Prefetch / prefetch authorisation
    ↓
 bounded cache loader and durable fallback
 ~~~
@@ -44,4 +44,4 @@ Version `work_id`, `scope_ref`, `budget_edition`, `load_state`, `eviction_reason
 
 # Testing
 
-**Proposed; NotRun.** At src/warming/prefetch_authorisation.rs, use an isolated fixture for this contract: For prefetch authorisation, link the warming record to its original source edition, scope and cutoff. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+**Proposed; NotRun.** At src/prefetch/prefetch_authorisation.rs, use an isolated fixture for this contract: For prefetch authorisation, link the prefetch record to its original source edition, scope and cutoff. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

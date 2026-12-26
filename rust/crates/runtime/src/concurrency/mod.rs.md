@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the concurrency module surface contract for Runtime `concurrency`. Planned Rust target `src/concurrency/mod.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 443. This contract does not claim the target is already implemented.
+This file owns the concurrency module surface contract for Runtime `concurrency`. Planned Rust target `src/concurrency/mod.rs`. See pinned [design](../../RUNTIME-DESIGN.md) at source line 495. This contract does not claim the target is already implemented.
 
 Exact planned location: [pinned master](../../RUNTIME-DESIGN.md) line 495; design only, not implementation or execution evidence.
 

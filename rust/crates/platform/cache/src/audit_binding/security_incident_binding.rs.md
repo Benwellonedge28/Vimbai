@@ -1,8 +1,8 @@
-<!-- Evidence / security incident binding; planned design only, no implementation claimed. -->
+<!-- Audit binding / security incident binding; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the security incident binding contract for Cache `evidence`. The planned target `src/evidence/security_incident_binding.rs` appears in the [pinned master](../../CACHE-DESIGN.md) at source line 2633.
+This file owns the security incident binding contract for Cache `audit_binding`. The planned target `src/audit_binding/security_incident_binding.rs` appears in the [pinned master](../../CACHE-DESIGN.md) at source line 2633.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Cached balance, entitlement and alert resolution never establish owner state. Ne
 ~~~text
 independently qualified semantic records and disclosure policy
    ↓
-Evidence / security incident binding
+Audit binding / security incident binding
    ↓
 scoped consumers and owner evidence lookup
 ~~~

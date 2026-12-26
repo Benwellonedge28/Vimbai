@@ -1,8 +1,8 @@
-<!-- Recovery / missing receipt; planned design only, no implementation claimed. -->
+<!-- Reconciliation / missing receipt; planned design only, no implementation claimed. -->
 
 # Ownership
 
-This file owns the missing receipt contract for Automation `recovery`. The planned target `src/recovery/missing_receipt.rs` appears in the [pinned master](../../AUTOMATION-DESIGN.md) at source line 1692.
+This file owns the missing receipt contract for Automation `reconciliation`. The planned target `src/reconciliation/missing_receipt.rs` appears in the [pinned master](../../AUTOMATION-DESIGN.md) at source line 1692.
 
 # Does not own
 
@@ -17,7 +17,7 @@ Commit owned outcome and idempotency state where qualified. Cancellation/timeout
 ~~~text
 original scoped request and independent durable outcomes
    ↓
-Recovery / missing receipt
+Reconciliation / missing receipt
    ↓
 bounded automation recovery and evidence
 ~~~
@@ -44,4 +44,4 @@ Version `OriginalOperationId`, `Scope`, `Fence`, `ExpectedRevision`, `SourceSequ
 
 # Testing
 
-**Proposed; NotRun.** At src/recovery/missing_receipt.rs, use an isolated fixture for this contract: Record exact meaning and original owner of missing receipt; plans, delivery acknowledgments and durable owner results are not interchangeable. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.
+**Proposed; NotRun.** At src/reconciliation/missing_receipt.rs, use an isolated fixture for this contract: Record exact meaning and original owner of missing receipt; plans, delivery acknowledgments and durable owner results are not interchangeable. Feed a contrasting observation with identical presentation but conflicting provenance; verify the original scope and no protected effect.

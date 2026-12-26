@@ -2,7 +2,7 @@
 
 # Ownership
 
-This file owns the valuation evidence contract within Audit `actuarial_integration`. Planned target `src/actuarial_integration/valuation_evidence.rs` appears in the [pinned master](../../AUDIT-DESIGN.md) at source line 3150. The pinned owner design declares `src/actuarial_integration/valuation_evidence.rs` at line 3150.
+This file owns the valuation evidence contract within Audit `valuation_integration`. Planned target `src/valuation_integration/valuation_evidence.rs` appears in the [pinned master](../../AUDIT-DESIGN.md) at source line 3150. The pinned owner design declares `src/valuation_integration/valuation_evidence.rs` at line 3150.
 
 # Does not own
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the temporary data lifecycle contract for Runtime `security/privacy`. Planned Rust target `src/security/privacy/temporary_data_lifecycle.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 965. This contract does not claim the target is already implemented.
+This file owns the temporary data lifecycle contract for Runtime `security/privacy`. Planned Rust target `src/security/privacy/temporary_data_lifecycle.rs`. See pinned [design](../../../RUNTIME-DESIGN.md) at source line 1151. This contract does not claim the target is already implemented.
 
 Exact owning design pin: [rust/crates/runtime/RUNTIME-DESIGN.md:1151](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/crates/runtime/RUNTIME-DESIGN.md#L1151).
 
