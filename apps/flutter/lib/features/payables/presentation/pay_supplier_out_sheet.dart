@@ -263,8 +263,9 @@ class _PaySupplierOutSheetState extends State<PaySupplierOutSheet> {
             entryDate: day,
             reference: widget.reference,
             unitsPaid: units!,
-            unitsTotal: abroad.outstandingUnits,
-            carriedTotal: abroad.outstandingCarried,
+            unitsTotal: abroad.billedUnits,
+            unitsAlreadyPaid: abroad.alreadyPaidUnits,
+            carriedTotal: abroad.billedCarried,
             rate: rate!,
           );
         } catch (posting) {

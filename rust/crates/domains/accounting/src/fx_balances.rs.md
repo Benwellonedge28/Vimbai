@@ -68,3 +68,7 @@ Native, carried and observed settlement evidence.
 ### Testing
 
 **Proposed; NotRun.** Equal exposure totals with wrong document IDs fail.
+
+## Part payments, as built on 2026-12-26
+
+`cleared_by` gives the carrying value one payment clears: the balance before it less the balance after it. Parts therefore add back to the whole. Covered by unit tests in the Rust file.

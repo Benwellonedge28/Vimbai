@@ -86,3 +86,7 @@ Document/application IDs, currency pair, applied and remaining units, carrying/s
 ### Testing
 
 **Proposed; NotRun.** EUR 100 carried as USD 110 settles EUR 40 for USD 48; consume USD 44, record USD 4 gain for receivable and retain EUR 60/USD 66 without double application.
+
+## Part payments, as built on 2026-12-26
+
+`settlement_figures` accepts `units_already_paid` and takes the carrying value a payment clears from `fx_balances::cleared_by`. Covered by unit tests in the Rust file.

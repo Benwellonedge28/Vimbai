@@ -80,15 +80,33 @@ pub fn outstanding_after(document: &ForeignDocument, settled: &Money) -> Outstan
         };
     }
     let left = document.units.minus(settled);
-    let carried = if document.units.is_zero() {
-        Money::zero()
-    } else {
-        document.carried.times(&left).over(&document.units).round(2)
-    };
+    let carried = carried_for(&left, &document.units, &document.carried);
     Outstanding {
         units: left,
         carried,
     }
+}
+
+/// What [left] of a document's foreign money is carried at, when all [units] of it were carried at [carried].
+fn carried_for(left: &Money, units: &Money, carried: &Money) -> Money {
+    if left.is_zero() || units.is_zero() {
+        return Money::zero();
+    }
+    if left == units {
+        return carried.clone();
+    }
+    carried.times(left).over(units).round(2)
+}
+
+/// What a payment of [paying] clears from a document that has already had [already] paid against it.
+///
+/// It is what the document was still carried at before the payment, less what it is carried at after. Taking the
+/// difference of the two balances, instead of rounding each payment by itself, is what makes the payments add back to
+/// exactly what was carried, however many there are, and agree with the balance listed between them.
+pub fn cleared_by(units: &Money, carried: &Money, already: &Money, paying: &Money) -> Money {
+    let before = units.minus(already);
+    let after = before.minus(paying);
+    carried_for(&before, units, carried).minus(&carried_for(&after, units, carried))
 }
 
 /// What one currency's documents come to.
@@ -391,6 +409,35 @@ mod tests {
         assert_eq!(left.units.to_fixed(2), "600.00");
         // 25,500 carried against 1,000 dollars: 600 of them are carried at 15,300
         assert_eq!(left.carried.to_fixed(2), "15300.00");
+    }
+
+    #[test]
+    fn payments_clear_exactly_what_the_balance_falls_by_and_add_back_to_the_whole() {
+        // figures whose shares land on half a cent, thirds, and a payment too small to be worth a cent
+        for (units, carried, payments) in [
+            ("2", "100.01", vec!["1", "1"]),
+            ("2", "0.05", vec!["1", "0.5", "0.5"]),
+            ("3", "100.00", vec!["1", "1", "1"]),
+            ("1000", "25500.00", vec!["333.33", "333.33", "333.34"]),
+            ("1000", "0.03", vec!["1", "499", "499", "1"]),
+        ] {
+            let whole = document("USD", "2026-11-02", units, carried);
+            let mut already = Money::zero();
+            let mut cleared = Money::zero();
+            for payment in payments {
+                let paying = money(payment);
+                let share = cleared_by(&whole.units, &whole.carried, &already, &paying);
+                assert!(!share.is_negative());
+                already = already.plus(&paying);
+                cleared = cleared.plus(&share);
+                assert_eq!(
+                    whole.carried.minus(&cleared),
+                    outstanding_after(&whole, &already).carried,
+                    "{carried} over {units}, after {already:?}"
+                );
+            }
+            assert_eq!(cleared, whole.carried, "{carried} over {units}");
+        }
     }
 
     #[test]

@@ -331,9 +331,10 @@ pub fn settle_difference<G: Graph + ?Sized>(
 
 /// What a settlement cleared, worked out from what the document said when the caller is paying part of it.
 ///
-/// A part payment of a foreign bill clears a share of the debt, not all of it, and the share has to be exact: the same
-/// largest-remainder split the rest of the ledger uses, so a bill paid in three parts carries exactly what it said rather
-/// than a few thousandths over or under. A caller that already knows both figures hands them over as they are.
+/// A part payment of a foreign bill clears a share of the debt, not all of it. `units_total` and `carried_total` are what the
+/// document said when it was raised, and `units_already_paid` is what earlier payments took off it (nothing when left out).
+/// The share is what the balance falls by, so a bill paid in three parts clears exactly what it was carried at rather than a
+/// cent over or under. A caller that already knows both figures hands them over as they are.
 fn settlement_figures(payload: &Value) -> Result<(Money, Money), StoreError> {
     let paying = payload.get("units_paid").filter(|value| !value.is_null());
     let Some(units_paid) = paying.map(|_| amount(payload, "units_paid")).transpose()? else {
@@ -353,16 +354,27 @@ fn settlement_figures(payload: &Value) -> Result<(Money, Money), StoreError> {
                 .into(),
         ));
     }
+    let already = match payload
+        .get("units_already_paid")
+        .filter(|value| !value.is_null())
+    {
+        Some(_) => amount(payload, "units_already_paid")?,
+        None => Money::zero(),
+    };
+    if already.is_negative() || already.plus(&units_paid) > units_total {
+        return Err(StoreError::BadRequest(
+            "units_already_paid cannot be less than nothing, and with units_paid it can be no more than the document was billed for"
+                .into(),
+        ));
+    }
     if rate.is_zero() || rate.is_negative() {
         return Err(StoreError::BadRequest(
             "rate must be more than nothing: it is what the money was worth when it was paid"
                 .into(),
         ));
     }
-    // the debt cleared is this payment's share of what was carried, to the ledger's own unit
-    let left = units_total.minus(&units_paid);
-    let share = carried_total.allocate(&[units_paid.clone(), left], 2);
-    let carried = share.first().cloned().unwrap_or_else(Money::zero);
+    let carried =
+        crate::fx_balances::cleared_by(&units_total, &carried_total, &already, &units_paid);
     Ok((carried, units_paid.times(&rate)))
 }
 
@@ -435,6 +447,40 @@ mod tests {
             "25500.00",
             "the two parts together are the debt, not a penny more or less"
         );
+    }
+
+    #[test]
+    fn two_equal_halves_of_an_odd_cent_clear_the_debt_once() {
+        // 100.01 carried for 2 dollars: each half is 50.005, and rounding both up would clear a cent nobody owed
+        let paying = |already: &str| {
+            let payload = json!({
+                "units_paid": "1",
+                "units_total": "2",
+                "units_already_paid": already,
+                "carried_total": "100.01",
+                "rate": "50",
+            });
+            settlement_figures(&payload).expect("a half reads").0
+        };
+        assert_eq!(paying("0").plus(&paying("1")).to_fixed(2), "100.01");
+    }
+
+    #[test]
+    fn a_payment_beyond_what_is_left_is_refused() {
+        for already in ["601", "-1"] {
+            let refused = settlement_figures(&json!({
+                "units_paid": "400",
+                "units_total": "1000",
+                "units_already_paid": already,
+                "carried_total": "25500",
+                "rate": "27",
+            }));
+            let message = refused
+                .err()
+                .map(|error| error.to_string())
+                .unwrap_or_default();
+            assert!(message.contains("units_already_paid"), "{message}");
+        }
     }
 
     #[test]
