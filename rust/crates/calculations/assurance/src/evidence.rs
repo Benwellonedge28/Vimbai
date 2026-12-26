@@ -10,10 +10,7 @@
 //! caller that treats the field as a set.
 
 use serde_json::{Map, Value};
-
-fn round2(value: f64) -> f64 {
-    vimbai_common::numbers::round_dp(value, 2)
-}
+use vimbai_common::Money;
 
 fn string(item: &Value, key: &str) -> Value {
     item.get(key)
@@ -69,14 +66,16 @@ pub fn evaluate(payload: &Value) -> Result<Value, String> {
         }));
     }
 
+    // both marks of every item count the same
     let reliability = if total == 0 {
-        0.0
+        Money::zero()
     } else {
-        (sufficiency_count + appropriateness_count) as f64 / (2.0 * total as f64)
+        Money::from_u64((sufficiency_count + appropriateness_count) as u64)
+            .over(&Money::from_u64(2 * total as u64))
     };
 
-    let sufficient = total > 0 && sufficiency_count as f64 >= total as f64 * 0.7;
-    let appropriate = total > 0 && appropriateness_count as f64 >= total as f64 * 0.8;
+    let sufficient = total > 0 && sufficiency_count * 100 >= total * 70;
+    let appropriate = total > 0 && appropriateness_count * 100 >= total * 80;
 
     let mut additional = Vec::new();
     if !sufficient {
@@ -119,7 +118,10 @@ pub fn evaluate(payload: &Value) -> Result<Value, String> {
             .into(),
         ),
     );
-    out.insert("reliability_score".into(), Value::from(round2(reliability)));
+    out.insert(
+        "reliability_score".into(),
+        Value::from(reliability.to_fixed(2)),
+    );
     out.insert("evidence_items".into(), Value::Array(shaped));
     out.insert(
         "conclusion".into(),
@@ -169,7 +171,7 @@ mod tests {
         assert_eq!(out["evidence_gathered"], json!(3));
         assert_eq!(out["sufficiency_assessment"], json!("insufficient"));
         assert_eq!(out["appropriateness_assessment"], json!("concerns_noted"));
-        assert_eq!(out["reliability_score"], json!(0.67));
+        assert_eq!(out["reliability_score"], json!("0.67"));
     }
 
     #[test]
@@ -188,7 +190,7 @@ mod tests {
             "evidence_items": [{"id": "e1", "type": "invoice"}]
         }))
         .unwrap();
-        assert_eq!(out["reliability_score"], json!(0.0));
+        assert_eq!(out["reliability_score"], json!("0.00"));
         assert_eq!(
             out["additional_evidence_required"],
             json!([
@@ -201,7 +203,7 @@ mod tests {
     #[test]
     fn no_evidence_at_all_is_insufficient_without_dividing_by_zero() {
         let out = evaluate(&json!({"audit_id": "ae-3", "assertion": "existence"})).unwrap();
-        assert_eq!(out["reliability_score"], json!(0.0));
+        assert_eq!(out["reliability_score"], json!("0.00"));
         assert_eq!(
             out["conclusion"],
             json!("Evidence requires supplementation")

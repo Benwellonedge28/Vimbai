@@ -9,45 +9,38 @@
 //! cannot reproduce; a caller that wants the field supplies it and it is echoed back.
 
 use serde_json::{Map, Value};
+use vimbai_common::Money;
 
-fn round4(value: f64) -> f64 {
-    vimbai_common::numbers::round_dp(value, 4)
-}
+use crate::{figure, hundredths};
 
-fn metric(payload: &Value, key: &str) -> Option<f64> {
-    payload
-        .get("financial_metrics")
-        .and_then(|f| f.get(key))
-        .and_then(Value::as_f64)
-}
-
-fn ratio(payload: &Value, numerator: &str, denominator: &str, when_absent: f64) -> f64 {
-    let top = metric(payload, numerator).unwrap_or(0.0);
-    match metric(payload, denominator) {
-        Some(bottom) if bottom != 0.0 => top / bottom,
-        _ => when_absent,
-    }
+/// One figure over another, zero when there is nothing to divide by.
+fn ratio(metrics: Option<&Value>, numerator: &str, denominator: &str) -> Result<Money, String> {
+    let top = figure(metrics, numerator)?;
+    let bottom = figure(metrics, denominator)?;
+    Ok(if bottom.is_zero() {
+        Money::zero()
+    } else {
+        top.over(&bottom)
+    })
 }
 
 /// `POST /assess`.
 pub fn assess(payload: &Value) -> Result<Value, String> {
-    let profit_margin = ratio(payload, "net_income", "revenue", 0.0);
-    let debt_ratio = ratio(payload, "total_debt", "total_assets", 0.0);
-    let current_ratio = ratio(payload, "current_assets", "current_liabilities", 0.0);
-    let roe = ratio(payload, "net_income", "equity", 0.0);
+    let metrics = payload.get("financial_metrics");
+    let profit_margin = ratio(metrics, "net_income", "revenue")?;
+    let debt_ratio = ratio(metrics, "total_debt", "total_assets")?;
+    let current_ratio = ratio(metrics, "current_assets", "current_liabilities")?;
+    let roe = ratio(metrics, "net_income", "equity")?;
+    let revenue_growth = figure(metrics, "revenue_growth")?;
 
-    let customer_concentration = payload
-        .get("customer_concentration")
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0);
+    let customer_concentration = figure(Some(payload), "customer_concentration")?;
+    let supplier_concentration = figure(Some(payload), "supplier_concentration")?;
+    let concentrated = customer_concentration > hundredths(30);
     let key_person_risk = payload
         .get("key_person_risk")
         .and_then(Value::as_bool)
         .unwrap_or(false);
-    let litigation_risk = payload
-        .get("litigation_risk")
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0);
+    let litigation_risk = figure(Some(payload), "litigation_risk")?;
     let environmental_risk = payload
         .get("environmental_risk")
         .and_then(Value::as_bool)
@@ -67,23 +60,25 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     let mut red = Vec::new();
     let mut green = Vec::new();
 
-    if profit_margin < 0.0 {
+    if profit_margin.is_negative() {
         score += 20;
         red.push(Value::String("Negative profit margin detected".into()));
     } else {
         green.push(Value::String("Profitable operations".into()));
     }
-    if debt_ratio > 0.7 {
+    if debt_ratio > hundredths(70) {
         score += 15;
         red.push(Value::String("High leverage ratio".into()));
-    } else if debt_ratio < 0.4 {
+    } else if debt_ratio < hundredths(40) {
         green.push(Value::String("Conservative capital structure".into()));
     }
-    if customer_concentration > 0.3 {
+    if concentrated {
         score += 10;
         red.push(Value::String(format!(
-            "High customer concentration: {:.1}%",
-            customer_concentration * 100.0
+            "High customer concentration: {}%",
+            customer_concentration
+                .times(&Money::from_i64(100))
+                .to_fixed(1)
         )));
     } else {
         green.push(Value::String("Diversified customer base".into()));
@@ -108,7 +103,7 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         score += 15;
         red.push(Value::String("Environmental compliance risk".into()));
     }
-    if litigation_risk > 0.5 {
+    if litigation_risk > hundredths(50) {
         score += 10;
         red.push(Value::String("High litigation exposure".into()));
     }
@@ -130,7 +125,7 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
             "Consider detailed investigation of flagged issues before proceeding".into(),
         ));
     }
-    if customer_concentration > 0.3 {
+    if concentrated {
         recommendations.push(Value::String(
             "Develop customer diversification plan as part of integration".into(),
         ));
@@ -151,22 +146,19 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     out.insert(
         "financial_health".into(),
         serde_json::json!({
-            "profit_margin": round4(profit_margin),
-            "debt_ratio": round4(debt_ratio),
-            "current_ratio": round4(current_ratio),
-            "roe": round4(roe),
-            "revenue_growth": metric(payload, "revenue_growth").unwrap_or(0.0),
-            "score": if profit_margin > 0.1 && debt_ratio < 0.5 { "Strong" } else { "Weak" },
+            "profit_margin": profit_margin.to_fixed(4),
+            "debt_ratio": debt_ratio.to_fixed(4),
+            "current_ratio": current_ratio.to_fixed(4),
+            "roe": roe.to_fixed(4),
+            "revenue_growth": revenue_growth,
+            "score": if profit_margin > hundredths(10) && debt_ratio < hundredths(50) { "Strong" } else { "Weak" },
         }),
     );
     out.insert(
         "operational_risk".into(),
         serde_json::json!({
             "customer_concentration": customer_concentration,
-            "supplier_concentration": payload
-                .get("supplier_concentration")
-                .cloned()
-                .unwrap_or(Value::from(0.0)),
+            "supplier_concentration": supplier_concentration,
             "key_person_risk": key_person_risk,
             "cybersecurity_risk": payload
                 .get("cybersecurity_risk")
@@ -223,8 +215,8 @@ mod tests {
     #[test]
     fn ratios_are_rounded_for_display_only() {
         let out = assess(&payload()).unwrap();
-        assert_eq!(out["financial_health"]["profit_margin"], json!(0.08));
-        assert_eq!(out["financial_health"]["debt_ratio"], json!(0.5556));
+        assert_eq!(out["financial_health"]["profit_margin"], json!("0.0800"));
+        assert_eq!(out["financial_health"]["debt_ratio"], json!("0.5556"));
         assert_eq!(out["financial_health"]["score"], json!("Weak"));
     }
 
@@ -262,7 +254,18 @@ mod tests {
     #[test]
     fn no_metrics_does_not_divide_by_zero() {
         let out = assess(&json!({"target_id": "t-3", "acquirer_id": "a-1"})).unwrap();
-        assert_eq!(out["financial_health"]["profit_margin"], json!(0.0));
+        assert_eq!(out["financial_health"]["profit_margin"], json!("0.0000"));
         assert!(out.get("assessment_date").is_none());
+    }
+
+    #[test]
+    fn a_figure_sent_as_text_counts_and_an_unreadable_one_is_refused() {
+        let mut asked = payload();
+        asked["financial_metrics"]["net_income"] = json!("-800000");
+        let out = assess(&asked).unwrap();
+        assert_eq!(out["financial_health"]["profit_margin"], json!("-0.0800"));
+        assert_eq!(out["red_flags"][0], "Negative profit margin detected");
+        asked["financial_metrics"]["net_income"] = json!("8OO");
+        assert!(assess(&asked).unwrap_err().contains("net_income"));
     }
 }

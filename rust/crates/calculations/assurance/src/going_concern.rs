@@ -6,29 +6,19 @@
 //! dividends and repayment extensions are disclosed but never move the verdict.
 
 use serde_json::{Map, Value};
+use vimbai_common::Money;
 
-fn round2(value: f64) -> f64 {
-    vimbai_common::numbers::round_dp(value, 2)
-}
+use crate::{figure, hundredths};
 
-fn round4(value: f64) -> f64 {
-    vimbai_common::numbers::round_dp(value, 4)
-}
-
-fn financial(payload: &Value, key: &str) -> f64 {
-    payload
-        .get("financial_data")
-        .and_then(|f| f.get(key))
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0)
-}
-
-fn cash(payload: &Value, key: &str) -> f64 {
-    payload
-        .get("cash_flows")
-        .and_then(|f| f.get(key))
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0)
+/// A score out of a hundred, never below nothing or above it.
+fn score(part: &Money) -> Money {
+    let hundred = Money::from_i64(100);
+    let score = part.times(&hundred).max_zero();
+    if score > hundred {
+        hundred
+    } else {
+        score
+    }
 }
 
 fn covenants(payload: &Value, flag: &str) -> bool {
@@ -52,48 +42,46 @@ fn non_empty(payload: &Value, key: &str) -> bool {
 
 /// `POST /assess`.
 pub fn assess(payload: &Value) -> Result<Value, String> {
-    let current_assets = financial(payload, "current_assets");
-    let non_current_assets = financial(payload, "non_current_assets");
-    let current_liabilities = financial(payload, "current_liabilities");
-    let non_current_liabilities = financial(payload, "non_current_liabilities");
+    let financial = |key: &str| figure(payload.get("financial_data"), key);
+    let cash = |key: &str| figure(payload.get("cash_flows"), key);
+    let current_assets = financial("current_assets")?;
+    let current_liabilities = financial("current_liabilities")?;
 
-    let assets = current_assets + non_current_assets;
-    let liabilities = current_liabilities + non_current_liabilities;
-    let working_capital = current_assets - current_liabilities;
-    let current_ratio = if current_liabilities == 0.0 {
+    let assets = current_assets.plus(&financial("non_current_assets")?);
+    let liabilities = current_liabilities.plus(&financial("non_current_liabilities")?);
+    let working_capital = current_assets.minus(&current_liabilities);
+    let one = Money::from_i64(1);
+    let current_ratio = if current_liabilities.is_zero() {
         current_assets
     } else {
-        current_assets / current_liabilities
+        current_assets.over(&current_liabilities)
     };
-    let debt_ratio = if assets == 0.0 {
-        1.0
+    let debt_ratio = if assets.is_zero() {
+        one.clone()
     } else {
-        liabilities / assets
+        liabilities.over(&assets)
     };
-    let liquidity_score = ((current_ratio - 0.5) * 100.0).clamp(0.0, 100.0);
-    let solvency_score = ((1.0 - debt_ratio) * 100.0).clamp(0.0, 100.0);
+    let liquidity_score = score(&current_ratio.minus(&hundredths(50)));
+    let solvency_score = score(&one.minus(&debt_ratio));
 
-    let debt: f64 = payload
-        .get("debt_covenants")
-        .and_then(Value::as_array)
-        .map(|rows| {
-            rows.iter()
-                .map(|row| row.get("amount").and_then(Value::as_f64).unwrap_or(0.0))
-                .sum()
-        })
-        .unwrap_or(0.0);
-    let cash_flow_adequacy = if debt != 0.0 {
-        (cash(payload, "operating") + cash(payload, "financing")) / (debt + 1.0)
+    let mut debt = Money::zero();
+    let rows = payload.get("debt_covenants").and_then(Value::as_array);
+    for row in rows.into_iter().flatten() {
+        debt = debt.plus(&figure(Some(row), "amount")?);
+    }
+    let cash_flow = cash("operating")?.plus(&cash("financing")?);
+    let cash_flow_adequacy = if debt.is_zero() {
+        hundredths(50)
     } else {
-        0.5
+        cash_flow.over(&debt.plus(&one))
     };
 
-    let negative_working_capital = working_capital < 0.0;
+    let negative_working_capital = working_capital.is_negative();
     let borrowing_agreement_breaches = covenants(payload, "breach");
     let covenant_violations = covenants(payload, "violation");
-    let going_concern_modifications = financial(payload, "going_concern_modifications") > 0.0;
-    let arrears_on_dividends = financial(payload, "dividend_arrears") > 0.0;
-    let loan_repayment_extensions = financial(payload, "extensions_granted") > 0.0;
+    let going_concern_modifications = financial("going_concern_modifications")? > Money::zero();
+    let arrears_on_dividends = financial("dividend_arrears")? > Money::zero();
+    let loan_repayment_extensions = financial("extensions_granted")? > Money::zero();
 
     let risk_count = [
         negative_working_capital,
@@ -105,9 +93,10 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     .filter(|flag| **flag)
     .count();
 
-    let (result, material_uncertainty) = if risk_count >= 3 || liquidity_score < 30.0 {
+    let (result, material_uncertainty) = if risk_count >= 3 || liquidity_score < Money::from_i64(30)
+    {
         ("high_risk", true)
-    } else if risk_count >= 1 || liquidity_score < 50.0 {
+    } else if risk_count >= 1 || liquidity_score < Money::from_i64(50) {
         ("medium_risk", false)
     } else {
         ("low_risk", false)
@@ -124,7 +113,7 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
             "Committed financing facilities in place".into(),
         ));
     }
-    if cash_flow_adequacy > 0.0 {
+    if cash_flow_adequacy > Money::zero() {
         mitigating.push(Value::String("Positive cash flow from operations".into()));
     }
 
@@ -146,12 +135,15 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     );
     out.insert(
         "liquidity_score".into(),
-        Value::from(round2(liquidity_score)),
+        Value::from(liquidity_score.to_fixed(2)),
     );
-    out.insert("solvency_score".into(), Value::from(round2(solvency_score)));
+    out.insert(
+        "solvency_score".into(),
+        Value::from(solvency_score.to_fixed(2)),
+    );
     out.insert(
         "cash_flow_adequacy".into(),
-        Value::from(round4(cash_flow_adequacy)),
+        Value::from(cash_flow_adequacy.to_fixed(4)),
     );
     out.insert("assessment_result".into(), Value::String(result.into()));
     out.insert(
@@ -251,7 +243,7 @@ mod tests {
             "financial_data": {"current_assets": 100.0, "current_liabilities": 20.0}
         }))
         .unwrap();
-        assert_eq!(out["cash_flow_adequacy"], json!(0.5));
-        assert_eq!(out["solvency_score"], json!(80.0));
+        assert_eq!(out["cash_flow_adequacy"], json!("0.5000"));
+        assert_eq!(out["solvency_score"], json!("80.00"));
     }
 }

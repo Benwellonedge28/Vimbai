@@ -1,5 +1,17 @@
 # Sales revenue vs contribution variance
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Sales against the plan, split into price, quantity and mix. Exact decimals; amounts are answered as text with two decimal places. The division comes last, so it costs no digit.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The split by income | `price_volume_mix_matches_python_service` |
+| The split by what each sale leaves after its costs | `cm_volume_mix_yield_matches_python_service` |
+| Long amounts keep every digit | `a_long_amount_keeps_its_cent_and_is_answered_as_text` |
+
 Pinned source: [rust/crates/calculations/variance/src/sales.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/variance/src/sales.rs). Git blob `0eb71df2e458442a4cfc01c0d8d72393403da21c`.
 
 **Observed at the pin.** sales_price_volume_analysis splits price, volume, mix and quantity using revised budget; sales_volume_cm_analysis uses budgeted contribution margins, yield=volume−mix.

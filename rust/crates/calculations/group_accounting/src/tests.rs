@@ -326,7 +326,7 @@ fn the_outside_owners_share_the_whole_profit_of_their_company() {
     let result = consolidate(&request);
     assert_eq!(
         result.consolidated_revenue["subsidiary_revenues"]["s1"],
-        "600.00"
+        "1000.00"
     );
     // 40% of the whole 200 is theirs. The parent has its own 100 and the other 120. Until 2026-12-26 they were given
     // 40% of 120.
@@ -372,7 +372,7 @@ fn nothing_is_made_up_for_a_figure_that_was_not_sent() {
     let answer = consolidate_statement_from_json(&body).expect("consolidated");
     assert_eq!(
         answer["consolidated_revenue"]["consolidated_revenue"],
-        "1400.10"
+        "1500.10"
     );
     // the subsidiary's profit is not known, so the group's is not either
     let profit = &answer["consolidated_profit"];

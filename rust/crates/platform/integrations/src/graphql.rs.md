@@ -7,6 +7,7 @@ This section describes the current code. Everything below it is the earlier desi
 | Rule | Where it is tested |
 | --- | --- |
 | An amount written in a query keeps every digit, and `convert_currency` sends amounts back as text | `a_long_amount_is_converted_to_the_last_digit` |
+| The rates are the Book's own. A pair without one is null, and converting it is refused. Until 2026-12-26 six fixed rates were used, and 1 for any other pair | `a_rate_is_answered_where_one_is_known_and_nowhere_else`, `a_conversion_uses_the_books_rate_and_refuses_a_pair_without_one` |
 
 The rate stays a number, because it is not an amount of money.
 

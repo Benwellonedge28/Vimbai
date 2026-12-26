@@ -460,54 +460,93 @@ fn a_conversion_takes_the_spread_off_the_rate_that_was_sent() {
 }
 
 #[test]
-fn transaction_books_everything_in_usd() {
-    let r = process_transaction(&TransactionRequest {
-        company_id: "c1".into(),
+fn a_transaction_is_worked_out_in_the_companys_own_currency() {
+    let mut asked = TransactionRequest {
         transaction_id: "TX1".into(),
-        amount: 2_500.0,
+        amount: m("2500"),
         currency: "GBP".into(),
-        transaction_type: "invoice".into(),
-        counterparty_currency: Some("EUR".into()),
-    });
-    assert_eq!(r.amount_in_functional, 2_500.0);
-    assert_eq!(r.functional_currency, "USD");
-    assert_eq!(r.exchange_rate_used, 1.0);
-    assert_eq!(r.fx_gain_loss, 25.0);
-    assert_eq!(r.booking_status, "posted");
-
-    let domestic = process_transaction(&TransactionRequest {
-        amount: 2_500.0,
-        counterparty_currency: Some("USD".into()),
+        transaction_type: "sale".into(),
+        functional_currency: "USD".into(),
+        exchange_rate: m("1.25"),
         ..Default::default()
-    });
-    assert_eq!(domestic.fx_gain_loss, 0.0);
+    };
+    let r = process_transaction(&asked).unwrap();
+    assert_eq!(r.amount_in_functional, m("3125"));
+    assert_eq!(r.exchange_rate_used, m("1.25"));
+    assert_eq!(r.fx_gain_loss, m("0"), "it is not paid yet");
+    assert_eq!(r.booking_status, "calculated");
 
-    let none = process_transaction(&TransactionRequest {
-        amount: 2_500.0,
-        ..Default::default()
-    });
-    assert_eq!(none.fx_gain_loss, 0.0);
+    // paid when a pound was worth more: a gain on a sale, a loss on a purchase
+    asked.settlement_rate = Some(m("1.27"));
+    assert_eq!(process_transaction(&asked).unwrap().fx_gain_loss, m("50"));
+    asked.transaction_type = "purchase".into();
+    assert_eq!(process_transaction(&asked).unwrap().fx_gain_loss, m("-50"));
+    asked.transaction_type = "transfer".into();
+    assert!(process_transaction(&asked).is_err());
+
+    asked.currency = "USD".into();
+    let own = process_transaction(&asked).unwrap();
+    assert_eq!(own.amount_in_functional, m("2500"));
+    assert_eq!(own.fx_gain_loss, m("0"));
 }
 
 #[test]
-fn hedge_terms_are_placeholders() {
-    let r = create_hedge(
-        &HedgeRequest {
-            company_id: "c1".into(),
-            exposure_amount: 200_000.0,
-            currency_pair: "EURUSD".into(),
-            hedge_type: "forward".into(),
-            tenor: 90,
-            notional: 150_000.0,
-        },
-        "HEDGE-202611010000",
-    );
-    assert_eq!(r.instrument_type, "forward");
-    assert_eq!(r.strike_rate, 1.10);
-    assert_eq!(r.premium, 3_000.0);
-    assert_eq!(r.effectiveness_ratio, 0.95);
-    assert_eq!(r.mark_to_market, 3_000.0);
-    assert_eq!(r.hedge_id, "HEDGE-202611010000");
+fn a_transaction_without_a_rate_or_a_currency_is_refused() {
+    let mut asked = TransactionRequest {
+        amount: m("2500"),
+        currency: "GBP".into(),
+        functional_currency: "USD".into(),
+        ..Default::default()
+    };
+    assert!(process_transaction(&asked).is_err());
+    asked.exchange_rate = m("1.25");
+    asked.functional_currency = String::new();
+    assert!(process_transaction(&asked).is_err());
+}
+
+#[test]
+fn a_hedge_is_worked_out_from_the_rates_that_were_sent() {
+    let mut asked = HedgeRequest {
+        exposure_amount: m("200000"),
+        currency_pair: "EURUSD".into(),
+        hedge_type: "option".into(),
+        notional: m("150000"),
+        strike_rate: m("1.08"),
+        premium_rate: Some(m("0.02")),
+        market_rate: Some(m("1.05")),
+        hedge_value_change: Some(m("4500")),
+        exposure_value_change: Some(m("-6000")),
+        ..Default::default()
+    };
+    let r = create_hedge(&asked, "HEDGE-1").unwrap();
+    assert_eq!(r.hedge_id, "HEDGE-1");
+    assert_eq!(r.premium, Some(m("3000")));
+    assert_eq!(r.effectiveness_ratio, Some(m("0.75")));
+    // the right to sell 150,000 at 1.08 while the market gives 1.05
+    assert_eq!(r.mark_to_market, Some(m("4500")));
+
+    // money that has to be paid is hedged the other way round: the option is worth nothing, a forward has lost
+    asked.exposure_amount = m("-200000");
+    let worth = |asked: &HedgeRequest| create_hedge(asked, "").unwrap().mark_to_market;
+    assert_eq!(worth(&asked), Some(m("0")));
+    asked.hedge_type = "forward".into();
+    assert_eq!(worth(&asked), Some(m("-4500")));
+}
+
+#[test]
+fn a_hedge_figure_nobody_can_work_out_is_null() {
+    let mut asked = HedgeRequest {
+        exposure_amount: m("200000"),
+        notional: m("150000"),
+        strike_rate: m("1.08"),
+        ..Default::default()
+    };
+    let answer = serde_json::to_value(create_hedge(&asked, "").unwrap()).unwrap();
+    for figure in ["premium", "effectiveness_ratio", "mark_to_market"] {
+        assert!(answer[figure].is_null(), "{figure}");
+    }
+    asked.strike_rate = Money::zero();
+    assert!(create_hedge(&asked, "").is_err());
 }
 
 // ------------------------------------------------------- derivatives

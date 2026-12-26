@@ -60,15 +60,20 @@ Settled from the designs' own text:
   Corrected on 2026-12-26, tested.
 - **Fixed:** the currency calculations in the same three places used exchange rates fixed in the program, one of them 1 for a pair it did not know. The caller
   sends the rate now, and a missing one is refused, as the owner decided on 2026-12-26. Tested.
-- **Open, for the owner:** a new Book starts with fifteen exchange rates written in the program (`banking/src/currency.rs`), marked `default`. They can be
-  changed, but until then conversions use them. The GraphQL address (`integrations/src/graphql.rs`) also has fixed rates, and uses 1 for other pairs.
-- **Open:** two answers in `treasury_fx/src/multi_currency.rs` are fixed figures: a transaction is always booked in US dollars at 1 with a gain of 1%, and
-  a hedge always has the price 1.10 and an effect of 95%.
+- **Fixed:** a new Book started with fifteen exchange rates written in the program. It starts with the currencies and no rates now, and a conversion without a
+  rate is refused. Books that have the old rates keep them, marked `default`. The GraphQL address uses the rates of the Book instead of its own table. As
+  the owner decided on 2026-12-26, tested.
+- **Open:** the app has no screen to enter exchange rates; they can only be sent to the address `/rates`. The app asks for a rate on each document.
+- **Fixed:** a transaction in `treasury_fx/src/multi_currency.rs` was always booked in US dollars at 1 with a gain of 1%, and a hedge always had the price 1.10.
+  Both are worked out from what the caller sends, and refused or null without it. Corrected on 2026-12-26, tested.
+- **Fixed:** the audit checks in `assurance` read a figure sent as text as 0. It is read now, and an unreadable one is refused. Corrected on 2026-12-26, tested.
+- **Open, for the owner:** three answers in `assurance` say more than was checked. The going concern check always carries the date 2024-06-30. The
+  audit committee always passes, although nothing is looked at. A company to buy that sent no figures is called profitable.
 - **Fixed:** a figure sent as text was put in an XBRL filing as 0. It is read now, and an unreadable one is refused. Corrected on 2026-12-26, with a test.
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
-  `group_accounting`, `performance_measures` and `tax_reporting`; these answer amounts as text. The
+  `group_accounting`, `performance_measures`, `tax_reporting`, `variance` and `assurance`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.
@@ -110,7 +115,8 @@ Settled from the designs' own text:
 - **Fixed:** the outside owners' share in the group accounts was too small: an average percentage of a profit already reduced to the group's share. Each
   company's outside owners now have their own percentage of its whole profit and equity, as the owner decided on 2026-12-26. Reported figures change.
   Percentages that do not add up to 100 are refused. Tested.
-- **Open, for the owner:** in the group accounts the revenue of a company counts in proportion to ownership. The usual rule counts all of it.
+- **Fixed:** in the group accounts only the group's share of a company's revenue counted, while its assets counted in full. All of it counts now, as the owner
+  decided on 2026-12-26. Tested.
 - **Fixed:** a refund to a customer lowered what they owe; it now raises it, as the owner decided on 2026-12-26. Balances of customers with a refund
   change. The control accounts of customers and suppliers leave refunds out no longer, so the reconciliations agree. Tested.
 - **Fixed:** a refund from a supplier lowered what is owed to them; it now raises it, as the owner decided on 2026-12-26. After paying 120 on a bill of 100

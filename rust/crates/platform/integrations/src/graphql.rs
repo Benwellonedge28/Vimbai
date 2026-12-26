@@ -10,10 +10,8 @@
 //!   change nothing, because applying them would answer differently from the service being replaced;
 //! * no mutation touches a record. `create_account`, `create_transaction`, `update_account` and the two alert doors answer
 //!   the ids the shipped service answered, which are not ids of anything;
-//! * `exchange_rate` answers from the same six-pair table, and null for any other pair;
-//! * `convert_currency` still converts an unknown pair at 1.0, which is the shipped behaviour and a genuine hazard: it
-//!   turns a conversion into a copy without saying so. It is pinned by a test so it cannot be mistaken for an oversight,
-//!   and it is worth fixing on the day this door reads real rates.
+//! * the rates are the Book's own. `exchange_rate` and `currencies` answer null for a pair the Book has no rate for, and
+//!   `convert_currency` refuses it. Until 2026-12-26 they came from a table here, and an unknown pair was converted at 1.
 //!
 //! One deliberate change: `create_journal_entry` refuses anything not exactly balanced. The shipped check allowed a tenth
 //! of a cent of drift, and the ledger kernel answers the same mutation exactly, so a facade that tolerates drift would be
@@ -29,28 +27,11 @@ use vimbai_common::dates;
 use vimbai_common::{clock, Money};
 use vimbai_store::StoreError;
 
-/// The currency pairs the shipped service knew, and the rate between each.
-const RATES: [(&str, &str, &str); 6] = [
-    ("USD", "EUR", "0.92"),
-    ("USD", "GBP", "0.79"),
-    ("EUR", "USD", "1.09"),
-    ("GBP", "USD", "1.27"),
-    ("EUR", "GBP", "0.86"),
-    ("GBP", "EUR", "1.16"),
-];
-
-fn rate_between(from: &str, to: &str) -> Option<Money> {
-    RATES
-        .iter()
-        .find(|(one, two, _)| *one == from && *two == to)
-        .map(|(_, _, rate)| Money::parse(rate))
-        .transpose()
-        .ok()
-        .flatten()
-}
+/// Finds the rate from one currency to another. Nothing when there is none.
+pub type Rates<'a> = &'a dyn Fn(&str, &str) -> Result<Option<Money>, String>;
 
 /// `POST /graphql`: read one operation and answer it.
-pub fn graphql_request(payload: &Value) -> Result<Value, StoreError> {
+pub fn graphql_request(payload: &Value, rates: Rates<'_>) -> Result<Value, StoreError> {
     let query = payload
         .get("query")
         .and_then(Value::as_str)
@@ -72,7 +53,7 @@ pub fn graphql_request(payload: &Value) -> Result<Value, StoreError> {
     let mut data = Map::new();
     let mut errors: Vec<Value> = Vec::new();
     for field in &operation.fields {
-        match answer(&operation.kind, field) {
+        match answer(&operation.kind, field, rates) {
             Ok((value, type_name)) => {
                 data.insert(
                     field.name.clone(),
@@ -451,15 +432,20 @@ fn as_graphql(value: &Value) -> String {
 // Answering a field
 // ---------------------------------------------------------------------------
 
-fn answer(kind: &str, field: &Field) -> Result<(Value, &'static str), String> {
+/// A rate as this door answers it: a number, or null when there is none.
+fn shown_rate(rate: Option<Money>) -> Value {
+    rate.map_or(Value::Null, |rate| json!(rate.to_f64_lossy()))
+}
+
+fn answer(kind: &str, field: &Field, rates: Rates<'_>) -> Result<(Value, &'static str), String> {
     let asked = field.name.as_str();
     match (kind, asked) {
-        ("mutation", named) => mutation(named, field),
-        (_, named) => query(named, field),
+        ("mutation", named) => mutation(named, field, rates),
+        (_, named) => query(named, field, rates),
     }
 }
 
-fn query(asked: &str, field: &Field) -> Result<(Value, &'static str), String> {
+fn query(asked: &str, field: &Field, rates: Rates<'_>) -> Result<(Value, &'static str), String> {
     let now = written_now();
     let answered = match asked {
         // three accounts' worth of sample rows, and the filters are accepted and ignored as shipped
@@ -531,24 +517,16 @@ fn query(asked: &str, field: &Field) -> Result<(Value, &'static str), String> {
         ),
         "currencies" => (
             json!([
-                {"code": "USD", "name": "US Dollar", "symbol": "$", "exchange_rate_to_usd": 1.0},
-                {"code": "EUR", "name": "Euro", "symbol": "€", "exchange_rate_to_usd": 0.92},
-                {"code": "GBP", "name": "British Pound", "symbol": "£", "exchange_rate_to_usd": 0.79}
+                {"code": "USD", "name": "US Dollar", "symbol": "$", "exchange_rate_to_usd": shown_rate(rates("USD", "USD")?)},
+                {"code": "EUR", "name": "Euro", "symbol": "€", "exchange_rate_to_usd": shown_rate(rates("USD", "EUR")?)},
+                {"code": "GBP", "name": "British Pound", "symbol": "£", "exchange_rate_to_usd": shown_rate(rates("USD", "GBP")?)}
             ]),
             "Currency",
         ),
         "exchange_rate" => {
             let from = field.named("from_currency").to_uppercase();
             let to = field.named("to_currency").to_uppercase();
-            let held = rate_between(&from, &to);
-            (
-                match held {
-                    Some(rate) => json!(rate.round(6).to_f64_lossy()),
-                    // a pair the service never knew has no rate, which is not the same as a rate of one
-                    None => Value::Null,
-                },
-                "Float",
-            )
+            (shown_rate(rates(&from, &to)?), "Float")
         }
         "health" => (
             json!({"status": "healthy", "service": "graphql-api"}),
@@ -581,7 +559,7 @@ fn journal_sample(id: &str, now: &str, whole: bool) -> Value {
     })
 }
 
-fn mutation(asked: &str, field: &Field) -> Result<(Value, &'static str), String> {
+fn mutation(asked: &str, field: &Field, rates: Rates<'_>) -> Result<(Value, &'static str), String> {
     let answered = match asked {
         // nothing is written, and the ids answered are not ids of anything - as shipped
         "create_account" => (
@@ -597,7 +575,7 @@ fn mutation(asked: &str, field: &Field) -> Result<(Value, &'static str), String>
             json!({"success": true, "message": "Transaction created", "id": "txn-new-001"}),
             "MutationResult",
         ),
-        "convert_currency" => (convert_currency(field)?, "ConversionResult"),
+        "convert_currency" => (convert_currency(field, rates)?, "ConversionResult"),
         "acknowledge_alert" => (
             json!({"success": true, "message": "Alert acknowledged", "id": Value::Null}),
             "MutationResult",
@@ -654,7 +632,7 @@ fn amount(held: &Value, key: &str) -> Result<Money, String> {
     }
 }
 
-fn convert_currency(field: &Field) -> Result<Value, String> {
+fn convert_currency(field: &Field, rates: Rates<'_>) -> Result<Value, String> {
     let given = field.argued("input").cloned().unwrap_or(Value::Null);
     let from = given
         .get("from_currency")
@@ -667,15 +645,14 @@ fn convert_currency(field: &Field) -> Result<Value, String> {
         .unwrap_or_default()
         .to_uppercase();
     let amount = amount(&given, "amount")?;
-    // shipped behaviour, kept and pinned: a pair the table never knew converts at one, which is a copy said to be a
-    // conversion. Worth fixing when this door reads real rates.
-    let rate = rate_between(&from, &to).unwrap_or_else(|| Money::from_i64(1));
+    let rate =
+        rates(&from, &to)?.ok_or_else(|| format!("No exchange rate found for {from} to {to}"))?;
     Ok(json!({
         "from_currency": from,
         "to_currency": to,
         "original_amount": amount.to_fixed(2),
         "converted_amount": amount.times(&rate).to_fixed(2),
-        "rate_used": rate.round(6).to_f64_lossy(),
+        "rate_used": rate.to_f64_lossy(),
     }))
 }
 
@@ -719,8 +696,17 @@ fn written_now() -> String {
 mod tests {
     use super::*;
 
+    /// A Book that has one rate, from dollars to euros.
+    fn one_rate(from: &str, to: &str) -> Result<Option<Money>, String> {
+        Ok(match (from, to) {
+            (one, other) if one == other => Some(Money::from_i64(1)),
+            ("USD", "EUR") => Some(Money::parse("0.95").expect("a rate")),
+            _ => None,
+        })
+    }
+
     fn ask(query: &str) -> Value {
-        graphql_request(&json!({"query": query})).expect("an answer")
+        graphql_request(&json!({"query": query}), &one_rate).expect("an answer")
     }
 
     #[test]
@@ -767,17 +753,26 @@ mod tests {
             .unwrap_or_default()
             .contains("fragments"));
         // and a query that is not a query at all earns an error rather than an empty answer
-        let nonsense = graphql_request(&json!({"query": "  "})).expect_err("a refusal");
+        let nonsense = graphql_request(&json!({"query": "  "}), &one_rate).expect_err("a refusal");
         assert!(matches!(nonsense, StoreError::Invalid(_)));
     }
 
     #[test]
     fn a_rate_is_answered_where_one_is_known_and_nowhere_else() {
         let known = ask("{ exchange_rate(from_currency: \"usd\", to_currency: \"eur\") }");
-        assert_eq!(known["data"]["exchange_rate"], json!(0.92));
-        // a pair the service never knew has no rate, which is not the same as a rate of one
+        assert_eq!(known["data"]["exchange_rate"], json!(0.95));
+        // a pair without a rate has none, which is not the same as a rate of one
         let unknown = ask("{ exchange_rate(from_currency: \"USD\", to_currency: \"ZAR\") }");
         assert_eq!(unknown["data"]["exchange_rate"], Value::Null);
+        let listed = ask("{ currencies { code exchange_rate_to_usd } }");
+        assert_eq!(
+            listed["data"]["currencies"],
+            json!([
+                {"code": "USD", "exchange_rate_to_usd": 1.0},
+                {"code": "EUR", "exchange_rate_to_usd": 0.95},
+                {"code": "GBP", "exchange_rate_to_usd": null}
+            ])
+        );
     }
 
     #[test]
@@ -793,27 +788,22 @@ mod tests {
     }
 
     #[test]
-    fn a_conversion_of_an_unknown_pair_is_a_copy_and_says_so_in_its_rate() {
+    fn a_conversion_uses_the_books_rate_and_refuses_a_pair_without_one() {
         let known = ask(
-            r#"mutation { convert_currency(input: {from_currency: "USD", to_currency: "GBP", amount: 100})
+            r#"mutation { convert_currency(input: {from_currency: "USD", to_currency: "EUR", amount: 100})
             { converted_amount rate_used original_amount } }"#,
         );
-        assert_eq!(
-            known["data"]["convert_currency"]["converted_amount"],
-            json!("79.00")
-        );
-        assert_eq!(known["data"]["convert_currency"]["rate_used"], json!(0.79));
+        let converted = &known["data"]["convert_currency"];
+        assert_eq!(converted["converted_amount"], json!("95.00"));
+        assert_eq!(converted["rate_used"], json!(0.95));
 
-        // shipped behaviour, pinned: an unknown pair converts at one rather than refusing
         let unknown = ask(
             r#"mutation { convert_currency(input: {from_currency: "USD", to_currency: "ZAR", amount: 100})
             { converted_amount rate_used } }"#,
         );
-        assert_eq!(
-            unknown["data"]["convert_currency"]["converted_amount"],
-            json!("100.00")
-        );
-        assert_eq!(unknown["data"]["convert_currency"]["rate_used"], json!(1.0));
+        assert_eq!(unknown["data"], json!({}));
+        let said = "No exchange rate found for USD to ZAR";
+        assert_eq!(unknown["errors"][0]["message"], json!(said));
     }
 
     #[test]
@@ -866,7 +856,7 @@ mod tests {
         let answer = graphql_request(&json!({
             "query": "query Ledger($who: String) { notifications(user_id: $who) { user_id is_read } }",
             "variables": {"who": "user-1"}
-        }))
+        }), &one_rate)
         .expect("an answer");
         assert_eq!(
             answer["data"]["notifications"][0]["user_id"],
@@ -876,9 +866,12 @@ mod tests {
         assert_eq!(answer["data"]["notifications"][0]["is_read"], json!(false));
 
         // a variable with no value sent is refused rather than answered as empty
-        let missing = graphql_request(&json!({
-            "query": "query ($who: String) { notifications(user_id: $who) { id } }"
-        }))
+        let missing = graphql_request(
+            &json!({
+                "query": "query ($who: String) { notifications(user_id: $who) { id } }"
+            }),
+            &one_rate,
+        )
         .expect("an answer");
         assert!(missing["errors"][0]["message"]
             .as_str()

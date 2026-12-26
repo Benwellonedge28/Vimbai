@@ -1,5 +1,19 @@
 # Governance scoring coverage
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Four checks on how a company is governed. Numbers of people are whole numbers, and shares of them are exact.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The score is the part of the four checks that is met | `one_gap_scores_three_of_four` |
+| A part of a director is refused | `a_part_of_a_director_is_refused` |
+| The check of the audit committee is always met; nothing is looked at | `the_audit_committee_is_always_compliant` |
+
+The last rule is an open point in the readiness register.
+
 Pinned source: [rust/crates/calculations/assurance/src/governance.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/assurance/src/governance.rs). Git blob `7a7252b656ee066696e8d2e7787b84127921f330`.
 
 **Observed at the pin.** assess scores four metrics; thresholds for independence/diversity inclusive0.3; two board failures can repeat label; committee independence asserted not evidenced.

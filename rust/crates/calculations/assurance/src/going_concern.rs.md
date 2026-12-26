@@ -1,5 +1,19 @@
 # Going concern compatibility heuristic
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Whether a company can go on. Exact decimals; scores are answered as text with two decimal places. An amount sent as text counts, and an unreadable one is refused; that is tested in `due_diligence.rs`, which reads its figures the same way.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Three warnings mean a high risk | `three_indicators_mean_material_uncertainty` |
+| The date is always 2024-06-30 | `the_assessment_date_is_a_fixed_string` |
+| Late dividends and longer loans are shown but do not count | `arrears_and_extensions_are_disclosed_but_do_not_count` |
+
+The fixed date is an open point in the readiness register.
+
 Pinned source: [rust/crates/calculations/assurance/src/going_concern.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/assurance/src/going_concern.rs). Git blob `58309205844d8b0d6072b88a18ca5e81534b8cb4`.
 
 **Observed at the pin.** assess derives clamped liquidity/solvency metrics, counts four risk indicators; reports arrears/extensions without counting them; fixed date 2024-06-30.

@@ -3,13 +3,15 @@
 //!
 //! Behaviours kept as shipped, each pinned by a test:
 //!
-//! * the fifteen default currencies and their USD-relative rates are seeded per Book the first time it is
-//!   touched, and only when the Book has no currencies at all - a Book that has deleted every currency gets
+//! * the fifteen default currencies are seeded per Book the first time it is touched, and only when the Book has no currencies at all - a Book that has deleted every currency gets
 //!   them back, which is what the shipped seeding did;
 //! * a rate is a series, not a value: the newest rate for a pair is the one a conversion uses, and the older
 //!   ones stay as history;
 //! * a pair with no stated rate is answered by the inverse, and failing that by a cross rate through USD, so
-//!   EUR to GBP is answered from USD even though nobody stated it;
+//!   EUR to GBP is answered from USD even though nobody stated it. A currency is always worth one of itself;
+//! * no rate is seeded. Until 2026-12-26 a new Book started with fifteen rates written in the program; a Book that has them
+//!   keeps them, marked `default`;
+//! * a rate has to be above zero;
 //! * a converted amount is rounded to the decimal places the target currency declares, half up, so a yen
 //!   conversion lands on a whole yen;
 //! * arithmetic is done in exact decimals rather than the shipped floats, so a large amount converted at a
@@ -39,26 +41,6 @@ const DEFAULT_CURRENCIES: [(&str, &str, &str, i64); 15] = [
     ("NOK", "Norwegian Krone", "kr", 2),
     ("MXN", "Mexican Peso", "$", 2),
     ("BRL", "Brazilian Real", "R$", 2),
-];
-
-/// The USD-relative rates the same seeding wrote. Every pair not stated here is reached by inversion or by
-/// crossing USD.
-const DEFAULT_RATES: [(&str, &str, &str); 15] = [
-    ("USD", "USD", "1"),
-    ("USD", "EUR", "0.92"),
-    ("USD", "GBP", "0.79"),
-    ("USD", "JPY", "149.50"),
-    ("USD", "CNY", "7.24"),
-    ("USD", "INR", "83.12"),
-    ("USD", "CAD", "1.36"),
-    ("USD", "AUD", "1.53"),
-    ("USD", "CHF", "0.88"),
-    ("USD", "HKD", "7.82"),
-    ("USD", "SGD", "1.34"),
-    ("USD", "SEK", "10.42"),
-    ("USD", "NOK", "10.65"),
-    ("USD", "MXN", "17.15"),
-    ("USD", "BRL", "4.97"),
 ];
 
 /// The most crossings a conversion may take. A rate table cannot be walked deeper than the number of
@@ -128,8 +110,8 @@ fn find_currency(held: &[Value], code: &str) -> Option<Value> {
 /// The defaults, written once per Book.
 ///
 /// The shipped service seeded when the Book had no currency at all, so a caller who deleted them all got them
-/// back. Kept: reading currencies, rates or converting seeds first, which is why a fresh Book can convert
-/// before it has created anything.
+/// back. Kept: reading currencies, rates or converting seeds first. The rates are for the people of the Book to
+/// state: until they do, a conversion between two currencies is refused.
 fn seed_defaults(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
@@ -152,19 +134,6 @@ fn seed_defaults(
             }),
         )?;
     }
-    for (from, to, rate) in DEFAULT_RATES {
-        Records::new(graph, EXCHANGE_RATE).create(
-            scope,
-            &json!({
-                "from_currency": from,
-                "to_currency": to,
-                "rate": rate,
-                "effective_date": today,
-                "source": "default",
-                "last_updated": today,
-            }),
-        )?;
-    }
     Ok(())
 }
 
@@ -177,6 +146,9 @@ fn seed_defaults(
 fn rate_between(held: &[Value], from: &str, to: &str, depth: u32) -> Option<Money> {
     if depth > MAX_CROSSINGS {
         return None;
+    }
+    if from.eq_ignore_ascii_case(to) {
+        return Some(Money::from_i64(1));
     }
     let direct = held.iter().find(|rate| {
         field(rate, "from_currency").eq_ignore_ascii_case(from)
@@ -203,6 +175,25 @@ fn rate_between(held: &[Value], from: &str, to: &str, depth: u32) -> Option<Mone
         }
     }
     None
+}
+
+/// The rate a Book converts one currency into another at now, or nothing when it has none for the pair.
+pub fn rate_now(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    from: &str,
+    to: &str,
+) -> Result<Option<Money>, StoreError> {
+    Ok(rate_between(&latest_rates(graph, scope)?, from, to, 0))
+}
+
+/// A rate as it was sent. It has to be above zero.
+fn sent_rate(payload: &Value) -> Result<Money, StoreError> {
+    let rate = amount(payload, "rate")?;
+    if rate.is_zero() || rate.is_negative() {
+        return Err(refused("rate must be above zero"));
+    }
+    Ok(rate)
 }
 
 /// A converted amount, half up at the target currency's decimal places.
@@ -405,6 +396,9 @@ pub fn rate_as_at(
     today: &str,
 ) -> Result<Money, StoreError> {
     seed_defaults(graph, scope, today)?;
+    if from.trim().eq_ignore_ascii_case(to.trim()) {
+        return Ok(Money::from_i64(1));
+    }
     let table = vimbai_common::fx::RateTable::new(
         rates(graph, scope)?
             .into_iter()
@@ -463,7 +457,7 @@ pub fn create_exchange_rate(
     if from.is_empty() || to.is_empty() {
         return Err(refused("from_currency and to_currency are required"));
     }
-    let rate = amount(payload, "rate")?;
+    let rate = sent_rate(payload)?;
     let today = label(payload, "today");
     let effective = match text(payload, "effective_date") {
         stated if stated.is_empty() => today.clone(),
@@ -493,7 +487,7 @@ pub fn update_exchange_rate(
 ) -> Result<Value, StoreError> {
     let held = get_exchange_rate(graph, scope, from, to, &label(payload, "today"))?;
     let id = field(&held, "id").to_string();
-    let rate = amount(payload, "rate")?;
+    let rate = sent_rate(payload)?;
     let effective = match text(payload, "effective_date") {
         stated if stated.is_empty() => field(&held, "effective_date").to_string(),
         stated => stated,
@@ -858,11 +852,8 @@ mod tests {
 
     #[test]
     fn a_fresh_book_deals_in_the_default_currencies() {
-        // no currency held: the first read seeds the fifteen and their rates, then answers the read
+        // no currency held: the first read seeds the fifteen, then answers the read
         let mut script = vec![vec![]];
-        for _ in 0..15 {
-            script.push(vec![json!({"id": "seeded"})]);
-        }
         for _ in 0..15 {
             script.push(vec![json!({"id": "seeded"})]);
         }
@@ -872,8 +863,33 @@ mod tests {
         let graph = FakeGraph::queue(script);
         let held = list_currencies(&graph, &scope(), &json!({})).expect("listed");
         assert_eq!(held.as_array().expect("a list").len(), 1);
-        // fifteen currencies and fifteen rates were written
-        assert_eq!(graph.statements(), 1 + 15 + 15 + 1);
+        // fifteen currencies were written, and no rate
+        assert_eq!(graph.statements(), 1 + 15 + 1);
+    }
+
+    #[test]
+    fn a_new_book_has_no_rates_until_someone_states_one() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let scope = scope();
+        let day = "2026-12-26";
+        let asked =
+            json!({"from_currency": "USD", "to_currency": "EUR", "amount": "100", "today": day});
+        assert!(convert_currency(&graph, &scope, &asked).is_err());
+        let listed = list_exchange_rates(&graph, &scope, &json!({"today": day})).expect("listed");
+        assert_eq!(listed, json!([]));
+        // a currency is worth one of itself all the same
+        let same =
+            json!({"from_currency": "EUR", "to_currency": "EUR", "amount": "100", "today": day});
+        let same = convert_currency(&graph, &scope, &same).expect("the same currency");
+        assert_eq!(same["converted_amount"], json!("100.000000"));
+
+        let mut stated =
+            json!({"from_currency": "USD", "to_currency": "EUR", "rate": "0", "today": day});
+        assert!(create_exchange_rate(&graph, &scope, &stated).is_err());
+        stated["rate"] = json!("0.95");
+        create_exchange_rate(&graph, &scope, &stated).expect("a rate");
+        let answer = convert_currency(&graph, &scope, &asked).expect("converted");
+        assert_eq!(answer["converted_amount"], json!("95.000000"));
     }
 
     #[test]
@@ -977,7 +993,6 @@ mod tests {
     #[test]
     fn the_seeded_defaults_are_the_fifteen_the_service_started_with() {
         assert_eq!(DEFAULT_CURRENCIES.len(), 15);
-        assert_eq!(DEFAULT_RATES.len(), 15);
         // the yuan and the yen share a symbol, and nobody is surprised by that
         let yen = DEFAULT_CURRENCIES
             .iter()

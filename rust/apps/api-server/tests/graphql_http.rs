@@ -13,9 +13,13 @@ fn router() -> axum::Router {
 }
 
 async fn ask(router: &axum::Router, body: Value) -> (StatusCode, Value) {
+    send(router, "/graphql", body).await
+}
+
+async fn send(router: &axum::Router, uri: &str, body: Value) -> (StatusCode, Value) {
     let request = Request::builder()
         .method(Method::POST)
-        .uri("/graphql")
+        .uri(uri)
         .header("content-type", "application/json")
         .header("x-user-id", "user-1")
         .header("x-book-id", "book-1")
@@ -48,7 +52,10 @@ async fn a_query_answers_the_fields_it_asks_for_and_a_journal_entry_must_balance
         .is_none());
     assert_eq!(answer["data"]["currencies"][2]["code"], json!("GBP"));
 
-    // a rate is answered where one is known, and a pair the service never knew has none
+    // a rate is the one the Book has
+    let stated = json!({"from_currency": "USD", "to_currency": "GBP", "rate": "0.8"});
+    let (status, said) = send(&router, "/rates", stated).await;
+    assert!(status.is_success(), "{said}");
     let (_, rates) = ask(
         &router,
         json!({"query": "{ known: exchange_rate(from_currency: \"USD\", to_currency: \"GBP\") }"}),
@@ -61,21 +68,17 @@ async fn a_query_answers_the_fields_it_asks_for_and_a_journal_entry_must_balance
         json!({"query": "{ exchange_rate(from_currency: \"USD\", to_currency: \"GBP\") }"}),
     )
     .await;
-    assert_eq!(rate["data"]["exchange_rate"], json!(0.79));
+    assert_eq!(rate["data"]["exchange_rate"], json!(0.8));
 
-    // a conversion answers in exact money, and an unknown pair converts at one as shipped
-    let (_, converted) = ask(
+    // a pair the Book has no rate for is refused
+    let (_, refused) = ask(
         &router,
         json!({"query": "mutation { convert_currency(input: {from_currency: \"USD\", to_currency: \"ZAR\", amount: 12.5}) { converted_amount rate_used } }"}),
     )
     .await;
     assert_eq!(
-        converted["data"]["convert_currency"]["converted_amount"],
-        json!("12.50")
-    );
-    assert_eq!(
-        converted["data"]["convert_currency"]["rate_used"],
-        json!(1.0)
+        refused["errors"][0]["message"],
+        json!("No exchange rate found for USD to ZAR")
     );
 
     // a journal entry that balances is accepted, and one a hundredth of a cent out is refused

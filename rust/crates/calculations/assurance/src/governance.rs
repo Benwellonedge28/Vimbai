@@ -8,9 +8,25 @@
 //! than tested. No committee data is consulted for it.
 
 use serde_json::{Map, Value};
+use vimbai_common::Money;
 
-fn round2(value: f64) -> f64 {
-    vimbai_common::numbers::round_dp(value, 2)
+use crate::{figure, hundredths};
+
+/// A number of people or meetings. A part of one is refused.
+fn count(from: Option<&Value>, key: &str) -> Result<Money, String> {
+    let count = figure(from, key)?;
+    if count.is_negative() || count != count.round(0) {
+        return Err(format!("{key} must be a whole number"));
+    }
+    Ok(count.round(0))
+}
+
+/// A part of the directors, zero when there are none.
+fn part_of(some: &Money, all: &Money) -> Money {
+    if all.is_zero() {
+        return Money::zero();
+    }
+    some.over(all)
 }
 
 fn metric(area: &str, requirement: &str, compliant: bool, gap: &str) -> Value {
@@ -25,30 +41,18 @@ fn metric(area: &str, requirement: &str, compliant: bool, gap: &str) -> Value {
 /// `POST /assess`.
 pub fn assess(payload: &Value) -> Result<Value, String> {
     let composition = payload.get("board_composition");
-    let number = |key: &str| -> f64 {
-        composition
-            .and_then(|c| c.get(key))
-            .and_then(Value::as_f64)
-            .unwrap_or(0.0)
-    };
-    let total_directors = number("total_directors");
-    let independent_directors = number("independent_directors");
-    let female_directors = number("female_directors");
+    let total_directors = count(composition, "total_directors")?;
+    let independent_directors = count(composition, "independent_directors")?;
+    let female_directors = count(composition, "female_directors")?;
     let average_tenure = composition
         .and_then(|c| c.get("avg_tenure"))
         .cloned()
         .unwrap_or(Value::from(5));
 
-    let independence_ratio = if total_directors == 0.0 {
-        0.0
-    } else {
-        independent_directors / total_directors
-    };
-    let gender_diversity = if total_directors == 0.0 {
-        0.0
-    } else {
-        female_directors / total_directors
-    };
+    let independence_ratio = part_of(&independent_directors, &total_directors);
+    let gender_diversity = part_of(&female_directors, &total_directors);
+    let independent = independence_ratio >= hundredths(30);
+    let diverse = gender_diversity >= hundredths(30);
     let has_framework = payload
         .get("risk_management")
         .and_then(|r| r.get("framework"))
@@ -59,21 +63,21 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         metric(
             "Board Composition",
             "At least 30% independent directors",
-            independence_ratio >= 0.3,
-            if independence_ratio < 0.3 {
-                "Independent director threshold not met"
-            } else {
+            independent,
+            if independent {
                 "Compliant"
+            } else {
+                "Independent director threshold not met"
             },
         ),
         metric(
             "Board Composition",
             "Gender diversity target",
-            gender_diversity >= 0.3,
-            if gender_diversity < 0.3 {
-                "Gender diversity target not met"
-            } else {
+            diverse,
+            if diverse {
                 "Compliant"
+            } else {
+                "Gender diversity target not met"
             },
         ),
         metric("Audit Committee", "All independent members", true, ""),
@@ -93,37 +97,25 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         .iter()
         .filter(|m| m["compliant"] == Value::Bool(true))
         .count();
-    let score = if metrics.is_empty() {
-        0.0
-    } else {
-        compliant_count as f64 / metrics.len() as f64 * 100.0
-    };
+    let score =
+        Money::from_u64(compliant_count as u64 * 100).over(&Money::from_u64(metrics.len() as u64));
     let non_compliant: Vec<Value> = metrics
         .iter()
         .filter(|m| m["compliant"] == Value::Bool(false))
         .map(|m| m["area"].clone())
         .collect();
 
-    let committee_effectiveness: Vec<Value> = payload
-        .get("committees")
-        .and_then(Value::as_array)
-        .map(|rows| {
-            rows.iter()
-                .map(|committee| {
-                    let meetings = committee
-                        .get("meetings_held")
-                        .and_then(Value::as_f64)
-                        .unwrap_or(0.0);
-                    serde_json::json!({
-                        "name": committee.get("name").cloned().unwrap_or(Value::Null),
-                        "members": committee.get("members").cloned().unwrap_or(Value::from(0)),
-                        "meetings": meetings,
-                        "effective": meetings >= 4.0,
-                    })
-                })
-                .collect()
-        })
-        .unwrap_or_default();
+    let mut committee_effectiveness = Vec::new();
+    let committees = payload.get("committees").and_then(Value::as_array);
+    for committee in committees.into_iter().flatten() {
+        let meetings = count(Some(committee), "meetings_held")?;
+        committee_effectiveness.push(serde_json::json!({
+            "name": committee.get("name").cloned().unwrap_or(Value::Null),
+            "members": committee.get("members").cloned().unwrap_or(Value::from(0)),
+            "effective": meetings >= Money::from_i64(4),
+            "meetings": meetings,
+        }));
+    }
 
     let mut out = Map::new();
     for key in ["company_id", "jurisdiction", "governance_code"] {
@@ -131,15 +123,15 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     }
     out.insert(
         "overall_compliance_score".into(),
-        Value::from(round2(score)),
+        Value::from(score.to_fixed(2)),
     );
     out.insert(
         "board_metrics".into(),
         serde_json::json!({
             "total_directors": total_directors,
             "independent_directors": independent_directors,
-            "independence_ratio": round2(independence_ratio),
-            "gender_diversity": round2(gender_diversity),
+            "independence_ratio": independence_ratio.to_fixed(2),
+            "gender_diversity": gender_diversity.to_fixed(2),
             "average_tenure_years": average_tenure,
         }),
     );
@@ -192,7 +184,7 @@ mod tests {
     #[test]
     fn one_gap_scores_three_of_four() {
         let out = assess(&payload()).unwrap();
-        assert_eq!(out["overall_compliance_score"], json!(75.0));
+        assert_eq!(out["overall_compliance_score"], json!("75.00"));
         assert_eq!(out["non_compliant_areas"], json!(["Board Composition"]));
     }
 
@@ -208,7 +200,7 @@ mod tests {
             out["non_compliant_areas"],
             json!(["Board Composition", "Board Composition", "Risk Management"])
         );
-        assert_eq!(out["overall_compliance_score"], json!(25.0));
+        assert_eq!(out["overall_compliance_score"], json!("25.00"));
     }
 
     #[test]
@@ -243,5 +235,17 @@ mod tests {
         let out = assess(&payload()).unwrap();
         assert_eq!(out["committee_effectiveness"][0]["effective"], json!(true));
         assert_eq!(out["committee_effectiveness"][1]["effective"], json!(false));
+    }
+
+    #[test]
+    fn a_part_of_a_director_is_refused() {
+        let asked =
+            |directors| assess(&json!({"board_composition": {"total_directors": directors}}));
+        assert_eq!(
+            asked(json!("8")).unwrap()["board_metrics"]["total_directors"],
+            json!("8")
+        );
+        assert!(asked(json!(7.5)).is_err());
+        assert!(asked(json!("many")).is_err());
     }
 }

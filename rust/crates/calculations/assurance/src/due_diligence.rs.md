@@ -1,5 +1,18 @@
 # Due diligence heuristic
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A count of the risks of buying a company. Exact decimals; ratios are answered as text with four decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Each finding adds a fixed number of points | `findings_add_fixed_points` |
+| A figure sent as text counts, and an unreadable one is refused. Before 2026-12-26 both were read as 0 | `a_figure_sent_as_text_counts_and_an_unreadable_one_is_refused` |
+
+A figure that was not sent still counts as 0, so a company without figures is called profitable. This is an open point in the readiness register.
+
 Pinned source: [rust/crates/calculations/assurance/src/due_diligence.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/assurance/src/due_diligence.rs). Git blob `82e76cfe4ebc993b1128b394e7e96470353fd2f7`.
 
 **Observed at the pin.** assess derives ratios and fixed points including negative margin20, debt ratio above0.7 adds15 and legal/regulatory items add5 each; bands strictly above25 and50; date echoed.

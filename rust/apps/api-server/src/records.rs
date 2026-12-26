@@ -13421,12 +13421,24 @@ async fn get_admin_stats(State(graph): GraphState, headers: HeaderMap) -> Respon
 // The GraphQL door: one POST body carrying a query, answered field by field.
 // ---------------------------------------------------------------------------
 
-async fn post_graphql(payload: Option<Json<Value>>) -> Response {
+async fn post_graphql(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
     let asked = match payload {
         Some(Json(body)) => body,
         None => Value::Null,
     };
-    answer(integrations::graphql::graphql_request(&asked))
+    // the rates are the Book's own; a caller who names no Book has none
+    let scope = scope_of(&headers).ok();
+    let rates = |from: &str, to: &str| match &scope {
+        Some(scope) => banking::currency::rate_now(graph.as_ref(), scope, from, to)
+            .map_err(|why| why.to_string()),
+        None if from == to => Ok(Some(common::Money::from_i64(1))),
+        None => Ok(None),
+    };
+    answer(integrations::graphql::graphql_request(&asked, &rates))
 }
 
 // ---------------------------------------------------------------------------

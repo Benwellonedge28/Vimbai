@@ -12,9 +12,8 @@ A parent and the companies it owns, added up, less what they sold each other. Th
 | The cash flow and the long and short term split are added up from the companies, and left out when no company sent them | `the_cash_flow_and_the_split_are_added_up_from_the_companies` |
 | Long amounts keep every digit. An unreadable amount, or a percentage outside 0 to 100, is refused | `a_long_amount_keeps_its_cent_and_bad_input_is_refused` |
 | The outside owners of a company have their percentage of its whole profit and equity. Until 2026-12-26 they had an average percentage of a profit already reduced | `the_outside_owners_share_the_whole_profit_of_their_company`, `every_company_has_its_own_outside_percentage` |
+| The revenue of a company counts in full, like its assets. Until 2026-12-26 only the group's share of it did | `the_outside_owners_share_the_whole_profit_of_their_company` |
 | The percentages of the group and the outside owners have to add up to 100 | `every_company_has_its_own_outside_percentage` |
-
-The revenue of a company counts in proportion to ownership, while its assets and liabilities count in full. This is an open point in the readiness register.
 
 `goodwill_amortization` is only repeated when it was sent, and it is not taken off the profit. `nci_at_fair_value` is answered only when `nci_fair_value` was sent for every company with outside owners. These two have no test for the case where they are sent, except `goodwill_amortization` in `consolidation_answers_in_the_shape_the_service_published`.
 

@@ -1,5 +1,17 @@
 # Labour variance sign by endpoint
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What labour cost against the plan, split into the rate and the hours. Exact decimals; amounts are answered as text with two decimal places. Hours keep every place.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Paying more than the planned rate is a loss | `rate_variance_matches_python_service` |
+| Without planned hours, they are worked out from the output | `efficiency_variance_uses_expected_hours_when_standard_is_zero` |
+| For a department, the planned hours follow what it really made | `department_analysis_flexes_standard_hours` |
+
 Pinned source: [rust/crates/calculations/variance/src/labour.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/variance/src/labour.rs). Git blob `1d1ce6474f7995b15d4bb94c9df31e0dadca8d15`.
 
 **Observed at the pin.** labour_variance rate=(SR−AR)×AH and efficiency=(SH−AH)×SR; zero standard hours substitutes actual output×hours per unit; idle negative. Department labour uses opposite cost sign.

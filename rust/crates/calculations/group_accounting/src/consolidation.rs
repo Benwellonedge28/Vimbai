@@ -5,9 +5,7 @@
 //! split into long and short term) are left out.
 //!
 //! The outside owners of a company have their percentage of its whole profit and equity. The parent has the rest.
-//!
-//! One method is kept as it was: the revenue of a company counts in proportion to ownership, while its assets and
-//! liabilities count in full.
+//! Revenue, profit, assets and liabilities of a company all count in full.
 
 use std::collections::BTreeMap;
 
@@ -300,12 +298,6 @@ pub fn consolidate(request: &ConsolidationRequest) -> ConsolidationResult {
         request,
         missing: Vec::new(),
     };
-    let weighted = |figure: &'static str| {
-        move |one: &SubsidiaryFinancials| {
-            let amount = one.figures.get(figure)?;
-            Some(share_of(amount, &one.ownership_percentage))
-        }
-    };
     let by_id = |amounts: &[Option<Money>]| -> IndexMap<String, Value> {
         let ids = request.subsidiaries.iter().map(|one| &one.subsidiary_id);
         ids.zip(amounts)
@@ -328,14 +320,17 @@ pub fn consolidate(request: &ConsolidationRequest) -> ConsolidationResult {
     };
 
     let parent_revenue = totals.parent("revenue");
-    let revenues = totals.each("revenue", weighted("revenue"));
+    let revenues = totals.each("revenue", |one| one.figures.get("revenue").cloned());
     let revenue = parent_revenue
         .as_ref()
         .zip(added(&revenues))
         .map(|(parent, others)| parent.plus(&others).minus(&intercompany_sales));
 
     let parent_profit = totals.parent("profit");
-    let profits = totals.each("profit", weighted("profit"));
+    let profits = totals.each("profit", |one| {
+        let whole = one.figures.get("profit")?;
+        Some(share_of(whole, &one.ownership_percentage))
+    });
     let nci_profit = added(&totals.each("profit", |one| {
         Some(outside(one.figures.get("profit")?.clone(), one))
     }));

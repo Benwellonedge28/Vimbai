@@ -12,37 +12,55 @@
 //!    on average budgeted CM, mix variance per product, yield = volume - mix.
 
 use serde::{Deserialize, Serialize};
-use vimbai_common::py_round2;
+use vimbai_common::money::two_places;
+use vimbai_common::Money;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VarianceItem {
     #[serde(alias = "product_name")]
     pub product: String,
-    pub budgeted_price: f64,
-    pub actual_price: f64,
-    pub budgeted_volume: f64,
-    pub actual_volume: f64,
+    pub budgeted_price: Money,
+    pub actual_price: Money,
+    pub budgeted_volume: Money,
+    pub actual_volume: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ItemResult {
     pub product: String,
-    pub sales_price_variance: f64,
-    pub sales_volume_variance: f64,
-    pub sales_mix_variance: f64,
-    pub sales_quantity_variance: f64,
+    #[serde(serialize_with = "two_places")]
+    pub sales_price_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub sales_volume_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub sales_mix_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub sales_quantity_variance: Money,
     pub favorable: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct SalesAnalysisOutput {
     pub company_id: String,
     pub period: String,
-    pub total_sales_price_variance: f64,
-    pub total_sales_volume_variance: f64,
-    pub total_sales_mix_variance: f64,
-    pub total_sales_quantity_variance: f64,
+    #[serde(serialize_with = "two_places")]
+    pub total_sales_price_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub total_sales_volume_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub total_sales_mix_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub total_sales_quantity_variance: Money,
     pub items: Vec<ItemResult>,
+}
+
+/// `whole` times `part` over `of`, or nothing when there is nothing to divide by. The division comes last, so that it does
+/// not cost a digit.
+fn part_of(whole: &Money, part: &Money, of: &Money) -> Money {
+    if of.is_zero() {
+        return Money::zero();
+    }
+    whole.times(part).over(of)
 }
 
 /// Revenue-based price/volume/mix/quantity analysis (sales-price service).
@@ -51,50 +69,38 @@ pub fn sales_price_volume_analysis(
     period: &str,
     items: &[VarianceItem],
 ) -> SalesAnalysisOutput {
-    let total_budget_volume: f64 = items.iter().map(|i| i.budgeted_volume).sum();
-    let total_actual_volume: f64 = items.iter().map(|i| i.actual_volume).sum();
-    let volume_ratio = if total_budget_volume != 0.0 {
-        total_actual_volume / total_budget_volume
-    } else {
-        0.0
-    };
+    let total_budget_volume = Money::sum(items.iter().map(|i| &i.budgeted_volume));
+    let total_actual_volume = Money::sum(items.iter().map(|i| &i.actual_volume));
 
-    let mut total_price = 0.0;
-    let mut total_volume = 0.0;
-    let mut total_mix = 0.0;
-    let mut total_qty = 0.0;
     let mut results = Vec::with_capacity(items.len());
-
     for item in items {
-        let price_variance = (item.actual_price - item.budgeted_price) * item.actual_volume;
-        let volume_variance = (item.actual_volume - item.budgeted_volume) * item.budgeted_price;
-        let revised_budget_volume = item.budgeted_volume * volume_ratio;
-        let mix_variance = (item.actual_volume - revised_budget_volume) * item.budgeted_price;
-        let quantity_variance =
-            (revised_budget_volume - item.budgeted_volume) * item.budgeted_price;
-
-        total_price += price_variance;
-        total_volume += volume_variance;
-        total_mix += mix_variance;
-        total_qty += quantity_variance;
-
+        let price = &item.budgeted_price;
+        let price_variance = item.actual_price.minus(price).times(&item.actual_volume);
+        let volume_variance = item.actual_volume.minus(&item.budgeted_volume).times(price);
+        // what would have been sold of it, had everything sold in the planned mix
+        let revised = part_of(
+            &total_actual_volume,
+            &item.budgeted_volume,
+            &total_budget_volume,
+        );
         results.push(ItemResult {
             product: item.product.clone(),
-            sales_price_variance: py_round2(price_variance),
-            sales_volume_variance: py_round2(volume_variance),
-            sales_mix_variance: py_round2(mix_variance),
-            sales_quantity_variance: py_round2(quantity_variance),
-            favorable: price_variance >= 0.0 && volume_variance >= 0.0,
+            favorable: !price_variance.is_negative() && !volume_variance.is_negative(),
+            sales_price_variance: price_variance,
+            sales_volume_variance: volume_variance,
+            sales_mix_variance: item.actual_volume.minus(&revised).times(price),
+            sales_quantity_variance: revised.minus(&item.budgeted_volume).times(price),
         });
     }
 
+    let total = |of: fn(&ItemResult) -> &Money| Money::sum(results.iter().map(of));
     SalesAnalysisOutput {
         company_id: company_id.to_string(),
         period: period.to_string(),
-        total_sales_price_variance: py_round2(total_price),
-        total_sales_volume_variance: py_round2(total_volume),
-        total_sales_mix_variance: py_round2(total_mix),
-        total_sales_quantity_variance: py_round2(total_qty),
+        total_sales_price_variance: total(|item| &item.sales_price_variance),
+        total_sales_volume_variance: total(|item| &item.sales_volume_variance),
+        total_sales_mix_variance: total(|item| &item.sales_mix_variance),
+        total_sales_quantity_variance: total(|item| &item.sales_quantity_variance),
         items: results,
     }
 }
@@ -102,20 +108,24 @@ pub fn sales_price_volume_analysis(
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProductVolume {
     pub product: String,
-    pub budgeted_volume: f64,
-    pub actual_volume: f64,
-    pub budgeted_price: f64,
-    pub budgeted_cost: f64,
+    pub budgeted_volume: Money,
+    pub actual_volume: Money,
+    pub budgeted_price: Money,
+    pub budgeted_cost: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct VolumeCmOutput {
     pub company_id: String,
     pub period: String,
-    pub volume_variance: f64,
-    pub mix_variance: f64,
-    pub yield_variance: f64,
-    pub total_variance: f64,
+    #[serde(serialize_with = "two_places")]
+    pub volume_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub mix_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub yield_variance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub total_variance: Money,
     pub product_details: Vec<serde_json::Value>,
 }
 
@@ -125,56 +135,40 @@ pub fn sales_volume_cm_analysis(
     period: &str,
     products: &[ProductVolume],
 ) -> VolumeCmOutput {
-    let total_budget: f64 = products.iter().map(|p| p.budgeted_volume).sum();
-    let total_actual: f64 = products.iter().map(|p| p.actual_volume).sum();
+    let total_budget = Money::sum(products.iter().map(|p| &p.budgeted_volume));
+    let total_actual = Money::sum(products.iter().map(|p| &p.actual_volume));
 
-    let budgeted_cm_total: f64 = products
-        .iter()
-        .map(|p| (p.budgeted_price - p.budgeted_cost) * p.budgeted_volume)
-        .sum();
-
-    let volume_var = if total_budget != 0.0 {
-        (total_actual - total_budget) * (budgeted_cm_total / total_budget)
-    } else {
-        0.0
-    };
-
-    let mut mix_var = 0.0;
+    let mut budgeted_cm_total = Money::zero();
+    let mut mix_var = Money::zero();
+    let mut details = Vec::with_capacity(products.len());
     for p in products {
-        let budget_cm = p.budgeted_price - p.budgeted_cost;
-        let expected_at_actual = if total_budget != 0.0 {
-            total_actual * (p.budgeted_volume / total_budget)
-        } else {
-            0.0
-        };
-        mix_var += (p.actual_volume - expected_at_actual) * budget_cm;
+        let cm = p.budgeted_price.minus(&p.budgeted_cost);
+        budgeted_cm_total = budgeted_cm_total.plus(&cm.times(&p.budgeted_volume));
+        let expected = part_of(&total_actual, &p.budgeted_volume, &total_budget);
+        mix_var = mix_var.plus(&p.actual_volume.minus(&expected).times(&cm));
+        let vol_diff = p.actual_volume.minus(&p.budgeted_volume);
+        details.push(serde_json::json!({
+            "product": p.product,
+            "budgeted_volume": p.budgeted_volume,
+            "actual_volume": p.actual_volume,
+            "volume_diff": vol_diff,
+            "contribution_margin": cm.to_every_place(),
+            "product_variance": vol_diff.times(&cm).to_fixed(2),
+        }));
     }
-
-    let yield_var = volume_var - mix_var;
-
-    let details: Vec<serde_json::Value> = products
-        .iter()
-        .map(|p| {
-            let cm = p.budgeted_price - p.budgeted_cost;
-            let vol_diff = p.actual_volume - p.budgeted_volume;
-            serde_json::json!({
-                "product": p.product,
-                "budgeted_volume": p.budgeted_volume,
-                "actual_volume": p.actual_volume,
-                "volume_diff": vol_diff,
-                "contribution_margin": py_round2(cm),
-                "product_variance": py_round2(vol_diff * cm),
-            })
-        })
-        .collect();
+    let volume_var = part_of(
+        &total_actual.minus(&total_budget),
+        &budgeted_cm_total,
+        &total_budget,
+    );
 
     VolumeCmOutput {
         company_id: company_id.to_string(),
         period: period.to_string(),
-        volume_variance: py_round2(volume_var),
-        mix_variance: py_round2(mix_var),
-        yield_variance: py_round2(yield_var),
-        total_variance: py_round2(volume_var),
+        yield_variance: volume_var.minus(&mix_var),
+        mix_variance: mix_var,
+        total_variance: volume_var.clone(),
+        volume_variance: volume_var,
         product_details: details,
     }
 }
@@ -183,22 +177,26 @@ pub fn sales_volume_cm_analysis(
 mod tests {
     use super::*;
 
+    fn m(text: &str) -> Money {
+        Money::parse(text).expect("an amount")
+    }
+
     #[test]
     fn price_volume_mix_matches_python_service() {
         let items = vec![VarianceItem {
             product: "widget".into(),
-            budgeted_price: 10.0,
-            actual_price: 12.0,
-            budgeted_volume: 100.0,
-            actual_volume: 90.0,
+            budgeted_price: m("10"),
+            actual_price: m("12"),
+            budgeted_volume: m("100"),
+            actual_volume: m("90"),
         }];
         let out = sales_price_volume_analysis("c1", "2026-09", &items);
         // price = (12-10)*90 = 180; volume = (90-100)*10 = -100
         // ratio = 0.9; revised = 90; mix = 0; qty = (90-100)*10 = -100
-        assert_eq!(out.total_sales_price_variance, 180.0);
-        assert_eq!(out.total_sales_volume_variance, -100.0);
-        assert_eq!(out.total_sales_mix_variance, 0.0);
-        assert_eq!(out.total_sales_quantity_variance, -100.0);
+        assert_eq!(out.total_sales_price_variance, m("180"));
+        assert_eq!(out.total_sales_volume_variance, m("-100"));
+        assert_eq!(out.total_sales_mix_variance, m("0"));
+        assert_eq!(out.total_sales_quantity_variance, m("-100"));
         assert!(!out.items[0].favorable); // volume variance -100 < 0
     }
 
@@ -207,17 +205,17 @@ mod tests {
         let products = vec![
             ProductVolume {
                 product: "A".into(),
-                budgeted_volume: 100.0,
-                actual_volume: 120.0,
-                budgeted_price: 10.0,
-                budgeted_cost: 6.0,
+                budgeted_volume: m("100"),
+                actual_volume: m("120"),
+                budgeted_price: m("10"),
+                budgeted_cost: m("6"),
             },
             ProductVolume {
                 product: "B".into(),
-                budgeted_volume: 100.0,
-                actual_volume: 80.0,
-                budgeted_price: 20.0,
-                budgeted_cost: 10.0,
+                budgeted_volume: m("100"),
+                actual_volume: m("80"),
+                budgeted_price: m("20"),
+                budgeted_cost: m("10"),
             },
         ];
         let out = sales_volume_cm_analysis("c1", "2026-09", &products);
@@ -226,9 +224,26 @@ mod tests {
         // A: expected_at_actual = 200*(100/200)=100; (120-100)*4 = 80
         // B: expected = 100; (80-100)*10 = -200 -> mix = -120
         // yield = 0 - (-120) = 120
-        assert_eq!(out.volume_variance, 0.0);
-        assert_eq!(out.mix_variance, -120.0);
-        assert_eq!(out.yield_variance, 120.0);
-        assert_eq!(out.total_variance, 0.0);
+        assert_eq!(out.volume_variance, m("0"));
+        assert_eq!(out.mix_variance, m("-120"));
+        assert_eq!(out.yield_variance, m("120"));
+        assert_eq!(out.total_variance, m("0"));
+    }
+
+    #[test]
+    fn a_long_amount_keeps_its_cent_and_is_answered_as_text() {
+        let items = [VarianceItem {
+            product: "widget".into(),
+            budgeted_price: m("0"),
+            actual_price: m("123456789012345678901.55"),
+            budgeted_volume: m("3"),
+            actual_volume: m("1"),
+        }];
+        let out = sales_price_volume_analysis("c1", "2026-09", &items);
+        let answer = serde_json::to_value(out).expect("an answer");
+        assert_eq!(
+            answer["total_sales_price_variance"],
+            "123456789012345678901.55"
+        );
     }
 }

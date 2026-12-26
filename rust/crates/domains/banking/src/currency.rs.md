@@ -8,6 +8,8 @@ Currencies, rates and conversion.
 
 | Rule | Where it is tested |
 | --- | --- |
+| A new Book starts with fifteen currencies and no rates, and a conversion without a rate is refused. A Book from before 2026-12-26 keeps its fifteen rates, marked `default` | `a_new_book_has_no_rates_until_someone_states_one` |
+| A rate has to be above zero, and a currency is worth one of itself | `a_new_book_has_no_rates_until_someone_states_one` |
 | The comparison of a direct with a crossed conversion stops when an amount cannot be read | Not tested in this file; `amount_on` itself is tested in the database part |
 
 **Contract:** TRUST9-039 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun

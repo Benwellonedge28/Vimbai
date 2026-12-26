@@ -2459,13 +2459,13 @@ fn multi_currency_hedge(payload: &Value) -> Result<Value, String> {
     let hedge_id = format!("HEDGE-{}", chrono::Utc::now().format("%Y%m%d%H%M"));
     to_value(&treasury_fx::multi_currency::create_hedge(
         &request, &hedge_id,
-    ))
+    )?)
 }
 
 fn multi_currency_transaction(payload: &Value) -> Result<Value, String> {
     let request: treasury_fx::multi_currency::TransactionRequest =
         hedged(payload, "transaction_id")?;
-    to_value(&treasury_fx::multi_currency::process_transaction(&request))
+    to_value(&treasury_fx::multi_currency::process_transaction(&request)?)
 }
 
 fn foreign_currency_translate(payload: &Value) -> Result<Value, String> {
@@ -2513,15 +2513,17 @@ mod currency_adapters {
                 "currency_pair": "USD/ZWL",
                 "hedge_type": "forward",
                 "tenor": 3,
-                "notional": 100000.0
+                "notional": 100000.0,
+                "strike_rate": "1.08"
             }),
         );
         assert!(out["hedge_id"].as_str().unwrap().starts_with("HEDGE-"));
-        assert_eq!(out["strike_rate"], json!(1.1));
+        assert_eq!(out["strike_rate"], json!("1.08"));
+        assert_eq!(out["premium"], Value::Null);
     }
 
     #[test]
-    fn every_transaction_is_booked_in_usd() {
+    fn a_transaction_is_booked_in_the_currency_that_was_named() {
         let out = calculate(
             "multi-currency-transaction",
             json!({
@@ -2530,12 +2532,13 @@ mod currency_adapters {
                 "amount": 5000.0,
                 "currency": "ZWL",
                 "transaction_type": "purchase",
-                "counterparty_currency": "ZWL"
+                "functional_currency": "USD",
+                "exchange_rate": "0.04"
             }),
         );
-        assert_eq!(out["amount_in_functional"], json!(5000.0));
+        assert_eq!(out["amount_in_functional"], json!("200.00"));
         assert_eq!(out["functional_currency"], json!("USD"));
-        assert_eq!(out["fx_gain_loss"], json!(50.0));
+        assert_eq!(out["fx_gain_loss"], json!("0.00"));
     }
 
     #[test]
