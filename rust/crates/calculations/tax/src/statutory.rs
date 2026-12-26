@@ -128,14 +128,10 @@ pub struct ComputeTaxInput {
     pub deductible_expenses: Money,
     #[serde(default)]
     pub capital_allowances: Money,
-    #[serde(default = "default_rate")]
+    /// In percent, such as 25. It has to be sent; until 2026-12-26 it was 25 when it was not.
     pub tax_rate: Money,
     #[serde(default)]
     pub credits: Money,
-}
-
-fn default_rate() -> Money {
-    Money::from_i64(25)
 }
 
 /// `/compute`, the backward-compatible flat-rate view.
@@ -264,6 +260,16 @@ mod tests {
         let result = statutory_corporate_tax(&input);
         let parts = result.installment_schedule.iter().map(|i| &i.amount);
         assert_eq!(Money::sum(parts), result.net_tax_liability);
+    }
+
+    #[test]
+    fn the_simple_view_needs_the_rate() {
+        let asked = serde_json::json!({
+            "company_id": "c1", "tax_year": 2026, "revenue": 100, "deductible_expenses": 1
+        });
+        assert!(compute_tax_from_json(&asked)
+            .unwrap_err()
+            .contains("tax_rate"));
     }
 
     #[test]

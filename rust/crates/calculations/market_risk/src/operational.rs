@@ -8,15 +8,10 @@
 //! A key risk indicator is graded by its green and amber thresholds only; the red threshold is
 //! carried in the request but never consulted, which is what the Python did.
 
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
+use vimbai_common::Money;
 
-fn number(value: Option<&Value>) -> f64 {
-    match value {
-        Some(Value::Number(n)) => n.as_f64().unwrap_or(0.0),
-        Some(Value::String(s)) => s.trim().parse().unwrap_or(0.0),
-        _ => 0.0,
-    }
-}
+use crate::{figure, millionths};
 
 /// `POST /assess` of the operational risk service.
 pub fn assess(payload: &Value) -> Result<Value, String> {
@@ -31,26 +26,16 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         .cloned()
         .unwrap_or_default();
 
-    let amounts: Vec<f64> = losses
-        .iter()
-        .map(|e| number(e.get("loss_amount")))
-        .collect();
-    let total: f64 = amounts.iter().sum();
-    let count = amounts.len();
-    let average = if count == 0 {
-        0.0
-    } else {
-        total / count as f64
-    };
-    let max = amounts
-        .iter()
-        .copied()
-        .fold(f64::NEG_INFINITY, f64::max)
-        .max(0.0);
+    let mut amounts = Vec::with_capacity(losses.len());
+    for event in &losses {
+        amounts.push(figure(event, "loss_amount").map_err(|why| format!("loss_events: {why}"))?);
+    }
+    let total = Money::sum(&amounts);
+    let average = total.over(&Money::from_u64(amounts.len() as u64));
+    let max = amounts.iter().max().cloned().unwrap_or_default().max_zero();
 
-    let var_99_9 = max * 2.5;
-    let beta_factor = 12.5;
-    let regulatory_capital = var_99_9 * beta_factor;
+    let var_99_9 = max.times(&millionths(2_500_000));
+    let regulatory_capital = var_99_9.times(&millionths(12_500_000));
 
     let mut kri_status = Map::new();
     let mut reds = 0u32;
@@ -60,10 +45,15 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_string();
-        let current = number(kri.get("current_value"));
-        let green = number(kri.get("threshold_green"));
-        let amber = number(kri.get("threshold_amber"));
-        let status = if current <= green {
+        let read = |key| figure(kri, key).map_err(|why| format!("{name}: {why}"));
+        let (current, green, amber) = (
+            read("current_value")?,
+            read("threshold_green")?,
+            read("threshold_amber")?,
+        );
+        let status = if kri.get("current_value").is_none_or(Value::is_null) {
+            "NOT_SENT"
+        } else if current <= green {
             "GREEN"
         } else if current <= amber {
             "AMBER"
@@ -87,14 +77,14 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         "company_id".into(),
         payload.get("company_id").cloned().unwrap_or(Value::Null),
     );
-    out.insert("total_losses".into(), serde_json::json!(total));
-    out.insert("average_loss".into(), serde_json::json!(average));
-    out.insert("max_loss".into(), serde_json::json!(max));
-    out.insert("loss_count".into(), serde_json::json!(count));
-    out.insert("var_99_9".into(), serde_json::json!(var_99_9));
+    out.insert("total_losses".into(), json!(total.to_fixed(2)));
+    out.insert("average_loss".into(), json!(average.to_fixed(2)));
+    out.insert("max_loss".into(), json!(max.to_fixed(2)));
+    out.insert("loss_count".into(), json!(amounts.len()));
+    out.insert("var_99_9".into(), json!(var_99_9.to_fixed(2)));
     out.insert(
         "regulatory_capital".into(),
-        serde_json::json!(regulatory_capital),
+        json!(regulatory_capital.to_fixed(2)),
     );
     out.insert("kri_status".into(), Value::Object(kri_status));
     out.insert("risk_rating".into(), Value::String(rating.to_string()));
@@ -104,14 +94,13 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     #[test]
     fn a_book_with_no_losses_has_no_capital_requirement() {
         let out = assess(&json!({"company_id": "c-1", "loss_events": [], "kris": []})).unwrap();
-        assert_eq!(out["total_losses"], json!(0.0));
-        assert_eq!(out["max_loss"], json!(0.0));
-        assert_eq!(out["regulatory_capital"], json!(0.0));
+        assert_eq!(out["total_losses"], "0.00");
+        assert_eq!(out["max_loss"], "0.00");
+        assert_eq!(out["regulatory_capital"], "0.00");
         assert_eq!(out["risk_rating"], json!("LOW"));
     }
 
@@ -152,8 +141,19 @@ mod tests {
             "kris": []
         }))
         .unwrap();
-        assert_eq!(out["var_99_9"], json!(2500.0));
-        assert_eq!(out["regulatory_capital"], json!(31250.0));
-        assert_eq!(out["average_loss"], json!(700.0));
+        assert_eq!(out["var_99_9"], "2500.00");
+        assert_eq!(out["regulatory_capital"], "31250.00");
+        assert_eq!(out["average_loss"], "700.00");
+    }
+
+    #[test]
+    fn an_indicator_without_a_value_is_not_green_and_an_unreadable_loss_is_refused() {
+        let mut asked = json!({"company_id": "c-1", "kris": [
+            {"indicator_name": "Downtime", "threshold_green": 5, "threshold_amber": 10}
+        ]});
+        let out = assess(&asked).unwrap();
+        assert_eq!(out["kri_status"]["Downtime"], "NOT_SENT");
+        asked["loss_events"] = json!([{"loss_amount": "12,000"}]);
+        assert!(assess(&asked).unwrap_err().contains("loss_amount"));
     }
 }

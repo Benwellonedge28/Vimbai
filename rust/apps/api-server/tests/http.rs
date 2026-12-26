@@ -658,10 +658,8 @@ async fn options_pricing_answers_in_the_shape_the_service_published() {
     .await;
     assert_eq!(status, StatusCode::OK);
     let valuation = &body["option_valuations"][0];
-    assert_eq!(valuation["premium"], 10.4506);
-    // the residual carries four places, not the fifteenth digit of a normal CDF
-    let time_value = valuation["time_value"].as_f64().unwrap();
-    assert_eq!(time_value, (time_value * 10_000.0).round() / 10_000.0);
+    assert_eq!(valuation["premium"], "10.4506");
+    assert_eq!(valuation["time_value"], "10.4506");
     assert_eq!(body["portfolio_summary"]["option_count"], 2);
     assert_eq!(body["option_valuations"][1]["moneyness"], "ITM");
     assert!(body["recommendations"].is_array());

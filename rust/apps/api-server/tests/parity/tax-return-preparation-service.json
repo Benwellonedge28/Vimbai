@@ -23,7 +23,8 @@
       {
         "credit_amount": 40000.0
       }
-    ]
+    ],
+    "tax_rate": 0.25
   },
   "response": {
     "company_id": "c-1",
@@ -55,5 +56,6 @@
       "File before deadline"
     ]
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "The rate is sent since 2026-12-26. The Python service used 25% for every country."
 }

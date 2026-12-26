@@ -1,5 +1,16 @@
 # Indicator score heuristic
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The three groups of signs and their weights | `fraud_risk_matches_the_service` |
+| Without signs it says so | `a_clean_audit_reports_the_reassuring_lines_instead_of_nothing` |
+
+**Open, for the owner:** `financial_indicators` and `industry` are accepted and do not count.
+
 Pinned source: [rust/crates/calculations/market_risk/src/fraud.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/market_risk/src/fraud.rs). Git blob `2e27000b31e105cfc077e08e4a73cb8a6c06e0c9`.
 
 **Observed at the pin.** assess combines pressure/opportunity/rationalization with high at least70, medium at least40 and explanatory fallbacks.

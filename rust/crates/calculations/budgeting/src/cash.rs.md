@@ -8,7 +8,8 @@ The cash of twelve months, and what has to be borrowed. Exact decimals; amounts 
 
 | Rule | Where it is tested |
 | --- | --- |
-| Borrowing keeps the cash at the least amount allowed | `twelve_months_with_financing` |
+| Borrowing keeps the cash at the least amount allowed. The most to be borrowed is that of all months together, because it is still owed. Until 2026-12-26 it was the largest single month | `twelve_months_with_financing` |
+| An amount without a quarter is refused by name. Until 2026-12-26 it was left out without a word | `an_amount_without_a_quarter_is_refused_by_name` |
 | An amount marked with a quarter is spread evenly over its three months, to the cent. Until 2026-12-26 each month counted all of it | `a_quarter_is_spread_evenly_over_its_months` |
 | Long amounts keep every digit, and an unreadable amount is refused. Before 2026-12-26 it counted as 0 | `a_long_amount_keeps_its_cent_and_an_unreadable_one_is_refused` |
 

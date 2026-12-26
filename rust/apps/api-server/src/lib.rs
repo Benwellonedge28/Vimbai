@@ -253,10 +253,7 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "consolidation",
         group_accounting::consolidation::consolidate_statement_from_json,
     );
-    map.insert(
-        "options-pricing",
-        market_risk::options::pricing_statement_from_json,
-    );
+    map.insert("options-pricing", market_risk::options::pricing_from_json);
     // the cost-accounting endpoints, each named after the service and the path the
     // service published it on
     map.insert(

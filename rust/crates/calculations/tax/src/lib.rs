@@ -110,6 +110,8 @@ pub fn tax_return_preparation_from_json(
             .to_string(),
         fiscal_year,
         accounting_profit: figure(payload, "accounting_profit")?,
+        tax_rate: service::sent_rate(payload, "tax_rate")?
+            .ok_or("tax_rate: send it as a part of one, such as 0.25")?,
         permanent_differences: rows("permanent_differences")?,
         temporary_differences: rows("temporary_differences")?,
         tax_credits: rows("tax_credits")?,
@@ -157,7 +159,7 @@ pub fn tax_provision_from_json(payload: &serde_json::Value) -> Result<serde_json
 pub fn tax_transfer_pricing_from_json(
     payload: &serde_json::Value,
 ) -> Result<serde_json::Value, String> {
-    service::transfer_pricing(payload)
+    transfer_pricing::assess(payload)
 }
 
 /// `tax-service /compliance`.

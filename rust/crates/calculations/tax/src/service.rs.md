@@ -12,7 +12,6 @@ Company tax, the tax set aside during a year, prices between related companies, 
 | A period carries the tax on its own income; the year is estimated from the income so far | `each_period_carries_the_tax_on_its_own_income` |
 | Deferred tax comes from temporary differences of a known type, at the rate that was sent | `deferred_tax_comes_from_temporary_differences_of_a_known_type` |
 | A return is `filed` only with the date it was filed on | `a_return_is_filed_only_when_the_caller_gives_the_date` |
-| A price more than 5% off the average needs a look | `transfer_pricing_flags_a_move_beyond_five_percent` |
 
 Still open: with nothing to compare with, prices are compared with 0. See the readiness register.
 

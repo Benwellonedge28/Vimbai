@@ -5,6 +5,7 @@
 mod error_bounds;
 mod finite;
 mod interpolation;
+mod normal_curve;
 mod solvers;
 mod tolerance;
 mod transcendental;
@@ -14,6 +15,7 @@ pub(super) use error_bounds::tests;
 pub use error_bounds::{Enclosure, Method};
 pub use finite::read_finite;
 pub use interpolation::{interpolate, Between, Outside};
+pub use normal_curve::{normal_below, normal_height};
 pub(super) use solvers::near_middle;
 pub use solvers::{solve_root, Root};
 pub use tolerance::Tolerance;

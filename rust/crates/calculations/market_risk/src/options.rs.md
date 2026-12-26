@@ -1,5 +1,19 @@
 # European pricing model
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The arithmetic is in `black_scholes.rs`: every step keeps 34 places, and only the answer is rounded.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A set of options adds up | `an_option_portfolio_adds_up` |
+| Price and the four sensitivities match the textbook to 20 places | `the_right_to_buy_and_to_sell_match_the_textbook` |
+| The cost of a day of waiting. Until 2026-12-26 it used the wrong point of the curve, and for a put the wrong sign | `a_day_of_waiting_costs_what_the_textbook_says` |
+| A price of 21 digits keeps them | `a_very_long_price_keeps_its_digits` |
+| A price, time or volatility that is not above zero is refused by name | `an_option_that_cannot_be_priced_is_refused_by_number_and_name`, `a_figure_that_has_to_be_above_zero_is_refused_by_name` |
+
 Pinned source: [rust/crates/calculations/market_risk/src/options.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/market_risk/src/options.rs). Git blob `855bef10fe9c56dd3f4c00cdc54f23176bd572d4`.
 
 **Observed at the pin.** price derives model call/put, Greeks, intrinsic/moneyness and vega per percentage point; DTO wrappers preserve response.

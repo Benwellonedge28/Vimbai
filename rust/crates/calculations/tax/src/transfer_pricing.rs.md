@@ -9,7 +9,9 @@ Prices between related companies against outside prices. Exact decimals; amounts
 | Rule | Where it is tested |
 | --- | --- |
 | Within 5% of the average is in order | `within_five_percent_is_compliant` |
-| Without outside prices the price itself is used | `missing_price_key_falls_back_to_transaction` |
+| Further away it needs a review | `a_large_difference_requires_review` |
+| Without outside prices it says there is nothing to compare with | `with_nothing_to_compare_with_it_says_so` |
+| An outside row without a price is refused | `a_row_without_a_price_is_refused` |
 
 Nothing outside this crate uses it yet; the address uses `service.rs`.
 

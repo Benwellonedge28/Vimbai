@@ -80,17 +80,24 @@ Settled from the designs' own text:
   swapped the two deferred tax balances, and always said `filed`. It asks for the rate, sets aside the tax on each period's own income, needs the type
   of a temporary difference, and says `filed` only with the date. Same date, tested. Programs that call these addresses have to send `tax_rate`,
   `type` and `filed_date`.
-- **Open, for the owner:** three more tax answers have a fixed rate. Preparing a tax return (`returns.rs`) uses 25% for every country; the simple corporate
-  tax (`statutory.rs`) uses 25% when none is sent; VAT is 15%, and withholding tax 10% for Zimbabwe and 15% elsewhere (`corporate.rs`, not used yet).
-- **Open, for the owner:** the check of prices between related companies compares with 0 when there is nothing to compare with (`tax/src/service.rs`).
-- **Open, for the owner:** in the cash budget, an amount without a quarter is left out without a word, and the most to be borrowed is that of one month
-  only, although the borrowing of several months adds up.
+- **Fixed:** preparing a tax return (`returns.rs`) used 25% for every country, and the simple company tax (`statutory.rs`) when no rate was sent. Both ask
+  for the rate. Corrected on 2026-12-26 as the owner decided, tested. Programs that call these addresses have to send `tax_rate`.
+- **Open, for the owner:** VAT is 15%, and withholding tax 10% for Zimbabwe and 15% elsewhere, in `corporate.rs`. Nothing uses it yet.
+- **Fixed:** the check of prices between related companies compared with 0 when there was nothing to compare with. It says so now. Same date, tested.
+- **Fixed:** in the cash budget, an amount without a quarter was left out without a word. It is refused by name. The most to be borrowed is that of all
+  months together, and no longer that of one month. Same date, tested.
+- **Fixed:** market risk (`calculations/market_risk`). The daily loss of an option used the wrong point of the curve, and the wrong sign for a put. The
+  range around a default rate was always that of 95% or 99%, whatever was asked. A risk indicator without a value was green, and an unreadable loss
+  counted as 0. Corrected on 2026-12-26, tested. `treasury_fx/src/options.rs` still has the first fault, until that crate is converted.
+- **Open, for the owner:** four rules in market risk look wrong but may be meant. Operational capital is multiplied by 12.5, which under Basel gives
+  risk-weighted assets and not capital. Value at risk ignores the correlation that is sent. CET1 is measured with Tier 1 capital. The return on a loan
+  assumes a margin of 8%.
 - **Open:** `rolling_forecast` (`budgeting/src/budget.rs`) starts from sales of 1,000,000 whatever the company; nothing uses it yet.
 - **Fixed:** a figure sent as text was put in an XBRL filing as 0. It is read now, and an unreadable one is refused. Corrected on 2026-12-26, with a test.
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
-  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting` and `tax`; these answer amounts as text. The
+  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax` and `market_risk`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.

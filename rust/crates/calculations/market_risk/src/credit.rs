@@ -2,78 +2,55 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use vimbai_common::money::two_places;
+use vimbai_common::numeric::approximation::power;
+use vimbai_common::numeric::fractions::Rational;
+use vimbai_common::Money;
 
-use vimbai_common::numbers::money;
+use crate::{budget, decimal, millionths, one_end, read};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+fn term_loan() -> String {
+    "term_loan".to_string()
+}
+
+fn one_year() -> Money {
+    Money::from_i64(365)
+}
+
+fn usual_confidence() -> Money {
+    millionths(950_000)
+}
+
+#[derive(Debug, Clone, Deserialize)]
 pub struct Borrower {
     pub borrower_id: String,
+    #[serde(default)]
     pub borrower_name: String,
+    #[serde(default = "term_loan")]
     pub facility_type: String,
-    pub total_exposure: f64,
-    pub current_exposure: f64,
-    pub undrawn_committed: f64,
-    pub collateral_value: f64,
-    pub guarantee_value: f64,
+    pub total_exposure: Money,
+    /// What is drawn. All of it when it was not sent.
+    #[serde(default)]
+    pub current_exposure: Option<Money>,
+    #[serde(default)]
+    pub undrawn_committed: Money,
+    #[serde(default)]
+    pub collateral_value: Money,
+    #[serde(default)]
+    pub guarantee_value: Money,
 }
 
-impl Borrower {
-    pub fn new(
-        borrower_id: &str,
-        name: &str,
-        facility_type: &str,
-        total_exposure: f64,
-    ) -> Borrower {
-        Borrower {
-            borrower_id: borrower_id.to_string(),
-            borrower_name: name.to_string(),
-            facility_type: facility_type.to_string(),
-            total_exposure,
-            current_exposure: total_exposure,
-            undrawn_committed: 0.0,
-            collateral_value: 0.0,
-            guarantee_value: 0.0,
-        }
-    }
-
-    pub fn drawn(mut self, current: f64, undrawn: f64) -> Borrower {
-        self.current_exposure = current;
-        self.undrawn_committed = undrawn;
-        self
-    }
-
-    pub fn secured_by(mut self, collateral: f64, guarantee: f64) -> Borrower {
-        self.collateral_value = collateral;
-        self.guarantee_value = guarantee;
-        self
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct Financials {
-    pub debt_to_equity: f64,
-    pub interest_coverage: f64,
-    pub current_ratio: f64,
-    pub free_cash_flow: f64,
+    pub debt_to_equity: Money,
+    pub interest_coverage: Money,
+    pub current_ratio: Money,
+    #[serde(default)]
+    pub free_cash_flow: Money,
 }
 
-impl Financials {
-    pub fn new(
-        debt_to_equity: f64,
-        interest_coverage: f64,
-        current_ratio: f64,
-        free_cash_flow: f64,
-    ) -> Financials {
-        Financials {
-            debt_to_equity,
-            interest_coverage,
-            current_ratio,
-            free_cash_flow,
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default)]
 pub struct Qualitative {
     /// `positive`, `neutral`, `negative`.
     pub industry_outlook: String,
@@ -93,33 +70,14 @@ impl Default for Qualitative {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct CreditRequest {
     pub borrower: Borrower,
     pub financials: Financials,
-    pub qualitative: Qualitative,
-    pub credit_period_days: f64,
-}
-
-impl CreditRequest {
-    pub fn new(borrower: Borrower, financials: Financials) -> CreditRequest {
-        CreditRequest {
-            borrower,
-            financials,
-            qualitative: Qualitative::default(),
-            credit_period_days: 365.0,
-        }
-    }
-
-    pub fn with_qualitative(mut self, qualitative: Qualitative) -> CreditRequest {
-        self.qualitative = qualitative;
-        self
-    }
-
-    pub fn over_days(mut self, days: f64) -> CreditRequest {
-        self.credit_period_days = days;
-        self
-    }
+    #[serde(default)]
+    pub qualitative: Option<Qualitative>,
+    #[serde(default = "one_year")]
+    pub credit_period_days: Money,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -131,8 +89,10 @@ pub struct CreditRiskResponse {
     pub lgd_calculations: Value,
     pub ead_calculations: Value,
     pub expected_loss_calculations: Value,
-    pub total_expected_loss: f64,
-    pub risk_adjusted_return: f64,
+    #[serde(serialize_with = "two_places")]
+    pub total_expected_loss: Money,
+    /// In percent.
+    pub risk_adjusted_return: String,
     pub recommendation: String,
     pub covenants_required: Vec<String>,
 }
@@ -142,83 +102,75 @@ pub struct CreditRiskResponse {
 /// Preserved: each of the four measures contributes at most 25, and the free cash
 /// flow test compares against 20% of *total* exposure rather than the drawn
 /// amount, so a large undrawn commitment makes the fourth quarter harder to earn.
-pub fn financial_score(financials: &Financials, total_exposure: f64) -> f64 {
-    let mut score = 0.0;
-    score += if financials.debt_to_equity < 1.0 {
-        25.0
-    } else if financials.debt_to_equity < 2.0 {
-        20.0
-    } else if financials.debt_to_equity < 3.0 {
-        15.0
-    } else {
-        5.0
+pub fn financial_score(financials: &Financials, total_exposure: &Money) -> i64 {
+    let above = |figure: &Money, steps: [(i64, i64); 3], otherwise: i64| {
+        let reached = steps
+            .iter()
+            .find(|(more_than, _)| *figure > millionths(*more_than));
+        reached.map_or(otherwise, |(_, points)| *points)
     };
-    score += if financials.interest_coverage > 5.0 {
-        25.0
-    } else if financials.interest_coverage > 3.0 {
-        20.0
-    } else if financials.interest_coverage > 1.5 {
-        10.0
+    let debt = &financials.debt_to_equity;
+    let debt = if *debt < Money::from_i64(1) {
+        25
+    } else if *debt < Money::from_i64(2) {
+        20
+    } else if *debt < Money::from_i64(3) {
+        15
     } else {
-        0.0
+        5
     };
-    score += if financials.current_ratio > 2.0 {
-        25.0
-    } else if financials.current_ratio > 1.5 {
-        20.0
-    } else if financials.current_ratio > 1.0 {
-        10.0
+    let coverage = [(5_000_000, 25), (3_000_000, 20), (1_500_000, 10)];
+    let current = [(2_000_000, 25), (1_500_000, 20), (1_000_000, 10)];
+    let cash = &financials.free_cash_flow;
+    let cash = if *cash > total_exposure.times(&millionths(200_000)) {
+        25
+    } else if *cash > Money::zero() {
+        15
     } else {
-        0.0
+        0
     };
-    score += if financials.free_cash_flow > total_exposure * 0.2 {
-        25.0
-    } else if financials.free_cash_flow > 0.0 {
-        15.0
-    } else {
-        0.0
-    };
-    score
+    debt + above(&financials.interest_coverage, coverage, 0)
+        + above(&financials.current_ratio, current, 0)
+        + cash
 }
 
-fn qualitative_score(qualitative: &Qualitative) -> f64 {
-    let mut score = 50.0;
-    score += match qualitative.industry_outlook.as_str() {
-        "positive" => 10.0,
-        "negative" => -10.0,
-        _ => 0.0,
+fn qualitative_score(qualitative: &Qualitative) -> i64 {
+    let outlook = match qualitative.industry_outlook.as_str() {
+        "positive" => 10,
+        "negative" => -10,
+        _ => 0,
     };
-    score += match qualitative.management_quality.as_str() {
-        "excellent" => 15.0,
-        "good" => 10.0,
-        "poor" => -15.0,
-        _ => 0.0,
+    let management = match qualitative.management_quality.as_str() {
+        "excellent" => 15,
+        "good" => 10,
+        "poor" => -15,
+        _ => 0,
     };
-    score += match qualitative.market_position.as_str() {
-        "leader" => 15.0,
-        "strong" => 10.0,
-        "weak" => -10.0,
-        _ => 0.0,
+    let market = match qualitative.market_position.as_str() {
+        "leader" => 15,
+        "strong" => 10,
+        "weak" => -10,
+        _ => 0,
     };
-    score
+    50 + outlook + management + market
 }
 
 /// Rating band, grade and one-year PD for a composite score.
-pub fn rate(composite: f64) -> (&'static str, u8, f64) {
-    if composite >= 90.0 {
-        ("AAA", 1, 0.0001)
-    } else if composite >= 80.0 {
-        ("AA", 2, 0.0005)
-    } else if composite >= 70.0 {
-        ("A", 3, 0.001)
-    } else if composite >= 60.0 {
-        ("BBB", 4, 0.005)
-    } else if composite >= 50.0 {
-        ("BB", 5, 0.02)
-    } else if composite >= 40.0 {
-        ("B", 6, 0.05)
-    } else {
-        ("CCC", 7, 0.15)
+pub fn rate(composite: &Money) -> (&'static str, u8, Money) {
+    let bands = [
+        (90, "AAA", 1, 100),
+        (80, "AA", 2, 500),
+        (70, "A", 3, 1_000),
+        (60, "BBB", 4, 5_000),
+        (50, "BB", 5, 20_000),
+        (40, "B", 6, 50_000),
+    ];
+    let band = bands
+        .iter()
+        .find(|(least, ..)| *composite >= Money::from_i64(*least));
+    match band {
+        Some((_, rating, grade, pd)) => (rating, *grade, millionths(*pd)),
+        None => ("CCC", 7, millionths(150_000)),
     }
 }
 
@@ -228,37 +180,56 @@ pub fn rate(composite: f64) -> (&'static str, u8, f64) {
 /// zero-exposure case, so an unsecured loan recovers nothing; and the risk
 /// adjusted return assumes an 8% margin on the drawn balance, which is a
 /// placeholder pricing assumption rather than a facility rate.
-pub fn analyze(request: &CreditRequest) -> CreditRiskResponse {
+pub fn analyze(request: &CreditRequest) -> Result<CreditRiskResponse, String> {
     let borrower = &request.borrower;
-    let financial = financial_score(&request.financials, borrower.total_exposure);
-    let qualitative = qualitative_score(&request.qualitative);
-    let composite = financial * 0.7 + qualitative * 0.3;
+    let current_exposure = borrower
+        .current_exposure
+        .as_ref()
+        .unwrap_or(&borrower.total_exposure);
+    let financial = financial_score(&request.financials, &borrower.total_exposure);
+    let usual = Qualitative::default();
+    let qualitative = qualitative_score(request.qualitative.as_ref().unwrap_or(&usual));
+    // seven tenths and three tenths
+    let composite = Money::from_i64(financial * 7 + qualitative * 3).over(&Money::from_i64(10));
 
-    let (rating, grade, pd) = rate(composite);
+    let (rating, grade, pd) = rate(&composite);
 
-    let five_year_pd = 1.0 - (1.0 - pd).powi(5);
-    let lifetime_pd = 1.0 - (1.0 - pd).powf(request.credit_period_days / 365.0);
+    let one = Money::from_i64(1);
+    let survives = one.minus(&pd);
+    let five_year_pd = one.minus(&survives.pow(5));
+    let mut budget = budget();
+    let years = decimal(&request.credit_period_days)?;
+    let years = Rational::from_decimal(&years, &mut budget)
+        .and_then(|days| days.over(&Rational::from_integer(365.into()), &mut budget))
+        .map_err(|why| why.to_string())?;
+    let survives = one_end(power(&decimal(&survives)?, &years, 34, &mut budget))
+        .map_err(|why| format!("credit_period_days: {why}"))?;
+    let lifetime_pd = one.minus(&survives);
 
-    let total_security = borrower.collateral_value + borrower.guarantee_value;
-    let recovery_rate = if borrower.total_exposure > 0.0 {
-        (total_security / borrower.total_exposure).min(0.9)
+    let total_security = borrower.collateral_value.plus(&borrower.guarantee_value);
+    let recovery_rate = if borrower.total_exposure > Money::zero() {
+        total_security
+            .over(&borrower.total_exposure)
+            .min(millionths(900_000))
     } else {
-        0.1
+        millionths(100_000)
     };
-    let lgd = 1.0 - recovery_rate;
-    let secured_exposure = borrower.current_exposure.min(borrower.collateral_value);
-    let unsecured_exposure = (borrower.current_exposure - secured_exposure).max(0.0);
+    let lgd = one.minus(&recovery_rate);
+    let secured_exposure = current_exposure
+        .clone()
+        .min(borrower.collateral_value.clone());
+    let unsecured_exposure = current_exposure.minus(&secured_exposure).max_zero();
 
     let conversion_factor = match borrower.facility_type.as_str() {
-        "revolving" => 0.75,
-        "term_loan" => 1.0,
-        _ => 0.85,
+        "revolving" => millionths(750_000),
+        "term_loan" => one,
+        _ => millionths(850_000),
     };
-    let ead = borrower.current_exposure + borrower.undrawn_committed * conversion_factor;
+    let ead = current_exposure.plus(&borrower.undrawn_committed.times(&conversion_factor));
 
-    let expected_loss = pd * lgd * ead;
-    let unexpected_loss = 2.33 * expected_loss;
-    let economic_capital = unexpected_loss - expected_loss;
+    let expected_loss = pd.times(&lgd).times(&ead);
+    let unexpected_loss = expected_loss.times(&millionths(2_330_000));
+    let economic_capital = unexpected_loss.minus(&expected_loss);
 
     let mut covenants = Vec::new();
     if grade >= 4 {
@@ -278,110 +249,126 @@ pub fn analyze(request: &CreditRequest) -> CreditRiskResponse {
         "REVIEW"
     };
 
-    let raroc = if borrower.current_exposure > 0.0 {
-        (borrower.current_exposure * 0.08 - expected_loss) / borrower.current_exposure * 100.0
+    let raroc = if *current_exposure > Money::zero() {
+        current_exposure
+            .times(&millionths(80_000))
+            .minus(&expected_loss)
+            .times(&Money::from_i64(100))
+            .over(current_exposure)
     } else {
-        0.0
+        Money::zero()
     };
 
-    CreditRiskResponse {
+    Ok(CreditRiskResponse {
         borrower_id: borrower.borrower_id.clone(),
         credit_rating: rating.to_string(),
         rating_grade: grade,
         pd_calculations: json!({
             "borrower_id": borrower.borrower_id,
             "one_year_pd": pd,
-            "five_year_pd": five_year_pd,
-            "lifetime_pd": lifetime_pd,
+            "five_year_pd": five_year_pd.to_fixed(10),
+            "lifetime_pd": lifetime_pd.to_fixed(10),
             "shadow_rating": rating,
-            // The service's PDCalculation declared this as a string while the
-            // endpoint passed an int, so /analyze raised a validation error and
-            // answered 500 on every request. Rendered as a string here, matching
-            // the declared model; the top-level grade stays numeric.
             "rating_grade": grade,
             "rating_agency_equivalent": rating,
         }),
         lgd_calculations: json!({
             "borrower_id": borrower.borrower_id,
             "facility_type": borrower.facility_type,
-            "collateral_value": borrower.collateral_value,
-            "guarantee_value": borrower.guarantee_value,
-            "recovery_rate": recovery_rate,
-            "loss_given_default": lgd,
-            "secured_exposure": secured_exposure,
-            "unsecured_exposure": unsecured_exposure,
+            "collateral_value": borrower.collateral_value.to_every_place(),
+            "guarantee_value": borrower.guarantee_value.to_every_place(),
+            "recovery_rate": recovery_rate.to_fixed(4),
+            "loss_given_default": lgd.to_fixed(4),
+            "secured_exposure": secured_exposure.to_every_place(),
+            "unsecured_exposure": unsecured_exposure.to_every_place(),
         }),
         ead_calculations: json!({
             "borrower_id": borrower.borrower_id,
-            "current_drawdown": borrower.current_exposure,
-            "undrawn_committed": borrower.undrawn_committed,
+            "current_drawdown": current_exposure.to_every_place(),
+            "undrawn_committed": borrower.undrawn_committed.to_every_place(),
             "conversion_factor": conversion_factor,
-            "exposure_at_default": ead,
-            "potential_future_exposure": borrower.undrawn_committed * 0.5,
+            "exposure_at_default": ead.to_fixed(2),
+            "potential_future_exposure": borrower.undrawn_committed.times(&millionths(500_000)).to_fixed(2),
         }),
         expected_loss_calculations: json!({
             "borrower_id": borrower.borrower_id,
             "probability_of_default": pd,
-            "loss_given_default": lgd,
-            "exposure_at_default": ead,
-            "expected_loss": expected_loss,
-            "unexpected_loss": unexpected_loss,
-            "economic_capital": economic_capital,
+            "loss_given_default": lgd.to_fixed(4),
+            "exposure_at_default": ead.to_fixed(2),
+            "expected_loss": expected_loss.to_fixed(2),
+            "unexpected_loss": unexpected_loss.to_fixed(2),
+            "economic_capital": economic_capital.to_fixed(2),
         }),
-        total_expected_loss: money(expected_loss),
-        // The service reports this figure unrounded; rounding it here would change
-        // what every existing caller receives.
-        risk_adjusted_return: raroc,
+        total_expected_loss: expected_loss,
+        risk_adjusted_return: raroc.to_fixed(4),
         recommendation: recommendation.to_string(),
         covenants_required: covenants,
-    }
+    })
+}
+
+pub fn analyze_from_json(payload: &Value) -> Result<Value, String> {
+    let request: CreditRequest = read(payload)?;
+    serde_json::to_value(analyze(&request)?).map_err(|error| error.to_string())
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct HistoricalPdRequest {
+    pub number_defaults: i64,
+    pub total_observations: i64,
+    #[serde(default = "usual_confidence")]
+    pub confidence_level: Money,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct HistoricalPd {
     pub number_of_defaults: i64,
     pub total_observations: i64,
-    pub historical_pd: f64,
-    pub confidence_level: f64,
-    pub lower_bound: f64,
-    pub upper_bound: f64,
-    pub adjusted_pd_for_conservatism: f64,
+    pub historical_pd: String,
+    pub confidence_level: Money,
+    pub lower_bound: String,
+    pub upper_bound: String,
+    pub adjusted_pd_for_conservatism: String,
 }
 
-/// Historical PD with a binomial interval.
+/// Historical PD with a binomial interval, at 90%, 95%, 99% or 99.9%.
 ///
-/// Preserved: the confidence-level choice is a binary 1.96 for anything treated as
-/// 95% and 2.58 otherwise, so 90% and 99.9% both report a 99% interval.
-pub fn historical_pd(
-    number_defaults: i64,
-    total_observations: i64,
-    confidence_level: f64,
-) -> HistoricalPd {
-    if total_observations <= 0 {
-        return HistoricalPd {
-            number_of_defaults: number_defaults,
-            total_observations,
-            historical_pd: 0.0,
-            confidence_level,
-            lower_bound: 0.0,
-            upper_bound: 0.0,
-            adjusted_pd_for_conservatism: 0.0,
-        };
+/// Until 2026-12-26 any level but 95% gave the interval of 99% under its own name. Another level is refused now.
+pub fn historical_pd(request: &HistoricalPdRequest) -> Result<HistoricalPd, String> {
+    let (defaults, observations) = (request.number_defaults, request.total_observations);
+    if defaults < 0 || defaults > observations.max(0) {
+        return Err("number_defaults: it has to be from 0 to total_observations".to_string());
     }
-    let pd = number_defaults as f64 / total_observations as f64;
-    let z = if (confidence_level - 0.95).abs() < 1e-12 {
-        1.96
+    let levels = [
+        (900_000, 1_645_000),
+        (950_000, 1_960_000),
+        (990_000, 2_580_000),
+        (999_000, 3_291_000),
+    ];
+    let level = levels
+        .iter()
+        .find(|(level, _)| request.confidence_level == millionths(*level));
+    let (_, deviations) = level.ok_or("confidence_level: send 0.90, 0.95, 0.99 or 0.999")?;
+    let (pd, margin) = if observations <= 0 {
+        (Money::zero(), Money::zero())
     } else {
-        2.58
+        let observations = Money::from_i64(observations);
+        let pd = Money::from_i64(defaults).over(&observations);
+        let spread = pd.times(&Money::from_i64(1).minus(&pd)).over(&observations);
+        let spread = spread.square_root().ok_or("number_defaults")?;
+        (pd, spread.times(&millionths(*deviations)))
     };
-    let margin = z * (pd * (1.0 - pd) / total_observations as f64).sqrt();
-    HistoricalPd {
-        number_of_defaults: number_defaults,
-        total_observations,
-        historical_pd: pd,
-        confidence_level,
-        lower_bound: (pd - margin).max(0.0),
-        upper_bound: (pd + margin).min(1.0),
-        adjusted_pd_for_conservatism: pd * 1.1,
-    }
+    Ok(HistoricalPd {
+        number_of_defaults: defaults,
+        total_observations: observations,
+        confidence_level: request.confidence_level.clone(),
+        lower_bound: pd.minus(&margin).max_zero().to_fixed(6),
+        upper_bound: pd.plus(&margin).min(Money::from_i64(1)).to_fixed(6),
+        adjusted_pd_for_conservatism: pd.times(&millionths(1_100_000)).to_fixed(6),
+        historical_pd: pd.to_fixed(6),
+    })
+}
+
+pub fn historical_pd_from_json(payload: &Value) -> Result<Value, String> {
+    let request: HistoricalPdRequest = read(payload)?;
+    serde_json::to_value(historical_pd(&request)?).map_err(|error| error.to_string())
 }

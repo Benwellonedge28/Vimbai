@@ -9,6 +9,7 @@ The figures for a tax return. Exact decimals; amounts are answered as text with 
 | Rule | Where it is tested |
 | --- | --- |
 | Differences that stay are added to the profit, and credits come off the tax | `taxable_income_and_payable` |
+| The rate has to be sent. Until 2026-12-26 it was 25% for every country | `a_return_needs_the_rate_and_uses_it` |
 | Credits cannot make the tax negative | `credits_cannot_push_below_zero` |
 
 Still open: the rate is 25% for every country. See the readiness register.

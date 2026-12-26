@@ -1,81 +1,51 @@
 //! Altman-style Z-score and the zone it falls in.
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use vimbai_common::Money;
 
-use vimbai_common::numbers::round_dp;
+use crate::{millionths, read};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct CompanyData {
     pub company_id: String,
+    #[serde(default)]
     pub company_name: String,
+    #[serde(default)]
     pub industry: String,
-    pub working_capital: f64,
-    pub total_assets: f64,
-    pub ebit: f64,
-    pub total_equity: f64,
-    pub total_liabilities: f64,
-    pub revenue: f64,
-    pub retained_earnings: f64,
-    pub market_cap: f64,
-    pub current_assets: f64,
-    pub current_liabilities: f64,
-}
-
-impl CompanyData {
-    pub fn new(company_id: &str, company_name: &str, total_assets: f64) -> CompanyData {
-        CompanyData {
-            company_id: company_id.to_string(),
-            company_name: company_name.to_string(),
-            industry: String::new(),
-            working_capital: 0.0,
-            total_assets,
-            ebit: 0.0,
-            total_equity: 0.0,
-            total_liabilities: 0.0,
-            revenue: 0.0,
-            retained_earnings: 0.0,
-            market_cap: 0.0,
-            current_assets: 0.0,
-            current_liabilities: 0.0,
-        }
-    }
-
-    pub fn in_industry(mut self, industry: &str) -> CompanyData {
-        self.industry = industry.to_string();
-        self
-    }
-
-    pub fn with_figures(
-        mut self,
-        working_capital: f64,
-        retained_earnings: f64,
-        ebit: f64,
-        equity: f64,
-        liabilities: f64,
-        revenue: f64,
-    ) -> CompanyData {
-        self.working_capital = working_capital;
-        self.retained_earnings = retained_earnings;
-        self.ebit = ebit;
-        self.total_equity = equity;
-        self.total_liabilities = liabilities;
-        self.revenue = revenue;
-        self
-    }
+    #[serde(default)]
+    pub working_capital: Money,
+    pub total_assets: Money,
+    #[serde(default)]
+    pub ebit: Money,
+    #[serde(default)]
+    pub total_equity: Money,
+    #[serde(default)]
+    pub total_liabilities: Money,
+    #[serde(default)]
+    pub revenue: Money,
+    #[serde(default)]
+    pub retained_earnings: Money,
+    #[serde(default)]
+    pub market_cap: Money,
+    #[serde(default)]
+    pub current_assets: Money,
+    #[serde(default)]
+    pub current_liabilities: Money,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct DistressPrediction {
     pub company_id: String,
-    pub z_score: f64,
-    pub z1: f64,
-    pub z2: f64,
-    pub z3: f64,
-    pub z4: f64,
-    pub z5: f64,
+    pub z_score: String,
+    pub z1: String,
+    pub z2: String,
+    pub z3: String,
+    pub z4: String,
+    pub z5: String,
     pub zone: String,
-    pub probability_distress: f64,
-    pub years_to_distress: f64,
+    pub probability_distress: String,
+    pub years_to_distress: String,
     pub recommendation: String,
 }
 
@@ -86,84 +56,71 @@ pub struct DistressPrediction {
 /// differ for manufacturing, and years-to-distress steps in half years that were
 /// presented as a forecast even though they come from fixed bands.
 pub fn predict(company: &CompanyData) -> DistressPrediction {
-    let assets = company.total_assets;
-    let z1 = if assets != 0.0 {
-        company.working_capital / assets * 1.2
-    } else {
-        0.0
-    };
-    let z2 = if assets != 0.0 {
-        company.retained_earnings / assets * 1.4
-    } else {
-        0.0
-    };
-    let z3 = if assets != 0.0 {
-        company.ebit / assets * 3.3
-    } else {
-        0.0
-    };
-    let z4 = if company.total_liabilities != 0.0 {
-        company.total_equity / company.total_liabilities * 0.6
-    } else {
-        0.0
-    };
-    let z5 = if assets != 0.0 {
-        company.revenue / assets
-    } else {
-        0.0
-    };
-    let z_score = z1 + z2 + z3 + z4 + z5;
+    let assets = &company.total_assets;
+    let weighted =
+        |part: &Money, whole: &Money, weight| part.times(&millionths(weight)).over(whole);
+    let parts = [
+        weighted(&company.working_capital, assets, 1_200_000),
+        weighted(&company.retained_earnings, assets, 1_400_000),
+        weighted(&company.ebit, assets, 3_300_000),
+        weighted(&company.total_equity, &company.total_liabilities, 600_000),
+        weighted(&company.revenue, assets, 1_000_000),
+    ];
+    let z_score = Money::sum(&parts);
 
-    let manufacturing = company.industry == "manufacturing";
-    let (zone, probability) = if manufacturing {
-        if z_score > 2.99 {
-            ("SAFE", 0.03)
-        } else if z_score > 1.81 {
-            ("GREY", 0.35)
-        } else {
-            ("DISTRESS", 0.95)
-        }
-    } else if z_score > 2.6 {
-        ("SAFE", 0.05)
-    } else if z_score > 1.5 {
-        ("GREY", 0.40)
+    let (safe, grey, probabilities) = if company.industry == "manufacturing" {
+        (2_990_000, 1_810_000, ["0.03", "0.35", "0.95"])
     } else {
-        ("DISTRESS", 0.90)
+        (2_600_000, 1_500_000, ["0.05", "0.40", "0.90"])
+    };
+    let [when_safe, when_grey, when_distressed] = probabilities;
+    let (zone, probability) = if z_score > millionths(safe) {
+        ("SAFE", when_safe)
+    } else if z_score > millionths(grey) {
+        ("GREY", when_grey)
+    } else {
+        ("DISTRESS", when_distressed)
     };
 
-    let (years, recommendation) = if z_score > 3.0 {
+    let (years, recommendation) = if z_score > Money::from_i64(3) {
         (
-            5.0,
+            "5.0",
             "Company is financially healthy. Continue monitoring and maintain current strategies.",
         )
-    } else if z_score > 2.0 {
+    } else if z_score > Money::from_i64(2) {
         (
-            2.5,
+            "2.5",
             "Company shows signs of stress. Consider reviewing operations and improving liquidity.",
         )
-    } else if z_score > 1.0 {
+    } else if z_score > Money::from_i64(1) {
         (
-            1.0,
+            "1.0",
             "High risk of distress. Urgent action needed - consider restructuring options.",
         )
     } else {
         (
-            0.5,
+            "0.5",
             "Near-term bankruptcy risk. Seek professional financial advice immediately.",
         )
     };
-
+    let [z1, z2, z3, z4, z5] = parts.map(|part| part.to_fixed(2));
     DistressPrediction {
         company_id: company.company_id.clone(),
-        z_score: round_dp(z_score, 2),
-        z1: round_dp(z1, 2),
-        z2: round_dp(z2, 2),
-        z3: round_dp(z3, 2),
-        z4: round_dp(z4, 2),
-        z5: round_dp(z5, 2),
+        z_score: z_score.to_fixed(2),
+        z1,
+        z2,
+        z3,
+        z4,
+        z5,
         zone: zone.to_string(),
-        probability_distress: probability,
-        years_to_distress: years,
+        probability_distress: probability.to_string(),
+        years_to_distress: years.to_string(),
         recommendation: recommendation.to_string(),
     }
+}
+
+/// The company stands under `company`. A `model` may be sent and is not read: there is only this one.
+pub fn predict_from_json(payload: &Value) -> Result<Value, String> {
+    let company = payload.get("company").ok_or("company: it is missing")?;
+    serde_json::to_value(predict(&read(company)?)).map_err(|error| error.to_string())
 }

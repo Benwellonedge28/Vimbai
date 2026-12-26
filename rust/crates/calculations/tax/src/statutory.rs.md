@@ -10,6 +10,7 @@ Company tax at a rate the caller sends. Exact decimals; amounts are answered as 
 | --- | --- |
 | The four parts add up to the tax, to the cent | `the_four_parts_add_up_to_the_tax` |
 | The effective rate is after credits | `effective_rate_is_net_of_credits` |
+| The simple view needs the rate. Until 2026-12-26 it was 25% when none was sent | `the_simple_view_needs_the_rate` |
 | Long amounts keep every digit | `the_simple_view_keeps_every_digit` |
 
 Still open: the simple view uses 25% when no rate is sent. See the readiness register.

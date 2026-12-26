@@ -1,61 +1,34 @@
 //! Fraud risk: the three legs of the fraud triangle, weighted into one score.
 
-use serde::Serialize;
-use serde_json::{json, Value};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Map, Value};
+use vimbai_common::Money;
 
-use vimbai_common::numbers::{money, python_float};
+use crate::read;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct FraudAssessmentRequest {
+    #[serde(default)]
     pub audit_id: String,
     pub company_id: String,
+    #[serde(default)]
     pub industry: String,
+    #[serde(default)]
     pub company_size: String,
-    pub financial_indicators: Vec<(String, f64)>,
+    #[serde(default)]
+    pub financial_indicators: Map<String, Value>,
+    #[serde(default)]
     pub management_characteristics: Vec<String>,
+    #[serde(default)]
     pub internal_control_gaps: Vec<String>,
+    #[serde(default)]
     pub prior_fraud_history: bool,
-}
-
-impl FraudAssessmentRequest {
-    pub fn new(audit_id: &str, company_id: &str) -> FraudAssessmentRequest {
-        FraudAssessmentRequest {
-            audit_id: audit_id.to_string(),
-            company_id: company_id.to_string(),
-            industry: String::new(),
-            company_size: String::new(),
-            financial_indicators: Vec::new(),
-            management_characteristics: Vec::new(),
-            internal_control_gaps: Vec::new(),
-            prior_fraud_history: false,
-        }
-    }
-
-    pub fn small_company(mut self) -> FraudAssessmentRequest {
-        self.company_size = "small".to_string();
-        self
-    }
-
-    pub fn with_history(mut self) -> FraudAssessmentRequest {
-        self.prior_fraud_history = true;
-        self
-    }
-
-    pub fn management(mut self, characteristics: &[&str]) -> FraudAssessmentRequest {
-        self.management_characteristics = characteristics.iter().map(|c| c.to_string()).collect();
-        self
-    }
-
-    pub fn control_gaps(mut self, gaps: &[&str]) -> FraudAssessmentRequest {
-        self.internal_control_gaps = gaps.iter().map(|g| g.to_string()).collect();
-        self
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct FraudAssessment {
     pub audit_id: String,
-    pub fraud_risk_score: f64,
+    pub fraud_risk_score: String,
     pub risk_category: String,
     pub pressure_indicators: Vec<Value>,
     pub opportunity_indicators: Vec<Value>,
@@ -65,12 +38,16 @@ pub struct FraudAssessment {
     pub conclusion: String,
 }
 
-fn indicator(category: &str, indicator: &str, risk_level: &str, weight: f64) -> Value {
+fn weight(hundredths: i64) -> Money {
+    Money::from_i64(hundredths).over(&Money::from_i64(100))
+}
+
+fn indicator(category: &str, indicator: &str, risk_level: &str, hundredths: i64) -> Value {
     json!({
         "category": category,
         "indicator": indicator,
         "risk_level": risk_level,
-        "weight": weight,
+        "weight": weight(hundredths).to_fixed(2),
     })
 }
 
@@ -84,32 +61,32 @@ pub fn assess(request: &FraudAssessmentRequest) -> FraudAssessment {
     let mut pressure = Vec::new();
     let mut opportunity = Vec::new();
     let mut rationalization = Vec::new();
-    let (mut pressure_score, mut opportunity_score, mut rationalization_score) = (0.0, 0.0, 0.0);
+    let (mut pressure_score, mut opportunity_score, mut rationalization_score) = (0, 0, 0);
 
     if request.prior_fraud_history {
-        pressure.push(indicator("pressure", "Prior fraud incidents", "high", 0.3));
-        pressure_score += 0.3;
+        pressure.push(indicator("pressure", "Prior fraud incidents", "high", 30));
+        pressure_score += 30;
     }
     if request.company_size == "small" {
-        pressure.push(indicator("pressure", "Limited resources", "medium", 0.2));
-        pressure_score += 0.2;
+        pressure.push(indicator("pressure", "Limited resources", "medium", 20));
+        pressure_score += 20;
     }
     if request
         .management_characteristics
         .iter()
         .any(|c| c == "high_turnover")
     {
-        pressure.push(indicator("pressure", "Management turnover", "high", 0.25));
-        pressure_score += 0.25;
+        pressure.push(indicator("pressure", "Management turnover", "high", 25));
+        pressure_score += 25;
     }
     if request.internal_control_gaps.len() > 3 {
         opportunity.push(indicator(
             "opportunity",
             "Multiple control deficiencies",
             "high",
-            0.35,
+            35,
         ));
-        opportunity_score += 0.35;
+        opportunity_score += 35;
     }
     if request
         .internal_control_gaps
@@ -120,9 +97,9 @@ pub fn assess(request: &FraudAssessmentRequest) -> FraudAssessment {
             "opportunity",
             "Inadequate segregation",
             "high",
-            0.3,
+            30,
         ));
-        opportunity_score += 0.3;
+        opportunity_score += 30;
     }
     if request
         .management_characteristics
@@ -133,43 +110,44 @@ pub fn assess(request: &FraudAssessmentRequest) -> FraudAssessment {
             "rationalization",
             "Aggressive targets",
             "medium",
-            0.2,
+            20,
         ));
-        rationalization_score += 0.2;
+        rationalization_score += 20;
     }
 
+    // the scores are whole hundredths, and the three weights 40, 40 and 20 of a hundred
     let total_score =
-        (pressure_score * 0.4 + opportunity_score * 0.4 + rationalization_score * 0.2) * 100.0;
-    let risk_category = if total_score >= 70.0 {
+        weight(pressure_score * 40 + opportunity_score * 40 + rationalization_score * 20);
+    let risk_category = if total_score >= Money::from_i64(70) {
         "high"
-    } else if total_score >= 40.0 {
+    } else if total_score >= Money::from_i64(40) {
         "medium"
     } else {
         "low"
     };
 
     let mut high_risk_areas = Vec::new();
-    if opportunity_score > 0.3 {
+    if opportunity_score > 30 {
         high_risk_areas.push("Revenue recognition".to_string());
         high_risk_areas.push("Management override".to_string());
     }
-    if pressure_score > 0.3 {
+    if pressure_score > 30 {
         high_risk_areas.push("Financial position manipulation".to_string());
     }
-    if rationalization_score > 0.2 {
+    if rationalization_score > 20 {
         high_risk_areas.push("Expense capitalization".to_string());
     }
 
     FraudAssessment {
         audit_id: request.audit_id.clone(),
-        fraud_risk_score: money(total_score),
+        fraud_risk_score: total_score.to_fixed(2),
         risk_category: risk_category.to_string(),
         pressure_indicators: if pressure.is_empty() {
             vec![indicator(
                 "pressure",
                 "No significant pressures identified",
                 "low",
-                0.0,
+                0,
             )]
         } else {
             pressure
@@ -179,7 +157,7 @@ pub fn assess(request: &FraudAssessmentRequest) -> FraudAssessment {
                 "opportunity",
                 "Controls appear adequate",
                 "low",
-                0.0,
+                0,
             )]
         } else {
             opportunity
@@ -189,7 +167,7 @@ pub fn assess(request: &FraudAssessmentRequest) -> FraudAssessment {
                 "rationalization",
                 "No concerning rationalization",
                 "low",
-                0.0,
+                0,
             )]
         } else {
             rationalization
@@ -211,7 +189,12 @@ pub fn assess(request: &FraudAssessmentRequest) -> FraudAssessment {
         },
         conclusion: format!(
             "Fraud risk assessed as {risk_category} with score of {}",
-            python_float(money(total_score))
+            total_score.to_fixed(2)
         ),
     }
+}
+
+pub fn assess_from_json(payload: &Value) -> Result<Value, String> {
+    let request: FraudAssessmentRequest = read(payload)?;
+    serde_json::to_value(assess(&request)).map_err(|error| error.to_string())
 }

@@ -1,4 +1,4 @@
-//! Corporation tax: computation, interim provision, transfer pricing and a filing receipt.
+//! Corporation tax: computation, interim provision and a filing receipt.
 //!
 //! The rate is the one the caller sends as `tax_rate`, or else the one from a table of four places. For any other place it
 //! has to be sent: until 2026-12-26 such a place was charged 25% without a word.
@@ -29,7 +29,7 @@ fn known_rate(jurisdiction: &str) -> Option<Money> {
 }
 
 /// The rate that was sent under this name, as a part of one, or nothing.
-fn sent_rate(payload: &Value, key: &str) -> Result<Option<Money>, String> {
+pub(crate) fn sent_rate(payload: &Value, key: &str) -> Result<Option<Money>, String> {
     if payload.get(key).is_none_or(Value::is_null) {
         return Ok(None);
     }
@@ -144,50 +144,6 @@ fn deferred_tax(payload: &Value, rate: &Money) -> Result<Option<(Money, Money)>,
         }
     }
     Ok(Some((assets, liabilities)))
-}
-
-/// `POST /transfer-pricing`.
-pub fn transfer_pricing(payload: &Value) -> Result<Value, String> {
-    let transaction = figure(payload, "transaction_amount")?;
-    let comparables = payload.get("comparable_data").and_then(Value::as_array);
-    let comparables = comparables.map(Vec::as_slice).unwrap_or_default();
-    let mut prices = Vec::with_capacity(comparables.len());
-    for row in comparables {
-        prices.push(if row.get("price").is_none_or(Value::is_null) {
-            transaction.clone()
-        } else {
-            figure(row, "price")?
-        });
-    }
-    let average = Money::sum(&prices).over(&Money::from_u64(prices.len() as u64));
-    let adjustment = transaction.minus(&average);
-
-    let mut out = Map::new();
-    for key in ["company_id", "transaction_id"] {
-        if let Some(value) = payload.get(key) {
-            out.insert(key.into(), value.clone());
-        }
-    }
-    let compliant = adjustment.abs() < average.times(&hundredths(5));
-    for (name, value) in [
-        ("arm_length_amount", average.to_fixed(2)),
-        ("adjustment_required", adjustment.to_fixed(2)),
-        ("method_used", "Comparable Uncontrolled Price".into()),
-        ("range_low", average.times(&hundredths(90)).to_fixed(2)),
-        ("range_high", average.times(&hundredths(110)).to_fixed(2)),
-        (
-            "compliance_status",
-            if compliant {
-                "compliant"
-            } else {
-                "review_required"
-            }
-            .into(),
-        ),
-    ] {
-        out.insert(name.into(), value.into());
-    }
-    Ok(Value::Object(out))
 }
 
 /// `POST /compliance`.
@@ -321,33 +277,6 @@ mod tests {
         assert_eq!(out["deferred_tax_liabilities"], Value::Null);
         assert_eq!(out["deferred_tax_assets"], Value::Null);
         assert!(out["reconciliation"][0].as_str().unwrap().contains("type"));
-    }
-
-    #[test]
-    fn transfer_pricing_flags_a_move_beyond_five_percent() {
-        let out = transfer_pricing(&json!({
-            "company_id": "c-1", "related_party_id": "rp-1", "transaction_type": "services",
-            "transaction_amount": 1_200_000.0, "currency": "USD",
-            "comparable_data": [{"price": 1_000_000.0}, {"price": 1_050_000.0}]
-        }))
-        .unwrap();
-        // average 1_025_000, adjustment 175_000, well beyond five percent
-        assert_eq!(out["arm_length_amount"], json!("1025000.00"));
-        assert_eq!(out["adjustment_required"], json!("175000.00"));
-        assert_eq!(out["compliance_status"], json!("review_required"));
-    }
-
-    #[test]
-    fn no_comparables_benchmarks_against_zero_rather_than_the_transaction() {
-        // The fallback price only applies per comparable row, so an empty list averages to zero and
-        // the whole transaction looks like an adjustment.
-        let out = transfer_pricing(&json!({
-            "company_id": "c-1", "transaction_amount": 500_000.0, "comparable_data": []
-        }))
-        .unwrap();
-        assert_eq!(out["arm_length_amount"], json!("0.00"));
-        assert_eq!(out["adjustment_required"], json!("500000.00"));
-        assert_eq!(out["compliance_status"], json!("review_required"));
     }
 
     #[test]

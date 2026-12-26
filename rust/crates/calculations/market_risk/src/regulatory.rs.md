@@ -1,5 +1,16 @@
 # Modeled capital and liquidity ratios
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The five ratios against their least values | `regulatory_ratios_match_the_service` |
+| A shortfall is not in order | `a_shortfall_flags_non_compliance_and_prompts_action` |
+
+**Open, for the owner:** CET1 is measured with Tier 1 capital, because the request has no figure for common equity.
+
 Pinned source: [rust/crates/calculations/market_risk/src/regulatory.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/market_risk/src/regulatory.rs). Git blob `17f1d60a9dcf8405b03ffba371359fabff2e620e`.
 
 **Observed at the pin.** calculate compares supplied Tier1/total capital to RWA, leverage to assets and liquidity to net loans, with zero guards and threshold flags.

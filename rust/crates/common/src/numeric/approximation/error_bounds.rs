@@ -24,6 +24,8 @@ pub enum Method {
     RoundedOutward1,
     /// Every answer for a whole range of what goes in.
     Interval1,
+    /// The bell curve, from a sum of terms that only add up.
+    NormalSeries1,
 }
 
 /// The true answer is at one of the ends or between them. That is proven, not estimated.

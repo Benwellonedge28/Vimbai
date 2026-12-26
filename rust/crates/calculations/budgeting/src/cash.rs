@@ -66,34 +66,44 @@ pub struct CashBudgetResult {
     pub total_financing_cost: Money,
 }
 
-/// What falls in each of the twelve months. An amount is shared out to the cent, so the months add up to it again.
-fn by_month(items: &[CashFlowItem]) -> Vec<Money> {
+/// What falls in each of the twelve months. An amount is shared out to the cent, so the months add up to it again. One
+/// without a quarter is refused, because nobody can tell when it falls.
+fn by_month(list: &str, items: &[CashFlowItem]) -> Result<Vec<Money>, String> {
     let mut months = vec![Money::zero(); 12];
     for item in items {
         let due: Vec<usize> = (0..12)
             .filter(|month| item.timing.contains(&format!("Q{}", month / 3 + 1)))
             .collect();
+        if due.is_empty() {
+            return Err(format!(
+                "{list}: the amount {} needs a quarter, Q1 to Q4, as its timing",
+                item.amount.to_every_place()
+            ));
+        }
         let places = item.amount.as_decimal().fractional_digit_count().max(2);
         let even = vec![Money::from_i64(1); due.len()];
         for (month, part) in due.into_iter().zip(item.amount.allocate(&even, places)) {
             months[month] = months[month].plus(&part);
         }
     }
-    months
+    Ok(months)
 }
 
 /// Cash budget (cash-budget-service `/prepare`). Financing tops the
 /// closing balance up to the minimum; `cumulative_cash` tracks raw flows
 /// (unaffected by financing) and financing carries no interest
 /// compounding — a flat 5% on the peak.
-pub fn prepare_cash_budget(req: &CashBudgetRequest) -> CashBudgetResult {
+///
+/// What is borrowed in one month is still owed in the next, so the peak is all of it together. Until 2026-12-26 it was
+/// the largest single month.
+pub fn prepare_cash_budget(req: &CashBudgetRequest) -> Result<CashBudgetResult, String> {
     let mut periods = Vec::with_capacity(12);
     let mut opening = req.opening_cash.clone();
     let mut cumulative = req.opening_cash.clone();
-    let mut peak_financing = Money::zero();
+    let mut borrowed = Money::zero();
 
-    let receipts = by_month(&req.expected_receipts);
-    let payments = by_month(&req.expected_payments);
+    let receipts = by_month("expected_receipts", &req.expected_receipts)?;
+    let payments = by_month("expected_payments", &req.expected_payments)?;
     for (i, (receipts, payments)) in receipts.into_iter().zip(payments).enumerate() {
         let flow = receipts.minus(&payments);
         let before = opening.plus(&flow);
@@ -101,9 +111,7 @@ pub fn prepare_cash_budget(req: &CashBudgetRequest) -> CashBudgetResult {
         let financing = req.minimum_cash_balance.minus(&before).max_zero();
         let closing = before.plus(&financing);
         cumulative = cumulative.plus(&flow);
-        if financing > peak_financing {
-            peak_financing = financing.clone();
-        }
+        borrowed = borrowed.plus(&financing);
         periods.push(CashBudgetPeriod {
             period: format!("Month {}", i + 1),
             opening_balance: opening,
@@ -118,7 +126,7 @@ pub fn prepare_cash_budget(req: &CashBudgetRequest) -> CashBudgetResult {
     let total_receipts = Money::sum(periods.iter().map(|period| &period.receipts));
     let total_payments = Money::sum(periods.iter().map(|period| &period.payments));
 
-    CashBudgetResult {
+    Ok(CashBudgetResult {
         company_id: req.company_id.clone(),
         budget_period: req.budget_period.clone(),
         periods,
@@ -126,9 +134,9 @@ pub fn prepare_cash_budget(req: &CashBudgetRequest) -> CashBudgetResult {
         total_receipts,
         total_payments,
         minimum_cash_balance: req.minimum_cash_balance.clone(),
-        total_financing_cost: peak_financing.times(&hundredths(5)),
-        peak_financing_required: peak_financing,
-    }
+        total_financing_cost: borrowed.times(&hundredths(5)),
+        peak_financing_required: borrowed,
+    })
 }
 
 /// `cash-budget-service /prepare`.
@@ -154,7 +162,7 @@ pub fn prepare_from_json(payload: &Value) -> Result<Value, String> {
         expected_receipts: items("expected_receipts")?,
         expected_payments: items("expected_payments")?,
     };
-    serde_json::to_value(prepare_cash_budget(&request))
+    serde_json::to_value(prepare_cash_budget(&request)?)
         .map_err(|error| format!("could not serialise: {error}"))
 }
 
@@ -185,7 +193,7 @@ mod tests {
 
     #[test]
     fn twelve_months_with_financing() {
-        let r = prepare_cash_budget(&req());
+        let r = prepare_cash_budget(&req()).unwrap();
         assert_eq!(r.periods.len(), 12);
         // month 1: 10000 + 4000 - 10000 = 4000, which is 1000 short of the least allowed
         assert_eq!(r.periods[0].financing, m("1000"));
@@ -198,8 +206,9 @@ mod tests {
         assert_eq!(r.total_receipts, m("12000"));
         assert_eq!(r.total_payments, m("30000"));
         assert_eq!(r.net_cash_flow, m("-18000"));
-        assert_eq!(r.peak_financing_required, m("6000"));
-        assert_eq!(r.total_financing_cost, m("300"));
+        // 1000, 6000 and 6000 in the first three months, all still owed
+        assert_eq!(r.peak_financing_required, m("13000"));
+        assert_eq!(r.total_financing_cost, m("650"));
     }
 
     #[test]
@@ -210,7 +219,7 @@ mod tests {
             timing: "Q4".into(),
         }];
         rq.expected_payments = vec![];
-        let r = prepare_cash_budget(&rq);
+        let r = prepare_cash_budget(&rq).unwrap();
         // Q4 = months 10, 11, 12
         assert_eq!(r.periods[8].receipts, m("0"));
         assert_eq!(r.periods[9].receipts, m("333.34"));
@@ -220,11 +229,19 @@ mod tests {
     }
 
     #[test]
+    fn an_amount_without_a_quarter_is_refused_by_name() {
+        let mut rq = req();
+        rq.expected_payments[0].timing = "March".into();
+        let refused = prepare_cash_budget(&rq).unwrap_err();
+        assert!(refused.contains("expected_payments") && refused.contains("30000.00"));
+    }
+
+    #[test]
     fn no_items_no_financing() {
         let mut rq = req();
         rq.expected_receipts.clear();
         rq.expected_payments.clear();
-        let r = prepare_cash_budget(&rq);
+        let r = prepare_cash_budget(&rq).unwrap();
         assert_eq!(r.peak_financing_required, m("0"));
         assert_eq!(r.periods[0].closing_balance, m("10000"));
     }

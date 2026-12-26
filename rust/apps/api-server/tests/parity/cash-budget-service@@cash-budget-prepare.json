@@ -156,9 +156,9 @@
     "total_payments": 450000.0,
     "net_cash_flow": 120000.0,
     "minimum_cash_balance": 120000.0,
-    "peak_financing_required": 50000.0,
-    "total_financing_cost": 2500.0
+    "peak_financing_required": 130000.0,
+    "total_financing_cost": 6500.0
   },
   "ignore": [],
-  "corrected": "Expected answer follows the rule agreed 2026-12-26: the amount of a quarter is spread evenly over its three months. The Python service counted the whole amount in each."
+  "corrected": "Expected answer follows the rule agreed 2026-12-26: the amount of a quarter is spread evenly over its three months. The Python service counted the whole amount in each. What is borrowed in each month adds up; the service gave the largest single month."
 }

@@ -1,5 +1,11 @@
 # Market model parity fixtures
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+These tests hold the answers of the Python services on fixed requests, and the corrections since then. The pages beside this one say which test holds which rule.
+
 Pinned source: [rust/crates/calculations/market_risk/src/tests.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/market_risk/src/tests.rs). Git blob `53e899be1f8a703464f6765643c73c8f80fed537`.
 
 **Observed at the pin.** Tests cover pricing/Greeks, empty VaR, distress, credit grades/historical PD, fraud and capital outputs.

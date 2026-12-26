@@ -1,12 +1,10 @@
-//! tax-return-preparation-service `/prepare`: 25% flat corporate rate
-//! with permanent adjustments and credits.
+//! tax-return-preparation-service `/prepare`: a flat corporate rate, which the caller sends,
+//! with permanent adjustments and credits. Until 2026-12-26 it was 25% for every country.
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use vimbai_common::money::two_places;
 use vimbai_common::Money;
-
-use crate::hundredths;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct TaxComponent {
@@ -23,6 +21,8 @@ pub struct TaxReturnRequest {
     pub company_id: String,
     pub fiscal_year: i64,
     pub accounting_profit: Money,
+    /// A part of one, such as 0.25.
+    pub tax_rate: Money,
     #[serde(default)]
     pub permanent_differences: Vec<BTreeMap<String, Money>>,
     #[serde(default)]
@@ -60,8 +60,7 @@ pub fn prepare_tax_return(req: &TaxReturnRequest) -> TaxReturnResult {
     let dta = added(&req.temporary_differences, "dtl_assets");
     let dtl = added(&req.temporary_differences, "dtl_liabilities");
 
-    let tax_rate = hundredths(25);
-    let total_tax = taxable_income.times(&tax_rate);
+    let total_tax = taxable_income.times(&req.tax_rate);
     let credits = added(&req.tax_credits, "credit_amount");
     let net_tax = total_tax.minus(&credits).max_zero();
 
@@ -72,7 +71,7 @@ pub fn prepare_tax_return(req: &TaxReturnRequest) -> TaxReturnResult {
             TaxComponent {
                 component_name: "Corporate Income Tax".into(),
                 taxable_amount: taxable_income.clone(),
-                tax_rate,
+                tax_rate: req.tax_rate.clone(),
                 tax_amount: total_tax,
             },
             TaxComponent {
@@ -111,6 +110,7 @@ mod tests {
             company_id: "c1".into(),
             fiscal_year: 2026,
             accounting_profit: m("400000"),
+            tax_rate: m("0.25"),
             permanent_differences: vec![perm],
             temporary_differences: vec![td_a, td_l],
             tax_credits: vec![credit],
@@ -125,6 +125,17 @@ mod tests {
         assert_eq!(r.total_tax_payable, m("67500"));
         assert_eq!(r.effective_tax_rate, m("0.1688"));
         assert_eq!(r.tax_components[1].tax_amount, m("-40000"));
+    }
+
+    #[test]
+    fn a_return_needs_the_rate_and_uses_it() {
+        let mut asked = serde_json::json!({"accounting_profit": "1000.00"});
+        let prepare = crate::tax_return_preparation_from_json;
+        assert!(prepare(&asked).unwrap_err().contains("tax_rate"));
+        asked["tax_rate"] = serde_json::json!("0.2575");
+        assert_eq!(prepare(&asked).unwrap()["total_tax_payable"], "257.50");
+        asked["tax_rate"] = serde_json::json!(25);
+        assert!(prepare(&asked).unwrap_err().contains("part of one"));
     }
 
     #[test]
