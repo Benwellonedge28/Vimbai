@@ -13,7 +13,7 @@ collision each keeps a crate out of that state. This page records facts and open
 | Tracked files | 117,420, of which 115,451 are Markdown |
 | Rust file specifications (`X.rs.md`) | 86,795; 1,198 sit beside a Rust file that exists |
 | Rust files named in a master design's directory tree | 84,882 |
-| Named files with no specification | 2,454, including 615 `mod.rs` |
+| Named files with no specification | about 7,260, including about 1,200 `mod.rs`. An earlier count of 2,454 on this page was too low |
 | Specifications that mark their own tests `NotRun` | all but 96 |
 | Module directories with neither a `mod.rs` nor a sibling specification | 494 |
 | Specified crates with no `Cargo.toml` and no `Cargo.toml.md` | 44, plus `rust/tests/conformance` |
@@ -38,12 +38,27 @@ Settled from the designs' own text:
   `RECONCILED-REQUIREMENTS.md` beside the designs they complete.
 - **`common/contracts`** covers business agreements, not API contracts, so it does not conflict with ADR-003.
 
-## Merged, not yet harmonised
+## Fault in running code
 
-Merging put each part's requirements in one place and lost none of them. It did not prove that the two halves agree. For the
-eighteen parts with a `RECONCILED-REQUIREMENTS.md`, and for the earlier identity design, a person still has to compare the
-requirements, choose one interface where both define one, and record each conflict. The 300 OVL findings in the
-[reconciliation register](MASTER-ARCHITECTURAL-RECONCILIATION.md) are still marked pending.
+`Money::allocate` in `rust/crates/common/src/money.rs` never returns for ordinary amounts such as 200.00 over twelve months. Prepayments,
+exchange settlement, cost apportionment and revenue all call it. It was reproduced on 2026-12-26 and is not fixed. Details and the correct
+method are in [COMMON-DESIGN.md](../../rust/crates/common/COMMON-DESIGN.md), last section.
+
+## The two halves of a design
+
+Eighteen parts have a `RECONCILED-REQUIREMENTS.md` beside their master design. Putting both in one place lost nothing, but did not prove
+that they agree.
+
+| Part | State |
+| --- | --- |
+| [ledger-core](../../rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) | Harmonised 2026-12-26. One layout of 589 Rust files, each with a specification |
+| [common](../../rust/crates/common/COMMON-DESIGN.md) | Harmonised 2026-12-26 for the root crate. 159 requirements aimed at specialists still need a home |
+| The sixteen specialists under `rust/crates/common/` | Not compared yet |
+| `rust/crates/domains/identity`, earlier design | Not compared yet |
+
+In a harmonised design the last section, "How the two halves fit together", settles every difference found and lists what is open. The
+comparison covered layouts, decisions, interfaces and controlling rules. The long traceability registers were matched by script, not read
+line by line. The 300 OVL findings in the [reconciliation register](MASTER-ARCHITECTURAL-RECONCILIATION.md) are still marked pending.
 
 Of the 119 file and directory contracts merged from the design overlay, only 32 describe source that has not changed since. Check
 what the others say about existing behaviour against the code before relying on it.
@@ -52,33 +67,38 @@ what the others say about existing behaviour against the code before relying on 
 
 | Area | Named files with no specification |
 | --- | --- |
-| `rust/crates/application` | 1,261 |
-| `rust/crates/domains/identity` | 322 |
-| `rust/tests` | 287 |
+| `rust/crates/application` | 1,283 |
+| `rust/crates/domains/payroll` | 1,180 |
+| `rust/xtask` | 1,127 |
+| `rust/apps/worker` | 732 |
+| `rust/tests` | 707 |
+| `rust/apps/store-move` | 558 |
+| `rust/crates/domains/identity` | 325 |
+| `rust/crates/platform/access-control` | 266 |
 | `rust/crates/common/internationalisation` | 73 |
-| `rust/crates/kernel/ledger-services` | 56 |
-| `rust/crates/platform/events` | 45 |
-| `rust/crates/domains/budgeting` | 40 |
-| `rust/crates/domains/costing` | 39 |
-| `rust/crates/domains/banking` | 33 |
-| `rust/crates/domains/audit` | 32 |
-| `rust/crates/domains/analytics` | 30 |
-| 26 other crates | 236 |
+| `rust/crates/kernel/ledger-services` | 70 |
+| 43 other areas | 943 |
+
+The first count skipped directory trees that start at a module folder instead of `src/`, which hid 4,880 files. The new figure is still
+approximate, because masters draw their trees in different ways.
 
 These were left as gaps. `AGENTS.md` forbids manufacturing documents to raise a completion percentage.
 
-In the other direction, 2,870 specifications describe a file that no master tree names, chiefly in trade (1,208),
-ledger-services (709) and ledger-core (502). For trade, the part of the tree sampled lists directories without their files.
+In the other direction, about 2,370 specifications describe a file that no master tree names, chiefly in trade (1,208) and
+ledger-services (709). All of ledger-core's are named; the earlier figure of 502 came from the same counting fault. For trade, the part of the tree sampled lists directories without their files.
 
 ## Conventions an implementer needs
 
+- **One page may specify several files.** A page with a "Files" or "File" table covers every file in it, and those files have no page of their
+  own. `AGENTS.md` section 16 allows this when the files form one piece of work. Look in the folder's `mod.rs.md` first.
+- **"Do not create this Rust file"** at the top of a specification means another file does the job. The page links to it.
 - **`module-requirements.rs.md` specifies `requirements.rs`.** The safety gate rejects any file whose name starts with
   `requirements` and does not end in `.rs`, so 45 specifications carry a prefix. Create the Rust file under the name the
   master gives. Do not rename the specification.
 - **`foo.rs` becoming `foo/mod.rs`.** 157 specifications sit beside an existing `foo.rs` and cite the master's
   `foo/mod.rs`. Move the file; never keep both, because Rust rejects the pair.
 - **A `mod.rs` with no specification** declares exactly the files its master lists in that directory and holds no logic. This covers
-  the 615 `mod.rs` files without one. A `mod.rs` that needs logic needs a specification first.
+  the `mod.rs` files without one. A `mod.rs` that needs logic needs a specification first.
 - **`Verified commit` lines are history.** They name the commit an author read, not the current state.
 
 ## Corrected in this pass
@@ -100,6 +120,7 @@ ledger-services (709) and ledger-core (502). For trade, the part of the tree sam
   files, so editing them would invalidate those records.
 - 24 of the 227 hashes in `rust/crates/calculations/DESIGN-MANIFEST.json` no longer match. It is a data file, outside a
   documentation-only change.
+- `regulatory/SHA256SUMS` does not match `IMPLEMENTATION-HANDOFF.md` or `REGULATORY-DESIGN.md`. It did not match before this work either.
 - `infrastructure/compose/compose.yaml` still starts Neo4j, against ADR-007. That is a configuration change.
 - `rust/crates/platform/identity/src/mfa.rs` accepts any six digits as a valid code. The file records this as a preserved
   behaviour. It must be replaced by real verification before anyone relies on it as a second factor.

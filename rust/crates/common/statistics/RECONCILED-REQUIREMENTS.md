@@ -1,4 +1,4 @@
-> **Second half of the design, not a rival to it.** [STATISTICS-DESIGN.md](RECONCILED-REQUIREMENTS.md) governs the scope, file paths and module layout. This file adds the reconciled requirements, interfaces and acceptance cases. Any "authoritative", "replacement" or "candidate" wording below describes an earlier proposal. Paths beginning `common/rust/crates/common/` were moved; see [where each file went](../docs/MOVED-FILES.md).
+> **Second half of the design, not a rival to it.** [STATISTICS-DESIGN.md](STATISTICS-DESIGN.md) governs the scope, file paths and module layout. This file adds the reconciled requirements, interfaces and acceptance cases. Any "authoritative", "replacement" or "candidate" wording below describes an earlier proposal. Paths beginning `common/rust/crates/common/` were moved; see [where each file went](../docs/MOVED-FILES.md).
 
 # Statistics — consolidated authoritative design candidate
 

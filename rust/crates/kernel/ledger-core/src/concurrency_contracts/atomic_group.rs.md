@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/transaction/atomic_group.rs` does this job ([specification](../transaction/atomic_group.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Atomic Group owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

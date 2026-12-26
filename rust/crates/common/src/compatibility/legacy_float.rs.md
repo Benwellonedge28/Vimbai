@@ -1,3 +1,7 @@
+> **Do not create this Rust file.** The owner's decimal-only rule of 2026-12-09 forbids a float adapter. `legacy_decimal_text.rs` does this
+> job from the original text ([specification](legacy_decimal_text.rs.md)). Reason: [COMMON-DESIGN.md](../../COMMON-DESIGN.md), "How the two
+> halves fit together". The rest of this page is kept as history.
+
 <!-- Common legacy float contract; planned design only, no implementation claimed. -->
 
 # Ownership

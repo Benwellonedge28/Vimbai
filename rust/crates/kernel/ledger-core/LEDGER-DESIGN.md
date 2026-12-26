@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### Vimbai Ledger Core — Comprehensive System Design
 
@@ -2560,3 +2560,119 @@ Proposed acceptance IDs ML06, ML07, ML08, ML09 in PROFILE-ACCEPTANCE.md. These c
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. The fifty rules LC-001 to LC-050 and the proposed interface in section 41 are the same in both.
+
+### File layout
+
+The two layouts are now one. This design's trees name 634 Rust files. Forty-six of them would repeat a job another file already does,
+which LC-008 forbids, and one needed file was missing. The result is the 589 Rust files of section 88.44 in the other half.
+
+**Add** `src/posting/commitment_plan.rs` ([specification](src/posting/commitment_plan.rs.md)): what to write and what must still be true when it
+is written. It sits between the validated intent and the receipt.
+
+**Do not create** the files on the left. Every requirement written for one applies to the file on the right, so nothing is lost. All paths
+are under `src/`.
+
+| Do not create | Its requirements belong to |
+| --- | --- |
+| `balance_integrity/conservation.rs` | `monetary/conservation.rs` |
+| `compatibility/historical_formats.rs` | `canonicalisation/historical_formats.rs` |
+| `compatibility/legacy_hash_chain.rs` | `integrity/hash_chains/legacy.rs` |
+| `compatibility/version_negotiation.rs` | `interoperability/version_negotiation.rs` |
+| `concurrency_contracts/atomic_group.rs` | `transaction/atomic_group.rs` |
+| `foundation/limits.rs` | `resource_management/budget.rs` |
+| `interoperability/history_segment.rs` | `distributed_contracts/replication/segment_contract.rs` |
+| `interoperability/migration_equivalence.rs` | `compatibility/verification.rs` |
+| `invariants/conservation/monetary.rs` | `monetary/conservation.rs` |
+| `invariants/double_entry/exact_totals.rs` | `monetary/exact_totals.rs` |
+| `invariants/history/continuity.rs` | `integrity/history/continuity.rs` |
+| `invariants/history/correction_linkage.rs` | `corrections/original_binding.rs` |
+| `journal/entry.rs` | `model/entry.rs` |
+| `journal/line.rs` | `model/line.rs` |
+| `monetary/rounding/conservation.rs` | `monetary/conservation.rs` |
+| `offline_contracts/duplicate_equivalence.rs` | `transaction/idempotency/duplicate_equivalence.rs` |
+| `offline_contracts/history_segment.rs` | `distributed_contracts/replication/segment_contract.rs` |
+| `offline_contracts/local_ledger_identity.rs` | `distributed_contracts/ledger_identity.rs` |
+| `offline_contracts/replica_identity.rs` | `distributed_contracts/replica_reference.rs` |
+| `performance/incremental_totals.rs` | `monetary/exact_totals.rs` |
+| `performance/streaming_validation.rs` | `performance/incremental_validation.rs` |
+| `persistence_contracts/commit_receipt.rs` | `transaction/receipt.rs` |
+| `posting/batch/dependencies.rs` | `transaction/dependencies.rs` |
+| `posting/batch/effect_set.rs` | `posting/effect_set.rs` |
+| `posting/context.rs` | `validation/context.rs` |
+| `posting/receipt_contract.rs` | `transaction/receipt.rs` |
+| `posting/verification/receipt_binding.rs` | `transaction/verification/outcome.rs` |
+| `reconciliation_contracts/control_total.rs` | `balance_integrity/control_totals.rs` |
+| `recovery_contracts/checkpoint_verification.rs` | `integrity/checkpoints/verification.rs` |
+| `recovery_contracts/migration_verification.rs` | `compatibility/verification.rs` |
+| `transaction/effect.rs` | `posting/effect.rs` |
+| `transaction/intent.rs` | `posting/intent.rs` |
+| `validation/financial/double_entry.rs` | `invariants/double_entry/balance.rs` |
+| `verification/balance_verifier.rs` | `balance_integrity/verification.rs` |
+| `verification/chain_verifier.rs` | `integrity/hash_chains/verification.rs` |
+| `verification/checkpoint_verifier.rs` | `integrity/checkpoints/verification.rs` |
+| `verification/invariant_verifier.rs` | `invariants/composition.rs` |
+| `verification/journal_verifier.rs` | `journal/verification.rs` |
+| `verification/migration_verifier.rs` | `compatibility/verification.rs` |
+| `verification/proof_verifier.rs` | `integrity/proofs/verification.rs` |
+| `verification/recovery_verifier.rs` | `recovery_contracts/activation_verification.rs` |
+| `verification/reversal_verifier.rs` | `corrections/reversal/verification.rs` |
+| `verification/scope_verifier.rs` | `invariants/scope/cross_scope.rs` |
+| `verification/snapshot_verifier.rs` | `persistence_contracts/snapshot_contract.rs` |
+| `verification/temporal_verifier.rs` | `temporal/verification.rs` |
+| `verification/transaction_verifier.rs` | `transaction/verification/transaction.rs` |
+
+Supporting documents and data sit in `docs/specifications`, `docs/assurance`, `docs/conformance` and `test_vectors`.
+`src/double_entry.rs`, `src/hash_chain.rs`, `src/reversal.rs` and `src/analytics.rs` exist today. They stay as thin callers of the new
+modules until every user has moved.
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Partial reversals | Section 20.1 allows them under an accounting policy. The other half treats them as unsupported until a policy and a storage change are approved. **The stricter rule holds**: `partial_reversal.rs` returns "unsupported". One entry has at most one reversal (ADR-002) |
+| Decimal places | `Money` has no fixed scale inside the kernel. The journal and client contract stays at six places. A posting with a nonzero digit beyond that is refused, never rounded. The old ten-place comparison is for reading history only |
+| Specialist packages | Section 44 waited for approval. [ADR-019](../../../../docs/decisions/ADR-019-specialist-common-crates.md) gives it: this crate may use `crates/common` and the specialist crates |
+| Budgets | Every check takes the caller's work budget, including reversal checks, whose section 41 signature lacks one. Running out is never a pass (LC-020) |
+| Receipts | Only a saved transaction gives a receipt. A validated intent and a commitment plan are not receipts, and none of the three types can be used as another |
+| What a verified chain means | The entries supplied are linked and unchanged. Whether any are missing needs a trusted checkpoint |
+| Build order | The phases in section 46 are themes. For the order of files use section 88.58 of the other half: each of its waves needs only earlier waves. The two differ in 35 places, for example `validation` needs `period_constraints`, and the waves are right |
+| SHA-256 | Use Common's. Common chooses the reviewed implementation behind it (OVL-088) |
+| `src/analytics.rs` | Reports do not belong in the kernel. No Rust crate calls it today. Move each function to its owner once users of the compiled library are checked; until then leave it alone |
+| Error names | Provisional until the crate's public interface is approved |
+
+### What today's code does, checked against the design
+
+- New postings are checked by `validate_exact_lines`. The float version, `validate_lines`, is called only by tests.
+- Accounting already refuses a seventh nonzero decimal place before posting.
+- `check_exact_reversal` matches account, debit and credit line by line. The database confirms the Book. It does not compare currency,
+  dimensions or the original's identity, which the new `corrections/reversal` files must.
+- An entry's hash covers its id, date, description, reference, source, status, lines and the entry it reverses. It does not cover the Book,
+  currency, dimensions or recording time.
+- `legacy_payload` reads a damaged old amount as zero. The replacement must report damage.
+- `Money::allocate`, in Common, can loop for ever. See the same section of [COMMON-DESIGN.md](../../common/COMMON-DESIGN.md).
+
+### Specifications
+
+Every Rust file above has a specification. Sixty-six had none. Seven pages now cover them, six of which cover a whole module, as
+`AGENTS.md` section 16 allows: [canonicalisation](src/canonicalisation/mod.rs.md), [integrity](src/integrity/mod.rs.md),
+[merkle](src/integrity/merkle/mod.rs.md), [checkpoints](src/integrity/checkpoints/mod.rs.md), [proofs](src/integrity/proofs/mod.rs.md),
+[privacy_proofs](src/integrity/privacy_proofs/mod.rs.md) and [commitment_plan.rs](src/posting/commitment_plan.rs.md).
+
+### Still open
+
+1. **Format 1 of the commitment bytes** is proposed in [canonicalisation](src/canonicalisation/mod.rs.md) and needs approval before any
+   writer uses it. The legacy format carries on until then.
+2. **Merkle and privacy proofs** wait for an approved profile and provider. Nothing else depends on them.
+3. **Partial reversals and more than six decimal places** each need their own approved change.
+4. The 300 OVL findings still need closing with evidence from code.
+
+None of these stops the first three waves (W00 to W02), apart from the privacy proof file in W02, or the legacy half of `integrity`. No test named in any
+of these pages has been run.

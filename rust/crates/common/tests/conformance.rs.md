@@ -1,0 +1,54 @@
+# tests/conformance.rs and its case files
+
+Design only. None of these Rust files exists. They are specified together because the case files have one job and one shape. From
+FC-422 to FC-439 in [RECONCILED-REQUIREMENTS.md](../RECONCILED-REQUIREMENTS.md), under the rules in
+[PORTABLE-CONFORMANCE.md](../docs/conformance/PORTABLE-CONFORMANCE.md).
+
+## Files
+
+`tests/conformance.rs` is the one test program. It names each case file by path, so Cargo does not build them separately, and fails
+if a required group is missing, listed twice or empty. `tests/secret.rs` already exists and stays its own program.
+
+| Case file | Must show |
+| --- | --- |
+| `tests/allocation/cases.rs` | Parts add back to the total, for positive and negative totals; ties break by recipient id |
+| `tests/arithmetic/cases.rs` | 0.1 + 0.2 is exactly 0.3; division by zero is an error |
+| `tests/compatibility/cases.rs` | Old bytes are unchanged; an unknown version is refused |
+| `tests/concurrency/cases.rs` | Sums split between threads equal the sum in order; a failed update shows nothing partial |
+| `tests/conformance/cases.rs` | A missing or repeated case id fails the run |
+| `tests/cryptography/cases.rs` | Published SHA-256 results match; a stream that stops early gives no digest |
+| `tests/determinism/cases.rs` | Fixed input and version give the same bytes on every target |
+| `tests/encoding/cases.rs` | Repeated fields are refused; null, absent and zero differ |
+| `tests/identifiers/cases.rs` | The same local id in two namespaces stays different |
+| `tests/monetary/cases.rs` | USD plus EUR is refused; 0.0000001 survives |
+| `tests/precision/cases.rs` | 1/3 stays a fraction or carries bounds; nothing rounds silently |
+| `tests/properties/cases.rs` | Exact addition is associative; allocation conserves. No such claim for rounded values |
+| `tests/resource_limits/cases.rs` | A huge exponent under a small budget is refused before expansion |
+| `tests/temporal/cases.rs` | Adjoining intervals never count a day twice; an ambiguous local time is refused |
+
+## Allocation cases that must be here first
+
+`Money::allocate` in `src/money.rs` fails these today. Amounts are in the smallest unit:
+
+| Total | Weights | Today | Required |
+| --- | --- | --- | --- |
+| 2 | 1, 1, 1 | never returns | 1, 1, 0 |
+| 5 | 1, 1, 1 | never returns | 2, 2, 1 |
+| -1 | 1, 1, 1 | never returns | -1, 0, 0 |
+| 20000 | twelve equal | never returns | adds to 20000 |
+| 3 | 0, 0 | 3, 3 | 2, 1 under a stated even policy, otherwise an error |
+
+Run them under a time limit. The correct method is in
+[SIGNED-ALLOCATION-REGRESSION-SPECIFICATION.md](../docs/assurance/SIGNED-ALLOCATION-REGRESSION-SPECIFICATION.md).
+
+## Rules
+
+- Expected results come from published values or an independent calculation. The code under test never writes its own.
+- Data lives in `test_vectors/<group>/vectors.json` and is listed with a digest in `test_vectors/manifest.json`. Numbers are strings.
+- A case is Pass, Fail, Unsupported or NotRun. Only Pass counts, and an unsupported required case blocks release.
+- No network, clock, locale or random seed that is not fixed in the case.
+- `benches/numerical.rs` times precision and size scaling and checks each answer before timing it (FC-409).
+- `examples/exact_money.rs` adds 0.1 and 0.2 of one currency and shows that adding another currency is refused (FC-411).
+
+Tests that combine Common with specialist crates do not belong here, because `crates/common` may not depend on them. Each specialist
+keeps its own tests, and combined ones go in [rust/tests/conformance](../../../tests/conformance/CONFORMANCE-DESIGN.md).

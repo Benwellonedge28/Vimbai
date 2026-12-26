@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/interoperability/version_negotiation.rs` does this job ([specification](../interoperability/version_negotiation.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Ledger Core version negotiation; planned design only, no implementation claimed. -->
 
 # Ownership

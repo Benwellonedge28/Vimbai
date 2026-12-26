@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/distributed_contracts/replica_reference.rs` does this job ([specification](../distributed_contracts/replica_reference.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 # Ownership
 
 This file owns the Ledger Core `offline_contracts/replica_identity` contract for offline reconciliation adapter. Its implementation or test destination, `rust/crates/kernel/ledger-core/src/offline_contracts/replica_identity.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

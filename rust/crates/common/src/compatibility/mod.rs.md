@@ -17,7 +17,7 @@ This file does not own postings, business formulas, regulatory policy, access co
 
 Expose versioned adapters to Common semantics, not a shadow implementation of finance or temporal rules. Validate applicable `EncodingRevision, Presence, InputKind, ExactnessContext` against caller-declared units and policy before producing a value. Keep exact, approximate and compatibility outcomes distinct. Do not replace a safe compatibility entry point without parity.
 
-Reconciliation rule: Compatibility facade reports recognized versions and unresolved migrations separately. Explicit child contracts: `deprecated_exports.rs`, `legacy_decimal.rs`, `legacy_float.rs`, `legacy_identifier.rs`, `legacy_payload.rs`, `legacy_rounding.rs`, `legacy_timestamp.rs`.
+Reconciliation rule: Compatibility facade reports recognized versions and unresolved migrations separately. Explicit child contracts: `deprecated_exports.rs`, `legacy_decimal.rs`, `legacy_decimal_text.rs` (in place of `legacy_float.rs`), `legacy_identifier.rs`, `legacy_payload.rs`, `legacy_rounding.rs`, `legacy_timestamp.rs`.
 
 # Integration
 

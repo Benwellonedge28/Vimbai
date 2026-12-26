@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/model/line.rs` does this job ([specification](../model/line.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Ledger Core line; planned design only, no implementation claimed. -->
 
 # Ownership

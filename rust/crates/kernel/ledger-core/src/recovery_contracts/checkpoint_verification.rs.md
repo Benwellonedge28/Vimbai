@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/integrity/checkpoints/verification.rs` does this job ([specification](../integrity/checkpoints/mod.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Checkpoint Verification owner evidence; planned design only, no implementation claimed. -->
 
 # Ownership

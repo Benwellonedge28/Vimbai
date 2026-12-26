@@ -15,7 +15,7 @@ This file does not own postings, business formulas, regulatory policy, access co
 
 Expose explicitly approximate tools and prevent accidental substitution for exact storage or journal quantities. Validate applicable `ExactDecimal, NumericContext, ResultClass, RoundingMode` against caller-declared units and policy before producing a value. Keep exact, approximate and compatibility outcomes distinct. Do not replace a safe compatibility entry point without parity.
 
-Reconciliation rule: Approximate result metadata is explicit and cannot be mistaken for exact input. Explicit child contracts: `error_bounds.rs`, `finite.rs`, `tolerance.rs`.
+Reconciliation rule: Approximate result metadata is explicit and cannot be mistaken for exact input. Explicit child contracts: `error_bounds.rs`, `finite.rs`, `tolerance.rs`, and, in one page, [`solvers.rs`, `transcendental.rs` and `interpolation.rs`](solvers.rs.md).
 
 # Integration
 

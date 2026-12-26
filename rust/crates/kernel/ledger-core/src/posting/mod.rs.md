@@ -14,7 +14,7 @@ Expose pure posting input, predicates, effects and results; no direct database c
 
 Validated does not mean committed; adapter owns durability and compare-and-set execution.
 
-**File-specific invariant:** Compose abstract effect-set/intent and independently supplied record/receipt references, not executing any commits or external effects. Direct owner-local child contracts: `batch/mod.rs.md`, `constraints.rs.md`, `context.rs.md`, `effect.rs.md`, `effect_set.rs.md`, `intent.rs.md`, `postconditions.rs.md`, `preconditions.rs.md`, `provenance.rs.md`, `receipt_contract.rs.md`, `rejection.rs.md`, `request.rs.md`, `validated_intent.rs.md`, `verification/mod.rs.md`.
+**File-specific invariant:** Compose abstract effect-set/intent and independently supplied record/receipt references, not executing any commits or external effects. Direct owner-local child contracts: `batch/mod.rs.md`, `commitment_plan.rs.md`, `constraints.rs.md`, `context.rs.md`, `effect.rs.md`, `effect_set.rs.md`, `intent.rs.md`, `postconditions.rs.md`, `preconditions.rs.md`, `provenance.rs.md`, `receipt_contract.rs.md`, `rejection.rs.md`, `request.rs.md`, `validated_intent.rs.md`, `verification/mod.rs.md`.
 
 # Integration
 

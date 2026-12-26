@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/persistence_contracts/snapshot_contract.rs` does this job ([specification](../persistence_contracts/snapshot_contract.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Ledger Core snapshot verifier; planned design only, no implementation claimed. -->
 
 # Ownership

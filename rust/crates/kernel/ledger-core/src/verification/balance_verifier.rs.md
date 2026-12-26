@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/balance_integrity/verification.rs` does this job ([specification](../balance_integrity/verification.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Ledger Core balance verifier; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,4 +1,4 @@
-**Status:** design specification. It is not evidence that anything described here is implemented.
+**Status:** design specification. It is not evidence that anything described here is implemented. **Start with "How the two halves fit together", the last section.**
 
 ### Vimbai Common — Master Architecture and Design
 
@@ -1793,3 +1793,93 @@ Actual consumer graph, workspace manifest and nested instructions remain unverif
 ## Reconciled requirements
 
 This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.
+
+
+---
+
+## How the two halves fit together
+
+Compared on 2026-12-26. This section settles where this design and [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md) differ. Read it
+first: where it speaks, it governs both. They agree on one `Money`, exact arithmetic, strict parsing, conserved allocation, ownership of
+each responsibility and the six-place journal contract.
+
+### Where files go
+
+**The sixteen specialists are separate crates.** The other half places them inside this crate, at `src/currency/` and so on, because packaging
+was not approved. [ADR-019](../../../docs/decisions/ADR-019-specialist-common-crates.md) approved it. So:
+
+| The other half says | Use |
+| --- | --- |
+| `src/<specialist>/<path>` | `<specialist>/src/<path>` |
+| `src/<specialist>/mod.rs` | `<specialist>/src/lib.rs` |
+| `tests/<specialist>/contracts.rs` | `<specialist>/tests/contracts.rs` |
+| `test_vectors/<specialist>/vectors.json` | `<specialist>/test_vectors/vectors.json` |
+| `specifications/<specialist>/<NAME>.md` | `<specialist>/docs/specifications/<NAME>.md` |
+| `tests/specialists.rs`, `tests/cross_component.rs` | [rust/tests/conformance](../../tests/conformance/CONFORMANCE-DESIGN.md), because this crate may not depend on specialists |
+| `specifications/<NAME>.md`, `conformance/<NAME>.md` | `docs/specifications/<NAME>.md`, `docs/conformance/<NAME>.md` |
+
+Each specialist's own master design decides its file names. Of the 244 specialist file contracts in the other half, 85 land on a file that
+exists in the specialist's design. **The other 159 have no agreed home yet.** They are requirements, not files to create, and each is to be
+placed when that specialist is harmonised. Sections 3.1 and 32.1, the packaging sentence in section 53 of the other half, and Batch 15's
+"root-internal" placement are settled by ADR-019.
+
+**Changes to the tree in section 4:**
+
+| File | Change |
+| --- | --- |
+| `src/numeric/approximation/solvers.rs`, `transcendental.rs`, `interpolation.rs` | Added. [One page](src/numeric/approximation/solvers.rs.md) covers all three |
+| `src/compatibility/legacy_decimal_text.rs` | Added ([specification](src/compatibility/legacy_decimal_text.rs.md)) |
+| `src/compatibility/legacy_float.rs` | Do not create. `legacy_decimal_text.rs` takes over its job |
+| `tests/conformance.rs` and fourteen case files | Added. [One page](tests/conformance.rs.md) covers them |
+| `benches/numerical.rs`, `examples/exact_money.rs` | Added, covered by the same page |
+
+Error types live in `src/errors/`, not `foundation/errors`.
+
+**Not approved, kept as proposals:** fifteen files for derivatives, matrices and optimisation, listed in
+[NUMERICAL-EXTENSION-ADMISSION-DECISIONS.md](docs/assurance/NUMERICAL-EXTENSION-ADMISSION-DECISIONS.md). Do not create them without approval.
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| Floating point | The owner's rule of 2026-12-09 holds: no `f32` or `f64` in new code, storage, decoding or approximation. Where this design allows legacy float adapters, and where the other half still lists `f64` in the interfaces of FC-019, FC-105, FC-109 and FC-110, those take original text or exact numbers instead |
+| Existing float functions | They stay until each user has moved, and get no new users |
+| Old hashes made from floats | They must keep verifying. Rebuild the same digits with exact integers; [ledger-core](../kernel/ledger-core/src/canonicalisation/mod.rs.md) says how |
+| Approximate mathematics | Decimal, with proven bounds. Only `numeric/approximation` implements it; specialists call it |
+| Currency on an amount | `currency_amount.rs` holds `Money` and an opaque currency id. It does not look the currency up, because this crate may not depend on Currency |
+| Consumer lists in the CO and DA tables | They show who uses a meaning. They are not permission to import. The dependencies are those in section 32, which has no cycles |
+| Budgets | `src/validation/resource_budget.rs` is the only budget type |
+| Calendar dates | A valid date and simple date arithmetic are here. Holidays, business days and day counts are in Calendar |
+| SHA-256 | One implementation, chosen and reviewed here, and used by Ledger Core |
+
+### Fault in today's code that blocks this work
+
+`Money::allocate` in `src/money.rs` rounds each share to the nearest unit and assumes the shares never add up to more than the total. When they
+do, its loop adds units for ever. **Splitting 200.00 over twelve months never returns.** Neither does 100.00 over six. This was run, not only
+read, on 2026-12-26. With every weight zero, 3 units over two people gives 3 and 3.
+
+Four places call it: prepayment schedules (`domains/accounting/src/accruals.rs`), exchange settlement
+(`domains/accounting/src/fx_settlement.rs`), cost apportionment (`domains/costing/src/basis_apportionment.rs`) and revenue
+(`calculations/ifrs/src/revenue.rs`). The correct method, which rounds shares down first, is in
+[SIGNED-ALLOCATION-REGRESSION-SPECIFICATION.md](docs/assurance/SIGNED-ALLOCATION-REGRESSION-SPECIFICATION.md). It is a code change, so it was not made here.
+
+### Build order
+
+1. Fix `Money::allocate`, with the cases in [tests/conformance.rs.md](tests/conformance.rs.md).
+2. `errors`, `foundation`, `validation/resource_budget.rs`.
+3. `numeric` except `approximation`, then `monetary`.
+4. `primitives`, `temporal`, `encoding`, `cryptography`, `accumulation`.
+5. `numeric/approximation`, then `compatibility`.
+6. Move users, one existing file at a time.
+
+This replaces the order of phases 5 to 11 in section 49, which put Money before the errors and budgets it needs. The specialists follow in the
+order of section 32.
+
+### Still open
+
+- The 159 specialist contracts without a home, and the harmonising of each specialist.
+- The random source and library for new identifiers. Section 8.3 sets the rule but no library is approved.
+- More than six decimal places at the journal boundary, which needs its own approved change.
+- The seventeen OVL findings in section 48, which need evidence from code.
+
+No test named here has been run, apart from the allocation cases above.

@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/transaction/receipt.rs` does this job ([specification](../transaction/receipt.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 # Ownership
 
 This file owns the Ledger Core `persistence_contracts/commit_receipt` contract for history, recovery and receipt verifier. Its source destination, `rust/crates/kernel/ledger-core/src/persistence_contracts/commit_receipt.rs`, is planned in the [pinned crate design](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/kernel/ledger-core/LEDGER-DESIGN.md) and is not implemented at this commit.

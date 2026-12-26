@@ -1,3 +1,6 @@
+> **Do not create this Rust file.** `src/transaction/verification/transaction.rs` does this job ([specification](../transaction/verification/transaction.rs.md)). Every requirement below applies there. Reason:
+> [LEDGER-DESIGN.md](../../LEDGER-DESIGN.md), "How the two halves fit together".
+
 <!-- Ledger Core transaction verifier; planned design only, no implementation claimed. -->
 
 # Ownership
