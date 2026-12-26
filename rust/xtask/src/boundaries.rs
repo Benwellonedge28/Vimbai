@@ -26,6 +26,8 @@ use std::path::{Path, PathBuf};
 pub enum Family {
     /// Shared vocabulary: money, identifiers, hashing, dates. The bottom of the graph.
     Common,
+    /// Shared vocabulary for one subject, one level below `crates/common`: currency, calendar, jurisdiction. ADR-019.
+    Specialist,
     /// The ledger kernel. Owns posting integrity and nothing else.
     Kernel,
     /// Arithmetic with no state and no store: amounts in, amounts out.
@@ -53,6 +55,7 @@ impl Family {
     pub fn label(self) -> &'static str {
         match self {
             Family::Common => "common",
+            Family::Specialist => "specialist",
             Family::Kernel => "kernel",
             Family::Calculations => "calculations",
             Family::Platform => "platform",
@@ -101,7 +104,7 @@ pub struct Rule {
     pub statement: &'static str,
 }
 
-const RULES: [Rule; 9] = [
+const RULES: [Rule; 10] = [
     Rule {
         id: "R1",
         from: Family::Common,
@@ -109,48 +112,64 @@ const RULES: [Rule; 9] = [
         statement: "common depends on no other workspace crate; it is the vocabulary everything else shares.",
     },
     Rule {
+        id: "R10",
+        from: Family::Specialist,
+        allowed: &[Family::Common, Family::Specialist],
+        statement: "a specialist crate may depend on common and other specialist crates only; it is vocabulary for one \
+                    subject, so everything that may use common may use it.",
+    },
+    Rule {
         id: "R2",
         from: Family::Kernel,
-        allowed: &[Family::Common, Family::Kernel],
-        statement: "kernel may depend on common and other kernel crates only, so the ledger authority cannot borrow a \
-                    business rule.",
+        allowed: &[Family::Common, Family::Specialist, Family::Kernel],
+        statement: "kernel may depend on common, specialist and other kernel crates only, so the ledger authority \
+                    cannot borrow a business rule.",
     },
     Rule {
         id: "R3",
         from: Family::Calculations,
-        allowed: &[Family::Common, Family::Kernel, Family::Calculations],
-        statement: "calculations may depend on common, kernel and other calculations; never on a domain, a platform \
-                    crate, an adapter or an app.",
+        allowed: &[
+            Family::Common,
+            Family::Specialist,
+            Family::Kernel,
+            Family::Calculations,
+        ],
+        statement: "calculations may depend on common, specialist, kernel and other calculations; never on a domain, \
+                    a platform crate, an adapter or an app.",
     },
     Rule {
         id: "R4",
         from: Family::Platform,
         allowed: &[
             Family::Common,
+            Family::Specialist,
             Family::Kernel,
             Family::Platform,
             Family::Adapters,
         ],
-        statement: "platform may depend on common, kernel, other platform crates and the adapters, never on a domain.",
+        statement: "platform may depend on common, specialist, kernel, other platform crates and the adapters, never \
+                    on a domain.",
     },
     Rule {
         id: "R5",
         from: Family::Domain,
         allowed: &[
             Family::Common,
+            Family::Specialist,
             Family::Kernel,
             Family::Calculations,
             Family::Platform,
             Family::Adapters,
         ],
-        statement: "a domain may depend on common, kernel, calculations, platform and the adapters, but not on another \
-                    domain: two domains talk through a published surface, not by importing each other.",
+        statement: "a domain may depend on common, specialist, kernel, calculations, platform and the adapters, but \
+                    not on another domain: two domains talk through a published surface, not by importing each other.",
     },
     Rule {
         id: "R6",
         from: Family::Adapters,
         allowed: &[
             Family::Common,
+            Family::Specialist,
             Family::Kernel,
             Family::Platform,
             Family::Calculations,
@@ -165,6 +184,7 @@ const RULES: [Rule; 9] = [
         from: Family::Application,
         allowed: &[
             Family::Common,
+            Family::Specialist,
             Family::Kernel,
             Family::Calculations,
             Family::Platform,
@@ -179,6 +199,7 @@ const RULES: [Rule; 9] = [
         from: Family::Suite,
         allowed: &[
             Family::Common,
+            Family::Specialist,
             Family::Kernel,
             Family::Calculations,
             Family::Platform,
@@ -250,7 +271,7 @@ fn repository_of(path: &Path) -> PathBuf {
 }
 
 /// Map a path below `rust/` such as `crates/domains/costing` to its family.
-fn family_from_parts(relative: &str) -> Option<Family> {
+pub fn family_from_parts(relative: &str) -> Option<Family> {
     let trimmed = relative.trim_start_matches("rust/");
     if trimmed == "xtask" {
         return Some(Family::Tooling);
@@ -268,8 +289,10 @@ fn family_from_parts(relative: &str) -> Option<Family> {
         return Some(Family::Application);
     }
     let rest = trimmed.strip_prefix("crates/")?;
-    let (group, _) = rest.split_once('/')?;
+    let (group, member) = rest.split_once('/')?;
     match group {
+        // one level only: a specialist crate is a neighbour of the others, not a home for further crates
+        "common" if !member.contains('/') => Some(Family::Specialist),
         "kernel" => Some(Family::Kernel),
         "calculations" => Some(Family::Calculations),
         "platform" => Some(Family::Platform),
@@ -621,6 +644,7 @@ pub fn summary(crates: &[Crate]) -> String {
     let mut parts = Vec::new();
     for family in [
         Family::Common,
+        Family::Specialist,
         Family::Kernel,
         Family::Calculations,
         Family::Platform,

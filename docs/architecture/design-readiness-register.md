@@ -25,8 +25,9 @@ evidence that the behaviour inside is complete.
 
 ## Decisions for the owner
 
-**One blocks work.** [ADR-019](../decisions/ADR-019-specialist-common-crates.md) proposes where the sixteen specialist common
-crates and `runtime` live. Until it is accepted and the boundary gate is changed, none of the seventeen can be created.
+**None is waiting.** [ADR-019](../decisions/ADR-019-specialist-common-crates.md) was accepted on 2026-12-26 and the boundary gate
+enforces it. The sixteen specialist common crates keep their folders under `rust/crates/common/`, and `runtime` now lives in
+`rust/crates/platform/runtime`. All seventeen may be created.
 
 Settled from the designs' own text:
 

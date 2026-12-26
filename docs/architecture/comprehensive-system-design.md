@@ -580,7 +580,7 @@ No omitted directory is implicitly authorised for deletion.
 
 ## 10. Dependency architecture
 
-The existing dependency rules R1–R9 shall remain authoritative.
+The existing dependency rules R1–R10 shall remain authoritative.
 
 |Family|Permitted internal dependency direction|
 |---|---|
@@ -12872,7 +12872,7 @@ The module discovers manifests recursively, classifies packages by directory, bu
 
 **DB154-01 — Resolved inventory.** Consume the canonical repository snapshot and workspace membership contract (RI144, WS153). Represent package identity by resolved Cargo package identity, manifest path and source, not display name. Retain edge alias, dependency kind, target predicate, optionality, features and source span. Resolve inherited dependencies and path targets against Cargo semantics; distinguish unavailable metadata from an empty graph. No implicit network access. Output a deterministic graph or explicit incomplete/invalid result. Preserve declared and effective graphs separately; do not erase self edges or overlapping edge kinds.
 
-**DB154-02 — Policy evaluation.** Keep R1–R9 and ADR authority; evaluate each resolved edge with stable rule ID and evidence. Unknown families or targets block qualification. Evaluate build dependencies as executable supply-chain edges; dev edges retain separate policy and cannot justify production coupling. Reconcile Apps outgoing policy, Suite-to-App and Suite-to-Suite conflicts with ADR and documentation owners before freezing; do not silently change existing policy. Detect cycles with iterative strongly connected components and report deterministic witness paths; distinguish declared conditional cycles from feasible resolved cycles. Family permissions are necessary but not sufficient: store purity and posting authority remain separate checks. No fixed graph size/depth ceilings; configurable resource exhaustion returns incomplete.
+**DB154-02 — Policy evaluation.** Keep R1–R10 and ADR authority; evaluate each resolved edge with stable rule ID and evidence. Unknown families or targets block qualification. Evaluate build dependencies as executable supply-chain edges; dev edges retain separate policy and cannot justify production coupling. Reconcile Apps outgoing policy, Suite-to-App and Suite-to-Suite conflicts with ADR and documentation owners before freezing; do not silently change existing policy. Detect cycles with iterative strongly connected components and report deterministic witness paths; distinguish declared conditional cycles from feasible resolved cycles. Family permissions are necessary but not sufficient: store purity and posting authority remain separate checks. No fixed graph size/depth ceilings; configurable resource exhaustion returns incomplete.
 
 **DB154-03 — Exception authority.** Preserve ADR-009 only for the exact ledger-services to store edge and read/reconciliation purpose. Bind exception to rule, resolved identities, permitted operations, ADR revision, accountable owner and review condition. Reject stale, ambiguous, broadened or unmatched exceptions; no automatic renewal. Verify call sites and mutation boundaries independently. Ledger-core remains sole posting authority; exact Money, immutable postings and reversals remain mandatory. A family-wide kernel exemption cannot prove this property.
 

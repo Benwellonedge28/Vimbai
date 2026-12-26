@@ -52,7 +52,7 @@ pull request.
 | 016 | A rule's step reaches the engine, and a Book opens with the clock's work already done |
 | 017 | A measure is a row in the Book, built from six sources and checked against the Book's own chart |
 | 018 | An account is found by its purpose, not by its name |
-| 019 | *Proposed, not yet binding:* where the specialist common crates and the runtime crate live |
+| 019 | Where the specialist common crates and the runtime crate live |
 
 ## Architecture
 

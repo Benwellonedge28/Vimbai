@@ -164,6 +164,84 @@ fn the_gate_catches_a_calculation_importing_a_domain() {
 }
 
 #[test]
+fn a_specialist_crate_is_classified_by_where_it_lives() {
+    // No specialist crate exists yet, so the scan cannot prove this family; the path mapping is asked directly.
+    for (path, family) in [
+        ("rust/crates/common", Some(Family::Common)),
+        ("rust/crates/common/currency", Some(Family::Specialist)),
+        ("rust/crates/common/currency/minor", None),
+        ("rust/crates/platform/runtime", Some(Family::Platform)),
+        ("rust/crates/runtime", None),
+    ] {
+        assert_eq!(boundaries::family_from_parts(path), family, "{path}");
+    }
+}
+
+#[test]
+fn the_gate_holds_specialist_crates_to_vocabulary() {
+    let item = |name: &str, path: &str, dependencies: &[&str]| boundaries::Crate {
+        name: name.to_string(),
+        path: path.to_string(),
+        family: boundaries::family_from_parts(path),
+        dependencies: dependencies.iter().map(ToString::to_string).collect(),
+        dev_dependencies: BTreeSet::new(),
+    };
+    let common = item("vimbai_common", "rust/crates/common", &[]);
+    let currency = item(
+        "currency",
+        "rust/crates/common/currency",
+        &["vimbai_common"],
+    );
+
+    // What ADR-019 allows: a specialist using common and another specialist, and the kernel using a specialist.
+    let allowed = boundaries::violations_of(&[
+        common.clone(),
+        currency.clone(),
+        item(
+            "valuation",
+            "rust/crates/common/valuation",
+            &["vimbai_common", "currency"],
+        ),
+        item("ledger", "rust/crates/kernel/ledger", &["currency"]),
+    ]);
+    assert!(allowed.is_empty(), "{allowed:?}");
+
+    // What it refuses: a specialist reaching any layer above the vocabulary.
+    for path in [
+        "rust/crates/kernel/target",
+        "rust/crates/calculations/target",
+        "rust/crates/platform/target",
+        "rust/crates/adapters/target",
+        "rust/crates/domains/target",
+        "rust/crates/application/target",
+        "rust/apps/target",
+    ] {
+        let found = boundaries::violations_of(&[
+            item("currency", "rust/crates/common/currency", &["target"]),
+            item("target", path, &[]),
+        ]);
+        assert_eq!(
+            found.len(),
+            1,
+            "a specialist importing {path} must be refused"
+        );
+        assert_eq!(found[0].rule, "R10");
+    }
+
+    // And common itself still depends on nothing, a specialist included.
+    let found = boundaries::violations_of(&[
+        item("vimbai_common", "rust/crates/common", &["currency"]),
+        currency,
+    ]);
+    assert_eq!(
+        found.len(),
+        1,
+        "common importing a specialist must be refused"
+    );
+    assert_eq!(found[0].rule, "R1");
+}
+
+#[test]
 fn every_tolerated_dependency_is_still_there() {
     let crates = boundaries::graph(&root());
     let stale = boundaries::stale_exceptions(&crates);
@@ -195,7 +273,7 @@ fn the_documentation_names_every_rule_the_code_enforces() {
     });
     for rule in boundaries::rules() {
         assert!(
-            text.contains(rule.id),
+            text.contains(&format!("| {} |", rule.id)),
             "{} ({}) is enforced in code and missing from {}",
             rule.id,
             rule.from.label(),
@@ -213,8 +291,10 @@ fn the_documentation_names_every_rule_the_code_enforces() {
     }
     // The document must not promise a rule the code does not enforce.
     let documented: BTreeSet<&str> = boundaries::rules().iter().map(|rule| rule.id).collect();
-    for candidate in ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10"] {
-        if text.matches(candidate).count() > 0 && !documented.contains(candidate) {
+    for candidate in [
+        "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11",
+    ] {
+        if text.contains(&format!("| {candidate} |")) && !documented.contains(candidate) {
             panic!(
                 "{candidate} appears in {} but no rule by that name is enforced",
                 path.display()

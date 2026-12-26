@@ -1,8 +1,8 @@
 # ADR-019: Where the specialist common crates and the runtime crate live
 
-**Status:** proposed, 2026-12-26. Not binding until the owner accepts it.
+**Status:** accepted by the owner, 2026-12-26
 **Depends on:** ADR-003 (one crate per business domain, crate families)
-**Would amend:** ADR-003, item 2, and rule R1 in `docs/architecture/dependency-rules.md`
+**Amends:** ADR-003, item 2, and adds rule R10 in `docs/architecture/dependency-rules.md`
 
 ## The problem
 
@@ -10,11 +10,11 @@ Sixteen crates are designed under `rust/crates/common/`: actuarial, calendar, cl
 currency, economic_events, financial_instruments, financial_math, internationalisation, jurisdiction, market_data, standards,
 statistics, units and valuation. A seventeenth, `rust/crates/runtime`, sits directly under `crates/`.
 
-The boundary gate recognises `crates/common` alone as the common family. It has no family for any of these seventeen, so it
-would report each as unclassified. Rule R1 also forbids the common family every internal dependency, while the specialist
-designs use `Money`, dates and other types from `vimbai_common`. None can be created as designed.
+When this was written the boundary gate recognised `crates/common` alone as the common family. It had no family for any of these
+seventeen, so it would have reported each as unclassified. Rule R1 also forbids the common family every internal dependency, while the specialist
+designs use `Money`, dates and other types from `vimbai_common`. None could be created as designed.
 
-## The proposed decision
+## Decision
 
 1. **Add a family, "specialist", for crates one level below `crates/common/`.** They stay where their designs already are.
 2. **A specialist crate may depend on `crates/common` and on other specialist crates, with no cycles.** It may not depend on
@@ -35,9 +35,16 @@ designs use `Money`, dates and other types from `vimbai_common`. None can be cre
 - **Move them under `calculations/`.** Most hold vocabulary and identity rather than arithmetic, and that family may use the
   kernel, which these must not.
 
-## What accepting it requires
+## What changed when it was accepted
 
-- A gate change in `rust/xtask/src/boundaries.rs`: the new family, its rule, and a test that a specialist crate importing a
-  domain fails.
-- The matching rule in `docs/architecture/dependency-rules.md`, in the same pull request, because a test compares the two.
-- Moving the runtime designs, and updating the paths they state.
+- `rust/xtask/src/boundaries.rs` has the specialist family and rule R10. `rust/xtask/tests/dependency_rules.rs` shows that a
+  specialist importing any layer above the vocabulary is refused, and that `crates/common` still may not import a specialist.
+- `docs/architecture/dependency-rules.md` states the same rule.
+- The runtime designs moved to `rust/crates/platform/runtime`, and the paths other designs state were updated.
+
+## Consequences
+
+- The seventeen crates may now be created. None exists yet. Each still needs its own approved work and tests.
+- Older text that calls these directories "proposed semantic components, not approved independent Cargo packages", or that
+  prefers modules inside `crates/common` until packaging is approved, is settled by this decision.
+- Approving where a crate lives does not approve every file its design lists.

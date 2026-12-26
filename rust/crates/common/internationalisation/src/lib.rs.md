@@ -11,8 +11,8 @@ It owns no locale data, translation or formatting rule; those belong to its chil
 # Invariants
 
 - Export only approved interfaces; implementation details stay private.
-- Keep the dependency-neutral boundary in section 76 of the master. Rule R1 in [the dependency rules](../../../../../docs/architecture/dependency-rules.md) allows the common family no internal dependency.
-- **Blocked:** the boundary gate recognises `crates/common` itself but not crates below it. It cannot be created until [ADR-019](../../../../../docs/decisions/ADR-019-specialist-common-crates.md) is accepted.
+- Keep the dependency-neutral boundary in section 76 of the master. Rule R10 in [the dependency rules](../../../../../docs/architecture/dependency-rules.md) allows it `vimbai_common` and other specialist crates, nothing else.
+- **Location settled:** [ADR-019](../../../../../docs/decisions/ADR-019-specialist-common-crates.md) makes this a specialist crate. It may depend on `vimbai_common` and other specialist crates only (rule R10).
 
 # Integration
 
