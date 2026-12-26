@@ -1,5 +1,22 @@
 # Legacy payroll run and fixed taxes
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What is taken from pay and what the employer pays on top, at the rates the caller sends. Before 2026-12-26 four American taxes came off everyone's pay, and a
+person without a pay was paid 5,000. Both addresses, `payroll-run` and `payroll-taxes`, are new; the app has no screen for them. Exact decimals, answered as
+text with two decimal places. The answer says `calculated`, not `processed`: nobody was paid by it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Pay less taxes less deductions, for each person and in total | `a_run_takes_off_what_was_sent_and_adds_up` |
+| No rate and no pay is filled in; an empty list means no taxes | `no_rate_and_no_pay_is_filled_in` |
+| Above its limit a tax takes nothing more, counting what was paid earlier | `a_limit_stops_the_charge_and_counts_earlier_pay` |
+| The employee's and the employer's part are kept apart | `what_the_employee_and_the_employer_pay_are_kept_apart` |
+| Pay below nothing, a rate above 1, and a tax named twice are refused | `a_run_that_cannot_be_right_is_refused` |
+| Every digit is kept | `every_digit_of_a_large_pay_is_kept` |
+
 Pinned source: [rust/crates/calculations/equity_payroll/src/payroll.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/equity_payroll/src/payroll.rs). Git blob `9c80b30ccca479ab818661eab7b1b9c3c0eded20`.
 
 **Observed at the pin.** payroll_run aggregates floating gross/deductions/tax; payroll_taxes uses fixed rates and contribution caps.

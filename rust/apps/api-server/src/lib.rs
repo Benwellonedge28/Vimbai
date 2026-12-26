@@ -105,8 +105,10 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     map.insert("eps", ratios_statements::eps_from_json);
     map.insert(
         "payroll-accounting-process",
-        equity_payroll::process_payroll_from_json,
+        equity_payroll::payroll_accounting::process_from_json,
     );
+    map.insert("payroll-run", equity_payroll::payroll::run_from_json);
+    map.insert("payroll-taxes", equity_payroll::payroll::taxes_from_json);
     map.insert(
         "business-valuation",
         (|payload| {
@@ -1483,8 +1485,11 @@ mod typed_adapters {
             json!({
                 "company_id": "c-1",
                 "period": "2026-11",
+                "employer_pension_rate": "0.07",
+                "employer_nassa_rate": "0.03",
                 "employees": [
                     {"employee_id": "e-1", "employee_name": "Sam", "gross_salary": "10000.00",
+                     "paye_rate": 0.25, "nassa_rate": 0.03, "pension_rate": 0.05,
                      "medical_aid": "300.00", "other_deductions": "200.00"},
                     {"employee_id": "e-2", "employee_name": "Ada", "gross_salary": "6000.00",
                      "paye_rate": 0.2, "nassa_rate": 0.0, "pension_rate": 0.0}
@@ -1510,6 +1515,48 @@ mod typed_adapters {
         };
         assert_eq!(side("debit"), side("credit"));
         assert!(!side("debit").is_zero());
+    }
+
+    #[test]
+    fn pay_partners_and_pensions_are_reachable_with_the_callers_rates() {
+        let out = calculate(
+            "payroll-run",
+            json!({"employees": [{"employee_id": "e-1", "gross_pay": "1000.00"}],
+                   "taxes": [{"name": "PAYE", "rate": "0.2"}]}),
+        );
+        assert_eq!(out["total_net"], json!("800.00"));
+        let out = calculate(
+            "payroll-taxes",
+            json!({"gross_wages": "1000.00", "taxes": [
+                {"name": "NSSA", "rate": "0.045", "earnings_limit": "700", "paid_by": "employer"}]}),
+        );
+        assert_eq!(out["total_employer_charges"], json!("31.50"));
+
+        for address in ["partnership-goodwill", "partnership-sale-goodwill"] {
+            let entry = calculators()[address];
+            let asked = json!({"company_id": "c-1", "avg_profit": "150",
+                "partners": [{"partner_id": "p1", "capital": "1000", "share_pct": "100"}]});
+            assert!(entry(&asked).is_err(), "{address}");
+            let mut sent = asked;
+            sent["rate"] = json!("0.1");
+            sent["years"] = json!("2.5");
+            assert_eq!(
+                entry(&sent).expect("goodwill")["total_goodwill"],
+                json!("125.00")
+            );
+        }
+        for address in ["pension", "pension-accounting-calculate"] {
+            let mut plan = json!({"company_id": "c-1", "fiscal_year": 2026, "expected_return": "48",
+                "obligation_beginning": "1000", "plan_assets_beginning": "800"});
+            assert_eq!(
+                calculate(address, plan.clone())["actual_return_missing"],
+                json!(true)
+            );
+            plan["actual_return"] = json!("0");
+            let out = calculate(address, plan);
+            assert_eq!(out["plan_assets_end"], json!("800.00"), "{address}");
+            assert_eq!(out["remeasurements"], json!("48.00"), "{address}");
+        }
     }
 
     #[test]

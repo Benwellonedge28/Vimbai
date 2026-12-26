@@ -7,11 +7,6 @@ use vimbai_common::Money;
 
 use crate::consolidation::share_of;
 
-/// The rate of interest on capital until the caller gives another.
-fn five_per_cent() -> Money {
-    Money::from_i64(5).over(&Money::from_i64(100))
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Partner {
     pub partner_id: String,
@@ -19,6 +14,7 @@ pub struct Partner {
     pub capital_contribution: Money,
     pub profit_share_pct: Money,
     pub salary: Money,
+    /// The yearly rate the partners agreed for this partner. None is made up.
     pub interest_on_capital_rate: Money,
     pub drawings: Money,
 }
@@ -36,7 +32,7 @@ impl Partner {
             capital_contribution,
             profit_share_pct,
             salary: Money::zero(),
-            interest_on_capital_rate: five_per_cent(),
+            interest_on_capital_rate: Money::zero(),
             drawings: Money::zero(),
         }
     }
@@ -58,7 +54,6 @@ pub struct PartnershipRequest {
     pub period: String,
     pub partners: Vec<Partner>,
     pub net_profit: Money,
-    pub interest_rate_on_capital: Money,
 }
 
 impl PartnershipRequest {
@@ -73,12 +68,14 @@ impl PartnershipRequest {
             period: period.to_string(),
             partners,
             net_profit,
-            interest_rate_on_capital: five_per_cent(),
         }
     }
 
+    /// One rate of interest on capital for every partner.
     pub fn at_rate(mut self, rate: Money) -> PartnershipRequest {
-        self.interest_rate_on_capital = rate;
+        for partner in &mut self.partners {
+            partner.interest_on_capital_rate = rate.clone();
+        }
         self
     }
 }
@@ -113,6 +110,9 @@ pub struct PartnershipResult {
     pub total_profit_share: Money,
     #[serde(serialize_with = "two_places")]
     pub residual_profit: Money,
+    /// What salaries and interest went over the profit by. No partner has been charged it.
+    #[serde(serialize_with = "two_places")]
+    pub loss_not_shared: Money,
     pub partner_accounts: Vec<PartnerAccount>,
 }
 
@@ -122,7 +122,7 @@ pub struct PartnershipResult {
 /// never allocated a negative share and the drawings still leave capital above
 /// what the accounts would show in reality; and when the shares sum to zero the
 /// split is made equal rather than refused. Both are load-bearing for existing
-/// partner statements, so they stay, labelled.
+/// partner statements, so they stay, labelled, and `loss_not_shared` shows what was left out.
 ///
 /// Every amount is rounded to the cent before it is added, and shares of 100% together are split so that they add up to the
 /// residual. A statement therefore adds up from its own lines.
@@ -131,18 +131,18 @@ pub fn allocate(request: &PartnershipRequest) -> PartnershipResult {
     let interest: Vec<Money> = partners
         .iter()
         .map(|partner| {
-            let rate = &request.interest_rate_on_capital;
+            let rate = &partner.interest_on_capital_rate;
             partner.capital_contribution.times(rate).round(2)
         })
         .collect();
     let total_salary = Money::sum(partners.iter().map(|partner| &partner.salary));
     let total_interest = Money::sum(&interest);
-    let residual = request
+    let left = request
         .net_profit
         .minus(&total_salary)
         .minus(&total_interest)
-        .max_zero()
         .round(2);
+    let residual = left.clone().max_zero();
 
     let weights: Vec<Money> = partners
         .iter()
@@ -187,6 +187,7 @@ pub fn allocate(request: &PartnershipRequest) -> PartnershipResult {
         total_interest,
         total_profit_share,
         residual_profit: residual,
+        loss_not_shared: left.negate().max_zero(),
         partner_accounts: accounts,
     }
 }

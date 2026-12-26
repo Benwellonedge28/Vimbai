@@ -1,5 +1,19 @@
 # issued_share_capital.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The register of what has been issued. The entry of an issue takes the shares' `nominal_value` since 2026-12-26; before, it was always 1 a share.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The nominal value sent is the capital, the rest is premium | `a_nominal_value_that_was_sent_is_the_capital` |
+| Without one, 1 a share is used and `nominal_assumed` says so | `without_a_nominal_value_every_class_is_taken_at_one_unit` |
+| An issue below the nominal value has a premium below zero | `an_issue_below_one_unit_posts_negative_premium` |
+| Every digit is kept | `a_huge_issue_keeps_every_digit` |
+| The summary adds shares and money of one company | `the_summary_adds_shares_and_proceeds_across_issues` |
+
 **Contract:** TRUST8-071 · **Owner lane:** Equity · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/equity/src/issued_share_capital.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

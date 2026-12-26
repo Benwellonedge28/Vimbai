@@ -1,5 +1,12 @@
 # Partner closure and revaluation model
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to the partnerships domain, which had the same rules and keeps the records: winding up to
+[dissolution.rs](../../../domains/partnerships/src/dissolution.rs.md) and revaluation to [revaluation.rs](../../../domains/partnerships/src/revaluation.rs.md).
+
 Pinned source: [rust/crates/calculations/equity_payroll/src/partnership_closure.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/equity_payroll/src/partnership_closure.rs). Git blob `0b026997ee2baaf055ed8c5087f6f45015670d58`.
 
 **Observed at the pin.** dissolve_partnership models realization and settlements; revalue_partnership generates gain/loss suggestions under goodwill setting.

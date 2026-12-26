@@ -10,6 +10,8 @@ Paying out a partner who leaves, and goodwill from profits above the normal retu
 | --- | --- |
 | The settlement and its parts | `retirement_settlement_matches_the_service` |
 | Goodwill from the profit above the normal return | `super_profit_goodwill_matches_the_service` |
+| Part of a year counts | `goodwill_can_be_paid_for_part_of_a_year` |
+| The normal return and the years are asked for; without them it used to be 0% over 3 years | `a_partnership_rate_nobody_agreed_is_asked_for`, in the wire crate |
 
 Pinned source: [rust/crates/calculations/group_accounting/src/buyout.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/group_accounting/src/buyout.rs). Git blob `899b7e12e6f901c11c2db666f02c70ca5bb1530c`.
 

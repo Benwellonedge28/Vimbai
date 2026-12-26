@@ -4,10 +4,17 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-A partner joins, retires or dies.
+A partner joins, retires or dies. Goodwill moves between the partners' capitals. Before 2026-12-26 a newcomer's goodwill was taken from the goodwill account, and
+the entry of a leaver who was paid goodwill had unequal sides. Changes saved before keep the draft they had. `existing_partners` and `remaining_partners` take the
+`name` and `share_pct` of each partner.
 
 | Rule | Where it is tested |
 | --- | --- |
+| A newcomer's goodwill goes to the partners already there, by their shares | `a_newcomers_goodwill_goes_to_the_partners_already_there` |
+| A leaver's goodwill comes from the partners who stay; without a list it is one line for all of them | `a_leavers_goodwill_comes_from_the_partners_who_stay` |
+| An overdrawn current account is cleared on the other side | `an_overdrawn_current_account_is_cleared_on_the_other_side` |
+| Shares that cannot be used are refused | `shares_that_cannot_be_used_are_refused` |
+| An admission is saved as one, so the list can find it | `a_newcomers_goodwill_goes_to_the_partners_already_there` |
 | Capital, goodwill or a current account that cannot be read is refused | Not tested in this file; `amount_on` itself is tested in the database part |
 
 **Contract:** TRUST9-064 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun

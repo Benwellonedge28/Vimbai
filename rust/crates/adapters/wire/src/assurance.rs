@@ -390,14 +390,10 @@ pub struct PartnerDto {
     pub profit_share_pct: Money,
     #[serde(default)]
     pub salary: Money,
-    #[serde(default = "default_rate")]
-    pub interest_on_capital_rate: Money,
+    /// This partner's own rate, when it differs from the one for everybody.
+    pub interest_on_capital_rate: Option<Money>,
     #[serde(default)]
     pub drawings: Money,
-}
-
-fn default_rate() -> Money {
-    Money::from_i64(5).over(&Money::from_i64(100))
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -406,32 +402,41 @@ pub struct PartnershipDto {
     #[serde(default)]
     pub period: String,
     pub net_profit: Money,
-    #[serde(default = "default_rate")]
-    pub interest_rate_on_capital: Money,
+    pub interest_rate_on_capital: Option<Money>,
     #[serde(default)]
     pub partners: Vec<PartnerDto>,
 }
 
 pub fn partnership_allocation_json(payload: &str) -> Result<String, String> {
     let dto: PartnershipDto = serde_json::from_str(payload).map_err(|e| e.to_string())?;
+    let everybody = &dto.interest_rate_on_capital;
+    let rate_of = |partner: &PartnerDto| {
+        partner
+            .interest_on_capital_rate
+            .as_ref()
+            .or(everybody.as_ref())
+            .cloned()
+            .ok_or("interest_rate_on_capital is needed: send 0 when none was agreed")
+    };
     let request = PartnershipRequest {
         company_id: dto.company_id,
         period: dto.period,
         net_profit: dto.net_profit,
-        interest_rate_on_capital: dto.interest_rate_on_capital,
         partners: dto
             .partners
             .iter()
-            .map(|p| Partner {
-                partner_id: p.partner_id.clone(),
-                name: p.name.clone(),
-                capital_contribution: p.capital_contribution.clone(),
-                profit_share_pct: p.profit_share_pct.clone(),
-                salary: p.salary.clone(),
-                interest_on_capital_rate: p.interest_on_capital_rate.clone(),
-                drawings: p.drawings.clone(),
+            .map(|p| {
+                Ok(Partner {
+                    partner_id: p.partner_id.clone(),
+                    name: p.name.clone(),
+                    capital_contribution: p.capital_contribution.clone(),
+                    profit_share_pct: p.profit_share_pct.clone(),
+                    salary: p.salary.clone(),
+                    interest_on_capital_rate: rate_of(p)?,
+                    drawings: p.drawings.clone(),
+                })
             })
-            .collect(),
+            .collect::<Result<_, String>>()?,
     };
     serde_json::to_string(&partnership::allocate(&request)).map_err(|e| e.to_string())
 }
@@ -500,16 +505,11 @@ pub struct GoodwillPartnerDto {
 pub struct PartnershipGoodwillDto {
     pub company_id: String,
     pub avg_profit: Money,
-    #[serde(default = "default_years")]
-    pub years: i32,
-    #[serde(default)]
+    /// The years of extra profit to pay for, and the normal yearly return on capital. Neither is filled in.
+    pub years: Money,
     pub rate: Money,
     #[serde(default)]
     pub partners: Vec<GoodwillPartnerDto>,
-}
-
-fn default_years() -> i32 {
-    3
 }
 
 pub fn partnership_goodwill_json(payload: &str) -> Result<String, String> {
@@ -658,8 +658,7 @@ pub struct PensionDto {
     pub contributions: Money,
     #[serde(default)]
     pub expected_return: Money,
-    #[serde(default)]
-    pub actual_return: Money,
+    pub actual_return: Option<Money>,
     #[serde(default)]
     pub benefits_paid_from_assets: Money,
 }
@@ -1086,6 +1085,21 @@ mod tests {
         let out = value(partnership_allocation_json(payload).unwrap());
         assert_eq!(out["residual_profit"], "250000.00");
         assert_eq!(out["partner_accounts"][0]["closing_capital"], "370000.00");
+    }
+
+    #[test]
+    fn a_partnership_rate_nobody_agreed_is_asked_for() {
+        let partner =
+            r#"{"partner_id": "p1", "capital_contribution": 1000, "profit_share_pct": 100}"#;
+        let payload =
+            format!(r#"{{"company_id": "co", "net_profit": 100, "partners": [{partner}]}}"#);
+        let error = partnership_allocation_json(&payload).unwrap_err();
+        assert!(error.contains("interest_rate_on_capital"), "{error}");
+        for (missing, sent) in [("rate", r#""years": 2"#), ("years", r#""rate": 0.1"#)] {
+            let payload = format!(r#"{{"company_id": "co", "avg_profit": 100, {sent}}}"#);
+            let error = partnership_goodwill_json(&payload).unwrap_err();
+            assert!(error.contains(missing), "{error}");
+        }
     }
 
     #[test]

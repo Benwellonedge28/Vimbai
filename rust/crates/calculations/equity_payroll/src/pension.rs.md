@@ -1,5 +1,11 @@
 # Defined benefit calculator
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to [group_accounting/src/pension.rs](../../group_accounting/src/pension.rs.md), which had the same sum in exact decimals. The addresses are the same.
+
 Pinned source: [rust/crates/calculations/equity_payroll/src/pension.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/equity_payroll/src/pension.rs). Git blob `d99b7688bab9e2c05915d2a379135a92c65023b0`.
 
 **Observed at the pin.** calculate_pension rolls obligation/assets, funded position and interest/remeasurement; actual return zero substitutes expected.

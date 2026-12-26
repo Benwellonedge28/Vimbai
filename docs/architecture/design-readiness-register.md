@@ -96,6 +96,19 @@ Settled from the designs' own text:
 - **Changed for outside callers:** these addresses need more figures now, and answer null or refuse without them. `treasury-analytics`:
   `investment_income`. `interest-rate-hedging-analyze`: `ebitda`. `cross-currency-swap-value`: the rate of each pair. `payment-optimization` can take
   `cost_of_money`. Twelve calculators that had no address have one, such as `cash-optimization`; each page names it.
+- **Fixed:** payroll sums (`calculations/equity_payroll`). American taxes came off everyone's pay, and a rate nobody sent was filled in: PAYE 25%, NSSA 3%,
+  pension 5%, and 7% and 3% from the employer. Corrected on 2026-12-26, tested.
+- **Fixed:** partners (`domains/partnerships/src/changes.rs`). The entry of a leaver who was paid goodwill had unequal sides, and the goodwill a newcomer paid
+  lowered the goodwill account. Both now move the partners' capitals. Corrected on 2026-12-26, tested. Changes saved before are not repaired.
+- **Fixed:** a pension plan that earned more than expected showed a larger loss, and one that earned nothing was given the expected return. The rate of interest
+  agreed for one partner was ignored. Share capital was always 1 a share. Corrected on 2026-12-26, tested.
+- **Changed for outside callers:** `payroll-accounting-process` needs `paye_rate` or `paye`, `nassa_rate`, `pension_rate`, `employer_pension_rate` and
+  `employer_nassa_rate`; sharing a profit needs `interest_rate_on_capital`; goodwill needs `rate` and `years`. `payroll-run` and `payroll-taxes` are new.
+- **Moved:** seven files of `equity_payroll` were second copies. Partners' sums and pensions are in `group_accounting`, earnings per share in
+  `ratios_statements`, partner changes in the partnerships domain and shares in the equity domain. The page of each file says where.
+- **Open, for the owner:** when a partnership makes a loss, the design says not to charge it to the partners. Their capitals are then too high by
+  `loss_not_shared`. Most partnerships share a loss as they share a profit.
+- **Open, for the owner:** a buyout adds `loan_to_partner` to what the leaver is owed. A loan the partner took from the business would have to come off.
 - **Fixed:** the accounting standards (`calculations/ifrs`). Every lease payment was 30% interest with 100000 left; the value of a staff option did not
   have its price; a contract measured by delivery was half done unless its name had "units" in it; a derivative stayed at cost; every fair value had gone
   up by 2%; every charge for staff shares was two years; every contract had a chance of 0.95 to be paid; and the interim report was the same for every
@@ -135,7 +148,7 @@ Settled from the designs' own text:
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
-  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx`, `advisory`, `reporting` and `ifrs`; these answer amounts as text. The
+  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx`, `advisory`, `reporting`, `ifrs` and `equity_payroll`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.
@@ -217,7 +230,7 @@ Settled from the designs' own text:
 - **Fixed:** the app's payroll screen took tax and contributions off at rates nobody chose: PAYE 25%, NSSA 3% and pension 5%, and 7% and 3% from the
   employer. It now uses the pay runs, which take off only what was entered. Corrected on 2026-12-26, with tests. Months posted earlier keep those
   rates and are not changed.
-- **Open:** the calculator behind `/calc/payroll-accounting-process` still fills those rates in when a caller leaves them out. The app no longer calls it.
+- **Fixed:** the calculator behind `/calc/payroll-accounting-process` filled those rates in too. It asks for them now. Corrected on 2026-12-26, with tests.
 - **Fixed:** the stores used in tests listed records in another order than the databases, which hid these faults. Two discounts on one invoice came off
   in the reverse of the order they were declared, so the total could differ. The profit margin came out blank. The newest reports, delivery logs and
   benchmark results were left off long lists, and a company's last appropriation was its first. Corrected on 2026-12-26, with tests. Invoices already

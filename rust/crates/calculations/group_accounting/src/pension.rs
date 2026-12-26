@@ -22,7 +22,8 @@ pub struct PensionRequest {
     pub plan_assets_beginning: Money,
     pub contributions: Money,
     pub expected_return: Money,
-    pub actual_return: Money,
+    /// What the plan really earned. Nothing sent is not the same as nothing earned.
+    pub actual_return: Option<Money>,
     pub benefits_paid_from_assets: Money,
 }
 
@@ -47,7 +48,7 @@ impl PensionRequest {
             plan_assets_beginning,
             contributions: Money::zero(),
             expected_return: Money::zero(),
-            actual_return: Money::zero(),
+            actual_return: None,
             benefits_paid_from_assets: Money::zero(),
         }
     }
@@ -83,7 +84,7 @@ impl PensionRequest {
     ) -> PensionRequest {
         self.contributions = contributions;
         self.expected_return = expected_return;
-        self.actual_return = actual_return;
+        self.actual_return = Some(actual_return);
         self
     }
 }
@@ -113,13 +114,16 @@ pub struct PensionResult {
     pub total_pension_expense: Money,
     #[serde(serialize_with = "two_places")]
     pub oci_actuarial_gain_loss: Money,
+    /// The plan's real return was not sent, so the expected one stands in for it.
+    pub actual_return_missing: bool,
     pub balance_sheet_entry: Value,
 }
 
 /// Roll the plan forward one year.
 ///
-/// Preserved quirk: when `actual_return` is zero the expected return stands in
-/// for it, so a caller who leaves the actual figure out gets no remeasurement.
+/// When `actual_return` is not sent the expected return stands in for it, and the answer says so. A return of zero is a
+/// real one. `remeasurements` is a loss when positive: a larger promise adds to it, and a return above the expected one
+/// takes from it.
 /// The funded position is assets minus obligation, and only the deficit becomes
 /// a liability, so a surplus never shows as a negative liability.
 pub fn calculate(request: &PensionRequest) -> PensionResult {
@@ -132,11 +136,10 @@ pub fn calculate(request: &PensionRequest) -> PensionResult {
     ])
     .minus(&request.benefits_paid);
 
-    let actual_return = if request.actual_return.is_zero() {
-        &request.expected_return
-    } else {
-        &request.actual_return
-    };
+    let actual_return = request
+        .actual_return
+        .as_ref()
+        .unwrap_or(&request.expected_return);
     let plan_assets_end = request
         .plan_assets_beginning
         .plus(&request.contributions)
@@ -148,8 +151,8 @@ pub fn calculate(request: &PensionRequest) -> PensionResult {
     let net_interest = request.interest_cost.minus(&request.expected_return);
     let remeasurements = request
         .actuarial_gain_loss
-        .plus(actual_return)
-        .minus(&request.expected_return);
+        .minus(actual_return)
+        .plus(&request.expected_return);
     let total_expense = request
         .service_cost
         .plus(&net_interest)
@@ -173,5 +176,6 @@ pub fn calculate(request: &PensionRequest) -> PensionResult {
         remeasurements,
         total_pension_expense: total_expense,
         oci_actuarial_gain_loss: request.actuarial_gain_loss.clone(),
+        actual_return_missing: request.actual_return.is_none(),
     }
 }

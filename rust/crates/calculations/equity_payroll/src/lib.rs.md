@@ -1,5 +1,23 @@
 # Equity and payroll export boundary
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Payroll sums only. The nine subjects this crate had are kept, each in one place: payroll and its journal here, the others where their second copy already
+was. The new files the crate's design proposes (`remuneration/`, `equity/`, `retirement/`) are not made: the same design forbids it until their owner is
+decided, and pension and share mathematics belong to the Actuarial and Financial Instruments crates that are still to be built.
+
+| Subject | Where it is |
+| --- | --- |
+| What is taken from pay | [payroll.rs](payroll.rs.md) |
+| The journal of a payroll | [payroll_accounting.rs](payroll_accounting.rs.md) |
+| Profit sharing, buyout and goodwill of partners | [group_accounting](../../group_accounting/src/lib.rs.md) |
+| Pension plans | [pension.rs](../../group_accounting/src/pension.rs.md) |
+| Earnings per share | [investor_metrics.rs](../../ratios_statements/src/investor_metrics.rs.md) |
+| Partners who join, leave or die; revaluation; winding up | [partnerships](../../../domains/partnerships/src/lib.rs.md) |
+| Bonus and rights issues, dividends, share classes, share issues | [equity](../../../domains/equity/src/lib.rs.md) |
+
 Pinned source: [rust/crates/calculations/equity_payroll/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/equity_payroll/src/lib.rs). Git blob `0a02c684ce4dcab181e29eb05336cd47e1f883c5`.
 
 **Observed at the pin.** Root groups equity and payroll modules and compatibility exports.

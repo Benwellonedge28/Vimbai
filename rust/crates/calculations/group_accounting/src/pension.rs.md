@@ -4,11 +4,13 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-One year of a pension plan: what is promised, what is saved for it, and the difference. Exact decimals, answered as text with two decimal places. An actual return of zero still means that the expected one is used.
+One year of a pension plan: what is promised, what is saved for it, and the difference. Exact decimals, answered as text with two decimal places. `remeasurements` is a loss when it is above zero.
 
 | Rule | Where it is tested |
 | --- | --- |
 | The year's movements | `pension_roll_forward_matches_the_service` |
+| A return above the expected one takes from the loss. Before 2026-12-26 it was added to it | `pension_roll_forward_matches_the_service` |
+| A return of zero is a real one. When none is sent the expected one is used and `actual_return_missing` says so | `a_return_of_nothing_is_not_a_return_nobody_sent` |
 | A surplus is an asset and never a negative liability | `a_surplus_is_reported_as_an_asset_never_a_negative_liability` |
 
 Pinned source: [rust/crates/calculations/group_accounting/src/pension.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/group_accounting/src/pension.rs). Git blob `b03543be8342abcd634ebbce9022edd702a20291`.

@@ -20,22 +20,6 @@ pub const THE_STARTING_CHART: &str = "crates/domains/accounting/src/chart.rs";
 
 /// Files that still carry a number, and how many lines of them. Lower a figure when a fix lands; never raise one.
 pub const STILL_NUMBERED: &[(&str, usize)] = &[
-    (
-        "crates/calculations/equity_payroll/src/partnership_changes.rs",
-        7,
-    ),
-    (
-        "crates/calculations/equity_payroll/src/partnership_closure.rs",
-        4,
-    ),
-    (
-        "crates/calculations/equity_payroll/src/share_capital.rs",
-        10,
-    ),
-    (
-        "crates/calculations/equity_payroll/src/share_registry.rs",
-        3,
-    ),
     ("crates/domains/assets/src/disposal_account.rs", 5),
     ("crates/domains/assets/src/revaluation_reserve.rs", 8),
     ("crates/domains/equity/src/debentures.rs", 11),
@@ -46,7 +30,7 @@ pub const STILL_NUMBERED: &[(&str, usize)] = &[
     ("crates/domains/equity/src/share_premium.rs", 10),
     ("crates/domains/equity/src/share_redemption.rs", 7),
     ("crates/domains/equity/src/shares.rs", 14),
-    ("crates/domains/partnerships/src/changes.rs", 7),
+    ("crates/domains/partnerships/src/changes.rs", 3),
     ("crates/domains/partnerships/src/revaluation.rs", 4),
     ("crates/domains/receivables/src/provision.rs", 2),
     ("crates/domains/treasury/src/foreign_exchange.rs", 1),

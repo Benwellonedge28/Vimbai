@@ -158,7 +158,8 @@ pub struct GoodwillRequest {
     pub partners: Vec<RemainingPartner>,
     pub capitals: Vec<Money>,
     pub avg_profit: Money,
-    pub years: i32,
+    /// How many years of the extra profit are paid for. Part of a year counts.
+    pub years: Money,
     pub rate: Money,
 }
 
@@ -169,8 +170,8 @@ impl GoodwillRequest {
             partners: Vec::new(),
             capitals: Vec::new(),
             avg_profit,
-            years: 3,
-            rate: Money::from_i64(15).over(&Money::from_i64(100)),
+            years: Money::zero(),
+            rate: Money::zero(),
         }
     }
 
@@ -187,7 +188,7 @@ impl GoodwillRequest {
         self
     }
 
-    pub fn over_years(mut self, years: i32) -> GoodwillRequest {
+    pub fn over_years(mut self, years: Money) -> GoodwillRequest {
         self.years = years;
         self
     }
@@ -213,7 +214,7 @@ pub struct GoodwillResult {
 pub fn goodwill(request: &GoodwillRequest) -> GoodwillResult {
     let normal_profit = Money::sum(&request.capitals).times(&request.rate);
     let super_profit = request.avg_profit.minus(&normal_profit);
-    let total = super_profit.times(&Money::from_i64(i64::from(request.years)));
+    let total = super_profit.times(&request.years);
 
     let shares: IndexMap<String, Value> = request
         .partners

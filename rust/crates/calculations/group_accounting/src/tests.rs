@@ -58,10 +58,12 @@ fn a_loss_is_floored_and_the_partners_are_not_charged_it() {
         "2026",
         vec![Partner::new("p1", "A", m("100000"), m("100"))],
         m("-50000"),
-    );
+    )
+    .at_rate(m("0.05"));
     let result = allocate(&request);
     assert_eq!(result.residual_profit, m("0"));
     assert_eq!(result.total_profit_share, m("0"));
+    assert_eq!(result.loss_not_shared, m("55000"));
     // the interest is still credited, so capital rises on a losing year
     assert_eq!(result.partner_accounts[0].closing_capital, m("105000"));
 }
@@ -115,7 +117,7 @@ fn super_profit_goodwill_matches_the_service() {
     let request = GoodwillRequest::new("co", m("150000"))
         .with_capital("p1", "A", m("60"), m("200000"))
         .with_capital("p2", "B", m("40"), m("100000"))
-        .over_years(3)
+        .over_years(m("3"))
         .at_rate(m("0.15"));
     let result = goodwill(&request);
     assert_eq!(
@@ -238,9 +240,59 @@ fn pension_roll_forward_matches_the_service() {
         m("2000"),
         "interest cost less expected return"
     );
-    assert_eq!(result.remeasurements, m("22000"));
+    // the promise grew by 15,000 and the plan earned 7,000 more than expected
+    assert_eq!(result.remeasurements, m("8000"));
+    // what the year added to the shortfall: 200,000 at the start, less what was paid in
+    assert_eq!(
+        m("200000")
+            .plus(&result.total_pension_expense)
+            .plus(&result.remeasurements)
+            .minus(&m("70000")),
+        result.net_defined_benefit_liability
+    );
     assert_eq!(result.total_pension_expense, m("72000"));
     assert_eq!(result.balance_sheet_entry["defined_benefit_asset"], "0.00");
+}
+
+#[test]
+fn a_return_of_nothing_is_not_a_return_nobody_sent() {
+    let plan = PensionRequest::new("co", 2026, "Main", m("1000"), m("800"));
+    let earned_nothing = pension(&plan.clone().with_assets(m("0"), m("48"), m("0")));
+    assert_eq!(earned_nothing.plan_assets_end, m("800"));
+    assert_eq!(earned_nothing.remeasurements, m("48"));
+    assert!(!earned_nothing.actual_return_missing);
+
+    let mut not_sent = plan;
+    not_sent.expected_return = m("48");
+    let not_sent = pension(&not_sent);
+    assert_eq!(not_sent.plan_assets_end, m("848"));
+    assert_eq!(not_sent.remeasurements, m("0"));
+    assert!(not_sent.actual_return_missing);
+}
+
+#[test]
+fn each_partner_earns_the_rate_agreed_for_that_partner() {
+    let mut first = Partner::new("p1", "A", m("1000"), m("50"));
+    first.interest_on_capital_rate = m("0.08");
+    let second = Partner::new("p2", "B", m("1000"), m("50"));
+    let result = allocate(&PartnershipRequest::new(
+        "co",
+        "2026",
+        vec![first, second],
+        m("180"),
+    ));
+    assert_eq!(result.partner_accounts[0].interest_on_capital, m("80"));
+    assert_eq!(result.partner_accounts[1].interest_on_capital, m("0"));
+    assert_eq!(result.residual_profit, m("100"));
+}
+
+#[test]
+fn goodwill_can_be_paid_for_part_of_a_year() {
+    let request = GoodwillRequest::new("co", m("150"))
+        .with_capital("p1", "A", m("100"), m("1000"))
+        .over_years(m("2.5"))
+        .at_rate(m("0.1"));
+    assert_eq!(goodwill(&request).total_goodwill, m("125"));
 }
 
 #[test]
