@@ -329,7 +329,9 @@ fn roles_of(graph: &GraphHandle) -> PlatformRecords<'_, dyn store::Graph + Send 
 /// that is already there is never written twice.
 fn known_roles(graph: &GraphHandle) -> Vec<Role> {
     let records = roles_of(graph);
-    let stored = records.list(500).unwrap_or_default();
+    let mut stored = records.list(500).unwrap_or_default();
+    // the store lists newest first, and the roles read from the administrator down as they were written
+    stored.reverse();
     if stored.is_empty() {
         for role in default_roles() {
             let _ = records.create(&json!({

@@ -1,5 +1,24 @@
 # dump.rs design contract
 
+## As built, 2026-12-26
+
+A dump is everything the store holds, or a refusal that says why.
+
+| Rule | Where tested |
+| --- | --- |
+| The store is asked which kinds it holds (`Graph::kinds_held`). A kind this build does not know stops the dump and is named | `tests/every_kind_is_carried.rs`: `a_kind_this_build_does_not_know_stops_the_move` |
+| Every kind declared anywhere in the workspace is on `KINDS` or `KINDS_OF_OTHER_CRATES`. A new kind that is not fails the build's tests | `every_kind_in_the_workspace_is_on_the_list` |
+| More records of one kind than the limit is a refusal, not a shorter dump | `a_dump_that_would_leave_records_out_is_refused` |
+| Each kind of another crate arrives unchanged, in SQLite and in PostgreSQL | `every_kind_of_another_crate_arrives`, `…_in_postgres` |
+| Records are written oldest first, so a store that breaks a tie by the order of writing lists them as before | `records_are_listed_in_the_same_order_after_a_move` |
+
+The second list repeats two words for each kind of another crate, because this crate cannot depend on the crates above it. A record is stored by its
+label alone. `Account` is the label of both a ledger account and a person's account, so one entry carries both.
+
+A store that cannot say what it holds refuses the dump. The reading of the older Neo4j store is written but has not been run against a real one.
+
+**Not covered.** The dump is not taken at one instant: stop the writers before a move. A restore that stops half way leaves what it had written.
+
 **Contract:** TRUST6-007 · **Owner lane:** Database adapter · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/dump.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

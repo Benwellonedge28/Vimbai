@@ -347,6 +347,7 @@ pub fn retained_earnings_summary<G: Graph + ?Sized>(
             .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))
             .collect()
     };
+    // newest first, as the store lists them
     let appropriations = mine(Records::new(graph, PROFIT_APPROPRIATION).list(scope, 1000)?);
     let adjustments = mine(Records::new(graph, PRIOR_YEAR_ADJUSTMENT).list(scope, 1000)?);
 
@@ -365,7 +366,7 @@ pub fn retained_earnings_summary<G: Graph + ?Sized>(
         "total_carried_forward": wire(&carried),
         "total_prior_year_adjustments": wire(&total_adjustments),
         "net_retained_earnings": wire(&net),
-        "last_appropriation": appropriations.last().cloned().unwrap_or(Value::Null),
+        "last_appropriation": appropriations.first().cloned().unwrap_or(Value::Null),
     }))
 }
 
@@ -494,6 +495,8 @@ mod tests {
         assert_eq!(answer["net_retained_earnings"], json!("700.000000"));
         // another company's balance never enters
         assert_eq!(answer["company_id"], json!("co-1"));
+        // the store answers newest first, so the last appropriation is the first row
+        assert_eq!(answer["last_appropriation"]["id"], json!("a-1"));
     }
 
     #[test]

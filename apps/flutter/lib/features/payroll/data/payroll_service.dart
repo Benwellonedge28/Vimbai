@@ -1,16 +1,10 @@
-// Running a payroll, and putting it into the books.
+// A month's pay runs: worked out, looked at again, approved, cancelled and put into the books.
 //
-// The arithmetic is not here. The engine's payroll calculator takes a list of people and their pay and answers with the
-// totals a business has to find - gross, PAYE, NSSA, pension, medical, other deductions, net pay, cost to company - and
-// with the journal the run posts. This service carries the people there and the answer back, so the phone never adds up
-// a payroll of its own and cannot disagree with the books it came from.
+// The arithmetic is the engine's. This service sends what somebody stated about each person's pay and brings back the
+// payslips and totals, so a figure on the screen is the figure the books will hold. No rate is written here: tax and
+// contributions are whatever the person running the payroll entered, and nothing is taken off that nobody entered.
 //
-// A run is one call for the whole payroll (that is the figure the business pays) and one call per person (that is what
-// each person takes home). Two calls, not one sum done here: a total the engine rounded and a total this app added from
-// its parts can differ by a cent, and a payroll a cent out is a payroll somebody has to redo.
-//
-// Amounts travel as exact decimal text and are printed through ExactAmount, for the same reason as everywhere else: a
-// salary that passed through a floating point number would not be the salary.
+// A run is kept by the engine from the moment it is worked out. Closing the app does not lose it.
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -20,154 +14,220 @@ import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/api/session_token.dart';
 import 'package:vimbai_mobile_client/features/books/data/book_context.dart';
 
-/// One person on the payroll, as the person running it enters them.
+/// What a line does to somebody's pay, and for a deduction who the money is held for.
+enum PayItemKind {
+  earning('earning', '', 'Added to pay'),
+  incomeTax('deduction', 'income_tax', 'Taken off: income tax'),
+  socialSecurity('deduction', 'social_security', 'Taken off: social security'),
+  pension('deduction', 'pension', 'Taken off: pension'),
+  medicalAid('deduction', 'medical_aid', 'Taken off: medical aid'),
+  other('deduction', 'other', 'Taken off: something else'),
+  employer('employer', '', 'Paid by the business on top');
+
+  const PayItemKind(this.effect, this.heldFor, this.label);
+
+  final String effect;
+  final String heldFor;
+  final String label;
+
+  static PayItemKind of(Object? effect, Object? heldFor) => values.firstWhere(
+    (kind) => kind.effect == effect && kind.heldFor == (heldFor ?? ''),
+    orElse: () => throw FormatException('Not a pay line: $effect, $heldFor'),
+  );
+}
+
+/// One line of pay as somebody stated it: an amount, or a percentage of gross pay.
+class PayItem {
+  final String name;
+  final PayItemKind kind;
+  final ExactAmount? amount;
+  final ExactAmount? percent;
+
+  /// The most pay the percentage is taken of, when there is a ceiling.
+  final ExactAmount? upTo;
+
+  const PayItem({
+    required this.name,
+    required this.kind,
+    this.amount,
+    this.percent,
+    this.upTo,
+  });
+
+  factory PayItem.fromJson(Map<String, dynamic> json) => PayItem(
+    name: (json['name'] as String?) ?? '',
+    kind: PayItemKind.of(json['effect'], json['held_for']),
+    amount: exactAmountFromJsonNullable(json['amount']),
+    percent: exactAmountFromJsonNullable(json['percent']),
+    upTo: exactAmountFromJsonNullable(json['up_to']),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'effect': kind.effect,
+    if (kind.heldFor.isNotEmpty) 'held_for': kind.heldFor,
+    if (amount != null) 'amount': amount!.toDecimalString(),
+    if (percent != null) 'percent': percent!.toDecimalString(),
+    if (upTo != null) 'up_to': upTo!.toDecimalString(),
+  };
+}
+
+/// One person on a run, as stated.
 class PayrollPerson {
   final String name;
-  final ExactAmount gross;
-  final ExactAmount medicalAid;
-  final ExactAmount otherDeductions;
+
+  /// Who this is on the staff list, when the run came with one. Two people of one name are told apart by it.
+  final String personId;
+  final List<PayItem> items;
 
   const PayrollPerson({
     required this.name,
-    required this.gross,
-    this.medicalAid = ExactAmount.zero,
-    this.otherDeductions = ExactAmount.zero,
+    this.personId = '',
+    required this.items,
   });
 
-  /// Whether this person is worth sending: a row somebody opened and never filled in is not a person.
-  bool get isFilled => name.trim().isNotEmpty && !gross.isZero;
+  factory PayrollPerson.fromJson(Map<String, dynamic> json) => PayrollPerson(
+    name: (json['name'] as String?) ?? '',
+    personId: (json['person_id'] as String?) ?? '',
+    items: _items(json['items']),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    if (personId.isNotEmpty) 'person_id': personId,
+    'items': [for (final item in items) item.toJson()],
+  };
 }
 
-/// What one person takes home, and what came off their pay to get there.
+List<PayItem> _items(Object? rows) => [
+  for (final row in (rows as List?) ?? const [])
+    PayItem.fromJson(row as Map<String, dynamic>),
+];
+
+/// What one person takes home, and every line that got there.
 class Payslip {
   final String name;
+  final List<PayItem> lines;
   final ExactAmount gross;
-  final ExactAmount paye;
-  final ExactAmount nassa;
-  final ExactAmount pension;
-  final ExactAmount medical;
-  final ExactAmount other;
+  final ExactAmount withheld;
   final ExactAmount net;
+  final ExactAmount employer;
 
   const Payslip({
     required this.name,
+    required this.lines,
     required this.gross,
-    required this.paye,
-    required this.nassa,
-    required this.pension,
-    required this.medical,
-    required this.other,
+    required this.withheld,
     required this.net,
+    required this.employer,
   });
 
-  ExactAmount get deductions => paye + nassa + pension + medical + other;
-
-  factory Payslip.fromJson(String name, Map<String, dynamic> json) => Payslip(
-    name: name,
-    gross: ExactAmount.fromJson(json['total_gross']),
-    paye: ExactAmount.fromJson(json['total_paye']),
-    nassa: ExactAmount.fromJson(json['total_nassa']),
-    pension: ExactAmount.fromJson(json['total_pension']),
-    medical: ExactAmount.fromJson(json['total_medical']),
-    other: ExactAmount.fromJson(json['total_other_deductions']),
-    net: ExactAmount.fromJson(json['total_net']),
+  factory Payslip.fromJson(Map<String, dynamic> json) => Payslip(
+    name: (json['name'] as String?) ?? '',
+    lines: _items(json['lines']),
+    gross: ExactAmount.fromJson(json['gross']),
+    withheld: ExactAmount.fromJson(json['withheld']),
+    net: ExactAmount.fromJson(json['net']),
+    employer: ExactAmount.fromJson(json['employer']),
   );
 }
 
-/// One side of the journal the run posts.
-class PayrollLine {
-  final String account;
-  final ExactAmount debit;
-  final ExactAmount credit;
-
-  const PayrollLine({
-    required this.account,
-    required this.debit,
-    required this.credit,
-  });
-
-  factory PayrollLine.fromJson(Map<String, dynamic> json) => PayrollLine(
-    account: (json['account'] as String?) ?? '',
-    debit: ExactAmount.fromJson(json['debit']),
-    credit: ExactAmount.fromJson(json['credit']),
-  );
-}
-
-/// A payroll run for one period: what it costs, what each person gets, and the journal it posts.
+/// A pay run, as the engine holds it. In a list it comes with totals only: [payslips] and what was stated are empty.
 class PayrollRun {
+  final String id;
   final String period;
+  final String reference;
+
+  /// `regular`, or `supplementary` for an extra payment in a month somebody was already paid for.
+  final String runType;
+
+  /// `draft`, `approved`, `posting`, `posted` or `cancelled`.
+  final String status;
+
+  /// The version of the figures on the screen. The engine refuses to move a run that has changed since.
+  final String revision;
+  final String currency;
   final int people;
   final ExactAmount gross;
-  final ExactAmount paye;
-  final ExactAmount nassa;
-  final ExactAmount pension;
-  final ExactAmount medical;
-  final ExactAmount other;
+  final ExactAmount withheld;
+  final Map<PayItemKind, ExactAmount> heldFor;
   final ExactAmount net;
-  final ExactAmount employerPension;
-  final ExactAmount employerNassa;
-  final ExactAmount costToCompany;
-  final List<PayrollLine> lines;
+  final ExactAmount employer;
+  final ExactAmount cost;
   final List<Payslip> payslips;
+  final List<PayItem> statedForEveryone;
+  final List<PayrollPerson> statedPeople;
 
   const PayrollRun({
+    required this.id,
     required this.period,
+    required this.reference,
+    required this.runType,
+    required this.status,
+    required this.revision,
+    required this.currency,
     required this.people,
     required this.gross,
-    required this.paye,
-    required this.nassa,
-    required this.pension,
-    required this.medical,
-    required this.other,
+    required this.withheld,
+    required this.heldFor,
     required this.net,
-    required this.employerPension,
-    required this.employerNassa,
-    required this.costToCompany,
-    required this.lines,
+    required this.employer,
+    required this.cost,
     required this.payslips,
+    required this.statedForEveryone,
+    required this.statedPeople,
   });
 
-  /// What the run costs beyond the wages: the employer's own contributions.
-  ExactAmount get employerContributions => employerPension + employerNassa;
+  bool get isPosted => status == 'posted';
 
-  /// True when the journal the engine proposed adds up on both sides.
-  ///
-  /// A run that does not balance cannot be posted, and saying so is better than offering a button the ledger will
-  /// refuse. This checks the engine's own lines rather than a total built here, so it notices the engine changing.
-  bool get balanced {
-    final debits = ExactAmount.sum(lines.map((line) => line.debit));
-    final credits = ExactAmount.sum(lines.map((line) => line.credit));
-    return debits == credits;
+  /// Whether the figures can still be changed.
+  bool get isOpen => status == 'draft' || status == 'approved';
+
+  /// Whether the totals agree with each other and with the payslips. They always should; a run that does not is not
+  /// offered for posting.
+  bool get addsUp =>
+      gross - withheld == net &&
+      gross + employer == cost &&
+      ExactAmount.sum(heldFor.values) == withheld &&
+      ExactAmount.sum(payslips.map((slip) => slip.net)) == net &&
+      ExactAmount.sum(payslips.map((slip) => slip.gross)) == gross;
+
+  factory PayrollRun.fromJson(Map<String, dynamic> json) {
+    final totals = (json['totals'] as Map<String, dynamic>?) ?? const {};
+    final held = (totals['held_for'] as Map<String, dynamic>?) ?? const {};
+    final stated = (json['stated'] as Map<String, dynamic>?) ?? const {};
+    String text(String key) => (json[key] as String?) ?? '';
+    return PayrollRun(
+      id: text('id'),
+      period: text('period'),
+      reference: text('reference'),
+      runType: text('run_type'),
+      status: text('status'),
+      revision: text('revision'),
+      currency: text('currency'),
+      people: (json['people_count'] as num?)?.toInt() ?? 0,
+      gross: ExactAmount.fromJson(totals['gross']),
+      withheld: ExactAmount.fromJson(totals['withheld']),
+      heldFor: {
+        for (final entry in held.entries)
+          PayItemKind.of('deduction', entry.key): ExactAmount.fromJson(
+            entry.value,
+          ),
+      },
+      net: ExactAmount.fromJson(totals['net']),
+      employer: ExactAmount.fromJson(totals['employer']),
+      cost: ExactAmount.fromJson(totals['cost']),
+      payslips: [
+        for (final person in (json['people'] as List?) ?? const [])
+          Payslip.fromJson(person as Map<String, dynamic>),
+      ],
+      statedForEveryone: _items(stated['for_everyone']),
+      statedPeople: [
+        for (final person in (stated['people'] as List?) ?? const [])
+          PayrollPerson.fromJson(person as Map<String, dynamic>),
+      ],
+    );
   }
-
-  /// The reference the posting carries.
-  ///
-  /// The engine refuses a second entry with the same reference, so one period's payroll can be posted once and a repeat
-  /// is refused by name rather than paying everybody a second time.
-  String get reference => 'PAY $period';
-
-  factory PayrollRun.fromJson(
-    Map<String, dynamic> json, {
-    List<Payslip> payslips = const [],
-  }) => PayrollRun(
-    period: (json['period'] as String?) ?? '',
-    people: (json['employee_count'] as num?)?.toInt() ?? 0,
-    gross: ExactAmount.fromJson(json['total_gross']),
-    paye: ExactAmount.fromJson(json['total_paye']),
-    nassa: ExactAmount.fromJson(json['total_nassa']),
-    pension: ExactAmount.fromJson(json['total_pension']),
-    medical: ExactAmount.fromJson(json['total_medical']),
-    other: ExactAmount.fromJson(json['total_other_deductions']),
-    net: ExactAmount.fromJson(json['total_net']),
-    employerPension: ExactAmount.fromJson(json['employer_pension']),
-    employerNassa: ExactAmount.fromJson(json['employer_nassa']),
-    costToCompany: ExactAmount.fromJson(json['total_cost_to_company']),
-    lines: [
-      for (final line in (json['journal_entries'] as List?) ?? const [])
-        PayrollLine.fromJson(line as Map<String, dynamic>),
-    ],
-    payslips: payslips,
-  );
 }
 
 /// A month's wages, as the engine's payroll journal posted it.
@@ -238,9 +298,6 @@ class PayrollService {
 
   static const String _base = AppConfig.apiUrl;
 
-  /// The engine's payroll calculator, behind the gateway's `/calc` door.
-  static const String _door = '/calc/payroll-accounting-process';
-
   http.Client _client = http.Client();
 
   /// A test calls the service against a transport it controls. Nothing in the app sets this.
@@ -260,65 +317,108 @@ class PayrollService {
     ...BookContext.instance.headers(),
   };
 
-  /// Work out a run for [period] (`2026-11`) from the people entered.
-  ///
-  /// Refused here rather than sent: a run with nobody on it, and a period left blank. A person with no name or no gross
-  /// pay is left out - they earn nothing this period, which is a fact about them rather than a payroll line, and a line
-  /// of nothing only adds something for the next person to wonder about.
-  Future<PayrollRun> run({
-    required String period,
-    required List<PayrollPerson> people,
-  }) async {
-    if (period.trim().isEmpty) {
-      throw Exception('Say which month this payroll is for, as 2026-11.');
-    }
-    final paid = people.where((person) => person.isFilled).toList();
-    if (paid.isEmpty) {
-      throw Exception(
-        'Add at least one person and what they are paid, then work out the run.',
-      );
-    }
-    final totals = await _calculate(period, paid);
-    final payslips = <Payslip>[];
-    for (final person in paid) {
-      final one = await _calculate(period, [person]);
-      payslips.add(Payslip.fromJson(person.name.trim(), one));
-    }
-    return PayrollRun.fromJson(totals, payslips: payslips);
+  /// The runs of a month, by reference, with totals and nobody's pay.
+  Future<List<PayrollRun>> runs(String period) async {
+    final rows = await _ask(
+      'GET',
+      '/accounting/pay-runs?period=${_query(period)}',
+    );
+    return [
+      for (final row in rows as List)
+        PayrollRun.fromJson(row as Map<String, dynamic>),
+    ];
   }
 
-  /// Put the month into the books.
-  ///
-  /// The run was worked out by the engine's calculator, so its totals are what is sent: the journal posts what the work
-  /// cost, what the staff are owed and what is held for the tax authority, the pension fund and everybody else a payslip
-  /// withholds for. The accounts are the Book's own, found by name in its chart rather than fixed here, and a chart that
-  /// has none of them is refused by the engine in words that say which account to name.
-  ///
-  /// The run's own reference travels with it, so the same month cannot be posted twice: the engine refuses the second by
-  /// name rather than paying everybody again.
-  Future<PostedPayroll> postRun(PayrollRun run) async {
-    final answer = await _client.post(
-      Uri.parse('$_base/accounting/payroll'),
-      headers: _headers,
-      body: jsonEncode({
-        'period': run.period.trim(),
-        'reference': run.reference,
-        'gross': run.gross.toDecimalString(),
-        if (!run.paye.isZero) 'paye': run.paye.toDecimalString(),
-        if (!run.nassa.isZero) 'nassa': run.nassa.toDecimalString(),
-        if (!run.pension.isZero) 'pension': run.pension.toDecimalString(),
-        if (!run.medical.isZero) 'medical_aid': run.medical.toDecimalString(),
-        if (!run.other.isZero) 'other_deductions': run.other.toDecimalString(),
-        if (!run.employerContributions.isZero)
-          'employer_contributions': run.employerContributions.toDecimalString(),
-      }),
+  /// One run, with its payslips and what was stated for it.
+  Future<PayrollRun> open(String id) =>
+      _run('GET', '/accounting/pay-runs/${_query(id)}');
+
+  /// Work a new run out and keep it. The same request sent twice answers with the first run.
+  Future<PayrollRun> workOut({
+    required String period,
+    required String reference,
+    required List<PayItem> forEveryone,
+    required List<PayrollPerson> people,
+    bool extraPayment = false,
+  }) => _run('POST', '/accounting/pay-runs', {
+    'period': period.trim(),
+    'reference': reference,
+    'run_type': extraPayment ? 'supplementary' : 'regular',
+    ..._stated(forEveryone, people),
+  });
+
+  /// State [run] again and work it out again. An approved run has to be approved again.
+  Future<PayrollRun> change(
+    PayrollRun run, {
+    required List<PayItem> forEveryone,
+    required List<PayrollPerson> people,
+  }) => _run('PUT', '/accounting/pay-runs/${_query(run.id)}', {
+    'revision': run.revision,
+    ..._stated(forEveryone, people),
+  });
+
+  /// Approve exactly the figures in [run].
+  Future<PayrollRun> approve(PayrollRun run) => _run(
+    'POST',
+    '/accounting/pay-runs/${_query(run.id)}/approve',
+    {'revision': run.revision},
+  );
+
+  /// Give up a run nobody will be paid from. The engine keeps it, marked as cancelled.
+  Future<PayrollRun> cancel(PayrollRun run) => _run(
+    'POST',
+    '/accounting/pay-runs/${_query(run.id)}/cancel',
+    {'revision': run.revision},
+  );
+
+  /// Put an approved run into the books. Asking again answers with the same entry, never a second one.
+  Future<PayrollRun> post(PayrollRun run) =>
+      _run('POST', '/accounting/pay-runs/${_query(run.id)}/post', const {});
+
+  /// What the books recorded for a posted run: the entry's date and the accounts the Book's own chart gave it.
+  Future<PostedPayroll?> inTheBooks(PayrollRun run) async {
+    final rows = await _ask(
+      'GET',
+      '/accounting/payroll?period=${_query(run.period)}',
     );
+    for (final row in rows as List) {
+      final posted = PostedPayroll.fromJson(row as Map<String, dynamic>);
+      if (posted.reference == run.reference) return posted;
+    }
+    return null;
+  }
+
+  static String _query(String text) => Uri.encodeComponent(text.trim());
+
+  static Map<String, dynamic> _stated(
+    List<PayItem> forEveryone,
+    List<PayrollPerson> people,
+  ) => {
+    'for_everyone': [for (final item in forEveryone) item.toJson()],
+    'people': [for (final person in people) person.toJson()],
+  };
+
+  Future<PayrollRun> _run(
+    String method,
+    String path, [
+    Map<String, dynamic>? body,
+  ]) async => PayrollRun.fromJson(
+    await _ask(method, path, body) as Map<String, dynamic>,
+  );
+
+  Future<Object?> _ask(
+    String method,
+    String path, [
+    Map<String, dynamic>? body,
+  ]) async {
+    final request = http.Request(method, Uri.parse('$_base$path'))
+      ..headers.addAll(_headers);
+    if (body != null) request.body = jsonEncode(body);
+    final answer = await http.Response.fromStream(await _client.send(request));
     if (answer.statusCode != 200 && answer.statusCode != 201) {
       throw Exception(_refusalOf(answer));
     }
-    return PostedPayroll.fromJson(
-      jsonDecode(answer.body) as Map<String, dynamic>,
-    );
+    return jsonDecode(utf8.decode(answer.bodyBytes));
   }
 
   /// The engine's own sentence when it refuses, rather than a status code and a wall of JSON.
@@ -335,33 +435,5 @@ class PayrollService {
       // the body was not the engine's envelope, so the status is all there is to say
     }
     return 'The engine answered ${answer.statusCode}.';
-  }
-
-  Future<Map<String, dynamic>> _calculate(
-    String period,
-    List<PayrollPerson> people,
-  ) async {
-    final answer = await _client.post(
-      Uri.parse('$_base$_door'),
-      headers: _headers,
-      body: jsonEncode({
-        // the calculator's published shape names the company; a Book is the company a run belongs to
-        'company_id': BookContext.instance.current?.id ?? '',
-        'period': period.trim(),
-        'employees': [
-          for (final person in people)
-            {
-              'employee_name': person.name.trim(),
-              'gross_salary': person.gross.toLedgerString(),
-              'medical_aid': person.medicalAid.toLedgerString(),
-              'other_deductions': person.otherDeductions.toLedgerString(),
-            },
-        ],
-      }),
-    );
-    if (answer.statusCode != 200) {
-      throw Exception(_refusalOf(answer));
-    }
-    return jsonDecode(answer.body) as Map<String, dynamic>;
   }
 }

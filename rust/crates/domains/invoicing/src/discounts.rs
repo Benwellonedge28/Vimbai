@@ -377,10 +377,11 @@ pub fn asked_rules(payload: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// Every discount the Book has defined, retired ones included, so a person can see their history.
+/// Every discount the Book has defined, in the order it was declared. That order is the one they come off in, and the
+/// store lists newest first.
 fn all_rules<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Rule>, StoreError> {
     let records = Records::new(graph, DISCOUNT_RULE).list(scope, 500)?;
-    Ok(records.iter().filter_map(Rule::from_record).collect())
+    Ok(records.iter().rev().filter_map(Rule::from_record).collect())
 }
 
 fn until_or_forever(until: &str) -> String {

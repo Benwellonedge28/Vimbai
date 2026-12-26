@@ -117,6 +117,17 @@ pub struct MemoryGraph {
     edges: Mutex<Vec<Edge>>,
 }
 
+const NEWEST_FIRST: &str = "ORDER BY x.created_at DESC";
+
+/// The order every store lists in: the latest date first, and of two with one date the one written last.
+fn newest_first(rows: &mut [Value], record: impl Fn(&Value) -> &Value) {
+    rows.reverse();
+    rows.sort_by(|left, right| {
+        let date = |row| crate::read::field(record(row), "created_at");
+        date(right).cmp(date(left))
+    });
+}
+
 /// The label a statement creates, read out of `CREATE (x:Label)`.
 fn created_label(cypher: &str) -> Option<String> {
     let start = cypher.find("CREATE (x:")? + "CREATE (x:".len();
@@ -230,14 +241,7 @@ impl MemoryGraph {
             })
             .map(|node| node.props.clone())
             .collect();
-        rows.sort_by_key(|row| {
-            std::cmp::Reverse(
-                row.get("created_at")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_string(),
-            )
-        });
+        newest_first(&mut rows, |row| row);
         rows
     }
 }
@@ -674,6 +678,9 @@ impl Graph for MemoryGraph {
                 }
                 rows.push(json!({ "x": row }));
             }
+            if cypher.contains(NEWEST_FIRST) {
+                newest_first(&mut rows, |row| &row["x"]);
+            }
             return Ok(rows);
         }
 
@@ -815,6 +822,9 @@ impl Graph for MemoryGraph {
                 .map(|index| nodes[*index].props.clone())
                 .collect()
         };
+        if cypher.contains(NEWEST_FIRST) {
+            newest_first(&mut rows, |row| row);
+        }
         let limit = params
             .get("limit")
             .and_then(Value::as_i64)
@@ -824,6 +834,16 @@ impl Graph for MemoryGraph {
             .into_iter()
             .map(|props| json!({ "x": props }))
             .collect())
+    }
+
+    fn kinds_held(&self) -> Result<Vec<String>, StoreError> {
+        let nodes = self
+            .nodes
+            .lock()
+            .expect("the memory graph is never poisoned");
+        let kinds: std::collections::BTreeSet<&String> =
+            nodes.iter().map(|node| &node.label).collect();
+        Ok(kinds.into_iter().cloned().collect())
     }
 
     fn all_edges(&self) -> Result<Vec<(String, String, String)>, StoreError> {

@@ -161,12 +161,14 @@ pub fn benchmark_results(
         None => 50,
     };
     let rows = Records::new(graph, RESULT).list(scope, 500)?;
-    let matching: Vec<Value> = rows
+    // the store lists newest first: the newest are kept, and answered oldest first
+    let mut matching: Vec<Value> = rows
         .into_iter()
         .filter(|row| wanted.is_empty() || text(row, "metric_id") == wanted)
+        .take(limit)
         .collect();
-    let start = matching.len().saturating_sub(limit);
-    Ok(Value::Array(matching[start..].to_vec()))
+    matching.reverse();
+    Ok(Value::Array(matching))
 }
 
 /// `POST /peer-comparisons`: record another business's figure on a metric.

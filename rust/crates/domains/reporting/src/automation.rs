@@ -15,7 +15,7 @@
 //!   schedule with recipients reports itself delivered and one without reports itself generated;
 //! * a period is what the caller stated, and the month it was recorded in when the caller stated nothing;
 //! * pausing and resuming are status changes, so nothing is lost by pausing: the reports already produced stay;
-//! * a listing is the newest kept: the reports are the tail of the list, not the head.
+//! * a listing is the newest kept: the older reports are left off, not the latest.
 
 use serde_json::{json, Value};
 
@@ -337,10 +337,10 @@ pub fn list_generated_reports(
     if !wanted.is_empty() {
         mine.retain(|row| field(row, "schedule_id") == wanted);
     }
-    // the shipped listing kept the tail of the list
-    let first = mine.len().saturating_sub(kept);
-    let kept_rows: Vec<Value> = mine.split_off(first);
-    Ok(json!({ "reports": kept_rows }))
+    // the store lists newest first: the newest are kept, and answered oldest first
+    mine.truncate(kept);
+    mine.reverse();
+    Ok(json!({ "reports": mine }))
 }
 
 /// `PUT /schedules/{id}/pause`: a status change, so the reports it produced stay readable.

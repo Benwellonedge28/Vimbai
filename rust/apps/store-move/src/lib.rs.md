@@ -1,5 +1,16 @@
 # lib.rs design contract
 
+## As built, 2026-12-26
+
+| Rule | Where tested |
+| --- | --- |
+| Everything arrives or the move is refused before anything is written ([dump](../../../crates/adapters/database/src/dump.rs.md)) | [`tests/working_book.rs`](../tests/working_book.rs.md) |
+| A destination is empty only when it holds no record of any kind and no relationship | `a_used_book_moves_whole_and_carries_on` |
+
+A move made before this date left out about 60 kinds of record and said it was faithful. The source was never emptied, so what was left out is still
+there. The app's own change from `store.json` to its database had the same fault and kept the old file as `store.json.migrated`. Nothing brings
+those records across by itself.
+
 **Contract:** TRUST9-027 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/store-move/src/lib.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

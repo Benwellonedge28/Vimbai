@@ -61,12 +61,21 @@ Settled from the designs' own text:
   Corrected on 2026-12-26, with tests.
 - **Fixed:** a crash between lowering an asset's value and recording the charge could charge that month twice. Both are now one write, and so is a
   disposal. Corrected on 2026-12-26, with tests.
-- **Open:** moving a store, or restoring its dump, reports success but leaves out every kind of record declared outside `rust/crates/adapters/database`.
-  There are about 60, among them Books, automation rules, leave balances, benefit plans, notifications and documents. The list is `KINDS` in
-  `adapters/database/src/dump.rs`. Shown on 2026-12-26 with a benefit plan. Do not rely on a store move until this is fixed.
-- **Open:** the app's payroll screen takes tax and contributions off at rates nobody chose: PAYE 25%, NSSA 3% and pension 5%, and 7% and 3% from the
-  employer. They are defaults in `rust/crates/calculations/equity_payroll/src/payroll_accounting.rs`. The new pay runs have no built-in rates, but the
-  screen does not use them yet.
+- **Fixed:** moving a store, or restoring its dump, reported success but left out about 60 kinds of record, among them Books, leave balances, benefit
+  plans and documents. A move now carries every kind or refuses and names what it does not know. Corrected on 2026-12-26, with tests. A move made
+  earlier is not repaired: what it left out is still in the old store, or in `store.json.migrated` on a device.
+- **Fixed:** leave entered twice with the same date, or with none, carried the first balance forward and not the last. Corrected on 2026-12-26 in
+  `rust/crates/domains/payroll/src/benefits.rs`, with tests.
+- **Open:** a person's account and a ledger account are stored under one label, `Account`. A ledger account cannot be used to sign in, but signing in
+  reads the newest 100,000 of both together, so on a server with very many Books an older person could stop being found.
+- **Fixed:** the app's payroll screen took tax and contributions off at rates nobody chose: PAYE 25%, NSSA 3% and pension 5%, and 7% and 3% from the
+  employer. It now uses the pay runs, which take off only what was entered. Corrected on 2026-12-26, with tests. Months posted earlier keep those
+  rates and are not changed.
+- **Open:** the calculator behind `/calc/payroll-accounting-process` still fills those rates in when a caller leaves them out. The app no longer calls it.
+- **Fixed:** the stores used in tests listed records in another order than the databases, which hid these faults. Two discounts on one invoice came off
+  in the reverse of the order they were declared, so the total could differ. The profit margin came out blank. The newest reports, delivery logs and
+  benchmark results were left off long lists, and a company's last appropriation was its first. Corrected on 2026-12-26, with tests. Invoices already
+  raised are not changed.
 - **Open:** a sign-in code for a method other than the app is never sent, and setting one up writes the code into the audit record.
 
 ## The two halves of a design

@@ -2100,6 +2100,17 @@ impl Graph for PostgresGraph {
         })
     }
 
+    fn kinds_held(&self) -> Result<Vec<String>, StoreError> {
+        self.with(|client| {
+            client
+                .query("SELECT DISTINCT kind FROM store_records ORDER BY kind", &[])
+                .map_err(fault)?
+                .iter()
+                .map(|row| row.try_get(0).map_err(fault))
+                .collect()
+        })
+    }
+
     fn all_edges(&self) -> Result<Vec<(String, String, String)>, StoreError> {
         self.with(|client| {
             let rows = client

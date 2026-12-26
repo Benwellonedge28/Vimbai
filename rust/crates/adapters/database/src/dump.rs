@@ -20,8 +20,8 @@ use crate::{Graph, PlatformRecords, RecordKind, StoreError};
 
 /// Every record kind the platform stores.
 ///
-/// A kind missing from here is a kind a swap silently drops, so the list is held by a test that reads the constants out
-/// of this crate's source rather than trusting anybody to remember.
+/// A kind missing from here cannot be moved, so the list is held by a test that reads the constants out of this crate's
+/// source rather than trusting anybody to remember.
 pub const KINDS: &[RecordKind] = &[
     IDEMPOTENCY_CLAIM,
     ACCESS_POLICY,
@@ -329,6 +329,122 @@ pub struct Dump {
     pub edges: Vec<Edge>,
 }
 
+/// Every record kind that belongs to a crate above this one.
+///
+/// This crate cannot name their constants without depending on them, so the two words of each are written again here.
+/// `tests/every_kind_is_carried.rs` reads the whole workspace and fails when one is missing or differs.
+pub const KINDS_OF_OTHER_CRATES: &[RecordKind] = &[
+    // apps/api-server's Book sharing, written through protected_book_sharing.rs
+    RecordKind::new("SyncMembership", "OWNS_SYNC_MEMBERSHIP"),
+    RecordKind::new("SyncMetadata", "OWNS_SYNC_METADATA"),
+    RecordKind::new("SyncAudit", "OWNS_SYNC_AUDIT"),
+    // apps/api-server/src/identity.rs
+    RecordKind::new("RoleDef", "OWNS_ROLE"),
+    RecordKind::new("AuditEntry", "OWNS_AUDIT_ENTRY"),
+    RecordKind::new("PublicKey", "OWNS_PUBLIC_KEY"),
+    // crates/domains/accounting/src/measures.rs
+    RecordKind::new("BookMeasure", "OWNS_BOOK_MEASURE"),
+    // crates/domains/analytics/src/benchmarking.rs
+    RecordKind::new("BenchmarkMetric", "OWNS_METRIC"),
+    RecordKind::new("BenchmarkResult", "OWNS_RESULT"),
+    RecordKind::new("PeerComparison", "OWNS_PEER"),
+    // crates/domains/audit/src/compliance.rs
+    RecordKind::new("AuditEvent", "OWNS_EVENT"),
+    RecordKind::new("VersionSnapshot", "OWNS_SNAPSHOT"),
+    // crates/domains/automation/src/automations.rs
+    RecordKind::new("AutomationRule", "OWNS_AUTOMATION_RULE"),
+    RecordKind::new("WorkflowExecution", "OWNS_WORKFLOW_EXECUTION"),
+    // crates/domains/compliance/src/privacy.rs
+    RecordKind::new("PrivacyRequest", "OWNS_PRIVACY_REQUEST"),
+    RecordKind::new("ConsentRecord", "OWNS_CONSENT"),
+    // crates/domains/compliance/src/regulation.rs
+    RecordKind::new("Regulation", "OWNS_REGULATION"),
+    // crates/domains/data/src/backup.rs
+    RecordKind::new("EncryptedBackup", "OWNS_ENCRYPTED_BACKUP"),
+    RecordKind::new("EncryptedRestore", "OWNS_ENCRYPTED_RESTORE"),
+    // crates/domains/data/src/pipelines.rs
+    RecordKind::new("EtlPipeline", "OWNS_ETL_PIPELINE"),
+    // crates/domains/data/src/warehouse.rs
+    RecordKind::new("WarehouseDimension", "OWNS_DIMENSION"),
+    RecordKind::new("WarehouseFact", "OWNS_FACT"),
+    RecordKind::new("WarehouseQuery", "OWNS_QUERY"),
+    RecordKind::new("WarehouseLoad", "OWNS_WAREHOUSE_LOAD"),
+    // crates/domains/identity/src/kyc.rs
+    RecordKind::new("FinancialProfile", "OWNS_PROFILE"),
+    // crates/domains/invoicing/src/billing.rs
+    RecordKind::new("Plan", "OWNS_PLAN"),
+    RecordKind::new("Subscription", "OWNS_SUBSCRIPTION"),
+    // crates/domains/invoicing/src/discounts.rs
+    RecordKind::new("DiscountRule", "OWNS_DISCOUNT_RULE"),
+    // crates/domains/invoicing/src/invoices.rs
+    RecordKind::new("InvoiceCustomer", "OWNS_INVOICE_CUSTOMER"),
+    RecordKind::new("Invoice", "OWNS_INVOICE"),
+    RecordKind::new("InvoicePayment", "OWNS_INVOICE_PAYMENT"),
+    // crates/domains/multimodal/src/capture.rs
+    RecordKind::new("MultimodalCapture", "OWNS_MULTIMODAL_CAPTURE"),
+    RecordKind::new("CaptureCorrection", "OWNS_CAPTURE_CORRECTION"),
+    // crates/domains/payments/src/pos.rs
+    RecordKind::new("PosDevice", "OWNS_POS_DEVICE"),
+    RecordKind::new("PosTransaction", "OWNS_POS_TRANSACTION"),
+    // crates/domains/payroll/src/benefits.rs
+    RecordKind::new("BenefitPlan", "OWNS_BENEFIT_PLAN"),
+    RecordKind::new("BenefitEnrollment", "OWNS_ENROLLMENT"),
+    RecordKind::new("LeaveAccrual", "OWNS_LEAVE_ACCRUAL"),
+    // crates/domains/workflow/src/orchestration.rs
+    RecordKind::new("OrchestratedWorkflow", "OWNS_ORCHESTRATED_WORKFLOW"),
+    // crates/domains/workflow/src/workflow.rs
+    RecordKind::new("WorkflowDefinition", "OWNS_WORKFLOW_DEFINITION"),
+    RecordKind::new("WorkflowInstance", "OWNS_WORKFLOW_INSTANCE"),
+    // crates/platform/admin/src/admin.rs
+    RecordKind::new("AdminFeatureOverride", "OWNS_FEATURE_OVERRIDE"),
+    RecordKind::new("AdminOrgFeatureConfig", "OWNS_ORG_FEATURE"),
+    RecordKind::new("AdminRolloutSchedule", "OWNS_ROLLOUT_SCHEDULE"),
+    RecordKind::new("AdminFeatureRequest", "OWNS_FEATURE_REQUEST"),
+    RecordKind::new("AdminConfigOverride", "OWNS_CONFIG_OVERRIDE"),
+    RecordKind::new("AdminAuditEntry", "OWNS_ADMIN_AUDIT"),
+    // crates/platform/alerts/src/alerts.rs
+    RecordKind::new("AlertRule", "OWNS_ALERT_RULE"),
+    RecordKind::new("AlertRecord", "OWNS_ALERT"),
+    // crates/platform/cache/src/cache.rs
+    RecordKind::new("CacheEntry", "OWNS_CACHE_ENTRY"),
+    RecordKind::new("CacheCounter", "OWNS_CACHE_COUNTER"),
+    // crates/platform/documents/src/documents.rs
+    RecordKind::new("Document", "OWNS_DOCUMENT"),
+    // crates/platform/events/src/events.rs
+    RecordKind::new("BusEvent", "OWNS_BUS_EVENT"),
+    RecordKind::new("BusSubscription", "OWNS_BUS_SUBSCRIPTION"),
+    RecordKind::new("BusDelivery", "OWNS_BUS_DELIVERY"),
+    // crates/platform/events/src/realtime.rs
+    RecordKind::new("RealtimeDelivery", "OWNS_REALTIME_DELIVERY"),
+    RecordKind::new("RealtimeBroadcast", "OWNS_REALTIME_BROADCAST"),
+    // crates/platform/identity/src/mfa.rs
+    RecordKind::new("MfaEnrolment", "OWNS_MFA_ENROLMENT"),
+    RecordKind::new("MfaChallenge", "OWNS_MFA_CHALLENGE"),
+    RecordKind::new("MfaAttempt", "OWNS_MFA_ATTEMPT"),
+    // crates/platform/notifications/src/notifications.rs
+    RecordKind::new("Notification", "OWNS_NOTIFICATION"),
+    RecordKind::new("NotificationPreference", "OWNS_NOTIFICATION_PREFERENCE"),
+    // crates/platform/offline-sync/src/conflict.rs
+    RecordKind::new("SyncRecordVersion", "OWNS_SYNC_RECORD_VERSION"),
+    // crates/platform/offline-sync/src/sync.rs
+    RecordKind::new("SyncBook", "OWNS_SYNC_BOOK"),
+    RecordKind::new("SyncEntry", "OWNS_SYNC_ENTRY"),
+    // crates/platform/tenancy/src/organisation.rs
+    RecordKind::new("Organization", "OWNS_ORGANIZATION"),
+    RecordKind::new("OrganizationMembership", "OWNS_ORGANIZATION_MEMBERSHIP"),
+    // crates/platform/webhooks/src/webhooks.rs
+    RecordKind::new("WebhookEndpoint", "OWNS_WEBHOOK_ENDPOINT"),
+    RecordKind::new("WebhookDelivery", "OWNS_WEBHOOK_DELIVERY"),
+];
+
+fn known(label: &str) -> Option<RecordKind> {
+    KINDS
+        .iter()
+        .chain(KINDS_OF_OTHER_CRATES)
+        .find(|kind| kind.label == label)
+        .copied()
+}
+
 /// One stored record: its kind, and its properties exactly as the store held them.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Entry {
@@ -354,12 +470,26 @@ pub struct Restored {
 impl Dump {
     /// Take everything the store holds, newest first within each kind.
     ///
-    /// `limit_per_kind` caps each kind rather than the whole dump: a cap on the total would stop mid-kind and leave a
-    /// dump that looks complete and is not.
+    /// It is everything or a refusal. A kind this build does not know, or more records of one kind than
+    /// `limit_per_kind`, stops the dump and says which: a dump that left something out would look complete.
     pub fn take<G: Graph + ?Sized>(graph: &G, limit_per_kind: usize) -> Result<Self, StoreError> {
         let mut records = Vec::new();
-        for kind in KINDS {
-            let rows = PlatformRecords::new(graph, *kind).list(limit_per_kind)?;
+        for label in graph.kinds_held()? {
+            let kind = &known(&label).ok_or_else(|| {
+                StoreError::Invalid(format!(
+                    "this store holds {label} records, which this build does not know, so it cannot move them. Use the \
+                     build that wrote them. Nothing was changed."
+                ))
+            })?;
+            // one more than allowed is asked for, which is how a kind that does not fit is told from one that just does
+            let asked = limit_per_kind.min(usize::MAX / 2 - 1) + 1;
+            let rows = PlatformRecords::new(graph, *kind).list(asked)?;
+            if rows.len() == asked {
+                return Err(StoreError::Invalid(format!(
+                    "this store holds more than {limit_per_kind} {label} records, so a dump of that many would leave \
+                     some out. Nothing was changed."
+                )));
+            }
             for mut record in rows {
                 if *kind == SYNC_DEVICE {
                     crate::sync_device::restored(&mut record)?;
@@ -471,16 +601,14 @@ impl Dump {
     /// the same rows arriving somewhere else. Edges follow, since an edge needs both ends to exist first.
     pub fn restore<G: Graph + ?Sized>(&self, graph: &G) -> Result<Restored, StoreError> {
         let mut restored = Restored::default();
-        for entry in &self.records {
-            let kind = KINDS
-                .iter()
-                .find(|kind| kind.label == entry.kind)
-                .ok_or_else(|| {
-                    StoreError::Invalid(format!(
-                        "this dump holds a {}, which this build does not know",
-                        entry.kind
-                    ))
-                })?;
+        // a dump lists the newest first and a store numbers what it is given in turn, so the oldest is written first
+        for entry in self.records.iter().rev() {
+            let kind = &known(&entry.kind).ok_or_else(|| {
+                StoreError::Invalid(format!(
+                    "this dump holds a {}, which this build does not know",
+                    entry.kind
+                ))
+            })?;
             if *kind == SYNC_DEVICE {
                 let mut device = entry.record.clone();
                 crate::sync_device::restored(&mut device)?;

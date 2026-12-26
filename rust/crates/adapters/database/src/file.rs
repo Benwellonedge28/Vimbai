@@ -174,6 +174,10 @@ impl Graph for FileGraph {
         Ok(current)
     }
 
+    fn kinds_held(&self) -> Result<Vec<String>, StoreError> {
+        self.held.kinds_held()
+    }
+
     fn all_edges(&self) -> Result<Vec<(String, String, String)>, StoreError> {
         self.held.all_edges()
     }

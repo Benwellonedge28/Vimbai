@@ -2065,6 +2065,15 @@ impl Graph for SqliteGraph {
         Ok(answer)
     }
 
+    fn kinds_held(&self) -> Result<Vec<String>, StoreError> {
+        let connection = self.lock()?;
+        let mut statement = connection
+            .prepare("SELECT DISTINCT kind FROM records ORDER BY kind")
+            .map_err(graph)?;
+        let rows = statement.query_map([], |row| row.get(0)).map_err(graph)?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(graph)
+    }
+
     fn all_edges(&self) -> Result<Vec<(String, String, String)>, StoreError> {
         let connection = self.lock()?;
         let mut statement = connection

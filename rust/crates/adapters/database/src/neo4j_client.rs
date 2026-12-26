@@ -124,6 +124,17 @@ impl Graph for Neo4jGraph {
         Ok(result.records.into_iter().map(row_to_json).collect())
     }
 
+    fn kinds_held(&self) -> Result<Vec<String>, StoreError> {
+        let rows = self.run(crate::Statement::new(
+            "MATCH (n)\nUNWIND labels(n) AS kind\nRETURN DISTINCT kind ORDER BY kind",
+            json!({}),
+        ))?;
+        Ok(rows
+            .iter()
+            .filter_map(|row| row.get("kind").and_then(Value::as_str).map(str::to_owned))
+            .collect())
+    }
+
     fn all_edges(&self) -> Result<Vec<(String, String, String)>, StoreError> {
         // `a.id`/`b.id` rather than the nodes: the id is the platform's identity, and it is what a dump can name
         let rows = self.run(crate::Statement::new(

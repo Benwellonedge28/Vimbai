@@ -280,7 +280,7 @@ fn open_device_store(path: &str) -> Result<GraphHandle, String> {
         .join("store.json");
     if older.exists() {
         match store::file::FileGraph::open(&older) {
-            Ok(json) => match store::dump::Dump::take(&json, 100_000) {
+            Ok(json) => match store::dump::Dump::take(&json, usize::MAX) {
                 Ok(dump) => match dump.restore(&sqlite) {
                     Ok(restored) => {
                         let kept = older.with_extension("json.migrated");

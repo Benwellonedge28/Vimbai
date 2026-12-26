@@ -1,5 +1,20 @@
 # File companion: payroll_service.dart
 
+## As built, 2026-12-26
+
+The service speaks to the engine's [pay runs](../../../../../../rust/crates/domains/payroll/src/payroll_runs/mod.rs.md). It no longer calls
+`/calc/payroll-accounting-process`, which fills in rates nobody chose.
+
+| Call | Engine address |
+| --- | --- |
+| `runs`, `open` | `GET /accounting/pay-runs?period=`, `GET /accounting/pay-runs/{id}` |
+| `workOut`, `change` | `POST /accounting/pay-runs`, `PUT /accounting/pay-runs/{id}` |
+| `approve`, `cancel`, `post` | `POST /accounting/pay-runs/{id}/…` |
+| `inTheBooks` | `GET /accounting/payroll?period=`, for the entry's date and accounts |
+
+A pay line the app does not know is an error, not another kind of line. Amounts travel as exact decimal text. A refusal is repeated in the engine's
+own words.
+
 **Exact source:** [apps/flutter/lib/features/payroll/data/payroll_service.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/payroll/data/payroll_service.dart)
 
 **Git blob:** `ce8e3244b13c0a07e91bd989a35cca578166f06d` · 13959 bytes · mode `100644`

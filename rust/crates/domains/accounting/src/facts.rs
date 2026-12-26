@@ -653,8 +653,8 @@ mod tests {
     #[test]
     fn words_that_answer_to_two_accounts_ask_which_rather_than_choosing() {
         let graph = with_a_bank();
-        a_cost(&graph, "6200", "Fuel and oil");
-        a_cost(&graph, "6300", "Fuel for vehicles");
+        a_cost(&graph, "6610", "Fuel and oil");
+        a_cost(&graph, "6620", "Fuel for vehicles");
         let error = record_fact(
             &graph,
             &scope(),
@@ -664,8 +664,8 @@ mod tests {
         .expect_err("two accounts");
         let said = error.to_string();
         assert!(said.contains("more than one cost"), "{said}");
-        assert!(said.contains("6200"), "{said}");
-        assert!(said.contains("6300"), "{said}");
+        assert!(said.contains("6610"), "{said}");
+        assert!(said.contains("6620"), "{said}");
     }
 
     #[test]

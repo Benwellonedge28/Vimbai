@@ -475,7 +475,9 @@ pub fn list_measures<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let (from, to) = window(query)?;
     let chart = chart_of(graph, scope)?;
-    let rows = Records::new(graph, MEASURE).list(scope, 5000)?;
+    // a measure may read one that was there when it was written, so they are worked out oldest first
+    let mut rows = Records::new(graph, MEASURE).list(scope, 5000)?;
+    rows.reverse();
 
     // a measure that is a difference or a share reads other measures, so the plain ones are worked out first
     let mut worked: BTreeMap<String, Money> = BTreeMap::new();

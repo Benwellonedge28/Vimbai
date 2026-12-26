@@ -210,8 +210,10 @@ pub fn accrue_leave(
 
     // the balance carries forward from the last accrual of this kind for this person
     let held = Records::new(graph, ACCRUAL).list(scope, 1000)?;
+    // the list is newest first; turned round, the stable sort leaves the last one written last when dates are equal
     let mut earlier: Vec<&Value> = held
         .iter()
+        .rev()
         .filter(|accrual| {
             field(accrual, "employee_id") == employee_id
                 && field(accrual, "leave_type") == leave_type
@@ -378,6 +380,17 @@ mod tests {
         .expect("an accrual");
         // 2.0 carried + 2.5 accrued - 1.25 taken
         assert_eq!(second["balance_days"], json!(3.25));
+
+        // three with no date, as a caller that sends none leaves them, still follow one another
+        for balance in [1.0, 2.0, 3.0] {
+            let undated = accrue_leave(
+                &graph,
+                &scope(),
+                &json!({"employee_id": "emp-2", "leave_type": "annual", "period": "2026-01", "accrued_days": 1}),
+            )
+            .expect("an accrual");
+            assert_eq!(undated["balance_days"], json!(balance));
+        }
 
         assert!(accrue_leave(
             &graph,

@@ -3858,6 +3858,7 @@ This section says what runs. Everything above it is design.
 | 88 Accounting integration | Built for an approved run: [page](../../application/src/financial/payroll/mod.rs.md) |
 | 25 to 28 Groups, calendar, periods and cycles | Specified, not built |
 | 43 Benefits and leave | The older `benefits.rs` runs. Its move to Human Resources has not started |
+| The app's payroll screen | Built on these runs: [page](../../../../apps/flutter/lib/features/payroll/presentation/payroll_page.dart.md) |
 | Everything else | Design |
 
 **Layout.** A run is six files, not the 29 the master lists, because one record and one set of moves do the work. The folder page maps each other name to
@@ -3866,4 +3867,4 @@ the file that does its job. Its three unbuilt steps keep their files.
 **Rates.** No tax or contribution rate is written in this crate, and none may be (PAY-030, [ADR-014](../../../../docs/decisions/ADR-014-nothing-business-specific.md)). An item nobody stated is not
 taken off.
 
-**Next.** In this order: the app's payroll screen on these runs, then groups with standing items, then tax bands from Taxation, then corrections.
+**Next.** In this order: groups with standing items, then tax bands from Taxation, then corrections.

@@ -1599,6 +1599,17 @@ pub trait Graph {
         ))
     }
 
+    /// The name of every kind this store holds at least one record of.
+    ///
+    /// A dump asks this rather than trusting its own list, so a kind it has never heard of stops the move instead of
+    /// being left behind. The default refuses for the reason `all_edges` does.
+    fn kinds_held(&self) -> Result<Vec<String>, StoreError> {
+        Err(StoreError::Graph(
+            "this store does not say what kinds it holds, so its records cannot be moved faithfully"
+                .into(),
+        ))
+    }
+
     /// Write one edge between two records that already exist.
     ///
     /// Refuses by default for the same reason: a restore into a store that cannot hold an edge would arrive missing every
