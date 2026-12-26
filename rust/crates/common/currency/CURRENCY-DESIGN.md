@@ -1,4 +1,4 @@
-Worked for 57s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Currency Infrastructure
 
@@ -60,7 +60,7 @@ The principal existing currency-related files are:
 
 The new currency crate must preserve compatibility with existing consumers of these modules.
 
-Repository evidence: [Common directory at inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/83571470d7c9b6cfa8e92be95afe937887e904f0/rust/crates/common?utm_source=chatgpt.com).
+Repository evidence: [Common directory at inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/83571470d7c9b6cfa8e92be95afe937887e904f0/rust/crates/common).
 
 ### 2\. Existing implementation assessment
 
@@ -135,7 +135,7 @@ The existing compatibility function may need to remain temporarily while consume
 
 The existing catalogue also includes both ZWG and ZWL, which is a useful starting point for historical support. However, it does not model their complete historical lifecycle.
 
-Source files: [currencies.rs](https://github.com/Benwellonedge28/Vimbai/blob/83571470d7c9b6cfa8e92be95afe937887e904f0/rust/crates/common/src/currencies.rs?utm_source=chatgpt.com) and [iso_currencies.rs](https://github.com/Benwellonedge28/Vimbai/blob/83571470d7c9b6cfa8e92be95afe937887e904f0/rust/crates/common/src/iso_currencies.rs?utm_source=chatgpt.com).
+Source files: [currencies.rs](https://github.com/Benwellonedge28/Vimbai/blob/83571470d7c9b6cfa8e92be95afe937887e904f0/rust/crates/common/src/currencies.rs) and [iso_currencies.rs](https://github.com/Benwellonedge28/Vimbai/blob/83571470d7c9b6cfa8e92be95afe937887e904f0/rust/crates/common/src/iso_currencies.rs).
 
 ### 3\. Purpose and architectural mandate
 

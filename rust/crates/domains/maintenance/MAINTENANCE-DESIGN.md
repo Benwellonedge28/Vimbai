@@ -1,4 +1,4 @@
-Worked for 1m 6s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Maintenance and Reliability Management Infrastructure
 
@@ -31,7 +31,7 @@ The inspected commit is:
 7404b1fa7b994267ac52ec16d564db429659ee18
 ```
 
-[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/7404b1fa7b994267ac52ec16d564db429659ee18/rust/crates/domains?utm_source=chatgpt.com).
+[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/7404b1fa7b994267ac52ec16d564db429659ee18/rust/crates/domains).
 
 ### 1.1 Current repository status
 

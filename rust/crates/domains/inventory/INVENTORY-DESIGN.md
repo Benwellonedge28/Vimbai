@@ -1,4 +1,4 @@
-Worked for 2m 53s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI INVENTORY
 
@@ -45,7 +45,7 @@ The repository snapshot inspected is:
 334d4cda4484029fcb7ffbea7570813c8f456b80
 ```
 
-[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/334d4cda4484029fcb7ffbea7570813c8f456b80?utm_source=chatgpt.com)
+[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/334d4cda4484029fcb7ffbea7570813c8f456b80)
 
 The directory request for:
 

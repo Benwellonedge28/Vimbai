@@ -1,4 +1,4 @@
-Worked for 1m 30s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI PLATFORM ADMINISTRATION
 
@@ -63,7 +63,7 @@ The expanded crate shall follow Vimbai's established engineering principles.
 
 ### 3\. Repository inspection
 
-Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com)
+Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai)
 
 Inspected commit:
 
@@ -71,7 +71,7 @@ Inspected commit:
 9ef96c0b2e3cdc72579d79216045d32805200ba0
 ```
 
-[View the existing administration crate at the inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/9ef96c0b2e3cdc72579d79216045d32805200ba0/rust/crates/platform/admin?utm_source=chatgpt.com)
+[View the existing administration crate at the inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/9ef96c0b2e3cdc72579d79216045d32805200ba0/rust/crates/platform/admin)
 
 I retrieved the complete administration source in four successive ranges, extracted its public functions, internal functions, documented behaviour and test names, and retrieved the complete seed catalogue.
 

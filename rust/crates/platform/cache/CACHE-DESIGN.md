@@ -1,4 +1,4 @@
-Worked for 1m 6s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI CACHE
 
@@ -24,7 +24,7 @@ I accessed the actual Vimbai repository through the Repository Manager.
 
 Verified commit: `79d03fb342158e32e6416d8192b3b923ea63e9a2`
 
-[View the verified Cache crate on GitHub](https://github.com/Benwellonedge28/Vimbai/tree/79d03fb342158e32e6416d8192b3b923ea63e9a2/rust/crates/platform/cache?utm_source=chatgpt.com)
+[View the verified Cache crate on GitHub](https://github.com/Benwellonedge28/Vimbai/tree/79d03fb342158e32e6416d8192b3b923ea63e9a2/rust/crates/platform/cache)
 
 The existing directory structure is:
 

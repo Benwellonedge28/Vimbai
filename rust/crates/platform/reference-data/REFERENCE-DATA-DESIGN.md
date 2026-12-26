@@ -1,4 +1,4 @@
-Worked for 1m 7s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI REFERENCE DATA
 
@@ -34,7 +34,7 @@ I accessed the actual Vimbai repository through the Repository Manager and inspe
 | Capabilities design                | Now exists                               |
 | Common internationalisation design | Exists                                   |
 
-[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/91427c8d1ffdf3bb6fcc94fa570353895881332c/rust/crates?utm_source=chatgpt.com).
+[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/91427c8d1ffdf3bb6fcc94fa570353895881332c/rust/crates).
 
 The Reference Data crate shall therefore be a new crate that consolidates appropriate dataset-management responsibilities without replacing existing common foundations.
 
@@ -107,9 +107,9 @@ Its responsibility shall be managing the datasets consumed by them.
 
 I inspected the source of:
 
-* [`common/src/iso_currencies.rs`](https://github.com/Benwellonedge28/Vimbai/blob/91427c8d1ffdf3bb6fcc94fa570353895881332c/rust/crates/common/src/iso_currencies.rs?utm_source=chatgpt.com)
+* [`common/src/iso_currencies.rs`](https://github.com/Benwellonedge28/Vimbai/blob/91427c8d1ffdf3bb6fcc94fa570353895881332c/rust/crates/common/src/iso_currencies.rs)
 
-* [`common/src/currencies.rs`](https://github.com/Benwellonedge28/Vimbai/blob/91427c8d1ffdf3bb6fcc94fa570353895881332c/rust/crates/common/src/currencies.rs?utm_source=chatgpt.com)
+* [`common/src/currencies.rs`](https://github.com/Benwellonedge28/Vimbai/blob/91427c8d1ffdf3bb6fcc94fa570353895881332c/rust/crates/common/src/currencies.rs)
 
 The existing currency catalogue defines:
 

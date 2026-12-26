@@ -1,4 +1,4 @@
-Worked for 2m 51s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai Liabilities — Comprehensive System Design
 
@@ -18,7 +18,7 @@ It must operate from a single offline mobile device to distributed, federated an
 
 I queried the actual Vimbai repository through the Mukandara Repository Manager.
 
-Inspected repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com)
+Inspected repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai)
 
 Pinned commit: `718925871700777cda3ec27d6618e352e852bbf1`
 
@@ -65,7 +65,7 @@ I also verified the existence of the following common foundation design document
 
 These three directories currently contain design documents rather than implemented Rust crates in the inspected inventory.
 
-[Inspect the repository at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/718925871700777cda3ec27d6618e352e852bbf1/rust/crates?utm_source=chatgpt.com)
+[Inspect the repository at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/718925871700777cda3ec27d6618e352e852bbf1/rust/crates)
 
 ### 1.2 Verified implementation findings
 

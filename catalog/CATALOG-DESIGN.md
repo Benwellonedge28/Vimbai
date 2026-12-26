@@ -1,4 +1,4 @@
-Worked for 1m 34s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI CATALOG
 
@@ -21,7 +21,7 @@ Worked for 1m 34s
 
 ### 1\. Verified existing directory
 
-I accessed the Vimbai repository through the Repository Manager and retrieved the complete recursive inventory of the root-level [`catalog/` directory](https://github.com/Benwellonedge28/Vimbai/tree/f7c63113af4806289057803d0aef6185f8c61886/catalog?utm_source=chatgpt.com).
+I accessed the Vimbai repository through the Repository Manager and retrieved the complete recursive inventory of the root-level [`catalog/` directory](https://github.com/Benwellonedge28/Vimbai/tree/f7c63113af4806289057803d0aef6185f8c61886/catalog).
 
 The directory currently contains 42 files and one subdirectory.
 
@@ -113,7 +113,7 @@ The root catalogue shall not contain customer products, inventory quantities, se
 
 ### 3\. Existing catalogue architecture
 
-The existing [`catalog/README.md`](https://github.com/Benwellonedge28/Vimbai/blob/f7c63113af4806289057803d0aef6185f8c61886/catalog/README.md?utm_source=chatgpt.com) establishes that the service catalogue is generated from two existing sources of truth:
+The existing [`catalog/README.md`](https://github.com/Benwellonedge28/Vimbai/blob/f7c63113af4806289057803d0aef6185f8c61886/catalog/README.md) establishes that the service catalogue is generated from two existing sources of truth:
 
 * `gateway/go/config/services.json` — the routes the gateway serves, including their order.
 

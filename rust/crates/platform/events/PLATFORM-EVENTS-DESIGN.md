@@ -1,4 +1,4 @@
-Worked for 1m 34s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI EVENTS
 
@@ -27,7 +27,7 @@ Verified commit:
 
 `27f387fd1639b4bbfee31e704f3d813f6e918deb`
 
-[View the verified Events crate on GitHub](https://github.com/Benwellonedge28/Vimbai/tree/27f387fd1639b4bbfee31e704f3d813f6e918deb/rust/crates/platform/events?utm_source=chatgpt.com)
+[View the verified Events crate on GitHub](https://github.com/Benwellonedge28/Vimbai/tree/27f387fd1639b4bbfee31e704f3d813f6e918deb/rust/crates/platform/events)
 
 The existing structure is:
 

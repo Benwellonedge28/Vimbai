@@ -1,4 +1,4 @@
-Worked for 1m 5s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — INTEGRATIONS PLATFORM DESIGN
 
@@ -59,7 +59,7 @@ I accessed the repository again through the Repository Manager and pinned the in
 
 `b3701b25471cb4cee8268b9b0e3c9dd4d7f27d1f`
 
-[View the inspected Integrations crate](https://github.com/Benwellonedge28/Vimbai/tree/b3701b25471cb4cee8268b9b0e3c9dd4d7f27d1f/rust/crates/platform/integrations?utm_source=chatgpt.com)
+[View the inspected Integrations crate](https://github.com/Benwellonedge28/Vimbai/tree/b3701b25471cb4cee8268b9b0e3c9dd4d7f27d1f/rust/crates/platform/integrations)
 
 ### 2.1 Existing structure
 

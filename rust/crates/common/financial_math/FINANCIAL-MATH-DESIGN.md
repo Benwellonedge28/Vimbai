@@ -1,4 +1,4 @@
-Worked for 56s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Financial Mathematics Infrastructure
 
@@ -83,7 +83,7 @@ rust/crates/common/
 
 * The new crate must consolidate reusable financial mathematics already implemented elsewhere in Vimbai, rather than introduce competing algorithms.
 
-[Inspect the actual common directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/common?utm_source=chatgpt.com).
+[Inspect the actual common directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/common).
 
 ### 1.2 Existing financial mathematics implementations
 
@@ -177,21 +177,21 @@ The new foundation must not simply migrate every existing behaviour unchanged.
 
 ### 1.4 Repository evidence
 
-* [Existing time-value mathematics](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/calculations/capital_valuation/src/time_value.rs?utm_source=chatgpt.com)
+* [Existing time-value mathematics](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/calculations/capital_valuation/src/time_value.rs)
 
-* [Existing IRR implementation](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/calculations/capital_valuation/src/irr.rs?utm_source=chatgpt.com)
+* [Existing IRR implementation](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/calculations/capital_valuation/src/irr.rs)
 
-* [Existing shared discounting engine](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/domains/finance/src/discounting.rs?utm_source=chatgpt.com)
+* [Existing shared discounting engine](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/domains/finance/src/discounting.rs)
 
-* [Finance IRR implementation](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/domains/finance/src/internal_rate_return.rs?utm_source=chatgpt.com)
+* [Finance IRR implementation](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/domains/finance/src/internal_rate_return.rs)
 
-* [Existing Money implementation](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/common/src/money.rs?utm_source=chatgpt.com)
+* [Existing Money implementation](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/common/src/money.rs)
 
-* [Existing numerical helpers](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/common/src/numbers.rs?utm_source=chatgpt.com)
+* [Existing numerical helpers](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/common/src/numbers.rs)
 
-* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/AGENTS.md?utm_source=chatgpt.com)
+* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/7b5bbffc4e7bee61ebca07a0147e31514d971de9/AGENTS.md)
 
 ### 2\. Institutional purpose
 

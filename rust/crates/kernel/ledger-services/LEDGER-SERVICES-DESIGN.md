@@ -1,4 +1,4 @@
-Worked for 1m 36s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai Ledger Services — Comprehensive System Design
 
@@ -9388,7 +9388,7 @@ Its crate root already declares:
 | Cargo.toml         | 620 bytes    | Package and dependencies                                |
 | Total              | 62,084 bytes | Existing crate contents                                 |
 
-Repository evidence: [Ledger-services at the inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/rust/crates/kernel/ledger-services?utm_source=chatgpt.com).
+Repository evidence: [Ledger-services at the inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/rust/crates/kernel/ledger-services).
 
 ### 4\. Verified existing weaknesses
 
@@ -9525,7 +9525,7 @@ That exception must not be used to introduce unrelated infrastructure or a secon
 
 Repository references:
 
-[Dependency rules](https://github.com/Benwellonedge28/Vimbai/blob/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/docs/architecture/dependency-rules.md?utm_source=chatgpt.com) · [Roadmap](https://github.com/Benwellonedge28/Vimbai/blob/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/docs/ROADMAP.md?utm_source=chatgpt.com) · [Documentation index](https://github.com/Benwellonedge28/Vimbai/blob/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/docs/README.md?utm_source=chatgpt.com)
+[Dependency rules](https://github.com/Benwellonedge28/Vimbai/blob/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/docs/architecture/dependency-rules.md) · [Roadmap](https://github.com/Benwellonedge28/Vimbai/blob/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/docs/ROADMAP.md) · [Documentation index](https://github.com/Benwellonedge28/Vimbai/blob/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/docs/README.md)
 
 ### 6\. Comprehensive proposed directory structure
 

@@ -1,4 +1,4 @@
-Worked for 1m 1s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI PAYABLES
 
@@ -16,7 +16,7 @@ Verified commit:
 
 `e793e8ed77231dc7e20cb2d3128fe283f96c45cc`
 
-[View the verified Payables crate](https://github.com/Benwellonedge28/Vimbai/tree/e793e8ed77231dc7e20cb2d3128fe283f96c45cc/rust/crates/domains/payables?utm_source=chatgpt.com)
+[View the verified Payables crate](https://github.com/Benwellonedge28/Vimbai/tree/e793e8ed77231dc7e20cb2d3128fe283f96c45cc/rust/crates/domains/payables)
 
 ```text
 rust/crates/domains/payables/

@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-Preserve original legacy states and IDs. No fake balances, unconfirmed completion, or inferred fraud may be promoted from a label. A signal remains non-executing; ambiguous migration is stopped. Expose declared child interfaces: `banking_concentration_reference.rs`, `banking_requirement_reference.rs`, `compliance_evidence.rs`, `compliance_exception_reference.rs`, `counterparty_risk_reference.rs`, `customer_due_diligence_reference.rs`, `fraud_signal_reference.rs`, `institution_exposure_reference.rs`, `institution_licence_reference.rs`, `liquidity_risk_reference.rs`, `operational_risk_signal.rs`, `regulatory_reporting_reference.rs`, `risk_assessment_reference.rs`, `sanctions_assessment_reference.rs`, `transaction_monitoring_reference.rs`. Import is inert and cannot approve or move money.
+Preserve original legacy states and IDs. No fake balances, unconfirmed completion, or inferred fraud may be promoted from a label. A signal remains non-executing; ambiguous migration is stopped. Expose declared child interfaces: `banking_concentration_reference.rs`, `compliance_evidence.rs`, `counterparty_risk_reference.rs`, `customer_due_diligence_reference.rs`, `fraud_signal_reference.rs`, `institution_exposure_reference.rs`, `liquidity_risk_reference.rs`, `operational_risk_signal.rs`, `risk_assessment_reference.rs`, `sanctions_assessment_reference.rs`, `transaction_monitoring_reference.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

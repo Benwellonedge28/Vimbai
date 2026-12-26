@@ -1,4 +1,4 @@
-Worked for 43s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai Common — Master Architecture and Design
 
@@ -16,7 +16,7 @@ The design is based on the repository at commit:
 
 `ed207525a2c1f32eebb9f021ac54d264f00c1562`
 
-[Common repository directory](https://github.com/Benwellonedge28/Vimbai/tree/ed207525a2c1f32eebb9f021ac54d264f00c1562/rust/crates/common?utm_source=chatgpt.com)
+[Common repository directory](https://github.com/Benwellonedge28/Vimbai/tree/ed207525a2c1f32eebb9f021ac54d264f00c1562/rust/crates/common)
 
 The repository inspection confirms that Common is an existing Rust crate, named `vimbai_common`, with the following direct dependencies:
 

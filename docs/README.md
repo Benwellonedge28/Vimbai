@@ -52,6 +52,8 @@ pull request.
 - `architecture/DUPLICATION.md` - historical audit of the duplicated maths in the Python estate, kept because it explains
   why several calculators have one home today. Not maintained.
 - `architecture/RUST-CRATE-LAYOUT.md` - historical snapshot of the crate layout. The current boundaries are ADR-003.
+- `architecture/design-readiness-register.md` - which designs can be implemented, what is missing, and the decisions that
+  block the rest.
 - `flutter-structure.md` - the app's feature-first layout, and the gate that keeps files from drifting back into layer
   folders.
 

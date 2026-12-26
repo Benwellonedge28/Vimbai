@@ -1,4 +1,4 @@
-Worked for 1m 7s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Project Management Infrastructure
 
@@ -43,7 +43,7 @@ I accessed the actual Vimbai repository through the Repository Manager and inspe
 | domains/workflow/        | Existing implementation and design       |
 | domains/assets/          | Existing implementation and design       |
 
-[Inspect the pinned Vimbai repository](https://github.com/Benwellonedge28/Vimbai/tree/d54b206c83021d8ca53121b4007d2d33e5e292bb/rust/crates/domains?utm_source=chatgpt.com).
+[Inspect the pinned Vimbai repository](https://github.com/Benwellonedge28/Vimbai/tree/d54b206c83021d8ca53121b4007d2d33e5e292bb/rust/crates/domains).
 
 The previously designed Domain Contracts component is now present in the repository.
 
@@ -122,7 +122,7 @@ These existing components establish important ownership boundaries. Project mana
 
 ### 3.1 Job costing
 
-Existing file: [`costing/src/job_costing.rs`](https://github.com/Benwellonedge28/Vimbai/blob/d54b206c83021d8ca53121b4007d2d33e5e292bb/rust/crates/domains/costing/src/job_costing.rs?utm_source=chatgpt.com).
+Existing file: [`costing/src/job_costing.rs`](https://github.com/Benwellonedge28/Vimbai/blob/d54b206c83021d8ca53121b4007d2d33e5e292bb/rust/crates/domains/costing/src/job_costing.rs).
 
 The existing implementation already supports:
 
@@ -150,7 +150,7 @@ A project may contain multiple costing jobs. Projects shall not maintain another
 
 ### 3.2 Accounting progress
 
-Existing file: [`accounting/src/progress.rs`](https://github.com/Benwellonedge28/Vimbai/blob/d54b206c83021d8ca53121b4007d2d33e5e292bb/rust/crates/domains/accounting/src/progress.rs?utm_source=chatgpt.com).
+Existing file: [`accounting/src/progress.rs`](https://github.com/Benwellonedge28/Vimbai/blob/d54b206c83021d8ca53121b4007d2d33e5e292bb/rust/crates/domains/accounting/src/progress.rs).
 
 The implementation explicitly supports financial performance reporting for arbitrary date windows without waiting for monthly closure.
 
@@ -214,7 +214,7 @@ Projects shall not implement another general-purpose automation engine.
 
 ### 3.6 Dependency rules
 
-The current repository's [`dependency-rules.md`](https://github.com/Benwellonedge28/Vimbai/blob/d54b206c83021d8ca53121b4007d2d33e5e292bb/docs/architecture/dependency-rules.md?utm_source=chatgpt.com) explicitly establishes rule R5:
+The current repository's [`dependency-rules.md`](https://github.com/Benwellonedge28/Vimbai/blob/d54b206c83021d8ca53121b4007d2d33e5e292bb/docs/architecture/dependency-rules.md) explicitly establishes rule R5:
 
 > A domain may not import another domain.
 

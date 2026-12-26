@@ -1,4 +1,4 @@
-Worked for 1m 6s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI ANDROID — COMPREHENSIVE SYSTEM DESIGN
 
@@ -23,7 +23,7 @@ Worked for 1m 6s
 
 ### 1\. Verified repository baseline
 
-I accessed the actual Vimbai repository through the Repository Manager and retrieved the complete recursive inventory of [`apps/flutter/android/`](https://github.com/Benwellonedge28/Vimbai/tree/0d4b750f12afc9e3d48dc2c9b73d8a505621226c/apps/flutter/android?utm_source=chatgpt.com).
+I accessed the actual Vimbai repository through the Repository Manager and retrieved the complete recursive inventory of [`apps/flutter/android/`](https://github.com/Benwellonedge28/Vimbai/tree/0d4b750f12afc9e3d48dc2c9b73d8a505621226c/apps/flutter/android).
 
 Existing files
 

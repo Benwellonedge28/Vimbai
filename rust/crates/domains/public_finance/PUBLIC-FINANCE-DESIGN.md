@@ -1,4 +1,4 @@
-Worked for 36s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Public Finance Management Infrastructure
 
@@ -8,7 +8,7 @@ Design document: `PUBLIC-FINANCE-DESIGN.md` Target directory: `rust/crates/domai
 
 ### 1\. Verified repository baseline
 
-I accessed the actual [Vimbai repository](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com) through the Mukandara Repository Manager before establishing the proposed architecture.
+I accessed the actual [Vimbai repository](https://github.com/Benwellonedge28/Vimbai) through the Mukandara Repository Manager before establishing the proposed architecture.
 
 The inspection was pinned to the following commit:
 
@@ -111,7 +111,7 @@ However, the existing source explicitly documents several inherited behaviours t
 | Amounts persisted using six-decimal formatting                     | Reconcile with authoritative monetary precision requirements               |
 | Running control figures                                            | Introduce independently verifiable control movements                       |
 
-[Inspected appropriation control source](https://github.com/Benwellonedge28/Vimbai/blob/0b8d84e18fb2459ef63a3db46a090f00c5dc1ef0/rust/crates/domains/budgeting/src/appropriation_control.rs?utm_source=chatgpt.com)
+[Inspected appropriation control source](https://github.com/Benwellonedge28/Vimbai/blob/0b8d84e18fb2459ef63a3db46a090f00c5dc1ef0/rust/crates/domains/budgeting/src/appropriation_control.rs)
 
 Public Finance must not introduce another independent appropriation balance engine.
 
@@ -159,7 +159,7 @@ The following limitations were identified.
 | Missing ratios default to zero                                                            | Explicit unavailable or indeterminate results           |
 | Country represented through text                                                          | Authoritative jurisdiction and institutional references |
 
-[Inspected sovereign treasury source](https://github.com/Benwellonedge28/Vimbai/blob/0b8d84e18fb2459ef63a3db46a090f00c5dc1ef0/rust/crates/domains/treasury/src/sovereign_treasury.rs?utm_source=chatgpt.com)
+[Inspected sovereign treasury source](https://github.com/Benwellonedge28/Vimbai/blob/0b8d84e18fb2459ef63a3db46a090f00c5dc1ef0/rust/crates/domains/treasury/src/sovereign_treasury.rs)
 
 Treasury shall remain authoritative for sovereign cash management, treasury accounts, financing execution and debt-management operations.
 
@@ -198,7 +198,7 @@ Public Finance shall not create another fund accounting engine.
 
 It shall instead administer statutory public fund mandates, permitted purposes, spending restrictions, revenue assignments and public fund governance.
 
-[Inspected fund accounting source](https://github.com/Benwellonedge28/Vimbai/blob/0b8d84e18fb2459ef63a3db46a090f00c5dc1ef0/rust/crates/domains/accounting/src/fund_accounting.rs?utm_source=chatgpt.com)
+[Inspected fund accounting source](https://github.com/Benwellonedge28/Vimbai/blob/0b8d84e18fb2459ef63a3db46a090f00c5dc1ef0/rust/crates/domains/accounting/src/fund_accounting.rs)
 
 ### 2.4 Repository governance
 

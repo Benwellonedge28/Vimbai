@@ -1,4 +1,4 @@
-Worked for 1m 11s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — COMPREHENSIVE OFFLINE-SYNC DESIGN
 
@@ -26,7 +26,7 @@ Verified commit:
 d206a3251edeb5e0460f21a07d87b6a4b502f9c6
 ```
 
-[Actual Vimbai offline-sync crate](https://github.com/Benwellonedge28/Vimbai/tree/d206a3251edeb5e0460f21a07d87b6a4b502f9c6/rust/crates/platform/offline-sync?utm_source=chatgpt.com)
+[Actual Vimbai offline-sync crate](https://github.com/Benwellonedge28/Vimbai/tree/d206a3251edeb5e0460f21a07d87b6a4b502f9c6/rust/crates/platform/offline-sync)
 
 ### 2.1 Existing structure
 

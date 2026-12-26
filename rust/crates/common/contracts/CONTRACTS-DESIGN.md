@@ -1,4 +1,4 @@
-Worked for 1m 13s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Contracts Infrastructure
 
@@ -95,7 +95,7 @@ rust/crates/common/
 
 * Existing common monetary, identity, temporal and ledger-related source files remain present.
 
-[Verified repository directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/common?utm_source=chatgpt.com).
+[Verified repository directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/common).
 
 ### 1.3 Existing contract-related implementation
 
@@ -132,17 +132,17 @@ These weaknesses must be addressed by their respective owning components. They d
 
 ### Repository evidence
 
-* [Construction contract calculations](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/calculations/advisory/src/contracts.rs?utm_source=chatgpt.com)
+* [Construction contract calculations](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/calculations/advisory/src/contracts.rs)
 
-* [Partnership agreements](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/domains/partnerships/src/agreement.rs?utm_source=chatgpt.com)
+* [Partnership agreements](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/domains/partnerships/src/agreement.rs)
 
-* [Lease management](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/calculations/ifrs/src/lease_management.rs?utm_source=chatgpt.com)
+* [Lease management](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/calculations/ifrs/src/lease_management.rs)
 
-* [Insurance claims](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/domains/finance/src/insurance_claims.rs?utm_source=chatgpt.com)
+* [Insurance claims](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/domains/finance/src/insurance_claims.rs)
 
-* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/AGENTS.md?utm_source=chatgpt.com)
+* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/c629ebf952b49db2e21caa0c94833d78f0afaafc/AGENTS.md)
 
 ### 2\. Institutional purpose
 

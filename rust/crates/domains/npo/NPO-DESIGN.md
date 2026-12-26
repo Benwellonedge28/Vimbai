@@ -1,4 +1,4 @@
-Worked for 1m 52s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI NPO
 
@@ -20,7 +20,7 @@ I inspected the actual Vimbai repository using the Repository Manager.
 
 Verified commit: `5f179981658b2badbd33d787efbd085e7e8910d4`
 
-[View the existing NPO crate](https://github.com/Benwellonedge28/Vimbai/tree/5f179981658b2badbd33d787efbd085e7e8910d4/rust/crates/domains/npo?utm_source=chatgpt.com)
+[View the existing NPO crate](https://github.com/Benwellonedge28/Vimbai/tree/5f179981658b2badbd33d787efbd085e7e8910d4/rust/crates/domains/npo)
 
 ```text
 rust/crates/domains/npo/

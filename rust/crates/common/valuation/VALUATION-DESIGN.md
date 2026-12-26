@@ -1,4 +1,4 @@
-Worked for 1m 7s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Valuation Infrastructure
 
@@ -81,7 +81,7 @@ rust/crates/common/
 
 * The existing shared Money, numerical and foreign-exchange implementations must be preserved and reconciled with the proposed valuation architecture.
 
-[Inspect the verified common directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/common?utm_source=chatgpt.com).
+[Inspect the verified common directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/common).
 
 The new Valuation foundation must also accommodate existing valuation calculation crates rather than introduce a second, competing valuation engine.
 
@@ -180,7 +180,7 @@ These weaknesses demonstrate why the new foundation should strengthen and consol
 
 ### 1.5 Repository evidence
 
-[Business valuation source](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/calculations/capital_valuation/src/valuation.rs?utm_source=chatgpt.com) · [DCF source](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/calculations/capital_valuation/src/dcf.rs?utm_source=chatgpt.com) · [Option pricing source](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/calculations/market_risk/src/options.rs?utm_source=chatgpt.com) · [Money implementation](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/common/src/money.rs?utm_source=chatgpt.com) · [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com) · [Repository governance](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/AGENTS.md?utm_source=chatgpt.com)
+[Business valuation source](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/calculations/capital_valuation/src/valuation.rs) · [DCF source](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/calculations/capital_valuation/src/dcf.rs) · [Option pricing source](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/calculations/market_risk/src/options.rs) · [Money implementation](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/common/src/money.rs) · [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/rust/crates/kernel/ledger-core/src/lib.rs) · [Repository governance](https://github.com/Benwellonedge28/Vimbai/blob/2d4283792939acf402b082a0fed00fa8eceb96db/AGENTS.md)
 
 ### 2\. Institutional purpose
 

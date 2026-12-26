@@ -1,8 +1,8 @@
-Worked for 1m 23s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI WIRE — COMPREHENSIVE SYSTEM DESIGN
 
-Target directory: `rust/crates/adapters/wire/` Existing Cargo package: `vimbai_bridge` Architectural layer: Infrastructure adapters Implementation language: Safe Rust Target design readiness: D4 Design strategy: Expand the existing implementation without duplicating other crates, including Ledger Core. Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com)
+Target directory: `rust/crates/adapters/wire/` Existing Cargo package: `vimbai_bridge` Architectural layer: Infrastructure adapters Implementation language: Safe Rust Target design readiness: D4 Design strategy: Expand the existing implementation without duplicating other crates, including Ledger Core. Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai)
 
 ### PART I — Repository inspection
 

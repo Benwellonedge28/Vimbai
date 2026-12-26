@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the lib contract for Local Runtime `src`. Planned Rust target `src/lib.rs`. See pinned [design](../LOCAL-RUNTIME-DESIGN.md) at source line 432. This contract does not claim the target is already implemented.
+This file owns the lib contract for Local Runtime `src`. Planned Rust target `src/lib.rs`. See pinned [design](../LOCAL-RUNTIME-DESIGN.md) at source line 372. This contract does not claim the target is already implemented.
 
 Exact owning design pin: [rust/apps/local-runtime/LOCAL-RUNTIME-DESIGN.md:467](https://github.com/Benwellonedge28/Vimbai/blob/3ddb6ac2eac1acbdfc8dfb341b224284709b6a76/rust/apps/local-runtime/LOCAL-RUNTIME-DESIGN.md#L467).
 

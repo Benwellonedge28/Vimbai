@@ -1,4 +1,4 @@
-Worked for 1m
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI BOOKS — Comprehensive System Design Specification
 
@@ -18,7 +18,7 @@ The Books crate shall not replace the ledger, accounting, documents, security, t
 
 ### 2\. Repository discovery and verified architectural constraints
 
-Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com)
+Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai)
 
 Inspected commit: `e91faae45fd306a5a144123cf024498ad7f4418f`
 
@@ -43,21 +43,21 @@ However, Book-related functionality already exists elsewhere. The new crate must
 
 The design must comply with the following existing decisions.
 
-[ADR-002 — Ledger authority](https://github.com/Benwellonedge28/Vimbai/blob/e91faae45fd306a5a144123cf024498ad7f4418f/docs/decisions/ADR-002-ledger-authority.md?utm_source=chatgpt.com)
+[ADR-002 — Ledger authority](https://github.com/Benwellonedge28/Vimbai/blob/e91faae45fd306a5a144123cf024498ad7f4418f/docs/decisions/ADR-002-ledger-authority.md)
 
 The Books crate must never implement independent posting, journal balancing, financial reversal or ledger hash-chain logic.
 
-[ADR-010 — Tenancy](https://github.com/Benwellonedge28/Vimbai/blob/e91faae45fd306a5a144123cf024498ad7f4418f/docs/decisions/ADR-010-tenancy.md?utm_source=chatgpt.com)
+[ADR-010 — Tenancy](https://github.com/Benwellonedge28/Vimbai/blob/e91faae45fd306a5a144123cf024498ad7f4418f/docs/decisions/ADR-010-tenancy.md)
 
 A Book belongs to exactly one organisation or none. The existing tenancy access rule remains authoritative. Book collections must not change organisational ownership or silently widen access. Detaching a Book from an organisation is not an authorised operation under this decision.
 
-[ADR-014 — Nothing business-specific is code](https://github.com/Benwellonedge28/Vimbai/blob/e91faae45fd306a5a144123cf024498ad7f4418f/docs/decisions/ADR-014-nothing-business-specific.md?utm_source=chatgpt.com)
+[ADR-014 — Nothing business-specific is code](https://github.com/Benwellonedge28/Vimbai/blob/e91faae45fd306a5a144123cf024498ad7f4418f/docs/decisions/ADR-014-nothing-business-specific.md)
 
 Book-specific variation must primarily be represented as data rather than hardcoded business branches.
 
 This also corrects the earlier proposed architecture: Vimbai must not introduce industry-specific profiles or dashboards prohibited by this ADR. Book types and industry profiles are not the same thing.
 
-[ADR-015 — Ledgers created when needed](https://github.com/Benwellonedge28/Vimbai/blob/e91faae45fd306a5a144123cf024498ad7f4418f/docs/decisions/ADR-015-ledgers-created-when-needed.md?utm_source=chatgpt.com)
+[ADR-015 — Ledgers created when needed](https://github.com/Benwellonedge28/Vimbai/blob/e91faae45fd306a5a144123cf024498ad7f4418f/docs/decisions/ADR-015-ledgers-created-when-needed.md)
 
 Book initialisation may coordinate approved accounting defaults, but account creation during posting remains an authoritative financial operation.
 
@@ -116,7 +116,7 @@ These must be preserved through compatibility mappings when introducing an exten
 
 The new Books crate must therefore be an architectural extraction and expansion of existing Book functionality, not an unrelated second Book system.
 
-[Existing Book synchronisation source](https://github.com/Benwellonedge28/Vimbai/blob/e91faae45fd306a5a144123cf024498ad7f4418f/rust/crates/platform/offline-sync/src/sync.rs?utm_source=chatgpt.com)
+[Existing Book synchronisation source](https://github.com/Benwellonedge28/Vimbai/blob/e91faae45fd306a5a144123cf024498ad7f4418f/rust/crates/platform/offline-sync/src/sync.rs)
 
 ### PART I — FOUNDATIONAL ARCHITECTURE
 

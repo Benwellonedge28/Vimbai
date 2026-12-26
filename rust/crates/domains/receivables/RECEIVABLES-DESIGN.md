@@ -1,4 +1,4 @@
-Worked for 1m 49s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI RECEIVABLES
 
@@ -28,7 +28,7 @@ Verified commit:
 
 `b0653bb767105c98ad543110ab81a63cb741955c`
 
-[View the verified Receivables crate](https://github.com/Benwellonedge28/Vimbai/tree/b0653bb767105c98ad543110ab81a63cb741955c/rust/crates/domains/receivables?utm_source=chatgpt.com)
+[View the verified Receivables crate](https://github.com/Benwellonedge28/Vimbai/tree/b0653bb767105c98ad543110ab81a63cb741955c/rust/crates/domains/receivables)
 
 The existing directory contains:
 

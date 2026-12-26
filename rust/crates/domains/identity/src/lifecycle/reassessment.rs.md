@@ -2,6 +2,10 @@
 
 This file owns the design of reassessment status distinction at the exact planned owner-local path `src/lifecycle/reassessment.rs`. Documentary source: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1682. This is an abstract record-reference/evidence interface specification; it does not implement operations.
 
+> **Module root.** `src/lifecycle/reassessment.rs` and `src/lifecycle/reassessment/mod.rs` cannot both exist: Rust rejects the pair (E0761).
+> [`IDENTITY-DESIGN.md`](../../IDENTITY-DESIGN.md) plans the first and [`DOMAINS-IDENTITY-DESIGN.md`](../../DOMAINS-IDENTITY-DESIGN.md) the second. Create only
+> one, carrying both this contract and the [facade's](reassessment/mod.rs.md) child list. Which master governs is an open owner decision (OVL-001, OVL-175).
+
 # Does not own
 
 The actual authoritative component owns decisions and effects. This document does not own authentication mechanisms, credential handling, authorization, protected information, legal decisions, financial transactions, data movement or executable workflows. No permissions or governing authority follow from a metadata reference.

@@ -1,4 +1,4 @@
-Worked for 49s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Economic Events Infrastructure
 
@@ -95,7 +95,7 @@ rust/crates/common/
 
 * The existing `common/src/ledger.rs`, Money, identity and temporal foundations must be preserved and reconciled rather than duplicated.
 
-[Verified common directory at the pinned repository commit](https://github.com/Benwellonedge28/Vimbai/tree/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common?utm_source=chatgpt.com).
+[Verified common directory at the pinned repository commit](https://github.com/Benwellonedge28/Vimbai/tree/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common).
 
 ### 1.3 Existing implementation findings
 
@@ -116,17 +116,17 @@ The actual source of `common/src/ledger.rs`, `common/src/ids.rs`, `common/src/li
 
 The design is grounded in the following inspected files:
 
-* [Common ledger helpers](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/ledger.rs?utm_source=chatgpt.com)
+* [Common ledger helpers](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/ledger.rs)
 
-* [Common identity helpers](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/ids.rs?utm_source=chatgpt.com)
+* [Common identity helpers](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/ids.rs)
 
-* [Common public interface](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/lib.rs?utm_source=chatgpt.com)
+* [Common public interface](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/src/lib.rs)
 
-* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [Actuarial design](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md?utm_source=chatgpt.com)
+* [Actuarial design](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md)
 
-* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/AGENTS.md?utm_source=chatgpt.com)
+* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/c46b748b2e433428bcc80b7a6454d3401802418d/AGENTS.md)
 
 The repository constitution requires complete discovery before normative specification approval. Accordingly, this document is a proposed architectural specification pending the remaining governance and consumer audits.
 

@@ -1,4 +1,4 @@
-Worked for 1m 32s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai Security Crate — Repository-aligned design
 
@@ -24,11 +24,11 @@ Vimbai/
                     └── zero_trust.rs
 ```
 
-The [Rust workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/f4e086f27f76e40a8ff77a2176b82a42422f342a/rust/Cargo.toml?utm_source=chatgpt.com) already registers this crate.
+The [Rust workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/f4e086f27f76e40a8ff77a2176b82a42422f342a/rust/Cargo.toml) already registers this crate.
 
 The repository also has separate crates for identity, RBAC, ABAC, tenancy, auditing, offline synchronisation and the ledger. These must retain their established responsibilities.
 
-The existing [AGENTS.md](https://github.com/Benwellonedge28/Vimbai/blob/f4e086f27f76e40a8ff77a2176b82a42422f342a/AGENTS.md?utm_source=chatgpt.com) explicitly requires repository discovery, architectural consistency, privacy, offline-first operation, database neutrality, resource awareness and clearly defined ownership.
+The existing [AGENTS.md](https://github.com/Benwellonedge28/Vimbai/blob/f4e086f27f76e40a8ff77a2176b82a42422f342a/AGENTS.md) explicitly requires repository discovery, architectural consistency, privacy, offline-first operation, database neutrality, resource awareness and clearly defined ownership.
 
 Consequently, this design must expand the existing security crate without absorbing or duplicating other authoritative crates.
 
@@ -58,7 +58,7 @@ The existing `lib.rs` already enforces:
 pub mod zero_trust;
 ```
 
-The [zero_trust.rs](https://github.com/Benwellonedge28/Vimbai/blob/f4e086f27f76e40a8ff77a2176b82a42422f342a/rust/crates/domains/security/src/zero_trust.rs?utm_source=chatgpt.com) module documents existing behaviour that includes:
+The [zero_trust.rs](https://github.com/Benwellonedge28/Vimbai/blob/f4e086f27f76e40a8ff77a2176b82a42422f342a/rust/crates/domains/security/src/zero_trust.rs) module documents existing behaviour that includes:
 
 | Existing capability  | Current behaviour described in source         |
 | -------------------- | --------------------------------------------- |
@@ -89,7 +89,7 @@ These are proposed changes to documented compatibility behaviour. They must not 
 
 ### 3\. Architectural boundaries
 
-The repository's [dependency rules](https://github.com/Benwellonedge28/Vimbai/blob/f4e086f27f76e40a8ff77a2176b82a42422f342a/docs/architecture/dependency-rules.md?utm_source=chatgpt.com) distinguish common primitives, kernel, platform, domain, adapter and application crates.
+The repository's [dependency rules](https://github.com/Benwellonedge28/Vimbai/blob/f4e086f27f76e40a8ff77a2176b82a42422f342a/docs/architecture/dependency-rules.md) distinguish common primitives, kernel, platform, domain, adapter and application crates.
 
 The security crate is currently a domain crate, not the universal owner of every security primitive.
 
@@ -539,7 +539,7 @@ The security domain shall not implement its own financial posting engine.
 
 ### 16\. Monetary security
 
-The repository's existing [MONEY.md](https://github.com/Benwellonedge28/Vimbai/blob/f4e086f27f76e40a8ff77a2176b82a42422f342a/rust/MONEY.md?utm_source=chatgpt.com) identifies `vimbai_common::Money` as the authoritative monetary representation.
+The repository's existing [MONEY.md](https://github.com/Benwellonedge28/Vimbai/blob/f4e086f27f76e40a8ff77a2176b82a42422f342a/rust/MONEY.md) identifies `vimbai_common::Money` as the authoritative monetary representation.
 
 It also documents arbitrary-precision monetary storage and a six-decimal wire formatting boundary.
 

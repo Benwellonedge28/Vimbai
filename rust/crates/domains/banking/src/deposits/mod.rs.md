@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-Differentiate projected, booked, cleared, blocked, conditional and independently available amounts. A placeholder response or nominal facility limit is not cash the user can spend. Reconcile completeness and cutoff independent of amount. Expose declared child interfaces: `available_facility.rs`, `covenant_reference.rs`, `credit_facility_reference.rs`, `demand_deposit.rs`, `deposit_account_reference.rs`, `deposit_certificate_reference.rs`, `deposit_interest_reference.rs`, `deposit_maturity_reference.rs`, `deposit_reconciliation.rs`, `deposit_renewal_observation.rs`, `facility_availability.rs`, `facility_drawdown_observation.rs`, `facility_fee_reference.rs`, `facility_limit_observation.rs`, `facility_reconciliation.rs`, `lender_reference.rs`, `overdraft_breach_observation.rs`, `overdraft_facility_reference.rs`, `overdraft_interest_reference.rs`, `overdraft_limit_observation.rs`, `overdraft_reconciliation.rs`, `overdraft_utilisation.rs`, `repayment_observation.rs`, `savings_deposit.rs`, `term_deposit.rs`. Import is inert and cannot approve or move money.
+Differentiate projected, booked, cleared, blocked, conditional and independently available amounts. A placeholder response or nominal facility limit is not cash the user can spend. Reconcile completeness and cutoff independent of amount. Expose declared child interfaces: `demand_deposit.rs`, `deposit_account_reference.rs`, `deposit_certificate_reference.rs`, `deposit_interest_reference.rs`, `deposit_maturity_reference.rs`, `deposit_reconciliation.rs`, `deposit_renewal_observation.rs`, `savings_deposit.rs`, `term_deposit.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

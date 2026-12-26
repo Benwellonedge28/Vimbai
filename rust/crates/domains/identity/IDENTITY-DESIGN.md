@@ -1,4 +1,4 @@
-Worked for 59s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI IDENTITY
 
@@ -30,7 +30,7 @@ rust/crates/domains/identity/
     └── kyc.rs
 ```
 
-[View the existing domain identity crate](https://github.com/Benwellonedge28/Vimbai/tree/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/rust/crates/domains/identity?utm_source=chatgpt.com).
+[View the existing domain identity crate](https://github.com/Benwellonedge28/Vimbai/tree/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/rust/crates/domains/identity).
 
 ### 1.2 Existing platform identity crate
 
@@ -62,7 +62,7 @@ rust/crates/platform/identity/
     └── totp.rs
 ```
 
-[View the existing platform identity crate](https://github.com/Benwellonedge28/Vimbai/tree/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/rust/crates/platform/identity?utm_source=chatgpt.com).
+[View the existing platform identity crate](https://github.com/Benwellonedge28/Vimbai/tree/67f8ed6d79dd7c72c1a65deb5ca514e8b0ab4f82/rust/crates/platform/identity).
 
 This distinction is fundamental. The proposed domain identity expansion must not introduce another authentication, password, session, MFA, SSO or identity-provider engine.
 

@@ -1,4 +1,4 @@
-Worked for 1m 11s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI DOMAIN IDENTITY
 
@@ -28,7 +28,7 @@ The existing identity design contains 65 numbered sections and 70,623 characters
 
 I have additionally rechecked the workspace manifest, domain identity manifest, domain identity library entry point and platform identity library entry point.
 
-[Existing IDENTITY-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/09aa27e603fde01f3b5aaa535387659d6826ce2e/rust/crates/domains/identity/IDENTITY-DESIGN.md?utm_source=chatgpt.com)
+[Existing IDENTITY-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/09aa27e603fde01f3b5aaa535387659d6826ce2e/rust/crates/domains/identity/IDENTITY-DESIGN.md)
 
 ### 1.1 Existing structure
 

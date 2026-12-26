@@ -1,4 +1,4 @@
-Worked for 50s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Budgeting, Financial Planning, Forecasting and Resource Control Infrastructure
 
@@ -27,7 +27,7 @@ The current inspection is pinned to commit:
 cc68b53b8c4487ecce5f3bbdb22547d80caf8dbe
 ```
 
-[View the actual Budgeting crate at this commit](https://github.com/Benwellonedge28/Vimbai/tree/cc68b53b8c4487ecce5f3bbdb22547d80caf8dbe/rust/crates/domains/budgeting?utm_source=chatgpt.com).
+[View the actual Budgeting crate at this commit](https://github.com/Benwellonedge28/Vimbai/tree/cc68b53b8c4487ecce5f3bbdb22547d80caf8dbe/rust/crates/domains/budgeting).
 
 ### 1.1 Verified existing directory structure
 
@@ -97,7 +97,7 @@ The current source confirms the following issues:
 | Forecast confidence band fixed at ±10%                        | Evidence-based uncertainty estimation               |
 | Rolling forecast contains placeholder figures                 | Real forecasting models                             |
 
-Sources: [appropriation_control.rs](https://github.com/Benwellonedge28/Vimbai/blob/cc68b53b8c4487ecce5f3bbdb22547d80caf8dbe/rust/crates/domains/budgeting/src/appropriation_control.rs?utm_source=chatgpt.com), [budget_register.rs](https://github.com/Benwellonedge28/Vimbai/blob/cc68b53b8c4487ecce5f3bbdb22547d80caf8dbe/rust/crates/domains/budgeting/src/budget_register.rs?utm_source=chatgpt.com), [master_budget.rs](https://github.com/Benwellonedge28/Vimbai/blob/cc68b53b8c4487ecce5f3bbdb22547d80caf8dbe/rust/crates/domains/budgeting/src/master_budget.rs?utm_source=chatgpt.com).
+Sources: [appropriation_control.rs](https://github.com/Benwellonedge28/Vimbai/blob/cc68b53b8c4487ecce5f3bbdb22547d80caf8dbe/rust/crates/domains/budgeting/src/appropriation_control.rs), [budget_register.rs](https://github.com/Benwellonedge28/Vimbai/blob/cc68b53b8c4487ecce5f3bbdb22547d80caf8dbe/rust/crates/domains/budgeting/src/budget_register.rs), [master_budget.rs](https://github.com/Benwellonedge28/Vimbai/blob/cc68b53b8c4487ecce5f3bbdb22547d80caf8dbe/rust/crates/domains/budgeting/src/master_budget.rs).
 
 The existing Budget Register already correctly establishes that Accounting determines what was actually spent, while Budgeting compares actual expenditure against the plan.
 

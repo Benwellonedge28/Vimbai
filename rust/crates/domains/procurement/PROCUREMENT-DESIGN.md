@@ -1,4 +1,4 @@
-Worked for 1m 7s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Procurement Infrastructure
 
@@ -43,7 +43,7 @@ I accessed the actual Vimbai repository through the Repository Manager and retri
 | domains/accounting/      | Existing Rust implementation and design  |
 | domains/workflow/        | Existing Rust implementation and design  |
 
-[View the repository at the inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/7582ff89b0397721d77c69521b666d8b2117b60e/rust/crates/domains?utm_source=chatgpt.com).
+[View the repository at the inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/7582ff89b0397721d77c69521b666d8b2117b60e/rust/crates/domains).
 
 Procurement shall therefore be introduced as a new specialist domain, consolidating applicable purchasing responsibilities without replacing the existing financial implementations.
 
@@ -122,7 +122,7 @@ I inspected relevant source files and the opening sections of the existing Inven
 
 Existing file:
 
-[`domains/payables/src/purchases_ledger.rs`](https://github.com/Benwellonedge28/Vimbai/blob/7582ff89b0397721d77c69521b666d8b2117b60e/rust/crates/domains/payables/src/purchases_ledger.rs?utm_source=chatgpt.com)
+[`domains/payables/src/purchases_ledger.rs`](https://github.com/Benwellonedge28/Vimbai/blob/7582ff89b0397721d77c69521b666d8b2117b60e/rust/crates/domains/payables/src/purchases_ledger.rs)
 
 The existing implementation manages creditor transactions, creditor balances, control accounts and reconciliation.
 
@@ -159,7 +159,7 @@ These corrections belong to Payables, not Procurement.
 
 Existing file:
 
-[`domains/budgeting/src/appropriation_control.rs`](https://github.com/Benwellonedge28/Vimbai/blob/7582ff89b0397721d77c69521b666d8b2117b60e/rust/crates/domains/budgeting/src/appropriation_control.rs?utm_source=chatgpt.com)
+[`domains/budgeting/src/appropriation_control.rs`](https://github.com/Benwellonedge28/Vimbai/blob/7582ff89b0397721d77c69521b666d8b2117b60e/rust/crates/domains/budgeting/src/appropriation_control.rs)
 
 The existing implementation maintains:
 
@@ -191,7 +191,7 @@ Procurement shall request budget reservation, commitment, release and consumptio
 
 Existing file:
 
-[`domains/accounting/src/subsidiary_journals.rs`](https://github.com/Benwellonedge28/Vimbai/blob/7582ff89b0397721d77c69521b666d8b2117b60e/rust/crates/domains/accounting/src/subsidiary_journals.rs?utm_source=chatgpt.com)
+[`domains/accounting/src/subsidiary_journals.rs`](https://github.com/Benwellonedge28/Vimbai/blob/7582ff89b0397721d77c69521b666d8b2117b60e/rust/crates/domains/accounting/src/subsidiary_journals.rs)
 
 The existing implementation already handles business documents, vendor bills, purchases journals and their associated financial entries.
 
@@ -219,7 +219,7 @@ Procurement shall reference catalogue items and supplier-specific commercial off
 
 Existing file:
 
-[`domains/workflow/src/workflow.rs`](https://github.com/Benwellonedge28/Vimbai/blob/7582ff89b0397721d77c69521b666d8b2117b60e/rust/crates/domains/workflow/src/workflow.rs?utm_source=chatgpt.com)
+[`domains/workflow/src/workflow.rs`](https://github.com/Benwellonedge28/Vimbai/blob/7582ff89b0397721d77c69521b666d8b2117b60e/rust/crates/domains/workflow/src/workflow.rs)
 
 The existing workflow implementation manages definitions, instances, tasks, approvals and rejection routes.
 

@@ -8,7 +8,7 @@ This file does not own Workflow approval graphs, platform grants, arbitrary exec
 
 # Invariants
 
-Evaluate pure allowlisted predicates without arbitrary code. Stable priority and identity order; unresolved conflicting rules stop. A true predicate produces eligibility only, not action authority or completed effect; Workflow owns full approval and process graphs. Expose mapped local interfaces: `default_parameter.rs`, `execution_variable.rs`, `immutable_variable.rs`, `input_mapping.rs`, `optional_parameter.rs`, `output_mapping.rs`, `parameter_definition.rs`, `parameter_schema.rs`, `parameter_validation.rs`, `parameter_value.rs`, `required_parameter.rs`, `secret_reference.rs`, `variable.rs`, `variable_binding.rs`, `variable_definition.rs`, `variable_resolution.rs`, `variable_scope.rs`, `variable_validation.rs`. Importing a module is inert and gives no execution authority.
+Evaluate pure allowlisted predicates without arbitrary code. Stable priority and identity order; unresolved conflicting rules stop. A true predicate produces eligibility only, not action authority or completed effect; Workflow owns full approval and process graphs. Expose mapped local interfaces: `default_parameter.rs`, `execution_variable.rs`, `immutable_variable.rs`, `input_mapping.rs`, `optional_parameter.rs`, `output_mapping.rs`, `parameter_definition.rs`, `parameter_schema.rs`, `parameter_value.rs`, `required_parameter.rs`, `secret_reference.rs`, `variable.rs`, `variable_binding.rs`, `variable_definition.rs`, `variable_resolution.rs`, `variable_scope.rs`, `variable_validation.rs`. Importing a module is inert and gives no execution authority.
 
 # Integration
 

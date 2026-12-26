@@ -1,4 +1,4 @@
-Worked for 50s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI EQUITY
 
@@ -51,7 +51,7 @@ rust/crates/domains/equity/
     └── shares.rs
 ```
 
-[View the verified equity crate in the repository](https://github.com/Benwellonedge28/Vimbai/tree/ad3f10b38638e5dfcd974e83862babc5d85f0b5b/rust/crates/domains/equity?utm_source=chatgpt.com).
+[View the verified equity crate in the repository](https://github.com/Benwellonedge28/Vimbai/tree/ad3f10b38638e5dfcd974e83862babc5d85f0b5b/rust/crates/domains/equity).
 
 The proposed architecture must preserve and expand these existing capabilities, with explicit migration paths for every existing source file.
 

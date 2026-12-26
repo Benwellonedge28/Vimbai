@@ -1,4 +1,4 @@
-Worked for 41s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai — Internationalisation Crate Design Specification
 
@@ -33,7 +33,7 @@ I accessed the Vimbai repository through the Repository Manager and retrieved th
 | Existing shared common package      | vimbai_common                            |
 | Existing implementation language    | Rust                                     |
 
-[View the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/1f4d632c7025e310b38b8423d286fe02c93c4de1/rust/crates/common?utm_source=chatgpt.com).
+[View the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/1f4d632c7025e310b38b8423d286fe02c93c4de1/rust/crates/common).
 
 Internationalisation is therefore a genuinely new directory proposal. However, some related formatting and representation responsibilities already exist and must be reconciled.
 
@@ -184,7 +184,7 @@ It shall render and parse culturally appropriate representations using validated
 
 ### 6\. Existing architectural constraints
 
-The repository's [dependency rules](https://github.com/Benwellonedge28/Vimbai/blob/1f4d632c7025e310b38b8423d286fe02c93c4de1/docs/architecture/dependency-rules.md?utm_source=chatgpt.com) establish that common foundations must remain independent of higher architectural layers.
+The repository's [dependency rules](https://github.com/Benwellonedge28/Vimbai/blob/1f4d632c7025e310b38b8423d286fe02c93c4de1/docs/architecture/dependency-rules.md) establish that common foundations must remain independent of higher architectural layers.
 
 Rule R1 currently permits no internal workspace dependencies for the common family.
 

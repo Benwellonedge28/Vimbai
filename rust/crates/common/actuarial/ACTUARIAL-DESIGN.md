@@ -1,4 +1,4 @@
-Worked for 1m 2s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Actuarial Mathematics Infrastructure
 
@@ -93,7 +93,7 @@ rust/crates/common/
 
 * Actuarial must be coordinated with Financial Mathematics, Statistics, Valuation and Calendar to prevent competing implementations of the same mathematical operations.
 
-[Verified repository directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/common?utm_source=chatgpt.com).
+[Verified repository directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/common).
 
 ### 1.2 Existing actuarial-related implementations
 
@@ -168,21 +168,21 @@ The inspected pension implementations perform accounting roll-forward calculatio
 
 The following source files were inspected at the pinned commit:
 
-* [Equity Payroll pension calculations](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/equity_payroll/src/pension.rs?utm_source=chatgpt.com)
+* [Equity Payroll pension calculations](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/equity_payroll/src/pension.rs)
 
-* [Group Accounting pension calculations](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/group_accounting/src/pension.rs?utm_source=chatgpt.com)
+* [Group Accounting pension calculations](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/group_accounting/src/pension.rs)
 
-* [Payroll benefits administration](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/domains/payroll/src/benefits.rs?utm_source=chatgpt.com)
+* [Payroll benefits administration](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/domains/payroll/src/benefits.rs)
 
-* [Insurance claims processing](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/domains/finance/src/insurance_claims.rs?utm_source=chatgpt.com)
+* [Insurance claims processing](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/domains/finance/src/insurance_claims.rs)
 
-* [Shared normal-distribution mathematics](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/common/src/normal.rs?utm_source=chatgpt.com)
+* [Shared normal-distribution mathematics](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/common/src/normal.rs)
 
-* [IFRS provisions](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/ifrs/src/provisions.rs?utm_source=chatgpt.com)
+* [IFRS provisions](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/calculations/ifrs/src/provisions.rs)
 
-* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/AGENTS.md?utm_source=chatgpt.com)
+* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/ec730a4c8d21ddf31b37d5c4dc56fb8381c213f3/AGENTS.md)
 
 ### 2\. Institutional purpose
 

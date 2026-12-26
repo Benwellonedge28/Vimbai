@@ -1,4 +1,4 @@
-Worked for 35s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — PAYROLL CRATE COMPREHENSIVE DESIGN DOCUMENT
 
@@ -8,7 +8,7 @@ Document: `PAYROLL-DESIGN.md` Location: `rust/crates/domains/payroll/` Implement
 
 ### 1\. Verified existing repository structure
 
-I accessed the actual [Vimbai repository](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com) through the Repository Manager.
+I accessed the actual [Vimbai repository](https://github.com/Benwellonedge28/Vimbai) through the Repository Manager.
 
 The inspected commit is:
 

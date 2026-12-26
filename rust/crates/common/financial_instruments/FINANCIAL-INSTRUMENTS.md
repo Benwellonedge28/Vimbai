@@ -1,4 +1,4 @@
-Worked for 1m 15s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Financial Instruments Infrastructure
 
@@ -55,7 +55,7 @@ rust/crates/common/
 
 There is currently no independent `financial_instruments/` crate under this directory, and the currency directory contains a design document rather than an implemented independent crate.
 
-Source: [Verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/common?utm_source=chatgpt.com).
+Source: [Verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/common).
 
 ### 1.2 Existing financial instrument functionality
 
@@ -95,7 +95,7 @@ Some responsibilities above are identified from directory and filename evidence;
 | IFRS instruments      | Effective interest rates and several risk inputs use f64                   | Exact contractual rates must be distinguished from approximate model inputs |
 | Ledger Core           | Double-entry validation, hash chains and reversal validation               | These responsibilities must not be duplicated                               |
 
-Relevant source files: [Debentures](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/domains/equity/src/debentures.rs?utm_source=chatgpt.com), [Share classes](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/domains/equity/src/share_classes.rs?utm_source=chatgpt.com), [Investment monitoring](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/domains/finance/src/investment_monitoring.rs?utm_source=chatgpt.com), [IFRS instruments](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/calculations/ifrs/src/instruments.rs?utm_source=chatgpt.com), [Debt management](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/domains/treasury/src/debt_management.rs?utm_source=chatgpt.com) and [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com).
+Relevant source files: [Debentures](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/domains/equity/src/debentures.rs), [Share classes](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/domains/equity/src/share_classes.rs), [Investment monitoring](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/domains/finance/src/investment_monitoring.rs), [IFRS instruments](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/calculations/ifrs/src/instruments.rs), [Debt management](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/domains/treasury/src/debt_management.rs) and [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/e19ddb8775b4bf67f0ab47ed88d989c1d9852b4c/rust/crates/kernel/ledger-core/src/lib.rs).
 
 The new crate must consolidate shared financial instrument definitions, not replace existing operational and calculation crates.
 

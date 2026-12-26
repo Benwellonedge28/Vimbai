@@ -1,4 +1,4 @@
-Worked for 1m 22s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Departmental Management and Responsibility Accounting Infrastructure
 
@@ -34,7 +34,7 @@ The inspected commit is:
 f5d30741f63b4b406821ef330a00e52f0ae90d27
 ```
 
-[View the pinned repository](https://github.com/Benwellonedge28/Vimbai/tree/f5d30741f63b4b406821ef330a00e52f0ae90d27/rust/crates/domains?utm_source=chatgpt.com)
+[View the pinned repository](https://github.com/Benwellonedge28/Vimbai/tree/f5d30741f63b4b406821ef330a00e52f0ae90d27/rust/crates/domains)
 
 The business domain inventory contains 341 entries.
 
@@ -84,7 +84,7 @@ The existing `accounting/src/departments.rs` implements or documents:
 
 The implementation already uses `vimbai_common::Money`, `BookScope`, `Graph` and `Records`.
 
-[Inspect the existing departmental source](https://github.com/Benwellonedge28/Vimbai/blob/f5d30741f63b4b406821ef330a00e52f0ae90d27/rust/crates/domains/accounting/src/departments.rs?utm_source=chatgpt.com).
+[Inspect the existing departmental source](https://github.com/Benwellonedge28/Vimbai/blob/f5d30741f63b4b406821ef330a00e52f0ae90d27/rust/crates/domains/accounting/src/departments.rs).
 
 ### 2.2 Existing persistent record types
 
@@ -184,7 +184,7 @@ Departmental must supply validated departmental allocation drivers and responsib
 
 The existing Costing implementation also has a fixed seven-basis catalogue and a 500-record retrieval limit in its rule listing. These limitations should be addressed within Costing rather than bypassed by creating another allocation engine.
 
-[Existing apportionment implementation](https://github.com/Benwellonedge28/Vimbai/blob/f5d30741f63b4b406821ef330a00e52f0ae90d27/rust/crates/domains/costing/src/basis_apportionment.rs?utm_source=chatgpt.com).
+[Existing apportionment implementation](https://github.com/Benwellonedge28/Vimbai/blob/f5d30741f63b4b406821ef330a00e52f0ae90d27/rust/crates/domains/costing/src/basis_apportionment.rs).
 
 ### 3.2 Budgeting integration
 

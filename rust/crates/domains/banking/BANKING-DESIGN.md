@@ -22,7 +22,7 @@ I accessed the actual Vimbai repository through the Repository Manager and pinne
 d4f7f40b807ad8bd634440c791b87716118c6696
 ```
 
-[View the actual Banking crate at the inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking?utm_source=chatgpt.com).
+[View the actual Banking crate at the inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking).
 
 ### 1.1 Existing directory structure
 
@@ -86,7 +86,7 @@ The following findings come from the actual source, including its documented leg
 
 ### 2.1 Bank feeds
 
-[Source: bank_feed.rs](https://github.com/Benwellonedge28/Vimbai/blob/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking/src/bank_feed.rs?utm_source=chatgpt.com)
+[Source: bank_feed.rs](https://github.com/Benwellonedge28/Vimbai/blob/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking/src/bank_feed.rs)
 
 | Existing behaviour                                        | Required correction                                             |
 | --------------------------------------------------------- | --------------------------------------------------------------- |
@@ -114,7 +114,7 @@ These must never become authoritative financial information.
 
 ### 2.2 Currency service
 
-[Source: currency.rs](https://github.com/Benwellonedge28/Vimbai/blob/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking/src/currency.rs?utm_source=chatgpt.com)
+[Source: currency.rs](https://github.com/Benwellonedge28/Vimbai/blob/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking/src/currency.rs)
 
 | Existing behaviour                               | Required correction                                        |
 | ------------------------------------------------ | ---------------------------------------------------------- |
@@ -133,7 +133,7 @@ However, Banking must not become a competing global currency registry or exchang
 
 ### 2.3 Banking integration
 
-[Source: integration.rs](https://github.com/Benwellonedge28/Vimbai/blob/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking/src/integration.rs?utm_source=chatgpt.com)
+[Source: integration.rs](https://github.com/Benwellonedge28/Vimbai/blob/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking/src/integration.rs)
 
 The current integration service shares bank connections and imported transactions with the bank-feed service.
 
@@ -157,7 +157,7 @@ A canonical banking account, connection and transaction model shall replace thes
 
 ### 2.4 Bank reconciliation
 
-[Source: reconciliation.rs](https://github.com/Benwellonedge28/Vimbai/blob/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking/src/reconciliation.rs?utm_source=chatgpt.com)
+[Source: reconciliation.rs](https://github.com/Benwellonedge28/Vimbai/blob/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking/src/reconciliation.rs)
 
 The source explicitly documents the following inherited behaviours.
 
@@ -177,7 +177,7 @@ These behaviours must not be preserved merely because they existed in the earlie
 
 ### 2.5 Banking relationships
 
-[Source: relationship.rs](https://github.com/Benwellonedge28/Vimbai/blob/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking/src/relationship.rs?utm_source=chatgpt.com)
+[Source: relationship.rs](https://github.com/Benwellonedge28/Vimbai/blob/d4f7f40b807ad8bd634440c791b87716118c6696/rust/crates/domains/banking/src/relationship.rs)
 
 The existing relationship service supports bank relationships, service-quality metrics and relationship summaries.
 

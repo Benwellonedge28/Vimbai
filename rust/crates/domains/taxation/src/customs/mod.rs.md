@@ -8,7 +8,7 @@ This file does not own tax laws, binding legal interpretation, government accept
 
 # Invariants
 
-Use authorized reference metadata and policy verification only. Do not provide avoidance strategies, evasion, regulatory bypass, actual tax advice or filing instruction. Preserve assumptions and opposing jurisdiction references separately without treating a scenario as an operative conclusion. Expose mapped local interfaces: `ad_valorem_excise.rs`, `classification/`, `customs_authority_binding.rs`, `customs_context.rs`, `duties/`, `excisable_product.rs`, `excise_assessment.rs`, `excise_definition.rs`, `excise_quantity.rs`, `excise_relief.rs`, `excise_suspension.rs`, `specific_excise.rs`, `valuation/`. Importing them does not activate policy or perform an external action.
+Use authorized reference metadata and policy verification only. Do not provide avoidance strategies, evasion, regulatory bypass, actual tax advice or filing instruction. Preserve assumptions and opposing jurisdiction references separately without treating a scenario as an operative conclusion. Expose mapped local interfaces: `classification/`, `customs_authority_binding.rs`, `customs_context.rs`, `duties/`, `valuation/`. Importing them does not activate policy or perform an external action.
 
 # Integration
 

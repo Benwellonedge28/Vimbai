@@ -1,4 +1,4 @@
-Worked for 44s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Standards Infrastructure
 
@@ -69,7 +69,7 @@ All seven previously discussed specialist common foundation design documents are
 
 The `common/standards/` directory does not yet exist in the inspected commit. The seven preceding specialist directories contain design documents rather than independent Rust implementations.
 
-[Inspect the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/common?utm_source=chatgpt.com).
+[Inspect the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/common).
 
 ### 1.2 Verified existing standards-related implementation
 
@@ -122,17 +122,17 @@ The Standards design must preserve these principles.
 
 Repository evidence:
 
-* [Accounting standards implementation](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/domains/accounting/src/standards.rs?utm_source=chatgpt.com)
+* [Accounting standards implementation](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/domains/accounting/src/standards.rs)
 
-* [Accounting standards catalogue](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/domains/accounting/assets/accounting-standards.json?utm_source=chatgpt.com)
+* [Accounting standards catalogue](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/domains/accounting/assets/accounting-standards.json)
 
-* [ISO currency implementation](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/common/src/iso_currencies.rs?utm_source=chatgpt.com)
+* [ISO currency implementation](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/common/src/iso_currencies.rs)
 
-* [Workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/Cargo.toml?utm_source=chatgpt.com)
+* [Workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/Cargo.toml)
 
-* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/AGENTS.md?utm_source=chatgpt.com)
+* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/f2e462d77dde04feb2930b63aeaa8e8ac1982336/AGENTS.md)
 
 ### 2\. Institutional purpose
 

@@ -12,6 +12,8 @@ This file owns the descriptive facade for scope composition for changed evidence
 
 This facade composes child interface references only. Child modules retain their separate ownership.
 
+> **Module root.** This target and `src/lifecycle/reassessment.rs` cannot both exist. See the [companion contract](../reassessment.rs.md) before creating either.
+
 # Does not own
 
 This facade does not own actual identity records, personal information, credential processing, permission or legal decisions, active configuration, operations or runtime behavior, and never duplicates child functionality or external owner components.

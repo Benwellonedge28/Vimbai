@@ -1,10 +1,10 @@
-Worked for 48s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Document Infrastructure
 
 ### Comprehensive system design specification
 
-Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai?utm_source=chatgpt.com)
+Repository: [Benwellonedge28/Vimbai](https://github.com/Benwellonedge28/Vimbai)
 
 Inspected commit: `5f179981658b2badbd33d787efbd085e7e8910d4`
 
@@ -109,7 +109,7 @@ The existing implementation is a foundation for storing and retrieving supportin
 
 The existing hardcoded file-size restriction, fixed format vocabulary, fixed document classification vocabulary and placeholder extraction require particular attention.
 
-[Existing documents source](https://github.com/Benwellonedge28/Vimbai/blob/5f179981658b2badbd33d787efbd085e7e8910d4/rust/crates/platform/documents/src/documents.rs?utm_source=chatgpt.com)
+[Existing documents source](https://github.com/Benwellonedge28/Vimbai/blob/5f179981658b2badbd33d787efbd085e7e8910d4/rust/crates/platform/documents/src/documents.rs)
 
 ### PART I — PURPOSE AND ARCHITECTURE
 

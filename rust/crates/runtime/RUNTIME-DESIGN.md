@@ -1,4 +1,4 @@
-Worked for 57s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI RUNTIME
 
@@ -110,17 +110,17 @@ The runtime specification shall not override these decisions. Any architectural 
 
 ### Repository evidence
 
-* [Workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/f72644703b05d63de227bd91e0d09646a72826ba/rust/Cargo.toml?utm_source=chatgpt.com)
+* [Workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/f72644703b05d63de227bd91e0d09646a72826ba/rust/Cargo.toml)
 
-* [Existing local runtime](https://github.com/Benwellonedge28/Vimbai/tree/f72644703b05d63de227bd91e0d09646a72826ba/rust/apps/local-runtime?utm_source=chatgpt.com)
+* [Existing local runtime](https://github.com/Benwellonedge28/Vimbai/tree/f72644703b05d63de227bd91e0d09646a72826ba/rust/apps/local-runtime)
 
-* [Existing workload limits](https://github.com/Benwellonedge28/Vimbai/blob/f72644703b05d63de227bd91e0d09646a72826ba/rust/apps/api-server/src/limits.rs?utm_source=chatgpt.com)
+* [Existing workload limits](https://github.com/Benwellonedge28/Vimbai/blob/f72644703b05d63de227bd91e0d09646a72826ba/rust/apps/api-server/src/limits.rs)
 
-* [Existing idempotency mechanism](https://github.com/Benwellonedge28/Vimbai/blob/f72644703b05d63de227bd91e0d09646a72826ba/rust/apps/api-server/src/idempotency.rs?utm_source=chatgpt.com)
+* [Existing idempotency mechanism](https://github.com/Benwellonedge28/Vimbai/blob/f72644703b05d63de227bd91e0d09646a72826ba/rust/apps/api-server/src/idempotency.rs)
 
-* [Repository governance](https://github.com/Benwellonedge28/Vimbai/blob/f72644703b05d63de227bd91e0d09646a72826ba/AGENTS.md?utm_source=chatgpt.com)
+* [Repository governance](https://github.com/Benwellonedge28/Vimbai/blob/f72644703b05d63de227bd91e0d09646a72826ba/AGENTS.md)
 
-* [Documentation and architectural decisions](https://github.com/Benwellonedge28/Vimbai/blob/f72644703b05d63de227bd91e0d09646a72826ba/docs/README.md?utm_source=chatgpt.com)
+* [Documentation and architectural decisions](https://github.com/Benwellonedge28/Vimbai/blob/f72644703b05d63de227bd91e0d09646a72826ba/docs/README.md)
 
 ### 1.4 Additional verified component ownership
 

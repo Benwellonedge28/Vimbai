@@ -1,4 +1,4 @@
-Worked for 20s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 VIMBAI APPLICATION — COMPREHENSIVE DESIGN DOCUMENT
 

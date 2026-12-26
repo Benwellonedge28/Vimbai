@@ -1,4 +1,4 @@
-Worked for 22s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Global Corporate Regulatory Governance and Authorization Infrastructure
 
@@ -22,7 +22,7 @@ I have accessed the actual Vimbai repository through the GitHub connector and pi
 a8b5ac33941a5a008718c45c6771f0d78de503d3
 ```
 
-[View the inspected repository commit](https://github.com/Benwellonedge28/Vimbai/tree/a8b5ac33941a5a008718c45c6771f0d78de503d3?utm_source=chatgpt.com)
+[View the inspected repository commit](https://github.com/Benwellonedge28/Vimbai/tree/a8b5ac33941a5a008718c45c6771f0d78de503d3)
 
 | Property                     | Specification                                                     |
 | ---------------------------- | ----------------------------------------------------------------- |
@@ -150,17 +150,17 @@ Some of these directories contain proposed design documents rather than complete
 
 Relevant inspected sources:
 
-* [Existing regulation.rs](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/rust/crates/domains/compliance/src/regulation.rs?utm_source=chatgpt.com)
+* [Existing regulation.rs](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/rust/crates/domains/compliance/src/regulation.rs)
 
-* [COMPLIANCE-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/rust/crates/domains/compliance/COMPLIANCE-DESIGN.md?utm_source=chatgpt.com)
+* [COMPLIANCE-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/rust/crates/domains/compliance/COMPLIANCE-DESIGN.md)
 
-* [JURISDICTION-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/rust/crates/common/jurisdiction/JURISDICTION-DESIGN.md?utm_source=chatgpt.com)
+* [JURISDICTION-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/rust/crates/common/jurisdiction/JURISDICTION-DESIGN.md)
 
-* [CAPABILITIES-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/rust/crates/platform/capabilities/CAPABILITIES-DESIGN.md?utm_source=chatgpt.com)
+* [CAPABILITIES-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/rust/crates/platform/capabilities/CAPABILITIES-DESIGN.md)
 
-* [MONETIZATION-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/rust/crates/platform/monetization/MONETIZATION-DESIGN.md?utm_source=chatgpt.com)
+* [MONETIZATION-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/rust/crates/platform/monetization/MONETIZATION-DESIGN.md)
 
-* [LEGAL-AND-POLICIES-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/legal-and-policies/LEGAL-AND-POLICIES-DESIGN.md?utm_source=chatgpt.com)
+* [LEGAL-AND-POLICIES-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/a8b5ac33941a5a008718c45c6771f0d78de503d3/legal-and-policies/LEGAL-AND-POLICIES-DESIGN.md)
 
 ### PART II — ARCHITECTURAL PURPOSE
 

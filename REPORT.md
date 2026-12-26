@@ -1,5 +1,7 @@
 # Vimbai - Comprehensive Accounting Microservices Platform
 
+> **Historical. Do not implement from this file.** It describes the retired Python/FastAPI microservice estate. The platform is now a Rust workspace with a Go gateway and a Flutter client: read [README.md](README.md), [the architecture overview](docs/architecture/overview.md) and [the migration status](docs/migration/migration-status.md) instead.
+
 ## Executive Summary
 
 Vimbai is an enterprise-grade accounting microservices platform hosted at github.com/Benwellonedge28/Vimbai. The platform comprises 127 independent microservices designed to handle every aspect of modern accounting operations. Built on FastAPI with Python, each service operates independently, communicates through RESTful APIs, and can be deployed, scaled, and maintained separately. The architecture follows strict double-entry bookkeeping principles and supports comprehensive inter-service communication for complex accounting workflows.

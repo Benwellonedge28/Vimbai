@@ -1,4 +1,4 @@
-Worked for 48s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI TRANSPORT
 
@@ -43,7 +43,7 @@ The repository snapshot returned during this inspection is:
 334d4cda4484029fcb7ffbea7570813c8f456b80
 ```
 
-[View the inspected Vimbai repository](https://github.com/Benwellonedge28/Vimbai/tree/334d4cda4484029fcb7ffbea7570813c8f456b80?utm_source=chatgpt.com)
+[View the inspected Vimbai repository](https://github.com/Benwellonedge28/Vimbai/tree/334d4cda4484029fcb7ffbea7570813c8f456b80)
 
 The request for:
 

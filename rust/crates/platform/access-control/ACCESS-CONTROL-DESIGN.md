@@ -1,4 +1,4 @@
-Worked for 38s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI ACCESS CONTROL — Comprehensive System Design Specification
 
@@ -55,7 +55,7 @@ rust/crates/platform/access-control/
         └── tests.rs
 ```
 
-[Inspect the existing repository directory](https://github.com/Benwellonedge28/Vimbai/tree/c65aa870311647b3a755494224898b54a9c720a0/rust/crates/platform/access-control?utm_source=chatgpt.com)
+[Inspect the existing repository directory](https://github.com/Benwellonedge28/Vimbai/tree/c65aa870311647b3a755494224898b54a9c720a0/rust/crates/platform/access-control)
 
 ### 2.1 Security implementation status
 

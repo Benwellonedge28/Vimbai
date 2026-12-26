@@ -1,4 +1,4 @@
-Worked for 49s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Commodities Infrastructure
 
@@ -62,7 +62,7 @@ However, there is currently no `commodities/` directory under `common/`. The thr
 
 The Commodities crate must therefore be introduced as a new foundation, with its dependencies reconciled against both existing source code and the preceding architectural designs.
 
-[Inspect the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/f54657152668fa897240979147a642a45b78ade8/rust/crates/common?utm_source=chatgpt.com).
+[Inspect the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/f54657152668fa897240979147a642a45b78ade8/rust/crates/common).
 
 ### 1.2 Verified existing implementation
 
@@ -104,15 +104,15 @@ The existing inventory valuation algorithms shall remain outside the Commodities
 
 ### 1.4 Verified repository sources
 
-* [Inventory implementation](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/assets/src/inventory.rs?utm_source=chatgpt.com)
+* [Inventory implementation](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/assets/src/inventory.rs)
 
-* [Accounting measures](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/accounting/src/measures.rs?utm_source=chatgpt.com)
+* [Accounting measures](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/accounting/src/measures.rs)
 
-* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [Units design](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/common/units/UNITS-DESIGN.md?utm_source=chatgpt.com)
+* [Units design](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/common/units/UNITS-DESIGN.md)
 
-* [Repository governance](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/AGENTS.md?utm_source=chatgpt.com)
+* [Repository governance](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/AGENTS.md)
 
 The source excerpts and directory inspection support the proposed architecture. Complete repository-wide consumer discovery and full reconciliation of the preceding design documents remain outstanding. This specification is not yet a certified D4 design.
 

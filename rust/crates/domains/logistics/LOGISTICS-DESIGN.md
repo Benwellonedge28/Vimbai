@@ -1,4 +1,4 @@
-Worked for 1m 26s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Logistics and Distribution Infrastructure
 
@@ -38,7 +38,7 @@ The inspection is pinned to commit:
 dc21322e467056b1b5ea58178c823fc19519c4cd
 ```
 
-[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/dc21322e467056b1b5ea58178c823fc19519c4cd/rust/crates/domains?utm_source=chatgpt.com).
+[View the inspected repository](https://github.com/Benwellonedge28/Vimbai/tree/dc21322e467056b1b5ea58178c823fc19519c4cd/rust/crates/domains).
 
 | Property                 | Verified result                   |
 | ------------------------ | --------------------------------- |

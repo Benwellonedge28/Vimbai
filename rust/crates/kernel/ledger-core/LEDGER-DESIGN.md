@@ -1,4 +1,4 @@
-Worked for 49s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai Ledger Core — Comprehensive System Design
 
@@ -28,15 +28,15 @@ The broader enterprise ledger requirements discussed throughout this conversatio
 
 The design is governed by the following existing repository documents:
 
-* [AGENTS.md](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/AGENTS.md?utm_source=chatgpt.com)
+* [AGENTS.md](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/AGENTS.md)
 
-* [Dependency rules](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/docs/architecture/dependency-rules.md?utm_source=chatgpt.com)
+* [Dependency rules](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/docs/architecture/dependency-rules.md)
 
-* [MONEY.md](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/MONEY.md?utm_source=chatgpt.com)
+* [MONEY.md](https://github.com/Benwellonedge28/Vimbai/blob/461947fda30397864fff08de38afe3f9a46d7907/rust/MONEY.md)
 
-* [Existing ledger-core](https://github.com/Benwellonedge28/Vimbai/tree/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/kernel/ledger-core?utm_source=chatgpt.com)
+* [Existing ledger-core](https://github.com/Benwellonedge28/Vimbai/tree/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/kernel/ledger-core)
 
-* [Existing ledger-services](https://github.com/Benwellonedge28/Vimbai/tree/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/kernel/ledger-services?utm_source=chatgpt.com)
+* [Existing ledger-services](https://github.com/Benwellonedge28/Vimbai/tree/461947fda30397864fff08de38afe3f9a46d7907/rust/crates/kernel/ledger-services)
 
 A particularly important architectural requirement was confirmed directly in the repository's dependency rules: `ledger-core` must remain pure and store-free.
 

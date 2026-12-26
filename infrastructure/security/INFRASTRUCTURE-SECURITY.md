@@ -1,4 +1,4 @@
-Worked for 59s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI INFRASTRUCTURE SECURITY
 

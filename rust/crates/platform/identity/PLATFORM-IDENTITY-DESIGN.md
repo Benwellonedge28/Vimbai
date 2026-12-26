@@ -1,4 +1,4 @@
-Worked for 2m 9s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI PLATFORM IDENTITY
 
@@ -28,7 +28,7 @@ I have inspected the actual repository through the Repository Manager at commit:
 
 `c987c8de13695cd953bf0f41c210cad7cd2fbc35`
 
-[View the inspected platform identity crate](https://github.com/Benwellonedge28/Vimbai/tree/c987c8de13695cd953bf0f41c210cad7cd2fbc35/rust/crates/platform/identity?utm_source=chatgpt.com)
+[View the inspected platform identity crate](https://github.com/Benwellonedge28/Vimbai/tree/c987c8de13695cd953bf0f41c210cad7cd2fbc35/rust/crates/platform/identity)
 
 The existing crate already contains substantially more than enterprise single sign-on. It includes account registration, password authentication, MFA, TOTP, recovery codes, sessions, identity providers and cryptographic token verification.
 

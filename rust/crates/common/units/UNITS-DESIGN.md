@@ -1,4 +1,4 @@
-Worked for 1m 16s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Units of Measurement Infrastructure
 
@@ -58,7 +58,7 @@ There is currently no independent `units/` crate under `common/`.
 
 The design must therefore introduce a new common foundation while reconciling existing quantity and measurement functionality elsewhere in the repository.
 
-[Verified repository directory](https://github.com/Benwellonedge28/Vimbai/tree/ec73d6eff45b849333c6e1501a3b381b6d2f7661/rust/crates/common?utm_source=chatgpt.com).
+[Verified repository directory](https://github.com/Benwellonedge28/Vimbai/tree/ec73d6eff45b849333c6e1501a3b381b6d2f7661/rust/crates/common).
 
 ### 1.2 Existing source-code findings
 
@@ -116,15 +116,15 @@ The present document is therefore a proposed architecture for review, not a froz
 
 Verified sources:
 
-* [Inventory](https://github.com/Benwellonedge28/Vimbai/blob/ec73d6eff45b849333c6e1501a3b381b6d2f7661/rust/crates/domains/assets/src/inventory.rs?utm_source=chatgpt.com)
+* [Inventory](https://github.com/Benwellonedge28/Vimbai/blob/ec73d6eff45b849333c6e1501a3b381b6d2f7661/rust/crates/domains/assets/src/inventory.rs)
 
-* [Equivalent units](https://github.com/Benwellonedge28/Vimbai/blob/ec73d6eff45b849333c6e1501a3b381b6d2f7661/rust/crates/calculations/cost_accounting/src/equivalent_units.rs?utm_source=chatgpt.com)
+* [Equivalent units](https://github.com/Benwellonedge28/Vimbai/blob/ec73d6eff45b849333c6e1501a3b381b6d2f7661/rust/crates/calculations/cost_accounting/src/equivalent_units.rs)
 
-* [Accounting measures](https://github.com/Benwellonedge28/Vimbai/blob/ec73d6eff45b849333c6e1501a3b381b6d2f7661/rust/crates/domains/accounting/src/measures.rs?utm_source=chatgpt.com)
+* [Accounting measures](https://github.com/Benwellonedge28/Vimbai/blob/ec73d6eff45b849333c6e1501a3b381b6d2f7661/rust/crates/domains/accounting/src/measures.rs)
 
-* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/ec73d6eff45b849333c6e1501a3b381b6d2f7661/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/ec73d6eff45b849333c6e1501a3b381b6d2f7661/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [AGENTS.md](https://github.com/Benwellonedge28/Vimbai/blob/ec73d6eff45b849333c6e1501a3b381b6d2f7661/AGENTS.md?utm_source=chatgpt.com)
+* [AGENTS.md](https://github.com/Benwellonedge28/Vimbai/blob/ec73d6eff45b849333c6e1501a3b381b6d2f7661/AGENTS.md)
 
 ### 2\. Institutional purpose
 

@@ -1,4 +1,4 @@
-Worked for 1m 29s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI REPORTING
 
@@ -31,7 +31,7 @@ Verified commit:
 
 `c65aa870311647b3a755494224898b54a9c720a0`
 
-[View the verified Reporting crate](https://github.com/Benwellonedge28/Vimbai/tree/c65aa870311647b3a755494224898b54a9c720a0/rust/crates/domains/reporting?utm_source=chatgpt.com)
+[View the verified Reporting crate](https://github.com/Benwellonedge28/Vimbai/tree/c65aa870311647b3a755494224898b54a9c720a0/rust/crates/domains/reporting)
 
 The existing structure is:
 

@@ -1,4 +1,4 @@
-Worked for 1m 26s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — DATA
 
@@ -107,7 +107,7 @@ The source documentation explicitly acknowledges the following limitations.
 
 The existing crate is a useful foundation, but its documented implementation does not yet constitute a production-grade data management engine.
 
-Sources: [Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/ad3f10b38638e5dfcd974e83862babc5d85f0b5b/rust/crates/domains/data/Cargo.toml?utm_source=chatgpt.com), [backup.rs](https://github.com/Benwellonedge28/Vimbai/blob/ad3f10b38638e5dfcd974e83862babc5d85f0b5b/rust/crates/domains/data/src/backup.rs?utm_source=chatgpt.com), [pipelines.rs](https://github.com/Benwellonedge28/Vimbai/blob/ad3f10b38638e5dfcd974e83862babc5d85f0b5b/rust/crates/domains/data/src/pipelines.rs?utm_source=chatgpt.com), [warehouse.rs](https://github.com/Benwellonedge28/Vimbai/blob/ad3f10b38638e5dfcd974e83862babc5d85f0b5b/rust/crates/domains/data/src/warehouse.rs?utm_source=chatgpt.com).
+Sources: [Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/ad3f10b38638e5dfcd974e83862babc5d85f0b5b/rust/crates/domains/data/Cargo.toml), [backup.rs](https://github.com/Benwellonedge28/Vimbai/blob/ad3f10b38638e5dfcd974e83862babc5d85f0b5b/rust/crates/domains/data/src/backup.rs), [pipelines.rs](https://github.com/Benwellonedge28/Vimbai/blob/ad3f10b38638e5dfcd974e83862babc5d85f0b5b/rust/crates/domains/data/src/pipelines.rs), [warehouse.rs](https://github.com/Benwellonedge28/Vimbai/blob/ad3f10b38638e5dfcd974e83862babc5d85f0b5b/rust/crates/domains/data/src/warehouse.rs).
 
 ### 2\. Architectural purpose
 

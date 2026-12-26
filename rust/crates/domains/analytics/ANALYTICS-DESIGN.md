@@ -1,4 +1,4 @@
-Worked for 1m 42s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Analytics and Performance Intelligence Infrastructure
 
@@ -51,7 +51,7 @@ I inspected the actual repository through the Repository Manager.
 | Storage integration     | Present                                  |
 | Existing source modules | One public module                        |
 
-[View the inspected Analytics crate](https://github.com/Benwellonedge28/Vimbai/tree/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/domains/analytics?utm_source=chatgpt.com).
+[View the inspected Analytics crate](https://github.com/Benwellonedge28/Vimbai/tree/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/domains/analytics).
 
 ### 2.1 Existing directory structure
 
@@ -106,7 +106,7 @@ These existing responsibilities shall be expanded rather than discarded.
 
 I inspected the complete 16,425-character `benchmarking.rs` source, including its existing tests.
 
-[Actual benchmarking.rs source](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/domains/analytics/src/benchmarking.rs?utm_source=chatgpt.com).
+[Actual benchmarking.rs source](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/domains/analytics/src/benchmarking.rs).
 
 | Existing behaviour                                 | Required improvement                                                 |
 | -------------------------------------------------- | -------------------------------------------------------------------- |
@@ -155,7 +155,7 @@ The repository already contains:
 rust/crates/kernel/ledger-core/src/analytics.rs
 ```
 
-[Actual Ledger Core analytics source](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/kernel/ledger-core/src/analytics.rs?utm_source=chatgpt.com).
+[Actual Ledger Core analytics source](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/kernel/ledger-core/src/analytics.rs).
 
 The opening source documentation explicitly identifies legacy analytical behaviours:
 
@@ -229,7 +229,7 @@ The paths above were verified in the repository directory inventory. Selected im
 
 ### 3.3 Financial ratio analysis weaknesses
 
-Source: [ratio_analysis.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/calculations/ratios_statements/src/ratio_analysis.rs?utm_source=chatgpt.com).
+Source: [ratio_analysis.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/calculations/ratios_statements/src/ratio_analysis.rs).
 
 The inspected implementation contains the following behaviours.
 
@@ -247,7 +247,7 @@ These defaults can produce plausible-looking but financially misleading analytic
 
 ### 3.4 Balanced scorecard weaknesses
 
-Source: [scorecard.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/calculations/performance_measures/src/scorecard.rs?utm_source=chatgpt.com).
+Source: [scorecard.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/calculations/performance_measures/src/scorecard.rs).
 
 The inspected source documents:
 
@@ -269,7 +269,7 @@ The new Analytics architecture must correct these semantics while preserving his
 
 ### 3.5 Operational analysis weaknesses
 
-Source: [analysis.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/calculations/reporting/src/analysis.rs?utm_source=chatgpt.com).
+Source: [analysis.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/calculations/reporting/src/analysis.rs).
 
 The inspected implementation contains fixed bank fee recommendation thresholds, KPI achievement thresholds, debt-service coverage classifications and a fixed industry benchmark.
 
@@ -277,7 +277,7 @@ These thresholds shall become configurable, evidence-based and versioned rather 
 
 ### 3.6 Existing dashboard limitations
 
-Source: [dashboards.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/domains/reporting/src/dashboards.rs?utm_source=chatgpt.com).
+Source: [dashboards.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/domains/reporting/src/dashboards.rs).
 
 The inspected dashboard implementation contains predefined widget layouts, zero-valued KPIs, predetermined trend directions and no underlying analytical query for those figures.
 
@@ -287,9 +287,9 @@ Analytics shall provide genuine analytical datasets to Reporting. Reporting shal
 
 ### 3.7 Treasury and Budgeting boundaries
 
-The inspected [treasury_analytics.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/domains/treasury/src/treasury_analytics.rs?utm_source=chatgpt.com) already delegates KPI mathematics to the Treasury FX calculation crate and stores analytical snapshots.
+The inspected [treasury_analytics.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/domains/treasury/src/treasury_analytics.rs) already delegates KPI mathematics to the Treasury FX calculation crate and stores analytical snapshots.
 
-The inspected [rolling_forecast.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/domains/budgeting/src/rolling_forecast.rs?utm_source=chatgpt.com) already supports rolling forecasts using the common Money type.
+The inspected [rolling_forecast.rs](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/domains/budgeting/src/rolling_forecast.rs) already supports rolling forecasts using the common Money type.
 
 These are important existing capabilities.
 
@@ -1968,7 +1968,7 @@ Analytics shall interpret pension performance and identify material changes.
 
 ### 53\. Actuarial integration
 
-The actual repository contains the previously drafted [ACTUARIAL-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md?utm_source=chatgpt.com).
+The actual repository contains the previously drafted [ACTUARIAL-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md).
 
 Its opening sections establish actuarial mathematics as an independent common foundation.
 
@@ -2035,7 +2035,7 @@ Analytics shall never implement another mortality model, actuarial reserving eng
 
 ### 54\. Statistics integration
 
-The repository contains [STATISTICS-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/common/statistics/STATISTICS-DESIGN.md?utm_source=chatgpt.com).
+The repository contains [STATISTICS-DESIGN.md](https://github.com/Benwellonedge28/Vimbai/blob/efc536062b51dcdcc30b72a6e352d212758e25fd/rust/crates/common/statistics/STATISTICS-DESIGN.md).
 
 ```text
 src/statistics_integration/

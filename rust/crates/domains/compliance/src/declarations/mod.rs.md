@@ -8,7 +8,7 @@ This file does not own law, regulator action, independent Audit assurance, offen
 
 # Invariants
 
-Prepared, reviewed, validated, submitted and accepted are independently evidenced. Empty or partial scope is not complete compliance; signals are not submitted or enforced actions. Do not send actual reports or external communications. Expose mapped local interfaces: `attestation_limitation.rs`, `attestation_scope.rs`, `attestation_signature_reference.rs`, `attestation_verification.rs`, `beneficial_ownership_declaration.rs`, `certification_authority.rs`, `certification_reference.rs`, `certification_renewal.rs`, `certification_requirement.rs`, `certification_scope.rs`, `certification_validity.rs`, `certification_verification.rs`, `compliance_attestation.rs`, `compliance_declaration.rs`, `conflict_of_interest_declaration.rs`, `control_owner_attestation.rs`, `declaration_evidence.rs`, `declaration_review.rs`, `independent_attestation_reference.rs`, `management_attestation.rs`, `regulatory_declaration.rs`, `related_party_declaration.rs`. Importing them does not activate policy or perform an external action.
+Prepared, reviewed, validated, submitted and accepted are independently evidenced. Empty or partial scope is not complete compliance; signals are not submitted or enforced actions. Do not send actual reports or external communications. Expose mapped local interfaces: `beneficial_ownership_declaration.rs`, `compliance_declaration.rs`, `conflict_of_interest_declaration.rs`, `declaration_evidence.rs`, `declaration_review.rs`, `regulatory_declaration.rs`, `related_party_declaration.rs`. Importing them does not activate policy or perform an external action.
 
 # Integration
 

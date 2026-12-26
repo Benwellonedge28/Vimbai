@@ -1,4 +1,4 @@
-Worked for 1m 2s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### Vimbai — Universal Capability Infrastructure
 
@@ -35,7 +35,7 @@ The direct repository lookup confirmed that `platform/capabilities/` does not cu
 
 Therefore, this shall be a new specialist crate that consolidates applicable capability-related responsibilities already present elsewhere, rather than a replacement for existing financial services.
 
-[View the inspected platform directory](https://github.com/Benwellonedge28/Vimbai/tree/0c710e1e2dbb48493417d417ff6a12c3cfbcb1c6/rust/crates/platform?utm_source=chatgpt.com).
+[View the inspected platform directory](https://github.com/Benwellonedge28/Vimbai/tree/0c710e1e2dbb48493417d417ff6a12c3cfbcb1c6/rust/crates/platform).
 
 ### 2\. Existing platform structure
 
@@ -83,7 +83,7 @@ Their proposed responsibilities must therefore be reconciled with Capabilities b
 
 Verified file:
 
-[`apps/flutter/lib/app/book_services_catalog.dart`](https://github.com/Benwellonedge28/Vimbai/blob/0c710e1e2dbb48493417d417ff6a12c3cfbcb1c6/apps/flutter/lib/app/book_services_catalog.dart?utm_source=chatgpt.com)
+[`apps/flutter/lib/app/book_services_catalog.dart`](https://github.com/Benwellonedge28/Vimbai/blob/0c710e1e2dbb48493417d417ff6a12c3cfbcb1c6/apps/flutter/lib/app/book_services_catalog.dart)
 
 The existing source describes a catalogue associating services with five Book types:
 
@@ -109,7 +109,7 @@ The existing persisted Book identifiers must be reconciled with the proposed Com
 
 I read the complete implementation of:
 
-[`apps/flutter/lib/core/api/machine_profile.dart`](https://github.com/Benwellonedge28/Vimbai/blob/0c710e1e2dbb48493417d417ff6a12c3cfbcb1c6/apps/flutter/lib/core/api/machine_profile.dart?utm_source=chatgpt.com)
+[`apps/flutter/lib/core/api/machine_profile.dart`](https://github.com/Benwellonedge28/Vimbai/blob/0c710e1e2dbb48493417d417ff6a12c3cfbcb1c6/apps/flutter/lib/core/api/machine_profile.dart)
 
 This file already addresses a significant capability problem: different machines may serve different portions of Vimbai.
 
@@ -162,7 +162,7 @@ Legacy clients may retain advisory discovery behaviour during migration, but aut
 
 ### 3.3 Existing repository service catalogue
 
-I also read the complete [`catalog/README.md`](https://github.com/Benwellonedge28/Vimbai/blob/0c710e1e2dbb48493417d417ff6a12c3cfbcb1c6/catalog/README.md?utm_source=chatgpt.com).
+I also read the complete [`catalog/README.md`](https://github.com/Benwellonedge28/Vimbai/blob/0c710e1e2dbb48493417d417ff6a12c3cfbcb1c6/catalog/README.md).
 
 The existing catalogue is generated using:
 

@@ -1,4 +1,4 @@
-Worked for 1m 4s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Cost Accounting, Cost Management and Economic Resource Costing Infrastructure
 
@@ -27,7 +27,7 @@ The inspection is pinned to commit:
 4274bbe551c44df525cd612f89503071c75b678f
 ```
 
-[View the existing Costing crate at this commit](https://github.com/Benwellonedge28/Vimbai/tree/4274bbe551c44df525cd612f89503071c75b678f/rust/crates/domains/costing?utm_source=chatgpt.com).
+[View the existing Costing crate at this commit](https://github.com/Benwellonedge28/Vimbai/tree/4274bbe551c44df525cd612f89503071c75b678f/rust/crates/domains/costing).
 
 ### 1.1 Verified existing directory structure
 
@@ -110,7 +110,7 @@ Vimbai already has a separate calculation crate at:
 rust/crates/calculations/cost_accounting/
 ```
 
-[View the existing Cost Accounting calculation crate](https://github.com/Benwellonedge28/Vimbai/tree/4274bbe551c44df525cd612f89503071c75b678f/rust/crates/calculations/cost_accounting?utm_source=chatgpt.com).
+[View the existing Cost Accounting calculation crate](https://github.com/Benwellonedge28/Vimbai/tree/4274bbe551c44df525cd612f89503071c75b678f/rust/crates/calculations/cost_accounting).
 
 Its verified directory structure includes:
 

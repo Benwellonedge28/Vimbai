@@ -1,4 +1,4 @@
-Worked for 1m 48s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI TAXATION
 
@@ -30,7 +30,7 @@ Verified commit:
 
 `8d6cfb61a03f4d4ede7b90690a7bc2bd6150063d`
 
-[View the verified Taxation crate](https://github.com/Benwellonedge28/Vimbai/tree/8d6cfb61a03f4d4ede7b90690a7bc2bd6150063d/rust/crates/domains/taxation?utm_source=chatgpt.com)
+[View the verified Taxation crate](https://github.com/Benwellonedge28/Vimbai/tree/8d6cfb61a03f4d4ede7b90690a7bc2bd6150063d/rust/crates/domains/taxation)
 
 The existing directory contains:
 

@@ -1,4 +1,4 @@
-Worked for 1m 19s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Classification Infrastructure
 
@@ -67,7 +67,7 @@ All six previously discussed specialist foundation design documents, including C
 
 The `common/classification/` directory does not exist in the inspected commit. The six existing specialist directories currently contain design documents rather than implemented standalone Rust crates.
 
-[View the inspected common directory](https://github.com/Benwellonedge28/Vimbai/tree/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common?utm_source=chatgpt.com).
+[View the inspected common directory](https://github.com/Benwellonedge28/Vimbai/tree/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common).
 
 ### 1.2 Existing classification-related functionality
 
@@ -115,17 +115,17 @@ The existing Accounting chart defines account types, normal balances and account
 
 ### 1.4 Repository evidence
 
-* [Common public interface](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common/src/lib.rs?utm_source=chatgpt.com)
+* [Common public interface](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common/src/lib.rs)
 
-* [Common Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common/Cargo.toml?utm_source=chatgpt.com)
+* [Common Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/common/Cargo.toml)
 
-* [Accounting chart](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/accounting/src/chart.rs?utm_source=chatgpt.com)
+* [Accounting chart](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/accounting/src/chart.rs)
 
-* [Accounting standards](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/accounting/src/standards.rs?utm_source=chatgpt.com)
+* [Accounting standards](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/accounting/src/standards.rs)
 
-* [Analytics benchmarking](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/analytics/src/benchmarking.rs?utm_source=chatgpt.com)
+* [Analytics benchmarking](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/domains/analytics/src/benchmarking.rs)
 
-* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core public interface](https://github.com/Benwellonedge28/Vimbai/blob/c3c716a4e15742c6515d6124e49444ebec4bf312/rust/crates/kernel/ledger-core/src/lib.rs)
 
 ### 2\. Institutional purpose
 

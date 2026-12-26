@@ -1,4 +1,4 @@
-Worked for 49s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Market Data Infrastructure
 
@@ -73,7 +73,7 @@ The `common/market_data/` directory does not yet exist at the inspected commit. 
 
 The existing `common/src/fx.rs` is particularly important because Market Data must integrate with existing exchange-rate functionality instead of creating a competing implementation.
 
-[Inspect the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/crates/common?utm_source=chatgpt.com).
+[Inspect the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/crates/common).
 
 ### 1.2 Verified existing implementation
 
@@ -136,17 +136,17 @@ Those rules must not be duplicated inside Market Data. Market Data shall supply 
 
 ### 1.4 Repository evidence
 
-* [Existing foreign-exchange service](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/crates/domains/treasury/src/foreign_exchange.rs?utm_source=chatgpt.com)
+* [Existing foreign-exchange service](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/crates/domains/treasury/src/foreign_exchange.rs)
 
-* [Existing common FX calculations](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/crates/common/src/fx.rs?utm_source=chatgpt.com)
+* [Existing common FX calculations](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/crates/common/src/fx.rs)
 
-* [Investment monitoring implementation](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/crates/domains/finance/src/investment_monitoring.rs?utm_source=chatgpt.com)
+* [Investment monitoring implementation](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/crates/domains/finance/src/investment_monitoring.rs)
 
-* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/crates/kernel/ledger-core/src/lib.rs)
 
-* [Rust workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/Cargo.toml?utm_source=chatgpt.com)
+* [Rust workspace manifest](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/rust/Cargo.toml)
 
-* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/AGENTS.md?utm_source=chatgpt.com)
+* [Repository engineering constitution](https://github.com/Benwellonedge28/Vimbai/blob/5dee2ba5ac2c3365464422ec540243aaed6d05e4/AGENTS.md)
 
 ### 2\. Institutional purpose
 

@@ -1,4 +1,4 @@
-Worked for 1m 15s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Sales Infrastructure
 
@@ -43,7 +43,7 @@ I accessed the actual Vimbai repository through the Repository Manager and inspe
 | domains/payments/        | Existing implementation and design       |
 | domains/costing/         | Existing implementation and design       |
 
-[View the repository at the inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/e28234d13f340b43ef2f07043ea9e4dae6c90300/rust/crates/domains?utm_source=chatgpt.com).
+[View the repository at the inspected commit](https://github.com/Benwellonedge28/Vimbai/tree/e28234d13f340b43ef2f07043ea9e4dae6c90300/rust/crates/domains).
 
 Sales shall therefore be introduced as a new specialist domain while preserving and integrating the existing commercial and financial functionality.
 
@@ -119,7 +119,7 @@ I inspected the opening source sections of six relevant Rust implementations and
 
 ### 3.1 Invoicing
 
-Existing file: [`invoicing/src/invoices.rs`](https://github.com/Benwellonedge28/Vimbai/blob/e28234d13f340b43ef2f07043ea9e4dae6c90300/rust/crates/domains/invoicing/src/invoices.rs?utm_source=chatgpt.com).
+Existing file: [`invoicing/src/invoices.rs`](https://github.com/Benwellonedge28/Vimbai/blob/e28234d13f340b43ef2f07043ea9e4dae6c90300/rust/crates/domains/invoicing/src/invoices.rs).
 
 The implementation already manages:
 
@@ -171,7 +171,7 @@ Sales shall manage the commercial acquisition, acceptance and renewal opportunit
 
 ### 3.4 Receivables and sales ledger
 
-Existing file: [`receivables/src/sales_ledger.rs`](https://github.com/Benwellonedge28/Vimbai/blob/e28234d13f340b43ef2f07043ea9e4dae6c90300/rust/crates/domains/receivables/src/sales_ledger.rs?utm_source=chatgpt.com).
+Existing file: [`receivables/src/sales_ledger.rs`](https://github.com/Benwellonedge28/Vimbai/blob/e28234d13f340b43ef2f07043ea9e4dae6c90300/rust/crates/domains/receivables/src/sales_ledger.rs).
 
 The existing implementation manages debtor transactions, replayed balances, control accounts and reconciliation.
 
@@ -193,7 +193,7 @@ Despite its name, that file belongs to the financial receivables authority, not 
 
 ### 3.5 Revenue recognition
 
-Existing file: [`accounting/src/revenue_recognition.rs`](https://github.com/Benwellonedge28/Vimbai/blob/e28234d13f340b43ef2f07043ea9e4dae6c90300/rust/crates/domains/accounting/src/revenue_recognition.rs?utm_source=chatgpt.com).
+Existing file: [`accounting/src/revenue_recognition.rs`](https://github.com/Benwellonedge28/Vimbai/blob/e28234d13f340b43ef2f07043ea9e4dae6c90300/rust/crates/domains/accounting/src/revenue_recognition.rs).
 
 The implementation already supports customer contracts, performance obligations, standalone selling prices, revenue allocation and deferred revenue.
 
@@ -207,7 +207,7 @@ Sales shall provide commercial facts and fulfilment evidence. Accounting shall d
 
 ### 3.6 Point-of-sale integration
 
-Existing file: [`payments/src/pos.rs`](https://github.com/Benwellonedge28/Vimbai/blob/e28234d13f340b43ef2f07043ea9e4dae6c90300/rust/crates/domains/payments/src/pos.rs?utm_source=chatgpt.com).
+Existing file: [`payments/src/pos.rs`](https://github.com/Benwellonedge28/Vimbai/blob/e28234d13f340b43ef2f07043ea9e4dae6c90300/rust/crates/domains/payments/src/pos.rs).
 
 The implementation already contains till registration, reported takings, transaction identifiers, sale and refund records, duplicate detection and synchronisation states.
 

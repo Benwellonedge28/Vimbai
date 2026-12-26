@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-Persist effect and outcome atomically where supported. Offline receipts are provisional until validated against current source and grants. A timeout preserves unknown status and resolves through original identity before retry; use stable scopes and bounded native concurrency. Expose declared child interfaces: `account_revision.rs`, `adjustment_operation_identity.rs`, `atomic_match_contract.rs`, `concurrency_conflict.rs`, `concurrent_import.rs`, `concurrent_matching.rs`, `conflicting_payload.rs`, `duplicate_request.rs`, `expected_revision.rs`, `external_transaction_identity.rs`, `import_identity.rs`, `match_reservation.rs`, `observation_identity.rs`, `operation_receipt.rs`, `reconciliation_operation_identity.rs`, `reconciliation_revision.rs`, `statement_identity.rs`, `transaction_revision.rs`. Import is inert and cannot approve or move money.
+Persist effect and outcome atomically where supported. Offline receipts are provisional until validated against current source and grants. A timeout preserves unknown status and resolves through original identity before retry; use stable scopes and bounded native concurrency. Expose declared child interfaces: `account_revision.rs`, `atomic_match_contract.rs`, `concurrency_conflict.rs`, `concurrent_import.rs`, `concurrent_matching.rs`, `expected_revision.rs`, `match_reservation.rs`, `reconciliation_revision.rs`, `transaction_revision.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

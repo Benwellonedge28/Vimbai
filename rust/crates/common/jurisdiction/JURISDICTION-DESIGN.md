@@ -1,4 +1,4 @@
-Worked for 1m 2s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Jurisdiction Infrastructure
 
@@ -63,7 +63,7 @@ The previously discussed Commodities design has not yet appeared in this commit.
 
 Therefore, Jurisdiction shall be introduced as a new specialist foundation, while reconciling any jurisdiction-related functionality already implemented elsewhere in Vimbai.
 
-[View the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/f54657152668fa897240979147a642a45b78ade8/rust/crates/common?utm_source=chatgpt.com).
+[View the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/f54657152668fa897240979147a642a45b78ade8/rust/crates/common).
 
 ### 1.2 Verified jurisdiction-related implementations
 
@@ -125,19 +125,19 @@ These weaknesses must be addressed through coordinated migration. The Jurisdicti
 
 The following are actual inspected repository files:
 
-* [Taxation rates](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/taxation/src/rates.rs?utm_source=chatgpt.com)
+* [Taxation rates](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/taxation/src/rates.rs)
 
-* [Regulatory compliance](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/compliance/src/regulation.rs?utm_source=chatgpt.com)
+* [Regulatory compliance](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/compliance/src/regulation.rs)
 
-* [Accounting taxes](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/accounting/src/taxes.rs?utm_source=chatgpt.com)
+* [Accounting taxes](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/accounting/src/taxes.rs)
 
-* [Organisation and tenancy](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/platform/tenancy/src/organisation.rs?utm_source=chatgpt.com)
+* [Organisation and tenancy](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/platform/tenancy/src/organisation.rs)
 
-* [Zero-trust security](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/security/src/zero_trust.rs?utm_source=chatgpt.com)
+* [Zero-trust security](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/domains/security/src/zero_trust.rs)
 
-* [Shared dates](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/common/src/dates.rs?utm_source=chatgpt.com)
+* [Shared dates](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/common/src/dates.rs)
 
-* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/kernel/ledger-core/src/lib.rs?utm_source=chatgpt.com)
+* [Ledger Core](https://github.com/Benwellonedge28/Vimbai/blob/f54657152668fa897240979147a642a45b78ade8/rust/crates/kernel/ledger-core/src/lib.rs)
 
 The inspection establishes the need for a shared jurisdiction foundation. Full source inspection and repository-wide consumer reconciliation remain necessary before D4 certification.
 

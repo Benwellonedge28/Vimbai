@@ -1,4 +1,4 @@
-Worked for 1m 24s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Statistical and Quantitative Infrastructure
 
@@ -99,7 +99,7 @@ rust/crates/common/
 
 * Statistics is the final proposed crate in the original fifteen-crate common foundation expansion.
 
-[Verified common directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/common?utm_source=chatgpt.com).
+[Verified common directory at the pinned commit](https://github.com/Benwellonedge28/Vimbai/tree/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/common).
 
 ### 1.3 Existing statistical and quantitative implementations
 
@@ -189,17 +189,17 @@ The Statistics crate shall continue that consolidation while separating general 
 
 ### Repository evidence
 
-* [Existing normal distribution implementation](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/common/src/normal.rs?utm_source=chatgpt.com)
+* [Existing normal distribution implementation](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/common/src/normal.rs)
 
-* [Existing numerical helpers](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/common/src/numbers.rs?utm_source=chatgpt.com)
+* [Existing numerical helpers](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/common/src/numbers.rs)
 
-* [Existing Value at Risk implementation](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/calculations/market_risk/src/var.rs?utm_source=chatgpt.com)
+* [Existing Value at Risk implementation](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/calculations/market_risk/src/var.rs)
 
-* [Existing option pricing implementation](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/calculations/market_risk/src/options.rs?utm_source=chatgpt.com)
+* [Existing option pricing implementation](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/calculations/market_risk/src/options.rs)
 
-* [Existing Ledger Core analytics](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/kernel/ledger-core/src/analytics.rs?utm_source=chatgpt.com)
+* [Existing Ledger Core analytics](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/kernel/ledger-core/src/analytics.rs)
 
-* [Existing Actuarial design](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md?utm_source=chatgpt.com)
+* [Existing Actuarial design](https://github.com/Benwellonedge28/Vimbai/blob/cd3725ea420d7ba3d669d08861957dec7d56bc80/rust/crates/common/actuarial/ACTUARIAL-DESIGN.md)
 
 ### 2\. Institutional purpose
 

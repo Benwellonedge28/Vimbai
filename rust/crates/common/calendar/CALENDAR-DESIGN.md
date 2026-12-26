@@ -1,4 +1,4 @@
-Worked for 1m 21s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Calendar and Temporal Infrastructure
 
@@ -67,7 +67,7 @@ The `common/calendar/` directory does not yet exist in the inspected commit.
 
 However, Vimbai already has `common/src/dates.rs` and `common/src/clock.rs`. Therefore, Calendar must be an expansion and consolidation of existing temporal functionality, rather than a competing implementation.
 
-[View the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common?utm_source=chatgpt.com).
+[View the verified common directory](https://github.com/Benwellonedge28/Vimbai/tree/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common).
 
 ### 1.2 Verified existing temporal functionality
 
@@ -144,13 +144,13 @@ The new Calendar foundation shall also distinguish a legitimate historical times
 
 ### 1.5 Repository evidence
 
-* [Existing dates.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/dates.rs?utm_source=chatgpt.com)
+* [Existing dates.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/dates.rs)
 
-* [Existing clock.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/clock.rs?utm_source=chatgpt.com)
+* [Existing clock.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/clock.rs)
 
-* [Existing common lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/lib.rs?utm_source=chatgpt.com)
+* [Existing common lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/src/lib.rs)
 
-* [Existing common Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/Cargo.toml?utm_source=chatgpt.com)
+* [Existing common Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/d2dfa33deb1f37c60d475498d32d067567f9330c/rust/crates/common/Cargo.toml)
 
 ### 1.6 Existing accounting and ledger integration
 

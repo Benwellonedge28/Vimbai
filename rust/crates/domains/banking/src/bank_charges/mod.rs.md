@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-Differentiate projected, booked, cleared, blocked, conditional and independently available amounts. A placeholder response or nominal facility limit is not cash the user can spend. Reconcile completeness and cutoff independent of amount. Expose declared child interfaces: `bank_charge.rs`, `banking_interest_reference.rs`, `charge_classification.rs`, `charge_comparison.rs`, `charge_dispute_reference.rs`, `charge_reconciliation.rs`, `charge_schedule_reference.rs`, `expected_charge.rs`, `expected_interest_reference.rs`, `interest_difference.rs`, `interest_history.rs`, `interest_rate_reference.rs`, `interest_reconciliation.rs`, `interest_terms_reference.rs`, `observed_charge.rs`, `observed_interest.rs`, `unexpected_charge.rs`. Import is inert and cannot approve or move money.
+Differentiate projected, booked, cleared, blocked, conditional and independently available amounts. A placeholder response or nominal facility limit is not cash the user can spend. Reconcile completeness and cutoff independent of amount. Expose declared child interfaces: `bank_charge.rs`, `charge_classification.rs`, `charge_comparison.rs`, `charge_dispute_reference.rs`, `charge_reconciliation.rs`, `charge_schedule_reference.rs`, `expected_charge.rs`, `observed_charge.rs`, `unexpected_charge.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

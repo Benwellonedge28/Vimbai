@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-Read and record only evidence; initiation, custody, execution and legally binding orders are out of scope. Distinguish authorization, instruction, clearing, booked, reversal and externally verified settlement. FX needs qualified direction and source; initial amount cannot prove conversion. Expose declared child interfaces: `acquiring_institution_reference.rs`, `chargeback_observation.rs`, `gross_receipt_observation.rs`, `merchant_account_reference.rs`, `merchant_reconciliation.rs`, `merchant_settlement.rs`, `net_settlement_observation.rs`, `parent_account_reference.rs`, `processing_fee_observation.rs`, `reserve_observation.rs`, `virtual_account_lifecycle.rs`, `virtual_account_mapping.rs`, `virtual_account_reconciliation.rs`, `virtual_account_reference.rs`, `virtual_account_transaction.rs`. Import is inert and cannot approve or move money.
+Read and record only evidence; initiation, custody, execution and legally binding orders are out of scope. Distinguish authorization, instruction, clearing, booked, reversal and externally verified settlement. FX needs qualified direction and source; initial amount cannot prove conversion. Expose declared child interfaces: `parent_account_reference.rs`, `virtual_account_lifecycle.rs`, `virtual_account_mapping.rs`, `virtual_account_reconciliation.rs`, `virtual_account_reference.rs`, `virtual_account_transaction.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

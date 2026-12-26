@@ -8,7 +8,7 @@ This file does not own custody, payment initiation, funds transfers, financial i
 
 # Invariants
 
-Preserve original legacy states and IDs. No fake balances, unconfirmed completion, or inferred fraud may be promoted from a label. A signal remains non-executing; ambiguous migration is stopped. Expose declared child interfaces: `account_distribution.rs`, `analytics_result_reference.rs`, `banking_cost_reference.rs`, `concentration_reference.rs`, `dispute_resolution_observation.rs`, `fee_transparency_assessment.rs`, `institution_count.rs`, `metric_definition.rs`, `quality_history.rs`, `rating_scale.rs`, `relationship_summary.rs`, `response_time_observation.rs`, `service_availability.rs`, `service_quality_metric.rs`, `service_quality_summary.rs`, `service_reliability.rs`, `service_review.rs`, `service_usage.rs`. Import is inert and cannot approve or move money.
+Preserve original legacy states and IDs. No fake balances, unconfirmed completion, or inferred fraud may be promoted from a label. A signal remains non-executing; ambiguous migration is stopped. Expose declared child interfaces: `dispute_resolution_observation.rs`, `fee_transparency_assessment.rs`, `metric_definition.rs`, `quality_history.rs`, `rating_scale.rs`, `response_time_observation.rs`, `service_availability.rs`, `service_quality_metric.rs`, `service_reliability.rs`, `service_review.rs`. Import is inert and cannot approve or move money.
 
 # Integration
 

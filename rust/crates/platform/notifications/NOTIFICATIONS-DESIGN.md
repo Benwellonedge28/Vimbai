@@ -1,4 +1,4 @@
-Worked for 43s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI NOTIFICATIONS
 
@@ -25,7 +25,7 @@ I accessed the actual Vimbai repository using the Repository Manager and inspect
 
 Verified commit: `07d2c0c735062593c8c0ead82144bc3692e5f166`
 
-[View the verified Notifications crate on GitHub](https://github.com/Benwellonedge28/Vimbai/tree/07d2c0c735062593c8c0ead82144bc3692e5f166/rust/crates/platform/notifications?utm_source=chatgpt.com)
+[View the verified Notifications crate on GitHub](https://github.com/Benwellonedge28/Vimbai/tree/07d2c0c735062593c8c0ead82144bc3692e5f166/rust/crates/platform/notifications)
 
 The existing structure is:
 

@@ -1,4 +1,4 @@
-Worked for 2m 49s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI — Universal Insurance Infrastructure
 
@@ -79,7 +79,7 @@ I accessed the Vimbai repository using the Mukandara Repository Manager and comp
 | Liabilities design                       | Present                                  |
 | Risk design                              | Present                                  |
 
-[View the inspected repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/4d9e0881aff465c978e6ee15c0791edccf85ef07/rust/crates?utm_source=chatgpt.com)
+[View the inspected repository snapshot](https://github.com/Benwellonedge28/Vimbai/tree/4d9e0881aff465c978e6ee15c0791edccf85ef07/rust/crates)
 
 ### 2.1 Verified relevant repository structure
 

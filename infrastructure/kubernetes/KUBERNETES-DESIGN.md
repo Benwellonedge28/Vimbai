@@ -1,4 +1,4 @@
-Worked for 1m 39s
+**Status:** design specification. It is not evidence that anything described here is implemented.
 
 ### VIMBAI KUBERNETES INFRASTRUCTURE
 
