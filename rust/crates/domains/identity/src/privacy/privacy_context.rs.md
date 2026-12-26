@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `privacy_context` at `src/privacy/privacy_context.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1219; pinned master verified against f92f21c. PrivacyContextDescription {purpose_kind_ref, data_kind_scope_ref, owner_policy_edition, reported_owner_state}
+This file owns the proposed typed domain identity reference interface of `privacy_context` at `src/privacy/privacy_context.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4353; pinned master verified against f92f21c. PrivacyContextDescription {purpose_kind_ref, data_kind_scope_ref, owner_policy_edition, reported_owner_state}
 
 # Does not own
 

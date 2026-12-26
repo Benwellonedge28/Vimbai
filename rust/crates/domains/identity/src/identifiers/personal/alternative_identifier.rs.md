@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `alternative_identifier` at `src/identifiers/personal/alternative_identifier.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 591; pinned master verified against f92f21c. AlternativeIdentifierKindDescriptor {scheme_kind_ref, definition_edition, applicable_scope_ref, owner_observation_state}
+This file owns the proposed typed domain identity reference interface of `alternative_identifier` at `src/identifiers/personal/alternative_identifier.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3725; pinned master verified against f92f21c. AlternativeIdentifierKindDescriptor {scheme_kind_ref, definition_edition, applicable_scope_ref, owner_observation_state}
 
 # Does not own
 

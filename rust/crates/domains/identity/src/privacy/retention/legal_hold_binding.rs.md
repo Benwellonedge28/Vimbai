@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `legal_hold_binding` at `src/privacy/retention/legal_hold_binding.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1255; pinned master verified against f92f21c. LegalHoldReferenceBinding {record_kind_ref, hold_descriptor_ref, edition, owner_reported_state}
+This file owns the proposed typed domain identity reference interface of `legal_hold_binding` at `src/privacy/retention/legal_hold_binding.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4389; pinned master verified against f92f21c. LegalHoldReferenceBinding {record_kind_ref, hold_descriptor_ref, edition, owner_reported_state}
 
 # Does not own
 

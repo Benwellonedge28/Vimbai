@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `ocr_binding` at `src/documents/processing/ocr_binding.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 711 and byte-checked against f92f21c. OcrResultReference {document_edition_ref, extraction_result_ref, owner_ref, declared_extraction_state} describes an OCR result reference only.
+This file owns the proposed typed descriptive interface of `ocr_binding` at `src/documents/processing/ocr_binding.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3845 and byte-checked against f92f21c. OcrResultReference {document_edition_ref, extraction_result_ref, owner_ref, declared_extraction_state} describes an OCR result reference only.
 
 # Does not own
 

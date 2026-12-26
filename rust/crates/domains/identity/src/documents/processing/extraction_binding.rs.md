@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `extraction_binding` at `src/documents/processing/extraction_binding.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 710 and byte-checked against f92f21c. ExtractionBindingDescription {multimodal_result_ref, document_edition_ref, output_kind_refs, result_status} references a Multimodal-owned result without extracted values.
+This file owns the proposed typed descriptive interface of `extraction_binding` at `src/documents/processing/extraction_binding.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3844 and byte-checked against f92f21c. ExtractionBindingDescription {multimodal_result_ref, document_edition_ref, output_kind_refs, result_status} references a Multimodal-owned result without extracted values.
 
 # Does not own
 

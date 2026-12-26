@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Release and recovery qualification | Require same-build per-leg custody conservation, interruption/readback and no unintended effects, not a skipped fixture, response or documentation check. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Release and recovery qualification | Require same-build per-leg custody conservation, interruption/readback and no unintended effects, not a skipped fixture, response or documentation check. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | User interface, API and offline receipt | Show reserved, dispatched, in transit, received, saleable and held independently, with exact quantities and narrow read authority. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Release and recovery qualification | Reopened staged dispatch or receipt is still pending until original owner outcome resolves; no stock authority from device cache restoration. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | User interface, API and offline receipt | Proposed dispatch and destination receipt require different owner actions and exact stage scopes. A generic status response cannot prove cross-state atomicity or receipt. |

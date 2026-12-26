@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed domain identity interface for `authority_document` at `src/relationships/representation/authority_document.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1080; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. RepresentationAuthorityDocumentRef {claim_ref, Documents-owned_document_ref, document_edition, owner_evidence_ref?}
+This file owns the abstract typed domain identity interface for `authority_document` at `src/relationships/representation/authority_document.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4214; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. RepresentationAuthorityDocumentRef {claim_ref, Documents-owned_document_ref, document_edition, owner_evidence_ref?}
 
 # Does not own
 

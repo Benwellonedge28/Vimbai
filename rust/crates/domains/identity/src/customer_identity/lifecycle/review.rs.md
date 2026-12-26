@@ -55,7 +55,7 @@ Proposed synthetic case `ID142-7453` — NotRun: Mock review R1 Complete/Indeter
 
 Predecessor SHA-256: `417a512e5841fa35b7615eabd832eaefd9d1d49b1ded4960f8b1c058f6dd8593`.
 Exact canonical source companion: `rust/crates/domains/identity/src/customer_identity/lifecycle/review.rs.md` (revised master line 834).
-Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 831–837,2746, `rust/crates/domains/identity/IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/kyc/lifecycle/event_driven_review.rs (883); rust/crates/domains/identity/src/kyc/lifecycle/remediation.rs (884); rust/crates/domains/identity/src/kyc/lifecycle/suspension.rs (885). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
+Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 831–837,2746, `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/kyc/lifecycle/event_driven_review.rs (883); rust/crates/domains/identity/src/kyc/lifecycle/remediation.rs (884); rust/crates/domains/identity/src/kyc/lifecycle/suspension.rs (885). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
 
 ### Ownership
 

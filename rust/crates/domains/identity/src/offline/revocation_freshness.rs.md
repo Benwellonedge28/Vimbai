@@ -52,13 +52,13 @@ Proposed synthetic case ID144B-7964 — NotRun: Mock A1 older revocation report,
 
 This appendix proposes narrow reference-description extensions for owner adoption. Existing contracts and limits of authority remain authoritative; no implementation, active policy, authorization, actual data processing, or live operation is introduced. All examples are invented metadata. Preserve predecessor bytes and existing test statuses. Reference-field names are illustrative only; no wire schema or storage mechanism is defined.
 
-**Legacy capability:** `rust/crates/domains/identity/src/distributed/revocation_propagation_binding.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1422`).
+**Legacy capability:** `rust/crates/domains/identity/src/distributed/revocation_propagation_binding.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4556`).
 
 Attach issuer namespace, revocation scope/edition, and independent propagation observation reference to the freshness description. Attestation lifecycle remains authoritative for issuer revocation state; Offline Sync reports observed propagation and Security retains admission decisions. Neither a replica acknowledgment nor fresh transport status establishes current validity.
 
 Fixture A146-R03: synthetic issuer declaration v7 withdraws A3; replica reports receiving v6 only. Expected: issuer withdrawal remains attributed, replica freshness stale, current assurance not inferred. **NotRun**; documentary oracle, not runtime evidence.
 
-**Legacy capability:** `rust/crates/domains/identity/src/federation/reconciliation/revocation_binding.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1202`).
+**Legacy capability:** `rust/crates/domains/identity/src/federation/reconciliation/revocation_binding.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4336`).
 
 Distinguish a reported withdrawal of an accepted assertion from its current freshness observation. Bind exact assertion, issuer authority, accepted scope, owner edition and separately observed current status. Historic exchange provenance remains attributed and is not erased by the freshness description.
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `policy_provider` at `src/contracts/policy_provider.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 395 and byte-checked against f92f21c. PolicyReferenceProviderBoundary {policy_document_ref, edition, applicable_scope_ref, owner_reported_status} describes source metadata only.
+This file owns the proposed typed descriptive interface of `policy_provider` at `src/contracts/policy_provider.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3529 and byte-checked against f92f21c. PolicyReferenceProviderBoundary {policy_document_ref, edition, applicable_scope_ref, owner_reported_status} describes source metadata only.
 
 # Does not own
 

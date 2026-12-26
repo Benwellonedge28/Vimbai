@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `reactivation` at `src/lifecycle/reactivation.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1684; pinned master verified against f92f21c. ReactivationObservation {record_descriptor_ref, prior_lifecycle_edition, proposed_edition, owner_result_ref?, reported_state}
+This file owns the proposed typed domain identity reference interface of `reactivation` at `src/lifecycle/reactivation.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4818; pinned master verified against f92f21c. ReactivationObservation {record_descriptor_ref, prior_lifecycle_edition, proposed_edition, owner_result_ref?, reported_state}
 
 # Does not own
 

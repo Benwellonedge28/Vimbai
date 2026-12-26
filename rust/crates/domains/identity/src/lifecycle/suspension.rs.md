@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `suspension` at `src/lifecycle/suspension.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1683; pinned master verified against f92f21c. SuspensionObservation {record_ref, prior_stage, reported_suspension_state, owner_observation_ref?}
+This file owns the proposed typed domain identity reference interface of `suspension` at `src/lifecycle/suspension.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4817; pinned master verified against f92f21c. SuspensionObservation {record_ref, prior_stage, reported_suspension_state, owner_observation_ref?}
 
 # Does not own
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `processing_reassessment` at `src/privacy/consent/processing_reassessment.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1241; pinned master verified against f92f21c. ProcessingReassessmentDescription {purpose_ref, prior_scope_ref, changed_scope_ref, owner_reported_reassessment_state}
+This file owns the proposed typed domain identity reference interface of `processing_reassessment` at `src/privacy/consent/processing_reassessment.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4375; pinned master verified against f92f21c. ProcessingReassessmentDescription {purpose_ref, prior_scope_ref, changed_scope_ref, owner_reported_reassessment_state}
 
 # Does not own
 

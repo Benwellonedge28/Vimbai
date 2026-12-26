@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed description contract for `identity_change_evidence` at `src/integration/audit/identity_change_evidence.rs`. Master anchor: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1633, byte-verified against f92f21c. Its abstract metadata interface is `IdentityChangeObservation {record_ref, prior_edition_ref, later_edition_ref, owner_evidence_ref?}`. Producer: Domain Identity record-edition observation. Consumer: Audit evidence documentation.
+This file owns the proposed typed description contract for `identity_change_evidence` at `src/integration/audit/identity_change_evidence.rs`. Master anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4767, byte-verified against f92f21c. Its abstract metadata interface is `IdentityChangeObservation {record_ref, prior_edition_ref, later_edition_ref, owner_evidence_ref?}`. Producer: Domain Identity record-edition observation. Consumer: Audit evidence documentation.
 
 # Does not own
 

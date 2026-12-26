@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/docs/recovery/migration_failure.md](../docs/trust-ci/workflows/docs/recovery/migration_failure.md) | Recovery, API, and release | Readiness uses frozen app/backend/artifact evidence; database conformance or prior artifact alone does not prove semantic import and cutover. |
+| [.github/workflows/docs/recovery/migration_failure.md](../.github/workflows/docs/recovery/migration_failure.md) | Recovery, API, and release | Readiness uses frozen app/backend/artifact evidence; database conformance or prior artifact alone does not prove semantic import and cutover. |
 | [rust/crates/adapters/database/docs/operations/backend-migration.md](../rust/crates/adapters/database/docs/operations/backend-migration.md) | Shadow validation and migration cutover | Backend-faithful dump restore retains original records and edges; semantic accounting cutover is separately qualified. |
 | [rust/crates/domains/accounting/ACCOUNTING-DESIGN.md](../rust/crates/domains/accounting/ACCOUNTING-DESIGN.md) | Opening journal and durable proof | Do not auto-create missing equity or suspense; reconcile opening sources, exact functional balances and eligible balance-sheet chart accounts. |
 | [rust/crates/domains/accounting/src/opening_balances.rs.md](../rust/crates/domains/accounting/src/opening_balances.rs.md) | Opening journal and durable proof | Preserve existing exact OPENING behavior and separate native atomic-receipt route from fallback; new migration requires qualified evidence and capability. |

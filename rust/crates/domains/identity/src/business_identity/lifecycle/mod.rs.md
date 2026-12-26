@@ -61,7 +61,7 @@ Proposed facade-closure case `ID142-FACADE-7317` — NotRun: Mock business repor
 
 Predecessor SHA-256: `bc6cdb5e93dcc66e66ead7bb8384f0b64ef79a96349bd5959730cace1afd7e89`.
 Exact canonical source companion: `rust/crates/domains/identity/src/business_identity/lifecycle/mod.rs.md` (revised master line 884).
-Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 884–889,2748, `rust/crates/domains/identity/IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/kyb/lifecycle/closure.rs (940). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
+Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 884–889,2748, `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/kyb/lifecycle/closure.rs (940). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
 
 ### Ownership
 

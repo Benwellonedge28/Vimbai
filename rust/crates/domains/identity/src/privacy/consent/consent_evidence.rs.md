@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `consent_evidence` at `src/privacy/consent/consent_evidence.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1239; pinned master verified against f92f21c. ConsentEvidenceRef {consent_descriptor_ref, edition, scope_descriptor_ref, attributed_evidence_ref?, reported_state}
+This file owns the proposed typed domain identity reference interface of `consent_evidence` at `src/privacy/consent/consent_evidence.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4373; pinned master verified against f92f21c. ConsentEvidenceRef {consent_descriptor_ref, edition, scope_descriptor_ref, attributed_evidence_ref?, reported_state}
 
 # Does not own
 

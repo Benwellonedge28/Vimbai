@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `entity_dissolution_evidence` at `src/lifecycle/entity_dissolution_evidence.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1689; pinned master verified against f92f21c. DissolutionEvidenceReference {entity_descriptor_ref, document_descriptor_ref, edition, owner_reported_observation}
+This file owns the proposed typed domain identity reference interface of `entity_dissolution_evidence` at `src/lifecycle/entity_dissolution_evidence.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4823; pinned master verified against f92f21c. DissolutionEvidenceReference {entity_descriptor_ref, document_descriptor_ref, edition, owner_reported_observation}
 
 # Does not own
 

@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Qualification and capability switches | Qualify immutable client and server artifacts on exact executed storage and restart evidence. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Qualification and capability switches | Qualify immutable client and server artifacts on exact executed storage and restart evidence. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | Expand and preserve | Preserve exact local operation identities and frozen drafts across local schema upgrades and device restart. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | Compatible rollback and roll-forward | Hold new writers and restore only proven compatible routes while preserving durable effects. |
 | [rust/crates/adapters/database/DATABASE-DESIGN.md](../rust/crates/adapters/database/DATABASE-DESIGN.md) | Expand and preserve | Keep migration expansion explicit, compatibility evidenced, and managed application Verify-only. |

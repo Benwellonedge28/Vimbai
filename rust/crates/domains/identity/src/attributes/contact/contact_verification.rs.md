@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed economic identity interface for `contact_verification` at `src/attributes/contact/contact_verification.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 537, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. ContactVerificationObservation {field_kind_ref, descriptor_edition, owner_scope_ref, reported_verification_state}
+This file owns the proposed typed economic identity interface for `contact_verification` at `src/attributes/contact/contact_verification.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3671, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. ContactVerificationObservation {field_kind_ref, descriptor_edition, owner_scope_ref, reported_verification_state}
 
 # Does not own
 

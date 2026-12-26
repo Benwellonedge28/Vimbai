@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `portability_request` at `src/privacy/rights/portability_request.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1247; pinned master verified against f92f21c. RightsPortabilityRequestDescription {request_ref, requested_data_kind_scope, source_edition, owner_reported_state}
+This file owns the proposed typed domain identity reference interface of `portability_request` at `src/privacy/rights/portability_request.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4381; pinned master verified against f92f21c. RightsPortabilityRequestDescription {request_ref, requested_data_kind_scope, source_edition, owner_reported_state}
 
 # Does not own
 

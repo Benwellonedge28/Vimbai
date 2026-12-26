@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the design contract for descriptive institutional foundation subject record. The planned source placement is `rust/crates/domains/identity/src/subjects/institutional/foundation.rs`, listed in `rust/crates/domains/identity/IDENTITY-DESIGN.md` at line 452 (12\. Subject management). This companion specifies documentary record semantics only, not active processing or assurance behavior.
+This file owns the design contract for descriptive institutional foundation subject record. The planned source placement is `rust/crates/domains/identity/src/subjects/institutional/foundation.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3586 (12\. Subject management). This companion specifies documentary record semantics only, not active processing or assurance behavior.
 
 # Does not own
 

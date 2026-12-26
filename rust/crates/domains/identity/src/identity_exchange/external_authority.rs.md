@@ -52,7 +52,7 @@ Proposed synthetic case ID144-7712 — NotRun: Mock A1 in N1 and A1 N2 share lab
 
 This appendix proposes narrow reference-description extensions for owner adoption. Existing contracts and limits of authority remain authoritative; no implementation, active policy, authorization, actual data processing, or live operation is introduced. All examples are invented metadata. Preserve predecessor bytes and existing test statuses. Reference-field names are illustrative only; no wire schema or storage mechanism is defined.
 
-**Legacy capability:** `rust/crates/domains/identity/src/distributed/authority_transfer.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1420`).
+**Legacy capability:** `rust/crates/domains/identity/src/distributed/authority_transfer.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4554`).
 
 Proposed TransferObservationReference: original authority descriptor, proposed successor descriptor, scope, effective edition, cited external owner result and observation availability. Transfer evidence describes a change of issuer authority, not a transfer of credentials, permissions, actual records or historic provenance. Two incompatible successor references for one edition remain attributed and unresolved.
 

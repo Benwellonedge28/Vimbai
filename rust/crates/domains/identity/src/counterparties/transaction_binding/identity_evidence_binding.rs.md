@@ -55,7 +55,7 @@ Proposed DI138-7399 (NotRun). Fixture: Evidence reference changes after earlier 
 
 Predecessor SHA-256: `6e91ed97af1a75924328d541f31f89ee92050e0e806a331d460dd54f48b0d4d9`.
 Exact canonical source companion: `rust/crates/domains/identity/src/counterparties/transaction_binding/identity_evidence_binding.rs.md` (revised master line 923).
-Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 920–924,2749, `rust/crates/domains/identity/IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/screening/applicable_requirements.rs (991); rust/crates/domains/identity/src/screening/identity_eligibility.rs (992); rust/crates/domains/identity/src/screening/transaction_context.rs (988). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
+Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 920–924,2749, `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/screening/applicable_requirements.rs (991); rust/crates/domains/identity/src/screening/identity_eligibility.rs (992); rust/crates/domains/identity/src/screening/transaction_context.rs (988). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
 
 ### Ownership
 

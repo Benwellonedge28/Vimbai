@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed economic identity interface for `pseudonymous_reference` at `src/identifiers/internal/pseudonymous_reference.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 606, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. PseudonymousDescriptorRef {declared_reference_kind, namespace_ref, opaque_synthetic_label, edition}
+This file owns the proposed typed economic identity interface for `pseudonymous_reference` at `src/identifiers/internal/pseudonymous_reference.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3740, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. PseudonymousDescriptorRef {declared_reference_kind, namespace_ref, opaque_synthetic_label, edition}
 
 # Does not own
 

@@ -24833,68 +24833,68 @@ Acceptance criteria (not executed):
 
 The following proposed normative documents extend the existing design without replacing prior sections. Resolve conflicts through explicit review.
 
-- `docs/design/DESIGN.md`
-- `docs/design/mandates/universal-applicability.md`
-- `docs/design/mandates/sovereign-deployment.md`
-- `docs/design/mandates/failure-isolation.md`
-- `docs/design/mandates/data-sovereignty.md`
-- `docs/design/mandates/offline-first.md`
-- `docs/design/mandates/interoperability.md`
-- `docs/design/mandates/scalability.md`
-- `docs/design/mandates/accounting-integrity.md`
-- `docs/design/mandates/long-term-continuity.md`
-- `docs/design/security/DESIGN.md`
-- `docs/design/resilience/DESIGN.md`
-- `docs/design/coverage/DESIGN.md`
+- `review/design-coverage/DESIGN-AUTHORITY.md`
+- `docs/architecture/mandates/universal-applicability.md`
+- `docs/architecture/mandates/sovereign-deployment.md`
+- `docs/architecture/mandates/failure-isolation.md`
+- `docs/architecture/mandates/data-sovereignty.md`
+- `docs/architecture/mandates/offline-first.md`
+- `docs/architecture/mandates/interoperability.md`
+- `docs/architecture/mandates/scalability.md`
+- `docs/architecture/mandates/accounting-integrity.md`
+- `docs/architecture/mandates/long-term-continuity.md`
+- `docs/architecture/security/DESIGN.md`
+- `docs/architecture/resilience/DESIGN.md`
+- `review/design-coverage/DESIGN.md`
 
 All contracts remain unclaimed local drafts. Repository inventory, nested instructions, source-specific designs and runtime conformance remain incomplete.
 
 
 ## 369. Repository-wide inventory reconciliation - Batch 355
 
-All 21 tree pages were retrieved at the pinned commit, totaling 2,025 entries. Aggregate evidence and the proposed inventory contract are in `docs/design/coverage/inventory-summary.json` and `docs/design/coverage/inventory.md`. Per-path persistence, dependency mapping, source review and formal conformance remain outstanding.
+All 21 tree pages were retrieved at the pinned commit, totaling 2,025 entries. Aggregate evidence and the proposed inventory contract are in `review/design-coverage/inventory-summary.json` and `review/design-coverage/inventory.md`. Per-path persistence, dependency mapping, source review and formal conformance remain outstanding.
 
 
 ## 370. Dependency, authority and design freeze architecture -- Batch 356
 
-Proposed local contracts: `docs/design/coverage/authority.md`, `dependencies.md`, and `readiness-and-freeze.md`. These own registry uniqueness, typed dependency sequencing, and evidence-gated readiness respectively. D5 design freeze is distinct from D7 runtime conformance; historical requirements for implementation evidence apply to production verification, not design freeze. Actual dependency edges and approvals remain outstanding. No runtime tests executed.
+Proposed local contracts: `review/design-coverage/authority.md`, `dependencies.md`, and `readiness-and-freeze.md`. These own registry uniqueness, typed dependency sequencing, and evidence-gated readiness respectively. D5 design freeze is distinct from D7 runtime conformance; historical requirements for implementation evidence apply to production verification, not design freeze. Actual dependency edges and approvals remain outstanding. No runtime tests executed.
 
 
 ## 371. Threat modelling and attack-surface architecture — Batch 357
 
-Proposed D2 candidate; not frozen. Source evidence: SECURITY.md, blob d818a10a0e97cf7e0a83ddcd310eab368d5e566e at pinned commit. Four authoritative draft contracts under `docs/design/security/threat-modelling/`: DESIGN.md, model.md, analysis.md, verification.md. Threat records, deterministic boundary analysis and evidence gates are engineering-only, local-capable and fail closed on incomplete evidence. TM-01–TM-24 define acceptance criteria; not executed. Existing security policy is not proof of enforcement. Source placement, shared types, nested instructions and runtime controls remain unverified.
+Proposed D2 candidate; not frozen. Source evidence: SECURITY.md, blob d818a10a0e97cf7e0a83ddcd310eab368d5e566e at pinned commit. Four authoritative draft contracts under `docs/architecture/security/threat-modelling/`: DESIGN.md, model.md, analysis.md, verification.md. Threat records, deterministic boundary analysis and evidence gates are engineering-only, local-capable and fail closed on incomplete evidence. TM-01–TM-24 define acceptance criteria; not executed. Existing security policy is not proof of enforcement. Source placement, shared types, nested instructions and runtime controls remain unverified.
 
 
 ## 372. Zero-trust enforcement and migration - Batch 358
 
-See `docs/design/security/zero-trust/` for source-grounded authority, enforcement and migration contracts. D4 is the target; current status D2 candidate pending actual dependency and route reconciliation. Five source documents inspected at pinned commit. No runtime tests or repository changes.
+See `docs/architecture/security/zero-trust/` for source-grounded authority, enforcement and migration contracts. D4 is the target; current status D2 candidate pending actual dependency and route reconciliation. Five source documents inspected at pinned commit. No runtime tests or repository changes.
 
 
 ## 373. Identity authority and trusted claims - Batch 359
 
-Three detailed candidate specifications in `docs/design/security/identity/` establish platform identity versus KYC ownership, opaque verified claims and the RBAC/ABAC enforcement bridge. Four source files inspected at the pinned commit. 24 acceptance cases specified, not executed. D4 blocked by internal identity, policy, storage and runtime integration audits.
+Three detailed candidate specifications in `docs/architecture/security/identity/` establish platform identity versus KYC ownership, opaque verified claims and the RBAC/ABAC enforcement bridge. Four source files inspected at the pinned commit. 24 acceptance cases specified, not executed. D4 blocked by internal identity, policy, storage and runtime integration audits.
 
 
 ## 374. Identity foundational file contracts - Batch 360
 
-Pinned commit: 0801fdb6807c99f985a6a8ace878cf9de42345c6. Three source-specific specifications under docs/design/rust/crates/platform/identity/ cover clock.rs, error.rs and Cargo.toml. Strict timestamp validation, checked arithmetic, protected diagnostics and dependency governance are required. D4 remains blocked by consumer, shared-type, nested-instruction and integration audits. No tests or repository writes.
+Pinned commit: 0801fdb6807c99f985a6a8ace878cf9de42345c6. Three source-specific specifications under rust/crates/platform/identity/ cover clock.rs, error.rs and Cargo.toml. Strict timestamp validation, checked arithmetic, protected diagnostics and dependency governance are required. D4 remains blocked by consumer, shared-type, nested-instruction and integration audits. No tests or repository writes.
 
 
 ## 375. Identity cryptography, password and localization foundations - Batch 361
 
-Three source-specific specifications under `docs/design/rust/crates/platform/identity/src/` define strict JOSE encoding, versioned password migration and deterministic locale negotiation. Source audit at pinned commit; 28 proposed acceptance criteria. D2 candidates, D4 target; consumer and dependency reconciliation pending. No runtime tests or repository changes.
+Three source-specific specifications under `rust/crates/platform/identity/src/` define strict JOSE encoding, versioned password migration and deterministic locale negotiation. Source audit at pinned commit; 28 proposed acceptance criteria. D2 candidates, D4 target; consumer and dependency reconciliation pending. No runtime tests or repository changes.
 
 
 ## 376. TOTP, JOSE and trusted claims — Batch 362
 
-Full source inspection of totp.rs, jose.rs and claims.rs at the pinned commit. Dedicated file contracts under docs/design/rust/crates/platform/identity/src/ define replay-safe TOTP, opaque verified JWTs, strict claims validation and explicit local role mapping. Thirty acceptance criteria are specified, not executed. D2 candidates; D4 blocked by consumer, storage, shared-type and instruction reconciliation. No runtime or repository changes.
+Full source inspection of totp.rs, jose.rs and claims.rs at the pinned commit. Dedicated file contracts under rust/crates/platform/identity/src/ define replay-safe TOTP, opaque verified JWTs, strict claims validation and explicit local role mapping. Thirty acceptance criteria are specified, not executed. D2 candidates; D4 blocked by consumer, storage, shared-type and instruction reconciliation. No runtime or repository changes.
 
 
 ## 377. Identity provider discovery, registry and SAML verification (Batch 363)
 
-- `docs/design/rust/crates/platform/identity/src/discovery.rs.md`: source-grounded contract, blob `c5ca16e9a17d22bf96dfbce4b67aec3ac635c875`.
-- `docs/design/rust/crates/platform/identity/src/idp.rs.md`: source-grounded contract, blob `d8f3d45381c30b8c11c9853e6fa5644286cc6ff9`.
-- `docs/design/rust/crates/platform/identity/src/saml.rs.md`: source-grounded contract, blob `b31ca2fe4f088f3238b66109ce44e0bac01a19c8`.
+- `rust/crates/platform/identity/src/discovery.rs.md`: source-grounded contract, blob `c5ca16e9a17d22bf96dfbce4b67aec3ac635c875`.
+- `rust/crates/platform/identity/src/idp.rs.md`: source-grounded contract, blob `d8f3d45381c30b8c11c9853e6fa5644286cc6ff9`.
+- `rust/crates/platform/identity/src/saml.rs.md`: source-grounded contract, blob `b31ca2fe4f088f3238b66109ce44e0bac01a19c8`.
 
 Discovery cannot grant trust; registry mutations require revision-controlled local authority; SAML consumes only the cryptographically verified assertion. Standard XMLDSig support is blocked until a reviewed implementation is selected. D4 remains pending consumer and storage reconciliation.
 
@@ -25017,12 +25017,12 @@ R1 entropy failure terminates with typed error. R2 duplicate draws bounded. R3 i
 
 ## 380. Identity crate integration and authority reconciliation (Batch 366)
 
-Canonical component mirror now owns all identity file specifications; previous paths are compatibility pointers. See `docs/design/components/rust/crates/platform/identity/DESIGN.md`, `src/lib.rs.md` and `src/integration-audit.md` under that directory. D2 candidate; D4 remains blocked by consumer, storage, shared type and test verification.
+Canonical component mirror now owns all identity file specifications; previous paths are compatibility pointers. See `rust/crates/platform/identity/DESIGN.md`, `src/lib.rs.md` and `src/integration-audit.md` under that directory. D2 candidate; D4 remains blocked by consumer, storage, shared type and test verification.
 
 
 ## 381. Identity conformance and fixture reconciliation (Batch 367)
 
-Three design documents added under `docs/design/components/rust/crates/platform/identity/src/`: fixtures.rs.md, tests.rs.md, accounts-test-reconciliation.md. Preserve independent vectors, replace insecure compatibility assertions, require durable backend concurrency and recovery evidence. Account source review complete; tests.rs partial. 32 acceptance criteria; D2 candidate, D4 blocked by remaining tests, runtime consumers, nested instructions and transaction verification. No runtime tests executed.
+Three design documents added under `rust/crates/platform/identity/src/`: fixtures.rs.md, tests.rs.md, accounts-test-reconciliation.md. Preserve independent vectors, replace insecure compatibility assertions, require durable backend concurrency and recovery evidence. Account source review complete; tests.rs partial. 32 acceptance criteria; D2 candidate, D4 blocked by remaining tests, runtime consumers, nested instructions and transaction verification. No runtime tests executed.
 
 
 ## 382. Runtime authentication and storage integration (Batch 368)
@@ -25062,7 +25062,7 @@ Added fake.rs and common money.rs contracts, 24 acceptance criteria. MemoryGraph
 
 ## 389. Batch 375: currency authority, document valuation and party replay
 
-Complete source inspection of currencies.rs, document_money.rs and ledger.rs, plus remaining money.rs tests. Canonical specifications: docs/design/components/rust/crates/common/src/{currencies.rs,document_money.rs,ledger.rs}.md. Unknown currencies must not default to two places; invalid rates must not become absent; invalid ledger amounts must not become zero. Money tests pin legacy null/zero-denominator behavior and require migration; add negative allocation and two-minor-unit/three-recipient regressions. Thirty acceptance criteria added. D2 candidate; FX, ISO catalogue, consumers and backend review remain outstanding.
+Complete source inspection of currencies.rs, document_money.rs and ledger.rs, plus remaining money.rs tests. Canonical specifications: rust/crates/common/src/{currencies.rs,document_money.rs,ledger.rs}.md. Unknown currencies must not default to two places; invalid rates must not become absent; invalid ledger amounts must not become zero. Money tests pin legacy null/zero-denominator behavior and require migration; add negative allocation and two-minor-unit/three-recipient regressions. Thirty acceptance criteria added. D2 candidate; FX, ISO catalogue, consumers and backend review remain outstanding.
 
 
 ## 390. Foreign exchange, approximate models and trusted time (Batch 376)
@@ -25086,7 +25086,7 @@ Complete workspace manifest inspection and partial lockfile inspection (1–1200
 
 
 ## 394. Database record authority and atomic posting (Batch 380)
-Preserve draft/posting distinctions, separate period state, use scoped stable kind identifiers rather than shared edge labels, and require verified backend capabilities. Atomic posting binds authorization and period revisions, records, lines, audit and durable receipt. See docs/design/components/rust/crates/adapters/database/DESIGN.md. D2 candidate; remaining source and consumer reconciliation required.
+Preserve draft/posting distinctions, separate period state, use scoped stable kind identifiers rather than shared edge labels, and require verified backend capabilities. Atomic posting binds authorization and period revisions, records, lines, audit and durable receipt. See rust/crates/adapters/database/DESIGN.md. D2 candidate; remaining source and consumer reconciliation required.
 
 
 ## 395. Batch 381 - Storage authorization and source integration
@@ -25135,7 +25135,7 @@ Freeze blocked by remaining source, actual consumer inventory, nested instructio
 ## Batch 384 — Identity, ordering and platform mutation reconciliation
 Evidence: pinned commit 0801fdb6807c99f985a6a8ace878cf9de42345c6, blob b580d226d0d5bc4027d13eba17136b2f475035cc, characters 96001–109700 inspected. Earlier partial inspections remain recorded; this does not certify complete review of every earlier range. Status: D2 candidate, proposed contracts.
 
-The database adapter specification now separates opaque identity from durable posting order, requires atomic conditional removal and versioned legacy-chain migration, and defines 16 acceptance criteria. See `docs/design/components/rust/crates/adapters/database/src/lib.rs.md`. No implementation or freeze is claimed.
+The database adapter specification now separates opaque identity from durable posting order, requires atomic conditional removal and versioned legacy-chain migration, and defines 16 acceptance criteria. See `rust/crates/adapters/database/src/lib.rs.md`. No implementation or freeze is claimed.
 
 
 ## 399. SQLite transaction and scope reconciliation (Batch 385)
@@ -25144,7 +25144,7 @@ The database adapter specification now separates opaque identity from durable po
 ## Batch 385 — SQLite transaction and scope reconciliation
 Evidence: commit 0801fdb6807c99f985a6a8ace878cf9de42345c6, blob fd6b34543750211172e7f5c7af79fb2154035619, characters 1–24000 of 35318. D2 candidate; proposed contracts, not implemented.
 
-The SQLite file contract now separates creation, restore and sync; requires scoped edges, transactional migration history, verified durability and consistent reads; and defines 20 acceptance criteria. See `docs/design/components/rust/crates/adapters/database/src/sqlite.rs.md`. No implementation or freeze claimed.
+The SQLite file contract now separates creation, restore and sync; requires scoped edges, transactional migration history, verified durability and consistent reads; and defines 20 acceptance criteria. See `rust/crates/adapters/database/src/sqlite.rs.md`. No implementation or freeze claimed.
 
 
 ## 400. Scoped storage, wire and authorization contracts (Batch 386)
@@ -25153,83 +25153,83 @@ The checked-out repository is still at `0801fdb6807c99f985a6a8ace878cf9de42345c6
 
 Ownership runs from common exact values, authenticated identity and tenancy scope to baseline permission and policy restrictions, then to authorized domain operations, ledger-core and the scoped storage mutation contract. Storage and transport remain below the policy decisions they consume. Use a real-engine receipt, immutable posting evidence and consistent scoped reads. Treat organisation-Book membership fallback as an unresolved conflict with ADR-010 and preserve actual implementation evidence separately from the proposed composition.
 
-See [Batch 386 checkpoint](../design/coverage/batch-386.md) for component documents, pinned inspection, archive evidence and outstanding work. All adjusted component specifications remain D2 candidates. Verification was static and no runtime tests or repository writes were performed.
+See [Batch 386 checkpoint](../../review/design-coverage/batch-386.md) for component documents, pinned inspection, archive evidence and outstanding work. All adjusted component specifications remain D2 candidates. Verification was static and no runtime tests or repository writes were performed.
 
 
 ## 401. Tenant authority, access-policy boundaries and device sync (Batch 387)
 
 At `0801fdb6807c99f985a6a8ace878cf9de42345c6`, this batch defines role and attribute policy module contracts, membership and organisation lifecycle semantics, gateway/context ownership and the sync conflict/receipt boundary. Two independent contracts are D4 for their defined scope: strict RBAC token parsing and validated gateway route-table parsing and rewriting. The dependent runtime authority change remains open.
 
-ADR-010 differs from the deployed implementation on organisation-owned Book membership fallback and detachment. The original rules and actual source evidence are preserved in the [Batch 387 checkpoint](../design/coverage/batch-387.md). No affected route was changed. Scope authority, database transaction, protected operation and sync device migration contracts must be integrated before freeze.
+ADR-010 differs from the deployed implementation on organisation-owned Book membership fallback and detachment. The original rules and actual source evidence are preserved in the [Batch 387 checkpoint](../../review/design-coverage/batch-387.md). No affected route was changed. Scope authority, database transaction, protected operation and sync device migration contracts must be integrated before freeze.
 
 
 ## 402. Confirmed tenancy decisions and durable client sync (Batch 388)
 
 The owner confirmed ADR-010 membership precedence and retirement of the detach operation. Establish one authoritative, revision-bound membership projection. An attached Book admits active members of its owning organisation only. A standalone Book has its own membership. Existing ownership and historical detachment remain auditable. The isolated selector is D4. Adapter and deployment cutover remain separately governed.
 
-The device client must persist a cursor only through contiguous locally committed entries and confirm outbound operations against per-entry receipt evidence. Keep cipher integrity, sync sequence, applied cursor and financial application distinct. See [Batch 388](../design/coverage/batch-388.md) for Flutter, wire and provider verification references. Source evidence is pinned to `0801fdb6807c99f985a6a8ace878cf9de42345c6`. No implementation, runtime tests or freeze are claimed.
+The device client must persist a cursor only through contiguous locally committed entries and confirm outbound operations against per-entry receipt evidence. Keep cipher integrity, sync sequence, applied cursor and financial application distinct. See [Batch 388](../../review/design-coverage/batch-388.md) for Flutter, wire and provider verification references. Source evidence is pinned to `0801fdb6807c99f985a6a8ace878cf9de42345c6`. No implementation, runtime tests or freeze are claimed.
 
 
 ## 403. Sync wire, scoped replay and atomic feed (Batch 389)
 
-The [Batch 389 continuation](../design/coverage/batch-389.md) defines a concrete v2 receipt, exact sequence representation, batch identity binding and scoped pull snapshots at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. Current legacy replay middleware and device/client cursor behavior require an explicit transition. Retain the owner-approved membership and detachment rules from Batch 388. The exact sequence codec is an isolated D4 contract. Versioned envelope/key integration, membership authority reader and both SQL providers remain under review.
+The [Batch 389 continuation](../../review/design-coverage/batch-389.md) defines a concrete v2 receipt, exact sequence representation, batch identity binding and scoped pull snapshots at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. Current legacy replay middleware and device/client cursor behavior require an explicit transition. Retain the owner-approved membership and detachment rules from Batch 388. The exact sequence codec is an isolated D4 contract. Versioned envelope/key integration, membership authority reader and both SQL providers remain under review.
 
 
 ## 404. Qualified membership evidence and sync migration staging (Batch 390)
 
-[Batch 390](../design/coverage/batch-390.md) places the qualified membership read port below tenancy and offline sync, specifies exact legacy intake, and defines a sync schema specimen and migration gates at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The strict pure migration planner is D4. Provider migration and authorization adoption remain D2. The archive preserves the owner's decisions to require current organisation membership for attached Books and retire detachment.
+[Batch 390](../../review/design-coverage/batch-390.md) places the qualified membership read port below tenancy and offline sync, specifies exact legacy intake, and defines a sync schema specimen and migration gates at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The strict pure migration planner is D4. Provider migration and authorization adoption remain D2. The archive preserves the owner's decisions to require current organisation membership for attached Books and retire detachment.
 
 
 ## 405. Sync replay continuity and cursor dispatch (Batch 391)
 
-[Batch 391](../design/coverage/batch-391.md) extends scoped sync with durable entry outcomes, cursor lease state, page-shape validation, and verified export/restore requirements at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The pure page-shape validator reaches D4. Provider, API and recovery integration remain D2. Cursor expiry or generation change must not remove durable receipt evidence.
+[Batch 391](../../review/design-coverage/batch-391.md) extends scoped sync with durable entry outcomes, cursor lease state, page-shape validation, and verified export/restore requirements at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The pure page-shape validator reaches D4. Provider, API and recovery integration remain D2. Cursor expiry or generation change must not remove durable receipt evidence.
 
 
 ## 406. Book scope and sync authority binding (Batch 392)
 
-The existing [Book access work package](book-access-and-navigation.md) and [sync work package](book-sync-at-scale.md) carry the scoped admission and authority binding supplements at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The provider-neutral stamp codec is D4 in isolation. The combined work packages remain D2 pending trusted transport, mutator fencing and operational qualification. See the [unclaimed draft checkpoint](../design/coverage/batch-392.md) for verification and integration constraints.
+The existing [Book access work package](book-access-and-navigation.md) and [sync work package](book-sync-at-scale.md) carry the scoped admission and authority binding supplements at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The provider-neutral stamp codec is D4 in isolation. The combined work packages remain D2 pending trusted transport, mutator fencing and operational qualification. See the [unclaimed draft checkpoint](../../review/design-coverage/batch-392.md) for verification and integration constraints.
 
 
 ## 407. Sync authority mutations and checked revisions (Batch 393)
 
-The existing [Book access](book-access-and-navigation.md) and [sync](book-sync-at-scale.md) architecture work packages now identify authority-changing operations, preserve progress-only updates and specify a checked, provider-independent revision planner at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The isolated planner is D4. Provider authority rows, mutator completeness, external verified context and integration evidence remain D2. See [Batch 393 evidence](../design/coverage/batch-393.md).
+The existing [Book access](book-access-and-navigation.md) and [sync](book-sync-at-scale.md) architecture work packages now identify authority-changing operations, preserve progress-only updates and specify a checked, provider-independent revision planner at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The isolated planner is D4. Provider authority rows, mutator completeness, external verified context and integration evidence remain D2. See [Batch 393 evidence](../../review/design-coverage/batch-393.md).
 
 
 ## 408. Authority writer register and qualified sync storage (Batch 394)
 
-The existing [Book access](book-access-and-navigation.md) and [sync](book-sync-at-scale.md) architecture work packages extend writer inventory and define a proposed authority row layout and transactional writer port at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. Both remain D2. See the [checkpoint](../design/coverage/batch-394.md) for SQLite specimen evidence and open integration gates.
+The existing [Book access](book-access-and-navigation.md) and [sync](book-sync-at-scale.md) architecture work packages extend writer inventory and define a proposed authority row layout and transactional writer port at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. Both remain D2. See the [checkpoint](../../review/design-coverage/batch-394.md) for SQLite specimen evidence and open integration gates.
 
 
 ## 409. Verified session binding and revocation order (Batch 395)
 
-The existing [Book access](book-access-and-navigation.md) and [sync](book-sync-at-scale.md) architecture files now specify protected session binding, current policy and transaction ordering at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The pure eligibility selector reaches D4; identity profile, provider integration and rollout remain D2. The [checkpoint](../design/coverage/batch-395.md) records isolated fixture evidence and remaining gates.
+The existing [Book access](book-access-and-navigation.md) and [sync](book-sync-at-scale.md) architecture files now specify protected session binding, current policy and transaction ordering at `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The pure eligibility selector reaches D4; identity profile, provider integration and rollout remain D2. The [checkpoint](../../review/design-coverage/batch-395.md) records isolated fixture evidence and remaining gates.
 
 
 ## 410. Protected sync credential and gateway boundary (Batch 396)
 
-The [Book access](book-access-and-navigation.md) supplement specifies exact mapping from verified credentials at source revision `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The [sync](book-sync-at-scale.md) supplement specifies original credential forwarding, no automatic protected mutation retry and receipt recovery. The isolated mapper reaches D4. The [checkpoint](../design/coverage/batch-396.md) records which integration gates remain D2.
+The [Book access](book-access-and-navigation.md) supplement specifies exact mapping from verified credentials at source revision `0801fdb6807c99f985a6a8ace878cf9de42345c6`. The [sync](book-sync-at-scale.md) supplement specifies original credential forwarding, no automatic protected mutation retry and receipt recovery. The isolated mapper reaches D4. The [checkpoint](../../review/design-coverage/batch-396.md) records which integration gates remain D2.
 
 
 ## 411. Protected signing, key selection and durable issuance (Batch 397)
 
-[Book access](book-access-and-navigation.md) specifies a first-party verification boundary and [Book sync](book-sync-at-scale.md) specifies durable issuance and live key eligibility under the session transaction ordering. Source revision `0801fdb6807c99f985a6a8ace878cf9de42345c6` remains the continuation anchor. The [checkpoint](../design/coverage/batch-397.md) records the D4 isolated resolver evidence and the D2 verification and issuance integration requirements.
+[Book access](book-access-and-navigation.md) specifies a first-party verification boundary and [Book sync](book-sync-at-scale.md) specifies durable issuance and live key eligibility under the session transaction ordering. Source revision `0801fdb6807c99f985a6a8ace878cf9de42345c6` remains the continuation anchor. The [checkpoint](../../review/design-coverage/batch-397.md) records the D4 isolated resolver evidence and the D2 verification and issuance integration requirements.
 
 
 ## 412. Durable live key revocation and backend ordering (Batch 398)
 
-The [sync design](book-sync-at-scale.md) adds the verification key to definitive authorization and same-batch receipt recovery. The [checkpoint](../design/coverage/batch-398.md) links the SQLite and PostgreSQL file contracts and distinguishes SQLite specimen evidence from real provider gates.
+The [sync design](book-sync-at-scale.md) adds the verification key to definitive authorization and same-batch receipt recovery. The [checkpoint](../../review/design-coverage/batch-398.md) links the SQLite and PostgreSQL file contracts and distinguishes SQLite specimen evidence from real provider gates.
 
 
 ## 413. Protected provider eligibility, publication and recovery (Batch 399)
 
-[Book sync](book-sync-at-scale.md) now ties protected activation to provider qualification and authority continuity. The [checkpoint](../design/coverage/batch-399.md) indexes the three file specifications and records the limits of the SQLite backup reference check.
+[Book sync](book-sync-at-scale.md) now ties protected activation to provider qualification and authority continuity. The [checkpoint](../../review/design-coverage/batch-399.md) indexes the three file specifications and records the limits of the SQLite backup reference check.
 
 
 ## 414. Canonical publication, durable results and cutover (Batch 400)
 
-The [Book sync design](book-sync-at-scale.md) now links byte-level publication intents, exact committed receipts and trusted checkpoint comparison. The [coverage checkpoint](../design/coverage/batch-400.md) records the validated scope and remaining dependencies.
+The [Book sync design](book-sync-at-scale.md) now links byte-level publication intents, exact committed receipts and trusted checkpoint comparison. The [coverage checkpoint](../../review/design-coverage/batch-400.md) records the validated scope and remaining dependencies.
 
 
 ## 415. Per-Book receipt proof and protected replay (Batch 401)
 
-[Book sync](book-sync-at-scale.md) now binds retained receipt bytes to a trusted Book view and defines when a missing receipt can admit a same-batch retry after restore. The [checkpoint](../design/coverage/batch-401.md) records the isolated proof verification and outstanding recovery integrations.
+[Book sync](book-sync-at-scale.md) now binds retained receipt bytes to a trusted Book view and defines when a missing receipt can admit a same-batch retry after restore. The [checkpoint](../../review/design-coverage/batch-401.md) records the isolated proof verification and outstanding recovery integrations.

@@ -2554,3 +2554,9 @@ Proposed acceptance IDs ML06, ML07, ML08, ML09 in PROFILE-ACCEPTANCE.md. These c
 **Admission and commit.** A journal draft carries scoped original operation ID, account/period revisions, exact debit and credit vectors, classification and currency/quote evidence. Accounting owns recognition. Ledger Core validates exact equality under the declared balancing basis and immutable reversal rules. Verify current membership, policy and period fence inside the authorized owner commit. Effect, canonical digest, sequence, chain predecessor and owner receipt commit together or remain unqualified. After uncertain response, look up the original scoped ID. Same digest replays prior authorized proof; changed digest conflicts. Offline draft/transport acknowledgement cannot qualify Posted. On scope switch discard delayed read results even if the original response was successful.
 
 **Readback and correction.** Exact authorized readback binds currency, posted cut and durable receipt. A chain digest alone cannot certify coverage without trusted bounds and continuity. Reversal references and mirrors original exact committed legs; any replacement uses independent proof and does not rewrite history. Closed period never silently reopens for a late adjustment. Qualified report and migration compare scoped record/line coverage plus receipts, not totals alone. Existing legacy finite-scale and compatibility readers remain available on their own interfaces. ML01–ML13 are proposed acceptance cases.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.

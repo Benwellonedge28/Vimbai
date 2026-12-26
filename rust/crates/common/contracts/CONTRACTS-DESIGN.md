@@ -3538,3 +3538,9 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev145: Common Contracts file-level contracts
 
 [Acceptance and implementation gates](COMMON-CONTRACTS-ACCEPTANCE-145.md): all 801 mapped Rust targets have colocated companion designs. Existing Common and Accounting behavior is preserved; runtime acceptance is NotRun.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.

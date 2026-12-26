@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed domain identity interface for `duplicate_resolution` at `src/resolution/deduplication/duplicate_resolution.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1025; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. DuplicateResolutionDescription {review_case_ref, competing_descriptor_refs, declared_scope_ref, owner_result_ref?}
+This file owns the abstract typed domain identity interface for `duplicate_resolution` at `src/resolution/deduplication/duplicate_resolution.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4159; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. DuplicateResolutionDescription {review_case_ref, competing_descriptor_refs, declared_scope_ref, owner_result_ref?}
 
 # Does not own
 

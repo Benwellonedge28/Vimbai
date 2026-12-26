@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed description contract for `document_extraction` at `src/integration/multimodal/document_extraction.rs`. Master anchor: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1620, byte-verified against f92f21c. Its abstract metadata interface is `DocumentExtractionObservation {result_ref, document_edition_ref, output_category_refs, owner_reported_state}`. Producer: Multimodal document extraction observation. Consumer: Domain Identity evidence interface consumer.
+This file owns the proposed typed description contract for `document_extraction` at `src/integration/multimodal/document_extraction.rs`. Master anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4754, byte-verified against f92f21c. Its abstract metadata interface is `DocumentExtractionObservation {result_ref, document_edition_ref, output_category_refs, owner_reported_state}`. Producer: Multimodal document extraction observation. Consumer: Domain Identity evidence interface consumer.
 
 # Does not own
 

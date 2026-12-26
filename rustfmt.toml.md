@@ -24,7 +24,7 @@ rustfmt.toml policy
 formatted source or check finding
 ```
 
-Existing owner contracts: [rust/Cargo.toml.md](https://github.com/Benwellonedge28/Vimbai/blob/fc88623db09c68119755afe82a2b80bc395a4493/rust/Cargo.toml.md); [docs/trust-ci/workflows/ci-main.yml.md](https://github.com/Benwellonedge28/Vimbai/blob/fc88623db09c68119755afe82a2b80bc395a4493/docs/trust-ci/workflows/ci-main.yml.md).
+Existing owner contracts: [rust/Cargo.toml.md](https://github.com/Benwellonedge28/Vimbai/blob/fc88623db09c68119755afe82a2b80bc395a4493/rust/Cargo.toml.md); [.github/workflows/ci-main.yml.md](https://github.com/Benwellonedge28/Vimbai/blob/fc88623db09c68119755afe82a2b80bc395a4493/.github/workflows/ci-main.yml.md).
 
 # Scalability
 

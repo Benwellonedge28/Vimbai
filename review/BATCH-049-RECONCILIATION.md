@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Qualification, recovery and CI | Release gate requires independent warehouse, AP and Ledger readback plus preserved legacy payable profile with same-build fixture evidence; missing or skipped not a pass. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Qualification, recovery and CI | Release gate requires independent warehouse, AP and Ledger readback plus preserved legacy payable profile with same-build fixture evidence; missing or skipped not a pass. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | Capture, offline client and API | Show delivered, accepted, held, matched, owed, observed paid and posted independently. A USD25 document with USD22.50 eligible is not an approved USD22.50 debt by default. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Qualification, recovery and CI | Resume pending evidence after process restart without re-admitting a consumed receipt or inferring that an external payment occurred. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | Capture, offline client and API | Explicitly type duplicate conflicts, revised source intent, exact allocation and current approval; capture or OCR confidence does not create accepted supplier bill evidence. |

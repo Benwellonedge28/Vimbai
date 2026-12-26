@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the design contract for documentary registration status attribute reference. The planned source placement is `rust/crates/domains/identity/src/attributes/organisational/registration_status.rs`, listed in `rust/crates/domains/identity/IDENTITY-DESIGN.md` at line 553 (14\. Identity attributes). This companion specifies documentary record semantics only, not active processing or assurance behavior.
+This file owns the design contract for documentary registration status attribute reference. The planned source placement is `rust/crates/domains/identity/src/attributes/organisational/registration_status.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3687 (14\. Identity attributes). This companion specifies documentary record semantics only, not active processing or assurance behavior.
 
 # Does not own
 

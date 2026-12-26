@@ -3582,3 +3582,9 @@ Keep the existing Common standard-normal entry points and their backend/edition 
 ## Proposed acceptance (NotRun)
 
 Use the pinned existing Common checks for CDF at zero and saturation, PDF reference height and put-call parity as compatibility observations only. Separately evaluate proposed D146-H with an unsupported or mismatched domain/unit in the new interface; it must not silently fall back to a qualified Common value. Proposed Statistics behavior remains NotRun.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the design contract for opaque documentary legal-name attribute link for an entity. The planned source placement is `rust/crates/domains/identity/src/subjects/legal_entity/legal_name.rs`, listed in `rust/crates/domains/identity/IDENTITY-DESIGN.md` at line 430 (12\. Subject management). This companion specifies documentary record semantics only, not active processing or assurance behavior.
+This file owns the design contract for opaque documentary legal-name attribute link for an entity. The planned source placement is `rust/crates/domains/identity/src/subjects/legal_entity/legal_name.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3564 (12\. Subject management). This companion specifies documentary record semantics only, not active processing or assurance behavior.
 
 # Does not own
 

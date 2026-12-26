@@ -3273,3 +3273,9 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev144: Actuarial file-level contracts
 
 [Acceptance and implementation gates](ACTUARIAL-ACCEPTANCE-144.md): all 733 mapped Rust targets have colocated companion designs. Existing Common and Calculations behavior is preserved; runtime acceptance is NotRun.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.

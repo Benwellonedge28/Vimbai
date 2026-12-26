@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the design contract for descriptive international organisation record shape. The planned source placement is `rust/crates/domains/identity/src/subjects/institutional/international_organisation.rs`, listed in `rust/crates/domains/identity/IDENTITY-DESIGN.md` at line 450 (12\. Subject management). This companion specifies documentary record semantics only, not active processing or assurance behavior.
+This file owns the design contract for descriptive international organisation record shape. The planned source placement is `rust/crates/domains/identity/src/subjects/institutional/international_organisation.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3584 (12\. Subject management). This companion specifies documentary record semantics only, not active processing or assurance behavior.
 
 # Does not own
 

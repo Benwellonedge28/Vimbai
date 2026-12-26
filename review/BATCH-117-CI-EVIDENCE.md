@@ -4,11 +4,11 @@
 
 | Current companion | Observed at the pinned source revision | Proposed qualification contract |
 |---|---|---|
-| [Main CI](../docs/trust-ci/workflows/ci-main.yml.md) | Go ingestion uses a change-inventory condition; Flutter test and debug APK build are distinct steps. | A skip proves neither profile incompatibility nor profile success. If a case is required by impact, run it or record Blocked with exact inputs. |
-| [Rust library CI](../docs/trust-ci/workflows/library-ci.yml.md) | Runs xtask safety, formatting, clippy, builds local/sync executables, then workspace tests with a Postgres service. | Keep Rust safety and workspace test gates. Record exact fixture, runtime/backend used and owner observation; workspace green is not a per-case gate receipt. |
-| [Documentation import](../docs/trust-ci/workflows/documentation-import.yml.md) | Conditional on default branch in the checked job. | Document ingestion, link integrity and original clause equivalence are separate evidence. |
-| [Staging](../docs/trust-ci/workflows/cd-staging.yml.md) and [production](../docs/trust-ci/workflows/cd-production.yml.md) | Deployment is conditional on kubeconfig; publishing and mutable `:latest` can occur independently. | A successful workflow with skipped deployment cannot attest a target. Use resolved immutable image, deployment config and live health/effect observations at the actual target. |
-| [Rollback](../docs/trust-ci/workflows/cd-rollback.yml.md) | Operator supplies a prior version tag; image-switch and verification steps are conditional. | Version change is not equivalent to data rewind. Require G15 preflight, evidence that the prior image can read the current schema and cut, and proof there is only one admitted writer. |
+| [Main CI](../.github/workflows/ci-main.yml.md) | Go ingestion uses a change-inventory condition; Flutter test and debug APK build are distinct steps. | A skip proves neither profile incompatibility nor profile success. If a case is required by impact, run it or record Blocked with exact inputs. |
+| [Rust library CI](../.github/workflows/library-ci.yml.md) | Runs xtask safety, formatting, clippy, builds local/sync executables, then workspace tests with a Postgres service. | Keep Rust safety and workspace test gates. Record exact fixture, runtime/backend used and owner observation; workspace green is not a per-case gate receipt. |
+| [Documentation import](../.github/workflows/documentation-import.yml.md) | Conditional on default branch in the checked job. | Document ingestion, link integrity and original clause equivalence are separate evidence. |
+| [Staging](../.github/workflows/cd-staging.yml.md) and [production](../.github/workflows/cd-production.yml.md) | Deployment is conditional on kubeconfig; publishing and mutable `:latest` can occur independently. | A successful workflow with skipped deployment cannot attest a target. Use resolved immutable image, deployment config and live health/effect observations at the actual target. |
+| [Rollback](../.github/workflows/cd-rollback.yml.md) | Operator supplies a prior version tag; image-switch and verification steps are conditional. | Version change is not equivalent to data rewind. Require G15 preflight, evidence that the prior image can read the current schema and cut, and proof there is only one admitted writer. |
 
 ## Integration sequence
 

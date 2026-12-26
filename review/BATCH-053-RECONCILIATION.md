@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Acceptance, recovery and CI | Qualify same-build prepayment/credit/cash distinctions, exact residual and source consumption plus external negative witnesses. No skip or absent storage can pass release criteria. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Acceptance, recovery and CI | Qualify same-build prepayment/credit/cash distinctions, exact residual and source consumption plus external negative witnesses. No skip or absent storage can pass release criteria. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | Client, API and offline qualification | Separate observed paid, qualified advance, applied amount, open liability and posting with exact Money. Offline drafts never show authoritative applied status. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Acceptance, recovery and CI | Restart can recover encrypted provisional application only; require original owner readback before any replay and do not create Books offline. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | Client, API and offline qualification | Use stable scoped identities, exact Money and typed substage responses. Transport status alone cannot prove original AP allocation or posting. |

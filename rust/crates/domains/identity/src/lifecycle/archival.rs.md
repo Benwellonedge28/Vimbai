@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the design of historical archival status description at the exact planned owner-local path `src/lifecycle/archival.rs`. Documentary source: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1687. This is an abstract record-reference/evidence interface specification; it does not implement operations.
+This file owns the design of historical archival status description at the exact planned owner-local path `src/lifecycle/archival.rs`. Documentary source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4821. This is an abstract record-reference/evidence interface specification; it does not implement operations.
 
 # Does not own
 

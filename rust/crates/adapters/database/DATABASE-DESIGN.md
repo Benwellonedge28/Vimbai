@@ -4747,3 +4747,86 @@ Keep deployment routing and Graph compatibility, then implement provider-specifi
 Added 222 remaining companions in the checked directory trees. All 1240 enumerated adapter module paths now have either a source file or a co-located companion in the cumulative handoff. This does not mean their runtime behavior exists or has been qualified. [lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/lib.rs) gives BookScope a subject, Book and optional seek ID and defaults Graph atomic posting receipts to unsupported. An optional legacy seek value is not by itself a validated snapshot cursor. [query.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/adapters/database/src/query.rs) accepts numeric and string page sizes, falls back for unreadable values, and clamps to a caller-supplied upper bound. That compatibility behavior does not qualify complete scoped results.
 
 First adopt stable scoped identity and compatibility boundaries. Then verify transaction and cut semantics on each provider, before enabling component bindings, isolated migration and qualified distributed behavior. Security, Privacy, Tenancy and Ledger retain their existing authorities and Storage must not weaken them. Require the [Rev110 acceptance evidence](DATABASE-INTEGRATION-ACCEPTANCE-110.md) for the relevant cutover; live PostgreSQL recovery remains NotRun.
+
+---
+
+## Reconciled contract: Database adapter — consolidated architecture
+
+> Merged unchanged from the former design overlay. It describes a design scope rather than one source file. Its requirements add to those above. If the two disagree, a binding ADR decides; without one, record the conflict before implementing.
+
+## Database adapter — consolidated architecture
+
+Status: D2 candidate, local unclaimed design; not frozen. Source baseline: 0801fdb6807c99f985a6a8ace878cf9de42345c6. Evidence: src/lib.rs blob b580d226d0d5bc4027d13eba17136b2f475035cc, characters 24001–48000 inspected in batch 380; earlier inspections and individual backend specifications remain authoritative for their respective details. Full source and consumer reconciliation remain required.
+
+### Authority and integration
+The adapter owns durable scoped record persistence, transaction execution, schema migration, snapshot export and receipt resolution. It does not own accounting policy, authentication, role evaluation, currency definitions or external transfers. Common owns exact amounts; ledger kernel owns posting semantics; identity and access control own verified principals and authorization decisions. See src/lib.rs.md, src/migrations.rs.md, src/shared.rs.md, src/sqlite.rs.md, src/postgres.rs.md, src/dump.rs.md and src/fake.rs.md. No new competing monetary or authorization authority is introduced.
+
+### Record-kind authority
+Observed JOURNAL_DRAFT and JOURNAL_DRAFT_LINE are distinct from JOURNAL_ENTRY and JOURNAL_LINE. CLOSED_PERIOD is separate. CASH_FLOW_ENTRY and CASH_FLOW_SUMMARY share an edge label; FUND_TRANSACTION and INTERCOMPANY_TRANSACTION also share an edge label. Labels therefore cannot be used as globally unique kind identifiers. Preserve existing labels as migration aliases, not authority. Proposed registry entry: KindId(namespace, stable_name), schema_revision, scope_class, owner_component, allowed_operations, parent_kind, edge_schema, retention_class, legacy_aliases. Validate uniqueness of KindId and unambiguous legacy mapping per schema version. Reject unknown or ambiguous mappings; quarantine rather than guess. Registry revisions are immutable and locally available offline.
+
+### Transaction protocol
+Proposed interface (subject to consumer reconciliation): execute(plan: ValidatedMutationPlan, permit: BoundPermit) -> Result<CommitReceipt, StoreFailure>; resolve(operation: ScopedOperationId) -> Result<ReceiptState, StoreFailure>. Plan binds deployment, Book, actor, operation digest, kind registry revision, expected record revisions and ledger policy revision. Begin transaction; check scope and authorization epoch; check idempotency key and digest; lock or compare-and-swap relevant revisions; check period state; validate parent/child kinds and exact financial invariants supplied by ledger authority; write records, edges, audit outbox and receipt; commit. Return only durable receipt. On ambiguous commit resolve before retry. Same key with different digest is conflict. Generic mutation rejects posted journals and lines. Corrections use ledger-authorized compensating postings. Draft edits use revision checks; posting consumes draft revision exactly once. Period reopen requires separate authorization and audit. Concurrent closure and posting must serialize or conflict.
+
+### Backend capability and failure domains
+Observed Capabilities contains name, edges and transactions booleans; lacking returns first missing feature. Statement constructor is crate-only but Graph implementations can inspect parameters. Neither fact proves tenant isolation or transaction semantics. Proposed VerifiedCapabilities binds backend identity, schema digest, isolation mode, durable receipt support, scoped snapshot support and conformance evidence. Reject deployment requiring unavailable guarantees; never silently downgrade to file or memory storage. SQLite and PostgreSQL must implement equivalent logical contracts; legacy Neo4j is migration-only pending verification. MemoryGraph is simulation, not durability evidence. Each Book receives independently enforced resource budgets, bounded queues and cancellation; shared database outage remains an explicit shared failure domain. No arbitrary business-record ceilings. Scoped export, restore staging and generation fencing follow dump contract. Offline operation uses locally authoritative policy revisions and explicitly bounded delegation; remote revocation cannot be guaranteed while disconnected.
+
+### Security and diagnostics
+Only verified scope and bound permits reach mutation execution. Raw headers and caller JSON cannot mint authority. Parameterized queries, registry-controlled identifiers, scoped indexes and foreign keys are required. Statement Debug currently includes parameters; replace with redacted diagnostics. Existing StoreError variants carry strings and Display exposes them; public errors must contain stable code, retry classification and correlation ID, with protected diagnostic detail separately retained. NotFound remains indistinguishable from unauthorized cross-scope lookup where appropriate. Encryption and key lifecycle are deployment security responsibilities; authorized processing plaintext boundaries must be documented. Backups preserve exact decimal and registry revisions; restore cannot resurrect revoked authority.
+
+### Acceptance criteria
+1. Every legacy kind resolves uniquely or is quarantined; repeated edge labels do not merge records.
+2. Cross-Book parent, child and edge mutations are refused without side effects.
+3. Generic update/delete of posted entries and lines is refused.
+4. Draft posting is atomic and idempotent under concurrent requests.
+5. Concurrent period closure/posting produces a valid serial outcome.
+6. Inject failure after each mutation step; no partial posting or orphan line survives.
+7. Lost commit response resolves to the original durable receipt; changed digest conflicts.
+8. Backend missing required verified capability fails readiness without fallback.
+9. SQLite and PostgreSQL pass identical scoped mutation and restore vectors.
+10. Public errors and debug logs contain no secret parameters or cross-Book identifiers.
+11. Resource exhaustion in one Book is contained within configured budgets; shared risks are measured.
+12. Restore preserves exact amounts and kind revisions, and rejects stale authorization generations.
+
+### Freeze blockers
+Remaining lib.rs ranges, complete backend and wire review, registry consumer inventory, nested instructions, migration SQL and runtime conformance. D4 requires exact agreed interfaces and integration evidence; D5 requires explicit freeze approval. No implementation or runtime tests performed.
+
+---
+
+## Reconciled contract: Database source directory integration contract
+
+> Merged unchanged from the former design overlay. It describes a design scope rather than one source file. Its requirements add to those above. If the two disagree, a binding ADR decides; without one, record the conflict before implementing.
+
+## Database source directory integration contract
+
+Status: D2 candidate, unclaimed local design; not frozen. Source baseline 0801fdb6807c99f985a6a8ace878cf9de42345c6. Evidence: lib.rs blob b580d226d0d5bc4027d13eba17136b2f475035cc, characters 60001–72000 inspected in this batch. Remaining source and consumers require review.
+
+### Authority and dependency order
+Parent DESIGN.md owns storage architecture. lib.rs owns public storage boundary; columns.rs owns validated projections; amounts.rs and read.rs delegate exact values to common; query.rs owns typed filters and pagination; migrations.rs owns schema transitions; shared.rs owns Book-shared access; write.rs owns receipt projection. sqlite.rs and postgres.rs implement the same transactional contract; neo4j_client.rs and file.rs remain legacy migration adapters until capability evidence supports more. fake.rs supplies deterministic test behavior, dump.rs owns snapshot interchange, choose.rs selects a verified backend. No adapter owns accounting policy or identity issuance.
+
+### Proposed integration interfaces
+Use opaque AuthorizedBookScope and AuthorizedPlatformOperation from the authorization boundary, never construct from request strings. Bind deployment, Book, principal, action, kind, policy revision, membership revision and expiry. Backend receives a validated operation with immutable record key, expected revision, schema revision and idempotency digest. Return committed receipt or typed failure including UnknownCommit; resolve unknown outcomes by receipt lookup before retry. Cross-Book membership discovery accepts only verified subject and returns authorized membership projections, not arbitrary property queries. Platform operations require deployment-scoped grants, separate from Book grants. No generic escape hatch for domain callers.
+
+### Read and mutation algorithms
+Resolve kind and scope; validate schema and allowlisted fields; select a coherent snapshot; execute indexed predicates on every endpoint of a relationship; verify cardinality; project only permitted fields. For unique reads, zero means NotFound, one means success, more means IntegrityViolation; do not select first. For list reads use stable composite ordering and snapshot-bound continuation, never silently truncate. Account line reads verify parent, line and account share deployment and Book, and line belongs to the requested parent kind. Deduplicate by scoped line identity, not amount. Reject inconsistent edges and record evidence without leaking foreign data.
+
+For mutations begin transaction; recheck authorization and record revision; reject ownership, kind and ID changes; apply validated patch; check affected cardinality and referential invariants; append audit and receipt; commit. Zero affected rows is NotFound or revision conflict, not success. A delete with dependencies follows explicit domain policy, never generic detach for posted records. Restore uses a distinct scoped staging capability and cannot reuse unrestricted platform creation. Identity lookup uses a dedicated unique normalized index, with secrets excluded from ordinary projections.
+
+### Security, resilience and resources
+Treat payload, filters, stored rows and backend errors as untrusted. Bind values; resolve identifiers only from registry. Return stable redacted errors and correlation IDs; privileged evidence is separately protected. Scope quotas, pagination, cancellation and transaction deadlines are deployment policies; no fixed business ceilings. On partition or uncertain commit fail closed for mutations; allow explicitly marked authorized snapshot reads only. Offline grants require local revocation policy and pinned revisions. Recovery validates receipt, schema, scope and audit chain before activation. Safe Rust application code; external driver trust boundaries separately audited.
+
+### Acceptance and freeze gates
+1. Foreign parent with local account edge cannot expose a line.
+2. Foreign line with local parent is rejected.
+3. Duplicate unique lookup returns integrity error.
+4. Missing delete never returns committed success.
+5. Ownership and ID patch rejected before mutation.
+6. Stale revision leaves all records unchanged.
+7. Arbitrary cross-Book property lookup denied.
+8. Book grant cannot invoke platform lookup or restore.
+9. Pagination ties return every row once at pinned snapshot.
+10. Lost commit acknowledgement resolves same receipt without duplicate write.
+11. Audit failure rolls back mutation.
+12. Backend error containing credentials is redacted.
+13. SQLite and PostgreSQL pass same fault-injection corpus.
+14. Unsupported legacy capability fails before writes.
+Freeze only after actual consumers, nested instructions, backend SQL, public types and migration compatibility are reconciled; runtime conformance is separate.

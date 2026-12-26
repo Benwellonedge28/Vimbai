@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed domain identity interface for `merge_validation` at `src/resolution/consolidation/merge_validation.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1039; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. MergeValidationObservation {proposal_edition_ref, required_reference_preservation_scope, owner_reported_result}
+This file owns the abstract typed domain identity interface for `merge_validation` at `src/resolution/consolidation/merge_validation.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4173; verified pinned master bytes f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. MergeValidationObservation {proposal_edition_ref, required_reference_preservation_scope, owner_reported_result}
 
 # Does not own
 

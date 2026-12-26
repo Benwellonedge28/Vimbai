@@ -2339,3 +2339,9 @@ Proposed acceptance IDs IV01, IV02, IV13 in PROFILE-ACCEPTANCE.md. These cases a
 ### Rev142: Financial Instruments file-level contracts
 
 [Acceptance and implementation gates](FINANCIAL-INSTRUMENTS-ACCEPTANCE-142.md): all 507 mapped Rust targets have colocated companion designs. Existing Common, Equity and Treasury behavior is preserved; runtime acceptance is NotRun.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.

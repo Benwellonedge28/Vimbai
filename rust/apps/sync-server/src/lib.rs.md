@@ -11,7 +11,7 @@ Exact root family design references:
 - [`rust/apps/sync-server/src/lifecycle/mod.rs.md`](lifecycle/mod.rs.md) SHA-256 `22284608a663085ff132251dd66061e4119a889006e8bdaf72bce62d99d4b4a4`
 - [`rust/apps/sync-server/src/hosting/mod.rs.md`](hosting/mod.rs.md) SHA-256 `d8fb9cd79246210b0871f139fab8432ff8d50ddc82a09d5fa65959f9a307576e`
 - [`rust/apps/sync-server/src/listeners/mod.rs.md`](listeners/mod.rs.md) SHA-256 `8213a30271767d09c66e1e53891272142e596a916618a919e6389a6b8a710552`
-- [`rust/apps/sync-server/src/surface.rs.md`](surface.rs.md) SHA-256 `25fb9a6f209672adba4f4315fd1bce2217d1bad70540a37069d5056d138dbc16`
+- [`rust/apps/sync-server/src/surface.rs.md`](surface.rs.md) SHA-256 `94d2f9cf86f4194313ac710b5ba932ba52624266564026ca635768760ce4f6b4`
 - [`rust/apps/sync-server/src/routing/mod.rs.md`](routing/mod.rs.md) SHA-256 `61b6e3506590be7bce14f490ae4bace02094dbfae2a58c230b21677ba3d1a780`
 - [`rust/apps/sync-server/src/transport/mod.rs.md`](transport/mod.rs.md) SHA-256 `6c4cbd5719029220cc73cb7ff450096113657ec9f14404f17f4cade6f0772cb1`
 - [`rust/apps/sync-server/src/protocol_binding/mod.rs.md`](protocol_binding/mod.rs.md) SHA-256 `e5f0d4e6315f6fbbc59e9bcb4424775a341307a14c7ecd0c00fc4595a589fe49`

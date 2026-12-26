@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed design of `evidence_provenance` at `src/evidence/evidence_provenance.rs`, based on `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 627. EvidenceProvenanceRef comprises evidence revision, opaque source owner and acquisition description reference. Result is Attributed or Unattributed, without fetching content.
+This file owns the abstract typed design of `evidence_provenance` at `src/evidence/evidence_provenance.rs`, based on `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3761. EvidenceProvenanceRef comprises evidence revision, opaque source owner and acquisition description reference. Result is Attributed or Unattributed, without fetching content.
 
 # Does not own
 

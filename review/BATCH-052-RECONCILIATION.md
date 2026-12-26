@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Release and restart/readback qualification | Qualify independent reservation, issue, cancellation and no-money/no-contact under the same build. Skipped required checks do not qualify release. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Release and restart/readback qualification | Qualify independent reservation, issue, cancellation and no-money/no-contact under the same build. Skipped required checks do not qualify release. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | Client, API and offline custody | Show exact physical, held and available independently, and visibly distinguish customer delivery, invoice, cash observation and posting. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Release and restart/readback qualification | Recover the encrypted pending intent and original outcome across process restart. Do not repeat stock issue or create a Book offline. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | Client, API and offline custody | Separate stage identity and accepted stock outcomes from draft, cancellation attempts and carrier milestones. Stable digest and expected revision for every protected write. |

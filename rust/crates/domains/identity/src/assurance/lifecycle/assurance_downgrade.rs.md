@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed economic identity interface for `assurance_downgrade` at `src/assurance/lifecycle/assurance_downgrade.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 817, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. AssuranceDowngradeObservation {prior_result_ref, later_result_ref?, claim_scope_ref, owner_reported_state}
+This file owns the proposed typed economic identity interface for `assurance_downgrade` at `src/assurance/lifecycle/assurance_downgrade.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3951, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. AssuranceDowngradeObservation {prior_result_ref, later_result_ref?, claim_scope_ref, owner_reported_state}
 
 # Does not own
 

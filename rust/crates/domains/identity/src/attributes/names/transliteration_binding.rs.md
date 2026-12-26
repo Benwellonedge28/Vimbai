@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `transliteration_binding` at `src/attributes/names/transliteration_binding.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 522 and byte-checked against f92f21c. TransliterationObservation {source_descriptor_edition, target_descriptor_edition, owner_attribution_ref?, reported_state} describes an association between fictional representation labels, never actual names.
+This file owns the proposed typed descriptive interface of `transliteration_binding` at `src/attributes/names/transliteration_binding.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3656 and byte-checked against f92f21c. TransliterationObservation {source_descriptor_edition, target_descriptor_edition, owner_attribution_ref?, reported_state} describes an association between fictional representation labels, never actual names.
 
 # Does not own
 

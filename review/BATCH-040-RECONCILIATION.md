@@ -4,7 +4,7 @@ All prior master text and previous annotations are retained byte for byte around
 
 | Updated master candidate | New contracts | Baseline | Candidate SHA-256 |
 |---|---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | 55 | [Pinned baseline](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-production.yml#L61) | 1672ac444046d1c645ffcc8d8c3a88a9e7e47cefbf19759c98f3955b22735a3b |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | 55 | [Pinned baseline](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/.github/workflows/cd-production.yml#L61) | 1672ac444046d1c645ffcc8d8c3a88a9e7e47cefbf19759c98f3955b22735a3b |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | 12 | [Pinned baseline](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/test/features/books/book_sync_offline_test.dart#L49) | 4cea4eafe2621edf6b06599fea570817813f1f52d3ac80662bec3ffeff49d44c |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | 24 | [Pinned baseline](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/test/features/books/book_sync_offline_test.dart#L49) | 5a96ca5ee41a621829bd0609a5191e5d0f58ce5aa6ce84468d9d2973282fa1f5 |
 | [gateway/go/GO-GATEWAY-DESIGN.md](../gateway/go/GO-GATEWAY-DESIGN.md) | 160 | [Pinned baseline](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/gateway/go/config/config.go#L161) | 10cd907f5595f8e48b222b683e68830a790b9d476c4121722a23e733a3dc737c |

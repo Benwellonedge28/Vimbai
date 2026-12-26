@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `retention_period` at `src/privacy/retention/retention_period.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1254; pinned master verified against f92f21c. RetentionPeriodDescription {record_kind_ref, policy_edition, duration_description_ref, owner_evidence_state}
+This file owns the proposed typed domain identity reference interface of `retention_period` at `src/privacy/retention/retention_period.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4388; pinned master verified against f92f21c. RetentionPeriodDescription {record_kind_ref, policy_edition, duration_description_ref, owner_evidence_state}
 
 # Does not own
 

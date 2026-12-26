@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | CI/CD and deployments | Require the exact artifact/configuration, an identified candidate profile and actual eligible release checks. Green pipeline with skipped deployment, sample evidence, or a changed executable is not readiness or delivery. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | CI/CD and deployments | Require the exact artifact/configuration, an identified candidate profile and actual eligible release checks. Green pipeline with skipped deployment, sample evidence, or a changed executable is not readiness or delivery. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | Books and mobile clients | Current remote-only createBook must continue surfacing engine unavailability. New local pending-sale support must recover the same key and digest after restart and must distinguish pending, rejected, unknown and accepted. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Books and mobile clients | Verify durable encrypted staging before reopening a claim after process death. A restart, unlocked UI or verified key handle does not imply server acceptance; preserve scoped custody and avoid a second Book writer. |
 | [gateway/go/GO-GATEWAY-DESIGN.md](../gateway/go/GO-GATEWAY-DESIGN.md) | CI/CD and deployments | Isolate profile and verify observed aliases and prefix rewrite, current protected scope, exact carrier and upstream status. Publication of a route is not posting authority or permission to broaden its owners. |

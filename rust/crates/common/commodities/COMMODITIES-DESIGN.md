@@ -2638,3 +2638,9 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev172: Commodities file-level implementation readiness
 
 The pinned map contains 451 Rust paths. This overlay adds 438 scoped colocated contracts and preserves original source and design content. [Acceptance and compatibility](COMMODITIES-ACCEPTANCE-172.md) documents the qualified boundary; new acceptance is NotRun. Some specialist paths remain outside this batch. This area remains design-only. No source or workflow changed.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.

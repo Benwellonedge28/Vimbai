@@ -2,7 +2,7 @@
 
 **Design contract, synthetic, NotRun.** [Handoff](../../BATCH-077-RELEASE-QUALIFICATION-HANDOFF.md) · [Source trace](../../BATCH-077-SOURCE-TRACE.md).
 
-**Scope and design owners:** [rollback.md](../../../docs/trust-ci/workflows/docs/recovery/rollback.md) · [disaster_recovery.md](../../../docs/trust-ci/workflows/docs/recovery/disaster_recovery.md) · [RUNTIME-DESIGN.md](../../../rust/crates/runtime/RUNTIME-DESIGN.md)
+**Scope and design owners:** [rollback.md](../../../.github/workflows/docs/recovery/rollback.md) · [disaster_recovery.md](../../../.github/workflows/docs/recovery/disaster_recovery.md) · [RUNTIME-DESIGN.md](../../../rust/crates/runtime/RUNTIME-DESIGN.md)
 
 **Typed input / prestate:** Qualified snapshot, isolated target, disabled outbound actions
 

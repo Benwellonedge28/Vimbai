@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `identity_document` at `src/documents/identity_document.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 676 and byte-checked against f92f21c. IdentityDocumentDescription {document_ref, edition, declared_document_kind, claim_association_ref?, owner_evidence_status} is an inert reference aggregate.
+This file owns the proposed typed descriptive interface of `identity_document` at `src/documents/identity_document.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3810 and byte-checked against f92f21c. IdentityDocumentDescription {document_ref, edition, declared_document_kind, claim_association_ref?, owner_evidence_status} is an inert reference aggregate.
 
 # Does not own
 

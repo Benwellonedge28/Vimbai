@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Compatibility and runtime qualification | Check canonical cross-client framing separately from real adapter and durable ledger tests. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Compatibility and runtime qualification | Check canonical cross-client framing separately from real adapter and durable ledger tests. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | Exact protocol envelope | Pin exact framed wire format to frozen origin bytes and do not regenerate a pending sale from the view. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | Opt-in route and live authorization | Mount explicit opted-in draft-only route and keep all documented legacy journal aliases separate. |
 | [rust/crates/adapters/database/DATABASE-DESIGN.md](../rust/crates/adapters/database/DATABASE-DESIGN.md) | Atomic inert receipt and replay | Guard unique inert admission and compatible rollback without conflating storage ACK with owner posting. |

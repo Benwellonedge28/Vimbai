@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed interface design for `conflicting_evidence` under `src/verification/checks/conflicting_evidence.rs`. Exact owner architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 753. ConflictCheckObservation references case scope, two owner-declared evidence refs and reported conflict-state; no evidence contents are compared.
+This file owns the abstract typed interface design for `conflicting_evidence` under `src/verification/checks/conflicting_evidence.rs`. Exact owner architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3887. ConflictCheckObservation references case scope, two owner-declared evidence refs and reported conflict-state; no evidence contents are compared.
 
 # Does not own
 

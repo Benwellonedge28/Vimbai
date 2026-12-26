@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `revocation` at `src/lifecycle/revocation.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1686; pinned master verified against f92f21c. RevocationObservation {record_ref, prior_edition, scoped_owner_evidence_ref?, reported_status}
+This file owns the proposed typed domain identity reference interface of `revocation` at `src/lifecycle/revocation.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4820; pinned master verified against f92f21c. RevocationObservation {record_ref, prior_edition, scoped_owner_evidence_ref?, reported_status}
 
 # Does not own
 

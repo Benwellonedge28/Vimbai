@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `jurisdiction_applicability` at `src/authorities/verification/jurisdiction_applicability.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1162 and byte-checked against f92f21c. JurisdictionApplicabilityObservation {authority_ref, jurisdiction_descriptor_ref, requirement_edition, owner_reported_applicability} documents scope only.
+This file owns the proposed typed descriptive interface of `jurisdiction_applicability` at `src/authorities/verification/jurisdiction_applicability.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4296 and byte-checked against f92f21c. JurisdictionApplicabilityObservation {authority_ref, jurisdiction_descriptor_ref, requirement_edition, owner_reported_applicability} documents scope only.
 
 # Does not own
 

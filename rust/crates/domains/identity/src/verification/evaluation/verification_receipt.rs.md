@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed design of `verification_receipt` at `src/verification/evaluation/verification_receipt.rs`, based on `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 762. VerificationReceiptRef associates case revision, owner-attributed outcome label and evidence references with receipt publication status.
+This file owns the abstract typed design of `verification_receipt` at `src/verification/evaluation/verification_receipt.rs`, based on `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3896. VerificationReceiptRef associates case revision, owner-attributed outcome label and evidence references with receipt publication status.
 
 # Does not own
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed description contract for `authenticated_actor` at `src/integration/platform_identity/authenticated_actor.rs`. Master anchor: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1590, byte-verified against f92f21c. Its abstract metadata interface is `ActorContextDescription {actor_descriptor_ref, context_edition, owner_evidence_ref?, reported_state}`. Producer: Platform Identity actor descriptor. Consumer: Domain Identity request-context consumer.
+This file owns the proposed typed description contract for `authenticated_actor` at `src/integration/platform_identity/authenticated_actor.rs`. Master anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4724, byte-verified against f92f21c. Its abstract metadata interface is `ActorContextDescription {actor_descriptor_ref, context_edition, owner_evidence_ref?, reported_state}`. Producer: Platform Identity actor descriptor. Consumer: Domain Identity request-context consumer.
 
 # Does not own
 

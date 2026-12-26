@@ -2913,3 +2913,9 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev143: Financial Math file-level contracts
 
 [Acceptance and implementation gates](FINANCIAL-MATH-ACCEPTANCE-143.md): all 519 mapped Rust targets have colocated companion designs. Existing Common, Calculations and Treasury behavior is preserved; runtime acceptance is NotRun.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.

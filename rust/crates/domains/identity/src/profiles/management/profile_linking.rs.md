@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed economic identity interface for `profile_linking` at `src/profiles/management/profile_linking.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 485, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. ProfileAssociationDescription {left_profile_ref, right_subject_or_profile_ref, edition, owner_association_state}
+This file owns the proposed typed economic identity interface for `profile_linking` at `src/profiles/management/profile_linking.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3619, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. ProfileAssociationDescription {left_profile_ref, right_subject_or_profile_ref, edition, owner_association_state}
 
 # Does not own
 

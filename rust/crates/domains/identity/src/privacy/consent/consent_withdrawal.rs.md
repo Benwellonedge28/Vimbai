@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `consent_withdrawal` at `src/privacy/consent/consent_withdrawal.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1240; pinned master verified against f92f21c. ConsentWithdrawalObservation {consent_descriptor_ref, prior_edition, reported_withdrawal_state, owner_evidence_ref?}
+This file owns the proposed typed domain identity reference interface of `consent_withdrawal` at `src/privacy/consent/consent_withdrawal.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4374; pinned master verified against f92f21c. ConsentWithdrawalObservation {consent_descriptor_ref, prior_edition, reported_withdrawal_state, owner_evidence_ref?}
 
 # Does not own
 

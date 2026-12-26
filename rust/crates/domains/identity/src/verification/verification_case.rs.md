@@ -55,7 +55,7 @@ Proposed synthetic case `ID140B-8285` — NotRun: Mock case C1 covers claim K1 o
 
 Predecessor SHA-256: `31ba2f4cbaf3d4848ed5965af03228ab19bec6c1bb766316e8f5a99df7feec93`.
 Exact canonical source companion: `rust/crates/domains/identity/src/verification/verification_case.rs.md` (revised master line 679).
-Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 678–681,2744, `rust/crates/domains/identity/IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/verification/lifecycle/initiation.rs (774). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
+Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 678–681,2744, `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/verification/lifecycle/initiation.rs (774). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
 
 ### Ownership
 

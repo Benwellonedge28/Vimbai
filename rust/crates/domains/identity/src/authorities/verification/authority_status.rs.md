@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `authority_status` at `src/authorities/verification/authority_status.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1161 and byte-checked against f92f21c. AuthorityStatusEvidenceObservation {authority_ref, status_claim_edition, source_evidence_ref?, reported_result} describes evidence for a status claim.
+This file owns the proposed typed descriptive interface of `authority_status` at `src/authorities/verification/authority_status.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4295 and byte-checked against f92f21c. AuthorityStatusEvidenceObservation {authority_ref, status_claim_edition, source_evidence_ref?, reported_result} describes evidence for a status claim.
 
 # Does not own
 

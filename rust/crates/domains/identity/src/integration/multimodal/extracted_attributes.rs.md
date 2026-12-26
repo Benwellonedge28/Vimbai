@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed description contract for `extracted_attributes` at `src/integration/multimodal/extracted_attributes.rs`. Master anchor: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1621, byte-verified against f92f21c. Its abstract metadata interface is `ExtractedAttributeInventory {result_ref, source_edition_ref, output_kind_refs, reported_completeness}`. Producer: Multimodal declared output-kind inventory. Consumer: Domain Identity attribute evidence consumer.
+This file owns the proposed typed description contract for `extracted_attributes` at `src/integration/multimodal/extracted_attributes.rs`. Master anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4755, byte-verified against f92f21c. Its abstract metadata interface is `ExtractedAttributeInventory {result_ref, source_edition_ref, output_kind_refs, reported_completeness}`. Producer: Multimodal declared output-kind inventory. Consumer: Domain Identity attribute evidence consumer.
 
 # Does not own
 

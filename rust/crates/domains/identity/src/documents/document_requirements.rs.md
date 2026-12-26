@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `document_requirements` at `src/documents/document_requirements.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 679 and byte-checked against f92f21c. IdentityDocumentRequirementRef {requirement_edition, claim_scope_ref, document_kind_ref, applicable_owner_result_ref?} describes an expected kind.
+This file owns the proposed typed descriptive interface of `document_requirements` at `src/documents/document_requirements.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3813 and byte-checked against f92f21c. IdentityDocumentRequirementRef {requirement_edition, claim_scope_ref, document_kind_ref, applicable_owner_result_ref?} describes an expected kind.
 
 # Does not own
 

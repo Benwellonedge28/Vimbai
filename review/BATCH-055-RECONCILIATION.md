@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Qualification and isolated recovery | Release qualification requires exact prior and later cut outputs and zero external fund/contest side effects independently verified. Nonexecuted or missing owner checks do not pass. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Qualification and isolated recovery | Release qualification requires exact prior and later cut outputs and zero external fund/contest side effects independently verified. Nonexecuted or missing owner checks do not pass. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | Case UI, API and offline evidence | Show opening claim, provider disposition, expected debit, confirmed bank debit, separately confirmed recovery and posted journal as distinct visible stages with exact Money. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Qualification and isolated recovery | Restart may recover scoped evidence drafts without submitting disputes, moving money, creating Books or resolving missing owner proof. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | Case UI, API and offline evidence | Keep provider lifecycle, bank matching and Accounting effects separate in API responses. Compare canonical operation digests and maintain authoritative resolution of uncertain replies. |

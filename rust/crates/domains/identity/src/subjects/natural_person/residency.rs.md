@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed economic identity interface for `residency` at `src/subjects/natural_person/residency.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 424, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. ResidencyReferenceKind {subject_kind_ref, attribute_definition_ref, jurisdiction_kind_ref, reported_scope}
+This file owns the proposed typed economic identity interface for `residency` at `src/subjects/natural_person/residency.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3558, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. ResidencyReferenceKind {subject_kind_ref, attribute_definition_ref, jurisdiction_kind_ref, reported_scope}
 
 # Does not own
 

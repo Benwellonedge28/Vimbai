@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `restriction_request` at `src/privacy/rights/restriction_request.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1248; pinned master verified against f92f21c. RightsRestrictionRequestDescription {request_ref, record_kind_scope, policy_edition, owner_reported_state}
+This file owns the proposed typed domain identity reference interface of `restriction_request` at `src/privacy/rights/restriction_request.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4382; pinned master verified against f92f21c. RightsRestrictionRequestDescription {request_ref, record_kind_scope, policy_edition, owner_reported_state}
 
 # Does not own
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `financial_fact_binding` at `src/attributes/economic/financial_fact_binding.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 546 and byte-checked against f92f21c. FinancialFactBindingDescription {attribute_descriptor_ref, accounting_fact_ref, report_edition, reported_association_status} ties opaque metadata references only.
+This file owns the proposed typed descriptive interface of `financial_fact_binding` at `src/attributes/economic/financial_fact_binding.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3680 and byte-checked against f92f21c. FinancialFactBindingDescription {attribute_descriptor_ref, accounting_fact_ref, report_edition, reported_association_status} ties opaque metadata references only.
 
 # Does not own
 

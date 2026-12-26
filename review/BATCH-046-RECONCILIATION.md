@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Client, API and CI qualification | Design validation and runtime qualification have separate exact manifests. Missing DB, skipped owner fixtures, and nonexecuted restore proof cannot satisfy required CI checks. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Client, API and CI qualification | Design validation and runtime qualification have separate exact manifests. Missing DB, skipped owner fixtures, and nonexecuted restore proof cannot satisfy required CI checks. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | Client, API and CI qualification | Show exact amount and uncertainty consistently across screen, accessibility and exports. Track enrolled local draft separately from accepted month review. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Client, API and CI qualification | Restart and managed restore may recover an enrolled draft; they cannot assert settlement, signoff or current authorization. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | Client, API and CI qualification | Expose pending result, matched, approved review, posted and artifact custody as separate stages where applicable. Retain legacy response compatibility explicitly. |

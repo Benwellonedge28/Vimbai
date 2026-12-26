@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `evidence_reliability` at `src/authorities/verification/evidence_reliability.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1163 and byte-checked against f92f21c. ReliabilityEvidenceObservation {authority_evidence_ref, evidence_kind_ref, edition, owner_reported_state} describes evidence status only.
+This file owns the proposed typed descriptive interface of `evidence_reliability` at `src/authorities/verification/evidence_reliability.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4297 and byte-checked against f92f21c. ReliabilityEvidenceObservation {authority_evidence_ref, evidence_kind_ref, edition, owner_reported_state} describes evidence status only.
 
 # Does not own
 

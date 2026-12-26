@@ -55,7 +55,7 @@ Proposed synthetic case `ID142-7429` — NotRun: Mock C1 Complete with outcome P
 
 Predecessor SHA-256: `32c71624a5108b39412cd902c64fa88e907d5459cad39944564fad8c55a247c7`.
 Exact canonical source companion: `rust/crates/domains/identity/src/customer_identity/assessment/identity_assessment.rs.md` (revised master line 825).
-Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 824–830,2746, `rust/crates/domains/identity/IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/kyc/assessment/decision.rs (877). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
+Proposal basis: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` lines 824–830,2746, `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` named roles: rust/crates/domains/identity/src/kyc/assessment/decision.rs (877). Both original master documents remain source references. This supplement proposes a documentary contract; owner approval, compatibility review and actual implementation remain separate.
 
 ### Ownership
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `erasure_request` at `src/privacy/rights/erasure_request.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1249; pinned master verified against f92f21c. RightsErasureRequestDescription {request_ref, record_kind_scope, policy_edition, owner_outcome_ref?}
+This file owns the proposed typed domain identity reference interface of `erasure_request` at `src/privacy/rights/erasure_request.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4383; pinned master verified against f92f21c. RightsErasureRequestDescription {request_ref, record_kind_scope, policy_edition, owner_outcome_ref?}
 
 # Does not own
 

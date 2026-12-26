@@ -12,7 +12,7 @@ It owns no locale data, translation or formatting rule; those belong to its chil
 
 - Export only approved interfaces; implementation details stay private.
 - Keep the dependency-neutral boundary in section 76 of the master. Rule R1 in [the dependency rules](../../../../../docs/architecture/dependency-rules.md) allows the common family no internal dependency.
-- **Blocked:** the boundary gate recognises `crates/common` itself but not crates below it. The owner must decide where this crate lives before it is created. See [the readiness register](../../../../../docs/architecture/design-readiness-register.md).
+- **Blocked:** the boundary gate recognises `crates/common` itself but not crates below it. It cannot be created until [ADR-019](../../../../../docs/decisions/ADR-019-specialist-common-crates.md) is accepted.
 
 # Integration
 

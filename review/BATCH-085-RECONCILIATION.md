@@ -4,7 +4,7 @@ Prior content and past clarifications retained in full. These notes specify safe
 
 | Master candidate | Area | Clarification |
 |---|---|---|
-| [.github/workflows/WORKFLOWS-DESIGN.md](../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) | Compatibility and qualification | Label mock tests separately and require exact Android candidate cold-restart witness. |
+| [.github/workflows/WORKFLOWS-DESIGN.md](../.github/workflows/WORKFLOWS-DESIGN.md) | Compatibility and qualification | Label mock tests separately and require exact Android candidate cold-restart witness. |
 | [apps/flutter/FLUTTER-DESIGN.md](../apps/flutter/FLUTTER-DESIGN.md) | Exact typed capture | Use strict exact sale money, admitted Book context and provisional local acknowledgement only. |
 | [apps/flutter/android/ANDROID-DESIGN.md](../apps/flutter/android/ANDROID-DESIGN.md) | Single writer and restart | Separate Flutter custody and cold restart verification from Android host assumptions; preserve cents and IDs. |
 | [rust/apps/api-server/API-SERVER-DESIGN.md](../rust/apps/api-server/API-SERVER-DESIGN.md) | Reauthorization and inert dispatch | No new mounted route is claimed for this local wave; leave older endpoint responses unchanged. |

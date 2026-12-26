@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed descriptive interface of `document_reference` at `src/documents/document_reference.rs`, anchored to `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 680 and byte-checked against f92f21c. IdentityDocumentRef {documents_owner_ref, opaque_document_ref, document_edition, type_ref} identifies a reference to a document, not content.
+This file owns the proposed typed descriptive interface of `document_reference` at `src/documents/document_reference.rs`, anchored to `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3814 and byte-checked against f92f21c. IdentityDocumentRef {documents_owner_ref, opaque_document_ref, document_edition, type_ref} identifies a reference to a document, not content.
 
 # Does not own
 

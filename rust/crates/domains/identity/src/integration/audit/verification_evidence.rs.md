@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed description contract for `verification_evidence` at `src/integration/audit/verification_evidence.rs`. Master anchor: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1632, byte-verified against f92f21c. Its abstract metadata interface is `VerificationEvidenceBinding {case_ref, case_edition, assessed_claim_scope_ref, owner_result_ref, reported_status}`. Producer: Domain Identity scoped verification result reference. Consumer: Audit review documentation.
+This file owns the proposed typed description contract for `verification_evidence` at `src/integration/audit/verification_evidence.rs`. Master anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4766, byte-verified against f92f21c. Its abstract metadata interface is `VerificationEvidenceBinding {case_ref, case_edition, assessed_claim_scope_ref, owner_result_ref, reported_status}`. Producer: Domain Identity scoped verification result reference. Consumer: Audit review documentation.
 
 # Does not own
 

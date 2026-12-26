@@ -3354,3 +3354,9 @@ Proposed acceptance IDs IV04, IV05, IV06 in PROFILE-ACCEPTANCE.md. These cases a
 ### Rev166: Valuation file-level implementation readiness
 
 The pinned map contains 701 Rust paths. This overlay adds the remaining 701 colocated contracts and preserves original source and design content. [Acceptance and compatibility](VALUATION-ACCEPTANCE-166.md) documents the qualified boundary; new acceptance is NotRun. This area remains design-only. No source or workflow changed.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.

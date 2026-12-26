@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `correction_request` at `src/privacy/rights/correction_request.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1246; pinned master verified against f92f21c. RightsCorrectionRequestDescription {request_ref, claimed_record_edition, scope_ref, owner_reported_request_state}
+This file owns the proposed typed domain identity reference interface of `correction_request` at `src/privacy/rights/correction_request.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4380; pinned master verified against f92f21c. RightsCorrectionRequestDescription {request_ref, claimed_record_edition, scope_ref, owner_reported_request_state}
 
 # Does not own
 

@@ -2,7 +2,7 @@
 
 **Status:** Proposed design; not a cross-crate interface freeze.  
 **Baseline:** Vimbai commit `ddae2b599eecf9032955ce2d6fa2698e358ccd1d`.  
-**Authority:** [Platform Identity Design](../PLATFORM-IDENTITY-DESIGN.md), §§7–8, 13, 33–34, 36, 43–44, 54, 62–64 and 79–80; [Domain Identity Design](../../../domains/identity/IDENTITY-DESIGN.md), §§2–5.
+**Authority:** [Platform Identity Design](../PLATFORM-IDENTITY-DESIGN.md), §§7–8, 13, 33–34, 36, 43–44, 54, 62–64 and 79–80; [Domain Identity Design](../../../domains/identity/DOMAINS-IDENTITY-DESIGN.md), §§2–5.
 
 Platform principals and economic participants have separate identity namespaces and lifecycles. A human platform principal can authenticate without an economic identity link; devices, workloads and service principals do not become economic participants by asserting a name. Conversely, verification of a person or organization for economic purposes does not create a platform account, session, MFA exemption or entitlement.
 

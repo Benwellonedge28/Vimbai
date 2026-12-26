@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed design of `expiry` at `src/verification/lifecycle/expiry.rs`, based on `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 779. VerificationExpiryObservation binds case revision and reported expiry state; evidence history is not deleted by expiry descriptions.
+This file owns the abstract typed design of `expiry` at `src/verification/lifecycle/expiry.rs`, based on `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3913. VerificationExpiryObservation binds case revision and reported expiry state; evidence history is not deleted by expiry descriptions.
 
 # Does not own
 

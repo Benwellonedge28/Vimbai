@@ -10,10 +10,10 @@ collision each keeps a crate out of that state. This page records facts and open
 
 | Measure | Result |
 | --- | --- |
-| Tracked files | 117,593, of which 115,624 are Markdown |
-| Rust file specifications (`X.rs.md`) | 86,892; 1,198 sit beside a Rust file that exists |
+| Tracked files | 117,420, of which 115,451 are Markdown |
+| Rust file specifications (`X.rs.md`) | 86,795; 1,198 sit beside a Rust file that exists |
 | Rust files named in a master design's directory tree | 84,882 |
-| Named files with no specification | 2,453, including 615 `mod.rs` |
+| Named files with no specification | 2,454, including 615 `mod.rs` |
 | Specifications that mark their own tests `NotRun` | all but 96 |
 | Module directories with neither a `mod.rs` nor a sibling specification | 494 |
 | Specified crates with no `Cargo.toml` and no `Cargo.toml.md` | 44, plus `rust/tests/conformance` |
@@ -23,30 +23,36 @@ Structure, paths, links, line citations and hashes were checked by script across
 specifications was sampled, not read in full: 96,153 of them share one ten-heading template, so their presence is not
 evidence that the behaviour inside is complete.
 
-## Blocking decisions for the owner
+## Decisions for the owner
 
-Nobody should create the affected crates until these are settled.
+**One blocks work.** [ADR-019](../decisions/ADR-019-specialist-common-crates.md) proposes where the sixteen specialist common
+crates and `runtime` live. Until it is accepted and the boundary gate is changed, none of the seventeen can be created.
 
-1. **Where the specialist common crates live.** Sixteen crates are designed under `rust/crates/common/`: actuarial,
-   calendar, classification, commodities, contracts, currency, economic_events, financial_instruments, financial_math,
-   internationalisation, jurisdiction, market_data, standards, statistics, units and valuation. The boundary gate
-   (`rust/xtask/src/boundaries.rs`) recognises only `crates/common` itself, so each would be reported as unclassified.
-   Rule R1 also forbids the common family any internal dependency, while several of these designs build on
-   `vimbai_common` types such as `Money`. Either amend ADR-003 and the gate, or place these crates in another family.
-2. **Where `rust/crates/runtime` lives.** The same gate has no family for it.
-3. **Whether `common/contracts` should exist.** ADR-003 places published contracts in `contracts/` at the repository root.
-4. **Which identity master governs.** `DOMAINS-IDENTITY-DESIGN.md` and `IDENTITY-DESIGN.md` both describe
-   `rust/crates/domains/identity`. OVL-001 and OVL-175 in the reconciliation register await approval. Until then, 321
-   files named by `IDENTITY-DESIGN.md` have no specification, and `lifecycle/reassessment` has two possible module roots.
-5. **Whether the reconciliation designs replace the current masters.** `docs/reconciliation/` holds alternative masters
-   for common and kernel crates. The repository's existing files stay authoritative until the owner says otherwise.
+Settled from the designs' own text:
+
+- **Identity.** `DOMAINS-IDENTITY-DESIGN.md` says it revises `IDENTITY-DESIGN.md`, so it governs. The earlier design is now its
+  Part XXI. Capabilities only the earlier design covers, such as biometric evidence, fraud evidence, credentials, federation,
+  monitoring, screening and sovereignty, are still required.
+- **Alternative designs.** The seventeen common designs and the ledger-core design from `docs/reconciliation/` are now
+  `RECONCILED-REQUIREMENTS.md` beside the designs they complete.
+- **`common/contracts`** covers business agreements, not API contracts, so it does not conflict with ADR-003.
+
+## Merged, not yet harmonised
+
+Merging put each part's requirements in one place and lost none of them. It did not prove that the two halves agree. For the
+eighteen parts with a `RECONCILED-REQUIREMENTS.md`, and for the earlier identity design, a person still has to compare the
+requirements, choose one interface where both define one, and record each conflict. The 300 OVL findings in the
+[reconciliation register](MASTER-ARCHITECTURAL-RECONCILIATION.md) are still marked pending.
+
+Of the 119 file and directory contracts merged from the design overlay, only 32 describe source that has not changed since. Check
+what the others say about existing behaviour against the code before relying on it.
 
 ## Missing file specifications
 
 | Area | Named files with no specification |
 | --- | --- |
 | `rust/crates/application` | 1,261 |
-| `rust/crates/domains/identity` | 321 |
+| `rust/crates/domains/identity` | 322 |
 | `rust/tests` | 287 |
 | `rust/crates/common/internationalisation` | 73 |
 | `rust/crates/kernel/ledger-services` | 56 |
@@ -70,6 +76,8 @@ ledger-services (709) and ledger-core (502). For trade, the part of the tree sam
   master gives. Do not rename the specification.
 - **`foo.rs` becoming `foo/mod.rs`.** 157 specifications sit beside an existing `foo.rs` and cite the master's
   `foo/mod.rs`. Move the file; never keep both, because Rust rejects the pair.
+- **A `mod.rs` with no specification** declares exactly the files its master lists in that directory and holds no logic. This covers
+  the 615 `mod.rs` files without one. A `mod.rs` that needs logic needs a specification first.
 - **`Verified commit` lines are history.** They name the commit an author read, not the current state.
 
 ## Corrected in this pass
@@ -79,13 +87,15 @@ ledger-services (709) and ledger-core (502). For trade, the part of the tree sam
   module lists they left were updated. A few still use the old module's name in prose; the path and master are correct.
 - Six monetization specifications described a second copy of an existing target. Each now points to the authoritative one.
 - Crate-root specifications were written for `public_finance` and `internationalisation`.
-- Both `reassessment` specifications in domain identity now state the collision.
+- The two `reassessment` specifications in domain identity, which Rust could not have built side by side, are now one.
 - The Compose design states that ADR-007 governs its database, and `REPORT.md` is marked historical.
+- `docs/reconciliation/`, `docs/design/` and `docs/trust-ci/` no longer exist. Their 600 files were moved or merged to one place per part;
+  [the move table](../../rust/crates/common/docs/MOVED-FILES.md) lists every one, and the merge was checked line by line.
 - Chat-tool residue was removed from 97 designs and 290 tracking parameters were removed from links.
 
 ## Known and left alone
 
-- Sixteen masters outside `docs/reconciliation/` still open with a "Worked for" line. Their SHA-256 is recorded by other
+- Sixteen masters still open with a "Worked for" line. Their SHA-256 is recorded by other
   files, so editing them would invalidate those records.
 - 24 of the 227 hashes in `rust/crates/calculations/DESIGN-MANIFEST.json` no longer match. It is a data file, outside a
   documentation-only change.

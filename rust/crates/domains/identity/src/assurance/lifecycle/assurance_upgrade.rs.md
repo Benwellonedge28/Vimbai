@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed economic identity interface for `assurance_upgrade` at `src/assurance/lifecycle/assurance_upgrade.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 816, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. AssuranceUpgradeObservation {prior_result_ref, proposed_result_ref, scope_ref, owner_observation_ref?, reported_stage}
+This file owns the proposed typed economic identity interface for `assurance_upgrade` at `src/assurance/lifecycle/assurance_upgrade.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3950, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. AssuranceUpgradeObservation {prior_result_ref, proposed_result_ref, scope_ref, owner_observation_ref?, reported_stage}
 
 # Does not own
 

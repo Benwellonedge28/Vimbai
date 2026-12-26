@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed economic identity interface for `dissolution` at `src/subjects/legal_entity/dissolution.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 436, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. EntityDissolutionDescription {entity_descriptor_ref, prior_record_edition, owner_evidence_ref?, reported_status}
+This file owns the proposed typed economic identity interface for `dissolution` at `src/subjects/legal_entity/dissolution.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3570, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. EntityDissolutionDescription {entity_descriptor_ref, prior_record_edition, owner_evidence_ref?, reported_status}
 
 # Does not own
 

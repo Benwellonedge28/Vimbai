@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the design contract for descriptive supplier economic record reference. The planned source placement is `rust/crates/domains/identity/src/counterparties/supplier_identity.rs`, listed in `rust/crates/domains/identity/IDENTITY-DESIGN.md` at line 954 (23\. Counterparty identity). This companion specifies documentary record semantics only, not active processing or assurance behavior.
+This file owns the design contract for descriptive supplier economic record reference. The planned source placement is `rust/crates/domains/identity/src/counterparties/supplier_identity.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 4088 (23\. Counterparty identity). This companion specifies documentary record semantics only, not active processing or assurance behavior.
 
 # Does not own
 

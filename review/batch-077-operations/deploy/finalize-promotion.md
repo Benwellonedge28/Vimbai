@@ -2,7 +2,7 @@
 
 **Design contract, synthetic, NotRun.** [Handoff](../../BATCH-077-RELEASE-QUALIFICATION-HANDOFF.md) · [Source trace](../../BATCH-077-SOURCE-TRACE.md).
 
-**Scope and design owners:** [candidate.md](../../../docs/trust-ci/workflows/docs/releases/candidate.md) · [distribution.md](../../../docs/trust-ci/workflows/docs/releases/distribution.md) · [interrupted_deployment.md](../../../docs/trust-ci/workflows/docs/recovery/interrupted_deployment.md)
+**Scope and design owners:** [candidate.md](../../../.github/workflows/docs/releases/candidate.md) · [distribution.md](../../../.github/workflows/docs/releases/distribution.md) · [interrupted_deployment.md](../../../.github/workflows/docs/recovery/interrupted_deployment.md)
 
 **Typed input / prestate:** AllRequiredGateReceipts, LiveIdentityProof, TargetEpoch
 

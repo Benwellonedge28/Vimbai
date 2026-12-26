@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `identifiers` at `src/foundation/identifiers.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 364; pinned master verified against f92f21c. IdentityReferenceKindCatalog {kind_ref, namespace_ref, scheme_edition}
+This file owns the proposed typed domain identity reference interface of `identifiers` at `src/foundation/identifiers.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3498; pinned master verified against f92f21c. IdentityReferenceKindCatalog {kind_ref, namespace_ref, scheme_edition}
 
 # Does not own
 

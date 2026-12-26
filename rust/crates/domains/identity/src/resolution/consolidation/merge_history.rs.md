@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed design of `merge_history` at `src/resolution/consolidation/merge_history.rs`, based on `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1041. MergeHistoryReference describes prior and successor opaque economic reference editions with reported history status; no identity merge path is executed.
+This file owns the abstract typed design of `merge_history` at `src/resolution/consolidation/merge_history.rs`, based on `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4175. MergeHistoryReference describes prior and successor opaque economic reference editions with reported history status; no identity merge path is executed.
 
 # Does not own
 

@@ -196,3 +196,21 @@ Use approved existing typed metadata primitives, not new active formats. Preserv
 # Testing
 
 Proposed EXT143-FLAT-accounts (NotRun). Fixture: existing accounts.rs is retained byte-identical, all canonical children documented, no competing accounts/mod.rs. Expected: the exact module-root ownership remains consistent with master and prior contracts; actual source/module compilation and feature testing remain NotRun. Synthetic account update refers to superseded account identity while a historical session cites original record. Do not overwrite historical identity; new revision requires owner outcome and no membership or authority inferred.
+
+---
+
+## Reconciled contract: accounts.rs implementation contract
+
+> Merged unchanged from the former design overlay. The source has changed since it was written, so check its statements about existing behaviour against the code first. Its requirements add to those above. If the two disagree, a binding ADR decides; without one, record the conflict before implementing.
+
+## accounts.rs implementation contract
+Source: rust/crates/platform/identity/src/accounts.rs; blob bbe48512ca0bedd68a525eb2926fd070c80cd8b1.
+Evidence: Partial source inspection: first 12,000 of 37,544 characters. Remaining implementation and tests not inspected.
+
+Status: D2 candidate; target D4. Pinned commit 0801fdb6807c99f985a6a8ace878cf9de42345c6. Proposed interfaces, not existing APIs. Safe Rust; no arbitrary business ceilings. Operational budgets are validated deployment policy. Identity authority is deployment-scoped; Book access is separately authorized. Database transaction capability and consumers must be verified before freeze. No secrets in logs, debug, telemetry or public DTOs. Fail closed on unavailable authority; independent deployments remain operational.
+### Ownership and interfaces
+Account lifecycle, credential binding and principal status belong to identity; permission catalogue and role evaluation belong to RBAC. Preserve legacy 22 capabilities as migration identifiers, not a ceiling. Separate private CredentialRecord from public AccountView; remove general serialization and Debug from secrets. Proposed register(scope, RegistrationIntent, TrustedContext) -> Result<AccountView, AccountFault>; authenticate(scope, LoginIntent, TrustedContext) -> Result<AuthProgress, AccountFault>. AuthProgress is ChallengeRequired or Issued; no bearer in challenge state. Registration cannot grant roles from untrusted input. Personal accounts need no organisation membership or KYC.
+### Algorithm and integration
+Normalize login identifiers under versioned policy; enforce unique scoped index in transaction. Unknown account and bad password return equivalent public rejection and bounded comparable work. Password verification delegates to password.rs; successful rehash uses compare-and-swap on credential revision. Status and credential revision rechecked at session issuance. Resolve capabilities through canonical RBAC, then ABAC and operation gate; cached token claims are hints, not permanent authority. Account suspension increments authorization epoch and revokes sessions atomically with audit outbox. No automatic external money movement. Migration preserves existing IDs and role mappings; quarantine ambiguous identity collisions and unknown permissions rather than granting them.
+### Acceptance
+A1 concurrent duplicate registration yields one account. A2 supplied administrator role never grants privilege. A3 personal account works without organisation. A4 inactive principal cannot issue session. A5 MFA-required login issues challenge only. A6 credential fields absent from public serialization. A7 new registered capability can be evaluated without changing fixed list. A8 failed transaction leaves no session or partial account. A9 revocation survives restart. A10 legacy password migration preserves valid credentials.

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the design contract for descriptive classification of organisation activity. The planned source placement is `rust/crates/domains/identity/src/attributes/organisational/business_classification.rs`, listed in `rust/crates/domains/identity/IDENTITY-DESIGN.md` at line 554 (14\. Identity attributes). This companion specifies documentary record semantics only, not active processing or assurance behavior.
+This file owns the design contract for descriptive classification of organisation activity. The planned source placement is `rust/crates/domains/identity/src/attributes/organisational/business_classification.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3688 (14\. Identity attributes). This companion specifies documentary record semantics only, not active processing or assurance behavior.
 
 # Does not own
 

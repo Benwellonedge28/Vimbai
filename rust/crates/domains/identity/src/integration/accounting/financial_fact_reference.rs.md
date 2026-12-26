@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the descriptive design of Accounting financial-fact reference boundary, at the planned owner-local path `src/integration/accounting/financial_fact_reference.rs`. Exact architecture anchor: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1628. The contract concerns fictional opaque reference metadata only.
+This file owns the descriptive design of Accounting financial-fact reference boundary, at the planned owner-local path `src/integration/accounting/financial_fact_reference.rs`. Exact architecture anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4762. The contract concerns fictional opaque reference metadata only.
 
 # Does not own
 

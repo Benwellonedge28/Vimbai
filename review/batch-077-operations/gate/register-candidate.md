@@ -2,7 +2,7 @@
 
 **Design contract, synthetic, NotRun.** [Handoff](../../BATCH-077-RELEASE-QUALIFICATION-HANDOFF.md) · [Source trace](../../BATCH-077-SOURCE-TRACE.md).
 
-**Scope and design owners:** [WORKFLOWS-DESIGN.md](../../../docs/trust-ci/workflows/WORKFLOWS-DESIGN.md) · [execution_model.md](../../../docs/trust-ci/workflows/docs/architecture/execution_model.md) · [POSTGRESQL_CONFORMANCE.md](../../../rust/apps/api-server/docs/integration/infrastructure/POSTGRESQL_CONFORMANCE.md)
+**Scope and design owners:** [WORKFLOWS-DESIGN.md](../../../.github/workflows/WORKFLOWS-DESIGN.md) · [execution_model.md](../../../.github/workflows/docs/architecture/execution_model.md) · [POSTGRESQL_CONFORMANCE.md](../../../rust/apps/api-server/docs/integration/infrastructure/POSTGRESQL_CONFORMANCE.md)
 
 **Typed input / prestate:** Profile, CommitSHA, CandidateR2, ScopedOpId
 

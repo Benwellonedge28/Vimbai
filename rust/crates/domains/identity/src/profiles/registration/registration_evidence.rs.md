@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed interface design for `registration_evidence` under `src/profiles/registration/registration_evidence.rs`. Exact owner architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 477. RegistrationEvidenceRef {registration_request_ref, evidence_reference, edition, declared_evidence_state} connects a scope and owner evidence description.
+This file owns the abstract typed interface design for `registration_evidence` under `src/profiles/registration/registration_evidence.rs`. Exact owner architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3611. RegistrationEvidenceRef {registration_request_ref, evidence_reference, edition, declared_evidence_state} connects a scope and owner evidence description.
 
 # Does not own
 

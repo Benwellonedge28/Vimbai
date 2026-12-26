@@ -1735,3 +1735,61 @@ Proposed acceptance IDs ML01, ML02, ML03 in PROFILE-ACCEPTANCE.md. These cases a
 Added 140 co-located companions. All 153 paths from the checked Common module trees now have existing source or a companion design. This is not a runtime completion claim. [money.rs](https://github.com/Benwellonedge28/Vimbai/blob/2187ba166dcc30a77bdfd54f24547caff9a3f0cb/rust/crates/common/src/money.rs) wraps BigDecimal; the compatibility decoder accepts decimal strings and JSON numbers and maps JSON null to zero. Its legacy division returns zero for a zero divisor and otherwise rounds to scale 34, and its legacy allocation maps negative weights to zero and splits evenly when the effective weight total is zero. Preserve existing behavior at explicit legacy entry points, not as qualified defaults.
 
 Implement shared type and presence distinctions first, then exact encoding and arithmetic, then typed integration and migration. Preserve legacy entry points and prior evidence through [CM111 acceptance](COMMON-PRIMITIVES-ACCEPTANCE-111.md). Keep accounting/business formulas and policy in their owning components.
+
+---
+
+## Reconciled contract: vimbai_common crate architecture
+
+> Merged unchanged from the former design overlay. It describes a design scope rather than one source file. Its requirements add to those above. If the two disagree, a binding ADR decides; without one, record the conflict before implementing.
+
+## vimbai_common crate architecture
+
+D2 candidate. Source root rust/crates/common; pinned commit 0801fdb6807c99f985a6a8ace878cf9de42345c6. Authority: shared financial and calculation primitives, not ledger posting, identity issuance, database transactions, fiscal policy approval or deployment key custody. Source directory contract: src/DESIGN.md. Manifest contract: Cargo.toml.md. File contracts remain sole owners of detailed algorithms.
+
+### Public boundary and deployment
+Consumers receive validated values, immutable policy snapshots and typed failures. Application composition supplies local clock, entropy, registry and key services; pure calculation never performs hidden I/O. Preserve Safe Rust first-party enforcement; review transitive dependencies separately. Workspace dependency versions and feature flags require actual workspace manifest and lockfile audit. No mandatory central network or country default. Independent deployments maintain their own approved policy snapshots and local unit namespaces. Cross-deployment import validates identity and revision rather than trusting matching strings.
+
+### Implementation sequence
+First reconcile Money, dates, hash, IDs and clock contracts with wire schemas and callers. Then catalogue and currency resolution, document valuation, FX and ledger replay. Finally migrate approximate analytics and public exports. Introduce versioned adapters before removing old APIs; never silently change posted values. Record source/target digest, migration result and rollback plan. Test against durable database adapters for financial persistence; this crate does not assert transaction guarantees. No secret logging, no implicit money transfer, no arbitrary business ceilings; explicit bounded execution for untrusted inputs.
+
+### Acceptance
+1. Workspace builds on supported targets with approved features.
+2. All source modules and manifest mapped to contracts.
+3. Every public interface has inventoried consumers and compatibility tests.
+4. Historical calculations replay with original revisions after upgrade.
+5. Offline operation needs no remote service.
+6. Security and resource conformance evidence reviewed before D4/D5.
+
+Outstanding: workspace manifest, nested instructions, actual consumer graph, wire contracts and runtime tests. This consolidation is proposed, not frozen.
+
+---
+
+## Reconciled contract: Common source directory authority
+
+> Merged unchanged from the former design overlay. It describes a design scope rather than one source file. Its requirements add to those above. If the two disagree, a binding ADR decides; without one, record the conflict before implementing.
+
+## Common source directory authority
+
+D2 candidate. Pinned repository commit 0801fdb6807c99f985a6a8ace878cf9de42345c6. The inspected lib.rs declares twelve modules: clock, currencies, dates, document_money, fx, hash, ids, iso_currencies, ledger, money, normal, numbers. Each has a corresponding file specification in this directory. lib.rs owns public exports; Cargo.toml.md owns dependency contract. This is a directory integration contract, not a second definition of their APIs.
+
+### Dependency order
+Money and dates provide exact values; clock provides observed time evidence; hash and ids provide separate digest and identifier primitives. iso_currencies supplies immutable catalogue data; currencies resolves definitions and quantization; document_money validates document valuation input; fx consumes approved rates and monetary definitions; ledger replays validated scoped events. numbers and normal are approximate analytics only. lib.rs exposes approved interfaces and transitional bridges. No dependency on storage, network or application services; inject snapshots, entropy and clock providers from composition root. Do not introduce reverse dependency from Money to currencies or from dates to fx.
+
+### Integration invariants
+All persisted financial values use exact decimal wire contracts, explicit unit and revision. Missing/invalid/zero are distinct. Approximate analytics results cannot directly post. User-provided effective dates are distinct from trusted audit time. IDs are not bearer credentials. Digest is not authentication. Secret resolution moves to deployment key authority; compatibility bridge is restricted and removed only after consumers migrate. Shared error codes are stable and redacted. Pure operations have explicit resource budgets where input size drives work; no global mutable policy. Restore preserves revisions and historical calculations. Offline tests use injected deterministic providers.
+
+### Acceptance
+1. All declared modules have source-specific contracts.
+2. Dependency graph is acyclic at compile-time and has no storage dependency.
+3. Exact/approximate boundary enforced by types and tests.
+4. Cross-module currency/date/rate replay is deterministic.
+5. Legacy bridges have inventoried consumers and migration gates.
+6. Fuzz, property, concurrency and resource tests pass before freeze.
+
+Actual consumer graph, workspace manifest and nested instructions remain unverified. No claim of D4 or freeze.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.

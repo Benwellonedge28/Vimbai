@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed design of `applicability` at `src/verification/requirements/applicability.rs`, based on `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 738. ApplicabilityObservation describes requirement edition, claim-kind scope and owner-reported applicability {Applicable, NotApplicable, Unknown}; this module does not decide real applicability.
+This file owns the abstract typed design of `applicability` at `src/verification/requirements/applicability.rs`, based on `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3872. ApplicabilityObservation describes requirement edition, claim-kind scope and owner-reported applicability {Applicable, NotApplicable, Unknown}; this module does not decide real applicability.
 
 # Does not own
 

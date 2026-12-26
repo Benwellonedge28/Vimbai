@@ -52,19 +52,19 @@ Proposed synthetic case ID144-7703 — NotRun: Mock issuer I1 reported acceptabi
 
 This appendix proposes narrow reference-description extensions for owner adoption. Existing contracts and limits of authority remain authoritative; no implementation, active policy, authorization, actual data processing, or live operation is introduced. All examples are invented metadata. Preserve predecessor bytes and existing test statuses. Reference-field names are illustrative only; no wire schema or storage mechanism is defined.
 
-**Legacy capability:** `rust/crates/domains/identity/src/federation/trust/trust_agreement.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1191`).
+**Legacy capability:** `rust/crates/domains/identity/src/federation/trust/trust_agreement.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4325`).
 
 Permit an immutable cited agreement-reference, authoritative owner attribution, version, effective interval, applicability scope and reported status within issuer acceptance metadata. This reference identifies external evidence only; agreement creation, legal validity, trust approval and activation remain outside this module.
 
 Fixture A146-R07: agreement G7 has a future effective edition and no reported active result. Expected: reference retained, applicable acceptance Unknown, no trust activation claimed. **NotRun**; documentary oracle, not runtime evidence.
 
-**Legacy capability:** `rust/crates/domains/identity/src/federation/trust/trust_revocation.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1195`).
+**Legacy capability:** `rust/crates/domains/identity/src/federation/trust/trust_revocation.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4329`).
 
 Allow an owner-attributed withdrawal reference to identify the exact agreement version, effective observation edition and affected accepted scope. Historical acceptance observations remain intact, while a withdrawal report is not a substitute for separately evidenced current status.
 
 Fixture A146-R08: G8 version 2 scope X is historically accepted and later reported withdrawn; remote current observation absent. Expected: old acceptance and withdrawal independently represented; no current favorable status or alternative agreement inferred. **NotRun**; documentary oracle, not runtime evidence.
 
-**Legacy capability:** `rust/crates/domains/identity/src/federation/trust/trust_scope.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1192`).
+**Legacy capability:** `rust/crates/domains/identity/src/federation/trust/trust_scope.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4326`).
 
 Record issuer namespace and accepted claim-kind, purpose, persona-scope and agreement/policy edition as independent metadata alongside the owner result. A scope reference describes only the applicable reported result; no scope extension, disclosure, authentication or legal authority follows from agreement presence.
 

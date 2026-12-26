@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `disclosure_receipt` at `src/privacy/disclosure/disclosure_receipt.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1233; pinned master verified against f92f21c. DisclosureReceiptReference {request_ref, scope_ref, owner_result_ref?, reported_receipt_state}
+This file owns the proposed typed domain identity reference interface of `disclosure_receipt` at `src/privacy/disclosure/disclosure_receipt.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4367; pinned master verified against f92f21c. DisclosureReceiptReference {request_ref, scope_ref, owner_result_ref?, reported_receipt_state}
 
 # Does not own
 
@@ -52,13 +52,13 @@ Proposed synthetic case `ID142C-8024` — NotRun: Mock receipt R1 described, del
 
 This appendix proposes narrow reference-description extensions for owner adoption. Existing contracts and limits of authority remain authoritative; no implementation, active policy, authorization, actual data processing, or live operation is introduced. All examples are invented metadata. Preserve predecessor bytes and existing test statuses. Reference-field names are illustrative only; no wire schema or storage mechanism is defined.
 
-**Legacy capability:** `rust/crates/domains/identity/src/federation/exchange/disclosure_binding.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1187`).
+**Legacy capability:** `rust/crates/domains/identity/src/federation/exchange/disclosure_binding.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4321`).
 
 Add separately attributable purpose, recipient and selected claim-scope references, policy edition, observed protective decision reference and observed delivery reference to the receipt description, preserving the distinction between request, permitted scope and delivery. A partial receipt cannot establish a full exchange; a reported withdrawal does not retrospectively claim recall.
 
 Fixture A146-R04: receipt for fictional scope X and Y reports only X delivered; Y has a later withdrawn decision. Expected: X remains reported delivered, Y not inferred delivered or currently permitted. **NotRun**; documentary oracle, not runtime evidence.
 
-**Legacy capability:** `rust/crates/domains/identity/src/recovery/incomplete_disclosure.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1547`).
+**Legacy capability:** `rust/crates/domains/identity/src/recovery/incomplete_disclosure.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4681`).
 
 Retain original disclosure-operation reference, purpose, recipient and separately attributed partial/unknown delivery observations in the descriptive receipt; any separately observed current protective decision stays distinct from historical delivery. Do not infer completion, new disclosure, recall or operational replay.
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed interface design for `independent_review` under `src/verification/review/independent_review.rs`. Exact owner architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 770. IndependentReviewObservation {case_ref, case_edition, opaque_review_evidence_ref?, reported_status} separates review existence and result.
+This file owns the abstract typed interface design for `independent_review` under `src/verification/review/independent_review.rs`. Exact owner architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3904. IndependentReviewObservation {case_ref, case_edition, opaque_review_evidence_ref?, reported_status} separates review existence and result.
 
 # Does not own
 

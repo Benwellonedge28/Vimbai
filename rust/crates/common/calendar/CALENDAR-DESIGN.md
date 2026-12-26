@@ -2783,3 +2783,9 @@ Archived requirements retained below as proposed design, not runtime or coverage
 ### Rev140: Calendar arithmetic, versions and activation
 
 [Acceptance and implementation gates](CALENDAR-ACCEPTANCE-140.md): the remaining 468 mapped Rust targets have colocated contracts. These specifications preserve existing Common implementations; runtime acceptance is NotRun.
+
+---
+
+## Reconciled requirements
+
+This design has a second half: [RECONCILED-REQUIREMENTS.md](RECONCILED-REQUIREMENTS.md). Read both before implementing. This file governs scope, file paths and module layout; the second half adds requirements, interfaces and acceptance cases. A binding ADR outranks both. Where the two halves disagree and no ADR settles it, record the conflict and stop.

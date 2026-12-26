@@ -2170,3 +2170,187 @@ RBAC owns scoped role and assignment evidence. ABAC owns typed conditions, effec
 For qualified role evaluation, explicit applicable denies survive inheritance. Wildcard scope is pinned to approved catalog semantics; adding a sensitive action must not silently expand history. For attributes, preserve Present(false/zero), Absent, Null, Stale, Invalid, WrongType and UnknownSource distinctly. Money uses exact authorised values and independently qualified conversion. Unsupported required providers and budget exhaustion produce indeterminate outcomes, not a permit.
 
 Keep legacy wire compatibility, including the existing ABAC allowed/blocked/effect and obligations fields. A result containing an outstanding approval is not executable permission even when compatibility allowed is true. Keep consent, protected membership, Security policy and final execution proof independently checked; do not instantiate a competing permission composer or a new authorization crate as part of this handoff.
+
+---
+
+## Reconciled contract: Attribute policy authority and obligations
+
+> Merged unchanged from the former design overlay. It describes a design scope rather than one source file. Its requirements add to those above. If the two disagree, a binding ADR decides; without one, record the conflict before implementing.
+
+
+
+## Attribute policy authority and obligations
+
+### 14.1 Document identity
+
+**Work package** Attribute policy authority and obligations · P2, P6
+
+**Status and readiness** D2 candidate, proposed local design for review. Target D4.
+
+**Source path** `rust/crates/platform/access-control/abac` · **Design path** `rust/crates/platform/access-control/abac/DESIGN.md`
+
+**Source revision** `0801fdb6807c99f985a6a8ace878cf9de42345c6` · **Git object** `37cd43c7a604634cafbf207338a0cf0813d3358b` · **Review** Production modules and manifest reviewed. Test cases inventoried by name and relevant assertions sampled.
+
+**Authority and responsible component** ABAC crate. Identity and tenancy supply verified context. Application enforcement owns the final grant.
+
+The accepted repository ADRs govern this supplement. Proposed interfaces and test names below describe future work.
+
+### 14.2 Purpose and scope
+
+Own registered rules, deterministic condition evaluation and typed obligations. Apply risk restrictions and approval requirements while leaving membership, baseline privileges and ledger posting authority in their respective components.
+
+### 14.3 Existing implementation
+
+`AbacStore` has public rules and a configurable default effect. `evaluate` orders effects deny, approval, warning, allow, default, then sets `allowed` from `blocks`, which only detects Deny. Rule filtering uses organisation/resource strings; disabled rules are prefiltered. `RuleSet::update` validates an updated shape but can change organisation without scoped lookup. `operator.rs` uses `f64` for numeric comparisons and coercion, recursively visits arrays and defaults invalid string operands to empty strings for text predicates. Current test names include compatibility behavior for allowed warnings and approvals. The production API manifest has no direct ABAC dependency at this revision.
+
+### 14.4 Architectural design
+
+Compile scoped typed policies before activation. Bind each attribute to an authority and provenance policy: actor context from identity, scope from tenancy, resource facts from durable state, designated proposed values from validated commands, and environment facts from trusted deployment configuration. Return a strict restriction outcome plus obligations. Legacy response booleans remain a documented compatibility projection only.
+
+### 14.5 Directory and file structure
+
+`rule.rs` owns shape validation and versioned set membership. `operator.rs` owns typed operands/evaluation. `decision.rs` owns combining policy findings, reasons and obligations. `store.rs` manages immutable published revisions after integration. `lib.rs` owns the public surface and `tests.rs` owns crate verification.
+
+### 14.6 File-level specifications
+
+Propose `evaluate(snapshot, facts, budget) -> Result<Restriction, PolicyFailure>` with `Restriction::{Deny, Pass, PendingApproval}` and typed obligations/evidence. `Pass` carries warning evidence and applies only to an existing baseline grant. Missing required attributes, incompatible types and unknown operator versions become indeterminate. Match optional fields via schema-declared presence predicates. Fixed protocol operators have explicit input types and semantics.
+
+### 14.7 Behavioural contracts
+
+Evaluate in stable descending priority, canonical rule ID order. Any matching deny wins. Otherwise collect every matching approval requirement by rule ID/version and deduplicate identical snapshot-bound identifiers. A warning alone cannot convert no baseline grant into a grant. Verify approvals against actor, tenant, action, command digest, rule revision, approver eligibility, separation of duties, expiry and prior use, inside the authorized write fence.
+
+### 14.8 Data contracts
+
+Rule identity is scope plus rule ID, immutable across updates. Persist snapshot revision, schema version, attribute names/types and accepted operators. Monetary comparisons use exact decimal/currency semantics and an explicit conversion basis where policy permits. Specify collection quantifier per operator, including the distinction between absence, null, empty and invalid. Store trace reasons and provenance IDs with sensitive values redacted by policy.
+
+### 14.9 Financial invariants
+
+A price or amount near a policy threshold compares exactly across engines. Require matching currency or approved exact conversion inputs, including rate evidence. Approval applies to the exact operation and does not authorise financial posting on its own.
+
+### 14.10 Error handling
+
+Reject unknown schema paths, operand mismatches, stale revision, unverifiable identity/attribute evidence and work exhaustion before grant issuance. Keep diagnostic evidence in protected audit and return an appropriate denial or temporary-unavailable outcome with correlation reference.
+
+### 14.11 Integration
+
+The engine's authorization composition loads immutable snapshots and converts normalized policy inputs. Storage checks the relevant revisions at write and receipt disclosure. The wire facade never supplies privileged facts through arbitrary JSON. Profile scope and freshness rules apply identically to hosted and local callers.
+
+### 14.12 Migration
+
+Compile old rule shapes without activation. Inventory string coercions, approximate thresholds, unsupported effects and unknown attributes. Translate only verified compatible semantics and review any changed outcome. Compare old/proposed decisions on versioned anonymized fixtures and validate approvals before migration. Never treat an invalid legacy rule as disabled automatically.
+
+### 14.13 Security and privacy
+
+Policy mutation requires scoped authority and tamper-evident revision evidence. Untrusted payload cannot claim trusted attribute provenance. Limit information in explanations. Replay resistance comes from a digest-, expiry- and revision-bound approval consumed atomically. Apply offline delegations only if all required authority evidence is current under local policy.
+
+### 14.14 Resource management
+
+Admit typed collections within byte, element and work budgets. Compile indexes by scope/resource/action. Evaluate bounded inputs without unbounded recursion or repeated clones. Resource exhaustion fails closed. Operator arity and the range's two endpoints are protocol shape constraints, not capacity ceilings.
+
+### 14.15 Implementation sequence
+
+Agree attribute ownership and typing → implement operator compiler → revisioned rules → deterministic restriction combiner → integration with baseline checks and approval persistence → compare and qualify hosted/offline behavior.
+
+### 14.16 Verification
+
+Plan `approval_only_never_produces_a_grant`, `missing_required_fact_is_indeterminate`, `money_threshold_is_exact`, `rule_update_cannot_move_scope`, `approval_is_bound_to_command_revision_and_subject` and `evaluation_is_permutation_invariant`. Fuzz decoder/operator pairs and validate stable outputs on repeated inputs, deep legacy collections and incompatible values.
+
+### 14.17 Acceptance criteria
+
+D4 requires approved typed attribute registry and precedence, scope, workflows and migration. Acceptance requires identical authorized outcomes on hosted and local paths for the same scope/snapshot, plus commit-time refusal for outdated evidence.
+
+### 14.18 Outstanding decisions
+
+Select adoption policy per route, define the protected evaluator's value shapes, and obtain approval-workflow ownership. Existing tests target some legacy behavior and were inventoried. No runtime tests or freeze claimed.
+
+---
+
+## Reconciled contract: Role and permission authority
+
+> Merged unchanged from the former design overlay. It describes a design scope rather than one source file. Its requirements add to those above. If the two disagree, a binding ADR decides; without one, record the conflict before implementing.
+
+
+
+## Role and permission authority
+
+### 14.1 Document identity
+
+**Work package** Role and permission authority · P2, P6
+
+**Status and readiness** D2 candidate, proposed local design for review. Target D4.
+
+**Source path** `rust/crates/platform/access-control/rbac` · **Design path** `rust/crates/platform/access-control/rbac/DESIGN.md`
+
+**Source revision** `0801fdb6807c99f985a6a8ace878cf9de42345c6` · **Git object** `3a6ed627b0b99c9f16b581811ecafc9681db24a5` · **Review** Production modules and manifest reviewed. Test cases inventoried by name and relevant assertions sampled.
+
+**Authority and responsible component** RBAC crate. Tenancy selects the scope under ADR-010. Identity establishes the actor.
+
+The accepted repository ADRs govern this supplement. Proposed interfaces and test names below describe future work.
+
+### 14.2 Purpose and scope
+
+Own the role catalogue, inheritance, scoped assignments and baseline permission explanation. Tenancy controls whether the actor may enter an organisation or Book. Durable authorization decisions and grant issuance are application composition responsibilities.
+
+### 14.3 Existing implementation
+
+The inspected production modules are `lib.rs`, `permission.rs`, `role.rs`, `assignment.rs`, and `store.rs`. The caller owns an in-memory `RbacStore`; role and assignment stores are public. The permission parser accepts any nonempty sides after the first colon. Role insertion can replace an ID and store parents without the cycle checks in `set_parents`. The latter resolves parents by ID, with no same-organisation requirement. Assignments check role existence and active duplicate triples, with no role-scope equality or unique assignment-ID guard. Lineage uses stack traversal. A leading deny marker is handled differently at validation and evaluation. API identity has its own stored role projection and the production API manifest has no direct RBAC dependency at this commit. Existing tests cover permissions, deny precedence, expiry and some cycles.
+
+### 14.4 Architectural design
+
+Compile an immutable scope-bound role snapshot before publishing it. Resolve the actor and scope through tenancy. Make role, assignment and inheritance mutations expected-revision operations. Use separate create and update semantics, same-scope relationships, typed identifiers and indexed lookups. Return explicit baseline Grant, Deny or NoGrant from verified policy data. Only the composed enforcement gate may issue a storage grant.
+
+### 14.5 Directory and file structure
+
+`permission.rs` owns parsing and pattern matching. `role.rs` owns catalogue and graph validity. `assignment.rs` owns assignment identity, actor audit and expiry. `store.rs` owns the in-memory facade and effective permission projection. `lib.rs` controls exports and `tests.rs` owns crate-level verification. Persist through the platform integration boundary and database contract.
+
+### 14.6 File-level specifications
+
+Proposed types include `RoleKey(scope, role_id)`, `AssignmentKey(scope, assignment_id)`, `RoleSnapshot(scope, revision, roles, assignments)` and `PermissionRequest`. Expose `evaluate(snapshot, subject, request, trusted_time, budget) -> Result<RoleDecision, RoleFailure>`. Keep permission and permission-pattern parsers distinct. Canonical grammar requires two nonempty registered identifiers, with a whole-segment wildcard allowed in patterns only. Import legacy deny markers into the explicit deny set through one compatibility decoder.
+
+### 14.7 Behavioural contracts
+
+Validate each add or replacement against the entire resulting scoped graph. Use a visited set and deterministic breadth-first traversal with stable parent key ordering for explanation. Explicit deny from any applicable active assignment or ancestor wins. Active validity is assignment start inclusive, expiry exclusive. Reject invalid clock, graph and missing references at snapshot load/use. Revoke by expected revision and publish security evidence atomically. Historical assignments remain auditable when live grants expire.
+
+### 14.8 Data contracts
+
+The deployment/organisation scope and standalone-Book policy scope are distinct. IDs and normalized uniqueness keys are scoped. Record actor, target principal, role, start, expiry or explicit unbounded metadata, revision and revocation event. Validate an assignment references a role in the identical scope. Carry snapshot revision and role evidence IDs with internal decisions.
+
+### 14.9 Financial invariants
+
+The crate has no ledger mutation. A posting capability requires precise action and scoped resource, then separate membership, ABAC, separation-of-duties, period and ledger checks. A compatibility permission listing is never the posting authority.
+
+### 14.10 Error handling
+
+Return malformed permission, missing reference, duplicate conflict, cyclic graph, stale revision, budget exceeded or indeterminate authority. At enforcement, indeterminate and NoGrant deny. Detailed role lineage is restricted to authorized audit/admin views.
+
+### 14.11 Integration
+
+Tenancy and current identity role projection remain migration inputs. Compare current and proposed decisions in an isolated evaluator and resolve differences before enabling enforcement. Re-evaluate authorization revisions within financial commit fencing. Runtime caches may hold immutable snapshots keyed by scope/revision with eviction and observable freshness.
+
+### 14.12 Migration
+
+Stage legacy role graph and assignments, normalize deny markers and reject malformed or cross-scope references. Do not copy roles from an arbitrary different organisation or silently replace colliding IDs. Compare permissions for valid fixtures, record any loss of legacy permissions for approval and roll back by policy generation with revocation continuity.
+
+### 14.13 Security and privacy
+
+Privileged updates require distinct permissions and audit. Prevent definition, membership and role-assignment abuse from granting a caller rights they may not delegate. Owner protection remains the tenancy authority. UI receives bounded explanations filtered by actor permission.
+
+### 14.14 Resource management
+
+Use indexed roles/assignments and linear graph validation in vertices plus edges. Bound evaluation by deployment work, graph load and response budgets with typed exhaustion. No fixed hierarchy depth. Preserve explicit expiry policy and assess legacy zero timestamp sentinel at import.
+
+### 14.15 Implementation sequence
+
+Tighten parsing and immutable policy vocabulary → validate graphs/assignments → implement revisioned evaluator → add persisted composition and shadow evaluation → enable route enforcement after policy reconciliation.
+
+### 14.16 Verification
+
+Plan `role_create_validates_inherited_graph`, `a_role_cannot_inherit_from_another_scope`, `assignment_id_collision_cannot_overwrite`, `revocation_advances_policy_revision`, `explanations_use_stable_shortest_path` and `deny_marker_canonicalizes_without_panic`. Property-test deny precedence, lineage in generated DAGs and expiration boundaries. Fuzz legacy import and permission parsing using safe bounded workers.
+
+### 14.17 Acceptance criteria
+
+D4 requires approved operation/permission registry, revisioned snapshot model, deployment scope policy and an agreed mapping from legacy roles. Acceptance requires complete negative-case isolation and shadow evidence for all migrated capabilities. Release requires direct and gateway enforcement parity with current revisions.
+
+### 14.18 Outstanding decisions
+
+Required decisions include legacy permission namespace mapping, grant delegation policy and migration for roles entering an organisation from a standalone Book. Existing RBAC tests were inventoried, and no execution is claimed. Security and resilience freezes require concurrent revocation and offline expiry evidence.

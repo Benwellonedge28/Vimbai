@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the abstract typed interface design for `evidence_freshness` under `src/assurance/dimensions/evidence_freshness.rs`. Exact owner architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 811. EvidenceFreshnessObservation {evidence_edition_ref, assessment_scope, owner_reported_freshness} preserves an observation tied to a scope and version.
+This file owns the abstract typed interface design for `evidence_freshness` under `src/assurance/dimensions/evidence_freshness.rs`. Exact owner architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3945. EvidenceFreshnessObservation {evidence_edition_ref, assessment_scope, owner_reported_freshness} preserves an observation tied to a scope and version.
 
 # Does not own
 

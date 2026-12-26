@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the design contract for recorded economic identity status value. The planned source placement is `rust/crates/domains/identity/src/model/status.rs`, listed in `rust/crates/domains/identity/IDENTITY-DESIGN.md` at line 386 (11\. Foundation). This companion specifies documentary record semantics only, not active processing or assurance behavior.
+This file owns the design contract for recorded economic identity status value. The planned source placement is `rust/crates/domains/identity/src/model/status.rs`, listed in `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` at line 3520 (11\. Foundation). This companion specifies documentary record semantics only, not active processing or assurance behavior.
 
 # Does not own
 

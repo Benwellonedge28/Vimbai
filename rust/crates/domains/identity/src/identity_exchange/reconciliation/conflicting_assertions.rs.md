@@ -52,7 +52,7 @@ Proposed synthetic case `ID141-7717` — NotRun: Mock assertions A1 and A2 name 
 
 This appendix proposes narrow reference-description extensions for owner adoption. Existing contracts and limits of authority remain authoritative; no implementation, active policy, authorization, actual data processing, or live operation is introduced. All examples are invented metadata. Preserve predecessor bytes and existing test statuses. Reference-field names are illustrative only; no wire schema or storage mechanism is defined.
 
-**Legacy capability:** `rust/crates/domains/identity/src/federation/reconciliation/authority_precedence.rs` (source: `rust/crates/domains/identity/IDENTITY-DESIGN.md:1201`).
+**Legacy capability:** `rust/crates/domains/identity/src/federation/reconciliation/authority_precedence.rs` (source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md:4335`).
 
 Allow a conflict to cite an externally supplied applicable precedence rule reference, its edition, scope and owner-reported outcome as evidence. Do not add a precedence algorithm or universal issuer ranking; conflicting claims and their editions remain visible if no applicable rule outcome is available.
 

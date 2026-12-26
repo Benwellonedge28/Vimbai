@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the design of abstract operation-outcome status contract at the exact planned owner-local path `src/contracts/operation_outcome.rs`. Documentary source: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 398. This is an abstract record-reference/evidence interface specification; it does not implement operations.
+This file owns the design of abstract operation-outcome status contract at the exact planned owner-local path `src/contracts/operation_outcome.rs`. Documentary source: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3532. This is an abstract record-reference/evidence interface specification; it does not implement operations.
 
 # Does not own
 

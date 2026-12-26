@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the descriptive design of operation-document version label, at the planned owner-local path `src/concurrency/operation_version.rs`. Exact architecture anchor: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1436. The contract concerns fictional opaque reference metadata only.
+This file owns the descriptive design of operation-document version label, at the planned owner-local path `src/concurrency/operation_version.rs`. Exact architecture anchor: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4570. The contract concerns fictional opaque reference metadata only.
 
 # Does not own
 

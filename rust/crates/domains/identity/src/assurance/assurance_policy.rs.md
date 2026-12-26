@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed economic identity interface for `assurance_policy` at `src/assurance/assurance_policy.rs`. Exact master `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 798, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. AssurancePolicyRef {policy_owner_ref, policy_edition, requirement_refs, scope_ref, owner_attribution_status}
+This file owns the proposed typed economic identity interface for `assurance_policy` at `src/assurance/assurance_policy.rs`. Exact master `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3932, byte-verified against f92f21c4bca020860b7ecc05f7cb6133a3fa2a87. AssurancePolicyRef {policy_owner_ref, policy_edition, requirement_refs, scope_ref, owner_attribution_status}
 
 # Does not own
 

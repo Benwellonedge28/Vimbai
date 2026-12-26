@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `identity_authority` at `src/foundation/identity_authority.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 367; pinned master verified against f92f21c. AuthorityDescriptorRef {owner_kind, authority_ref, claim_scope_ref, edition}
+This file owns the proposed typed domain identity reference interface of `identity_authority` at `src/foundation/identity_authority.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 3501; pinned master verified against f92f21c. AuthorityDescriptorRef {owner_kind, authority_ref, claim_scope_ref, edition}
 
 # Does not own
 

@@ -1,6 +1,6 @@
 # Ownership
 
-This file owns the proposed typed domain identity reference interface of `activation` at `src/lifecycle/activation.rs`. Exact architecture: `rust/crates/domains/identity/IDENTITY-DESIGN.md` line 1679; pinned master verified against f92f21c. ActivationObservation {record_descriptor_ref, requested_stage, owner_result_ref?, reported_state}
+This file owns the proposed typed domain identity reference interface of `activation` at `src/lifecycle/activation.rs`. Exact architecture: `rust/crates/domains/identity/DOMAINS-IDENTITY-DESIGN.md` line 4813; pinned master verified against f92f21c. ActivationObservation {record_descriptor_ref, requested_stage, owner_result_ref?, reported_state}
 
 # Does not own
 
