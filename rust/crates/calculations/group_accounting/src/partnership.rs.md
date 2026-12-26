@@ -1,5 +1,18 @@
 # Profit allocation math
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Sharing a profit among partners after salaries and interest on capital. Exact decimals, answered as text with two decimal places. Every line is rounded before it is added, so a statement adds up from its own lines.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Salary, interest and share of each partner | `partnership_allocation_matches_the_service` |
+| The shares add up to the profit, to the cent. Before 2026-12-26 thirds of 100.00 came to 99.99 | `the_shares_of_the_partners_add_up_to_the_profit` |
+| Without shares the profit is split evenly | `equal_split_when_no_shares_are_given` |
+| A loss is not charged to the partners | `a_loss_is_floored_and_the_partners_are_not_charged_it` |
+
 Pinned source: [rust/crates/calculations/group_accounting/src/partnership.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/group_accounting/src/partnership.rs). Git blob `90f90965c26fdcfa97085e52c1286d58759eb005`.
 
 **Observed at the pin.** allocate deducts salary and interest, floors residual at zero, uses equal share when all percentages zero and nonempty.

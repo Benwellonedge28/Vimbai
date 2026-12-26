@@ -1,5 +1,16 @@
 # Goodwill impairment estimate
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The loss on a business unit worth less than its book value, taken from goodwill first. Exact decimals, answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The loss and its split | `impairment_matches_the_service` |
+| A unit worth more than its book value has no loss | `an_impaired_unit_that_is_worth_more_reports_no_loss` |
+
 Pinned source: [rust/crates/calculations/group_accounting/src/impairment.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/group_accounting/src/impairment.rs). Git blob `d88f24ebd5f0d93e52f84c6e4e341dcbd8c4fc76`.
 
 **Observed at the pin.** test chooses recoverable amount by TestMethod and floors impairment at zero, applying first to goodwill and remainder to other assets.

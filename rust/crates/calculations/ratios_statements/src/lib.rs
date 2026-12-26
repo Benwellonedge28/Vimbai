@@ -29,9 +29,10 @@ pub use comparative::{
     VarianceReport,
 };
 pub use consolidation::{
-    calculate_goodwill, calculate_nci, consolidate, process_eliminations, ConsolidatedStatement,
-    ConsolidationInput, Eliminations, GoodwillCalculation, IntercompanyTransaction, NciCalculation,
-    SubFinancials, Subsidiary,
+    consolidate, eliminations as process_eliminations,
+    goodwill_on_acquisition as calculate_goodwill, nci as calculate_nci,
+    ConsolidationRequest as ConsolidationInput, ConsolidationResult as ConsolidatedStatement,
+    IntercompanyTransaction, SubsidiaryFinancials as Subsidiary,
 };
 pub use income_statement::{prepare_income_statement, IncomeStatementInput, IncomeStatementOutput};
 pub use investor_metrics::{

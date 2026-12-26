@@ -1,5 +1,17 @@
 # JSON purchase-price allocation
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The same sharing for the address `/calc/business-combination-acquire`. Exact decimals, answered as text.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Liabilities count as positive amounts owed, whichever sign was sent | `liabilities_enter_as_absolute_values` |
+| Amounts keep every digit. One that cannot be read is refused; before 2026-12-26 any amount sent as text counted as zero | `a_large_deal_keeps_its_cent_and_an_unreadable_amount_is_refused` |
+| Costs of the purchase are reported and not taken off the goodwill | `acquisition_costs_are_reported_but_not_deducted_from_goodwill` |
+
 Pinned source: [rust/crates/calculations/group_accounting/src/business_combination.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/group_accounting/src/business_combination.rs). Git blob `3aa912560b16a08a4c0e9a43e15f846f49c08ab7`.
 
 **Observed at the pin.** acquire uses tangible/intangible assets, absolute liabilities and consideration/NCI, reports acquisition cost separately and floors divisor at1.

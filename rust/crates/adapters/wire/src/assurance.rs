@@ -394,18 +394,18 @@ pub struct PartnerDto {
     pub partner_id: String,
     #[serde(default)]
     pub name: String,
-    pub capital_contribution: f64,
-    pub profit_share_pct: f64,
+    pub capital_contribution: Money,
+    pub profit_share_pct: Money,
     #[serde(default)]
-    pub salary: f64,
+    pub salary: Money,
     #[serde(default = "default_rate")]
-    pub interest_on_capital_rate: f64,
+    pub interest_on_capital_rate: Money,
     #[serde(default)]
-    pub drawings: f64,
+    pub drawings: Money,
 }
 
-fn default_rate() -> f64 {
-    0.05
+fn default_rate() -> Money {
+    Money::from_i64(5).over(&Money::from_i64(100))
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -413,9 +413,9 @@ pub struct PartnershipDto {
     pub company_id: String,
     #[serde(default)]
     pub period: String,
-    pub net_profit: f64,
+    pub net_profit: Money,
     #[serde(default = "default_rate")]
-    pub interest_rate_on_capital: f64,
+    pub interest_rate_on_capital: Money,
     #[serde(default)]
     pub partners: Vec<PartnerDto>,
 }
@@ -433,11 +433,11 @@ pub fn partnership_allocation_json(payload: &str) -> Result<String, String> {
             .map(|p| Partner {
                 partner_id: p.partner_id.clone(),
                 name: p.name.clone(),
-                capital_contribution: p.capital_contribution,
-                profit_share_pct: p.profit_share_pct,
-                salary: p.salary,
-                interest_on_capital_rate: p.interest_on_capital_rate,
-                drawings: p.drawings,
+                capital_contribution: p.capital_contribution.clone(),
+                profit_share_pct: p.profit_share_pct.clone(),
+                salary: p.salary.clone(),
+                interest_on_capital_rate: p.interest_on_capital_rate.clone(),
+                drawings: p.drawings.clone(),
             })
             .collect(),
     };
@@ -449,7 +449,7 @@ pub struct RemainingPartnerDto {
     pub partner_id: String,
     #[serde(default)]
     pub name: String,
-    pub share_pct: f64,
+    pub share_pct: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -459,14 +459,14 @@ pub struct BuyoutDto {
     pub outgoing_partner_id: String,
     #[serde(default)]
     pub outgoing_partner_name: String,
-    pub capital_balance: f64,
+    pub capital_balance: Money,
     #[serde(default)]
-    pub share_of_goodwill: f64,
+    pub share_of_goodwill: Money,
     #[serde(default)]
-    pub share_of_reserves: f64,
+    pub share_of_reserves: Money,
     #[serde(default)]
-    pub loan_to_partner: f64,
-    pub agreed_payment: f64,
+    pub loan_to_partner: Money,
+    pub agreed_payment: Money,
     #[serde(default)]
     pub remaining_partners: Vec<RemainingPartnerDto>,
 }
@@ -488,7 +488,7 @@ pub fn partner_buyout_json(payload: &str) -> Result<String, String> {
             .map(|p| RemainingPartner {
                 partner_id: p.partner_id.clone(),
                 name: p.name.clone(),
-                share_pct: p.share_pct,
+                share_pct: p.share_pct.clone(),
             })
             .collect(),
     };
@@ -500,18 +500,18 @@ pub struct GoodwillPartnerDto {
     pub partner_id: String,
     #[serde(default)]
     pub name: String,
-    pub capital: f64,
-    pub share_pct: f64,
+    pub capital: Money,
+    pub share_pct: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct PartnershipGoodwillDto {
     pub company_id: String,
-    pub avg_profit: f64,
+    pub avg_profit: Money,
     #[serde(default = "default_years")]
     pub years: i32,
     #[serde(default)]
-    pub rate: f64,
+    pub rate: Money,
     #[serde(default)]
     pub partners: Vec<GoodwillPartnerDto>,
 }
@@ -533,10 +533,10 @@ pub fn partnership_goodwill_json(payload: &str) -> Result<String, String> {
             .map(|p| RemainingPartner {
                 partner_id: p.partner_id.clone(),
                 name: p.name.clone(),
-                share_pct: p.share_pct,
+                share_pct: p.share_pct.clone(),
             })
             .collect(),
-        capitals: dto.partners.iter().map(|p| p.capital).collect(),
+        capitals: dto.partners.iter().map(|p| p.capital.clone()).collect(),
     };
     serde_json::to_string(&buyout::goodwill(&request)).map_err(|e| e.to_string())
 }
@@ -545,7 +545,7 @@ pub fn partnership_goodwill_json(payload: &str) -> Result<String, String> {
 pub struct AssetDto {
     #[serde(default)]
     pub name: String,
-    pub fair_value: f64,
+    pub fair_value: Money,
     #[serde(rename = "type", default)]
     pub kind: String,
 }
@@ -557,17 +557,17 @@ pub struct AcquisitionDto {
     pub acquirer: String,
     #[serde(default)]
     pub acquiree: String,
-    pub purchase_price: f64,
+    pub purchase_price: Money,
     #[serde(default = "default_true")]
     pub goodwill_recognized: bool,
     #[serde(default)]
     pub identifiable_assets: Vec<AssetDto>,
     #[serde(default)]
-    pub contingent_consideration: f64,
+    pub contingent_consideration: Money,
     #[serde(default)]
-    pub acquisition_costs: f64,
+    pub acquisition_costs: Money,
     #[serde(default)]
-    pub non_controlling_interest: f64,
+    pub non_controlling_interest: Money,
 }
 
 fn default_true() -> bool {
@@ -587,7 +587,7 @@ pub fn acquisition_json(payload: &str) -> Result<String, String> {
             .iter()
             .map(|a| IdentifiableAsset {
                 name: a.name.clone(),
-                fair_value: a.fair_value,
+                fair_value: a.fair_value.clone(),
                 r#type: a.kind.clone(),
             })
             .collect(),
@@ -604,13 +604,13 @@ pub struct CguDto {
     pub cgu_id: String,
     #[serde(default)]
     pub name: String,
-    pub carrying_value: f64,
+    pub carrying_value: Money,
     #[serde(default)]
-    pub goodwill_allocated: f64,
+    pub goodwill_allocated: Money,
     #[serde(default)]
-    pub fair_value: f64,
+    pub fair_value: Money,
     #[serde(default)]
-    pub value_in_use: f64,
+    pub value_in_use: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -650,26 +650,26 @@ pub struct PensionDto {
     pub fiscal_year: i32,
     #[serde(default)]
     pub plan_name: String,
-    pub obligation_beginning: f64,
+    pub obligation_beginning: Money,
     #[serde(default)]
-    pub service_cost: f64,
+    pub service_cost: Money,
     #[serde(default)]
-    pub interest_cost: f64,
+    pub interest_cost: Money,
     #[serde(default)]
-    pub benefits_paid: f64,
+    pub benefits_paid: Money,
     #[serde(default)]
-    pub actuarial_gain_loss: f64,
+    pub actuarial_gain_loss: Money,
     #[serde(default)]
-    pub past_service_cost: f64,
-    pub plan_assets_beginning: f64,
+    pub past_service_cost: Money,
+    pub plan_assets_beginning: Money,
     #[serde(default)]
-    pub contributions: f64,
+    pub contributions: Money,
     #[serde(default)]
-    pub expected_return: f64,
+    pub expected_return: Money,
     #[serde(default)]
-    pub actual_return: f64,
+    pub actual_return: Money,
     #[serde(default)]
-    pub benefits_paid_from_assets: f64,
+    pub benefits_paid_from_assets: Money,
 }
 
 pub fn pension_json(payload: &str) -> Result<String, String> {
@@ -691,52 +691,6 @@ pub fn pension_json(payload: &str) -> Result<String, String> {
         benefits_paid_from_assets: dto.benefits_paid_from_assets,
     };
     serde_json::to_string(&pension::calculate(&request)).map_err(|e| e.to_string())
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct SubsidiaryFinancialsDto {
-    pub subsidiary_id: String,
-    #[serde(default)]
-    pub name: String,
-    pub ownership_percentage: f64,
-    #[serde(default)]
-    pub non_controlling_interests_percentage: Option<f64>,
-    pub revenue: f64,
-    pub profit: f64,
-    pub assets: f64,
-    pub liabilities: f64,
-    #[serde(default)]
-    pub equity: Option<f64>,
-    #[serde(default)]
-    pub goodwill: f64,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct IntercompanyDto {
-    #[serde(default)]
-    pub description: String,
-    #[serde(default = "default_type")]
-    pub transaction_type: String,
-    pub amount: f64,
-}
-
-fn default_type() -> String {
-    "sale".to_string()
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct ConsolidationDto {
-    pub parent_company_id: String,
-    #[serde(default)]
-    pub period: String,
-    pub parent_revenue: f64,
-    pub parent_profit: f64,
-    pub parent_assets: f64,
-    pub parent_liabilities: f64,
-    #[serde(default)]
-    pub subsidiaries: Vec<SubsidiaryFinancialsDto>,
-    #[serde(default)]
-    pub intercompany_transactions: Vec<IntercompanyDto>,
 }
 
 pub fn consolidation_json(payload: &str) -> Result<String, String> {
@@ -1432,8 +1386,8 @@ mod tests {
             ]
         }"#;
         let out = value(partnership_allocation_json(payload).unwrap());
-        assert_eq!(out["residual_profit"], 250_000.0);
-        assert_eq!(out["partner_accounts"][0]["closing_capital"], 370_000.0);
+        assert_eq!(out["residual_profit"], "250000.00");
+        assert_eq!(out["partner_accounts"][0]["closing_capital"], "370000.00");
     }
 
     #[test]
@@ -1457,11 +1411,11 @@ mod tests {
         let out = value(consolidation_json(payload).unwrap());
         assert_eq!(
             out["consolidated_revenue"]["consolidated_revenue"],
-            11_800_000.0
+            "11800000.00"
         );
         assert_eq!(
             out["consolidated_profit"]["attributable_to_parent"],
-            1_800_000.0
+            "1800000.00"
         );
         assert!(out.get("consolidated_cash_flow").is_none());
     }

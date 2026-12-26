@@ -90,9 +90,12 @@ Settled from the designs' own text:
 - **Fixed:** the stock valuation calculator took an amount sent as text, such as `"12.50"`, for zero. Corrected on 2026-12-26, with a test.
 - **Open:** on purpose or for want of a rule, an unreadable figure still counts as zero in two places: the size band of a non-profit
   organisation, and budget scenarios (`scenario_modeling.rs`), where a figure may also be a word.
-- **Open:** two group consolidation calculators, in `group_accounting` and `ratios_statements`, answer with a cash flow that is a fixed
-  example (2,000,000 from operations, 710,000 in all) whatever is sent. They also split assets
-  60/40 and liabilities 40/60 between long and short term. These figures need to come from the companies, or be left out.
+- **Fixed:** the group accounts made up figures: the parent's own accounts, anything a company did not send, the cash flow, the split into long and
+  short term, goodwill on a purchase, and the currency adjustment; and its validation always said passed. Every figure comes from the caller now. A
+  missing one is `null` and named in `missing_figures`. There were two copies; there is one now, in `group_accounting`. Corrected on 2026-12-26, with
+  tests. Programs outside this repository that call these addresses must send the parent's figures and read amounts as text.
+- **Open, for the owner:** the group accounts take the outside owners' share of profit from an amount already reduced to the group's share, with one
+  average percentage. That makes their share too small. Changing it changes reported figures.
 - **Fixed:** a refund to a customer lowered what they owe; it now raises it, as the owner decided on 2026-12-26. Balances of customers with a refund
   change. The control accounts of customers and suppliers leave refunds out no longer, so the reconciliations agree. Tested.
 - **Fixed:** a refund from a supplier lowered what is owed to them; it now raises it, as the owner decided on 2026-12-26. After paying 120 on a bill of 100

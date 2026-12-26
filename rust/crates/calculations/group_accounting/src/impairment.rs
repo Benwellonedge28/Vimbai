@@ -3,36 +3,38 @@
 
 use serde::{Deserialize, Serialize};
 
-use vimbai_common::numbers::money;
+use vimbai_common::Money;
+
+use crate::consolidation::two_places;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Cgu {
     pub cgu_id: String,
     pub name: String,
-    pub carrying_value: f64,
-    pub goodwill_allocated: f64,
-    pub fair_value: f64,
-    pub value_in_use: f64,
+    pub carrying_value: Money,
+    pub goodwill_allocated: Money,
+    pub fair_value: Money,
+    pub value_in_use: Money,
 }
 
 impl Cgu {
-    pub fn new(cgu_id: &str, name: &str, carrying_value: f64) -> Cgu {
+    pub fn new(cgu_id: &str, name: &str, carrying_value: Money) -> Cgu {
         Cgu {
             cgu_id: cgu_id.to_string(),
             name: name.to_string(),
             carrying_value,
-            goodwill_allocated: 0.0,
-            fair_value: 0.0,
-            value_in_use: 0.0,
+            goodwill_allocated: Money::zero(),
+            fair_value: Money::zero(),
+            value_in_use: Money::zero(),
         }
     }
 
-    pub fn with_goodwill(mut self, goodwill_allocated: f64) -> Cgu {
+    pub fn with_goodwill(mut self, goodwill_allocated: Money) -> Cgu {
         self.goodwill_allocated = goodwill_allocated;
         self
     }
 
-    pub fn with_recoverable(mut self, fair_value: f64, value_in_use: f64) -> Cgu {
+    pub fn with_recoverable(mut self, fair_value: Money, value_in_use: Money) -> Cgu {
         self.fair_value = fair_value;
         self.value_in_use = value_in_use;
         self
@@ -78,40 +80,51 @@ pub struct ImpairmentResult {
     pub company_id: String,
     pub fiscal_year: i32,
     pub cgu_name: String,
-    pub carrying_value: f64,
-    pub recoverable_amount: f64,
-    pub impairment_loss: f64,
-    pub goodwill_impaired: f64,
-    pub other_assets_impaired: f64,
+    #[serde(serialize_with = "two_places")]
+    pub carrying_value: Money,
+    #[serde(serialize_with = "two_places")]
+    pub recoverable_amount: Money,
+    #[serde(serialize_with = "two_places")]
+    pub impairment_loss: Money,
+    #[serde(serialize_with = "two_places")]
+    pub goodwill_impaired: Money,
+    #[serde(serialize_with = "two_places")]
+    pub other_assets_impaired: Money,
     pub test_method: String,
     pub is_impaired: bool,
-    pub post_impairment_carrying: f64,
+    #[serde(serialize_with = "two_places")]
+    pub post_impairment_carrying: Money,
 }
 
 /// Test a cash-generating unit. Goodwill absorbs the loss before other assets,
 /// which is the IAS 36 order.
 pub fn test(request: &ImpairmentRequest) -> ImpairmentResult {
+    let cgu = &request.cgu;
     let recoverable = match request.test_method {
-        TestMethod::FairValueOnly => request.cgu.fair_value,
-        TestMethod::ViuOnly => request.cgu.value_in_use,
-        TestMethod::HigherOf => request.cgu.fair_value.max(request.cgu.value_in_use),
+        TestMethod::FairValueOnly => &cgu.fair_value,
+        TestMethod::ViuOnly => &cgu.value_in_use,
+        TestMethod::HigherOf if cgu.fair_value > cgu.value_in_use => &cgu.fair_value,
+        TestMethod::HigherOf => &cgu.value_in_use,
     };
 
-    let impairment = (request.cgu.carrying_value - recoverable).max(0.0);
-    let goodwill_impaired = impairment.min(request.cgu.goodwill_allocated);
-    let other_impaired = impairment - goodwill_impaired;
+    let impairment = cgu.carrying_value.minus(recoverable).max_zero();
+    let goodwill_impaired = if impairment < cgu.goodwill_allocated {
+        impairment.clone()
+    } else {
+        cgu.goodwill_allocated.clone()
+    };
 
     ImpairmentResult {
         company_id: request.company_id.clone(),
         fiscal_year: request.fiscal_year,
         cgu_name: request.cgu.name.clone(),
-        carrying_value: money(request.cgu.carrying_value),
-        recoverable_amount: money(recoverable),
-        impairment_loss: money(impairment),
-        goodwill_impaired: money(goodwill_impaired),
-        other_assets_impaired: money(other_impaired),
+        carrying_value: cgu.carrying_value.clone(),
+        recoverable_amount: recoverable.clone(),
+        other_assets_impaired: impairment.minus(&goodwill_impaired),
+        goodwill_impaired,
         test_method: request.test_method.value().to_string(),
-        is_impaired: impairment > 0.0,
-        post_impairment_carrying: money(request.cgu.carrying_value - impairment),
+        is_impaired: !impairment.is_zero(),
+        post_impairment_carrying: cgu.carrying_value.minus(&impairment),
+        impairment_loss: impairment,
     }
 }

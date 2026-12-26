@@ -596,6 +596,8 @@ async fn consolidation_answers_in_the_shape_the_service_published() {
         Some(json!({
             "parent_company_id": "parent-seam",
             "period": "2026",
+            "parent_financial_data": {"revenue": 10000000, "profit": 1500000, "assets": 50000000, "liabilities": 30000000},
+            "goodwill_amortization": 50000,
             "subsidiaries": [
                 {"subsidiary_id": "s1", "subsidiary_name": "Trading sub", "ownership_percentage": 80,
                  "non_controlling_interests_percentage": 20,
@@ -614,38 +616,28 @@ async fn consolidation_answers_in_the_shape_the_service_published() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         body["consolidated_profit"]["subsidiary_profits"]["s1"],
-        240000.0
+        "240000.00"
     );
     assert_eq!(
         body["consolidated_profit"]["subsidiary_profits"]["s2"],
-        -150000.0
+        "-150000.00"
     );
     assert_eq!(
         body["consolidated_profit"]["goodwill_amortization"],
-        50000.0
+        "50000.00"
     );
     // only sales come out of revenue; the dividend does not
     assert_eq!(
         body["consolidated_revenue"]["intercompany_sales_elimination"],
-        200000.0
+        "200000.00"
     );
     assert_eq!(body["elimination_count"], 2);
-    // the balance sheet is split 60/40 as the endpoint always split it
-    let assets = body["consolidated_balance_sheet"]["total_assets"]
-        .as_f64()
-        .unwrap();
-    assert!(
-        (body["consolidated_balance_sheet"]["non_current_assets"]
-            .as_f64()
-            .unwrap()
-            - assets * 0.6)
-            .abs()
-            < 0.011
-    );
-    assert_eq!(
-        body["consolidated_cash_flow"]["net_increase_in_cash"],
-        710000.0
-    );
+    let sheet = &body["consolidated_balance_sheet"];
+    assert_eq!(sheet["total_assets"], "58000000.00");
+    // nobody sent the split into long and short term or a cash flow, so there is none
+    assert!(sheet.get("non_current_assets").is_none());
+    assert!(body.get("consolidated_cash_flow").is_none());
+    assert_eq!(body["missing_figures"], json!([]));
 }
 
 #[tokio::test]

@@ -1,5 +1,16 @@
 # Buyout and super-profit goodwill
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Paying out a partner who leaves, and goodwill from profits above the normal return. Exact decimals, answered as text with two decimal places. The difference is shared among the partners who stay so that the parts add up to it, to the cent.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The settlement and its parts | `retirement_settlement_matches_the_service` |
+| Goodwill from the profit above the normal return | `super_profit_goodwill_matches_the_service` |
+
 Pinned source: [rust/crates/calculations/group_accounting/src/buyout.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/group_accounting/src/buyout.rs). Git blob `899b7e12e6f901c11c2db666f02c70ca5bb1530c`.
 
 **Observed at the pin.** settle compares payable versus agreed payment, distributes difference across normalized shares; goodwill uses average profit less return on capital times years.

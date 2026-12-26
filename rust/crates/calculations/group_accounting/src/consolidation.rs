@@ -1,83 +1,134 @@
-//! Consolidation: parent plus owned subsidiaries, less intercompany trading.
+//! Consolidation: a parent and the companies it owns, less what they traded with each other.
 //!
-//! This one departs from the service on purpose. The Python `consolidate` had no
-//! inputs for the parent at all: it hardcoded revenue 10,000,000, profit
-//! 1,500,000, assets 50,000,000 and liabilities 30,000,000, invented a cash flow
-//! statement (2,000,000 / -800,000 / -500,000, net 710,000), charged a flat
-//! 50,000 of goodwill amortisation, split assets 60/40 and liabilities 40/60,
-//! multiplied NCI by 1.2 "at fair value", and defaulted any missing subsidiary
-//! figure to 2,000,000 / 300,000 / 5,000,000 / 2,500,000. A ledger cannot carry
-//! fiction, so those numbers are now caller inputs and the fabricated lines are
-//! gone. The maths that was real is preserved exactly.
+//! Every figure comes from the caller. A figure nobody sent is not guessed: the totals that need it are `null`, and
+//! `missing_figures` names the company and the figure. Groups of lines that no company sent at all (the cash flow, the
+//! split into long and short term) are left out.
+//!
+//! Two methods are kept as they were, because changing them moves reported figures and is a decision for the owner:
+//! revenue and profit of a subsidiary count in proportion to ownership while its assets and liabilities count in full,
+//! and the outside owners' share is the plain average of their percentages, taken of the added-up profit and equity.
+
+use std::collections::BTreeMap;
 
 use indexmap::IndexMap;
-use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde::{Deserialize, Serialize, Serializer};
+use serde_json::{json, Map, Value};
 
-use vimbai_common::numbers::money;
 use vimbai_common::Money;
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+/// The named figures of one company. A name that is not there was not given, which is not the same as zero.
+pub type Figures = BTreeMap<String, Money>;
+
+/// An amount as it is answered: two decimal places, as text, so that no digit is lost.
+pub(crate) fn shown(amount: &Money) -> Value {
+    json!(amount.round(2).to_fixed(2))
+}
+
+/// A result's amount on its way out, the same way.
+pub(crate) fn two_places<S: Serializer>(amount: &Money, out: S) -> Result<S::Ok, S::Error> {
+    out.serialize_str(&amount.round(2).to_fixed(2))
+}
+
+/// An amount that may not be known.
+pub(crate) fn shown_or_null(amount: Option<&Money>) -> Value {
+    amount.map_or(Value::Null, shown)
+}
+
+/// What a percentage is of an amount.
+pub(crate) fn share_of(amount: &Money, percentage: &Money) -> Money {
+    amount.times(percentage).over(&Money::from_i64(100))
+}
+
+/// Refuses a share of a company that is below nothing or above all of it.
+pub(crate) fn check_percentage(name: &str, percentage: &Money) -> Result<(), String> {
+    if percentage.is_negative() || *percentage > Money::from_i64(100) {
+        return Err(format!("{name} must be between 0 and 100"));
+    }
+    Ok(())
+}
+
+/// A figure that a total needs and that was not sent.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct MissingFigure {
+    pub company: String,
+    pub figure: String,
+}
+
+fn main_figures(revenue: Money, profit: Money, assets: Money, liabilities: Money) -> Figures {
+    [
+        ("revenue", revenue),
+        ("profit", profit),
+        ("assets", assets),
+        ("liabilities", liabilities),
+    ]
+    .into_iter()
+    .map(|(name, amount)| (name.to_string(), amount))
+    .collect()
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct SubsidiaryFinancials {
     pub subsidiary_id: String,
     pub name: String,
     /// Percentage owned by the group, 0-100.
-    pub ownership_percentage: f64,
-    pub non_controlling_interests_percentage: f64,
-    pub revenue: f64,
-    pub profit: f64,
-    pub assets: f64,
-    pub liabilities: f64,
-    /// Balance-sheet equity; when absent the caller's assets less liabilities.
-    pub equity: f64,
-    pub goodwill: f64,
+    pub ownership_percentage: Money,
+    pub non_controlling_interests_percentage: Money,
+    pub goodwill: Money,
+    /// What the outside owners' part is worth, when it was valued.
+    pub nci_fair_value: Option<Money>,
+    pub figures: Figures,
 }
 
 impl SubsidiaryFinancials {
     pub fn new(
         subsidiary_id: &str,
         name: &str,
-        ownership_percentage: f64,
-        revenue: f64,
-        profit: f64,
-        assets: f64,
-        liabilities: f64,
+        ownership_percentage: Money,
+        revenue: Money,
+        profit: Money,
+        assets: Money,
+        liabilities: Money,
     ) -> SubsidiaryFinancials {
         SubsidiaryFinancials {
             subsidiary_id: subsidiary_id.to_string(),
             name: name.to_string(),
+            non_controlling_interests_percentage: Money::from_i64(100).minus(&ownership_percentage),
             ownership_percentage,
-            non_controlling_interests_percentage: 100.0 - ownership_percentage,
-            revenue,
-            profit,
-            assets,
-            liabilities,
-            equity: assets - liabilities,
-            goodwill: 0.0,
+            goodwill: Money::zero(),
+            nci_fair_value: None,
+            figures: main_figures(revenue, profit, assets, liabilities),
         }
     }
 
-    pub fn with_equity(mut self, equity: f64) -> SubsidiaryFinancials {
-        self.equity = equity;
+    pub fn with_equity(mut self, equity: Money) -> SubsidiaryFinancials {
+        self.figures.insert("equity".to_string(), equity);
         self
     }
 
-    pub fn with_goodwill(mut self, goodwill: f64) -> SubsidiaryFinancials {
+    pub fn with_goodwill(mut self, goodwill: Money) -> SubsidiaryFinancials {
         self.goodwill = goodwill;
         self
     }
+
+    /// The equity stated, or else what is left of the assets after the liabilities.
+    fn equity(&self) -> Option<Money> {
+        self.figures.get("equity").cloned().or_else(|| {
+            let assets = self.figures.get("assets")?;
+            Some(assets.minus(self.figures.get("liabilities")?))
+        })
+    }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct IntercompanyTransaction {
     pub description: String,
     /// `sale` or `dividend`.
     pub transaction_type: String,
-    pub amount: f64,
+    pub amount: Money,
 }
 
 impl IntercompanyTransaction {
-    pub fn sale(description: &str, amount: f64) -> IntercompanyTransaction {
+    pub fn sale(description: &str, amount: Money) -> IntercompanyTransaction {
         IntercompanyTransaction {
             description: description.to_string(),
             transaction_type: "sale".to_string(),
@@ -85,34 +136,29 @@ impl IntercompanyTransaction {
         }
     }
 
-    pub fn dividend(description: &str, amount: f64) -> IntercompanyTransaction {
+    pub fn dividend(description: &str, amount: Money) -> IntercompanyTransaction {
         IntercompanyTransaction {
             description: description.to_string(),
             transaction_type: "dividend".to_string(),
             amount,
         }
     }
-
-    fn is(&self, kind: &str) -> bool {
-        self.transaction_type == kind
-    }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct ParentFinancials {
-    pub revenue: f64,
-    pub profit: f64,
-    pub assets: f64,
-    pub liabilities: f64,
+    pub figures: Figures,
 }
 
 impl ParentFinancials {
-    pub fn new(revenue: f64, profit: f64, assets: f64, liabilities: f64) -> ParentFinancials {
+    pub fn new(
+        revenue: Money,
+        profit: Money,
+        assets: Money,
+        liabilities: Money,
+    ) -> ParentFinancials {
         ParentFinancials {
-            revenue,
-            profit,
-            assets,
-            liabilities,
+            figures: main_figures(revenue, profit, assets, liabilities),
         }
     }
 }
@@ -165,373 +211,398 @@ pub struct ConsolidationResult {
     pub consolidated_revenue: Value,
     pub consolidated_profit: Value,
     pub consolidated_balance_sheet: Value,
-    pub goodwill_recognized: f64,
+    /// Only when at least one company sent a cash flow figure.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub consolidated_cash_flow: Option<Value>,
+    pub goodwill_recognized: Value,
     pub elimination_count: usize,
+    pub missing_figures: Vec<MissingFigure>,
+}
+
+const CASH_FLOW: [&str; 4] = [
+    "operating_activities",
+    "investing_activities",
+    "financing_activities",
+    "effect_of_exchange_rate",
+];
+
+/// Adds figures up over the companies and remembers which ones were not there.
+struct Totals<'a> {
+    request: &'a ConsolidationRequest,
+    missing: Vec<MissingFigure>,
+}
+
+impl Totals<'_> {
+    fn note(&mut self, company: &str, figure: &str) {
+        let missing = MissingFigure {
+            company: company.to_string(),
+            figure: figure.to_string(),
+        };
+        if !self.missing.contains(&missing) {
+            self.missing.push(missing);
+        }
+    }
+
+    fn parent(&mut self, figure: &str) -> Option<Money> {
+        let request = self.request;
+        let found = request.parent.figures.get(figure).cloned();
+        if found.is_none() {
+            self.note(&request.parent_company_id, figure);
+        }
+        found
+    }
+
+    /// One figure for each subsidiary, in the order they were sent.
+    fn each(
+        &mut self,
+        figure: &str,
+        read: impl Fn(&SubsidiaryFinancials) -> Option<Money>,
+    ) -> Vec<Option<Money>> {
+        let request = self.request;
+        let mut found = Vec::with_capacity(request.subsidiaries.len());
+        for subsidiary in &request.subsidiaries {
+            let amount = read(subsidiary);
+            if amount.is_none() {
+                self.note(&subsidiary.subsidiary_id, figure);
+            }
+            found.push(amount);
+        }
+        found
+    }
+
+    /// The parent and every subsidiary in full, or nothing when one of them did not say.
+    fn whole_group(&mut self, figure: &str) -> Option<Money> {
+        let parent = self.parent(figure);
+        let subsidiaries = added(&self.each(figure, |one| one.figures.get(figure).cloned()));
+        Some(parent?.plus(&subsidiaries?))
+    }
+
+    /// Whether any company sent one of these.
+    fn anyone_sent(&self, figures: &[&str]) -> bool {
+        let sent = |held: &Figures| figures.iter().any(|figure| held.contains_key(*figure));
+        sent(&self.request.parent.figures)
+            || self
+                .request
+                .subsidiaries
+                .iter()
+                .any(|one| sent(&one.figures))
+    }
+}
+
+/// The sum, or nothing when a part of it is not known.
+fn added(parts: &[Option<Money>]) -> Option<Money> {
+    let mut sum = Money::zero();
+    for part in parts {
+        sum = sum.plus(part.as_ref()?);
+    }
+    Some(sum)
 }
 
 /// Consolidate.
-///
-/// Subsidiary revenue and profit are included in proportion to ownership, which
-/// is what the service did, so a 60% subsidiary contributes 60% of its revenue
-/// even though full consolidation would take 100% and then attribute the rest to
-/// NCI. Preserved as-is: changing the basis would move every reported group
-/// revenue figure.
 pub fn consolidate(request: &ConsolidationRequest) -> ConsolidationResult {
-    let mut subsidiary_revenues: IndexMap<String, f64> = IndexMap::new();
-    let mut subsidiary_profits: IndexMap<String, f64> = IndexMap::new();
-    let mut total_sub_revenue = 0.0;
-    let mut total_sub_profit = 0.0;
-    let mut total_sub_assets = 0.0;
-    let mut total_sub_liabilities = 0.0;
-    let mut total_sub_equity = 0.0;
-    let mut goodwill_recognized = 0.0;
+    let mut totals = Totals {
+        request,
+        missing: Vec::new(),
+    };
+    let weighted = |figure: &'static str| {
+        move |one: &SubsidiaryFinancials| {
+            let amount = one.figures.get(figure)?;
+            Some(share_of(amount, &one.ownership_percentage))
+        }
+    };
+    let by_id = |amounts: &[Option<Money>]| -> IndexMap<String, Value> {
+        let ids = request.subsidiaries.iter().map(|one| &one.subsidiary_id);
+        ids.zip(amounts)
+            .map(|(id, amount)| (id.clone(), shown_or_null(amount.as_ref())))
+            .collect()
+    };
 
-    for subsidiary in &request.subsidiaries {
-        let ownership = subsidiary.ownership_percentage / 100.0;
-        let revenue = subsidiary.revenue * ownership;
-        let profit = subsidiary.profit * ownership;
-        subsidiary_revenues.insert(subsidiary.subsidiary_id.clone(), money(revenue));
-        subsidiary_profits.insert(subsidiary.subsidiary_id.clone(), money(profit));
-        total_sub_revenue += revenue;
-        total_sub_profit += profit;
-        total_sub_assets += subsidiary.assets;
-        total_sub_liabilities += subsidiary.liabilities;
-        total_sub_equity += subsidiary.equity;
-        goodwill_recognized += subsidiary.goodwill;
-    }
-
-    let intercompany_sales: f64 = request
+    let sales: Vec<&Money> = request
         .intercompany_transactions
         .iter()
-        .filter(|t| t.is("sale"))
-        .map(|t| t.amount)
-        .sum();
+        .filter(|one| one.transaction_type == "sale")
+        .map(|one| &one.amount)
+        .collect();
+    let intercompany_sales = Money::sum(sales);
+    let goodwill = Money::sum(request.subsidiaries.iter().map(|one| &one.goodwill));
 
-    let nci_pct_avg = if request.subsidiaries.is_empty() {
-        0.0
-    } else {
-        request
-            .subsidiaries
-            .iter()
-            .map(|s| s.non_controlling_interests_percentage)
-            .sum::<f64>()
-            / request.subsidiaries.len() as f64
+    // the average percentage of the outside owners is one division, made last so that nothing is lost to it
+    let percentages = request
+        .subsidiaries
+        .iter()
+        .map(|one| &one.non_controlling_interests_percentage);
+    let percentages = Money::sum(percentages);
+    let companies = Money::from_i64(request.subsidiaries.len().max(1) as i64);
+    let outside_share = |amount: &Money| share_of(amount, &percentages).over(&companies);
+
+    let parent_revenue = totals.parent("revenue");
+    let revenues = totals.each("revenue", weighted("revenue"));
+    let revenue = parent_revenue
+        .as_ref()
+        .zip(added(&revenues))
+        .map(|(parent, others)| parent.plus(&others).minus(&intercompany_sales));
+
+    let parent_profit = totals.parent("profit");
+    let profits = totals.each("profit", weighted("profit"));
+    let nci_profit = added(&profits).map(|others| outside_share(&others));
+    let attributable = parent_profit
+        .as_ref()
+        .zip(added(&profits))
+        .zip(nci_profit.as_ref())
+        .map(|((parent, others), nci)| parent.plus(&others).minus(nci));
+
+    let assets = totals.whole_group("assets");
+    let liabilities = totals.whole_group("liabilities");
+    let equity = assets
+        .as_ref()
+        .zip(liabilities.as_ref())
+        .map(|(assets, liabilities)| assets.minus(liabilities));
+    let nci_equity = added(&totals.each("equity", SubsidiaryFinancials::equity))
+        .map(|others| outside_share(&others));
+    let parent_equity = equity
+        .as_ref()
+        .zip(nci_equity.as_ref())
+        .map(|(whole, nci)| whole.minus(nci));
+
+    let mut sheet = Map::new();
+    let mut line = |name: &str, amount: Option<&Money>| {
+        sheet.insert(name.to_string(), shown_or_null(amount));
     };
-    let nci_profit_share = total_sub_profit * (nci_pct_avg / 100.0);
-    let nci_equity_share = total_sub_equity * (nci_pct_avg / 100.0);
+    line("total_assets", assets.as_ref());
+    line("total_liabilities", liabilities.as_ref());
+    line("equity_attributable_to_parent", parent_equity.as_ref());
+    line("non_controlling_interests", nci_equity.as_ref());
+    line("total_equity", equity.as_ref());
+    for pair in [
+        ["non_current_assets", "current_assets"],
+        ["non_current_liabilities", "current_liabilities"],
+    ] {
+        if totals.anyone_sent(&pair) {
+            for figure in pair {
+                line(figure, totals.whole_group(figure).as_ref());
+            }
+        }
+    }
 
-    let consolidated_revenue = request.parent.revenue + total_sub_revenue - intercompany_sales;
-    let consolidated_profit = request.parent.profit + total_sub_profit - nci_profit_share;
-
-    let total_assets = request.parent.assets + total_sub_assets;
-    let total_liabilities = request.parent.liabilities + total_sub_liabilities;
-    let total_equity = total_assets - total_liabilities;
-    let parent_equity = total_equity - nci_equity_share;
+    let consolidated_cash_flow = totals.anyone_sent(&CASH_FLOW).then(|| {
+        let amounts = CASH_FLOW.map(|figure| totals.whole_group(figure));
+        let mut flow: Map<String, Value> = CASH_FLOW
+            .iter()
+            .zip(&amounts)
+            .map(|(figure, amount)| (figure.to_string(), shown_or_null(amount.as_ref())))
+            .collect();
+        let net = shown_or_null(added(&amounts).as_ref());
+        flow.insert("net_increase_in_cash".to_string(), net);
+        Value::Object(flow)
+    });
 
     ConsolidationResult {
         parent_company_id: request.parent_company_id.clone(),
         period: request.period.clone(),
         consolidated_revenue: json!({
-            "parent_revenue": money(request.parent.revenue),
-            "subsidiary_revenues": subsidiary_revenues,
-            "intercompany_sales_elimination": money(intercompany_sales),
-            "consolidated_revenue": money(consolidated_revenue),
+            "parent_revenue": shown_or_null(parent_revenue.as_ref()),
+            "subsidiary_revenues": by_id(&revenues),
+            "intercompany_sales_elimination": shown(&intercompany_sales),
+            "consolidated_revenue": shown_or_null(revenue.as_ref()),
         }),
         consolidated_profit: json!({
-            "parent_profit": money(request.parent.profit),
-            "subsidiary_profits": subsidiary_profits,
-            "nci_share": money(nci_profit_share),
-            "attributable_to_parent": money(consolidated_profit),
+            "parent_profit": shown_or_null(parent_profit.as_ref()),
+            "subsidiary_profits": by_id(&profits),
+            "nci_share": shown_or_null(nci_profit.as_ref()),
+            "attributable_to_parent": shown_or_null(attributable.as_ref()),
         }),
-        consolidated_balance_sheet: json!({
-            "total_assets": money(total_assets),
-            "total_liabilities": money(total_liabilities),
-            "equity_attributable_to_parent": money(parent_equity),
-            "non_controlling_interests": money(nci_equity_share),
-            "total_equity": money(total_equity),
-        }),
-        goodwill_recognized: money(goodwill_recognized),
+        consolidated_balance_sheet: Value::Object(sheet),
+        consolidated_cash_flow,
+        goodwill_recognized: shown(&goodwill),
         elimination_count: request.intercompany_transactions.len(),
+        missing_figures: totals.missing,
     }
 }
 
-// ---- the /consolidate payload -------------------------------------------
-//
-// The endpoint took the parent's figures at the top level and each subsidiary's
-// in a list, and filled in three things the client never had to send: a
-// subsidiary's non-controlling interest is the share nobody else owns, its equity
-// is what is left after liabilities, and an intercompany line without a kind is
-// a sale. Those defaults are the endpoint's, not the library's, so they live here
-// with the wire shape.
+// ---- the payload ---------------------------------------------------------
 
 #[derive(Debug, Clone, Deserialize)]
-pub struct SubsidiaryDto {
-    pub subsidiary_id: String,
+struct SubsidiaryInput {
+    subsidiary_id: String,
     #[serde(default)]
-    pub name: String,
-    pub ownership_percentage: f64,
+    subsidiary_name: String,
     #[serde(default)]
-    pub non_controlling_interests_percentage: Option<f64>,
-    pub revenue: f64,
-    pub profit: f64,
-    pub assets: f64,
-    pub liabilities: f64,
+    name: String,
+    ownership_percentage: Money,
     #[serde(default)]
-    pub equity: Option<f64>,
+    non_controlling_interests_percentage: Option<Money>,
     #[serde(default)]
-    pub goodwill: f64,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct IntercompanyDto {
+    goodwill: Option<Money>,
     #[serde(default)]
-    pub description: String,
-    #[serde(default = "sale")]
-    pub transaction_type: String,
-    pub amount: f64,
-}
-
-fn sale() -> String {
-    "sale".to_string()
+    nci_fair_value: Option<Money>,
+    /// The figures by name. The five main ones may also stand beside it.
+    #[serde(default)]
+    financial_data: BTreeMap<String, Option<Money>>,
+    #[serde(default)]
+    revenue: Option<Money>,
+    #[serde(default)]
+    profit: Option<Money>,
+    #[serde(default)]
+    assets: Option<Money>,
+    #[serde(default)]
+    liabilities: Option<Money>,
+    #[serde(default)]
+    equity: Option<Money>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-pub struct ConsolidationDto {
-    pub parent_company_id: String,
+struct IntercompanyInput {
     #[serde(default)]
-    pub period: String,
-    pub parent_revenue: f64,
-    pub parent_profit: f64,
-    pub parent_assets: f64,
-    pub parent_liabilities: f64,
+    description: String,
     #[serde(default)]
-    pub subsidiaries: Vec<SubsidiaryDto>,
-    #[serde(default)]
-    pub intercompany_transactions: Vec<IntercompanyDto>,
-}
-
-impl ConsolidationDto {
-    /// The request the library works in, with the endpoint's defaults filled in.
-    pub fn request(&self) -> ConsolidationRequest {
-        ConsolidationRequest {
-            parent_company_id: self.parent_company_id.clone(),
-            period: self.period.clone(),
-            parent: ParentFinancials {
-                revenue: self.parent_revenue,
-                profit: self.parent_profit,
-                assets: self.parent_assets,
-                liabilities: self.parent_liabilities,
-            },
-            subsidiaries: self
-                .subsidiaries
-                .iter()
-                .map(|s| SubsidiaryFinancials {
-                    subsidiary_id: s.subsidiary_id.clone(),
-                    name: s.name.clone(),
-                    ownership_percentage: s.ownership_percentage,
-                    non_controlling_interests_percentage: s
-                        .non_controlling_interests_percentage
-                        .unwrap_or(100.0 - s.ownership_percentage),
-                    revenue: s.revenue,
-                    profit: s.profit,
-                    assets: s.assets,
-                    liabilities: s.liabilities,
-                    equity: s.equity.unwrap_or(s.assets - s.liabilities),
-                    goodwill: s.goodwill,
-                })
-                .collect(),
-            intercompany_transactions: self
-                .intercompany_transactions
-                .iter()
-                .map(|t| IntercompanyTransaction {
-                    description: t.description.clone(),
-                    transaction_type: t.transaction_type.clone(),
-                    amount: t.amount,
-                })
-                .collect(),
-        }
-    }
-}
-
-/// `/consolidate` as JSON in, JSON out.
-pub fn consolidate_from_json(payload: &Value) -> Result<Value, String> {
-    let dto: ConsolidationDto =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    serde_json::to_value(consolidate(&dto.request())).map_err(|e| e.to_string())
-}
-
-// ---- the /consolidate endpoint, whole --------------------------------
-//
-// The endpoint returned more than the library measures: it split the balance
-// sheet 60/40 and 40/60, amortised a fixed 50,000 of goodwill, and published a
-// cash flow block of fixed placeholders inherited from the original service. The
-// parent's own figures are placeholders too, taken from the accounting service for
-// the same period in production. All of that is presentation, and it lived in the
-// service's calculator; it lives here now so the endpoint can be answered without
-// the Python service.
-
-/// The parent figures the endpoint has always used while nothing feeds it the
-/// parent's own accounts for the period.
-pub const PARENT_REVENUE: f64 = 10_000_000.0;
-pub const PARENT_PROFIT: f64 = 1_500_000.0;
-pub const PARENT_ASSETS: f64 = 50_000_000.0;
-pub const PARENT_LIABILITIES: f64 = 30_000_000.0;
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct SubsidiaryInput {
-    pub subsidiary_id: String,
-    #[serde(default)]
-    pub subsidiary_name: String,
-    pub ownership_percentage: f64,
-    #[serde(default)]
-    pub goodwill: f64,
-    #[serde(default)]
-    pub non_controlling_interests_percentage: f64,
-    #[serde(default)]
-    pub financial_data: std::collections::HashMap<String, f64>,
+    transaction_type: Option<String>,
+    amount: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-pub struct IntercompanyInput {
+struct StatementInput {
+    parent_company_id: String,
     #[serde(default)]
-    pub transaction_type: String,
-    pub amount: f64,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct StatementDto {
-    pub parent_company_id: String,
+    period: String,
+    /// The parent's own figures by name. The four main ones may also be sent as `parent_revenue` and so on.
     #[serde(default)]
-    pub period: String,
+    parent_financial_data: BTreeMap<String, Option<Money>>,
     #[serde(default)]
-    pub subsidiaries: Vec<SubsidiaryInput>,
+    parent_revenue: Option<Money>,
     #[serde(default)]
-    pub intercompany_transactions: Vec<IntercompanyInput>,
+    parent_profit: Option<Money>,
+    #[serde(default)]
+    parent_assets: Option<Money>,
+    #[serde(default)]
+    parent_liabilities: Option<Money>,
+    #[serde(default)]
+    goodwill_amortization: Option<Money>,
+    #[serde(default)]
+    subsidiaries: Vec<SubsidiaryInput>,
+    #[serde(default)]
+    intercompany_transactions: Vec<IntercompanyInput>,
     #[serde(default = "yes")]
-    pub minority_interest: bool,
+    minority_interest: bool,
 }
 
 fn yes() -> bool {
     true
 }
 
-fn figure(data: &std::collections::HashMap<String, f64>, key: &str, fallback: f64) -> f64 {
-    data.get(key).copied().unwrap_or(fallback)
+/// The figures that were given. One sent in both places is taken from beside the list.
+fn given<const N: usize>(
+    listed: &BTreeMap<String, Option<Money>>,
+    beside: [(&str, &Option<Money>); N],
+) -> Figures {
+    let listed = listed.iter().map(|(name, amount)| (name.as_str(), amount));
+    listed
+        .chain(beside)
+        .filter_map(|(name, amount)| Some((name.to_string(), amount.clone()?)))
+        .collect()
 }
 
-/// `/consolidate` exactly as the service answered it.
+impl StatementInput {
+    fn read(payload: &Value) -> Result<StatementInput, String> {
+        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))
+    }
+
+    /// The request the library works in. A transaction without a type gets `kind`.
+    fn request(&self, kind: &str) -> Result<ConsolidationRequest, String> {
+        let mut subsidiaries = Vec::with_capacity(self.subsidiaries.len());
+        for one in &self.subsidiaries {
+            let owned = &one.ownership_percentage;
+            // what the group does not own belongs to others, unless the caller says otherwise
+            let outside = match &one.non_controlling_interests_percentage {
+                Some(stated) => stated.clone(),
+                None => Money::from_i64(100).minus(owned),
+            };
+            check_percentage("ownership_percentage", owned)?;
+            check_percentage("non_controlling_interests_percentage", &outside)?;
+            let name = if one.subsidiary_name.is_empty() {
+                &one.name
+            } else {
+                &one.subsidiary_name
+            };
+            subsidiaries.push(SubsidiaryFinancials {
+                subsidiary_id: one.subsidiary_id.clone(),
+                name: name.clone(),
+                ownership_percentage: owned.clone(),
+                non_controlling_interests_percentage: outside,
+                goodwill: one.goodwill.clone().unwrap_or_default(),
+                nci_fair_value: one.nci_fair_value.clone(),
+                figures: given(
+                    &one.financial_data,
+                    [
+                        ("revenue", &one.revenue),
+                        ("profit", &one.profit),
+                        ("assets", &one.assets),
+                        ("liabilities", &one.liabilities),
+                        ("equity", &one.equity),
+                    ],
+                ),
+            });
+        }
+        let parent = ParentFinancials {
+            figures: given(
+                &self.parent_financial_data,
+                [
+                    ("revenue", &self.parent_revenue),
+                    ("profit", &self.parent_profit),
+                    ("assets", &self.parent_assets),
+                    ("liabilities", &self.parent_liabilities),
+                ],
+            ),
+        };
+        let transactions =
+            self.intercompany_transactions
+                .iter()
+                .map(|one| IntercompanyTransaction {
+                    description: one.description.clone(),
+                    transaction_type: one.transaction_type.clone().unwrap_or(kind.to_string()),
+                    amount: one.amount.clone(),
+                });
+        Ok(
+            ConsolidationRequest::new(&self.parent_company_id, &self.period, parent)
+                .with_subsidiaries(subsidiaries)
+                .with_intercompany(transactions.collect()),
+        )
+    }
+}
+
+/// The consolidated figures alone. A transaction without a type is a sale.
+pub fn consolidate_from_json(payload: &Value) -> Result<Value, String> {
+    let request = StatementInput::read(payload)?.request("sale")?;
+    serde_json::to_value(consolidate(&request)).map_err(|e| e.to_string())
+}
+
+/// `/calc/consolidation`: the same figures, with the outside owners' part under its older names. A transaction without a
+/// type is counted and not taken off the revenue.
 pub fn consolidate_statement_from_json(payload: &Value) -> Result<Value, String> {
-    let dto: StatementDto =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
+    let input = StatementInput::read(payload)?;
+    let request = input.request("")?;
+    let mut body = serde_json::to_value(consolidate(&request)).map_err(|e| e.to_string())?;
 
-    let request = ConsolidationRequest {
-        parent_company_id: dto.parent_company_id.clone(),
-        period: dto.period.clone(),
-        parent: ParentFinancials {
-            revenue: PARENT_REVENUE,
-            profit: PARENT_PROFIT,
-            assets: PARENT_ASSETS,
-            liabilities: PARENT_LIABILITIES,
-        },
-        subsidiaries: dto
-            .subsidiaries
-            .iter()
-            .map(|s| SubsidiaryFinancials {
-                subsidiary_id: s.subsidiary_id.clone(),
-                name: s.subsidiary_name.clone(),
-                ownership_percentage: s.ownership_percentage,
-                non_controlling_interests_percentage: s.non_controlling_interests_percentage,
-                revenue: figure(&s.financial_data, "revenue", 2_000_000.0),
-                profit: figure(&s.financial_data, "profit", 300_000.0),
-                assets: figure(&s.financial_data, "assets", 5_000_000.0),
-                liabilities: figure(&s.financial_data, "liabilities", 2_500_000.0),
-                equity: s.financial_data.get("equity").copied().unwrap_or_else(|| {
-                    figure(&s.financial_data, "assets", 5_000_000.0)
-                        - figure(&s.financial_data, "liabilities", 2_500_000.0)
-                }),
-                goodwill: s.goodwill,
-            })
-            .collect(),
-        intercompany_transactions: dto
-            .intercompany_transactions
-            .iter()
-            .map(|t| IntercompanyTransaction {
-                description: String::new(),
-                transaction_type: t.transaction_type.clone(),
-                amount: t.amount,
-            })
-            .collect(),
-    };
-
-    let core = consolidate(&request);
-    let mut body = serde_json::to_value(&core).map_err(|e| e.to_string())?;
-
-    let mut total_sub_equity = Money::zero();
-    let mut nci_pct_total = 0.0;
-    for sub in &request.subsidiaries {
-        total_sub_equity = total_sub_equity.plus(&decimal(sub.equity));
-        nci_pct_total += sub.non_controlling_interests_percentage;
+    // reported beside the profit and not taken off it
+    if let Some(charge) = &input.goodwill_amortization {
+        body["consolidated_profit"]["goodwill_amortization"] = shown(charge);
     }
-    let nci_pct = if request.subsidiaries.is_empty() {
-        0.0
+    body["minority_interest"] = if input.minority_interest {
+        body["consolidated_balance_sheet"]["non_controlling_interests"].clone()
     } else {
-        nci_pct_total / request.subsidiaries.len() as f64
+        shown(&Money::zero())
     };
-    let nci_equity_share = total_sub_equity.times(&percent(nci_pct));
-    let minority = if dto.minority_interest {
-        total_sub_equity
-            .plus(&Money::from_i64(PARENT_ASSETS as i64))
-            .minus(&Money::from_i64(PARENT_LIABILITIES as i64))
-            .times(&decimal(0.1))
-    } else {
-        Money::zero()
+    // the value of the outside owners' part, only when every company that has them was valued
+    let has_others = |one: &&SubsidiaryFinancials| {
+        !one.non_controlling_interests_percentage.is_zero() || one.nci_fair_value.is_some()
     };
-
-    if let Some(profit) = body.get_mut("consolidated_profit") {
-        profit["goodwill_amortization"] = serde_json::json!(50_000.0);
+    let values: Vec<Option<Money>> = request
+        .subsidiaries
+        .iter()
+        .filter(has_others)
+        .map(|one| one.nci_fair_value.clone())
+        .collect();
+    if let (Some(value), false) = (added(&values), values.is_empty()) {
+        body["nci_at_fair_value"] = shown(&value);
     }
-    if let Some(sheet) = body.get_mut("consolidated_balance_sheet") {
-        let assets = decimal(amount(&sheet["total_assets"]));
-        let liabilities = decimal(amount(&sheet["total_liabilities"]));
-        sheet["non_current_assets"] =
-            serde_json::json!(assets.times(&percent(60.0)).round(2).to_f64_lossy());
-        sheet["current_assets"] =
-            serde_json::json!(assets.times(&percent(40.0)).round(2).to_f64_lossy());
-        sheet["non_current_liabilities"] =
-            serde_json::json!(liabilities.times(&percent(40.0)).round(2).to_f64_lossy());
-        sheet["current_liabilities"] =
-            serde_json::json!(liabilities.times(&percent(60.0)).round(2).to_f64_lossy());
-    }
-    body["consolidated_cash_flow"] = serde_json::json!({
-        "operating_activities": 2_000_000.0,
-        "investing_activities": -800_000.0,
-        "financing_activities": -500_000.0,
-        "effect_of_exchange_rate": 10_000.0,
-        "net_increase_in_cash": 710_000.0,
-    });
-    body["nci_at_fair_value"] = serde_json::json!(nci_equity_share
-        .times(&decimal(1.2))
-        .round(2)
-        .to_f64_lossy());
-    body["minority_interest"] = serde_json::json!(minority.round(2).to_f64_lossy());
     Ok(body)
-}
-
-/// A percentage as a decimal multiplier.
-fn percent(value: f64) -> Money {
-    Money::parse(&(value / 100.0).to_string()).unwrap_or_else(|_| Money::zero())
-}
-
-/// A number read back out of a JSON body.
-fn amount(value: &Value) -> f64 {
-    match value {
-        Value::Number(n) => n.as_f64().unwrap_or(0.0),
-        Value::String(text) => text.parse().unwrap_or(0.0),
-        _ => 0.0,
-    }
-}
-
-/// An amount as the decimal the library works in.
-fn decimal(value: f64) -> Money {
-    Money::parse(&value.to_string()).unwrap_or_else(|_| Money::zero())
 }

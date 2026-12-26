@@ -4,17 +4,19 @@ use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use vimbai_common::numbers::money;
+use vimbai_common::Money;
+
+use crate::consolidation::{share_of, shown, two_places};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RemainingPartner {
     pub partner_id: String,
     pub name: String,
-    pub share_pct: f64,
+    pub share_pct: Money,
 }
 
 impl RemainingPartner {
-    pub fn new(partner_id: &str, name: &str, share_pct: f64) -> RemainingPartner {
+    pub fn new(partner_id: &str, name: &str, share_pct: Money) -> RemainingPartner {
         RemainingPartner {
             partner_id: partner_id.to_string(),
             name: name.to_string(),
@@ -28,11 +30,11 @@ pub struct BuyoutRequest {
     pub company_id: String,
     pub outgoing_partner_id: String,
     pub outgoing_partner_name: String,
-    pub capital_balance: f64,
-    pub share_of_goodwill: f64,
-    pub share_of_reserves: f64,
-    pub loan_to_partner: f64,
-    pub agreed_payment: f64,
+    pub capital_balance: Money,
+    pub share_of_goodwill: Money,
+    pub share_of_reserves: Money,
+    pub loan_to_partner: Money,
+    pub agreed_payment: Money,
     pub remaining_partners: Vec<RemainingPartner>,
 }
 
@@ -41,23 +43,23 @@ impl BuyoutRequest {
         company_id: &str,
         partner_id: &str,
         partner_name: &str,
-        capital_balance: f64,
-        agreed_payment: f64,
+        capital_balance: Money,
+        agreed_payment: Money,
     ) -> BuyoutRequest {
         BuyoutRequest {
             company_id: company_id.to_string(),
             outgoing_partner_id: partner_id.to_string(),
             outgoing_partner_name: partner_name.to_string(),
             capital_balance,
-            share_of_goodwill: 0.0,
-            share_of_reserves: 0.0,
-            loan_to_partner: 0.0,
+            share_of_goodwill: Money::zero(),
+            share_of_reserves: Money::zero(),
+            loan_to_partner: Money::zero(),
             agreed_payment,
             remaining_partners: Vec::new(),
         }
     }
 
-    pub fn owing(mut self, goodwill: f64, reserves: f64, loan: f64) -> BuyoutRequest {
+    pub fn owing(mut self, goodwill: Money, reserves: Money, loan: Money) -> BuyoutRequest {
         self.share_of_goodwill = goodwill;
         self.share_of_reserves = reserves;
         self.loan_to_partner = loan;
@@ -74,14 +76,22 @@ impl BuyoutRequest {
 pub struct BuyoutResult {
     pub company_id: String,
     pub outgoing_partner: String,
-    pub capital_due: f64,
-    pub goodwill_due: f64,
-    pub reserves_due: f64,
-    pub loan_due: f64,
-    pub total_payable: f64,
-    pub agreed_payment: f64,
-    pub difference: f64,
-    pub gain_or_loss_on_retirement: f64,
+    #[serde(serialize_with = "two_places")]
+    pub capital_due: Money,
+    #[serde(serialize_with = "two_places")]
+    pub goodwill_due: Money,
+    #[serde(serialize_with = "two_places")]
+    pub reserves_due: Money,
+    #[serde(serialize_with = "two_places")]
+    pub loan_due: Money,
+    #[serde(serialize_with = "two_places")]
+    pub total_payable: Money,
+    #[serde(serialize_with = "two_places")]
+    pub agreed_payment: Money,
+    #[serde(serialize_with = "two_places")]
+    pub difference: Money,
+    #[serde(serialize_with = "two_places")]
+    pub gain_or_loss_on_retirement: Money,
     pub remaining_partner_adjustments: Vec<Value>,
 }
 
@@ -93,27 +103,34 @@ pub struct BuyoutResult {
 /// posted journals already reference them; read `difference` as the amount the
 /// remaining partners absorb.
 pub fn settle(request: &BuyoutRequest) -> BuyoutResult {
-    let total_payable = request.capital_balance
-        + request.share_of_goodwill
-        + request.share_of_reserves
-        + request.loan_to_partner;
-    let difference = total_payable - request.agreed_payment;
-    let gain_or_loss = request.agreed_payment - total_payable;
+    let total_payable = Money::sum([
+        &request.capital_balance,
+        &request.share_of_goodwill,
+        &request.share_of_reserves,
+        &request.loan_to_partner,
+    ]);
+    let difference = total_payable.minus(&request.agreed_payment);
 
-    let total_share: f64 = request.remaining_partners.iter().map(|p| p.share_pct).sum();
+    // shared out so that the parts add up to the difference, to the cent; nobody has a part when nobody has a share
+    let weights: Vec<Money> = request
+        .remaining_partners
+        .iter()
+        .map(|partner| partner.share_pct.clone())
+        .collect();
+    let parts = if Money::sum(&weights).is_zero() {
+        vec![Money::zero(); weights.len()]
+    } else {
+        difference.allocate(&weights, 2)
+    };
     let adjustments = request
         .remaining_partners
         .iter()
-        .map(|partner| {
-            let share = if total_share != 0.0 {
-                partner.share_pct / total_share
-            } else {
-                0.0
-            };
+        .zip(&parts)
+        .map(|(partner, part)| {
             json!({
                 "partner_id": partner.partner_id,
                 "name": partner.name,
-                "capital_adjustment": money(difference * share),
+                "capital_adjustment": shown(part),
                 "share_pct": partner.share_pct,
             })
         })
@@ -122,14 +139,14 @@ pub fn settle(request: &BuyoutRequest) -> BuyoutResult {
     BuyoutResult {
         company_id: request.company_id.clone(),
         outgoing_partner: request.outgoing_partner_name.clone(),
-        capital_due: money(request.capital_balance),
-        goodwill_due: money(request.share_of_goodwill),
-        reserves_due: money(request.share_of_reserves),
-        loan_due: money(request.loan_to_partner),
-        total_payable: money(total_payable),
-        agreed_payment: money(request.agreed_payment),
-        difference: money(difference),
-        gain_or_loss_on_retirement: money(gain_or_loss),
+        capital_due: request.capital_balance.clone(),
+        goodwill_due: request.share_of_goodwill.clone(),
+        reserves_due: request.share_of_reserves.clone(),
+        loan_due: request.loan_to_partner.clone(),
+        total_payable,
+        agreed_payment: request.agreed_payment.clone(),
+        gain_or_loss_on_retirement: difference.negate(),
+        difference,
         remaining_partner_adjustments: adjustments,
     }
 }
@@ -138,21 +155,21 @@ pub fn settle(request: &BuyoutRequest) -> BuyoutResult {
 pub struct GoodwillRequest {
     pub company_id: String,
     pub partners: Vec<RemainingPartner>,
-    pub capitals: Vec<f64>,
-    pub avg_profit: f64,
+    pub capitals: Vec<Money>,
+    pub avg_profit: Money,
     pub years: i32,
-    pub rate: f64,
+    pub rate: Money,
 }
 
 impl GoodwillRequest {
-    pub fn new(company_id: &str, avg_profit: f64) -> GoodwillRequest {
+    pub fn new(company_id: &str, avg_profit: Money) -> GoodwillRequest {
         GoodwillRequest {
             company_id: company_id.to_string(),
             partners: Vec::new(),
             capitals: Vec::new(),
             avg_profit,
             years: 3,
-            rate: 0.15,
+            rate: Money::from_i64(15).over(&Money::from_i64(100)),
         }
     }
 
@@ -160,8 +177,8 @@ impl GoodwillRequest {
         mut self,
         partner_id: &str,
         name: &str,
-        share_pct: f64,
-        capital: f64,
+        share_pct: Money,
+        capital: Money,
     ) -> GoodwillRequest {
         self.partners
             .push(RemainingPartner::new(partner_id, name, share_pct));
@@ -174,7 +191,7 @@ impl GoodwillRequest {
         self
     }
 
-    pub fn at_rate(mut self, rate: f64) -> GoodwillRequest {
+    pub fn at_rate(mut self, rate: Money) -> GoodwillRequest {
         self.rate = rate;
         self
     }
@@ -183,34 +200,34 @@ impl GoodwillRequest {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct GoodwillResult {
     pub company_id: String,
-    pub total_goodwill: f64,
-    pub super_profit: f64,
-    pub normal_return_rate: f64,
-    pub partner_goodwill_shares: IndexMap<String, f64>,
+    #[serde(serialize_with = "two_places")]
+    pub total_goodwill: Money,
+    #[serde(serialize_with = "two_places")]
+    pub super_profit: Money,
+    pub normal_return_rate: Money,
+    pub partner_goodwill_shares: IndexMap<String, Value>,
 }
 
 /// Super-profit goodwill: profit above a normal return on capital, capitalised.
 pub fn goodwill(request: &GoodwillRequest) -> GoodwillResult {
-    let total_capital: f64 = request.capitals.iter().sum();
-    let super_profit = request.avg_profit - (total_capital * request.rate);
-    let total = super_profit * request.years as f64;
+    let normal_profit = Money::sum(&request.capitals).times(&request.rate);
+    let super_profit = request.avg_profit.minus(&normal_profit);
+    let total = super_profit.times(&Money::from_i64(i64::from(request.years)));
 
-    let shares: IndexMap<String, f64> = request
+    let shares: IndexMap<String, Value> = request
         .partners
         .iter()
         .map(|partner| {
-            (
-                partner.partner_id.clone(),
-                money(total * (partner.share_pct / 100.0)),
-            )
+            let share = share_of(&total, &partner.share_pct);
+            (partner.partner_id.clone(), shown(&share))
         })
         .collect();
 
     GoodwillResult {
         company_id: request.company_id.clone(),
-        total_goodwill: money(total),
-        super_profit: money(super_profit),
-        normal_return_rate: request.rate,
+        total_goodwill: total,
+        super_profit,
+        normal_return_rate: request.rate.clone(),
         partner_goodwill_shares: shares,
     }
 }
