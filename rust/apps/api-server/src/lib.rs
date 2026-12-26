@@ -47,7 +47,7 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     let mut map: BTreeMap<&'static str, Calculator> = BTreeMap::new();
     map.insert(
         "internal-control-evaluation",
-        (|payload| Ok(advisory::evaluate_controls(payload))) as Calculator,
+        advisory::audit::controls_from_json as Calculator,
     );
     map.insert("target-costing", cost_accounting::target_cost::evaluate);
     map.insert("divestiture", group_accounting::divestiture::evaluate);
@@ -473,8 +473,59 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "substantive-testing",
         advisory::substantive_testing::evaluate,
     );
-    map.insert("household-finance-analyze", |payload| {
-        Ok(advisory::analyze_household(payload))
+    map.insert(
+        "household-finance-analyze",
+        advisory::studies::household_from_json,
+    );
+    map.insert(
+        "fund-management-analyze",
+        advisory::portfolios::fund_from_json,
+    );
+    map.insert(
+        "investment-portfolio-analyze",
+        advisory::portfolios::portfolio_from_json,
+    );
+    map.insert(
+        "interest-rate-risk-analyze",
+        advisory::portfolios::rates_from_json,
+    );
+    map.insert(
+        "cash-pooling-analyze",
+        advisory::treasury::pooling_from_json,
+    );
+    map.insert(
+        "director-emoluments-analyze",
+        advisory::treasury::emoluments_from_json,
+    );
+    map.insert(
+        "construction-contracts-analyze",
+        advisory::contracts::from_json,
+    );
+    map.insert(
+        "analytical-procedures-analyze",
+        advisory::audit::procedures_from_json,
+    );
+    map.insert(
+        "profitability-index-analyze",
+        advisory::studies::projects_from_json,
+    );
+    map.insert(
+        "share-options-analyze",
+        advisory::studies::share_options_from_json,
+    );
+    map.insert(
+        "related-party-analyze",
+        advisory::studies::related_parties_from_json,
+    );
+    map.insert(
+        "events-after-reporting-analyze",
+        advisory::studies::later_events_from_json,
+    );
+    map.insert("debt-covenants-analyze", |payload| {
+        advisory::treasury::covenants_from_json(&dated(payload, "analysis_date"))
+    });
+    map.insert("transfer-pricing-analyze", |payload| {
+        advisory::audit::transfer_pricing_from_json(&dated(payload, "analysis_date"))
     });
     map.insert(
         "payment-optimization",
@@ -1230,14 +1281,19 @@ fn via_seam_today(
 
 /// The going concern check, dated today unless the caller says otherwise.
 fn going_concern(payload: &Value) -> Result<Value, String> {
+    assurance::going_concern_from_json(&dated(payload, "assessment_date"))
+}
+
+/// The same question, with today in that field when the caller sent no date.
+fn dated(payload: &Value, field: &str) -> Value {
     let mut asked = payload.clone();
     if let Some(fields) = asked.as_object_mut() {
-        let date = fields.entry("assessment_date").or_insert(Value::Null);
+        let date = fields.entry(field).or_insert(Value::Null);
         if date.is_null() {
             *date = Value::String(today());
         }
     }
-    assurance::going_concern_from_json(&asked)
+    asked
 }
 
 /// Today as an ISO date, for the seams that date their own defaults.
@@ -2486,6 +2542,17 @@ mod currency_adapters {
         let dated = json!({"company_id": "c-1", "assessment_date": "2026-06-30"});
         let out = calculate("going-concern-assess", dated);
         assert_eq!(out["assessment_date"], json!("2026-06-30"));
+    }
+
+    #[test]
+    fn the_checks_of_the_advisers_have_an_address_and_a_date() {
+        let out = calculate("transfer-pricing-analyze", json!({"transactions": []}));
+        assert_eq!(out["analysis_date"], json!(today()));
+        let fund = json!({"holdings": [{"shares": 1, "price": 5}]});
+        let out = calculate("fund-management-analyze", fund);
+        assert!(out["performance_metrics"]["fund_return"].is_null());
+        let out = calculate("director-emoluments-analyze", json!({"directors": []}));
+        assert_eq!(out["disclosure_compliant"], json!(false));
     }
 
     #[test]

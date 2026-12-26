@@ -1,5 +1,20 @@
 # Substantive testing misstatement projection
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What a sample says about a whole account. Address `substantive-testing`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The misstatement grows by the number of items over the number tested | `the_projection_uses_the_count_ratio` |
+| From a tenth of the threshold the account is qualified | `a_projection_past_a_tenth_of_the_threshold_qualifies_the_account` |
+| Large amounts are exact | `large_balances_accumulate_exactly` |
+| Without a sample, or without a population, there is no conclusion | `nothing_tested_is_no_conclusion` |
+
+Open, for the owner: a tenth of the threshold is strict; the usual limit is the threshold itself.
+
 Pinned source: [rust/crates/calculations/advisory/src/substantive_testing.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/advisory/src/substantive_testing.rs). Git blob `c25c34127e4550a9077d933a87e03837e16689cf`.
 
 **Observed at the pin.** evaluate returns JSON Result and accumulates decimal misstatements, projects by population/sample, with legacy qualified outcome threshold at tenth of configured amount.

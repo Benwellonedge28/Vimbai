@@ -96,6 +96,14 @@ Settled from the designs' own text:
 - **Changed for outside callers:** these addresses need more figures now, and answer null or refuse without them. `treasury-analytics`:
   `investment_income`. `interest-rate-hedging-analyze`: `ebitda`. `cross-currency-swap-value`: the rate of each pair. `payment-optimization` can take
   `cost_of_money`. Twelve calculators that had no address have one, such as `cash-optimization`; each page names it.
+- **Fixed:** the advisers (`calculations/advisory`). Every fund earned 8%, the disclosure of directors' pay was compared with itself, and an unreadable amount
+  of a household counted as zero. The app sends how often an income comes, and it was not looked at: the income of a year counted in each month. A company
+  with a loss met the conditions of its loan, a control nobody tested was effective, and a contract without an estimate was taken as finished. Each page has
+  its own list. Corrected on 2026-12-26, tested.
+- **Changed for outside callers:** `advisory` answers amounts as text. `fund_return`, `tracking_error`, the `duration` of each item and `employee_count` are
+  needed for the figures that use them, and `sample_size` for a test of an account. Thirteen calculators that had no address have one.
+- **Open, for the owner:** in `advisory`, all dealings with a subsidiary count as revenue, a loan as well; an account is qualified from a tenth of the
+  threshold; and a dealing matters from 1,000,000, whatever the size of the company.
 - **Open, for the owner:** fixed figures in `treasury_fx`: a hedge costs 10% of the swing, or 15% for goods; new debt costs 5% plus the slope; money costs 20%
   unless sent; the funding ratio of a bank takes 95% of its debts and half of its assets.
 - **Fixed:** four rules in market risk. Operational capital is no longer multiplied by 12.5; that figure is answered as risk-weighted assets. Value at
@@ -108,7 +116,7 @@ Settled from the designs' own text:
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
-  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk` and `treasury_fx`; these answer amounts as text. The
+  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx` and `advisory`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.

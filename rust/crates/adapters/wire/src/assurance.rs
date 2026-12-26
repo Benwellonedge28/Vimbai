@@ -7,7 +7,7 @@
 
 use serde::Deserialize;
 
-use vimbai_advisory::evaluate_controls;
+use vimbai_advisory::audit::controls_from_json;
 use vimbai_common::Money;
 use vimbai_group_accounting::buyout::{self, BuyoutRequest, RemainingPartner};
 use vimbai_group_accounting::combination::{self, AcquisitionRequest, IdentifiableAsset};
@@ -1232,7 +1232,7 @@ mod risk_tests {
 /// deficiency.
 pub fn control_evaluation_json(payload: &str) -> Result<String, String> {
     let request: serde_json::Value = serde_json::from_str(payload).map_err(|e| e.to_string())?;
-    let answer = evaluate_controls(&request);
+    let answer = controls_from_json(&request)?;
     serde_json::to_string(&answer).map_err(|e| e.to_string())
 }
 

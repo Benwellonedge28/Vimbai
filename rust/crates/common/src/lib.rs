@@ -10,6 +10,7 @@ pub mod dates;
 pub mod document_money;
 pub mod encoding;
 pub mod errors;
+pub mod figures;
 pub mod foundation;
 pub mod fx;
 pub mod hash;

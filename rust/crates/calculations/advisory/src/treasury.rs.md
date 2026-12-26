@@ -1,5 +1,22 @@
 # Treasury and covenant estimates
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `cash-pooling-analyze`, `debt-covenants-analyze` and `director-emoluments-analyze`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What lies outside the pool above the limit is swept | `what_lies_outside_the_pool_above_the_limit_is_swept` |
+| Accounts in two currencies are refused | `two_currencies_are_not_added_up` |
+| A condition that is met exactly is met, and warned about | `a_condition_that_is_met_exactly_is_met_and_warned_about` |
+| One broken condition is a high risk | `a_broken_condition_is_a_high_risk` |
+| Debt with no equity or no earnings behind it breaks the condition | `debt_with_nothing_behind_it_breaks_the_condition` |
+| `covenant_limits` are those of the agreement; the usual ones stand in for those not sent | `the_limits_are_those_of_the_agreement` |
+| The pay of the directors; `ceo_pay_ratio` compares it with an average employee | `the_pay_of_the_directors_is_added_up` |
+| What was not disclosed is named. The check compared the list with itself before | `what_was_not_disclosed_is_named` |
+
 Pinned source: [rust/crates/calculations/advisory/src/treasury.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/advisory/src/treasury.rs). Git blob `4327f792573bbe241e407941d6f99882761a58d9`.
 
 **Observed at the pin.** Cash pooling models only nonpooled excess over threshold; five fixed covenant checks and emolument calculation with itself as disclosure comparator.

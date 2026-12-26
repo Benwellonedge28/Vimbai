@@ -322,7 +322,7 @@ class _HouseholdFinancePageState extends State<HouseholdFinancePage> {
                   child: TextField(
                     controller: _periodCtrl,
                     decoration: const InputDecoration(
-                      labelText: 'Period (e.g. 2026-10)',
+                      labelText: 'Period (e.g. 2026-10 or 2026)',
                       isDense: true,
                     ),
                   ),
@@ -398,7 +398,13 @@ class _HouseholdFinancePageState extends State<HouseholdFinancePage> {
                       _kv('Total income', _result!['total_income']),
                       _kv('Total expenses', _result!['total_expenses']),
                       _kv('Surplus / deficit', _result!['surplus_deficit']),
-                      _kv('Savings rate', '${_result!['savings_rate']}%'),
+                      _kv(
+                        'Savings rate',
+                        // without any income there is no rate
+                        _result!['savings_rate'] == null
+                            ? 'no income'
+                            : '${_result!['savings_rate']}%',
+                      ),
                       _kv('Net worth', _result!['net_worth']),
                       _kv('Budget health', _result!['budget_health']),
                       const Divider(height: 20),

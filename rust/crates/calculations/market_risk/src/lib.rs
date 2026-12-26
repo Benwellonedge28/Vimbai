@@ -18,9 +18,9 @@ pub mod options;
 pub mod regulatory;
 pub mod var;
 
-use serde::de::DeserializeOwned;
 use serde_json::Value;
 use vimbai_common::errors::CommonError;
+use vimbai_common::figures::read;
 use vimbai_common::money::amount_of;
 use vimbai_common::numeric::approximation::Enclosure;
 use vimbai_common::numeric::decimal::Decimal;
@@ -51,10 +51,6 @@ fn figure(from: &Value, key: &str) -> Result<Money, String> {
 /// So many millionths.
 fn millionths(of: i64) -> Money {
     Money::from_i64(of).over(&Money::from_i64(1_000_000))
-}
-
-fn read<T: DeserializeOwned>(payload: &Value) -> Result<T, String> {
-    T::deserialize(payload).map_err(|error| format!("invalid request: {error}"))
 }
 
 /// Enough for one figure with sensible sizes. A power or a time far beyond them runs out of it, and is refused.
