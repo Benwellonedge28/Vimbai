@@ -1,3 +1,11 @@
+# monetary/allocation/proportional.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Works out each recipient's exact share in whole units and a leftover. It is tested through `allocate`, in `reconciliation.rs`.
+
 <!-- Common proportional contract; planned design only, no implementation claimed. -->
 
 # Ownership

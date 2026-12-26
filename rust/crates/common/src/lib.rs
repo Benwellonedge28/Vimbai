@@ -12,6 +12,7 @@ pub mod hash;
 pub mod ids;
 pub mod iso_currencies;
 pub mod ledger;
+pub mod monetary;
 pub mod money;
 pub mod normal;
 pub mod numbers;

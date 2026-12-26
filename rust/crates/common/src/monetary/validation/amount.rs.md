@@ -1,3 +1,14 @@
+# monetary/validation/amount.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Absent, null, unreadable, below nothing and too many places are five different errors, and none becomes nothing | `each_way_of_being_wrong_has_its_own_error` |
+| Text and whole numbers keep every digit. A JSON number with a fraction is refused, because it has been through a float | `text_and_whole_numbers_keep_every_digit` |
+
 <!-- Common amount contract; planned design only, no implementation claimed. -->
 
 # Ownership

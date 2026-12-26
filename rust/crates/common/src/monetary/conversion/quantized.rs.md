@@ -1,3 +1,13 @@
+# monetary/conversion/quantized.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What rounding took is kept with its sign | `what_rounding_took_is_kept_with_its_sign` |
+
 <!-- Common quantized contract; planned design only, no implementation claimed. -->
 
 # Ownership

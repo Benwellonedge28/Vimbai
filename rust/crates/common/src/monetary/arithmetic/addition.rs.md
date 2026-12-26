@@ -1,3 +1,14 @@
+# monetary/arithmetic/addition.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A cent added to a very long amount is not lost | `a_cent_added_to_a_long_amount_is_not_lost` |
+| Two currencies are not added. The sum of no amounts is nothing, in the currency named | `two_currencies_are_not_added` |
+
 <!-- Common addition contract; planned design only, no implementation claimed. -->
 
 # Ownership

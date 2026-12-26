@@ -1,3 +1,20 @@
+# monetary/allocation/reconciliation.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Holds `allocate`, which adds the shares up again before it hands them out.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The shares add up to the amount, and an amount below nothing is shared the same way | `a_hundred_between_three_leaves_no_cent_behind`, `two_hundred_over_twelve_months_comes_back_to_two_hundred` |
+| The order of the list does not decide who gets the cent | `the_order_of_the_list_does_not_decide_who_gets_the_cent` |
+| A weight of nothing receives nothing | `a_weight_of_nothing_receives_nothing` |
+| Part of a cent is reported and given to nobody | `half_a_cent_is_reported_and_not_given_to_anyone` |
+| Over 400 made-up splits, no share is a whole step away from its exact share | `many_splits_add_back_and_no_share_is_a_whole_step_out` |
+| A very long amount is shared to the cent, or refused for its cost | `a_very_long_amount_is_shared_to_the_cent_or_refused_for_cost` |
+
 <!-- Common reconciliation contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -35,6 +35,14 @@ impl Scale {
             .ok_or(ArithmeticError::Overflow)
     }
 
+    /// The scale after moving the point `other` places to the right.
+    pub fn minus(self, other: Scale) -> Result<Self, ArithmeticError> {
+        self.0
+            .checked_sub(other.0)
+            .map(Scale)
+            .ok_or(ArithmeticError::Overflow)
+    }
+
     /// How many places apart two scales are.
     pub fn distance(self, other: Scale) -> u64 {
         u64::from(self.0.abs_diff(other.0))
@@ -52,6 +60,7 @@ mod tests {
         for places in [i64::from(i32::MAX) + 1, i64::MIN] {
             assert_eq!(Scale::try_from_i64(places), Err(ArithmeticError::Overflow));
         }
+        assert_eq!(Scale::new(-2).minus(last), Err(ArithmeticError::Overflow));
         assert_eq!(last.plus(Scale::new(1)), Err(ArithmeticError::Overflow));
         assert_eq!(Scale::new(2).plus(Scale::new(3)), Ok(Scale::new(5)));
         assert_eq!(

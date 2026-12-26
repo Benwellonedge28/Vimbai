@@ -1,3 +1,15 @@
+# monetary/representation/amount.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amount is written with every digit, and comes back as it was written | `an_amount_comes_back_as_it_was_written_however_long` |
+| An exponent, a currency sign or a thousands separator is not accepted | `an_exponent_or_a_currency_sign_is_not_an_amount` |
+| One too long for the budget is refused, never shortened | `an_amount_too_long_for_the_budget_is_refused_and_not_shortened` |
+
 <!-- Common amount contract; planned design only, no implementation claimed. -->
 
 # Ownership

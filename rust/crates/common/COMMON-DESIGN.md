@@ -1889,7 +1889,7 @@ tests are beside the code. Two of its habits are kept for existing users and mus
 
 1. Fix `Money::allocate`. Done.
 2. `errors`, `foundation`, `validation/resource_budget.rs`. Done.
-3. `numeric` except `approximation`. Done. Then `monetary`.
+3. `numeric` except `approximation`, then `monetary`. Done.
 4. `primitives`, `temporal`, `encoding`, `cryptography`, `accumulation`.
 5. `numeric/approximation`, then `compatibility`.
 6. Move users, one existing file at a time.

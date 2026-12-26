@@ -1,3 +1,13 @@
+# monetary/arithmetic/comparison.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The last cent of a long amount decides, and two currencies have no order | `the_last_cent_decides_and_two_currencies_have_no_order` |
+
 <!-- Common comparison contract; planned design only, no implementation claimed. -->
 
 # Ownership

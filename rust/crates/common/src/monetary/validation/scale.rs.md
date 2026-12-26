@@ -1,3 +1,13 @@
+# monetary/validation/scale.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| How many places an amount was written with, and how many its value needs, are two questions | `places_written_and_places_needed_are_two_different_things` |
+
 <!-- Common scale contract; planned design only, no implementation claimed. -->
 
 # Ownership

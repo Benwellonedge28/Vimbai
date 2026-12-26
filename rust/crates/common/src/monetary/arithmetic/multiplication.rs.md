@@ -1,3 +1,15 @@
+# monetary/arithmetic/multiplication.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amount times a plain number keeps every decimal place, within the budget | `a_price_times_a_quantity_keeps_every_place` |
+
+An amount times an amount cannot be written: the second value is a plain number, not an amount.
+
 <!-- Common multiplication contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,16 @@
+# monetary/representation/signed_amount.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An amount is rebuilt from its direction and its size | `an_amount_is_rebuilt_from_its_parts` |
+| A direction that contradicts the size is refused | `a_minus_cannot_be_hidden_or_counted_twice` |
+
+Which direction is a debit depends on the account, and Ledger Core decides it.
+
 <!-- Common signed amount contract; planned design only, no implementation claimed. -->
 
 # Ownership

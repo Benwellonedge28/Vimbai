@@ -1,3 +1,12 @@
+# monetary/allocation/remainder.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Gives the units that do not divide to the largest leftovers, and between equal leftovers by the recipient's name. It is tested through
+`allocate`, in `reconciliation.rs`: `the_order_of_the_list_does_not_decide_who_gets_the_cent`, `a_weight_of_nothing_receives_nothing`.
+
 <!-- Common remainder contract; planned design only, no implementation claimed. -->
 
 # Ownership

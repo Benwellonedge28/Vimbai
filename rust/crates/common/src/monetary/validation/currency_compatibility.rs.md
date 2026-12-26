@@ -1,3 +1,12 @@
+# monetary/validation/currency_compatibility.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Two currencies are the same only when their names are the same, letter for letter. It is tested through the arithmetic, in
+`two_currencies_are_not_added`.
+
 <!-- Common currency compatibility contract; planned design only, no implementation claimed. -->
 
 # Ownership
