@@ -2,7 +2,7 @@
 
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
-use vimbai_common::money::amount_of;
+use vimbai_common::figures::Lines;
 use vimbai_common::Money;
 
 use crate::{percent, ratio, read, text_or_null};
@@ -21,40 +21,6 @@ struct Request {
     income_statement: Map<String, Value>,
     #[serde(default)]
     cash_flow: Map<String, Value>,
-}
-
-/// The lines of a statement by name, and the names of those that were asked for and are not there.
-pub(crate) struct Lines<'a> {
-    pub lines: &'a Map<String, Value>,
-    pub missing: Vec<String>,
-}
-
-impl<'a> Lines<'a> {
-    pub fn of(lines: &'a Map<String, Value>) -> Self {
-        Self {
-            lines,
-            missing: Vec::new(),
-        }
-    }
-
-    /// One line; nothing when it was not sent. One that cannot be read is refused.
-    pub fn read(&self, name: &str) -> Result<Option<Money>, String> {
-        match self.lines.get(name) {
-            None | Some(Value::Null) => Ok(None),
-            sent => amount_of(sent)
-                .map(Some)
-                .map_err(|why| format!("{name}: {why}")),
-        }
-    }
-
-    /// The same, and it is noted when it is not there.
-    pub fn need(&mut self, name: &str) -> Result<Option<Money>, String> {
-        let line = self.read(name)?;
-        if line.is_none() {
-            self.missing.push(name.to_string());
-        }
-        Ok(line)
-    }
 }
 
 /// The report. The lines that were sent are answered as they were sent, with the totals beside them.

@@ -1,5 +1,18 @@
 # Ordered management-account arithmetic
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `management-accounts-prepare`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every item of revenue and of cost counts, whatever its name | `the_accounts_of_a_quarter` |
+| Debts of 0 and debts that were not sent are two things | `no_debts_and_debts_not_sent_are_two_things` |
+| Without revenue there is no margin | `without_revenue_there_is_a_loss_and_no_margin` |
+| Every digit is kept, and an unreadable figure is refused | `a_long_item_keeps_its_cent_and_an_unreadable_one_is_refused` |
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/management_accounts.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/management_accounts.rs). Git blob `04bb38b9a4179d02d7ab46dfe984c485ca38bc88`.
 
 **Observed at the pin.** Ordered pairs all contribute to totals but keyed lookup first match. COGS uses keyed and EBITDA all costs. Missing current liability zero in balance sheet but working-capital block uses1; explicit zero guarded.

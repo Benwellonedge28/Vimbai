@@ -106,6 +106,18 @@ Settled from the designs' own text:
   `employer_nassa_rate`; sharing a profit needs `interest_rate_on_capital`; goodwill needs `rate` and `years`. `payroll-run` and `payroll-taxes` are new.
 - **Moved:** seven files of `equity_payroll` were second copies. Partners' sums and pensions are in `group_accounting`, earnings per share in
   `ratios_statements`, partner changes in the partnerships domain and shares in the equity domain. The page of each file says where.
+- **Fixed:** figures nobody had sent, in `ratios_statements`. A financial plan made up sales of 10,000,000 growing by a tenth with costs of 70%; a
+  company without a market value was worth three times its equity; earlier cash returns were nine tenths of this year's; every industry had the
+  same averages; every forecast was the last figure and 2%. Now the caller sends them, or the answer names them in `missing_figures`. 2026-12-26,
+  tested.
+- **Fixed:** in the same crate, other income was left out of the profit; what was paid back of a loan was added to the loan; options made a loss
+  for each share smaller. In the app, the current ratio only counted accounts with the word "current" in their name, so it was mostly zero.
+- **Changed for outside callers:** `financial-planning-plan`, `croic`, `eva`, `du-pont` and `asset-turnover` need the figures their pages name. Ten
+  addresses are new: `income-statement-prepare`, four of `working-capital` and five of `comparative-statements`.
+- **Moved:** `ratios.rs`, `trading_account.rs` and `ledger_controls.rs` of `ratios_statements` were second copies. Their pages say where the sums are.
+- **Open, for the owner:** the score of `ratio-analysis-ratios` and the health of `financial-statements-prepare` are made of fixed weights that come
+  from no standard.
+- **Open, for the owner:** when an invoice is sold, `net_to_company` takes off the fee and not the discount, which is only in the cost.
 - **Open, for the owner:** when a partnership makes a loss, the design says not to charge it to the partners. Their capitals are then too high by
   `loss_not_shared`. Most partnerships share a loss as they share a profit.
 - **Open, for the owner:** a buyout adds `loan_to_partner` to what the leaver is owed. A loan the partner took from the business would have to come off.
@@ -148,7 +160,8 @@ Settled from the designs' own text:
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
-  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx`, `advisory`, `reporting`, `ifrs` and `equity_payroll`; these answer amounts as text. The
+  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx`, `advisory`, `reporting`, `ifrs`, `equity_payroll`
+  and `ratios_statements`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.

@@ -1,5 +1,11 @@
 # File companion: Cargo.toml
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The crate also uses `vimbai_market_risk`, for growth over years without floats.
+
 **Exact source:** [rust/crates/calculations/ratios_statements/Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/Cargo.toml)
 
 **Git blob:** `e63b9e05396c26561486e6a0296731a5953d9c2c` · 331 bytes · mode `100644`

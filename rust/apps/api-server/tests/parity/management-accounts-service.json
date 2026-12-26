@@ -42,8 +42,10 @@
       "gross_margin_pct": 60.0,
       "ebitda_margin_pct": 43.33,
       "current_ratio": 1.78
-    }
+    },
+    "missing_figures": []
   },
   "route": "management-accounts-prepare",
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: the answer names the figures that were not sent. Nothing is missing here."
 }

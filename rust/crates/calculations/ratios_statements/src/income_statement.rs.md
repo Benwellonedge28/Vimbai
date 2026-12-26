@@ -1,5 +1,18 @@
 # Income statement and optional EPS
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `income-statement-prepare`, new on 2026-12-26.
+
+| Rule | Where it is tested |
+| --- | --- |
+| From the revenue to the profit for each share. Other income is taxed and is in the profit; it was left out before | `from_the_revenue_to_the_profit` |
+| A loss is not taxed | `a_loss_is_not_taxed` |
+| What was not sent is named, the tax rate as well | `what_was_not_sent_is_named` |
+| Every digit is kept, and a rate has to be from 0 to 1 | `a_long_revenue_keeps_its_cent_and_a_bad_rate_is_refused` |
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/income_statement.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/income_statement.rs). Git blob `057e69bafc01095526e1c949adaca6924dbadff9`.
 
 **Observed at the pin.** Total revenue includes other income but gross and margin use primary revenue and pretax excludes other; EBITDA adds back depreciation/amortization; tax base floors at zero, absent/zero shares no EPS.

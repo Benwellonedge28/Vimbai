@@ -3628,6 +3628,7 @@ dependencies = [
  "serde_json",
  "vimbai_common",
  "vimbai_group_accounting",
+ "vimbai_market_risk",
 ]
 
 [[package]]

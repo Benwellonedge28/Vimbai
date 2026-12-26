@@ -269,14 +269,10 @@ fn the_workflows_name_only_services_that_are_routed() {
 #[test]
 fn maths_with_no_door_is_written_down_rather_than_forgotten() {
     // Twenty-four modules once held arithmetic nothing could call: every one of them `pub` and re-exported, so every one
-    // of them looked wired. Three are left, each a decision to route or delete rather than a gap nobody noticed, and the
+    // of them looked wired. Two are left, each a decision to route or delete rather than a gap nobody noticed, and the
     // scan has to keep finding them - a scanner that reaches everything is as broken as one that reaches nothing.
     let dead = reachability::unreachable_modules(&root());
-    for module in [
-        "tax::corporate",
-        "cost_accounting::labour_variance",
-        "ratios_statements::comparative",
-    ] {
+    for module in ["tax::corporate", "cost_accounting::labour_variance"] {
         assert!(
             dead.iter().any(|found| found == module),
             "{module} is no longer reported dead"

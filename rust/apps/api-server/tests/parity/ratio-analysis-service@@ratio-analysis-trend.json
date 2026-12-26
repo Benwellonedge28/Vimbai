@@ -49,10 +49,11 @@
       "quick_ratio": "stable"
     },
     "predictions": {
-      "current_ratio": 1.53,
-      "net_margin": 8.16
+      "current_ratio": 1.65,
+      "net_margin": 6.0
     },
     "alerts": []
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: the forecast goes on by the average step. The Python service gave the last figure and 2%, so a falling margin was said to rise."
 }

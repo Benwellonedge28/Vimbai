@@ -1,5 +1,21 @@
 # Comparative statement simulations
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `comparative-statements-analyze`, `-horizontal`, `-trend`, `-variance` and `-example`, all new on 2026-12-26. Nothing could reach this file before.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The periods are those the company sent, and are compared line by line | `the_periods_are_those_the_company_sent` |
+| One period is compared with nothing | `one_period_is_compared_with_nothing` |
+| A line that is not there is named; a period sent twice or without a name is refused | `a_line_that_is_not_there_is_named_and_a_wrong_period_is_refused` |
+| Made-up periods are only at `-example`, which says `synthetic` | `the_example_says_that_it_is_made_up` |
+| A cost is better when it is less, and from nothing there is no percentage | `a_cost_is_better_when_it_is_less` |
+| Any figures over time, with how much they grew each step | `figures_over_time` |
+| The result beside the budget | `the_result_beside_the_budget` |
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/comparative.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/comparative.rs). Git blob `77e1b1cef492ff9cddeaac78ea3af99c574449f9`.
 
 **Observed at the pin.** generate_periods uses synthetic10m and linear five-percent step; analyze clamps1–10 and gates trend/ratios; horizontal_items uses last two periods or empty.

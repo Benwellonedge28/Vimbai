@@ -102,7 +102,7 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         reporting::regulatory::report_from_json(&dated(payload, "prepared_on"))
     });
     map.insert("kpi-tracking-track", reporting::analysis::goals_from_json);
-    map.insert("eps", ratios_statements::eps_from_json);
+    map.insert("eps", ratios_statements::investor_metrics::eps_from_json);
     map.insert(
         "payroll-accounting-process",
         equity_payroll::payroll_accounting::process_from_json,
@@ -139,7 +139,7 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "financial-statements-prepare",
-        ratios_statements::prepare_statements_from_json,
+        ratios_statements::statements::prepare_from_json,
     );
     map.insert("ifrs-15-recognize", ifrs::revenue::recognize_from_json);
     map.insert(
@@ -244,21 +244,67 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "management-accounts-prepare",
-        ratios_statements::management_accounts_from_json,
+        ratios_statements::management_accounts::prepare_from_json,
     );
-    map.insert(
-        "management-dashboard-generate",
-        ratios_statements::management_dashboard_from_json,
-    );
+    map.insert("management-dashboard-generate", |payload| {
+        ratios_statements::management_pack::dashboard_from_json(&dated(payload, "dashboard_date"))
+    });
+    for (name, calculator) in [
+        (
+            "income-statement-prepare",
+            ratios_statements::income_statement::prepare_from_json as Calculator,
+        ),
+        (
+            "working-capital-analyze",
+            ratios_statements::working_capital::analyze_from_json,
+        ),
+        (
+            "working-capital-finance",
+            ratios_statements::working_capital::finance_from_json,
+        ),
+        (
+            "working-capital-factoring",
+            ratios_statements::working_capital::factoring_from_json,
+        ),
+        (
+            "working-capital-optimize",
+            ratios_statements::working_capital::optimize_from_json,
+        ),
+        (
+            "comparative-statements-analyze",
+            ratios_statements::comparative::analyze_from_json,
+        ),
+        (
+            "comparative-statements-horizontal",
+            ratios_statements::comparative::horizontal_from_json,
+        ),
+        (
+            "comparative-statements-trend",
+            ratios_statements::comparative::trend_from_json,
+        ),
+        (
+            "comparative-statements-variance",
+            ratios_statements::comparative::variance_from_json,
+        ),
+        (
+            "comparative-statements-example",
+            ratios_statements::comparative::example_from_json,
+        ),
+    ] {
+        map.insert(name, calculator);
+    }
     map.insert(
         "financial-planning-plan",
-        ratios_statements::financial_planning_from_json,
+        ratios_statements::management_pack::plan_from_json,
     );
     map.insert(
         "operational-risk-assess",
         market_risk::operational_risk_from_json,
     );
-    map.insert("croic", ratios_statements::croic_from_json);
+    map.insert(
+        "croic",
+        ratios_statements::investor_metrics::croic_from_json,
+    );
     map.insert("amortization", assets::amortization_from_json);
     map.insert("depreciation", assets::depreciation_batch_from_json);
     map.insert("depreciation-method", assets::depreciation_method_from_json);
@@ -308,7 +354,7 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "inventory-valuation",
         performance_measures::inventory_from_json,
     );
-    map.insert("eva", ratios_statements::eva_from_json);
+    map.insert("eva", ratios_statements::investor_metrics::eva_from_json);
     // the endpoint's own payload: parent figures, nested subsidiary accounts, and
     // the presentation the service published around the consolidated core
     map.insert(
@@ -522,10 +568,13 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         cost_accounting::wire::one_time_order_from_json,
     );
 
-    map.insert("du-pont", ratios_statements::du_pont_from_json);
+    map.insert(
+        "du-pont",
+        ratios_statements::investor_metrics::du_pont_from_json,
+    );
     map.insert(
         "asset-turnover",
-        ratios_statements::asset_turnover_from_json,
+        ratios_statements::investor_metrics::asset_turnover_from_json,
     );
     map.insert(
         "capital-expenditure-budget",
@@ -942,15 +991,15 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     map.insert("xbrl-reporting-generate", reporting::xbrl::filing_from_json);
     map.insert(
         "ratio-analysis-ratios",
-        ratios_statements::ratio_analysis_ratios_from_json,
+        ratios_statements::ratio_analysis::ratios_from_json,
     );
     map.insert(
         "ratio-analysis-peer-comparison",
-        ratios_statements::ratio_analysis_peer_comparison_from_json,
+        ratios_statements::ratio_analysis::peer_comparison_from_json,
     );
     map.insert(
         "ratio-analysis-trend",
-        ratios_statements::ratio_analysis_trend_from_json,
+        ratios_statements::ratio_analysis::trend_from_json,
     );
     map.insert("tax-calculate", tax::tax_calculate_from_json);
     map.insert("tax-provision", tax::tax_provision_from_json);
@@ -958,23 +1007,23 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     map.insert("tax-compliance", tax::tax_compliance_from_json);
     map.insert(
         "trial-balance-generate",
-        ratios_statements::trial_balance_generate_from_json,
+        ratios_statements::trial_balance::generate_from_json,
     );
     map.insert(
         "trial-balance-from-ledgers",
-        ratios_statements::trial_balance_from_ledgers_from_json,
+        ratios_statements::trial_balance::generate_from_json,
     );
     map.insert(
         "trial-balance-validate",
-        ratios_statements::trial_balance_validate_from_json,
+        ratios_statements::trial_balance::validate_from_json,
     );
     map.insert(
         "trial-balance-classification-summary",
-        ratios_statements::trial_balance_classification_summary_from_json,
+        ratios_statements::trial_balance::classification_summary_from_json,
     );
     map.insert(
         "trial-balance-adjusted",
-        ratios_statements::trial_balance_adjusted_from_json,
+        ratios_statements::trial_balance::adjusted_from_json,
     );
     map.insert(
         "mva-service-calculate",
@@ -1652,10 +1701,10 @@ mod typed_adapters {
         );
         assert_eq!(
             out["statements"]["income_statement"]["ebit"],
-            json!("200000")
+            json!("200000.00")
         );
-        assert_eq!(out["key_ratios"]["gross_margin"], json!(40.0));
-        assert_eq!(out["financial_health_score"], json!(93.5));
+        assert_eq!(out["key_ratios"]["gross_margin"], json!("40.00"));
+        assert_eq!(out["financial_health_score"], json!("93.50"));
         assert!(out["recommendations"].as_array().map(Vec::len) == Some(0));
 
         let huge = calculate(
@@ -1665,7 +1714,8 @@ mod typed_adapters {
                 "period": "2026",
                 "balance_sheet": {
                     "current_assets": "123456789012345678901.55",
-                    "current_liabilities": "123456789012345678901.55"
+                    "current_liabilities": "123456789012345678901.55",
+                    "non_current_assets": 0, "non_current_liabilities": 0
                 }
             }),
         );
@@ -1673,7 +1723,58 @@ mod typed_adapters {
             huge["statements"]["balance_sheet"]["total_assets"],
             json!("123456789012345678901.55")
         );
-        assert_eq!(huge["key_ratios"]["current_ratio"], json!(1.0));
+        assert_eq!(huge["key_ratios"]["current_ratio"], json!("1.00"));
+    }
+
+    #[test]
+    fn the_ratio_and_statement_calculators_have_addresses() {
+        let income = calculate(
+            "income-statement-prepare",
+            json!({ "revenue": 100, "cost_of_goods_sold": 60, "operating_expenses": 20, "tax_rate": 0.25 }),
+        );
+        assert_eq!(income["net_income"], "15.00");
+        let company = json!({
+            "current_assets": 5, "current_liabilities": 3, "inventory": 1, "cash": 1, "accounts_receivable": 2,
+            "accounts_payable": 1, "revenue": 12, "cost_of_goods_sold": 9
+        });
+        let working = calculate("working-capital-analyze", company.clone());
+        assert_eq!(working["metrics"]["working_capital"], "2.00");
+        let finance = calculate("working-capital-finance", company);
+        assert_eq!(finance["financing_need"], "0.00");
+        let sold = calculate(
+            "working-capital-factoring",
+            json!({ "invoice_amount": 100_000, "advance_rate": 0.8, "factor_fee_rate": 0.02, "discount_rate": 0.01 }),
+        );
+        assert_eq!(sold["effective_annual_rate"], "23.70");
+        let days = calculate(
+            "working-capital-optimize",
+            json!({ "accounts_receivable": 1, "accounts_payable": 1, "inventory": 1, "revenue": 5, "purchases": 5, "cogs": 5 }),
+        );
+        assert_eq!(days["dso"], "73.0");
+        let example = calculate("comparative-statements-example", json!({}));
+        assert_eq!(example["synthetic"], true);
+        let years = calculate(
+            "comparative-statements-analyze",
+            json!({ "periods": example["periods"] }),
+        );
+        assert_eq!(years["horizontal_analysis"][0]["change"], "500000.00");
+        let line = calculate(
+            "comparative-statements-horizontal",
+            json!({ "current_value": 5, "prior_value": 4 }),
+        );
+        assert_eq!(line["percentage_change"], "25.00");
+        let trend = calculate(
+            "comparative-statements-trend",
+            json!({ "values": [100, 121], "periods": ["a", "b"] }),
+        );
+        assert_eq!(trend["average_growth"], "21.00");
+        let variance = calculate(
+            "comparative-statements-variance",
+            json!({ "items": ["Sales"], "budgeted": [5], "actual": [6] }),
+        );
+        assert_eq!(variance["total_favorable_variance"], "1.00");
+        let dashboard = calculate("management-dashboard-generate", json!({ "metrics": [] }));
+        assert!(dashboard["dashboard_date"].is_string());
     }
 
     #[test]

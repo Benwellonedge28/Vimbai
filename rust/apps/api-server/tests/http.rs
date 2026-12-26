@@ -214,21 +214,19 @@ async fn du_pont_decomposes_and_calls_the_industry_gap() {
             "company_id": "c1", "period": "2026",
             "revenue": 1_000_000.0, "net_income": 120_000.0, "ebt": 160_000.0,
             "ebit": 200_000.0, "total_assets": 800_000.0, "total_equity": 400_000.0,
-            "total_debt": 400_000.0,
+            "total_debt": 400_000.0, "industry_avg_roe": 15,
         })),
     )
     .await;
     assert_eq!(status, StatusCode::OK);
     let metrics = &body["du_pont_metrics"];
-    assert_eq!(metrics["net_profit_margin"], 0.12);
-    assert_eq!(metrics["asset_turnover"], 1.25);
-    assert_eq!(metrics["financial_leverage"], 2.0);
+    assert_eq!(metrics["net_profit_margin"], "0.1200");
+    assert_eq!(metrics["asset_turnover"], "1.2500");
+    assert_eq!(metrics["financial_leverage"], "2.0000");
     // the three factors multiply back to ROE
-    let roe = metrics["return_on_equity"].as_f64().unwrap();
-    let product = 0.12 * 1.25 * 2.0;
-    assert!((roe - product).abs() < 1e-9);
+    assert_eq!(metrics["return_on_equity"], "0.3000");
     assert_eq!(body["conclusions"]["profitability"], "Strong");
-    assert_eq!(body["peer_comparison"]["industry_avg_roe"], 15.0);
+    assert_eq!(body["peer_comparison"]["vs_industry"], "15.00");
 }
 
 #[tokio::test]
@@ -246,7 +244,7 @@ async fn turnover_reports_a_whole_day_count() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["turnover_metrics"]["total_asset_turnover"], 1.8);
+    assert_eq!(body["turnover_metrics"]["total_asset_turnover"], "1.80");
     // dso 48.67 + dio 54.75 - dpo 48.67, truncated to whole days
     assert_eq!(body["turnover_metrics"]["cash_conversion_cycle"], 54);
     assert_eq!(body["efficiency_assessment"], "efficient");
@@ -270,17 +268,25 @@ async fn croic_keeps_free_cash_flow_exact_for_a_huge_company() {
     .await;
     assert_eq!(status, StatusCode::OK);
     // the subtraction keeps every cent, and the ratio is only rounded on the way out
-    assert_eq!(body["current_croic"]["free_cash_flow"], 1234333322233333.3);
+    assert_eq!(
+        body["current_croic"]["free_cash_flow"],
+        "1234333322233333.33"
+    );
     assert_eq!(
         body["current_croic"]["invested_capital"],
-        9998999999999999.99
+        "9998999999999999.99"
     );
     // about 0.1234 of invested capital: past 0.10, short of 0.15
     assert_eq!(body["current_croic"]["capital_efficiency_rating"], "good");
+    // the two earlier years were only named, so nothing is known of them
+    assert_eq!(
+        body["missing_figures"],
+        json!(["history: 2024", "history: 2025"])
+    );
 }
 
 #[tokio::test]
-async fn eva_charges_exact_capital_and_splits_the_segments() {
+async fn eva_charges_exact_capital_and_makes_up_no_segments() {
     let (status, body) = call(
         "/calc/eva",
         Some(json!({
@@ -295,13 +301,15 @@ async fn eva_charges_exact_capital_and_splits_the_segments() {
     .await;
     assert_eq!(status, StatusCode::OK);
     let metrics = &body["eva_metrics"];
-    assert_eq!(metrics["invested_capital"], 4_000_000.0);
-    assert_eq!(metrics["weighted_average_cost_of_capital"], 0.09);
-    assert_eq!(metrics["net_operating_profit_after_tax"], 675_000.0);
-    assert_eq!(metrics["capital_charge"], 360_000.0);
-    assert_eq!(metrics["economic_value_added"], 315_000.0);
+    assert_eq!(metrics["invested_capital"], "4000000.00");
+    assert_eq!(metrics["weighted_average_cost_of_capital"], "0.0900");
+    assert_eq!(metrics["net_operating_profit_after_tax"], "675000.00");
+    assert_eq!(metrics["capital_charge"], "360000.00");
+    assert_eq!(metrics["economic_value_added"], "315000.00");
     assert_eq!(body["wealth_created"], true);
-    assert_eq!(body["eva_momentum"], "improving");
+    // nothing was sent to compare it with, and no part of it was given to a segment
+    assert!(body["eva_momentum"].is_null());
+    assert!(body["eva_by_segment"].is_null());
 }
 
 #[tokio::test]

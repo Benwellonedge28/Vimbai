@@ -4,8 +4,9 @@
 //! figure that cannot be worked out is null, and one that cannot be right is refused by name.
 
 use serde::de::DeserializeOwned;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
+use crate::money::amount_of;
 use crate::Money;
 
 /// The question, field by field. A field that is missing or cannot be read is an error.
@@ -23,9 +24,43 @@ pub fn text_or_null(amount: Option<&Money>, places: i64) -> Value {
     amount.map_or(Value::Null, |amount| text(amount, places))
 }
 
-/// An amount in an answer as it was sent.
+/// An amount in an answer as it was sent: every digit it has, and never fewer than two decimal places.
 pub fn as_sent(amount: &Money) -> Value {
     Value::String(amount.to_every_place())
+}
+
+/// The lines of a statement by name, and the names of those that were needed and are not there.
+pub struct Lines<'a> {
+    pub lines: &'a Map<String, Value>,
+    pub missing: Vec<String>,
+}
+
+impl<'a> Lines<'a> {
+    pub fn of(lines: &'a Map<String, Value>) -> Self {
+        Self {
+            lines,
+            missing: Vec::new(),
+        }
+    }
+
+    /// One line; nothing when it was not sent. One that cannot be read is refused.
+    pub fn read(&self, name: &str) -> Result<Option<Money>, String> {
+        match self.lines.get(name) {
+            None | Some(Value::Null) => Ok(None),
+            sent => amount_of(sent)
+                .map(Some)
+                .map_err(|why| format!("{name}: {why}")),
+        }
+    }
+
+    /// The same, and it is noted when it is not there.
+    pub fn need(&mut self, name: &str) -> Result<Option<Money>, String> {
+        let line = self.read(name)?;
+        if line.is_none() {
+            self.missing.push(name.to_string());
+        }
+        Ok(line)
+    }
 }
 
 /// `part` as hundredths of `whole`, or nothing when there is no whole.
@@ -110,5 +145,19 @@ mod tests {
         assert!(not_below_zero(&Money::zero(), "price").is_ok());
         let below = not_below_zero(&one.negate(), "price");
         assert_eq!(below, Err("price cannot be below zero".to_string()));
+    }
+
+    #[test]
+    fn a_line_that_was_needed_and_is_not_there_is_named() {
+        let sent = json!({ "cash": "5.005", "stock": null, "debt": "some" });
+        let mut lines = Lines::of(sent.as_object().unwrap());
+        assert_eq!(
+            lines.need("cash").unwrap().as_ref().map(as_sent),
+            Some(json!("5.005"))
+        );
+        assert_eq!(lines.need("stock"), Ok(None));
+        assert_eq!(lines.read("revenue"), Ok(None));
+        assert_eq!(lines.missing, ["stock"]);
+        assert!(lines.need("debt").unwrap_err().starts_with("debt: "));
     }
 }

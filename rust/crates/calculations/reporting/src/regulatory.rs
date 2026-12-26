@@ -8,8 +8,8 @@ use serde_json::{json, Map, Value};
 use vimbai_common::dates::date_after;
 use vimbai_common::Money;
 
-use crate::financial::Lines;
 use crate::{read, text};
+use vimbai_common::figures::Lines;
 
 fn zimbabwe() -> String {
     "ZW".to_string()

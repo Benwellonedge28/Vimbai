@@ -1,727 +1,812 @@
-//! Investor-facing return metrics that were still Python-only: the DuPont
-//! decomposition, asset-turnover profile, CROIC, EVA and EPS.
+//! What a company earns for those who own it: the return on the equity taken apart, how hard its assets work, the cash it
+//! returns on its capital, what it makes above the cost of that capital, and the profit for each share.
 //!
-//! Each function returns the service's response body verbatim, key for key,
-//! so the seam can hand it straight back without reshaping. Thresholds and
-//! benchmarks are the services' own fixed ones (industry ROE 15%, CROIC 12%,
-//! turnover floor 1.5) rather than anything configurable, and the commentary
-//! strings are reproduced because clients already display them.
+//! What an industry does is never known here. A comparison with it is made with the figures the caller sends, and is null
+//! without them.
 
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use std::collections::BTreeMap;
-use vimbai_common::{py_round, py_round2, Money};
+use serde::Deserialize;
+use serde_json::{json, Map, Value};
+use vimbai_common::figures::{
+    above_zero, as_sent, from_zero_to, hundredths, not_below_zero, read, text, Lines,
+};
+use vimbai_common::Money;
 
-// --- DuPont -----------------------------------------------------------------
+use crate::{days, days_in_year, mean, minus, over, plus, shown};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DuPontRequest {
-    pub company_id: String,
-    pub period: String,
-    pub net_income: f64,
-    pub revenue: f64,
-    pub total_assets: f64,
-    pub total_equity: f64,
-    pub ebt: f64,
-    pub ebit: f64,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct DuPontMetrics {
-    pub net_profit_margin: f64,
-    pub asset_turnover: f64,
-    pub financial_leverage: f64,
-    pub tax_burden: f64,
-    pub interest_burden: f64,
-    pub return_on_equity: f64,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct DuPontResponse {
-    pub company_id: String,
-    pub period: String,
-    pub du_pont_metrics: DuPontMetrics,
-    pub three_factor_breakdown: BTreeMap<String, f64>,
-    pub five_factor_breakdown: BTreeMap<String, f64>,
-    pub roe_contribution: BTreeMap<String, f64>,
-    pub peer_comparison: BTreeMap<String, f64>,
-    pub conclusions: BTreeMap<String, String>,
-}
-
-/// Every ratio falls back to zero rather than an error when its denominator is
-/// missing, which is how the service behaves for partly-populated statements.
-fn safe_div(numerator: f64, denominator: f64) -> f64 {
-    if denominator == 0.0 {
-        0.0
+/// A word for how high a figure is: the first when it is above the first limit, the second above the second, else the third.
+fn band(
+    figure: Option<&Money>,
+    limits: [i64; 2],
+    words: [&'static str; 3],
+) -> Option<&'static str> {
+    let figure = figure?;
+    Some(if *figure > hundredths(limits[0]) {
+        words[0]
+    } else if *figure > hundredths(limits[1]) {
+        words[1]
     } else {
-        numerator / denominator
-    }
+        words[2]
+    })
 }
 
-pub fn du_pont_analysis(request: &DuPontRequest) -> DuPontResponse {
-    let net_profit_margin = safe_div(request.net_income, request.revenue);
-    let asset_turnover = safe_div(request.revenue, request.total_assets);
-    let financial_leverage = safe_div(request.total_assets, request.total_equity);
-    let tax_burden = safe_div(request.net_income, request.ebt);
-    let interest_burden = safe_div(request.ebt, request.ebit);
-
-    let three_factor_roe = net_profit_margin * asset_turnover * financial_leverage;
-    let five_factor_roe = tax_burden
-        * interest_burden
-        * safe_div(request.ebit, request.revenue)
-        * asset_turnover
-        * financial_leverage;
-
-    let mut roe_contribution = BTreeMap::new();
-    roe_contribution.insert(
-        "profit_margin_contribution".into(),
-        py_round2(net_profit_margin * 100.0),
-    );
-    roe_contribution.insert(
-        "asset_turnover_contribution".into(),
-        py_round2(asset_turnover * 100.0),
-    );
-    roe_contribution.insert(
-        "financial_leverage_contribution".into(),
-        py_round2(financial_leverage * 100.0),
-    );
-    roe_contribution.insert("tax_efficiency".into(), py_round2(tax_burden * 100.0));
-    roe_contribution.insert("interest_impact".into(), py_round2(interest_burden * 100.0));
-
-    let mut peer_comparison = BTreeMap::new();
-    peer_comparison.insert("industry_avg_roe".into(), 15.0);
-    peer_comparison.insert("company_roe".into(), py_round2(three_factor_roe * 100.0));
-    peer_comparison.insert(
-        "vs_industry".into(),
-        py_round2(three_factor_roe * 100.0 - 15.0),
-    );
-
-    let profitability = if net_profit_margin > 0.1 {
-        "Strong"
-    } else if net_profit_margin > 0.05 {
-        "Moderate"
-    } else {
-        "Weak"
-    };
-    let efficiency = if asset_turnover > 1.5 {
-        "High"
-    } else if asset_turnover > 1.0 {
-        "Moderate"
-    } else {
-        "Low"
-    };
-    let leverage = if financial_leverage < 2.0 {
-        "Conservative"
-    } else if financial_leverage < 3.0 {
-        "Moderate"
-    } else {
-        "Aggressive"
-    };
-
-    let mut conclusions = BTreeMap::new();
-    conclusions.insert("profitability".into(), profitability.to_string());
-    conclusions.insert("efficiency".into(), efficiency.to_string());
-    conclusions.insert("leverage".into(), leverage.to_string());
-
-    let mut three_factor_breakdown = BTreeMap::new();
-    three_factor_breakdown.insert("net_profit_margin".into(), py_round(net_profit_margin, 4));
-    three_factor_breakdown.insert("asset_turnover".into(), py_round(asset_turnover, 4));
-    three_factor_breakdown.insert("financial_leverage".into(), py_round(financial_leverage, 4));
-    three_factor_breakdown.insert("calculated_roe".into(), py_round(three_factor_roe, 4));
-
-    let mut five_factor_breakdown = BTreeMap::new();
-    five_factor_breakdown.insert("tax_burden".into(), py_round(tax_burden, 4));
-    five_factor_breakdown.insert("interest_burden".into(), py_round(interest_burden, 4));
-    five_factor_breakdown.insert(
-        "operating_margin".into(),
-        if request.revenue == 0.0 {
-            0.0
-        } else {
-            py_round(request.ebit / request.revenue, 4)
-        },
-    );
-    five_factor_breakdown.insert("asset_turnover".into(), py_round(asset_turnover, 4));
-    five_factor_breakdown.insert("financial_leverage".into(), py_round(financial_leverage, 4));
-    five_factor_breakdown.insert("calculated_roe".into(), py_round(five_factor_roe, 4));
-
-    DuPontResponse {
-        company_id: request.company_id.clone(),
-        period: request.period.clone(),
-        du_pont_metrics: DuPontMetrics {
-            net_profit_margin: py_round(net_profit_margin, 4),
-            asset_turnover: py_round(asset_turnover, 4),
-            financial_leverage: py_round(financial_leverage, 4),
-            tax_burden: py_round(tax_burden, 4),
-            interest_burden: py_round(interest_burden, 4),
-            return_on_equity: py_round(three_factor_roe, 4),
-        },
-        three_factor_breakdown,
-        five_factor_breakdown,
-        roe_contribution,
-        peer_comparison,
-        conclusions,
-    }
+/// A number of things as a JSON number, or as text when it is too long to be one.
+fn whole(value: &Money) -> Value {
+    let digits = value.truncate().to_fixed(0);
+    digits
+        .parse::<i64>()
+        .map_or_else(|_| Value::from(digits), Value::from)
 }
 
-// --- asset turnover ---------------------------------------------------------
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TurnoverRequest {
-    pub company_id: String,
-    pub period: String,
-    pub revenue: f64,
-    pub cost_of_goods_sold: f64,
-    pub total_assets: f64,
-    pub fixed_assets: f64,
-    pub current_assets: f64,
-    pub current_liabilities: f64,
-    pub accounts_receivable: f64,
-    pub inventory: f64,
-    pub accounts_payable: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct DuPontRequest {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    period: String,
+    revenue: Money,
+    net_income: Money,
+    ebt: Money,
+    ebit: Money,
+    total_assets: Money,
+    total_equity: Money,
+    #[serde(default)]
+    industry_avg_roe: Option<Money>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct TurnoverMetrics {
-    pub total_asset_turnover: f64,
-    pub fixed_asset_turnover: f64,
-    pub working_capital_turnover: f64,
-    pub receivables_turnover: f64,
-    pub inventory_turnover: f64,
-    pub payables_turnover: f64,
-    pub cash_conversion_cycle: i64,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct TurnoverResponse {
-    pub company_id: String,
-    pub period: String,
-    pub turnover_metrics: TurnoverMetrics,
-    pub industry_benchmark: BTreeMap<String, f64>,
-    pub efficiency_assessment: String,
-    pub improvement_areas: Vec<String>,
-    pub recommendations: Vec<String>,
-}
-
-pub fn asset_turnover(request: &TurnoverRequest) -> TurnoverResponse {
-    let total_turnover = safe_div(request.revenue, request.total_assets);
-    let fixed_turnover = safe_div(request.revenue, request.fixed_assets);
-    let working_capital = request.current_assets - request.current_liabilities;
-    let wc_turnover = safe_div(request.revenue, working_capital);
-    let receivables_turnover = safe_div(request.revenue, request.accounts_receivable);
-    let inventory_turnover = safe_div(request.cost_of_goods_sold, request.inventory);
-    let payables_turnover = safe_div(request.cost_of_goods_sold, request.accounts_payable);
-
-    let dso = safe_div(request.accounts_receivable, request.revenue) * 365.0;
-    let dio = safe_div(request.inventory, request.cost_of_goods_sold) * 365.0;
-    let dpo = safe_div(request.accounts_payable, request.cost_of_goods_sold) * 365.0;
-    // Truncated, not rounded: the service casts the sum to int.
-    let ccc = (dso + dio - dpo) as i64;
-
-    let mut benchmark = BTreeMap::new();
-    benchmark.insert("total_asset_turnover".into(), 1.5);
-    benchmark.insert("fixed_asset_turnover".into(), 3.0);
-    benchmark.insert("receivables_turnover".into(), 8.0);
-    benchmark.insert("inventory_turnover".into(), 6.0);
-
-    let mut improvement_areas = Vec::new();
-    if total_turnover < 1.5 {
-        improvement_areas.push("Total asset utilization below industry average".to_string());
-    }
-    if inventory_turnover < 6.0 {
-        improvement_areas.push("Inventory management could be improved".to_string());
-    }
-    if ccc > 90 {
-        improvement_areas.push("Cash conversion cycle is lengthy".to_string());
-    }
-
-    let assessment = if total_turnover > 1.5 {
-        "efficient"
-    } else if total_turnover > 1.0 {
-        "moderate"
-    } else {
-        "inefficient"
-    };
-
-    let recommendations = if assessment == "inefficient" {
-        vec![
-            "Optimize working capital management".to_string(),
-            "Improve inventory turnover".to_string(),
-            "Review credit policies for receivables".to_string(),
-            "Negotiate better payment terms with suppliers".to_string(),
-        ]
-    } else {
-        vec!["Continue monitoring efficiency metrics".to_string()]
-    };
-
-    if improvement_areas.is_empty() {
-        improvement_areas.push("Asset utilization is in line with expectations".to_string());
-    }
-
-    TurnoverResponse {
-        company_id: request.company_id.clone(),
-        period: request.period.clone(),
-        turnover_metrics: TurnoverMetrics {
-            total_asset_turnover: py_round2(total_turnover),
-            fixed_asset_turnover: py_round2(fixed_turnover),
-            working_capital_turnover: py_round2(wc_turnover),
-            receivables_turnover: py_round2(receivables_turnover),
-            inventory_turnover: py_round2(inventory_turnover),
-            payables_turnover: py_round2(payables_turnover),
-            cash_conversion_cycle: ccc,
-        },
-        industry_benchmark: benchmark,
-        efficiency_assessment: assessment.to_string(),
-        improvement_areas,
-        recommendations,
-    }
-}
-
-/// The `/analyze` payload for the DuPont decomposition.
+/// The return on the equity as the product of three factors, and of five.
 ///
-/// The money here is only ever used as a ratio of money (`net_income / revenue`,
-/// `revenue / total_assets`), so the inputs stay floats: a quotient of two large
-/// amounts is dimensionless and lands well inside double precision even when the
-/// amounts themselves are too big to hold exactly. Amounts that must survive as
-/// amounts (free cash flow, capital charges) take `Money` instead.
+/// - the margin, the turnover of the assets and how much is borrowed; then the margin again in three parts: what tax leaves,
+///   what interest leaves, and the margin before both;
+/// - each factor is worked out from the figures and rounded last, so both products are the profit over the equity;
+/// - a factor of nothing is null, and so is a return that needs it. Without equity there is no return on it;
+/// - `industry_avg_roe` is in hundredths and comes from the caller.
+///
+/// Until 2026-12-26 every industry returned 15%.
 pub fn du_pont_from_json(payload: &Value) -> Result<Value, String> {
-    let request: DuPontRequest =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    serde_json::to_value(du_pont_analysis(&request)).map_err(|e| e.to_string())
-}
+    let request: DuPontRequest = read(payload)?;
+    let [revenue, profit, before_tax, before_interest, assets, equity] = [
+        &request.revenue,
+        &request.net_income,
+        &request.ebt,
+        &request.ebit,
+        &request.total_assets,
+        &request.total_equity,
+    ]
+    .map(Some);
+    let margin = over(profit, revenue);
+    let turnover = over(revenue, assets);
+    let leverage = over(assets, equity);
+    let tax = over(profit, before_tax);
+    let interest = over(before_tax, before_interest);
+    let operating = over(before_interest, revenue);
+    let whole_return = over(profit, equity).filter(|_| margin.is_some() && turnover.is_some());
+    let five = whole_return
+        .clone()
+        .filter(|_| tax.is_some() && interest.is_some());
+    let in_hundred = whole_return
+        .as_ref()
+        .map(|part| part.times(&Money::from_i64(100)));
+    let gap = minus(in_hundred.as_ref(), request.industry_avg_roe.as_ref());
 
-/// The `/analyze` payload for the turnover profile. Ratios and a day count, no money.
-pub fn asset_turnover_from_json(payload: &Value) -> Result<Value, String> {
-    let request: TurnoverRequest =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    serde_json::to_value(asset_turnover(&request)).map_err(|e| e.to_string())
-}
-
-/// A fixed threshold from the service, as an exact decimal. Written as a string so
-/// 0.15 is a tenth and a half, not the double nearest to it.
-fn threshold(text: &str) -> Money {
-    Money::parse(text).unwrap_or_else(|_| Money::zero())
-}
-
-// --- CROIC ------------------------------------------------------------------
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CroicRequest {
-    pub company_id: String,
-    /// Cash flows and balances are decimals so a large company's cents survive.
-    pub operating_cash_flow: Money,
-    pub capital_expenditures: Money,
-    pub total_assets: Money,
-    pub current_liabilities: Money,
-    #[serde(default)]
-    pub periods: Vec<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct CroicMetrics {
-    pub free_cash_flow: f64,
-    pub invested_capital: f64,
-    pub cash_return_on_invested_capital: f64,
-    pub croic_5_year_avg: f64,
-    pub capital_efficiency_rating: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct CroicPeriod {
-    pub period: String,
-    pub croic: f64,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct CroicResponse {
-    pub company_id: String,
-    pub current_croic: CroicMetrics,
-    pub historical_croic: Vec<CroicPeriod>,
-    pub industry_benchmark: f64,
-    pub croic_vs_industry: String,
-    pub recommendations: Vec<String>,
-}
-
-pub fn croic(request: &CroicRequest) -> CroicResponse {
-    let fcf = request
-        .operating_cash_flow
-        .minus(&request.capital_expenditures);
-    let invested_capital = request.total_assets.minus(&request.current_liabilities);
-    let ratio = fcf.over(&invested_capital);
-
-    let rating = if ratio > threshold("0.15") {
-        "excellent"
-    } else if ratio > threshold("0.10") {
-        "good"
-    } else if ratio > threshold("0.05") {
-        "fair"
-    } else {
-        "poor"
+    let four = |figure: &Option<Money>| shown(figure.clone(), 4);
+    let hundred = |figure: &Option<Money>| {
+        shown(
+            figure
+                .as_ref()
+                .map(|part| part.times(&Money::from_i64(100))),
+            2,
+        )
     };
-
-    // Every historical period is the current ratio scaled by 0.9. It is a
-    // stand-in the service has always published, not a real history.
-    let nine_tenths = threshold("0.9");
-    let historical_croic: Vec<CroicPeriod> = request
-        .periods
-        .iter()
-        .map(|period| CroicPeriod {
-            period: period.clone(),
-            croic: ratio.times(&nine_tenths).round(4).to_f64_lossy(),
-        })
-        .collect();
-
-    // The average is taken over published (rounded) ratios, in floats, exactly
-    // as the reference did: the mean of five four-place figures cannot drift.
-    let avg_5yr = if historical_croic.is_empty() {
-        ratio.round(4).to_f64_lossy()
-    } else {
-        historical_croic.iter().map(|row| row.croic).sum::<f64>() / historical_croic.len() as f64
-    };
-
-    let industry_benchmark = 0.12;
-    let vs_industry = if ratio > threshold("0.12") {
-        "outperforming"
-    } else {
-        "underperforming"
-    };
-
-    let recommendations = if rating == "excellent" || rating == "good" {
-        vec![
-            "Maintain high CROIC through disciplined capital allocation".to_string(),
-            "Reinvest in high-return projects".to_string(),
-            "Return excess cash to shareholders if limited opportunities".to_string(),
-        ]
-    } else {
-        vec![
-            "Improve operational efficiency to boost FCF".to_string(),
-            "Review capital structure".to_string(),
-            "Divest underperforming assets".to_string(),
-        ]
-    };
-
-    CroicResponse {
-        company_id: request.company_id.clone(),
-        current_croic: CroicMetrics {
-            free_cash_flow: fcf.round(2).to_f64_lossy(),
-            invested_capital: invested_capital.round(2).to_f64_lossy(),
-            cash_return_on_invested_capital: ratio.round(4).to_f64_lossy(),
-            croic_5_year_avg: py_round(avg_5yr, 4),
-            capital_efficiency_rating: rating.to_string(),
-        },
-        historical_croic,
-        industry_benchmark,
-        croic_vs_industry: vs_industry.to_string(),
-        recommendations,
-    }
-}
-
-// --- EVA --------------------------------------------------------------------
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct EvaRequest {
-    pub company_id: String,
-    pub period: String,
-    pub ebit: Money,
-    pub tax_rate: Money,
-    pub total_assets: Money,
-    pub current_liabilities: Money,
-    pub debt: Money,
-    pub equity: Money,
-    pub cost_of_debt: Money,
-    pub cost_of_equity: Money,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct EvaMetrics {
-    pub invested_capital: f64,
-    pub weighted_average_cost_of_capital: f64,
-    pub net_operating_profit_after_tax: f64,
-    pub capital_charge: f64,
-    pub economic_value_added: f64,
-    pub value_creation_index: f64,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct EvaResponse {
-    pub company_id: String,
-    pub period: String,
-    pub eva_metrics: EvaMetrics,
-    pub eva_by_segment: BTreeMap<String, f64>,
-    pub eva_momentum: String,
-    pub wealth_created: bool,
-    pub recommendations: Vec<String>,
-}
-
-pub fn eva(request: &EvaRequest) -> EvaResponse {
-    let one = Money::from_i64(1);
-    let capital = request.debt.plus(&request.equity);
-    let debt_ratio = request.debt.over(&capital);
-    let equity_ratio = request.equity.over(&capital);
-    let after_tax = one.minus(&request.tax_rate);
-
-    let wacc = debt_ratio
-        .times(&request.cost_of_debt)
-        .times(&after_tax)
-        .plus(&equity_ratio.times(&request.cost_of_equity));
-    let invested_capital = request.total_assets.minus(&request.current_liabilities);
-    let nopat = request.ebit.times(&after_tax);
-    let capital_charge = invested_capital.times(&wacc);
-    let eva = nopat.minus(&capital_charge);
-    let value_creation_index = nopat.over(&capital_charge);
-
-    // Fixed split, not a real segment attribution: 70/20/10 of total EVA.
-    let mut eva_by_segment = BTreeMap::new();
-    let seventy = threshold("0.7");
-    let twenty = threshold("0.2");
-    let ten = threshold("0.1");
-    eva_by_segment.insert(
-        "core_operations".into(),
-        eva.times(&seventy).round(2).to_f64_lossy(),
-    );
-    eva_by_segment.insert(
-        "growth_investments".into(),
-        eva.times(&twenty).round(2).to_f64_lossy(),
-    );
-    eva_by_segment.insert(
-        "non_operating".into(),
-        eva.times(&ten).round(2).to_f64_lossy(),
-    );
-
-    // The -1m floor is the service's own cutoff for calling EVA "declining".
-    let floor = Money::from_i64(-1_000_000);
-    let momentum = if eva > Money::zero() {
-        "improving"
-    } else if eva < floor {
-        "declining"
-    } else {
-        "stable"
-    };
-    let wealth_created = eva > Money::zero();
-
-    let recommendations = if wealth_created {
-        vec![
-            "Continue value-creating investments".to_string(),
-            "Monitor WACC changes".to_string(),
-            "Consider share buybacks if excess capital".to_string(),
-        ]
-    } else {
-        vec![
-            "Focus on capital efficiency to improve EVA".to_string(),
-            "Review underperforming business segments".to_string(),
-            "Optimize working capital management".to_string(),
-        ]
-    };
-
-    EvaResponse {
-        company_id: request.company_id.clone(),
-        period: request.period.clone(),
-        eva_metrics: EvaMetrics {
-            invested_capital: invested_capital.round(2).to_f64_lossy(),
-            weighted_average_cost_of_capital: wacc.round(4).to_f64_lossy(),
-            net_operating_profit_after_tax: nopat.round(2).to_f64_lossy(),
-            capital_charge: capital_charge.round(2).to_f64_lossy(),
-            economic_value_added: eva.round(2).to_f64_lossy(),
-            value_creation_index: value_creation_index.round(2).to_f64_lossy(),
-        },
-        eva_by_segment,
-        eva_momentum: momentum.to_string(),
-        wealth_created,
-        recommendations,
-    }
-}
-
-/// The `/analyze` payload for CROIC. Cash flows and invested capital are decimals,
-/// so free cash flow stays exact however large the company is.
-pub fn croic_from_json(payload: &Value) -> Result<Value, String> {
-    let request: CroicRequest =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    serde_json::to_value(croic(&request)).map_err(|e| e.to_string())
-}
-
-/// The `/analyze` payload for EVA. NOPAT, invested capital and the capital charge
-/// are all amounts, so the whole chain runs in decimals.
-pub fn eva_from_json(payload: &Value) -> Result<Value, String> {
-    let request: EvaRequest =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    serde_json::to_value(eva(&request)).map_err(|e| e.to_string())
-}
-
-// --- EPS --------------------------------------------------------------------
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct AntiDilutiveItem {
-    #[serde(default)]
-    pub anti_dilutive_shares: Money,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct EpsRequest {
-    pub company_id: String,
-    pub period: String,
-    /// Profit and prices are decimals; share counts are whole and truncated like
-    /// Python's int().
-    pub net_profit_attributable: Money,
-    pub weighted_average_shares: Money,
-    #[serde(default)]
-    pub discontinued_operations_profit: Money,
-    #[serde(default)]
-    pub potential_dilutive_shares: Vec<ShareOptionInput>,
-    #[serde(default)]
-    pub anti_dilutive_items: Vec<AntiDilutiveItem>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ShareOptionInput {
-    #[serde(default)]
-    pub id: String,
-    #[serde(default)]
-    pub option_id: String,
-    #[serde(default)]
-    pub number_of_options: Money,
-    #[serde(default)]
-    pub exercise_price: Money,
-    #[serde(default)]
-    pub average_market_price: Money,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct ShareOption {
-    pub option_id: String,
-    pub number_of_options: Money,
-    pub exercise_price: Money,
-    pub average_market_price: Money,
-    pub dilution_effect: Money,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct EpsResponse {
-    pub company_id: String,
-    pub period: String,
-    pub basic_eps: Money,
-    pub diluted_eps: Money,
-    pub eps_from_continuing_operations: Money,
-    pub weighted_average_shares: Money,
-    pub diluted_shares: Money,
-    pub dilutive_effect: Money,
-    pub anti_dilutive_effect: Money,
-    pub potential_dilutive_instruments: Vec<ShareOption>,
-}
-
-/// Earnings per share, from the treasury-stock method the service uses: potential
-/// options count only when the market price is above the exercise price, and the
-/// shares they would add are truncated to whole shares.
-pub fn eps(request: &EpsRequest) -> EpsResponse {
-    let basic_eps = if request.weighted_average_shares.is_zero() {
-        Money::zero()
-    } else {
-        request
-            .net_profit_attributable
-            .over(&request.weighted_average_shares)
-    };
-    let continuing_profit = request
-        .net_profit_attributable
-        .minus(&request.discontinued_operations_profit);
-    let eps_continuing = if request.weighted_average_shares.is_zero() {
-        Money::zero()
-    } else {
-        continuing_profit.over(&request.weighted_average_shares)
-    };
-
-    let mut dilutive_effect = Money::zero();
-    let mut instruments = Vec::new();
-    for option in &request.potential_dilutive_shares {
-        if option.average_market_price > option.exercise_price {
-            let ratio = option.exercise_price.over(&option.average_market_price);
-            let treasury_shares = option
-                .number_of_options
-                .times(&Money::from_i64(1).minus(&ratio))
-                .truncate();
-            dilutive_effect = dilutive_effect.plus(&treasury_shares);
-            instruments.push(ShareOption {
-                option_id: if option.option_id.is_empty() {
-                    option.id.clone()
-                } else {
-                    option.option_id.clone()
-                },
-                number_of_options: option.number_of_options.clone(),
-                exercise_price: option.exercise_price.clone(),
-                average_market_price: option.average_market_price.clone(),
-                dilution_effect: treasury_shares,
-            });
+    let borrowed = leverage.as_ref().map(|times| {
+        if *times < Money::from_i64(2) {
+            "Conservative"
+        } else if *times < Money::from_i64(3) {
+            "Moderate"
+        } else {
+            "Aggressive"
         }
-    }
-
-    let anti_total = Money::sum(
-        request
-            .anti_dilutive_items
-            .iter()
-            .map(|i| &i.anti_dilutive_shares),
-    );
-    let dilutive_effect = dilutive_effect.minus(&anti_total);
-
-    let diluted_shares = request
-        .weighted_average_shares
-        .plus(&dilutive_effect.clone().max_zero());
-    let diluted_eps = if diluted_shares.is_zero() {
-        Money::zero()
-    } else {
-        request.net_profit_attributable.over(&diluted_shares)
-    };
-
-    EpsResponse {
-        company_id: request.company_id.clone(),
-        period: request.period.clone(),
-        basic_eps: basic_eps.round(4),
-        diluted_eps: diluted_eps.round(4),
-        eps_from_continuing_operations: eps_continuing.round(4),
-        weighted_average_shares: request.weighted_average_shares.clone(),
-        diluted_shares,
-        dilutive_effect: dilutive_effect.max_zero(),
-        anti_dilutive_effect: anti_total.abs(),
-        potential_dilutive_instruments: instruments,
-    }
-}
-
-/// The `/calculate` payload. Share counts are published as whole numbers, the way the
-/// service's integer fields were, while the per-share figures stay decimal strings.
-pub fn eps_from_json(payload: &Value) -> Result<Value, String> {
-    let request: EpsRequest =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    let response = eps(&request);
-
-    let instruments: Vec<Value> = response
-        .potential_dilutive_instruments
-        .iter()
-        .map(|i| {
-            serde_json::json!({
-                "option_id": i.option_id,
-                "number_of_options": whole(&i.number_of_options),
-                "exercise_price": i.exercise_price.to_fixed(2),
-                "average_market_price": i.average_market_price.to_fixed(2),
-                "dilution_effect": whole(&i.dilution_effect),
-            })
-        })
-        .collect();
-
-    Ok(serde_json::json!({
-        "company_id": response.company_id,
-        "period": response.period,
-        "basic_eps": response.basic_eps.to_fixed(4),
-        "diluted_eps": response.diluted_eps.to_fixed(4),
-        "eps_from_continuing_operations": response.eps_from_continuing_operations.to_fixed(4),
-        "weighted_average_shares": whole(&response.weighted_average_shares),
-        "diluted_shares": whole(&response.diluted_shares),
-        "dilutive_effect": whole(&response.dilutive_effect),
-        "anti_dilutive_effect": whole(&response.anti_dilutive_effect),
-        "potential_dilutive_instruments": instruments,
+    });
+    Ok(json!({
+        "company_id": request.company_id,
+        "period": request.period,
+        "du_pont_metrics": {
+            "net_profit_margin": four(&margin),
+            "asset_turnover": four(&turnover),
+            "financial_leverage": four(&leverage),
+            "tax_burden": four(&tax),
+            "interest_burden": four(&interest),
+            "return_on_equity": four(&whole_return),
+        },
+        "three_factor_breakdown": {
+            "net_profit_margin": four(&margin),
+            "asset_turnover": four(&turnover),
+            "financial_leverage": four(&leverage),
+            "calculated_roe": four(&whole_return),
+        },
+        "five_factor_breakdown": {
+            "tax_burden": four(&tax),
+            "interest_burden": four(&interest),
+            "operating_margin": four(&operating),
+            "asset_turnover": four(&turnover),
+            "financial_leverage": four(&leverage),
+            "calculated_roe": four(&five),
+        },
+        "roe_contribution": {
+            "profit_margin_contribution": hundred(&margin),
+            "asset_turnover_contribution": hundred(&turnover),
+            "financial_leverage_contribution": hundred(&leverage),
+            "tax_efficiency": hundred(&tax),
+            "interest_impact": hundred(&interest),
+        },
+        "peer_comparison": {
+            "industry_avg_roe": shown(request.industry_avg_roe, 2),
+            "company_roe": shown(in_hundred, 2),
+            "vs_industry": shown(gap, 2),
+        },
+        "conclusions": {
+            "profitability": band(margin.as_ref(), [10, 5], ["Strong", "Moderate", "Weak"]),
+            "efficiency": band(turnover.as_ref(), [150, 100], ["High", "Moderate", "Low"]),
+            "leverage": borrowed,
+        },
     }))
 }
 
-/// A whole number as JSON, so integer fields stay integers on the wire.
-fn whole(value: &Money) -> Value {
-    let rounded = value.truncate();
-    match rounded.to_fixed(0).parse::<i64>() {
-        Ok(number) => Value::from(number),
-        Err(_) => Value::from(0),
+#[derive(Debug, Clone, Deserialize)]
+struct TurnoverRequest {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    period: String,
+    revenue: Money,
+    cost_of_goods_sold: Money,
+    total_assets: Money,
+    fixed_assets: Money,
+    current_assets: Money,
+    current_liabilities: Money,
+    accounts_receivable: Money,
+    inventory: Money,
+    accounts_payable: Money,
+    #[serde(default)]
+    days_in_year: Option<Money>,
+    #[serde(default)]
+    industry_benchmark: Map<String, Value>,
+}
+
+/// How many times a year the assets come back as revenue, and how many days the money is away.
+///
+/// - more than one and a half times is efficient, more than once is moderate;
+/// - the days are added first and cut to whole days at the end; more than 90 of them is long;
+/// - an asset turnover or a stock turnover below the industry's is named when the caller sends that figure in
+///   `industry_benchmark`.
+///
+/// Until 2026-12-26 every industry turned its assets 1.5 times, its fixed assets 3, its customers 8 and its stock 6 times.
+pub fn asset_turnover_from_json(payload: &Value) -> Result<Value, String> {
+    let request: TurnoverRequest = read(payload)?;
+    let year = days_in_year(request.days_in_year)?;
+    let (revenue, cogs) = (Some(&request.revenue), Some(&request.cost_of_goods_sold));
+    let (owed_to_us, stock) = (Some(&request.accounts_receivable), Some(&request.inventory));
+    let owed_by_us = Some(&request.accounts_payable);
+    let working = request.current_assets.minus(&request.current_liabilities);
+    let assets = over(revenue, Some(&request.total_assets));
+    let stock_turns = over(cogs, stock);
+    let cycle = minus(
+        plus(
+            days(owed_to_us, revenue, &year).as_ref(),
+            days(stock, cogs, &year).as_ref(),
+        )
+        .as_ref(),
+        days(owed_by_us, cogs, &year).as_ref(),
+    );
+
+    let industry = Lines::of(&request.industry_benchmark);
+    let mut benchmark = Map::new();
+    for name in request.industry_benchmark.keys() {
+        benchmark.insert(
+            name.clone(),
+            json!(industry.read(name)?.as_ref().map(as_sent)),
+        );
+    }
+    let under = |figure: &Option<Money>, name: &str| -> Result<bool, String> {
+        let limit = industry.read(name)?;
+        Ok(figure
+            .as_ref()
+            .zip(limit)
+            .is_some_and(|(figure, limit)| *figure < limit))
+    };
+    let mut areas = Vec::new();
+    if under(&assets, "total_asset_turnover")? {
+        areas.push("Total asset utilization below industry average");
+    }
+    if under(&stock_turns, "inventory_turnover")? {
+        areas.push("Inventory management could be improved");
+    }
+    if cycle
+        .as_ref()
+        .is_some_and(|days| *days > Money::from_i64(90))
+    {
+        areas.push("Cash conversion cycle is lengthy");
+    }
+    if areas.is_empty() {
+        areas.push("Asset utilization is in line with expectations");
+    }
+    let assessment = band(
+        assets.as_ref(),
+        [150, 100],
+        ["efficient", "moderate", "inefficient"],
+    );
+    let recommendations: &[&str] = if assessment == Some("inefficient") {
+        &[
+            "Optimize working capital management",
+            "Improve inventory turnover",
+            "Review credit policies for receivables",
+            "Negotiate better payment terms with suppliers",
+        ]
+    } else {
+        &["Continue monitoring efficiency metrics"]
+    };
+    Ok(json!({
+        "company_id": request.company_id,
+        "period": request.period,
+        "turnover_metrics": {
+            "total_asset_turnover": shown(assets, 2),
+            "fixed_asset_turnover": shown(over(revenue, Some(&request.fixed_assets)), 2),
+            "working_capital_turnover": shown(over(revenue, Some(&working)), 2),
+            "receivables_turnover": shown(over(revenue, owed_to_us), 2),
+            "inventory_turnover": shown(stock_turns, 2),
+            "payables_turnover": shown(over(cogs, owed_by_us), 2),
+            "cash_conversion_cycle": cycle.as_ref().map(whole),
+        },
+        "industry_benchmark": benchmark,
+        "efficiency_assessment": assessment,
+        "improvement_areas": areas,
+        "recommendations": recommendations,
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct CashYear {
+    #[serde(default)]
+    period: String,
+    operating_cash_flow: Money,
+    capital_expenditures: Money,
+    total_assets: Money,
+    current_liabilities: Money,
+}
+
+impl CashYear {
+    fn free(&self) -> Money {
+        self.operating_cash_flow.minus(&self.capital_expenditures)
+    }
+
+    fn invested(&self) -> Money {
+        self.total_assets.minus(&self.current_liabilities)
+    }
+
+    fn returned(&self) -> Option<Money> {
+        over(Some(&self.free()), Some(&self.invested()))
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct CroicRequest {
+    #[serde(default)]
+    company_id: String,
+    #[serde(flatten)]
+    now: CashYear,
+    #[serde(default)]
+    history: Vec<CashYear>,
+    #[serde(default)]
+    periods: Vec<String>,
+    #[serde(default)]
+    industry_benchmark: Option<Money>,
+}
+
+/// The years the average is taken of: this one and the four before it.
+const AVERAGE_OVER: usize = 5;
+
+/// The cash that is left after what was bought, over the capital that is in the company.
+///
+/// - `history` has the figures of the earlier years, the oldest first, and each of them has its own return. A year that is only
+///   named in `periods` has none, and is in `missing_figures`;
+/// - the average is of this year and up to four before it, and `years_in_average` says how many. This year alone is no average;
+/// - more than 15% is excellent, 10% good and 5% fair;
+/// - without capital there is no return on it.
+///
+/// Until 2026-12-26 every earlier year returned nine tenths of this one, and every industry 12%.
+pub fn croic_from_json(payload: &Value) -> Result<Value, String> {
+    let request: CroicRequest = read(payload)?;
+    let returned = request.now.returned();
+    let mut history: Vec<Value> = request
+        .history
+        .iter()
+        .map(|year| json!({ "period": year.period, "croic": shown(year.returned(), 4) }))
+        .collect();
+    let mut missing = Vec::new();
+    for name in &request.periods {
+        if !request.history.iter().any(|year| year.period == *name) {
+            history.push(json!({ "period": name, "croic": null }));
+            missing.push(format!("history: {name}"));
+        }
+    }
+    let before = request.history.len().min(AVERAGE_OVER - 1);
+    let years = request.history[request.history.len() - before..].iter();
+    let average = mean(years.map(CashYear::returned).chain([returned.clone()]));
+    let average = average.filter(|_| before > 0);
+
+    let rating = returned.as_ref().map(|part| {
+        if *part > hundredths(15) {
+            "excellent"
+        } else {
+            band(Some(part), [10, 5], ["good", "fair", "poor"]).unwrap_or_default()
+        }
+    });
+    let beside = returned
+        .as_ref()
+        .zip(request.industry_benchmark.as_ref())
+        .map(|(own, industry)| match own.cmp(industry) {
+            std::cmp::Ordering::Greater => "outperforming",
+            std::cmp::Ordering::Equal => "in line",
+            std::cmp::Ordering::Less => "underperforming",
+        });
+    let recommendations: &[&str] = match rating {
+        None => &[],
+        Some("excellent" | "good") => &[
+            "Maintain high CROIC through disciplined capital allocation",
+            "Reinvest in high-return projects",
+            "Return excess cash to shareholders if limited opportunities",
+        ],
+        Some(_) => &[
+            "Improve operational efficiency to boost FCF",
+            "Review capital structure",
+            "Divest underperforming assets",
+        ],
+    };
+    Ok(json!({
+        "company_id": request.company_id,
+        "current_croic": {
+            "free_cash_flow": as_sent(&request.now.free()),
+            "invested_capital": as_sent(&request.now.invested()),
+            "cash_return_on_invested_capital": shown(returned, 4),
+            "years_in_average": average.as_ref().map(|_| before + 1),
+            "croic_5_year_avg": shown(average, 4),
+            "capital_efficiency_rating": rating,
+        },
+        "historical_croic": history,
+        "industry_benchmark": shown(request.industry_benchmark, 4),
+        "croic_vs_industry": beside,
+        "missing_figures": missing,
+        "recommendations": recommendations,
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct EvaRequest {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    period: String,
+    ebit: Money,
+    tax_rate: Money,
+    total_assets: Money,
+    current_liabilities: Money,
+    debt: Money,
+    equity: Money,
+    cost_of_debt: Money,
+    cost_of_equity: Money,
+    #[serde(default)]
+    previous_eva: Option<Money>,
+    #[serde(default)]
+    segment_shares: Map<String, Value>,
+}
+
+/// What is left of the profit after tax once the capital that made it has been paid for.
+///
+/// - the capital costs what its lenders and its owners ask, each for their part. Interest saves tax;
+/// - it is improving or declining beside `previous_eva`, and null when that was not sent;
+/// - `segment_shares` has the part each segment has in it, and the parts have to be one together.
+///
+/// Until 2026-12-26 a company was improving whenever it made anything at all, and 70% of it always came from its core, 20% from
+/// growth and 10% from elsewhere.
+pub fn eva_from_json(payload: &Value) -> Result<Value, String> {
+    let request: EvaRequest = read(payload)?;
+    from_zero_to(&request.tax_rate, 1, "tax_rate")?;
+    not_below_zero(&request.debt, "debt")?;
+    not_below_zero(&request.equity, "equity")?;
+    let capital = request.debt.plus(&request.equity);
+    above_zero(&capital, "debt and equity together")?;
+    let one = Money::from_i64(1);
+    let kept = one.minus(&request.tax_rate);
+    // the capital is divided by once, at the end
+    let asked = request
+        .debt
+        .times(&request.cost_of_debt)
+        .times(&kept)
+        .plus(&request.equity.times(&request.cost_of_equity));
+    let invested = request.total_assets.minus(&request.current_liabilities);
+    let after_tax = request.ebit.times(&kept);
+    let charge = invested.times(&asked).over(&capital);
+    let made = after_tax.minus(&charge);
+
+    let shares = Lines::of(&request.segment_shares);
+    let (mut all, mut segments) = (Money::zero(), Map::new());
+    for name in request.segment_shares.keys() {
+        let part = shares.read(name)?.unwrap_or_default();
+        all = all.plus(&part);
+        segments.insert(name.clone(), text(&made.times(&part), 2));
+    }
+    if !segments.is_empty() && all != one {
+        return Err(format!(
+            "segment_shares come to {} and have to be 1",
+            all.to_every_place()
+        ));
+    }
+    let momentum = request
+        .previous_eva
+        .as_ref()
+        .map(|before| match made.cmp(before) {
+            std::cmp::Ordering::Greater => "improving",
+            std::cmp::Ordering::Equal => "stable",
+            std::cmp::Ordering::Less => "declining",
+        });
+    let created = made > Money::zero();
+    Ok(json!({
+        "company_id": request.company_id,
+        "period": request.period,
+        "eva_metrics": {
+            "invested_capital": as_sent(&invested),
+            "weighted_average_cost_of_capital": text(&asked.over(&capital), 4),
+            "net_operating_profit_after_tax": text(&after_tax, 2),
+            "capital_charge": text(&charge, 2),
+            "economic_value_added": text(&made, 2),
+            "value_creation_index": shown(over(Some(&after_tax), Some(&charge)), 2),
+        },
+        "eva_by_segment": (!segments.is_empty()).then_some(segments),
+        "eva_momentum": momentum,
+        "wealth_created": created,
+        "recommendations": if created {
+            ["Continue value-creating investments", "Monitor WACC changes", "Consider share buybacks if excess capital"]
+        } else {
+            [
+                "Focus on capital efficiency to improve EVA",
+                "Review underperforming business segments",
+                "Optimize working capital management",
+            ]
+        },
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct AntiDilutive {
+    #[serde(default)]
+    anti_dilutive_shares: Money,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct ShareOption {
+    #[serde(default)]
+    id: String,
+    #[serde(default)]
+    option_id: String,
+    number_of_options: Money,
+    exercise_price: Money,
+    average_market_price: Money,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct EpsRequest {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    period: String,
+    net_profit_attributable: Money,
+    weighted_average_shares: Money,
+    #[serde(default)]
+    discontinued_operations_profit: Money,
+    #[serde(default)]
+    potential_dilutive_shares: Vec<ShareOption>,
+    #[serde(default)]
+    anti_dilutive_items: Vec<AntiDilutive>,
+}
+
+/// The profit for each share, and what it would be if those who may buy shares did.
+///
+/// - an option adds the shares it gives for nothing: with the price paid, the company buys back as many as it can at the market
+///   price, and the rest is new. Whole shares only, and only when the market pays more than the option asks;
+/// - a loss from what goes on is never made smaller by more shares, so with one the diluted figure is the basic one;
+/// - what would raise the profit for each share is left out and is only shown.
+///
+/// Until 2026-12-26 the shares that were left out were taken off those that were counted, and options made a loss for each share
+/// smaller.
+pub fn eps_from_json(payload: &Value) -> Result<Value, String> {
+    let request: EpsRequest = read(payload)?;
+    let (profit, shares) = (
+        &request.net_profit_attributable,
+        &request.weighted_average_shares,
+    );
+    not_below_zero(shares, "weighted_average_shares")?;
+    let going_on = profit.minus(&request.discontinued_operations_profit);
+    let mut added = Money::zero();
+    let mut options = Vec::new();
+    for option in &request.potential_dilutive_shares {
+        let (price, market) = (&option.exercise_price, &option.average_market_price);
+        not_below_zero(&option.number_of_options, "number_of_options")?;
+        not_below_zero(price, "exercise_price")?;
+        if market <= price {
+            continue;
+        }
+        let free = option
+            .number_of_options
+            .times(&market.minus(price))
+            .over(market)
+            .truncate();
+        added = added.plus(&free);
+        options.push(json!({
+            "option_id": if option.option_id.is_empty() { &option.id } else { &option.option_id },
+            "number_of_options": whole(&option.number_of_options),
+            "exercise_price": as_sent(price),
+            "average_market_price": as_sent(market),
+            "dilution_effect": whole(&free),
+        }));
+    }
+    if going_on.is_negative() {
+        added = Money::zero();
+    }
+    let diluted = shares.plus(&added);
+    let left_out = Money::sum(
+        request
+            .anti_dilutive_items
+            .iter()
+            .map(|item| &item.anti_dilutive_shares),
+    );
+    Ok(json!({
+        "company_id": request.company_id,
+        "period": request.period,
+        "basic_eps": shown(over(Some(profit), Some(shares)), 4),
+        "diluted_eps": shown(over(Some(profit), Some(&diluted)), 4),
+        "eps_from_continuing_operations": shown(over(Some(&going_on), Some(shares)), 4),
+        "weighted_average_shares": whole(shares),
+        "diluted_shares": whole(&diluted),
+        "dilutive_effect": whole(&added),
+        "anti_dilutive_effect": whole(&left_out.abs()),
+        "potential_dilutive_instruments": options,
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The payload with some of its fields changed.
+    fn with(mut payload: Value, changes: Value) -> Value {
+        for (name, value) in changes.as_object().unwrap() {
+            payload[name] = value.clone();
+        }
+        payload
+    }
+
+    fn company() -> Value {
+        json!({ "company_id": "c1", "period": "2026", "revenue": 1_000_000, "net_income": 120_000, "ebt": 160_000,
+                "ebit": 200_000, "total_assets": 800_000, "total_equity": 400_000 })
+    }
+
+    #[test]
+    fn the_return_on_the_equity_taken_apart() {
+        let out = du_pont_from_json(&with(company(), json!({ "industry_avg_roe": 15 }))).unwrap();
+        assert_eq!(
+            out["five_factor_breakdown"],
+            json!({ "tax_burden": "0.7500", "interest_burden": "0.8000", "operating_margin": "0.2000",
+                    "asset_turnover": "1.2500", "financial_leverage": "2.0000", "calculated_roe": "0.3000" })
+        );
+        assert_eq!(out["three_factor_breakdown"]["calculated_roe"], "0.3000");
+        assert_eq!(
+            out["peer_comparison"],
+            json!({ "industry_avg_roe": "15.00", "company_roe": "30.00", "vs_industry": "15.00" })
+        );
+        assert_eq!(
+            out["conclusions"],
+            json!({ "profitability": "Strong", "efficiency": "Moderate", "leverage": "Moderate" })
+        );
+        assert_eq!(out["roe_contribution"]["tax_efficiency"], "75.00");
+    }
+
+    #[test]
+    fn a_factor_of_nothing_is_no_factor() {
+        let out = du_pont_from_json(&with(company(), json!({ "revenue": 0, "ebt": 0 }))).unwrap();
+        assert!(out["du_pont_metrics"]["net_profit_margin"].is_null());
+        assert!(out["du_pont_metrics"]["return_on_equity"].is_null());
+        assert!(out["conclusions"]["profitability"].is_null());
+        assert!(out["peer_comparison"]["industry_avg_roe"].is_null());
+        assert!(out["peer_comparison"]["vs_industry"].is_null());
+    }
+
+    fn turning() -> Value {
+        json!({ "revenue": 900_000, "cost_of_goods_sold": 600_000, "total_assets": 500_000, "fixed_assets": 200_000,
+                "current_assets": 300_000, "current_liabilities": 150_000, "accounts_receivable": 120_000,
+                "inventory": 90_000, "accounts_payable": 80_000 })
+    }
+
+    #[test]
+    fn how_hard_the_assets_work() {
+        let out = asset_turnover_from_json(&turning()).unwrap();
+        // 48.67 and 54.75 less 48.67, cut to whole days
+        assert_eq!(
+            out["turnover_metrics"],
+            json!({ "total_asset_turnover": "1.80", "fixed_asset_turnover": "4.50", "working_capital_turnover": "6.00",
+                    "receivables_turnover": "7.50", "inventory_turnover": "6.67", "payables_turnover": "7.50",
+                    "cash_conversion_cycle": 54 })
+        );
+        assert_eq!(out["efficiency_assessment"], "efficient");
+        assert_eq!(out["industry_benchmark"], json!({}));
+        assert_eq!(
+            out["improvement_areas"],
+            json!(["Asset utilization is in line with expectations"])
+        );
+        let industry =
+            json!({ "industry_benchmark": { "total_asset_turnover": 2, "inventory_turnover": 6 } });
+        let out = asset_turnover_from_json(&with(turning(), industry)).unwrap();
+        assert_eq!(
+            out["improvement_areas"],
+            json!(["Total asset utilization below industry average"])
+        );
+        let out = asset_turnover_from_json(&with(turning(), json!({ "total_assets": 0 }))).unwrap();
+        assert!(out["efficiency_assessment"].is_null());
+    }
+
+    fn cash(period: &str, flow: i64) -> Value {
+        json!({ "period": period, "operating_cash_flow": flow, "capital_expenditures": 10, "total_assets": 1_100,
+                "current_liabilities": 100 })
+    }
+
+    #[test]
+    fn an_earlier_year_returns_what_it_returned() {
+        let history: Vec<Value> = [
+            ("2021", 910),
+            ("2022", 60),
+            ("2023", 70),
+            ("2024", 80),
+            ("2025", 90),
+        ]
+        .map(|(year, flow)| cash(year, flow))
+        .to_vec();
+        let asked = with(
+            cash("2026", 130),
+            json!({ "history": history, "industry_benchmark": "0.12" }),
+        );
+        let out = croic_from_json(&asked).unwrap();
+        assert_eq!(
+            out["historical_croic"][4],
+            json!({ "period": "2025", "croic": "0.0800" })
+        );
+        // 5, 6, 7, 8 and 12 hundredths; 2021 is too long ago
+        assert_eq!(out["current_croic"]["croic_5_year_avg"], "0.0760");
+        assert_eq!(out["current_croic"]["years_in_average"], 5);
+        assert_eq!(out["current_croic"]["capital_efficiency_rating"], "good");
+        assert_eq!(out["croic_vs_industry"], "in line");
+        let more = with(asked, json!({ "industry_benchmark": "0.1199" }));
+        assert_eq!(
+            croic_from_json(&more).unwrap()["croic_vs_industry"],
+            "outperforming"
+        );
+    }
+
+    #[test]
+    fn a_year_without_figures_has_no_return() {
+        let asked = with(
+            cash("2026", 60),
+            json!({ "periods": ["2024", "2025"], "history": [cash("2025", 40)] }),
+        );
+        let out = croic_from_json(&asked).unwrap();
+        assert_eq!(
+            out["historical_croic"],
+            json!([{ "period": "2025", "croic": "0.0300" }, { "period": "2024", "croic": null }])
+        );
+        assert_eq!(out["missing_figures"], json!(["history: 2024"]));
+        assert_eq!(out["current_croic"]["capital_efficiency_rating"], "poor");
+        assert!(out["croic_vs_industry"].is_null());
+        let out = croic_from_json(&cash("2026", 60)).unwrap();
+        assert!(out["current_croic"]["croic_5_year_avg"].is_null());
+        assert_eq!(out["historical_croic"], json!([]));
+        let none = with(cash("2026", 60), json!({ "total_assets": 100 }));
+        let out = croic_from_json(&none).unwrap();
+        assert!(out["current_croic"]["cash_return_on_invested_capital"].is_null());
+        assert_eq!(out["recommendations"], json!([]));
+    }
+
+    fn capital() -> Value {
+        json!({ "ebit": 900_000, "tax_rate": 0.25, "total_assets": 5_000_000, "current_liabilities": 1_000_000,
+                "debt": 2_000_000, "equity": 3_000_000, "cost_of_debt": 0.06, "cost_of_equity": 0.12 })
+    }
+
+    #[test]
+    fn what_is_made_above_the_cost_of_capital() {
+        let out = eva_from_json(&capital()).unwrap();
+        assert_eq!(
+            out["eva_metrics"],
+            json!({ "invested_capital": "4000000.00", "weighted_average_cost_of_capital": "0.0900",
+                    "net_operating_profit_after_tax": "675000.00", "capital_charge": "360000.00",
+                    "economic_value_added": "315000.00", "value_creation_index": "1.88" })
+        );
+        assert!(out["eva_by_segment"].is_null());
+        assert!(out["eva_momentum"].is_null());
+        assert_eq!(out["wealth_created"], true);
+        let more =
+            json!({ "previous_eva": 400_000, "segment_shares": { "shops": 0.6, "online": 0.4 } });
+        let out = eva_from_json(&with(capital(), more)).unwrap();
+        assert_eq!(out["eva_momentum"], "declining");
+        assert_eq!(
+            out["eva_by_segment"],
+            json!({ "shops": "189000.00", "online": "126000.00" })
+        );
+    }
+
+    #[test]
+    fn capital_and_parts_that_cannot_be_right_are_refused() {
+        let refused = |changes: Value| eva_from_json(&with(capital(), changes)).unwrap_err();
+        assert!(refused(json!({ "segment_shares": { "shops": 0.6 } })).contains("0.6"));
+        assert!(refused(json!({ "debt": 0, "equity": 0 })).contains("debt and equity"));
+        assert!(refused(json!({ "tax_rate": 25 })).contains("tax_rate"));
+        assert!(refused(json!({ "ebit": "good" })).contains("invalid request"));
+    }
+
+    fn shares() -> Value {
+        json!({ "net_profit_attributable": 1_000, "weighted_average_shares": 1_000,
+                "potential_dilutive_shares": [
+                    { "option_id": "o1", "number_of_options": 1_000, "exercise_price": 8, "average_market_price": 10 },
+                    { "id": "o2", "number_of_options": 1_000, "exercise_price": 12, "average_market_price": 10 }
+                ] })
+    }
+
+    #[test]
+    fn options_make_the_profit_for_each_share_smaller() {
+        let out = eps_from_json(&with(
+            shares(),
+            json!({ "discontinued_operations_profit": 400 }),
+        ))
+        .unwrap();
+        assert_eq!(out["basic_eps"], "1.0000");
+        assert_eq!(out["diluted_eps"], "0.8333");
+        assert_eq!(out["eps_from_continuing_operations"], "0.6000");
+        assert_eq!(
+            (&out["dilutive_effect"], &out["diluted_shares"]),
+            (&json!(200), &json!(1200))
+        );
+        assert_eq!(
+            out["potential_dilutive_instruments"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn what_would_raise_the_profit_for_each_share_is_left_out() {
+        let kept = with(
+            shares(),
+            json!({ "anti_dilutive_items": [{ "anti_dilutive_shares": 150 }] }),
+        );
+        let out = eps_from_json(&kept).unwrap();
+        assert_eq!(out["dilutive_effect"], 200);
+        assert_eq!(out["anti_dilutive_effect"], 150);
+        let out = eps_from_json(&with(
+            shares(),
+            json!({ "net_profit_attributable": -1_000 }),
+        ))
+        .unwrap();
+        assert_eq!(
+            (&out["basic_eps"], &out["diluted_eps"]),
+            (&json!("-1.0000"), &json!("-1.0000"))
+        );
+        assert_eq!(out["dilutive_effect"], 0);
+        let out = eps_from_json(&with(shares(), json!({ "weighted_average_shares": 0 }))).unwrap();
+        assert!(out["basic_eps"].is_null());
+        let many = with(
+            shares(),
+            json!({ "weighted_average_shares": "12345678901234567890" }),
+        );
+        assert_eq!(
+            eps_from_json(&many).unwrap()["weighted_average_shares"],
+            "12345678901234567890"
+        );
     }
 }

@@ -4,8 +4,8 @@ use serde::Deserialize;
 use serde_json::{json, Map, Value};
 use vimbai_common::Money;
 
-use crate::financial::Lines;
 use crate::{percent, read, text_or_null};
+use vimbai_common::figures::Lines;
 
 #[derive(Debug, Clone, Deserialize)]
 struct Request {

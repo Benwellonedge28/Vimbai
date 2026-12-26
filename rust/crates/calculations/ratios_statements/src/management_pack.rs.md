@@ -1,5 +1,21 @@
 # Dashboard and projection models
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `management-dashboard-generate` and `financial-planning-plan`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Figures beside their targets, the best first; one without a target is `No Target` and does not count in the health | `figures_beside_their_targets` |
+| A target is met before rounding | `a_target_is_met_by_the_figure_and_not_by_what_is_shown` |
+| A plan of five years grows from the figures that were sent | `a_plan_grows_from_what_the_company_sent` |
+| Without them the plan names what is missing and those lines are null | `a_plan_without_figures_makes_none_up` |
+| A part of the revenue that cannot be right is refused | `a_plan_that_cannot_be_right_is_refused` |
+
+The plan needs `revenue`, `revenue_growth` and `debt_ratio`, and for the costs, the purchases and the working capital either their part (`cost_ratio`, `capital_expenditure_ratio`, `working_capital_ratio`) or last year's amount (`costs`, `capital_expenditure`, `working_capital`). Until 2026-12-26 it made up sales of 10,000,000 that grew by a tenth, with costs of 70%.
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/management_pack.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/management_pack.rs). Git blob `cbb4a1a2d58d7e56efbe141b50fa4d2d29a2664b`.
 
 **Observed at the pin.** Dashboard requires metrics, raw bands >=100 Above and >=90 On; rounded stable rank top three and health share. Five-year plan defaults revenue10m growth10 percent and fixed cost/capex/working assumptions.

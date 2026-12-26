@@ -1,5 +1,19 @@
 # Working capital and factoring projections
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `working-capital-analyze`, `working-capital-finance`, `working-capital-factoring` and `working-capital-optimize`, all new on 2026-12-26.
+
+| Rule | Where it is tested |
+| --- | --- |
+| How long the money is away: 48.67 days for the example of the design | `how_long_the_money_is_away` |
+| No stock, and stock that was not sent, are two things | `no_stock_and_stock_that_was_not_sent_are_two_things` |
+| What a company is short of, and three steps of advice | `what_a_company_is_short_of` |
+| What it costs to sell an invoice, for a year of the days until it is paid (`days_until_paid`, 60 unless it is sent) | `what_it_costs_to_sell_an_invoice` |
+| Where the days can be shortened | `where_the_days_can_be_shortened` |
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/working_capital.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/working_capital.rs). Git blob `3f82e6ca58fd64e7f029a746f34be29f26c786ad`.
 
 **Observed at the pin.** Four typed interfaces for analysis, financing, factoring and optimization; only optimization errors on missing/zero required denominators.

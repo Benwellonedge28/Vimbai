@@ -10,7 +10,8 @@
     "total_credits": 995.5,
     "difference": 4.5,
     "is_valid": false,
-    "message": "Trial balance disagrees by 4.5"
+    "message": "Trial balance disagrees by 4.50"
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Corrected on 2026-12-26: the difference in the sentence has two decimal places. The Python service gave 4.5."
 }
