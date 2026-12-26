@@ -1,17 +1,24 @@
 //! tax-service `/transfer-pricing`: comparable-uncontrolled-price test.
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::collections::BTreeMap;
-use vimbai_common::py_round2;
+use vimbai_common::money::two_places;
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+use crate::hundredths;
+
+#[derive(Debug, Clone, Serialize)]
 pub struct TransferPricingResult {
     pub company_id: String,
-    pub arm_length_amount: f64,
-    pub adjustment_required: f64,
+    #[serde(serialize_with = "two_places")]
+    pub arm_length_amount: Money,
+    #[serde(serialize_with = "two_places")]
+    pub adjustment_required: Money,
     pub method_used: String,
-    pub range_low: f64,
-    pub range_high: f64,
+    #[serde(serialize_with = "two_places")]
+    pub range_low: Money,
+    #[serde(serialize_with = "two_places")]
+    pub range_high: Money,
     pub compliance_status: String,
 }
 
@@ -19,21 +26,20 @@ pub struct TransferPricingResult {
 /// falls back to the transaction amount when no "price" keys are present.
 pub fn transfer_pricing(
     company_id: &str,
-    transaction_amount: f64,
-    comparables: &[BTreeMap<String, f64>],
+    transaction_amount: &Money,
+    comparables: &[BTreeMap<String, Money>],
 ) -> TransferPricingResult {
     let comparable_avg = if comparables.is_empty() {
-        transaction_amount
+        transaction_amount.clone()
     } else {
-        comparables
+        let prices = comparables
             .iter()
-            .map(|c| c.get("price").copied().unwrap_or(transaction_amount))
-            .sum::<f64>()
-            / comparables.len() as f64
+            .map(|c| c.get("price").unwrap_or(transaction_amount));
+        Money::sum(prices).over(&Money::from_u64(comparables.len() as u64))
     };
 
-    let adjustment = transaction_amount - comparable_avg;
-    let status = if adjustment.abs() < comparable_avg * 0.05 {
+    let adjustment = transaction_amount.minus(&comparable_avg);
+    let status = if adjustment.abs() < comparable_avg.times(&hundredths(5)) {
         "compliant"
     } else {
         "review_required"
@@ -41,11 +47,11 @@ pub fn transfer_pricing(
 
     TransferPricingResult {
         company_id: company_id.to_string(),
-        arm_length_amount: py_round2(comparable_avg),
-        adjustment_required: py_round2(adjustment),
+        arm_length_amount: comparable_avg.round(2),
+        adjustment_required: adjustment.round(2),
         method_used: "Comparable Uncontrolled Price".to_string(),
-        range_low: py_round2(comparable_avg * 0.9),
-        range_high: py_round2(comparable_avg * 1.1),
+        range_low: comparable_avg.times(&hundredths(90)).round(2),
+        range_high: comparable_avg.times(&hundredths(110)).round(2),
         compliance_status: status.to_string(),
     }
 }
@@ -54,7 +60,11 @@ pub fn transfer_pricing(
 mod tests {
     use super::*;
 
-    fn comp(price: f64) -> BTreeMap<String, f64> {
+    fn m(text: &str) -> Money {
+        Money::parse(text).expect("an amount")
+    }
+
+    fn comp(price: Money) -> BTreeMap<String, Money> {
         let mut m = BTreeMap::new();
         m.insert("price".to_string(), price);
         m
@@ -62,26 +72,26 @@ mod tests {
 
     #[test]
     fn within_five_percent_is_compliant() {
-        let r = transfer_pricing("c1", 102_000.0, &[comp(100_000.0), comp(100_000.0)]);
-        assert_eq!(r.arm_length_amount, 100_000.0);
-        assert_eq!(r.adjustment_required, 2_000.0);
+        let r = transfer_pricing("c1", &m("102000"), &[comp(m("100000")), comp(m("100000"))]);
+        assert_eq!(r.arm_length_amount, m("100000"));
+        assert_eq!(r.adjustment_required, m("2000"));
         assert_eq!(r.compliance_status, "compliant");
-        assert_eq!(r.range_low, 90_000.0);
-        assert_eq!(r.range_high, 110_000.0);
+        assert_eq!(r.range_low, m("90000"));
+        assert_eq!(r.range_high, m("110000"));
     }
 
     #[test]
     fn large_adjustment_requires_review() {
-        let r = transfer_pricing("c1", 150_000.0, &[comp(100_000.0)]);
-        assert_eq!(r.adjustment_required, 50_000.0);
+        let r = transfer_pricing("c1", &m("150000"), &[comp(m("100000"))]);
+        assert_eq!(r.adjustment_required, m("50000"));
         assert_eq!(r.compliance_status, "review_required");
     }
 
     #[test]
     fn missing_price_key_falls_back_to_transaction() {
-        let r = transfer_pricing("c1", 120_000.0, &[BTreeMap::new()]);
-        assert_eq!(r.arm_length_amount, 120_000.0);
-        assert_eq!(r.adjustment_required, 0.0);
+        let r = transfer_pricing("c1", &m("120000"), &[BTreeMap::new()]);
+        assert_eq!(r.arm_length_amount, m("120000"));
+        assert_eq!(r.adjustment_required, m("0"));
         assert_eq!(r.compliance_status, "compliant");
     }
 }

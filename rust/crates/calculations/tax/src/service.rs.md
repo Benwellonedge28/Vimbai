@@ -1,5 +1,21 @@
 # Legacy corporate tax estimates
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Company tax, the tax set aside during a year, prices between related companies, and the record of a return. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The rate is the one that is sent. A country that is not in the short table needs one | `an_unlisted_jurisdiction_needs_its_rate` |
+| A period carries the tax on its own income; the year is estimated from the income so far | `each_period_carries_the_tax_on_its_own_income` |
+| Deferred tax comes from temporary differences of a known type, at the rate that was sent | `deferred_tax_comes_from_temporary_differences_of_a_known_type` |
+| A return is `filed` only with the date it was filed on | `a_return_is_filed_only_when_the_caller_gives_the_date` |
+| A price more than 5% off the average needs a look | `transfer_pricing_flags_a_move_beyond_five_percent` |
+
+Still open: with nothing to compare with, prices are compared with 0. See the readiness register.
+
 Pinned source: [rust/crates/calculations/tax/src/service.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax/src/service.rs). Git blob `5360444b7392a46d5cf56c3d594f00dbdd5da513`.
 
 **Observed at the pin.** calculate uses fixed jurisdiction values and unknown 25 percent fallback; provision annualizes by integer 12 divided by period, with legacy deferred labels.

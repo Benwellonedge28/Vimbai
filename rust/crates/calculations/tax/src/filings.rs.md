@@ -1,5 +1,19 @@
 # Filing status and penalty exposure
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Which returns still have to be sent, and what being late costs. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only a return that was not sent adds its penalty | `a_submitted_filing_does_not_add_its_recorded_penalty` |
+| A return without a word about it is still to be sent | `a_filing_without_a_submitted_flag_is_pending` |
+| With nothing left to send, the list holds one sentence | `nothing_outstanding_reads_as_a_sentence_not_an_empty_list` |
+
+A penalty that cannot be read is refused; it counted as 0 until 2026-12-26.
+
 Pinned source: [rust/crates/calculations/tax/src/filings.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax/src/filings.rs). Git blob `1d0b89c57eacc1e5b63dbaa23402785801d8e3a6`.
 
 **Observed at the pin.** assess treats absent submitted as pending and sums outstanding penalties; all submitted emits a sentence instead of empty set.

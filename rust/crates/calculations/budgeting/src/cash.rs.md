@@ -9,8 +9,10 @@ The cash of twelve months, and what has to be borrowed. Exact decimals; amounts 
 | Rule | Where it is tested |
 | --- | --- |
 | Borrowing keeps the cash at the least amount allowed | `twelve_months_with_financing` |
-| An amount marked with a quarter counts in each of its three months. This is an open point in the readiness register | `twelve_months_with_financing` |
+| An amount marked with a quarter is spread evenly over its three months, to the cent. Until 2026-12-26 each month counted all of it | `a_quarter_is_spread_evenly_over_its_months` |
 | Long amounts keep every digit, and an unreadable amount is refused. Before 2026-12-26 it counted as 0 | `a_long_amount_keeps_its_cent_and_an_unreadable_one_is_refused` |
+
+An amount without a quarter in its `timing` is not counted, and the most to be borrowed is that of one month, not of all months together. Both are open points in the readiness register.
 
 Pinned source: [rust/crates/calculations/budgeting/src/cash.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/budgeting/src/cash.rs). Git blob `447913e0ddaff243ada5455b3bb33823ed71efbe`.
 

@@ -46,118 +46,119 @@
       {
         "period": "Month 1",
         "opening_balance": 180000.0,
-        "receipts": 260000.0,
-        "payments": 300000.0,
+        "receipts": 86666.67,
+        "payments": 100000.0,
+        "closing_balance": 166666.67,
+        "financing": 0.0,
+        "cumulative_cash": 166666.67
+      },
+      {
+        "period": "Month 2",
+        "opening_balance": 166666.67,
+        "receipts": 86666.67,
+        "payments": 100000.0,
+        "closing_balance": 153333.34,
+        "financing": 0.0,
+        "cumulative_cash": 153333.34
+      },
+      {
+        "period": "Month 3",
+        "opening_balance": 153333.34,
+        "receipts": 86666.66,
+        "payments": 100000.0,
         "closing_balance": 140000.0,
         "financing": 0.0,
         "cumulative_cash": 140000.0
       },
       {
-        "period": "Month 2",
-        "opening_balance": 140000.0,
-        "receipts": 260000.0,
-        "payments": 300000.0,
-        "closing_balance": 120000.0,
-        "financing": 20000.0,
-        "cumulative_cash": 100000.0
-      },
-      {
-        "period": "Month 3",
-        "opening_balance": 120000.0,
-        "receipts": 260000.0,
-        "payments": 300000.0,
-        "closing_balance": 120000.0,
-        "financing": 40000.0,
-        "cumulative_cash": 60000.0
-      },
-      {
         "period": "Month 4",
-        "opening_balance": 120000.0,
+        "opening_balance": 140000.0,
         "receipts": 0.0,
-        "payments": 150000.0,
+        "payments": 50000.0,
         "closing_balance": 120000.0,
-        "financing": 150000.0,
-        "cumulative_cash": -90000.0
+        "financing": 30000.0,
+        "cumulative_cash": 90000.0
       },
       {
         "period": "Month 5",
         "opening_balance": 120000.0,
         "receipts": 0.0,
-        "payments": 150000.0,
+        "payments": 50000.0,
         "closing_balance": 120000.0,
-        "financing": 150000.0,
-        "cumulative_cash": -240000.0
+        "financing": 50000.0,
+        "cumulative_cash": 40000.0
       },
       {
         "period": "Month 6",
         "opening_balance": 120000.0,
         "receipts": 0.0,
-        "payments": 150000.0,
+        "payments": 50000.0,
         "closing_balance": 120000.0,
-        "financing": 150000.0,
-        "cumulative_cash": -390000.0
+        "financing": 50000.0,
+        "cumulative_cash": -10000.0
       },
       {
         "period": "Month 7",
         "opening_balance": 120000.0,
-        "receipts": 310000.0,
+        "receipts": 103333.34,
         "payments": 0.0,
-        "closing_balance": 430000.0,
+        "closing_balance": 223333.34,
         "financing": 0.0,
-        "cumulative_cash": -80000.0
+        "cumulative_cash": 93333.34
       },
       {
         "period": "Month 8",
-        "opening_balance": 430000.0,
-        "receipts": 310000.0,
+        "opening_balance": 223333.34,
+        "receipts": 103333.33,
         "payments": 0.0,
-        "closing_balance": 740000.0,
+        "closing_balance": 326666.67,
         "financing": 0.0,
-        "cumulative_cash": 230000.0
+        "cumulative_cash": 196666.67
       },
       {
         "period": "Month 9",
-        "opening_balance": 740000.0,
-        "receipts": 310000.0,
+        "opening_balance": 326666.67,
+        "receipts": 103333.33,
         "payments": 0.0,
-        "closing_balance": 1050000.0,
+        "closing_balance": 430000.0,
         "financing": 0.0,
-        "cumulative_cash": 540000.0
+        "cumulative_cash": 300000.0
       },
       {
         "period": "Month 10",
-        "opening_balance": 1050000.0,
+        "opening_balance": 430000.0,
         "receipts": 0.0,
         "payments": 0.0,
-        "closing_balance": 1050000.0,
+        "closing_balance": 430000.0,
         "financing": 0.0,
-        "cumulative_cash": 540000.0
+        "cumulative_cash": 300000.0
       },
       {
         "period": "Month 11",
-        "opening_balance": 1050000.0,
+        "opening_balance": 430000.0,
         "receipts": 0.0,
         "payments": 0.0,
-        "closing_balance": 1050000.0,
+        "closing_balance": 430000.0,
         "financing": 0.0,
-        "cumulative_cash": 540000.0
+        "cumulative_cash": 300000.0
       },
       {
         "period": "Month 12",
-        "opening_balance": 1050000.0,
+        "opening_balance": 430000.0,
         "receipts": 0.0,
         "payments": 0.0,
-        "closing_balance": 1050000.0,
+        "closing_balance": 430000.0,
         "financing": 0.0,
-        "cumulative_cash": 540000.0
+        "cumulative_cash": 300000.0
       }
     ],
-    "total_receipts": 1710000.0,
-    "total_payments": 1350000.0,
-    "net_cash_flow": 360000.0,
+    "total_receipts": 570000.0,
+    "total_payments": 450000.0,
+    "net_cash_flow": 120000.0,
     "minimum_cash_balance": 120000.0,
-    "peak_financing_required": 150000.0,
-    "total_financing_cost": 7500.0
+    "peak_financing_required": 50000.0,
+    "total_financing_cost": 2500.0
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Expected answer follows the rule agreed 2026-12-26: the amount of a quarter is spread evenly over its three months. The Python service counted the whole amount in each."
 }

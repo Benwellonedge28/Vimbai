@@ -1,5 +1,19 @@
 # Statutory-style corporate model
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Company tax at a rate the caller sends. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The four parts add up to the tax, to the cent | `the_four_parts_add_up_to_the_tax` |
+| The effective rate is after credits | `effective_rate_is_net_of_credits` |
+| Long amounts keep every digit | `the_simple_view_keeps_every_digit` |
+
+Still open: the simple view uses 25% when no rate is sent. See the readiness register.
+
 Pinned source: [rust/crates/calculations/tax/src/statutory.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax/src/statutory.rs). Git blob `e13f5ab82cd6d16ce6de5c32487cd0af6ac7e82d`.
 
 **Observed at the pin.** Applies caller flat rate to adjusted profit, nets credit and divides liability into four modeled installments; effective rate is net liability over accounting profit.

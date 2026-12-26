@@ -70,16 +70,24 @@ Settled from the designs' own text:
 - **Fixed:** three answers in `assurance` said more than was checked: the going concern check always had the date 2024-06-30, the audit committee always
   passed, and a company to buy that sent no figures was called profitable. The date is today's or the caller's, and the other two say what was not
   checked or not sent. Corrected on 2026-12-26, tested.
-- **Open, for the owner:** the master budget (`budgeting/src/master.rs`) always answers assets of 1,000,000, equity of 600,000 and a stock of 1,000 units.
-  `rolling_forecast` starts from sales of 1,000,000 whatever the company; nothing uses it yet.
-- **Open, for the owner:** in the cash budget (`budgeting/src/cash.rs`) an amount marked `Q1` is counted in each of the three months, so three times.
-- **Open, for the owner:** several answers of the tax calculator (`tax/src/filings.rs`) look wrong: a country it does not know gets 25%, a provision counts
-  the year more than once, the two deferred tax balances are swapped, and a filing always says `filed`, with 2024-04-15 as the next date.
+- **Fixed:** the yearly budget always answered assets of 1,000,000, equity of 600,000 and a stock of 1,000 units. They are the caller's figures now, or
+  null and named in `not_sent`. Corrected on 2026-12-26 as the owner decided, tested.
+- **Fixed:** the cash budget counted the amount of a quarter in each of its three months. It is spread over them, to the cent. Same date, tested.
+- **Fixed:** the tax calculator (`tax/src/service.rs`) charged 25% in a country it does not know, counted a year more than once when setting tax aside,
+  swapped the two deferred tax balances, and always said `filed`. It asks for the rate, sets aside the tax on each period's own income, needs the type
+  of a temporary difference, and says `filed` only with the date. Same date, tested. Programs that call these addresses have to send `tax_rate`,
+  `type` and `filed_date`.
+- **Open, for the owner:** three more tax answers have a fixed rate. Preparing a tax return (`returns.rs`) uses 25% for every country; the simple corporate
+  tax (`statutory.rs`) uses 25% when none is sent; VAT is 15%, and withholding tax 10% for Zimbabwe and 15% elsewhere (`corporate.rs`, not used yet).
+- **Open, for the owner:** the check of prices between related companies compares with 0 when there is nothing to compare with (`tax/src/service.rs`).
+- **Open, for the owner:** in the cash budget, an amount without a quarter is left out without a word, and the most to be borrowed is that of one month
+  only, although the borrowing of several months adds up.
+- **Open:** `rolling_forecast` (`budgeting/src/budget.rs`) starts from sales of 1,000,000 whatever the company; nothing uses it yet.
 - **Fixed:** a figure sent as text was put in an XBRL filing as 0. It is read now, and an unreadable one is refused. Corrected on 2026-12-26, with a test.
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
-  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance` and `budgeting`; these answer amounts as text. The
+  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting` and `tax`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.

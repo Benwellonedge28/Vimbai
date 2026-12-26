@@ -13,16 +13,17 @@
   "response": {
     "company_id": "c-1",
     "filing_id": "FILING-202611050854",
-    "status": "filed",
+    "status": "not_filed",
     "filed_date": "2026-11-05T08:54:39.781942",
     "amounts_confirmed": {
       "tax": 221250.0
     },
-    "penalties_interest": 0.0,
-    "next_filing_date": "2024-04-15"
+    "penalties_interest": null,
+    "next_filing_date": null
   },
   "ignore": [
     "filing_id",
     "filed_date"
-  ]
+  ],
+  "corrected": "Expected answer follows the rule agreed 2026-12-26: a return is filed only when the caller gives the date it was filed on."
 }

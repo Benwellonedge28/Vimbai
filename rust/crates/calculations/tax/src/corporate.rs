@@ -3,7 +3,10 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use vimbai_common::py_round2;
+use vimbai_common::money::two_places;
+use vimbai_common::Money;
+
+use crate::hundredths;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -17,88 +20,69 @@ pub enum TaxType {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TaxBracket {
-    pub min_amount: f64,
-    pub max_amount: Option<f64>,
-    pub rate: f64,
+    pub min_amount: Money,
+    pub max_amount: Option<Money>,
+    pub rate: Money,
 }
 
 /// Zimbabwe corporate brackets (2026 fixture from the Python service).
 pub fn default_zw_brackets() -> Vec<TaxBracket> {
+    let bracket = |from: i64, to: Option<i64>, rate: i64| TaxBracket {
+        min_amount: Money::from_i64(from),
+        max_amount: to.map(Money::from_i64),
+        rate: hundredths(rate),
+    };
     vec![
-        TaxBracket {
-            min_amount: 0.0,
-            max_amount: Some(12500.0),
-            rate: 0.0,
-        },
-        TaxBracket {
-            min_amount: 12500.0,
-            max_amount: Some(25000.0),
-            rate: 0.20,
-        },
-        TaxBracket {
-            min_amount: 25000.0,
-            max_amount: Some(75000.0),
-            rate: 0.25,
-        },
-        TaxBracket {
-            min_amount: 75000.0,
-            max_amount: None,
-            rate: 0.35,
-        },
+        bracket(0, Some(12_500), 0),
+        bracket(12_500, Some(25_000), 20),
+        bracket(25_000, Some(75_000), 25),
+        bracket(75_000, None, 35),
     ]
 }
 
-/// Python returns `(tax_owed, breakdown, marginal_rate)`; the breakdown
-/// key format is `bracket_<min>_<rate>` exactly as the service emits it.
+/// The tax, the part of it from each bracket, and the rate of the last bracket reached. A part is named
+/// `bracket_<from>_<rate>`.
 pub fn calculate_progressive_tax(
-    amount: f64,
+    amount: &Money,
     brackets: &[TaxBracket],
-) -> (f64, BTreeMap<String, f64>, f64) {
-    let mut tax_owed = 0.0;
+) -> (Money, BTreeMap<String, Money>, Money) {
+    let mut tax_owed = Money::zero();
     let mut breakdown = BTreeMap::new();
-    let mut marginal_rate = 0.0;
-    let mut remaining = amount.max(0.0);
+    let mut marginal_rate = Money::zero();
+    let mut remaining = amount.max_zero();
 
     for b in brackets {
-        if remaining <= 0.0 {
-            break;
+        let room = b.max_amount.as_ref().map(|to| to.minus(&b.min_amount));
+        let here = match room {
+            Some(room) if room < remaining => room,
+            _ => remaining.clone(),
+        };
+        if here.is_zero() || here.is_negative() {
+            continue;
         }
-        let bracket_max = b.max_amount.unwrap_or(f64::INFINITY);
-        let taxable_in_bracket = remaining.min(bracket_max - b.min_amount);
-        if taxable_in_bracket > 0.0 {
-            let bracket_tax = taxable_in_bracket * b.rate;
-            tax_owed += bracket_tax;
-            breakdown.insert(
-                format!("bracket_{}_{}", fmt_num(b.min_amount), fmt_num(b.rate)),
-                bracket_tax,
-            );
-            marginal_rate = b.rate;
-            remaining -= taxable_in_bracket;
-        }
+        let tax = here.times(&b.rate);
+        tax_owed = tax_owed.plus(&tax);
+        let (from, rate) = (b.min_amount.to_every_place(), b.rate.to_every_place());
+        breakdown.insert(format!("bracket_{from}_{rate}"), tax);
+        marginal_rate = b.rate.clone();
+        remaining = remaining.minus(&here);
     }
     (tax_owed, breakdown, marginal_rate)
 }
 
-/// Python's f-string rendering of the numbers used in breakdown keys
-/// (`0` -> "0", `12500.0` -> "12500.0", `0.2` -> "0.2").
-fn fmt_num(v: f64) -> String {
-    if v.fract() == 0.0 && v.abs() < 1e15 {
-        format!("{:.1}", v)
-    } else {
-        format!("{}", v)
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct TaxCalculation {
     pub company_id: String,
     pub tax_type: TaxType,
-    pub taxable_amount: f64,
-    pub deductions: f64,
-    pub tax_owed: f64,
-    pub effective_rate: f64,
-    pub marginal_rate: f64,
-    pub breakdown: BTreeMap<String, f64>,
+    #[serde(serialize_with = "two_places")]
+    pub taxable_amount: Money,
+    #[serde(serialize_with = "two_places")]
+    pub deductions: Money,
+    #[serde(serialize_with = "two_places")]
+    pub tax_owed: Money,
+    pub effective_rate: Money,
+    pub marginal_rate: Money,
+    pub breakdown: BTreeMap<String, Money>,
     pub fiscal_year: i64,
 }
 
@@ -108,66 +92,44 @@ pub fn calculate_tax(
     company_id: &str,
     tax_type: TaxType,
     country: &str,
-    taxable_amount: f64,
-    deductions: f64,
+    taxable_amount: &Money,
+    deductions: &Money,
     brackets: Option<&[TaxBracket]>,
     fiscal_year: i64,
 ) -> TaxCalculation {
-    let brackets_storage;
-    let brackets = match brackets {
-        Some(b) => b,
-        None => {
-            brackets_storage = default_zw_brackets();
-            &brackets_storage[..]
-        }
+    let net_taxable = taxable_amount.minus(deductions).max_zero();
+    let flat = |name: &str, rate: Money| {
+        let owed = net_taxable.times(&rate);
+        let breakdown = BTreeMap::from([(name.to_string(), owed.clone())]);
+        (owed, rate.clone(), rate, breakdown)
     };
-    let net_taxable = (taxable_amount - deductions).max(0.0);
 
     let (tax_owed, effective_rate, marginal_rate, breakdown) = match tax_type {
-        TaxType::Vat => {
-            let owed = net_taxable * 0.15;
-            let mut bd = BTreeMap::new();
-            bd.insert("vat_standard".to_string(), owed);
-            (owed, 0.15, 0.15, bd)
-        }
+        TaxType::Vat => flat("vat_standard", hundredths(15)),
         TaxType::Withholding => {
-            let rate = if country == "ZW" { 0.10 } else { 0.15 };
-            let owed = net_taxable * rate;
-            let mut bd = BTreeMap::new();
-            bd.insert("withholding".to_string(), owed);
-            (owed, rate, rate, bd)
+            let rate = if country == "ZW" { 10 } else { 15 };
+            flat("withholding", hundredths(rate))
         }
         _ => {
-            let (owed, bd, marginal) = calculate_progressive_tax(net_taxable, brackets);
-            let eff = if taxable_amount > 0.0 {
-                owed / taxable_amount
-            } else {
-                0.0
-            };
-            (owed, eff, marginal, bd)
+            let usual = default_zw_brackets();
+            let brackets = brackets.unwrap_or(&usual);
+            let (owed, breakdown, marginal) = calculate_progressive_tax(&net_taxable, brackets);
+            let effective = owed.over(&taxable_amount.max_zero()).round(4);
+            (owed, effective, marginal, breakdown)
         }
     };
 
     TaxCalculation {
         company_id: company_id.to_string(),
         tax_type,
-        taxable_amount,
-        deductions,
-        tax_owed: py_round2(tax_owed),
-        effective_rate: if tax_type == TaxType::Vat || tax_type == TaxType::Withholding {
-            effective_rate
-        } else {
-            // progressive branch rounds effective rate to 4dp in Python
-            py_round4(effective_rate)
-        },
+        taxable_amount: taxable_amount.clone(),
+        deductions: deductions.clone(),
+        tax_owed: tax_owed.round(2),
+        effective_rate,
         marginal_rate,
         breakdown,
         fiscal_year,
     }
-}
-
-fn py_round4(v: f64) -> f64 {
-    format!("{:.4}", v).parse().unwrap_or(v)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -179,8 +141,8 @@ pub enum TempDifferenceType {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TempDifference {
-    pub book_amount: f64,
-    pub tax_amount: f64,
+    pub book_amount: Money,
+    pub tax_amount: Money,
     #[serde(rename = "type")]
     pub kind: TempDifferenceType,
 }
@@ -189,86 +151,86 @@ pub struct TempDifference {
 pub struct TaxProvisionRequest {
     pub company_id: String,
     pub fiscal_year: i64,
-    pub pre_tax_income: f64,
+    pub pre_tax_income: Money,
     #[serde(default)]
-    pub permanent_differences: f64,
+    pub permanent_differences: Money,
     #[serde(default)]
     pub temp_differences: Vec<TempDifference>,
     #[serde(default)]
-    pub loss_carryforward: f64,
-    pub statutory_rate: f64,
+    pub loss_carryforward: Money,
+    pub statutory_rate: Money,
     #[serde(default)]
-    pub valuation_allowance: f64,
+    pub valuation_allowance: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct TaxProvisionResult {
     pub company_id: String,
     pub fiscal_year: i64,
-    pub current_tax_expense: f64,
-    pub deferred_tax_expense: f64,
-    pub total_tax_expense: f64,
-    pub effective_rate: f64,
-    pub deferred_tax_assets: f64,
-    pub deferred_tax_liabilities: f64,
-    pub net_deferred_tax: f64,
-    pub valuation_allowance: f64,
-    pub loss_carryforward_utilized: f64,
-    pub statutory_rate: f64,
+    #[serde(serialize_with = "two_places")]
+    pub current_tax_expense: Money,
+    #[serde(serialize_with = "two_places")]
+    pub deferred_tax_expense: Money,
+    #[serde(serialize_with = "two_places")]
+    pub total_tax_expense: Money,
+    pub effective_rate: Money,
+    #[serde(serialize_with = "two_places")]
+    pub deferred_tax_assets: Money,
+    #[serde(serialize_with = "two_places")]
+    pub deferred_tax_liabilities: Money,
+    #[serde(serialize_with = "two_places")]
+    pub net_deferred_tax: Money,
+    #[serde(serialize_with = "two_places")]
+    pub valuation_allowance: Money,
+    #[serde(serialize_with = "two_places")]
+    pub loss_carryforward_utilized: Money,
+    pub statutory_rate: Money,
 }
 
 /// tax-provision-service `/calculate` (deferred tax / IAS 12 shape).
 pub fn tax_provision(req: &TaxProvisionRequest) -> TaxProvisionResult {
-    let mut taxable_income = req.pre_tax_income + req.permanent_differences;
+    let mut taxable_income = req.pre_tax_income.plus(&req.permanent_differences);
+    let mut dta = Money::zero();
+    let mut dtl = Money::zero();
     for td in &req.temp_differences {
-        let diff = td.book_amount - td.tax_amount;
+        let diff = td.book_amount.minus(&td.tax_amount);
+        let deferred = diff.abs().times(&req.statutory_rate);
         match td.kind {
-            TempDifferenceType::Taxable => taxable_income += diff,
-            TempDifferenceType::Deductible => taxable_income -= diff,
+            TempDifferenceType::Taxable => {
+                taxable_income = taxable_income.plus(&diff);
+                dtl = dtl.plus(&deferred);
+            }
+            TempDifferenceType::Deductible => {
+                taxable_income = taxable_income.minus(&diff);
+                dta = dta.plus(&deferred);
+            }
         }
     }
 
-    let utilized = if req.loss_carryforward > 0.0 {
-        let u = req.loss_carryforward.min(taxable_income.max(0.0));
-        taxable_income -= u;
-        u
-    } else {
-        0.0
-    };
+    // a loss of earlier years is used as far as there is income
+    let income = taxable_income.max_zero();
+    let loss = req.loss_carryforward.max_zero();
+    let utilized = if loss < income { loss } else { income.clone() };
+    let current_tax = income.minus(&utilized).times(&req.statutory_rate);
 
-    let current_tax = taxable_income.max(0.0) * req.statutory_rate;
-
-    let mut dta = 0.0;
-    let mut dtl = 0.0;
-    for td in &req.temp_differences {
-        let diff = (td.book_amount - td.tax_amount).abs();
-        match td.kind {
-            TempDifferenceType::Deductible => dta += diff * req.statutory_rate,
-            TempDifferenceType::Taxable => dtl += diff * req.statutory_rate,
-        }
-    }
-    let net_deferred = dta - dtl - req.valuation_allowance;
-    let deferred_tax = dtl - dta;
-    let total_tax = current_tax + deferred_tax;
-    let effective_rate = if req.pre_tax_income != 0.0 {
-        total_tax / req.pre_tax_income
-    } else {
-        0.0
-    };
-
+    let deferred_tax = dtl.minus(&dta);
+    let total_tax = current_tax.plus(&deferred_tax);
     TaxProvisionResult {
         company_id: req.company_id.clone(),
         fiscal_year: req.fiscal_year,
-        current_tax_expense: py_round2(current_tax),
-        deferred_tax_expense: py_round2(deferred_tax),
-        total_tax_expense: py_round2(total_tax),
-        effective_rate: py_round4(effective_rate),
-        deferred_tax_assets: py_round2(dta),
-        deferred_tax_liabilities: py_round2(dtl),
-        net_deferred_tax: py_round2(net_deferred),
-        valuation_allowance: req.valuation_allowance,
-        loss_carryforward_utilized: py_round2(utilized),
-        statutory_rate: req.statutory_rate,
+        effective_rate: total_tax.over(&req.pre_tax_income).round(4),
+        current_tax_expense: current_tax.round(2),
+        net_deferred_tax: deferred_tax
+            .negate()
+            .minus(&req.valuation_allowance)
+            .round(2),
+        deferred_tax_expense: deferred_tax.round(2),
+        total_tax_expense: total_tax.round(2),
+        deferred_tax_assets: dta.round(2),
+        deferred_tax_liabilities: dtl.round(2),
+        valuation_allowance: req.valuation_allowance.clone(),
+        loss_carryforward_utilized: utilized.round(2),
+        statutory_rate: req.statutory_rate.clone(),
     }
 }
 
@@ -276,87 +238,115 @@ pub fn tax_provision(req: &TaxProvisionRequest) -> TaxProvisionResult {
 mod tests {
     use super::*;
 
+    fn m(text: &str) -> Money {
+        Money::parse(text).expect("an amount")
+    }
+
     #[test]
     fn progressive_zw_brackets() {
         // 100_000 taxable: 12_500 free, 12_500*0.20=2_500,
         // 50_000*0.25=12_500, 25_000*0.35=8_750 -> 23_750
-        let (owed, bd, marginal) = calculate_progressive_tax(100_000.0, &default_zw_brackets());
-        assert_eq!(owed, 23_750.0);
-        assert_eq!(marginal, 0.35);
+        let (owed, bd, marginal) = calculate_progressive_tax(&m("100000"), &default_zw_brackets());
+        assert_eq!(owed, m("23750"));
+        assert_eq!(marginal, m("0.35"));
         assert_eq!(bd.len(), 4);
-        assert_eq!(bd["bracket_75000.0_0.35"], 8_750.0);
+        assert_eq!(bd["bracket_75000.00_0.35"], m("8750"));
     }
 
     #[test]
     fn progressive_mid_bracket() {
-        let (owed, _bd, marginal) = calculate_progressive_tax(20_000.0, &default_zw_brackets());
-        assert_eq!(owed, 1_500.0); // 7_500 * 0.20
-        assert_eq!(marginal, 0.20);
+        let (owed, _bd, marginal) = calculate_progressive_tax(&m("20000"), &default_zw_brackets());
+        assert_eq!(owed, m("1500")); // 7_500 * m("0.20")
+        assert_eq!(marginal, m("0.20"));
     }
 
     #[test]
     fn zero_income_stays_zero() {
-        let (owed, bd, marginal) = calculate_progressive_tax(0.0, &default_zw_brackets());
-        assert_eq!(owed, 0.0);
+        let (owed, bd, marginal) = calculate_progressive_tax(&m("0"), &default_zw_brackets());
+        assert_eq!(owed, m("0"));
         assert!(bd.is_empty());
-        assert_eq!(marginal, 0.0);
+        assert_eq!(marginal, m("0"));
     }
 
     #[test]
     fn vat_flat_15() {
-        let r = calculate_tax("c1", TaxType::Vat, "ZW", 10_000.0, 0.0, None, 2026);
-        assert_eq!(r.tax_owed, 1_500.0);
-        assert_eq!(r.effective_rate, 0.15);
-        assert_eq!(r.breakdown["vat_standard"], 1_500.0);
+        let r = calculate_tax("c1", TaxType::Vat, "ZW", &m("10000"), &m("0"), None, 2026);
+        assert_eq!(r.tax_owed, m("1500"));
+        assert_eq!(r.effective_rate, m("0.15"));
+        assert_eq!(r.breakdown["vat_standard"], m("1500"));
     }
 
     #[test]
     fn withholding_country_rates() {
-        let zw = calculate_tax("c1", TaxType::Withholding, "ZW", 10_000.0, 0.0, None, 2026);
-        assert_eq!(zw.tax_owed, 1_000.0);
-        let other = calculate_tax("c1", TaxType::Withholding, "ZA", 10_000.0, 0.0, None, 2026);
-        assert_eq!(other.tax_owed, 1_500.0);
+        let zw = calculate_tax(
+            "c1",
+            TaxType::Withholding,
+            "ZW",
+            &m("10000"),
+            &m("0"),
+            None,
+            2026,
+        );
+        assert_eq!(zw.tax_owed, m("1000"));
+        let other = calculate_tax(
+            "c1",
+            TaxType::Withholding,
+            "ZA",
+            &m("10000"),
+            &m("0"),
+            None,
+            2026,
+        );
+        assert_eq!(other.tax_owed, m("1500"));
     }
 
     #[test]
     fn corporate_deductions_floor_at_zero() {
-        let r = calculate_tax("c1", TaxType::Corporate, "ZW", 5_000.0, 9_000.0, None, 2026);
-        assert_eq!(r.tax_owed, 0.0);
-        assert_eq!(r.effective_rate, 0.0);
+        let r = calculate_tax(
+            "c1",
+            TaxType::Corporate,
+            "ZW",
+            &m("5000"),
+            &m("9000"),
+            None,
+            2026,
+        );
+        assert_eq!(r.tax_owed, m("0"));
+        assert_eq!(r.effective_rate, m("0"));
     }
 
     #[test]
-    fn breakdown_key_matches_python_fstring() {
-        let (_, bd, _) = calculate_progressive_tax(30_000.0, &default_zw_brackets());
+    fn a_part_is_named_after_its_bracket() {
+        let (_, bd, _) = calculate_progressive_tax(&m("30000"), &default_zw_brackets());
         assert!(
-            bd.contains_key("bracket_0.0_0.0"),
+            bd.contains_key("bracket_0.00_0.00"),
             "keys: {:?}",
             bd.keys().collect::<Vec<_>>()
         );
-        assert!(bd.contains_key("bracket_12500.0_0.2"));
+        assert!(bd.contains_key("bracket_12500.00_0.20"));
     }
 
     fn provision_req() -> TaxProvisionRequest {
         TaxProvisionRequest {
             company_id: "c1".into(),
             fiscal_year: 2026,
-            pre_tax_income: 500_000.0,
-            permanent_differences: 20_000.0,
+            pre_tax_income: m("500000"),
+            permanent_differences: m("20000"),
             temp_differences: vec![
                 TempDifference {
-                    book_amount: 150_000.0,
-                    tax_amount: 100_000.0,
+                    book_amount: m("150000"),
+                    tax_amount: m("100000"),
                     kind: TempDifferenceType::Taxable,
                 },
                 TempDifference {
-                    book_amount: 80_000.0,
-                    tax_amount: 100_000.0,
+                    book_amount: m("80000"),
+                    tax_amount: m("100000"),
                     kind: TempDifferenceType::Deductible,
                 },
             ],
-            loss_carryforward: 0.0,
-            statutory_rate: 0.25,
-            valuation_allowance: 0.0,
+            loss_carryforward: m("0"),
+            statutory_rate: m("0.25"),
+            valuation_allowance: m("0"),
         }
     }
 
@@ -365,38 +355,39 @@ mod tests {
         let r = tax_provision(&provision_req());
         // Python: 520_000 +50_000, then -= (80_000-100_000) -> 590_000
         // (the deductible branch subtracts a negative diff, i.e. adds)
-        assert_eq!(r.current_tax_expense, 147_500.0);
+        assert_eq!(r.current_tax_expense, m("147500"));
         // dtl 50_000*0.25=12_500, dta 20_000*0.25=5_000, deferred = 7_500
-        assert_eq!(r.deferred_tax_assets, 5_000.0);
-        assert_eq!(r.deferred_tax_liabilities, 12_500.0);
-        assert_eq!(r.deferred_tax_expense, 7_500.0);
-        assert_eq!(r.total_tax_expense, 155_000.0);
-        assert_eq!(r.effective_rate, 0.31);
+        assert_eq!(r.deferred_tax_assets, m("5000"));
+        assert_eq!(r.deferred_tax_liabilities, m("12500"));
+        assert_eq!(r.deferred_tax_expense, m("7500"));
+        assert_eq!(r.total_tax_expense, m("155000"));
+        assert_eq!(r.effective_rate, m("0.31"));
         // net = dta - dtl - allowance = 5_000 - 12_500
-        assert_eq!(r.net_deferred_tax, -7_500.0);
+        assert_eq!(r.net_deferred_tax, m("-7500"));
     }
 
     #[test]
     fn provision_loss_carryforward() {
         let mut req = provision_req();
-        req.pre_tax_income = 100_000.0;
-        req.permanent_differences = 0.0;
+        req.pre_tax_income = m("100000");
+        req.permanent_differences = m("0");
         req.temp_differences = vec![];
-        req.loss_carryforward = 40_000.0;
+        req.loss_carryforward = m("40000");
         let r = tax_provision(&req);
-        assert_eq!(r.loss_carryforward_utilized, 40_000.0);
+        assert_eq!(r.loss_carryforward_utilized, m("40000"));
         // 100_000 - 40_000 = 60_000 * 0.25 = 15_000
-        assert_eq!(r.current_tax_expense, 15_000.0);
+        assert_eq!(r.current_tax_expense, m("15000"));
     }
 
     #[test]
     fn provision_valuation_allowance_reduces_net_deferred() {
         let mut req = provision_req();
-        req.valuation_allowance = 3_000.0;
+        req.valuation_allowance = m("3000");
         let r = tax_provision(&req);
-        assert_eq!(r.net_deferred_tax, -10_500.0);
+        assert_eq!(r.net_deferred_tax, m("-10500"));
         assert_eq!(
-            r.total_tax_expense, 155_000.0,
+            r.total_tax_expense,
+            m("155000"),
             "allowance does not hit P&L tax here"
         );
     }

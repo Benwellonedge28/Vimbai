@@ -9,8 +9,7 @@ The budgets of a year in one answer. Exact decimals; amounts are answered as tex
 | Rule | Where it is tested |
 | --- | --- |
 | Sales, costs and profit from the units and the prices | `master_budget_full` |
-
-Still open: the assets, the equity and the stock are fixed figures. See the readiness register.
+| Stock, assets, equity and financing are the caller's; one that was not sent is null and named in `not_sent`. Until 2026-12-26 they were fixed figures | `figures_nobody_sent_are_named_and_not_made_up` |
 
 Pinned source: [rust/crates/calculations/budgeting/src/master.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/budgeting/src/master.rs). Git blob `d13b578b8cee4db3d8bda6397d40d94e48edf215`.
 

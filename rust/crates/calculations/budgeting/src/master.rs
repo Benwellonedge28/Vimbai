@@ -1,7 +1,8 @@
 #![forbid(unsafe_code)]
 //! Master budget, ported from master-budget-service `/prepare`.
-//! The budgeted balance sheet is a fixed placeholder in the Python
-//! service and is preserved verbatim.
+//! The stock, the balance sheet and the financing are the figures the
+//! caller sends; one that was not sent is null and named in `not_sent`.
+//! Until 2026-12-26 they were the same fixed figures for every company.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -22,6 +23,16 @@ pub struct MasterBudgetRequest {
     pub variable_overhead_rate: Money,
     pub fixed_overhead: Money,
     pub operating_expenses: Money,
+    #[serde(default)]
+    pub opening_inventory: Option<Money>,
+    #[serde(default)]
+    pub closing_inventory: Option<Money>,
+    #[serde(default)]
+    pub total_assets: Option<Money>,
+    #[serde(default)]
+    pub total_equity: Option<Money>,
+    #[serde(default)]
+    pub financing: Option<Money>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -46,8 +57,6 @@ pub struct MasterBudgetResult {
     #[serde(serialize_with = "two_places")]
     pub sales_revenue: Money,
     pub units_to_produce: Money,
-    pub opening_inventory: Money,
-    pub closing_inventory: Money,
     #[serde(serialize_with = "two_places")]
     pub materials_total: Money,
     #[serde(serialize_with = "two_places")]
@@ -66,10 +75,6 @@ pub struct MasterBudgetResult {
     pub operating_expenses: Money,
     #[serde(serialize_with = "two_places")]
     pub operating_profit: Money,
-    #[serde(serialize_with = "two_places")]
-    pub total_assets: Money,
-    #[serde(serialize_with = "two_places")]
-    pub total_equity: Money,
 }
 
 /// Master budget (master-budget-service `/prepare`).
@@ -90,9 +95,6 @@ pub fn prepare_master_budget(req: &MasterBudgetRequest) -> MasterBudgetResult {
         sales_units: req.expected_sales_units.clone(),
         sales_revenue,
         units_to_produce: req.expected_production_units.clone(),
-        // Fixed placeholders, verbatim from the Python service
-        opening_inventory: Money::from_i64(1000),
-        closing_inventory: Money::from_i64(1000),
         materials_total,
         labour_total,
         overhead_variable,
@@ -102,17 +104,23 @@ pub fn prepare_master_budget(req: &MasterBudgetRequest) -> MasterBudgetResult {
         operating_profit: gross_profit.minus(&req.operating_expenses),
         gross_profit,
         operating_expenses: req.operating_expenses.clone(),
-        total_assets: Money::from_i64(1_000_000),
-        total_equity: Money::from_i64(600_000),
     }
 }
 
 /// `master-budget-service /prepare`.
 ///
 /// The crate keeps the figures flat; the service published them as six named statements, so the
-/// adapter regroups them. Inventory openings and closings are the fixed 1000 the service assumes.
+/// adapter regroups them.
 pub fn prepare_from_json(payload: &Value) -> Result<Value, String> {
     let number = |key: &str| figure(payload, key);
+    let mut not_sent = Vec::new();
+    let mut if_sent = |key: &'static str| {
+        if payload.get(key).is_none_or(Value::is_null) {
+            not_sent.push(key);
+            return Ok(None);
+        }
+        number(key).map(Some)
+    };
     let request = MasterBudgetRequest {
         company_id: text(payload, "company_id"),
         budget_year: text(payload, "budget_year"),
@@ -124,9 +132,16 @@ pub fn prepare_from_json(payload: &Value) -> Result<Value, String> {
         variable_overhead_rate: number("variable_overhead_rate")?,
         fixed_overhead: number("fixed_overhead")?,
         operating_expenses: number("operating_expenses")?,
+        opening_inventory: if_sent("opening_inventory")?,
+        closing_inventory: if_sent("closing_inventory")?,
+        total_assets: if_sent("total_assets")?,
+        total_equity: if_sent("total_equity")?,
+        financing: if_sent("financing")?,
     };
     let result = prepare_master_budget(&request);
+    let shown = |amount: &Option<Money>| amount.as_ref().map(|amount| amount.to_fixed(2));
     Ok(serde_json::json!({
+        "not_sent": not_sent,
         "company_id": result.company_id,
         "budget_year": result.budget_year,
         "sales_budget": {
@@ -135,8 +150,8 @@ pub fn prepare_from_json(payload: &Value) -> Result<Value, String> {
         },
         "production_budget": {
             "units_to_produce": result.units_to_produce,
-            "opening_inventory": result.opening_inventory,
-            "closing_inventory": result.closing_inventory,
+            "opening_inventory": request.opening_inventory,
+            "closing_inventory": request.closing_inventory,
         },
         "direct_materials_budget": {
             "cost_per_unit": request.direct_material_cost_per_unit.to_every_place(),
@@ -152,12 +167,12 @@ pub fn prepare_from_json(payload: &Value) -> Result<Value, String> {
             "total": result.overhead_total.to_fixed(2),
         },
         "budgeted_balance_sheet": {
-            "total_assets": result.total_assets.to_fixed(2),
-            "total_equity": result.total_equity.to_fixed(2),
+            "total_assets": shown(&request.total_assets),
+            "total_equity": shown(&request.total_equity),
         },
         "budgeted_cash_flow": {
             "operating": result.operating_profit.to_fixed(2),
-            "financing": "0.00",
+            "financing": shown(&request.financing),
         },
         "expected_profit": result.operating_profit.to_fixed(2),
         "budgeted_income_statement": {
@@ -191,6 +206,11 @@ mod tests {
             variable_overhead_rate: m("3"),
             fixed_overhead: m("50000"),
             operating_expenses: m("80000"),
+            opening_inventory: None,
+            closing_inventory: None,
+            total_assets: None,
+            total_equity: None,
+            financing: None,
         };
         let r = prepare_master_budget(&req);
         assert_eq!(r.sales_revenue, m("500000"));
@@ -201,7 +221,20 @@ mod tests {
         assert_eq!(r.cost_of_goods_sold, m("291500"));
         assert_eq!(r.gross_profit, m("208500"));
         assert_eq!(r.operating_profit, m("128500"));
-        assert_eq!(r.total_assets, m("1000000"));
-        assert_eq!(r.total_equity, m("600000"));
+    }
+
+    #[test]
+    fn figures_nobody_sent_are_named_and_not_made_up() {
+        let out = prepare_from_json(&serde_json::json!({
+            "company_id": "c-1", "total_assets": "750000", "opening_inventory": 40
+        }))
+        .unwrap();
+        assert_eq!(out["budgeted_balance_sheet"]["total_assets"], "750000.00");
+        assert_eq!(out["production_budget"]["opening_inventory"], "40");
+        assert!(out["budgeted_balance_sheet"]["total_equity"].is_null());
+        assert_eq!(
+            out["not_sent"],
+            serde_json::json!(["closing_inventory", "total_equity", "financing"])
+        );
     }
 }

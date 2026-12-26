@@ -1,7 +1,8 @@
 #![forbid(unsafe_code)]
 //! Cash budget, ported from cash-budget-service `/prepare`.
-//! 12 monthly periods; quarterly timing codes ("Q1".."Q4") determine
-//! which months a receipt/payment lands in.
+//! 12 monthly periods; quarterly timing codes ("Q1".."Q4") say in which
+//! quarter an amount falls, and it is spread evenly over the months of it.
+//! Until 2026-12-26 each of those months counted the whole amount.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -65,6 +66,22 @@ pub struct CashBudgetResult {
     pub total_financing_cost: Money,
 }
 
+/// What falls in each of the twelve months. An amount is shared out to the cent, so the months add up to it again.
+fn by_month(items: &[CashFlowItem]) -> Vec<Money> {
+    let mut months = vec![Money::zero(); 12];
+    for item in items {
+        let due: Vec<usize> = (0..12)
+            .filter(|month| item.timing.contains(&format!("Q{}", month / 3 + 1)))
+            .collect();
+        let places = item.amount.as_decimal().fractional_digit_count().max(2);
+        let even = vec![Money::from_i64(1); due.len()];
+        for (month, part) in due.into_iter().zip(item.amount.allocate(&even, places)) {
+            months[month] = months[month].plus(&part);
+        }
+    }
+    months
+}
+
 /// Cash budget (cash-budget-service `/prepare`). Financing tops the
 /// closing balance up to the minimum; `cumulative_cash` tracks raw flows
 /// (unaffected by financing) and financing carries no interest
@@ -75,14 +92,9 @@ pub fn prepare_cash_budget(req: &CashBudgetRequest) -> CashBudgetResult {
     let mut cumulative = req.opening_cash.clone();
     let mut peak_financing = Money::zero();
 
-    for i in 1..=12 {
-        let quarter = format!("Q{}", (i - 1) / 3 + 1);
-        let due = |items: &[CashFlowItem]| {
-            let due = items.iter().filter(|item| item.timing.contains(&quarter));
-            Money::sum(due.map(|item| &item.amount))
-        };
-        let receipts = due(&req.expected_receipts);
-        let payments = due(&req.expected_payments);
+    let receipts = by_month(&req.expected_receipts);
+    let payments = by_month(&req.expected_payments);
+    for (i, (receipts, payments)) in receipts.into_iter().zip(payments).enumerate() {
         let flow = receipts.minus(&payments);
         let before = opening.plus(&flow);
         // what has to be borrowed to keep the least cash allowed
@@ -93,7 +105,7 @@ pub fn prepare_cash_budget(req: &CashBudgetRequest) -> CashBudgetResult {
             peak_financing = financing.clone();
         }
         periods.push(CashBudgetPeriod {
-            period: format!("Month {i}"),
+            period: format!("Month {}", i + 1),
             opening_balance: opening,
             receipts,
             payments,
@@ -161,7 +173,7 @@ mod tests {
             opening_cash: m("10000"),
             minimum_cash_balance: m("5000"),
             expected_receipts: vec![CashFlowItem {
-                amount: m("20000"),
+                amount: m("12000"),
                 timing: "Q1".into(),
             }],
             expected_payments: vec![CashFlowItem {
@@ -175,24 +187,23 @@ mod tests {
     fn twelve_months_with_financing() {
         let r = prepare_cash_budget(&req());
         assert_eq!(r.periods.len(), 12);
-        // Month 1: 10000 + 20000 - 30000 = 0 -> below 5000 -> financing 5000
+        // month 1: 10000 + 4000 - 10000 = 4000, which is 1000 short of the least allowed
+        assert_eq!(r.periods[0].financing, m("1000"));
         assert_eq!(r.periods[0].closing_balance, m("5000"));
-        assert_eq!(r.periods[0].financing, m("5000"));
-        assert_eq!(r.periods[0].cumulative_cash, m("0"));
-        // Month 2-3: no flows, opening 5000 stays
-        // Python parity: a "Q1" item lands in months 1, 2 AND 3.
+        assert_eq!(r.periods[0].cumulative_cash, m("4000"));
         assert_eq!(r.periods[1].opening_balance, m("5000"));
+        assert_eq!(r.periods[1].financing, m("6000"));
         assert_eq!(r.periods[1].closing_balance, m("5000"));
-        assert_eq!(r.periods[1].financing, m("10000"));
-        assert_eq!(r.total_receipts, m("60000"));
-        assert_eq!(r.total_payments, m("90000"));
-        assert_eq!(r.net_cash_flow, m("-30000"));
-        assert_eq!(r.peak_financing_required, m("10000"));
-        assert_eq!(r.total_financing_cost, m("500"));
+        assert_eq!(r.periods[3].financing, m("0"));
+        assert_eq!(r.total_receipts, m("12000"));
+        assert_eq!(r.total_payments, m("30000"));
+        assert_eq!(r.net_cash_flow, m("-18000"));
+        assert_eq!(r.peak_financing_required, m("6000"));
+        assert_eq!(r.total_financing_cost, m("300"));
     }
 
     #[test]
-    fn quarterly_timing_codes() {
+    fn a_quarter_is_spread_evenly_over_its_months() {
         let mut rq = req();
         rq.expected_receipts = vec![CashFlowItem {
             amount: m("1000"),
@@ -202,8 +213,10 @@ mod tests {
         let r = prepare_cash_budget(&rq);
         // Q4 = months 10, 11, 12
         assert_eq!(r.periods[8].receipts, m("0"));
-        assert_eq!(r.periods[9].receipts, m("1000"));
-        assert_eq!(r.periods[11].receipts, m("1000"));
+        assert_eq!(r.periods[9].receipts, m("333.34"));
+        assert_eq!(r.periods[10].receipts, m("333.33"));
+        assert_eq!(r.periods[11].receipts, m("333.33"));
+        assert_eq!(r.total_receipts, m("1000"));
     }
 
     #[test]

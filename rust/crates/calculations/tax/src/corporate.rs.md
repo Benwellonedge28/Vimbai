@@ -1,5 +1,20 @@
 # Legacy tax arithmetic and provision
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Tax by brackets, VAT, withholding tax, and the tax set aside for a year. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Each bracket taxes only what falls in it | `progressive_zw_brackets` |
+| A part is named after its bracket, with two decimal places | `a_part_is_named_after_its_bracket` |
+| Withholding tax depends on the country | `withholding_country_rates` |
+| A loss of earlier years is used as far as there is income | `provision_loss_carryforward` |
+
+The brackets and rates are fixed; see the readiness register. Nothing outside this crate uses it yet.
+
 Pinned source: [rust/crates/calculations/tax/src/corporate.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax/src/corporate.rs). Git blob `0348f37436fc0b96e6edc1434f4f3992ae57789e`.
 
 **Observed at the pin.** calculate_progressive_tax uses brackets; calculate_tax dispatches model by kind; tax_provision distinguishes deferred assets, liabilities and allowance.

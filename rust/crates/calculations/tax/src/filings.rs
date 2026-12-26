@@ -7,14 +7,9 @@
 //! kept because a client screen renders them directly.
 
 use serde_json::{Map, Value};
+use vimbai_common::Money;
 
-fn number(value: Option<&Value>) -> f64 {
-    match value {
-        Some(Value::Number(n)) => n.as_f64().unwrap_or(0.0),
-        Some(Value::String(s)) => s.trim().parse().unwrap_or(0.0),
-        _ => 0.0,
-    }
-}
+use crate::figure;
 
 fn string_of(value: Option<&Value>) -> Value {
     match value {
@@ -35,7 +30,7 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     let mut requirements = Vec::with_capacity(filings.len());
     let mut deadlines = Vec::new();
     let mut outstanding = Vec::new();
-    let mut exposure = 0.0;
+    let mut exposure = Money::zero();
 
     for filing in &filings {
         let submitted = filing
@@ -43,11 +38,11 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
             .and_then(Value::as_bool)
             .unwrap_or(false);
         let penalty = if submitted {
-            0.0
+            Money::zero()
         } else {
-            number(filing.get("late_penalty"))
+            figure(filing, "late_penalty")?
         };
-        exposure += penalty;
+        exposure = exposure.plus(&penalty);
 
         if !submitted {
             outstanding.push(Value::String(format!(
@@ -73,7 +68,7 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
             "deadline": string_of(filing.get("deadline")),
             "status": if submitted { "submitted" } else { "pending" },
             "submitted": submitted,
-            "late_filing_penalty": penalty,
+            "late_filing_penalty": penalty.to_fixed(2),
         }));
     }
 
@@ -110,7 +105,7 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     );
     out.insert(
         "late_filing_exposure".into(),
-        Value::from(vimbai_common::numbers::round_dp(exposure, 2)),
+        Value::from(exposure.to_fixed(2)),
     );
     out.insert(
         "recommendations".into(),
@@ -141,11 +136,11 @@ mod tests {
             ]
         }))
         .unwrap();
-        assert_eq!(out["late_filing_exposure"], json!(0.0));
+        assert_eq!(out["late_filing_exposure"], json!("0.00"));
         assert_eq!(out["compliance_status"], json!("compliant"));
         assert_eq!(
             out["filing_requirements"][0]["late_filing_penalty"],
-            json!(0.0)
+            json!("0.00")
         );
     }
 
@@ -172,7 +167,7 @@ mod tests {
         }))
         .unwrap();
         assert_eq!(out["outstanding_filings"], json!(["PAYE - ZW"]));
-        assert_eq!(out["late_filing_exposure"], json!(120.0));
+        assert_eq!(out["late_filing_exposure"], json!("120.00"));
         assert_eq!(out["upcoming_deadlines"][0]["type"], json!("PAYE"));
     }
 

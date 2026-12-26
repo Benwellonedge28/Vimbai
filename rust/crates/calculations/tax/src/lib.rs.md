@@ -1,5 +1,11 @@
 # Tax module and JSON compatibility
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The addresses of the tax calculators. An amount that cannot be read is refused by name; until 2026-12-26 it counted as 0. The calculators themselves are described on their own pages.
+
 Pinned source: [rust/crates/calculations/tax/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax/src/lib.rs). Git blob `bddcbaf4f2b5979908e85d0b45f60d4783019b32`.
 
 **Observed at the pin.** Exports modules and wrappers for filings, returns, calculation, provision, transfer pricing and compliance.

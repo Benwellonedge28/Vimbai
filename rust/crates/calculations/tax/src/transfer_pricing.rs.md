@@ -1,5 +1,18 @@
 # Comparable-price heuristic
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Prices between related companies against outside prices. Exact decimals; amounts are answered as text with two decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Within 5% of the average is in order | `within_five_percent_is_compliant` |
+| Without outside prices the price itself is used | `missing_price_key_falls_back_to_transaction` |
+
+Nothing outside this crate uses it yet; the address uses `service.rs`.
+
 Pinned source: [rust/crates/calculations/tax/src/transfer_pricing.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/tax/src/transfer_pricing.rs). Git blob `b7fa7eca3254f93e3465b0ffe9451188eb66b5a9`.
 
 **Observed at the pin.** Subtracts average comparable price from transaction, strictly below5 percent of average marks in-band; missing comparable price falls back to transaction.

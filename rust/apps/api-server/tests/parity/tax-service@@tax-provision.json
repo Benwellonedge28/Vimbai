@@ -26,21 +26,24 @@
       {
         "period": 1,
         "income": 100000.0,
-        "annualized_income": 1200000.0,
-        "provision": 150000.0
+        "annualized_income": 200000.0,
+        "provision": 25000.0
       },
       {
         "period": 2,
         "income": 120000.0,
-        "annualized_income": 720000.0,
-        "provision": 90000.0
+        "annualized_income": 220000.0,
+        "provision": 30000.0
       }
     ],
-    "total_provision": 240000.0,
-    "deferred_tax_assets": 16800.0,
-    "deferred_tax_liabilities": 8400.0,
+    "total_provision": 55000.0,
+    "deferred_tax_assets": null,
+    "deferred_tax_liabilities": null,
     "effective_tax_rate": 25.0,
-    "reconciliation": []
+    "reconciliation": [
+      "Deferred tax: say for each temporary difference whether its type is `taxable` or `deductible`"
+    ]
   },
-  "ignore": []
+  "ignore": [],
+  "corrected": "Expected answer follows the rule agreed 2026-12-26: a period carries the tax on its own income, and deferred tax needs the type of each temporary difference."
 }
