@@ -5,6 +5,8 @@ pub mod clock;
 pub mod currencies;
 pub mod dates;
 pub mod document_money;
+pub mod errors;
+pub mod foundation;
 pub mod fx;
 pub mod hash;
 pub mod ids;
@@ -13,6 +15,7 @@ pub mod ledger;
 pub mod money;
 pub mod normal;
 pub mod numbers;
+pub mod validation;
 
 pub use ids::service_id;
 pub use money::{Money, MoneyError};

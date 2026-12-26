@@ -1,5 +1,17 @@
 # Exact Money and bounded ingress
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where the two differ, this section is right.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Amounts are exact at any size; `1e400` and a 400-digit integer are both read | `survives_hyperinflation_and_scientific_notation` |
+| An exponent may add at most 100,000 zeros to the digits written. Digits written in full have no limit here | `a_short_text_cannot_ask_for_endless_work` |
+
+The second rule protects the machine; it is not a limit on what an amount may be. Plus and minus cannot fail, so it has to be checked when the
+text is read. Code that has a budget of its own will use `src/numeric/decimal/parsing.rs` once that exists.
+
 Pinned source: [rust/crates/common/src/money.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/common/src/money.rs). Git blob `26ce98e6c0dde373f2e631422e5a35ef0e399f94`.
 
 **Observed at the pin.** Money wraps BigDecimal and serializes as strings; measure_plain_decimal preflights shape/resource use, exact rounding and remainder arithmetic remain centralized.

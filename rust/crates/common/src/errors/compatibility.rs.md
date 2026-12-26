@@ -1,3 +1,17 @@
+# errors/compatibility.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Failure | Meaning |
+| --- | --- |
+| `UnknownEdition`, `UnknownFormat`, `UnknownCode` | A version, older format or failure code this program does not know |
+| `UnsupportedCapability` | The operation is not offered |
+| `CurrencyMismatch`, `TypeMismatch` | Two values that do not go together |
+
+Its codes are tested with all other families in [mod.rs](mod.rs.md). Reading older formats comes with `src/compatibility`.
+
 # Ownership
 
 This file owns the planned `src/errors/compatibility.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Return unsupported older input or known lossy equivalence separately and preserve safe source-format references.

@@ -1,3 +1,24 @@
+# validation/resource_budget.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A budget holds two things: steps of work, which do not come back once spent, and bytes of memory, which do. A calculation asks before it spends.
+
+| Rule | Where it is tested |
+| --- | --- |
+| All of it can be spent and not one more; a budget of nothing allows only what is free | `the_whole_budget_can_be_spent_and_not_one_more`, `a_budget_of_nothing_allows_only_what_costs_nothing` |
+| A refused charge takes nothing | `a_refused_charge_takes_nothing` |
+| A cost too large to count is refused, not wrapped round | `a_cost_too_large_to_count_is_refused` |
+| More memory than was taken cannot be given back | `memory_comes_back_and_work_does_not` |
+| A share set aside for part of the work adds back up when returned (all 1,771 cases up to 20) | `every_split_and_return_adds_back_up` |
+| Shares together never exceed the whole, across threads too | `shares_cannot_add_up_to_more_than_the_budget`, `threads_with_a_share_each_never_spend_more_than_the_whole` |
+| A share goes back once, and only to where it came from. A second return does not compile, because returning gives the share away | `a_share_goes_back_only_to_the_budget_it_came_from` |
+| Cancelling stops a budget and every share of it | `cancelling_stops_the_budget_and_every_share_of_it` |
+
+Not here: saving a budget part-way and resuming it later, which belongs to the streaming work that needs it.
+
 <!-- Common resource budget contract; planned design only, no implementation claimed. -->
 
 # Ownership

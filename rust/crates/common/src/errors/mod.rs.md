@@ -1,3 +1,25 @@
+# errors/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Seven families of failure, one file each. `CommonError` is any of them, and `Located` adds the name of the field.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every failure has its own fixed code. An unknown code is refused, not matched to a similar one | `every_code_is_different_and_reads_back_as_itself` |
+| A malformed amount, an amount that does not fit and a spent budget are three kinds of failure | `a_bad_amount_a_bad_scale_and_a_spent_budget_stay_apart` |
+| The field and the original cause survive being written as JSON and read back | `a_located_failure_keeps_its_field_and_its_cause_when_written_and_read` |
+| A failure never repeats the value that failed. A field name is letters, digits, `_`, `.`, `[` and `]`, at most 128 characters | `what_a_person_typed_cannot_pass_as_a_field_name` |
+
+Decided while building:
+
+- `NumericError` in the interface list is not a type of its own. A numeric function that can fail in more than one way returns `CommonError`.
+- `BudgetExceeded` is not repeated under arithmetic. Running out is always a `ResourceError`, so there is one name for it.
+- `MoneyError` in `src/money.rs` keeps its shape for its present users. New code uses the types here.
+- The text of a failure is English for developers. Text shown to people is translated elsewhere, from the code.
+
 # Ownership
 
 This file owns the planned `src/errors/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Expose stable typed Common failures; no authorization policy or component-specific transport responses.

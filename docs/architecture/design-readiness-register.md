@@ -76,6 +76,9 @@ Settled from the designs' own text:
   in the reverse of the order they were declared, so the total could differ. The profit margin came out blank. The newest reports, delivery logs and
   benchmark results were left off long lists, and a company's last appropriation was its first. Corrected on 2026-12-26, with tests. Invoices already
   raised are not changed.
+- **Fixed:** a short amount such as `1e-8000000` was accepted, and adding one to it kept the engine busy for seconds; a larger exponent could stop
+  it. An exponent may now add at most 100,000 zeros. Digits written out in full are not limited. Corrected on 2026-12-26 in
+  `rust/crates/common/src/money.rs`, with tests.
 - **Open:** a sign-in code for a method other than the app is never sent, and setting one up writes the code into the audit record.
 
 ## The two halves of a design

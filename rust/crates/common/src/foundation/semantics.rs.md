@@ -1,3 +1,14 @@
+# foundation/semantics.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only the very edition required is accepted, not a newer or older one | `neither_a_newer_nor_an_older_edition_is_taken_for_the_one_required` |
+| Editions count from 1 | `there_is_no_edition_zero_even_when_read_from_a_file` |
+
 <!-- Common semantics contract; planned design only, no implementation claimed. -->
 
 # Ownership

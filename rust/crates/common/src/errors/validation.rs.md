@@ -1,3 +1,18 @@
+# errors/validation.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Failure | Meaning |
+| --- | --- |
+| `Missing`, `Null` | Absent, or present and null. Neither is zero |
+| `Malformed`, `OutOfRange`, `Conflict`, `Ambiguous` | Badly written, outside the range, contradicting another value, or open to two readings |
+| `Failed` | A condition was checked and does not hold |
+| `Unverified` | A condition could not be checked. That is not a yes |
+
+The last two are tested in [invariants.rs](../foundation/invariants.rs.md); all codes in [mod.rs](mod.rs.md).
+
 # Ownership
 
 This file owns the planned `src/errors/validation.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Identify missing, null, malformed, semantically invalid and unsupported evidence without embedding confidential input.

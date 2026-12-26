@@ -1,3 +1,18 @@
+# foundation/invariants.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The caller names every condition first, then records what each check found.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One condition that fails, or that nobody checked, refuses the value | `one_condition_that_fails_or_was_not_checked_is_enough_to_refuse` |
+| A failure is reported before a condition that could not be checked | `a_failure_is_reported_even_when_another_condition_is_unchecked` |
+| A failure cannot be recorded away afterwards | `a_failure_cannot_be_recorded_away` |
+| Requiring nothing, or the same condition twice, is refused | `requiring_nothing_or_the_same_thing_twice_is_refused` |
+
 <!-- Common invariants contract; planned design only, no implementation claimed. -->
 
 # Ownership

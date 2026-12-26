@@ -1,3 +1,12 @@
+# validation/mod.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Only [resource_budget.rs](resource_budget.rs.md) exists so far. `presence`, `text`, `numeric` and `range` need `primitives` and `numeric` and are
+built after them.
+
 # Ownership
 
 This file owns the planned `src/validation/mod.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Expose pure typed validation into admitted canonical values or stable failures; no logging raw input or guessing defaults.

@@ -1,3 +1,20 @@
+# errors/temporal.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Failure | Meaning |
+| --- | --- |
+| `InvalidDate`, `InvalidTime`, `InvalidOffset` | No such date, time of day or offset |
+| `InvalidInterval` | The end is before the start |
+| `OutOfRange` | Outside the dates that can be held |
+| `Ambiguous` | The clocks went back, so the local time happened twice |
+| `Nonexistent` | The clocks went forward, so the local time never happened |
+| `ClockUnavailable` | The clock could not be read |
+
+Its codes are tested with all other families in [mod.rs](mod.rs.md). The checks that raise them come with `src/temporal`.
+
 # Ownership
 
 This file owns the planned `src/errors/temporal.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Distinguish nonexistent date, ambiguous offset, invalid interval and unsupported temporal range.

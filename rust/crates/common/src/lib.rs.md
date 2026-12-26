@@ -1,5 +1,12 @@
 # Common module authority and helper exports
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where the two differ, this section is right.
+
+New modules are declared as they are built: `errors`, `foundation` and `validation` (the resource budget only). Their tests are listed on their
+own pages. The other modules are unchanged.
+
 Pinned source: [rust/crates/common/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/common/src/lib.rs). Git blob `73ad8040a697df04af553b24bb660f5b624d1a4a`.
 
 **Observed at the pin.** Root exports currency/dates/FX/Money and shared compatibility functions such as py_round2, favorable_adverse and py_float_repr.

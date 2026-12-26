@@ -88,12 +88,28 @@ impl Money {
         Money(zero_dec())
     }
 
-    /// Build from a decimal literal. No precision is lost and no exponent is
-    /// rejected, so `"1e400"` and a 400-digit integer are both fine.
+    /// The most zeros an exponent may add to the digits that were written.
+    const EXPONENT_REACH: u64 = 100_000;
+
+    /// Build from a decimal literal. No precision is lost, so `"1e400"` and a
+    /// 400-digit integer are both fine.
+    ///
+    /// Digits that are written out have no limit here: the text itself pays
+    /// for them. An exponent is different. `1e-8000000` is ten characters, but
+    /// adding one to it takes seconds and a few more digits would never
+    /// finish, so an exponent reaching past [`Self::EXPONENT_REACH`] places
+    /// is refused.
     pub fn parse(text: &str) -> Result<Self, MoneyError> {
-        BigDecimal::from_str(text.trim())
-            .map(Money)
-            .map_err(|e| MoneyError(format!("not a valid amount: {text} ({e})")))
+        let text = text.trim();
+        let amount = BigDecimal::from_str(text)
+            .map_err(|e| MoneyError(format!("not a valid amount: {text} ({e})")))?;
+        let places = amount.fractional_digit_count().unsigned_abs();
+        if places > Self::EXPONENT_REACH.saturating_add(text.len() as u64) {
+            return Err(MoneyError(
+                "not a valid amount: the exponent is too large".to_string(),
+            ));
+        }
+        Ok(Money(amount))
     }
 
     /// Lossless conversion from an integer amount.
@@ -514,6 +530,23 @@ mod tests {
         // and a 400-digit integer parses without complaint
         let long = "9".repeat(400);
         assert_eq!(m(&long).to_string(), long);
+    }
+
+    #[test]
+    fn a_short_text_cannot_ask_for_endless_work() {
+        for text in [
+            "1e-8000000",
+            "1e8000000",
+            "1e-9223372036854775808",
+            "1e9223372036854775807",
+            "0e999999999",
+        ] {
+            assert!(Money::parse(text).is_err(), "{text}");
+        }
+        // what is written out in full is still taken, however long
+        let long = format!("0.{}1", "0".repeat(200_000));
+        assert!(Money::parse(&long).is_ok());
+        assert_eq!(m("1e-100000").plus(&m("1")).minus(&m("1")), m("1e-100000"));
     }
 
     #[test]

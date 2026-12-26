@@ -1,3 +1,19 @@
+# errors/resource.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Failure | Meaning |
+| --- | --- |
+| `WorkExceeded`, `MemoryExceeded` | More than the caller allowed |
+| `CostOverflow` | The cost is too large even to count |
+| `AllocationFailed` | The machine could not provide the memory |
+| `Cancelled` | The caller stopped the work |
+| `UnmatchedReturn` | More was given back than was taken, or to the wrong budget |
+
+None of them says the value was wrong. They are raised by, and tested in, [resource_budget.rs](../validation/resource_budget.rs.md).
+
 # Ownership
 
 This file owns the planned `src/errors/resource.rs` responsibility in the [Common design](../../COMMON-DESIGN.md). Represent configured digit/byte/work budget exhaustion separately from mathematical invalidity; caller chooses retry or stronger quota.

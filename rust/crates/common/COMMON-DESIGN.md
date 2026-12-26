@@ -1886,7 +1886,7 @@ tests are beside the code. Two of its habits are kept for existing users and mus
 ### Build order
 
 1. Fix `Money::allocate`. Done.
-2. `errors`, `foundation`, `validation/resource_budget.rs`.
+2. `errors`, `foundation`, `validation/resource_budget.rs`. Done.
 3. `numeric` except `approximation`, then `monetary`.
 4. `primitives`, `temporal`, `encoding`, `cryptography`, `accumulation`.
 5. `numeric/approximation`, then `compatibility`.
@@ -1901,4 +1901,4 @@ order of section 32.
 - More than six decimal places at the journal boundary, which needs its own approved change.
 - The seventeen OVL findings in section 48, which need evidence from code.
 
-No test named here has been run, apart from those for `Money::allocate`.
+Tests have been run only for what a file's "As built" section names.

@@ -1,3 +1,17 @@
+# foundation/types.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A value is accepted only as the kind it is. A plain decimal is not money | `a_plain_number_is_not_accepted_as_money` |
+| A `Name` is lower-case words joined by dots, at most 128 characters | `a_name_is_lower_case_words_joined_by_dots` |
+| A description with an unknown field is refused | `a_description_with_a_field_nobody_knows_is_refused` |
+
+There is no general "wrap any number" type, because it could be used to get round the checks on `Money`.
+
 <!-- Common types contract; planned design only, no implementation claimed. -->
 
 # Ownership
