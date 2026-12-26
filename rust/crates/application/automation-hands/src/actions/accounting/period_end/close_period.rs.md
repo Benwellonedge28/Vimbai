@@ -1,3 +1,5 @@
+This file is not built. The working `close_period` action is in `src/lib.rs`; its rules and tests are in [lib.rs.md](../../../lib.rs.md) under "As built". Moving it here must keep them.
+
 # Ownership
 
 This file owns the design-only Automation Hands interface for period-close intent citation and independent owner result. Exact planned location `rust/crates/application/automation-hands/src/actions/accounting/period_end/close_period.rs` is specified in `rust/crates/application/automation-hands/AUTOMATION-HANDS-DESIGN.md` line 719. Accounting owns the underlying business result or independent provider evidence. Hands owns the documentary request/outcome association and its limitations, not the owner operation.

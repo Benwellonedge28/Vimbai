@@ -864,6 +864,88 @@ async fn a_second_factor_is_enrolled_from_an_authenticator_app_and_then_asked_fo
     );
 }
 
+/// Six digits are only a million guesses, so someone who has the password must not be allowed to keep guessing them.
+#[tokio::test]
+async fn wrong_second_factor_codes_are_paused_and_a_fresh_sign_in_does_not_start_the_count_again() {
+    let graph = Arc::new(MemoryGraph::new());
+    registered_role(graph.clone(), "chipo", "correct horse battery", "admin").await;
+    let session = signed_in(graph.clone(), "chipo", "correct horse battery").await;
+    let token = session["access_token"].as_str().unwrap().to_string();
+    let me = call(graph.clone(), Method::GET, "/users/me", None, Some(&token))
+        .await
+        .1;
+    let id = me["id"].as_str().unwrap().to_string();
+    let (_, body) = call(
+        graph.clone(),
+        Method::POST,
+        &format!("/users/{id}/mfa/setup"),
+        Some(json!({"method": "totp"})),
+        Some(&token),
+    )
+    .await;
+    let secret = body["secret"].as_str().unwrap().to_string();
+    let (status, body) = call(
+        graph.clone(),
+        Method::POST,
+        &format!("/users/{id}/mfa/verify"),
+        Some(json!({"code": mfa::totp::code_at(&secret, now()).unwrap()})),
+        Some(&token),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let recovery = body["recovery_codes"].as_array().unwrap().clone();
+
+    // each guess comes with a new challenge, as a person holding the password can always get one
+    let guess = |code: String| {
+        let graph = graph.clone();
+        async move {
+            let challenge = signed_in(graph.clone(), "chipo", "correct horse battery").await;
+            call(
+                graph,
+                Method::POST,
+                "/users/login/verify-mfa",
+                Some(json!({"temp_token": challenge["temp_token"], "code": code})),
+                None,
+            )
+            .await
+        }
+    };
+    let wrong = || {
+        (0..10)
+            .map(|one| format!("{one:06}"))
+            .find(|one| mfa::totp::verify_at(&secret, one, now(), 3).is_none())
+            .unwrap()
+    };
+
+    // four wrong ones and then a right one: the count starts again
+    for _ in 0..4 {
+        assert_eq!(guess(wrong()).await.0, StatusCode::UNAUTHORIZED);
+    }
+    let right = recovery[0].as_str().unwrap().to_string();
+    assert_eq!(guess(right).await.0, StatusCode::OK);
+
+    for _ in 0..5 {
+        assert_eq!(guess(wrong()).await.0, StatusCode::UNAUTHORIZED);
+    }
+    // now even the right one waits, and the answer says how long
+    let right = recovery[1].as_str().unwrap().to_string();
+    let (status, body) = guess(right).await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "{body}");
+    assert!(body["retry_after"]
+        .as_i64()
+        .is_some_and(|wait| wait > 0 && wait <= 900));
+    // turning the factor off is not a way round the wait
+    let (status, _) = call(
+        graph.clone(),
+        Method::POST,
+        &format!("/users/{id}/mfa/disable"),
+        Some(json!({"code": wrong()})),
+        Some(&token),
+    )
+    .await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+}
+
 /// Seconds since the epoch, the unit a one-time code is counted in.
 fn now() -> u64 {
     std::time::SystemTime::now()

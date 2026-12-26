@@ -18,3 +18,7 @@ notifications = { package = "vimbai_notifications", path = "../../crates/platfor
 offline_sync = { package = "vimbai_service_offline_sync", path = "../../crates/platform/offline-sync" }
 store = { package = "vimbai_store", path = "../../crates/adapters/database" }
 serde_json = { workspace = true }
+
+[dev-dependencies]
+accounting = { package = "vimbai_service_accounting", path = "../../crates/domains/accounting" }
+assets = { package = "vimbai_assets", path = "../../crates/domains/assets" }

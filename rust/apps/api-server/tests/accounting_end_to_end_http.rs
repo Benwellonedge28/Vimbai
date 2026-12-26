@@ -485,7 +485,7 @@ async fn an_interrupted_depreciation_month_reports_the_committed_rows() {
     let scope = store::BookScope::new("writer", "asset-book");
     accounting::chart::seed_opening_chart(&*graph, &scope, "business").unwrap();
     let rows = store::Records::new(&*graph, store::DEPRECIATION_ENTRY);
-    for (asset, amount) in [("asset-a", "50"), ("asset-b", "0")] {
+    for (asset, amount) in [("asset-a", "50"), ("asset-b", "-1")] {
         rows.create(
             &scope,
             &json!({

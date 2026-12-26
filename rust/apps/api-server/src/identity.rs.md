@@ -1,5 +1,18 @@
 # identity.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code for the points listed. Everything below it is the earlier design and review history.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Five wrong second-factor codes stop the checking for 15 minutes, answered 429 with the wait | `wrong_second_factor_codes_are_paused_and_a_fresh_sign_in_does_not_start_the_count_again` |
+| Signing in with the password again does not start the count again, and a right code does | the same test |
+| Turning the factor off, and confirming a sent code, use the same count | the same test, for turning it off |
+
+A sent code works once; before, it worked three times. No test covers that, because nothing outside the engine can read a sent code.
+The count is held in memory, like the password count beside it: a restart clears it, and two engines behind one address count separately.
+
 **Contract:** TRUST7-002 · **Owner lane:** API server · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/api-server/src/identity.rs). Pinned source sampled (f78323dae2e34b7983d11a377788a7b7db635280). Opening lines were sampled; proposed behavior and test coverage below are not verified runtime claims.

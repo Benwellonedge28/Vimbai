@@ -111,7 +111,7 @@ fn with_asset_name(mut row: Value, names: &[(String, String)]) -> Value {
 }
 
 /// The recorded charges in a period, in stable asset and row order.
-fn rows_for<G: Graph + ?Sized>(
+pub fn rows_for<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
     period: &str,
@@ -131,6 +131,12 @@ fn rows_for<G: Graph + ?Sized>(
             .then_with(|| field(one, "id").cmp(field(two, "id")))
     });
     Ok(rows)
+}
+
+/// Whether a recorded charge still has to reach the ledger. A charge of nothing never does: there is no cost to post.
+pub fn is_waiting(row: &Value) -> Result<bool, StoreError> {
+    Ok(field(row, "journal_entry_id").trim().is_empty()
+        && !journal_amount(row, "depreciation_amount")?.is_zero())
 }
 
 fn posted_row<G: Graph + ?Sized>(
@@ -324,6 +330,12 @@ pub fn post_month<G: Graph + ?Sized>(
     let mut already = Vec::new();
     let mut total = Money::zero();
     for row in &rows {
+        // an asset worth its salvage value from the start, such as land, wears by nothing and must not stop the others
+        if field(row, "journal_entry_id").is_empty()
+            && journal_amount(row, "depreciation_amount")?.is_zero()
+        {
+            continue;
+        }
         let outcome = (|| -> Result<PostingOutcome, StoreError> {
             if !field(row, "journal_entry_id").is_empty() {
                 if graph.supports_atomic_posting_receipts() {
@@ -684,6 +696,23 @@ mod tests {
             words.contains("no account set aside for depreciation_expense"),
             "{words}"
         );
+    }
+
+    /// Land wears by nothing. Its row is not a cost, and it does not stop the van's cost from being posted.
+    #[test]
+    fn a_charge_of_nothing_is_passed_over_and_the_rest_are_posted() {
+        let (graph, scope) = business();
+        register_row(&graph, &scope, "asset-1", "2026-11", "0.00");
+        register_row(&graph, &scope, "asset-2", "2026-11", "250.00");
+        let posted = post_month(&graph, &scope, &json!({"period": "2026-11"})).expect("posted");
+        assert_eq!(field(&posted, "total"), "250.00");
+        assert_eq!(posted["posted"].as_array().map(Vec::len), Some(1));
+        let waiting = rows_for(&graph, &scope, "2026-11")
+            .expect("rows")
+            .iter()
+            .filter(|row| is_waiting(row).expect("an amount"))
+            .count();
+        assert_eq!(waiting, 0);
     }
 
     /// One row can be posted on its own, and the register's own row keeps the entry that posted it.

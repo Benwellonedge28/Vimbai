@@ -1,5 +1,13 @@
 # lib.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code for the points listed. Everything below it is the earlier design and review history.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Rules due in one tick run earliest first; at the same instant a rule that closes a month runs last | `tests/month_end.rs`, `the_month_closes_with_its_depreciation_in_the_ledger` |
+
 **Contract:** TRUST10-025 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/worker/src/lib.rs). Pinned source sampled (0ce8eaa8524155aef84503e240e861fd8ccb0247). Pinned opening lines sampled for path verification; no executed behavior claimed.

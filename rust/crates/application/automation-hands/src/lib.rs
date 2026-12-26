@@ -1,7 +1,7 @@
 //! What an automation step actually does in a Book.
 //!
 //! A rule is a description: steps, their order, and the action each one names. This crate is the hands. It answers the
-//! actions that are the clock's own work - writing a month's depreciation off the register, closing a month - and it
+//! actions that are the clock's own work - charging a month's depreciation, closing a month - and it
 //! refuses everything else by name, because a step nothing can do must not be recorded as done.
 //!
 //! Two rules shape every action here:
@@ -11,6 +11,8 @@
 //! 2. **Doing it twice is refused, not repeated.** Depreciation already charged for a month is not charged again, and a
 //!    month already closed is not closed again; both are answered as already done. That is what makes it safe for the
 //!    worker to resume a run it claimed before a crash: it finishes the work that is left and cannot double it.
+//! 3. **A month is not closed over its own depreciation.** A charge is made when it is in the ledger, not when the asset
+//!    register has it, and a month closed too early would refuse the entry. So closing waits, and says what for.
 #![forbid(unsafe_code)]
 
 pub mod standard;
@@ -18,6 +20,7 @@ pub mod standard;
 use automation::handler::{ActionRequest, StepHandler};
 use common::dates::{month_before, written_at};
 use serde_json::{json, Value};
+use store::read::field;
 use store::{BookScope, Graph, StoreError};
 
 /// The actions this runner knows. A person choosing an action for a step is told these, rather than finding out when the
@@ -60,7 +63,59 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
         }
     }
 
-    /// Write off one month's depreciation for every asset the Book still holds.
+    /// The assets whose depreciation for a month is not in the ledger yet, by name.
+    ///
+    /// A charge the register recorded and nobody posted always counts. An asset with no charge at all counts only while
+    /// the Book has a rule that charges depreciation: a Book whose owner turned that rule off has decided otherwise.
+    fn depreciation_waiting(&self, period: &str) -> Result<Vec<String>, StoreError> {
+        let recorded = accounting::depreciation::rows_for(self.graph, self.scope, period)?;
+        let assets =
+            assets::fixed_assets_register::list_assets(self.graph, self.scope, None, None, None)?;
+        let assets = assets.as_array().cloned().unwrap_or_default();
+        let rules = automation::automations::automations(
+            self.graph,
+            self.scope,
+            &json!({"enabled": true}),
+        )?;
+        let charging = rules.as_array().is_some_and(|rules| {
+            rules.iter().any(|rule| {
+                rule["enabled"] == json!(true)
+                    && rule["steps"].as_array().is_some_and(|steps| {
+                        steps
+                            .iter()
+                            .any(|step| step["action"] == json!("post_depreciation"))
+                    })
+            })
+        });
+
+        let mut waiting = Vec::new();
+        for asset in &assets {
+            let id = field(asset, "id");
+            let mut rows = recorded
+                .iter()
+                .filter(|row| field(row, "asset_id") == id)
+                .peekable();
+            let owed = if rows.peek().is_some() {
+                let mut owed = false;
+                for row in rows {
+                    owed |= accounting::depreciation::is_waiting(row)?;
+                }
+                owed
+            } else {
+                // a thing bought after the month ended has nothing to do with it
+                let bought = field(asset, "acquisition_date");
+                charging
+                    && field(asset, "status") == "active"
+                    && bought.get(..7).is_none_or(|month| month <= period)
+            };
+            if owed {
+                waiting.push(name_of(asset));
+            }
+        }
+        Ok(waiting)
+    }
+
+    /// Charge one month's depreciation for every asset the Book still holds, and post it to the ledger.
     ///
     /// One asset is not allowed to stop the others: a register of ten vans should not go uncharged because one of them
     /// was disposed of without being marked. Each refusal is counted, and the run is only stopped when something is
@@ -82,7 +137,11 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
         )
         .map_err(|error| format!("The asset register could not be read: {error}"))?;
         let rows = held.as_array().cloned().unwrap_or_default();
-        if rows.is_empty() {
+        // read before anything is charged: an asset whose last charge used it up is no longer active, and its charge
+        // may still be waiting from a run that was interrupted
+        let recorded = accounting::depreciation::rows_for(self.graph, self.scope, &period)
+            .map_err(|error| format!("The recorded depreciation could not be read: {error}"))?;
+        if rows.is_empty() && recorded.is_empty() {
             // nothing to charge is a state, not a fault: the Book holds no asset, so the month costs nothing and the run
             // says so instead of failing every month on a Book that has never bought anything
             return Ok(json!({
@@ -93,24 +152,29 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
             }));
         }
 
+        // in a closed month the charge could be recorded but never posted, so it is not recorded either
+        let closed =
+            accounting::periods::refusal_for(self.graph, self.scope, &format!("{period}-01"))
+                .map_err(|error| format!("The closed months could not be read: {error}"))?;
+
         let mut charged: Vec<Value> = Vec::new();
         let mut already: Vec<String> = Vec::new();
         let mut failed: Vec<String> = Vec::new();
         for asset in &rows {
-            let id = asset
-                .get("id")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_string();
-            let name = asset
-                .get("asset_name")
-                .and_then(Value::as_str)
-                .unwrap_or(&id)
-                .to_string();
-            match assets::fixed_assets_register::depreciate(self.graph, self.scope, &id, &period) {
+            let id = field(asset, "id");
+            let name = name_of(asset);
+            if recorded.iter().any(|row| field(row, "asset_id") == id) {
+                already.push(name);
+                continue;
+            }
+            if let Some(refusal) = &closed {
+                failed.push(format!("{name}: {refusal}"));
+                continue;
+            }
+            match assets::fixed_assets_register::depreciate(self.graph, self.scope, id, &period) {
                 Ok(entry) => charged.push(json!({
                     "asset": name,
-                    "charge": entry.get("amount").cloned().unwrap_or(Value::Null),
+                    "charge": entry.get("depreciation_amount").cloned().unwrap_or(Value::Null),
                 })),
                 // the register refuses a second charge for the same month, which is how a resumed run stays honest
                 Err(StoreError::Invalid(reason)) if reason.contains("already recorded") => {
@@ -120,21 +184,48 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
             }
         }
 
+        // what is in the register goes to the ledger now, including what an interrupted run left behind, and including
+        // the charges that were made when another asset was refused
+        let posted = self.post_recorded(&period);
+
         if !failed.is_empty() {
+            if let Err(reason) = posted {
+                failed.push(reason);
+            }
             return Err(format!(
                 "Depreciation for {period} was charged on {} asset(s) and refused on {}: {}",
                 charged.len(),
-                failed.len(),
+                rows.len() - charged.len() - already.len(),
                 failed.join("; ")
             ));
         }
+        let posted = posted?;
 
         Ok(json!({
             "period": period,
             "charged": charged.len(),
             "already charged": already.len(),
             "assets": charged,
+            "posted": posted["posted"].as_array().map_or(0, Vec::len),
+            "total posted": posted["total"],
         }))
+    }
+
+    /// Post the month's recorded charges. The accounting domain posts each once and refuses a closed month.
+    fn post_recorded(&self, period: &str) -> Result<Value, String> {
+        let recorded = accounting::depreciation::rows_for(self.graph, self.scope, period)
+            .map_err(|error| format!("The recorded depreciation could not be read: {error}"))?;
+        if recorded.is_empty() {
+            return Ok(json!({ "posted": [], "total": "0.00" }));
+        }
+        accounting::depreciation::post_month(
+            self.graph,
+            self.scope,
+            &json!({ "period": period, "created_at": written_at(self.now) }),
+        )
+        .map_err(|error| {
+            format!("Depreciation for {period} is in the asset register but not in the accounts: {error}")
+        })
     }
 
     /// Close a month.
@@ -151,6 +242,21 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
                 said
             }
         };
+        // a month already closed is answered below as closed, whatever is waiting: refusing it now would help nobody
+        let closed = accounting::periods::closed_months(self.graph, self.scope)
+            .map_err(|error| format!("The closed months could not be read: {error}"))?;
+        if !closed.contains(&period) {
+            let waiting = self
+                .depreciation_waiting(&period)
+                .map_err(|error| format!("The month's depreciation could not be read: {error}"))?;
+            if !waiting.is_empty() {
+                return Err(format!(
+                    "{period} was left open because its depreciation is not in the accounts yet for {}. Post it, then \
+                     close the month.",
+                    waiting.join(", ")
+                ));
+            }
+        }
         let asked = json!({"period": period, "closes_on": closes_on, "closed_by": "automation"});
         match accounting::periods::close_period(self.graph, self.scope, &asked) {
             Ok(closed) => Ok(json!({
@@ -167,6 +273,17 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
             Err(other) => Err(format!("{period} could not be closed: {other}")),
         }
     }
+}
+
+/// What a person calls an asset, or its id when it was never named.
+fn name_of(asset: &Value) -> String {
+    let name = field(asset, "asset_name");
+    if name.is_empty() {
+        field(asset, "id")
+    } else {
+        name
+    }
+    .to_string()
 }
 
 impl<G: Graph + ?Sized> StepHandler for EngineActions<'_, G> {
@@ -215,6 +332,123 @@ mod tests {
         .expect("an asset")
     }
 
+    /// A Book with the chart a business opens with, which has the two accounts depreciation needs.
+    fn business() -> MemoryGraph {
+        let graph = MemoryGraph::new();
+        accounting::chart::seed_opening_chart(&graph, &scope(), "business").expect("a chart");
+        graph
+    }
+
+    fn journals(graph: &MemoryGraph) -> usize {
+        store::Records::new(graph, store::JOURNAL_ENTRY)
+            .list(&scope(), 100)
+            .expect("entries")
+            .len()
+    }
+
+    fn act(graph: &MemoryGraph, action: &str, params: Value) -> Result<Value, String> {
+        let book = scope();
+        EngineActions::new(graph, &book, november()).act(&request(action, &params))
+    }
+
+    #[test]
+    fn a_month_charged_reaches_the_ledger_once() {
+        let graph = business();
+        asset(&graph, "V1", "120000");
+        let first = act(&graph, "post_depreciation", json!({})).expect("charged");
+        assert_eq!(first["posted"], json!(1));
+        assert_eq!(first["total posted"], json!("1000.00"));
+        assert_eq!(first["assets"][0]["charge"], json!("1000.000000"));
+        let again = act(&graph, "post_depreciation", json!({})).expect("a repeat");
+        assert_eq!(again["posted"], json!(0));
+        assert_eq!(journals(&graph), 1);
+    }
+
+    #[test]
+    fn a_charge_an_interrupted_run_left_in_the_register_is_posted_by_the_next() {
+        let graph = business();
+        // its one month of life uses it up, so it is no longer an active asset when the run resumes
+        let van = asset(&graph, "V1", "120000");
+        let id = field(&van, "id").to_string();
+        store::Records::new(&graph, store::FIXED_ASSET)
+            .update(
+                &scope(),
+                &id,
+                &json!({"accumulated_depreciation": "119500", "net_book_value": "500"}),
+            )
+            .expect("nearly worn out");
+        assets::fixed_assets_register::depreciate(&graph, &scope(), &id, "2026-11")
+            .expect("charged, and then the run stopped");
+        assert_eq!(journals(&graph), 0);
+
+        let resumed = act(&graph, "post_depreciation", json!({})).expect("resumed");
+        assert_eq!(resumed["charged"], json!(0));
+        assert_eq!(resumed["posted"], json!(1));
+        assert_eq!(resumed["total posted"], json!("500.00"));
+    }
+
+    #[test]
+    fn a_month_is_left_open_until_its_depreciation_is_in_the_accounts() {
+        // a personal Book has no account for depreciation, so the charge cannot be posted
+        let graph = MemoryGraph::new();
+        accounting::chart::seed_opening_chart(&graph, &scope(), "personal").expect("a chart");
+        asset(&graph, "V1", "120000");
+        let refused = act(&graph, "post_depreciation", json!({})).expect_err("no account");
+        assert!(refused.contains("depreciation_expense"), "{refused}");
+        let waits = act(&graph, "close_period", json!({})).expect_err("waits");
+        assert!(waits.contains("Van V1"), "{waits}");
+        assert!(accounting::periods::closed_months(&graph, &scope())
+            .expect("months")
+            .is_empty());
+
+        // once the accounts exist the same two actions finish the month
+        accounting::chart::seed_opening_chart(&graph, &scope(), "business").expect("a chart");
+        act(&graph, "post_depreciation", json!({})).expect("posted");
+        act(&graph, "close_period", json!({})).expect("closed");
+        assert_eq!(journals(&graph), 1);
+    }
+
+    #[test]
+    fn closing_first_waits_for_the_depreciation_rule_unless_the_owner_turned_it_off() {
+        let graph = business();
+        asset(&graph, "V1", "120000");
+        standard::install_standard_rules(&graph, &scope(), november()).expect("rules");
+        act(&graph, "close_period", json!({})).expect_err("the charge has not been made");
+
+        let rules =
+            automation::automations::automations(&graph, &scope(), &json!({})).expect("rules");
+        let rule = rules
+            .as_array()
+            .expect("rules")
+            .iter()
+            .find(|rule| rule["steps"][0]["action"] == json!("post_depreciation"))
+            .expect("the depreciation rule");
+        automation::automations::toggle_automation(&graph, &scope(), field(rule, "id"))
+            .expect("off");
+        act(&graph, "close_period", json!({})).expect("the owner's choice");
+    }
+
+    #[test]
+    fn a_thing_bought_after_the_month_does_not_hold_it_open() {
+        let graph = business();
+        asset(&graph, "V1", "120000");
+        standard::install_standard_rules(&graph, &scope(), november()).expect("rules");
+        act(&graph, "close_period", json!({"period": "2025-12"})).expect("closed");
+    }
+
+    #[test]
+    fn a_closed_month_is_not_charged_in_the_register_either() {
+        let graph = business();
+        act(&graph, "close_period", json!({})).expect("closed");
+        let van = asset(&graph, "V1", "120000");
+        let refused = act(&graph, "post_depreciation", json!({})).expect_err("closed");
+        assert!(refused.contains("2026-11 is closed"), "{refused}");
+        let entries =
+            assets::fixed_assets_register::list_entries(&graph, &scope(), field(&van, "id"))
+                .expect("entries");
+        assert_eq!(entries, json!([]));
+    }
+
     fn step(action: &str, params: Value) -> Value {
         json!({"step_id": "s1", "step_name": action, "action": action, "params": params})
     }
@@ -230,7 +464,7 @@ mod tests {
 
     #[test]
     fn a_month_of_depreciation_is_written_off_every_asset_held() {
-        let graph = MemoryGraph::new();
+        let graph = business();
         asset(&graph, "V1", "120000");
         asset(&graph, "V2", "60000");
         let book = scope();
@@ -271,7 +505,7 @@ mod tests {
 
     #[test]
     fn a_month_already_charged_is_not_charged_again() {
-        let graph = MemoryGraph::new();
+        let graph = business();
         asset(&graph, "V1", "120000");
         let book = scope();
         let hands = EngineActions::new(&graph, &book, november());
@@ -333,7 +567,7 @@ mod tests {
 
     #[test]
     fn a_period_that_is_not_a_month_is_refused() {
-        let graph = MemoryGraph::new();
+        let graph = business();
         asset(&graph, "V1", "120000");
         let book = scope();
         let hands = EngineActions::new(&graph, &book, november());

@@ -31,7 +31,7 @@ Each `mod.rs` in this folder declares its files and holds no logic. Names of typ
 ## Rules
 
 - Depreciation for a period is charged once per asset. The register refuses a second charge and the answer is `AlreadyDone` for that asset.
-- A charge is finished only when it is in the ledger. The register row and the journal are two steps of this one use case: `depreciate` in the register, then `post_month` in `domains/accounting/src/depreciation.rs`. Today the monthly rule does the first and not the second.
+- A charge is finished only when it is in the ledger. The register row and the journal are two steps of this one use case: `depreciate` in the register, then `post_month` in `domains/accounting/src/depreciation.rs`. The monthly rule does both since 2026-12-26.
 - One asset that cannot be charged does not stop the others.
 - A disposed asset accepts no further charge.
 - Buying on credit makes one asset, one payable and one journal, not two journals.

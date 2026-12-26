@@ -47,7 +47,8 @@ use vimbai_store::amounts::{amount, stored_amount, wire};
 use vimbai_store::read::{key_under, required_text};
 use vimbai_store::read::{text, whole_signed};
 use vimbai_store::{
-    BookScope, Graph, Records, StoreError, ASSET_DISPOSAL, DEPRECIATION_ENTRY, FIXED_ASSET,
+    BookScope, BookTextQuery, Graph, Records, StoreError, ASSET_DISPOSAL, DEPRECIATION_ENTRY,
+    FIXED_ASSET,
 };
 
 /// The categories the register service accepted. `IT` is upper case on the wire.
@@ -394,11 +395,11 @@ pub fn depreciate<G: Graph + ?Sized>(
 
     // a month is charged once. Charging it again would write the asset down twice, and the register alone would not show
     // it: two rows for one month look like two months.
-    let already = Records::new(graph, DEPRECIATION_ENTRY).list(scope, 1000)?;
-    if already.iter().any(|row| {
-        row.get("asset_id").and_then(Value::as_str) == Some(asset_id)
-            && row.get("period").and_then(Value::as_str) == Some(period.trim())
-    }) {
+    let already = entries_of(graph, scope, asset_id)?;
+    if already
+        .iter()
+        .any(|row| row.get("period").and_then(Value::as_str) == Some(period.trim()))
+    {
         return Err(StoreError::Invalid(format!(
             "Depreciation already recorded for period {}",
             period.trim()
@@ -450,12 +451,27 @@ pub fn list_entries<G: Graph + ?Sized>(
     scope: &BookScope,
     asset_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, DEPRECIATION_ENTRY).list(scope, 1000)?;
-    Ok(Value::Array(
-        rows.into_iter()
-            .filter(|row| row.get("asset_id").and_then(Value::as_str) == Some(asset_id))
-            .collect(),
-    ))
+    Ok(Value::Array(entries_of(graph, scope, asset_id)?))
+}
+
+/// One asset's own charges. Asked for by asset, because a Book's charges together soon outgrow any one page, and a charge
+/// left off the page would be made a second time.
+fn entries_of<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    asset_id: &str,
+) -> Result<Vec<Value>, StoreError> {
+    Records::new(graph, DEPRECIATION_ENTRY).list_by_text(
+        scope,
+        BookTextQuery {
+            equals: Some(("asset_id", asset_id)),
+            missing: None,
+            order_by: "period",
+            descending: true,
+            after_id: None,
+            limit: 5000,
+        },
+    )
 }
 
 /// `/assets/{id}/dispose`: record the disposal and mark the asset disposed.

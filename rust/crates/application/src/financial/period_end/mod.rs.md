@@ -41,7 +41,7 @@ Each `mod.rs` in this folder declares its files and holds no logic. Names of typ
 
 ## Rules
 
-- Closing waits for adjustments. This is the correction the master asks for in section 74: today two separate rules, "Charge depreciation every month" and "Close the month", fall due at the same instant with nothing that says which goes first. Checked on 2026-12-26: the month closes with the charge in the register and not in the ledger, and posting it afterwards is refused because the month is closed.
+- Closing waits for adjustments. This is the correction the master asks for in section 74: until then two separate rules, "Charge depreciation every month" and "Close the month", fell due at the same instant with nothing that said which goes first. Corrected in the running code on 2026-12-26: the monthly rule posts the charge, and closing waits for it. The rules and tests are in `automation-hands/src/lib.rs.md`; keep them when this folder is built.
 - An adjustment that is `Uncertain` keeps the period open, with the reason shown.
 - Closing answers with what it waits for. It is a pending state, not a failure to be tried again and again.
 - Reopening one month does not reopen later ones. Accounting decides whether a later closed month prevents it.

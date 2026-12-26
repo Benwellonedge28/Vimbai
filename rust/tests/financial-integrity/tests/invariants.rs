@@ -745,7 +745,7 @@ fn exercise_depreciation_recovery(store: &(impl vimbai_store::Graph + Sync)) {
     let scope = BookScope::new("depreciation-writer", "asset-book");
     chart::seed_opening_chart(store, &scope, "business").unwrap();
     let rows = Records::new(store, DEPRECIATION_ENTRY);
-    for (asset, amount) in [("asset-a", "30"), ("asset-b", "0"), ("asset-c", "60")] {
+    for (asset, amount) in [("asset-a", "30"), ("asset-b", "-1"), ("asset-c", "60")] {
         rows.create(
             &scope,
             &json!({

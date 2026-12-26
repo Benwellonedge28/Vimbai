@@ -1,5 +1,15 @@
 # depreciation.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code for the points listed. Everything below it is the earlier design and review history.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A charge of nothing, such as land, is passed over and does not stop the others | `a_charge_of_nothing_is_passed_over_and_the_rest_are_posted` |
+
+`rows_for` and `is_waiting` are public so that Automation Hands can ask what still has to be posted.
+
 **Contract:** TRUST7-041 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/depreciation.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

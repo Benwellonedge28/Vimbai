@@ -1,5 +1,21 @@
 # lib.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code for the points listed. Everything below it is the earlier design and review history.
+
+| Rule | Where it is tested |
+| --- | --- |
+| `post_depreciation` charges the month in the asset register and posts it to the ledger. Both, or it reports a failure | `a_month_charged_reaches_the_ledger_once` |
+| A charge left in the register by an interrupted run is posted by the next one | `a_charge_an_interrupted_run_left_in_the_register_is_posted_by_the_next` |
+| A closed month is not charged in the register either | `a_closed_month_is_not_charged_in_the_register_either` |
+| `close_period` leaves the month open while its depreciation is not in the accounts, and names the assets | `a_month_is_left_open_until_its_depreciation_is_in_the_accounts` |
+| An asset not charged at all holds the month open only while a rule that charges depreciation is on | `closing_first_waits_for_the_depreciation_rule_unless_the_owner_turned_it_off` |
+| An asset bought after the month does not hold it open | `a_thing_bought_after_the_month_does_not_hold_it_open` |
+
+The result of `post_depreciation` gained `posted` and `total posted`, and `charge` now holds the amount; it was always empty before.
+Only automatic closing waits. A person can still close a month by hand.
+
 **Contract:** TRUST9-034 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/application/automation-hands/src/lib.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

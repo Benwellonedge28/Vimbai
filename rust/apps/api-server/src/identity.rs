@@ -62,8 +62,6 @@ const REFRESH_TOKEN_DAYS: i64 = 7;
 const RESET_TOKEN_HOURS: i64 = 24;
 /// How long an MFA code lives, as shipped.
 const MFA_CODE_MINUTES: i64 = 5;
-/// How many wrong guesses a code takes before it is spent, as shipped.
-const MFA_CODE_ATTEMPTS: i64 = 3;
 
 fn now() -> DateTime<Utc> {
     Utc::now()
@@ -184,7 +182,6 @@ struct RefreshGrant {
 struct Code {
     user_id: String,
     expires_at: DateTime<Utc>,
-    attempts: i64,
 }
 
 fn live() -> &'static Mutex<Live> {
@@ -204,9 +201,15 @@ fn sign_in_pause(identifier: &str) -> Option<i64> {
 /// Record a wrong guess, starting the count afresh once the pause has run out.
 fn record_wrong(identifier: &str) {
     let folded = identifier.trim().to_lowercase();
-    let at = now();
-    let mut held = live().lock().expect("the identity state is never poisoned");
-    let entry = held.attempts.entry(folded).or_insert(Attempts {
+    count_wrong(
+        &mut live().lock().expect("the identity state is never poisoned"),
+        folded,
+        now(),
+    );
+}
+
+fn count_wrong(held: &mut Live, key: String, at: DateTime<Utc>) {
+    let entry = held.attempts.entry(key).or_insert(Attempts {
         wrong: 0,
         first: at,
         last: at,
@@ -228,6 +231,49 @@ fn clear_wrong(identifier: &str) {
         .expect("the identity state is never poisoned")
         .attempts
         .remove(&folded);
+}
+
+/// The count of wrong second-factor codes is kept against the person, apart from their password's count: signing in with
+/// the password again, or asking for a new challenge, must not give someone who has the password a fresh set of guesses.
+/// The space cannot appear in the count of a sign-in name, which is trimmed.
+fn second_factor_key(user_id: &str) -> String {
+    format!(" second-factor {user_id}")
+}
+
+/// Take one try at a person's second factor, or be told to wait.
+///
+/// The try is counted before the code is looked at, under one lock, so a burst of guesses sent together cannot all be
+/// checked before the first is counted. A right code gives the tries back through [`second_factor_passed`].
+fn second_factor_try(user_id: &str) -> Result<(), Box<Response>> {
+    let key = second_factor_key(user_id);
+    let at = now();
+    let mut held = live().lock().expect("the identity state is never poisoned");
+    if let Some(seconds) = held.attempts.get(&key).and_then(|one| one.pause_left(at)) {
+        return Err(Box::new(too_many(seconds)));
+    }
+    count_wrong(&mut held, key, at);
+    Ok(())
+}
+
+fn second_factor_passed(user_id: &str) {
+    live()
+        .lock()
+        .expect("the identity state is never poisoned")
+        .attempts
+        .remove(&second_factor_key(user_id));
+}
+
+/// The answer to somebody who must wait before trying again.
+fn too_many(seconds: i64) -> Response {
+    (
+        StatusCode::TOO_MANY_REQUESTS,
+        [("retry-after", seconds.to_string())],
+        Json(json!({
+            "error": format!("Too many sign-in attempts. Try again in {seconds} seconds."),
+            "retry_after": seconds,
+        })),
+    )
+        .into_response()
 }
 
 /// A unique name for something made now. Not a secret: anything that has to be unguessable uses [`random_token`].
@@ -852,32 +898,23 @@ fn raise_code(user_id: &str) -> String {
         Code {
             user_id: user_id.to_string(),
             expires_at: now() + Duration::minutes(MFA_CODE_MINUTES),
-            attempts: 0,
         },
     );
     code
 }
 
-/// Check and spend a code. A wrong guess is counted, and the code is burned after the shipped number of tries so a
-/// million-digit space cannot be walked.
+/// Check a code and spend it: the right one works once. Wrong guesses are counted by [`second_factor_try`].
 fn spend_code(code: &str, user_id: &str) -> bool {
     let mut held = live().lock().expect("the identity state is never poisoned");
-    let Some(entry) = held.codes.get_mut(code) else {
+    let Some(entry) = held.codes.get(code) else {
         return false;
     };
     if entry.user_id != user_id {
         return false;
     }
-    if now() > entry.expires_at {
-        held.codes.remove(code);
-        return false;
-    }
-    entry.attempts += 1;
-    let spent = entry.attempts >= MFA_CODE_ATTEMPTS;
-    if spent {
-        held.codes.remove(code);
-    }
-    true
+    let good = now() <= entry.expires_at;
+    held.codes.remove(code);
+    good
 }
 
 // ---------------------------------------------------------------------------
@@ -1119,15 +1156,7 @@ async fn login(
 
     // Too many wrong guesses already: answer at once, and say how long to wait, rather than hashing another try.
     if let Some(seconds) = sign_in_pause(&identifier) {
-        return (
-            StatusCode::TOO_MANY_REQUESTS,
-            [("retry-after", seconds.to_string())],
-            Json(json!({
-                "error": format!("Too many sign-in attempts. Try again in {seconds} seconds."),
-                "retry_after": seconds,
-            })),
-        )
-            .into_response();
+        return too_many(seconds);
     }
 
     let users: Vec<User> = PlatformRecords::new(graph.as_ref(), ACCOUNT)
@@ -1244,6 +1273,9 @@ async fn verify_mfa_login(
     if claims.mfa_binding.as_deref() != Some(binding.as_str()) {
         return error(401, "Invalid temporary token");
     }
+    if let Err(response) = second_factor_try(&user.id) {
+        return *response;
+    }
     let totp = user.mfa_secret.as_deref().and_then(|secret| {
         let at = u64::try_from(now().timestamp()).ok()?;
         let step = totp::verify_at(secret, &code, at, totp::DRIFT_STEPS)?;
@@ -1257,12 +1289,21 @@ async fn verify_mfa_login(
         && !(user.mfa_secret.is_none() && spend_code(&code, &user.id))
         && !spend_recovery(&graph, &user, &code)
     {
+        audit(
+            &graph,
+            &user.id,
+            "mfa.failed",
+            "User",
+            &user.id,
+            json!({ "reason": "invalid_code" }),
+        );
         return error(401, "Invalid MFA code");
     }
     let response = sign_in_answer(&graph, &user, None, totp);
     if !response.status().is_success() {
         return response;
     }
+    second_factor_passed(&user.id);
     audit(
         &graph,
         &user.id,
@@ -1699,9 +1740,13 @@ async fn verify_mfa_setup(
         // no enrolment waiting: this is the raised-code method, whose code was recorded when it was set up
         let method = MfaMethod::parse(&sent.get("method").cloned().unwrap_or_default())
             .unwrap_or(user.mfa_method);
+        if let Err(response) = second_factor_try(&user.id) {
+            return *response;
+        }
         if !spend_code(&code, &user.id) {
             return error(400, "Invalid MFA code");
         }
+        second_factor_passed(&user.id);
         let _ = accounts_of(&graph).update(
             &user_id,
             &json!({
@@ -1774,6 +1819,9 @@ async fn disable_mfa(
     let code = sent.get("code").cloned().unwrap_or_default();
     // Turning the second factor off needs a code from it, or the second factor was never needed: someone holding an unlocked
     // phone must not be able to take it off and walk through the door with only a password.
+    if let Err(response) = second_factor_try(&user.id) {
+        return *response;
+    }
     let from_app = match user.mfa_secret.as_deref() {
         Some(secret) => totp::verify_at(
             secret,
@@ -1786,6 +1834,7 @@ async fn disable_mfa(
     if from_app.is_none() && !spend_code(&code, &user.id) {
         return error(400, "Invalid MFA code");
     }
+    second_factor_passed(&user.id);
     match accounts_of(&graph).update(
         &user_id,
         &json!({

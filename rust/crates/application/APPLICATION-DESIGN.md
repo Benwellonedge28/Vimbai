@@ -4198,7 +4198,7 @@ Read [Use cases](src/use_cases/mod.rs.md) first. It defines the four recurring k
 - **One road to the ledger.** Only `financial/ledger/posting_coordination.rs` submits a posting.
 - **One lookup after a lost answer.** `idempotency/commitment_lookup.rs`. Recovery, transactions and offline work all use it.
 - **Not yet built is an answer.** Many owners have a design and no code. Their use cases are listed as unavailable with that reason. They never pretend to work.
-- **Section 74 is right, and it matters more than it says.** The two monthly rules can close a month whose depreciation never reached the ledger. See
+- **Section 74 is right, and it matters more than it says.** The two monthly rules closed months whose depreciation never reached the ledger. The running code was corrected on 2026-12-26. See
   [Period end](src/financial/period_end/mod.rs.md) and [Assets](src/financial/assets/mod.rs.md).
 
 ### 41 files not to build

@@ -271,23 +271,39 @@ fn advance(
     Ok(())
 }
 
+/// Whether a rule closes a month, which is the last thing to happen to one.
+fn closes_a_month(rule: &Value) -> bool {
+    rule["steps"].as_array().is_some_and(|steps| {
+        steps
+            .iter()
+            .any(|step| text(step, "action") == "close_period")
+    })
+}
+
 /// One tick over one Book: every scheduled rule that is due, run once.
+///
+/// The earliest due runs first. Of two due at the same instant the one that closes a month runs last, so the month's own
+/// entries are in before it is locked. The order only saves a wasted run: closing checks for itself that they are.
 pub fn tick_book(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
     now: f64,
 ) -> Result<Vec<Value>, StoreError> {
+    let mut due: Vec<(f64, Value)> = Records::new(graph, RULE)
+        .list(scope, 500)?
+        .into_iter()
+        .filter(is_scheduled)
+        .filter_map(|rule| due_at_of(&rule).map(|due_at| (due_at, rule)))
+        .filter(|(due_at, _)| *due_at <= now)
+        .collect();
+    due.sort_by(|(one_at, one), (other_at, other)| {
+        one_at
+            .total_cmp(other_at)
+            .then_with(|| closes_a_month(one).cmp(&closes_a_month(other)))
+    });
+
     let mut answered = Vec::new();
-    for rule in Records::new(graph, RULE).list(scope, 500)? {
-        if !is_scheduled(&rule) {
-            continue;
-        }
-        let Some(due_at) = due_at_of(&rule) else {
-            continue;
-        };
-        if due_at > now {
-            continue;
-        }
+    for (due_at, rule) in due {
         answered.push(run_one(graph, scope, &rule, due_at, now)?);
     }
     Ok(answered)
