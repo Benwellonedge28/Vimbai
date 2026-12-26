@@ -1,0 +1,140 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "MON-01",
+      "operation": "add",
+      "given": {
+        "a": "0.1",
+        "a_currency": "USD",
+        "b": "0.2",
+        "b_currency": "USD"
+      },
+      "expected": "0.3 USD"
+    },
+    {
+      "id": "MON-02",
+      "operation": "add",
+      "given": {
+        "a": "10000000000000000000.01",
+        "a_currency": "USD",
+        "b": "0.02",
+        "b_currency": "USD"
+      },
+      "expected": "10000000000000000000.03 USD"
+    },
+    {
+      "id": "MON-03",
+      "operation": "add",
+      "given": {
+        "a": "0.0000001",
+        "a_currency": "USD",
+        "b": "0",
+        "b_currency": "USD"
+      },
+      "expected": "0.0000001 USD"
+    },
+    {
+      "id": "MON-04",
+      "operation": "add",
+      "given": {
+        "a": "1",
+        "a_currency": "USD",
+        "b": "1",
+        "b_currency": "EUR"
+      },
+      "expected": "conversion.unit_mismatch"
+    },
+    {
+      "id": "MON-05",
+      "operation": "add",
+      "given": {
+        "a": "0",
+        "a_currency": "USD",
+        "b": "0",
+        "b_currency": "EUR"
+      },
+      "expected": "conversion.unit_mismatch"
+    },
+    {
+      "id": "MON-06",
+      "operation": "minor_units",
+      "given": {
+        "a": "12.34",
+        "places": "2"
+      },
+      "expected": "1234"
+    },
+    {
+      "id": "MON-07",
+      "operation": "minor_units",
+      "given": {
+        "a": "0.0000001",
+        "places": "2"
+      },
+      "expected": "conversion.inexact"
+    },
+    {
+      "id": "MON-08",
+      "operation": "minor_units",
+      "given": {
+        "a": "1.005",
+        "places": "3"
+      },
+      "expected": "1005"
+    },
+    {
+      "id": "MON-09",
+      "operation": "minor_units",
+      "given": {
+        "a": "500",
+        "places": "0"
+      },
+      "expected": "500"
+    },
+    {
+      "id": "MON-10",
+      "operation": "round",
+      "given": {
+        "a": "2.675",
+        "a_currency": "USD",
+        "places": "2",
+        "mode": "half_even"
+      },
+      "expected": "2.68 left -1/200"
+    },
+    {
+      "id": "MON-11",
+      "operation": "round",
+      "given": {
+        "a": "2.665",
+        "a_currency": "USD",
+        "places": "2",
+        "mode": "half_even"
+      },
+      "expected": "2.66 left 1/200"
+    },
+    {
+      "id": "MON-12",
+      "operation": "round",
+      "given": {
+        "a": "-2.675",
+        "a_currency": "USD",
+        "places": "2",
+        "mode": "half_up"
+      },
+      "expected": "-2.68 left 1/200"
+    },
+    {
+      "id": "MON-13",
+      "operation": "round",
+      "given": {
+        "a": "0.0000001",
+        "a_currency": "USD",
+        "places": "2",
+        "mode": "away_from_zero"
+      },
+      "expected": "0.01 left -99999/10000000"
+    }
+  ]
+}

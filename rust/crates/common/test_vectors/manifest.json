@@ -1,0 +1,265 @@
+{
+  "edition": "1",
+  "groups": [
+    {
+      "name": "allocation",
+      "sha256": "93d758774d8be85972bbf57900aba63d83803b07fc1cc90931f08cf4ad643b9a",
+      "cases": [
+        "ALL-01",
+        "ALL-02",
+        "ALL-03",
+        "ALL-04",
+        "ALL-05",
+        "ALL-06",
+        "ALL-07",
+        "ALL-08",
+        "ALL-09",
+        "ALL-10",
+        "ALL-11",
+        "ALL-12",
+        "ALL-13",
+        "ALL-14",
+        "ALL-15"
+      ]
+    },
+    {
+      "name": "arithmetic",
+      "sha256": "513e602806cf7cf787de9506653a9b1e36926058fea1e584165d3bca664144a8",
+      "cases": [
+        "ARI-01",
+        "ARI-02",
+        "ARI-03",
+        "ARI-04",
+        "ARI-05",
+        "ARI-06",
+        "ARI-07",
+        "ARI-08",
+        "ARI-09",
+        "ARI-10",
+        "ARI-11",
+        "ARI-12",
+        "ARI-13",
+        "ARI-14",
+        "ARI-15",
+        "ARI-16",
+        "ARI-17",
+        "ARI-18",
+        "ARI-19"
+      ]
+    },
+    {
+      "name": "compatibility",
+      "sha256": "39141412532854bf66dd448fc534c6f14d2c03327bfc2e5aab2e52a3bf74ef61",
+      "cases": [
+        "CPT-01",
+        "CPT-02",
+        "CPT-03",
+        "CPT-04",
+        "CPT-05",
+        "CPT-06",
+        "CPT-07",
+        "CPT-08",
+        "CPT-09",
+        "CPT-10",
+        "CPT-11",
+        "CPT-12",
+        "CPT-13",
+        "CPT-14",
+        "CPT-15",
+        "CPT-16",
+        "CPT-17"
+      ]
+    },
+    {
+      "name": "concurrency",
+      "sha256": "652a76cd087d20ae8716684646ec0fd07257f0c065c26737199f2e16c348d08f",
+      "cases": [
+        "CON-01",
+        "CON-02",
+        "CON-03",
+        "CON-04",
+        "CON-05",
+        "CON-06"
+      ]
+    },
+    {
+      "name": "conformance",
+      "sha256": "78c6948429479c5e85557f59c089056429bccb5ff2a5a20f6ee529f1ee8389dc",
+      "cases": [
+        "INV-01",
+        "INV-02",
+        "INV-03",
+        "INV-04",
+        "INV-05",
+        "INV-06",
+        "INV-07",
+        "INV-08",
+        "INV-09"
+      ]
+    },
+    {
+      "name": "cryptography",
+      "sha256": "406576531b81634ad7725f0a581a4ac1f81e99af49daefab4691d5d5218a2fab",
+      "cases": [
+        "CRY-01",
+        "CRY-02",
+        "CRY-03",
+        "CRY-04",
+        "CRY-05",
+        "CRY-06",
+        "CRY-07",
+        "CRY-08",
+        "CRY-09",
+        "CRY-10",
+        "CRY-11"
+      ]
+    },
+    {
+      "name": "determinism",
+      "sha256": "dcab1dcecb46cd216a0c315d9b034e0599e5f532af90c34decf7181a1cbd50fb",
+      "cases": [
+        "DET-01",
+        "DET-02",
+        "DET-03",
+        "DET-04",
+        "DET-05",
+        "DET-06",
+        "DET-07",
+        "DET-08",
+        "DET-09",
+        "DET-10",
+        "DET-11",
+        "DET-12"
+      ]
+    },
+    {
+      "name": "encoding",
+      "sha256": "2000650595ee1e07891d0dc23a157f4db96afb5f06822823fa193d827f435e65",
+      "cases": [
+        "ENC-01",
+        "ENC-02",
+        "ENC-03",
+        "ENC-04",
+        "ENC-05",
+        "ENC-06",
+        "ENC-07",
+        "ENC-08",
+        "ENC-09",
+        "ENC-10",
+        "ENC-11",
+        "ENC-12",
+        "ENC-13",
+        "ENC-14",
+        "ENC-15",
+        "ENC-16",
+        "ENC-17",
+        "ENC-18",
+        "ENC-19",
+        "ENC-20",
+        "ENC-21"
+      ]
+    },
+    {
+      "name": "identifiers",
+      "sha256": "250d1230a1df5a74bb44dd70c8bf9556dcea88d777669978a527d4b9af6ac6bb",
+      "cases": [
+        "IDE-01",
+        "IDE-02",
+        "IDE-03",
+        "IDE-04",
+        "IDE-05",
+        "IDE-06",
+        "IDE-07",
+        "IDE-08"
+      ]
+    },
+    {
+      "name": "monetary",
+      "sha256": "9db4ab7577ce07e4c67045eb0bb22eb29d301f6dea6945278bb1e2509dba51fc",
+      "cases": [
+        "MON-01",
+        "MON-02",
+        "MON-03",
+        "MON-04",
+        "MON-05",
+        "MON-06",
+        "MON-07",
+        "MON-08",
+        "MON-09",
+        "MON-10",
+        "MON-11",
+        "MON-12",
+        "MON-13"
+      ]
+    },
+    {
+      "name": "precision",
+      "sha256": "ae72a2d692ff5815964d3048d385c5c8c0acfbbc4ef7fb07abd87955a24aefdd",
+      "cases": [
+        "PCS-01",
+        "PCS-02",
+        "PCS-03",
+        "PCS-04",
+        "PCS-05",
+        "PCS-06",
+        "PCS-07",
+        "PCS-08",
+        "PCS-09",
+        "PCS-10",
+        "PCS-11",
+        "PCS-12",
+        "PCS-13",
+        "PCS-14",
+        "PCS-15",
+        "PCS-16",
+        "PCS-17",
+        "PCS-18",
+        "PCS-19",
+        "PCS-20",
+        "PCS-21",
+        "PCS-22"
+      ]
+    },
+    {
+      "name": "properties",
+      "sha256": "26703f55b0a21badca346d637b54932c869580f93730ef098517b2d7280220c1",
+      "cases": [
+        "PRO-01",
+        "PRO-02",
+        "PRO-03",
+        "PRO-04"
+      ]
+    },
+    {
+      "name": "resource_limits",
+      "sha256": "b105b3dc200e57e8a6319323168be6676d51821e364098740f61352ae4f22670",
+      "cases": [
+        "RES-01",
+        "RES-02",
+        "RES-03",
+        "RES-04",
+        "RES-05",
+        "RES-06"
+      ]
+    },
+    {
+      "name": "temporal",
+      "sha256": "957632ef6f2d41ed1de6d1f878722e9df03f4cd3e4a94f044250f89be0ffddda",
+      "cases": [
+        "TEM-01",
+        "TEM-02",
+        "TEM-03",
+        "TEM-04",
+        "TEM-05",
+        "TEM-06",
+        "TEM-07",
+        "TEM-08",
+        "TEM-09",
+        "TEM-10",
+        "TEM-11",
+        "TEM-12",
+        "TEM-13"
+      ]
+    }
+  ]
+}

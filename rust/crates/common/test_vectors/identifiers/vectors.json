@@ -1,0 +1,75 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "IDE-01",
+      "operation": "same",
+      "given": {
+        "a": "invoice/book-1/17",
+        "b": "invoice/book-2/17"
+      },
+      "expected": "different"
+    },
+    {
+      "id": "IDE-02",
+      "operation": "same",
+      "given": {
+        "a": "invoice/book-1/17",
+        "b": "bill/book-1/17"
+      },
+      "expected": "different"
+    },
+    {
+      "id": "IDE-03",
+      "operation": "same",
+      "given": {
+        "a": "invoice/book-1/17",
+        "b": "invoice/book-1/17"
+      },
+      "expected": "the same"
+    },
+    {
+      "id": "IDE-04",
+      "operation": "same",
+      "given": {
+        "a": "invoice/book-1/A",
+        "b": "invoice/book-1/a"
+      },
+      "expected": "different"
+    },
+    {
+      "id": "IDE-05",
+      "operation": "expect",
+      "given": {
+        "a": "invoice/book-1/17",
+        "b": "invoice/book-1/18"
+      },
+      "expected": "belongs"
+    },
+    {
+      "id": "IDE-06",
+      "operation": "expect",
+      "given": {
+        "a": "invoice/book-1/17",
+        "b": "invoice/book-2/17"
+      },
+      "expected": "compatibility.type_mismatch"
+    },
+    {
+      "id": "IDE-07",
+      "operation": "key",
+      "given": {
+        "a": "invoice/book-1/00017"
+      },
+      "expected": "00017"
+    },
+    {
+      "id": "IDE-08",
+      "operation": "key",
+      "given": {
+        "a": "invoice/book-1/"
+      },
+      "expected": "representation.malformed"
+    }
+  ]
+}

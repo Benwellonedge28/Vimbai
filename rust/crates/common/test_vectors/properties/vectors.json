@@ -1,0 +1,41 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "PRO-01",
+      "operation": "adding_in_any_order",
+      "given": {
+        "start": "1",
+        "rounds": "500"
+      },
+      "expected": "holds"
+    },
+    {
+      "id": "PRO-02",
+      "operation": "adding_in_any_order",
+      "given": {
+        "start": "20261226",
+        "rounds": "500"
+      },
+      "expected": "holds"
+    },
+    {
+      "id": "PRO-03",
+      "operation": "sharing_keeps_the_total",
+      "given": {
+        "start": "1",
+        "rounds": "500"
+      },
+      "expected": "holds"
+    },
+    {
+      "id": "PRO-04",
+      "operation": "sharing_keeps_the_total",
+      "given": {
+        "start": "20261226",
+        "rounds": "500"
+      },
+      "expected": "holds"
+    }
+  ]
+}

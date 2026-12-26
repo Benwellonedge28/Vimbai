@@ -1893,7 +1893,8 @@ tests are beside the code. Two of its habits are kept for existing users and mus
 3. `numeric` except `approximation`, then `monetary`. Done.
 4. `primitives`, `temporal`, `encoding`, `cryptography`, `accumulation`. Done.
 5. `numeric/approximation`, then `compatibility`. Done.
-6. Move users, one existing file at a time.
+6. Move users, one existing file at a time. The acceptance tests, the speed tests and the example of section 4 are done; the balance replay in
+   `ledger.rs` refuses unreadable amounts. The rest is still to do.
 
 This replaces the order of phases 5 to 11 in section 49, which put Money before the errors and budgets it needs. The specialists follow in the
 order of section 32.

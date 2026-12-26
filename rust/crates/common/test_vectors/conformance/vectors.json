@@ -1,0 +1,176 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "INV-01",
+      "operation": "inventory",
+      "given": {
+        "required": [
+          "money",
+          "dates"
+        ],
+        "listed": [
+          "money:M1 M2",
+          "dates:D1"
+        ],
+        "found": [
+          "money:M1 M2",
+          "dates:D1"
+        ]
+      },
+      "expected": "complete"
+    },
+    {
+      "id": "INV-02",
+      "operation": "inventory",
+      "given": {
+        "required": [
+          "money",
+          "dates"
+        ],
+        "listed": [
+          "money:M1 M2",
+          "dates:D1"
+        ],
+        "found": [
+          "money:M1",
+          "dates:D1"
+        ]
+      },
+      "expected": "case M2 is missing"
+    },
+    {
+      "id": "INV-03",
+      "operation": "inventory",
+      "given": {
+        "required": [
+          "money",
+          "dates"
+        ],
+        "listed": [
+          "money:M1 M2",
+          "dates:D1"
+        ],
+        "found": [
+          "money:M1 M2 M2",
+          "dates:D1"
+        ]
+      },
+      "expected": "case M2 is there twice"
+    },
+    {
+      "id": "INV-04",
+      "operation": "inventory",
+      "given": {
+        "required": [
+          "money",
+          "dates"
+        ],
+        "listed": [
+          "money:M1 M2",
+          "dates:D1"
+        ],
+        "found": [
+          "money:M1 M2 M3",
+          "dates:D1"
+        ]
+      },
+      "expected": "case M3 is not listed"
+    },
+    {
+      "id": "INV-05",
+      "operation": "inventory",
+      "given": {
+        "required": [
+          "money",
+          "dates"
+        ],
+        "listed": [
+          "money:M1 M2"
+        ],
+        "found": [
+          "money:M1 M2"
+        ]
+      },
+      "expected": "group dates is not there exactly once"
+    },
+    {
+      "id": "INV-06",
+      "operation": "inventory",
+      "given": {
+        "required": [
+          "money",
+          "dates"
+        ],
+        "listed": [
+          "money:M1 M2",
+          "dates:D1"
+        ],
+        "found": [
+          "money:M1 M2",
+          "dates:D1",
+          "dates:D1"
+        ]
+      },
+      "expected": "group dates is not there exactly once"
+    },
+    {
+      "id": "INV-07",
+      "operation": "inventory",
+      "given": {
+        "required": [
+          "money",
+          "dates"
+        ],
+        "listed": [
+          "money:M1 M2",
+          "dates:"
+        ],
+        "found": [
+          "money:M1 M2",
+          "dates:"
+        ]
+      },
+      "expected": "group dates is empty"
+    },
+    {
+      "id": "INV-08",
+      "operation": "inventory",
+      "given": {
+        "required": [
+          "money",
+          "dates"
+        ],
+        "listed": [
+          "money:M1 M2",
+          "dates:D1",
+          "extra:E1"
+        ],
+        "found": [
+          "money:M1 M2",
+          "dates:D1"
+        ]
+      },
+      "expected": "unknown group extra"
+    },
+    {
+      "id": "INV-09",
+      "operation": "inventory",
+      "given": {
+        "required": [
+          "money",
+          "dates"
+        ],
+        "listed": [
+          "money:M1",
+          "dates:M1"
+        ],
+        "found": [
+          "money:M1",
+          "dates:M1"
+        ]
+      },
+      "expected": "case M1 is there twice"
+    }
+  ]
+}

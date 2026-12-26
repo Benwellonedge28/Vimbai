@@ -1,0 +1,173 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "ENC-01",
+      "operation": "read_json",
+      "given": {
+        "json": "{\"a\":1,\"a\":1}"
+      },
+      "expected": "validation.conflict"
+    },
+    {
+      "id": "ENC-02",
+      "operation": "read_json",
+      "given": {
+        "json": "{\"a\":"
+      },
+      "expected": "representation.malformed"
+    },
+    {
+      "id": "ENC-03",
+      "operation": "read_json",
+      "given": {
+        "json": " {\"a\": \"x\", \"b\": [1, null]} "
+      },
+      "expected": "{\"a\":\"x\",\"b\":[1,null]}"
+    },
+    {
+      "id": "ENC-04",
+      "operation": "number_field",
+      "given": {
+        "json": "{\"amount\":\"0.00\"}"
+      },
+      "expected": "0"
+    },
+    {
+      "id": "ENC-05",
+      "operation": "number_field",
+      "given": {
+        "json": "{\"amount\":null}"
+      },
+      "expected": "null"
+    },
+    {
+      "id": "ENC-06",
+      "operation": "number_field",
+      "given": {
+        "json": "{}"
+      },
+      "expected": "absent"
+    },
+    {
+      "id": "ENC-07",
+      "operation": "number_field",
+      "given": {
+        "json": "{\"amount\":\"12.50\"}"
+      },
+      "expected": "12.5"
+    },
+    {
+      "id": "ENC-08",
+      "operation": "number_field",
+      "given": {
+        "json": "{\"amount\":\"\"}"
+      },
+      "expected": "representation.malformed"
+    },
+    {
+      "id": "ENC-09",
+      "operation": "number_field",
+      "given": {
+        "json": "{\"amount\":0.1}"
+      },
+      "expected": "conversion.inexact"
+    },
+    {
+      "id": "ENC-10",
+      "operation": "base64",
+      "given": {
+        "text": ""
+      },
+      "expected": ""
+    },
+    {
+      "id": "ENC-11",
+      "operation": "base64",
+      "given": {
+        "text": "f"
+      },
+      "expected": "Zg=="
+    },
+    {
+      "id": "ENC-12",
+      "operation": "base64",
+      "given": {
+        "text": "fo"
+      },
+      "expected": "Zm8="
+    },
+    {
+      "id": "ENC-13",
+      "operation": "base64",
+      "given": {
+        "text": "foo"
+      },
+      "expected": "Zm9v"
+    },
+    {
+      "id": "ENC-14",
+      "operation": "base64",
+      "given": {
+        "text": "foob"
+      },
+      "expected": "Zm9vYg=="
+    },
+    {
+      "id": "ENC-15",
+      "operation": "base64",
+      "given": {
+        "text": "fooba"
+      },
+      "expected": "Zm9vYmE="
+    },
+    {
+      "id": "ENC-16",
+      "operation": "base64",
+      "given": {
+        "text": "foobar"
+      },
+      "expected": "Zm9vYmFy"
+    },
+    {
+      "id": "ENC-17",
+      "operation": "hex",
+      "given": {
+        "text": "Zimbabwe"
+      },
+      "expected": "5a696d6261627765"
+    },
+    {
+      "id": "ENC-18",
+      "operation": "read_hex",
+      "given": {
+        "hex": "5a6"
+      },
+      "expected": "representation.malformed"
+    },
+    {
+      "id": "ENC-19",
+      "operation": "read_hex",
+      "given": {
+        "hex": "5A"
+      },
+      "expected": "representation.non_canonical"
+    },
+    {
+      "id": "ENC-20",
+      "operation": "read_base64",
+      "given": {
+        "base64": "Zm9"
+      },
+      "expected": "representation.malformed"
+    },
+    {
+      "id": "ENC-21",
+      "operation": "read_base64",
+      "given": {
+        "base64": "Zm9v"
+      },
+      "expected": "foo"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "CPT-01",
+      "operation": "write_in_edition",
+      "given": {
+        "value": "1.50",
+        "form": "common.decimal_text",
+        "edition": "1"
+      },
+      "expected": "1.5"
+    },
+    {
+      "id": "CPT-02",
+      "operation": "write_in_edition",
+      "given": {
+        "value": "1.50",
+        "form": "common.decimal_text",
+        "edition": "2"
+      },
+      "expected": "compatibility.unknown_edition"
+    },
+    {
+      "id": "CPT-03",
+      "operation": "write_in_edition",
+      "given": {
+        "value": "1.50",
+        "form": "common.other",
+        "edition": "1"
+      },
+      "expected": "compatibility.unknown_format"
+    },
+    {
+      "id": "CPT-04",
+      "operation": "rounding_name",
+      "given": {
+        "name": "half_even"
+      },
+      "expected": "half_even"
+    },
+    {
+      "id": "CPT-05",
+      "operation": "rounding_name",
+      "given": {
+        "name": "bankers"
+      },
+      "expected": "compatibility.unsupported_capability"
+    },
+    {
+      "id": "CPT-06",
+      "operation": "digest_name",
+      "given": {
+        "name": "sha256"
+      },
+      "expected": "sha256"
+    },
+    {
+      "id": "CPT-07",
+      "operation": "digest_name",
+      "given": {
+        "name": "md5"
+      },
+      "expected": "compatibility.unsupported_capability"
+    },
+    {
+      "id": "CPT-08",
+      "operation": "failure_code",
+      "given": {
+        "code": "validation.null"
+      },
+      "expected": "validation.null"
+    },
+    {
+      "id": "CPT-09",
+      "operation": "failure_code",
+      "given": {
+        "code": "validation.nothing"
+      },
+      "expected": "compatibility.unknown_code"
+    },
+    {
+      "id": "CPT-10",
+      "operation": "old_amount",
+      "about": "The old text is kept, because old digests were taken over it",
+      "given": {
+        "text": "1.00",
+        "format": "typed"
+      },
+      "expected": "1 from 1.00"
+    },
+    {
+      "id": "CPT-11",
+      "operation": "old_amount",
+      "given": {
+        "text": "1e-7",
+        "format": "printed"
+      },
+      "expected": "0.0000001 from 1e-7"
+    },
+    {
+      "id": "CPT-12",
+      "operation": "old_amount",
+      "given": {
+        "text": "9007199254740993",
+        "format": "typed"
+      },
+      "expected": "9007199254740993 from 9007199254740993"
+    },
+    {
+      "id": "CPT-13",
+      "operation": "old_amount",
+      "given": {
+        "text": "NaN",
+        "format": "printed"
+      },
+      "expected": "arithmetic.undefined"
+    },
+    {
+      "id": "CPT-14",
+      "operation": "old_amount",
+      "given": {
+        "text": "",
+        "format": "typed"
+      },
+      "expected": "representation.malformed"
+    },
+    {
+      "id": "CPT-15",
+      "operation": "old_moment",
+      "given": {
+        "seconds": "1790000000.123456"
+      },
+      "expected": "2026-09-21T14:13:20.123456Z"
+    },
+    {
+      "id": "CPT-16",
+      "operation": "old_digest",
+      "given": {
+        "text": ""
+      },
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "CPT-17",
+      "operation": "old_digest",
+      "given": {
+        "text": "The same text"
+      },
+      "expected": "2ab4e4fa32c12ec8ace97139b1a69ab7bcb5a18377cea3fe267196e2eacabf34"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "DET-01",
+      "operation": "canonical_decimal",
+      "given": {
+        "value": "-0.00"
+      },
+      "expected": "0"
+    },
+    {
+      "id": "DET-02",
+      "operation": "canonical_decimal",
+      "given": {
+        "value": "1000.10"
+      },
+      "expected": "1000.1"
+    },
+    {
+      "id": "DET-03",
+      "operation": "canonical_decimal",
+      "given": {
+        "value": "-0.0000000000000000000000000000010"
+      },
+      "expected": "-0.000000000000000000000000000001"
+    },
+    {
+      "id": "DET-04",
+      "operation": "canonical_decimal",
+      "given": {
+        "value": "123456789012345678901234567890"
+      },
+      "expected": "123456789012345678901234567890"
+    },
+    {
+      "id": "DET-05",
+      "operation": "record_digest",
+      "given": {
+        "name": "test.record",
+        "edition": "1",
+        "fields": [
+          "amount=1.5",
+          "note=(null)",
+          "party=Ngoni",
+          "due=(absent)",
+          "memo="
+        ]
+      },
+      "expected": "c3dfda1208316e0e6da5f144fbdaa52e5bd9c46b6031bec381fe3c727c87ae93"
+    },
+    {
+      "id": "DET-06",
+      "operation": "record_digest",
+      "given": {
+        "name": "test.record",
+        "edition": "1",
+        "fields": [
+          "memo=",
+          "due=(absent)",
+          "party=Ngoni",
+          "note=(null)",
+          "amount=1.5"
+        ]
+      },
+      "expected": "c3dfda1208316e0e6da5f144fbdaa52e5bd9c46b6031bec381fe3c727c87ae93"
+    },
+    {
+      "id": "DET-07",
+      "operation": "record_digest",
+      "given": {
+        "name": "test.record",
+        "edition": "2",
+        "fields": [
+          "amount=1.5",
+          "note=(null)",
+          "party=Ngoni",
+          "due=(absent)",
+          "memo="
+        ]
+      },
+      "expected": "f930e6b7a6cd7124c6e1beb8b57f77f708dd06d454c72232d2cded2bc3f9eabc"
+    },
+    {
+      "id": "DET-08",
+      "operation": "record_digest",
+      "given": {
+        "name": "test.record",
+        "edition": "1",
+        "fields": [
+          "a=1",
+          "a=2"
+        ]
+      },
+      "expected": "validation.conflict"
+    },
+    {
+      "id": "DET-09",
+      "operation": "derived_key",
+      "given": {
+        "kind": "account",
+        "scope": "book-1",
+        "content": "1000"
+      },
+      "expected": "40cb23192e7fbe977d595bd71d5ec73315563f373c816f2cd0d4ff0e56d78820"
+    },
+    {
+      "id": "DET-10",
+      "operation": "exponential",
+      "given": {
+        "value": "1",
+        "places": "60",
+        "shown": "40"
+      },
+      "expected": "2.7182818284590452353602874713526624977572"
+    },
+    {
+      "id": "DET-11",
+      "operation": "exponential",
+      "given": {
+        "value": "0.05",
+        "places": "60",
+        "shown": "40"
+      },
+      "expected": "1.0512710963760240396975176363356452201748"
+    },
+    {
+      "id": "DET-12",
+      "operation": "exponential",
+      "given": {
+        "value": "-3.25",
+        "places": "60",
+        "shown": "40"
+      },
+      "expected": "0.0387742078317220098868998352675961432601"
+    }
+  ]
+}

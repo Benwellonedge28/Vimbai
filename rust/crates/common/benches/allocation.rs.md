@@ -1,3 +1,14 @@
+# crates/common/benches/allocation.rs
+
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Times sharing an amount between 3 to 10,000 recipients, with the shares added up again.
+
+Run it with `cargo bench -p vimbai_common --bench allocation`. Every answer is checked before it is timed. It prints the size, the time for one and the
+memory the budget counted, on the computer it runs on. No limit is set, because none has been decided.
+
 # Ownership
 
 This file owns allocation residual conservation using declared fixture policy for the common/benches benchmark design. The exact planned path is identified at [`rust/crates/common/COMMON-DESIGN.md`](../COMMON-DESIGN.md#L461). It establishes a documentary contract and proposed qualification criterion, not current executable behavior.

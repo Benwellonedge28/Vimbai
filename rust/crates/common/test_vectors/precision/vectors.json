@@ -1,0 +1,237 @@
+{
+  "edition": "1",
+  "cases": [
+    {
+      "id": "PCS-01",
+      "operation": "write_quotient",
+      "given": {
+        "a": "1",
+        "b": "3"
+      },
+      "expected": "arithmetic.inexact"
+    },
+    {
+      "id": "PCS-02",
+      "operation": "write_quotient",
+      "given": {
+        "a": "1",
+        "b": "8"
+      },
+      "expected": "0.125"
+    },
+    {
+      "id": "PCS-03",
+      "operation": "write_quotient",
+      "given": {
+        "a": "1",
+        "b": "1267650600228229401496703205376"
+      },
+      "expected": "0.0000000000000000000000000000007888609052210118054117285652827862296732064351090230047702789306640625"
+    },
+    {
+      "id": "PCS-04",
+      "operation": "round_quotient",
+      "given": {
+        "a": "-2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "half_even"
+      },
+      "expected": "-2 left -1/2"
+    },
+    {
+      "id": "PCS-05",
+      "operation": "round_quotient",
+      "given": {
+        "a": "2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "half_even"
+      },
+      "expected": "2 left 1/2"
+    },
+    {
+      "id": "PCS-06",
+      "operation": "round_quotient",
+      "given": {
+        "a": "-2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "half_up"
+      },
+      "expected": "-3 left 1/2"
+    },
+    {
+      "id": "PCS-07",
+      "operation": "round_quotient",
+      "given": {
+        "a": "2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "half_up"
+      },
+      "expected": "3 left -1/2"
+    },
+    {
+      "id": "PCS-08",
+      "operation": "round_quotient",
+      "given": {
+        "a": "-2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "half_down"
+      },
+      "expected": "-2 left -1/2"
+    },
+    {
+      "id": "PCS-09",
+      "operation": "round_quotient",
+      "given": {
+        "a": "2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "half_down"
+      },
+      "expected": "2 left 1/2"
+    },
+    {
+      "id": "PCS-10",
+      "operation": "round_quotient",
+      "given": {
+        "a": "-2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "toward_zero"
+      },
+      "expected": "-2 left -1/2"
+    },
+    {
+      "id": "PCS-11",
+      "operation": "round_quotient",
+      "given": {
+        "a": "2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "toward_zero"
+      },
+      "expected": "2 left 1/2"
+    },
+    {
+      "id": "PCS-12",
+      "operation": "round_quotient",
+      "given": {
+        "a": "-2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "away_from_zero"
+      },
+      "expected": "-3 left 1/2"
+    },
+    {
+      "id": "PCS-13",
+      "operation": "round_quotient",
+      "given": {
+        "a": "2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "away_from_zero"
+      },
+      "expected": "3 left -1/2"
+    },
+    {
+      "id": "PCS-14",
+      "operation": "round_quotient",
+      "given": {
+        "a": "-2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "toward_positive"
+      },
+      "expected": "-2 left -1/2"
+    },
+    {
+      "id": "PCS-15",
+      "operation": "round_quotient",
+      "given": {
+        "a": "2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "toward_positive"
+      },
+      "expected": "3 left -1/2"
+    },
+    {
+      "id": "PCS-16",
+      "operation": "round_quotient",
+      "given": {
+        "a": "-2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "toward_negative"
+      },
+      "expected": "-3 left 1/2"
+    },
+    {
+      "id": "PCS-17",
+      "operation": "round_quotient",
+      "given": {
+        "a": "2.5",
+        "b": "1",
+        "places": "0",
+        "mode": "toward_negative"
+      },
+      "expected": "2 left 1/2"
+    },
+    {
+      "id": "PCS-18",
+      "operation": "round_quotient",
+      "given": {
+        "a": "1",
+        "b": "3",
+        "places": "4",
+        "mode": "half_even"
+      },
+      "expected": "0.3333 left 1/30000"
+    },
+    {
+      "id": "PCS-19",
+      "operation": "square_root",
+      "given": {
+        "a": "2",
+        "places": "50",
+        "published": "1.4142135623730950488016887242096980785696718753769480731766797379907324784621070388503875343276415727350138462309122970"
+      },
+      "expected": "inside"
+    },
+    {
+      "id": "PCS-20",
+      "operation": "square_root",
+      "given": {
+        "a": "0.0001",
+        "places": "50",
+        "published": "0.01"
+      },
+      "expected": "inside"
+    },
+    {
+      "id": "PCS-21",
+      "operation": "square_root",
+      "given": {
+        "a": "123456789",
+        "places": "50",
+        "published": "11111.111060555555440541666143353469245878409860134351071458570675251471479496366736579136286362080275709928282089644460"
+      },
+      "expected": "inside"
+    },
+    {
+      "id": "PCS-22",
+      "operation": "square_root",
+      "given": {
+        "a": "2",
+        "places": "50",
+        "published": "1.41421356237309504880"
+      },
+      "expected": "outside"
+    }
+  ]
+}

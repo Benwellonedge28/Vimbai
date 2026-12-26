@@ -1,5 +1,23 @@
 # tests/conformance.rs and its case files
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The program and its fourteen case files exist, with 176 cases in [test_vectors](../test_vectors/manifest.json). They run with the other tests of this
+crate. The expected answers were worked out outside this crate, with another language's exact fractions, dates and digests, or come from the published
+SHA-256 results. The random values in `properties` come from a fixed start.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every case gives the expected answer, and an operation nobody knows is not a pass | `every_case_passes_and_none_is_missing` |
+| A group or case that is missing, there twice, empty or not listed fails the run | the cases of `tests/conformance/cases.rs` |
+| A vector file that was changed without its digest in the manifest fails the run | `every_case_passes_and_none_is_missing` |
+
+All five allocation cases below pass. An ambiguous local time is refused because the offset is missing; Common has no time zones, so it cannot know of
+two. Only run on 64-bit Linux so far, so "the same on every target" is not shown yet. `benches/numerical.rs`, the shared `benches/timing/mod.rs` and
+`examples/exact_money.rs` exist too.
+
 Design only. None of these Rust files exists. They are specified together because the case files have one job and one shape. From
 FC-422 to FC-439 in [RECONCILED-REQUIREMENTS.md](../RECONCILED-REQUIREMENTS.md), under the rules in
 [PORTABLE-CONFORMANCE.md](../docs/conformance/PORTABLE-CONFORMANCE.md).
