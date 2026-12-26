@@ -96,6 +96,17 @@ Settled from the designs' own text:
 - **Changed for outside callers:** these addresses need more figures now, and answer null or refuse without them. `treasury-analytics`:
   `investment_income`. `interest-rate-hedging-analyze`: `ebitda`. `cross-currency-swap-value`: the rate of each pair. `payment-optimization` can take
   `cost_of_money`. Twelve calculators that had no address have one, such as `cash-optimization`; each page names it.
+- **Fixed:** the accounting standards (`calculations/ifrs`). Every lease payment was 30% interest with 100000 left; the value of a staff option did not
+  have its price; a contract measured by delivery was half done unless its name had "units" in it; a derivative stayed at cost; every fair value had gone
+  up by 2%; every charge for staff shares was two years; every contract had a chance of 0.95 to be paid; and the interim report was the same for every
+  company. Corrected on 2026-12-26, tested; the page of each file has the whole list. The two saved answers of the old service that changed say so in
+  `corrected`.
+- **Changed for outside callers:** `ifrs` answers amounts as text. A lease payment needs `lease_liability`, `discount_rate` and `payment_frequency`; a grant
+  its `grant_date`; a doubtful debt `lifetime_pd` or `maturity_date`; an asset at fair value its `fair_value`; an age of what customers owe its loss
+  rate; a changed contract `remaining_goods_distinct`; and a right to buy later `years_to_exercise`. A provision nobody judged is not booked. Leases in full
+  and the interim report have addresses, six in all.
+- **Moved:** the report on segments and the interim figures from `ratios_statements` to `ifrs`, with the same addresses, so each has one place.
+- **Open, for the owner:** a hedge is taken to work above 0.8 and to work well above 0.9; the standard has no fixed limits.
 - **Fixed:** the reports (`calculations/reporting`). Every hour of a project cost 75, every company had the same rating of three agencies, and every forecast
   was 92.5% right. A cost above its budget was favourable, a company without interest had broken its loan conditions, a large exposure nobody sent was
   within its limit, a price that could not be read was billed at nothing, and an annual report was due before its year had ended. Corrected on 2026-12-26,
@@ -124,7 +135,7 @@ Settled from the designs' own text:
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
-  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx`, `advisory` and `reporting`; these answer amounts as text. The
+  `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx`, `advisory`, `reporting` and `ifrs`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.

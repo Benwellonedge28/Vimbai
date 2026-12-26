@@ -51,6 +51,23 @@ pub fn above_zero(amount: &Money, name: &str) -> Result<(), String> {
     }
 }
 
+/// A part of one is from 0 to 1, a percentage from 0 to 100.
+pub fn from_zero_to(amount: &Money, most: i64, name: &str) -> Result<(), String> {
+    if amount.is_negative() || *amount > Money::from_i64(most) {
+        Err(format!("{name} has to be from 0 to {most}"))
+    } else {
+        Ok(())
+    }
+}
+
+pub fn not_below_zero(amount: &Money, name: &str) -> Result<(), String> {
+    if amount.is_negative() {
+        Err(format!("{name} cannot be below zero"))
+    } else {
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,5 +97,18 @@ mod tests {
         assert!(above_zero(&Money::zero(), "rate")
             .unwrap_err()
             .contains("rate"));
+    }
+
+    #[test]
+    fn a_part_is_never_more_than_the_whole() {
+        let one = Money::from_i64(1);
+        assert!(from_zero_to(&Money::zero(), 1, "progress").is_ok());
+        assert!(from_zero_to(&one, 1, "progress").is_ok());
+        let more = from_zero_to(&one.plus(&hundredths(1)), 1, "progress");
+        assert_eq!(more, Err("progress has to be from 0 to 1".to_string()));
+        assert!(from_zero_to(&one.negate(), 100, "share").is_err());
+        assert!(not_below_zero(&Money::zero(), "price").is_ok());
+        let below = not_below_zero(&one.negate(), "price");
+        assert_eq!(below, Err("price cannot be below zero".to_string()));
     }
 }

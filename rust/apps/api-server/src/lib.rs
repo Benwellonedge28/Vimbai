@@ -139,49 +139,91 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "financial-statements-prepare",
         ratios_statements::prepare_statements_from_json,
     );
-    map.insert("ifrs-15-recognize", ifrs::recognize_revenue_from_json);
+    map.insert("ifrs-15-recognize", ifrs::revenue::recognize_from_json);
     map.insert(
         "ifrs-15-variable-consideration",
-        ifrs::variable_consideration_from_json,
+        ifrs::revenue::variable_from_json,
     );
     map.insert(
         "ifrs-15-standalone-selling-price",
-        ifrs::ssp_allocation_from_json,
+        ifrs::revenue::standalone_price_from_json,
     );
     map.insert(
         "ifrs-15-progress-measurement",
-        ifrs::progress_measurement_from_json,
+        ifrs::revenue::progress_from_json,
     );
-    map.insert("ifrs-15-customer-options", ifrs::customer_options_from_json);
-    map.insert("ifrs-15-modification", ifrs::modification_from_json);
-    map.insert("ifrs-2-calculate", ifrs::share_based_calculate_from_json);
+    map.insert("ifrs-15-customer-options", ifrs::revenue::option_from_json);
+    map.insert(
+        "ifrs-15-modification",
+        ifrs::revenue::modification_from_json,
+    );
+    map.insert("ifrs-2-calculate", ifrs::share_based::grants_from_json);
     map.insert(
         "ifrs-2-fair-value-equity-instruments",
-        ifrs::instrument_fair_value_from_json,
+        ifrs::share_based::fair_value_from_json,
     );
     map.insert(
         "ifrs-2-performance-condition",
-        ifrs::performance_condition_from_json,
+        ifrs::share_based::condition_from_json,
     );
-    map.insert("ifrs-2-modification", ifrs::grant_modification_from_json);
+    map.insert(
+        "ifrs-2-modification",
+        ifrs::share_based::modification_from_json,
+    );
     map.insert(
         "ifrs-2-group-transaction",
-        ifrs::group_transaction_from_json,
+        ifrs::share_based::group_from_json,
     );
-    map.insert("ifrs-9-classify", ifrs::classify_from_json);
-    map.insert("ifrs-9-sppi-test", ifrs::sppi_test_from_json);
-    map.insert("ifrs-9-business-model", ifrs::business_model_from_json);
-    map.insert("ifrs-9-ecl-general", ifrs::ecl_general_from_json);
-    map.insert("ifrs-9-ecl-simplified", ifrs::ecl_simplified_from_json);
+    map.insert("ifrs-9-classify", ifrs::instruments::classify_from_json);
+    map.insert(
+        "ifrs-9-sppi-test",
+        ifrs::instruments::principal_and_interest_from_json,
+    );
+    map.insert(
+        "ifrs-9-business-model",
+        ifrs::instruments::business_model_from_json,
+    );
+    map.insert(
+        "ifrs-9-ecl-general",
+        ifrs::instruments::expected_loss_from_json,
+    );
+    map.insert(
+        "ifrs-9-ecl-simplified",
+        ifrs::instruments::customers_loss_from_json,
+    );
     map.insert(
         "ifrs-9-hedge-effectiveness",
-        ifrs::hedge_effectiveness_from_json,
+        ifrs::instruments::hedge_from_json,
     );
     map.insert(
-        "lease-management-calculate",
-        ifrs::lease_calculate_from_json,
+        "ifrs-16-calculate",
+        ifrs::lease_accounting::measure_from_json,
     );
-    map.insert("lease-management-payment", ifrs::lease_payment_from_json);
+    map.insert(
+        "ifrs-16-lease-liability",
+        ifrs::lease_accounting::schedule_from_json,
+    );
+    map.insert(
+        "ifrs-16-renewal-options",
+        ifrs::lease_accounting::extension_from_json,
+    );
+    map.insert(
+        "ifrs-16-variable-lease-payments",
+        ifrs::lease_accounting::variable_from_json,
+    );
+    map.insert(
+        "ifrs-16-sale-leaseback",
+        ifrs::lease_accounting::sale_and_leaseback_from_json,
+    );
+    map.insert("interim-reporting-prepare", ifrs::interim::report_from_json);
+    map.insert(
+        "lease-management-calculate",
+        ifrs::lease_management::measure_from_json,
+    );
+    map.insert(
+        "lease-management-payment",
+        ifrs::lease_management::payment_from_json,
+    );
     map.insert(
         "statutory-filing-assess",
         tax::statutory_filing_assess_from_json,
@@ -782,17 +824,14 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "marginal-costing-income-statement",
         (|p| marginal_income_statement_adapter(p)) as Calculator,
     );
-    map.insert(
-        "segment-reporting-report",
-        ratios_statements::segment_reporting::report_from_json,
-    );
+    map.insert("segment-reporting-report", ifrs::segments::report_from_json);
     map.insert(
         "interim-reporting-year-to-date",
-        ratios_statements::interim_reporting::year_to_date_from_json,
+        ifrs::interim::year_to_date_from_json,
     );
     map.insert(
         "interim-reporting-effective-tax-rate",
-        ratios_statements::interim_reporting::effective_tax_rate_from_json,
+        ifrs::interim::effective_tax_rate_from_json,
     );
     map.insert(
         "currency-hedging-analyze",
@@ -865,7 +904,7 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "provisions-contingencies-assess",
-        ifrs::provisions_assess_from_json,
+        ifrs::provisions::assess_from_json,
     );
     map.insert(
         "acquisition-financing-structure",
@@ -1621,9 +1660,9 @@ mod typed_adapters {
             "ifrs-15-variable-consideration",
             json!({"contract_id": "K1", "variable_type": "royalty",
                    "expected_value": "50000", "most_likely_amount": "10",
-                   "constraint_applied": 1.5}),
+                   "constraint_applied": 1}),
         );
-        assert_eq!(variable["constrained_estimate"], json!("50000"));
+        assert_eq!(variable["constrained_estimate"], json!("50000.00"));
 
         let ssp = calculate(
             "ifrs-15-standalone-selling-price",
@@ -1635,28 +1674,29 @@ mod typed_adapters {
 
         let progress = calculate(
             "ifrs-15-progress-measurement",
-            json!({"obligation_id": "units_delivered", "method": "output_methods",
+            json!({"obligation_id": "road", "method": "output_methods",
                    "units_delivered": 30.0, "total_units": 120.0, "costs_incurred": "0",
                    "total_estimated_costs": "0", "resources_consumed": 0.0,
                    "total_resources": 0.0}),
         );
-        assert_eq!(progress["progress_percentage"], json!(25.0));
+        assert_eq!(progress["progress_percentage"], json!("25.00"));
 
         let option = calculate(
             "ifrs-15-customer-options",
             json!({"option_type": "future_purchase", "has_material_right": true,
-                   "standalone_selling_price": "1000", "discount_rate": 0.2,
+                   "standalone_selling_price": "1200", "discount_rate": 0.2, "years_to_exercise": 1,
                    "expected_exercise": 60.0}),
         );
-        assert_eq!(option["present_value"], json!("800.00"));
+        assert_eq!(option["present_value"], json!("1000.00"));
 
         let modification = calculate(
             "ifrs-15-modification",
             json!({"original_contract_id": "K1", "modification_type": "price_change",
                    "original_price": "100000", "new_price": "120000",
-                   "original_progress": 0.4, "modification_date": "2026-05-01"}),
+                   "original_progress": 0.4,
+                   "remaining_goods_distinct": false, "modification_date": "2026-05-01"}),
         );
-        assert_eq!(modification["additional_revenue"], json!("12000.00"));
+        assert_eq!(modification["additional_revenue"], json!("8000.00"));
     }
 
     #[test]
@@ -1679,27 +1719,27 @@ mod typed_adapters {
                 "share_price_at_reporting": "10.00"
             }),
         );
-        assert_eq!(out["equity_settled_expense"], json!("3825.00"));
+        assert_eq!(out["equity_settled_expense"], json!("4500.00"));
         assert_eq!(
             out["equity_settled_vesting"][0]["options_expected_to_vest"],
-            json!(7650)
+            json!(9000)
         );
 
         let fair = calculate(
             "ifrs-2-fair-value-equity-instruments",
-            json!({"option_type": "lookback", "spot_price": "100", "exercise_price": "90",
+            json!({"option_type": "call", "spot_price": "100", "exercise_price": "90",
                    "time_to_expiry": 2.0, "risk_free_rate": 0.05, "volatility": 0.25,
                    "dividend_yield": 0.0}),
         );
-        assert_eq!(fair["adjustment_applied"], json!(1.2));
-        assert!(fair["calculated_fair_value"].is_string());
+        assert_eq!(fair["adjustment_applied"], json!("1.0000"));
+        assert_eq!(fair["calculated_fair_value"], json!("24.0697"));
 
         let perf = calculate(
             "ifrs-2-performance-condition",
             json!({"condition_type": "EPS_growth", "target_metric": 100.0,
                    "current_metric": 60.0, "measurement_period": 1.0}),
         );
-        assert_eq!(perf["expected_achievement_probability"], json!(0.64));
+        assert_eq!(perf["expected_achievement_probability"], json!("0.6000"));
 
         let modification = calculate(
             "ifrs-2-modification",
@@ -1708,12 +1748,13 @@ mod typed_adapters {
                    "new_fair_value": "6.00", "new_options": 10000, "new_vesting_period": 2,
                    "years_elapsed": 5, "cumulative_expense_original": "1.00"}),
         );
-        assert_eq!(modification["catch_up_expense"], json!("14.00"));
+        assert_eq!(modification["catch_up_expense"], json!("59999.00"));
 
         let group = calculate(
             "ifrs-2-group-transaction",
             json!({"parent_equity_settled": "0", "parent_cash_settled": "100000",
-                   "non_controlling_interests": "50000", "transaction_type": "cash_for_equity"}),
+                   "non_controlling_interests": "50000",
+                   "nci_percentage": 5, "transaction_type": "cash_for_equity"}),
         );
         assert_eq!(group["nci_impact"], json!("5000.00"));
         assert_eq!(group["financial_statement_impact"], json!("liability"));
@@ -1752,7 +1793,7 @@ mod typed_adapters {
                    "sales_proceeds": "200000", "total_income": "1000000"}),
         );
         assert_eq!(model["measurement_basis"], json!("FVOCI"));
-        assert_eq!(model["sales_proceeds_ratio"], json!(0.2));
+        assert_eq!(model["sales_proceeds_ratio"], json!("0.2000"));
 
         let general = calculate(
             "ifrs-9-ecl-general",
@@ -1765,19 +1806,58 @@ mod typed_adapters {
         let simplified = calculate(
             "ifrs-9-ecl-simplified",
             json!({"trade_receivables_ageing": [["current", "500000"], ["90_days", "100000"]],
-                   "historical_loss_rates": [["current", 0.005]],
+                   "historical_loss_rates": [["current", 0.005], ["90_days", 0.01]],
                    "forward_looking_adjustment": 0.2}),
         );
         assert_eq!(simplified["total_ecl"], json!("4200.00"));
-        assert_eq!(simplified["age_breakdown"][1]["loss_rate"], json!(0.01));
+        assert_eq!(simplified["age_breakdown"][1]["loss_rate"], json!("0.01"));
 
         let hedge = calculate(
             "ifrs-9-hedge-effectiveness",
             json!({"hedge_type": "cash_flow", "hypothetical_derivative": "1000000",
                    "actual_hedge_instrument": "900000", "regression_correlation": 0.85}),
         );
-        assert_eq!(hedge["hedge_ratio"], json!(0.9));
+        assert_eq!(hedge["hedge_ratio"], json!("0.9000"));
         assert_eq!(hedge["rebalancing_required"], json!(true));
+    }
+
+    #[test]
+    fn ifrs_16_and_the_interim_report_are_reachable() {
+        let lease = json!({"lease_id": "L1", "lease_term_years": 1, "payment_frequency": "annual",
+                           "payment_amount": "1100", "discount_rate": "0.1"});
+        let measured = calculate("ifrs-16-calculate", json!({"leases": [lease]}));
+        assert_eq!(measured["total_lease_liability"], json!("1000.00"));
+        let schedule = calculate(
+            "ifrs-16-lease-liability",
+            json!({"payment_amount": "1100", "number_of_payments": 1, "discount_rate": "0.1",
+                   "payment_frequency": "annual"}),
+        );
+        assert_eq!(schedule["total_interest"], json!("100.00"));
+        let extended = calculate(
+            "ifrs-16-renewal-options",
+            json!({"renewal_option_years": 3, "market_rent_annual": "100",
+                   "current_rent_annual": "80", "economic_incentives": "moderate",
+                   "business_use_intent": "continue"}),
+        );
+        assert_eq!(extended["recommended_lease_term_extension"], json!(3));
+        let variable = calculate(
+            "ifrs-16-variable-lease-payments",
+            json!({"lease_id": "L1", "variable_payment_type": "usage_based", "base_amount": "2",
+                   "usage_measure": "3"}),
+        );
+        assert_eq!(variable["variable_lease_payment"], json!("6.00"));
+        let sold = calculate(
+            "ifrs-16-sale-leaseback",
+            json!({"sale_price": "100", "carrying_amount": "60", "fair_value": "100",
+                   "lease_payment": "50", "lease_term": 1, "discount_rate": "0",
+                   "payment_frequency": "annual", "transfer_is_sale": true}),
+        );
+        assert_eq!(sold["gain_recognized_immediately"], json!("20.00"));
+        let interim = calculate(
+            "interim-reporting-prepare",
+            json!({"company_id": "c-1", "income": {"revenue": "10", "cost_of_sales": "4"}}),
+        );
+        assert_eq!(interim["revenue"]["gross_profit"], json!("6.00"));
     }
 
     #[test]

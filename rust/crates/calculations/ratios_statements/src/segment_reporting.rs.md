@@ -1,5 +1,11 @@
 # Segment threshold model
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to [ifrs/src/segments.rs](../../ifrs/src/segments.rs.md), where the same report is kept in one place, in exact decimals. The address is the same.
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/segment_reporting.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/segment_reporting.rs). Git blob `52c97c1d03d1c337e80e09a017f84e01eba4219b`.
 
 **Observed at the pin.** report_from_json expects company/year/array; qualifies >=10 percent revenue, abs profit over abs net aggregate, or assets before rounding; fallback IDs and zero absent/null optionals.

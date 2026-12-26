@@ -1,5 +1,12 @@
 # File companion: Cargo.toml
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The crate uses `vimbai_common` for exact amounts and dates, `vimbai_market_risk` for the value of an option and for growth over a part of a year, and
+`vimbai_treasury_fx` for options with something special about them.
+
 **Exact source:** [rust/crates/calculations/ifrs/Cargo.toml](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ifrs/Cargo.toml)
 
 **Git blob:** `5e045d5365d38ea2b6918a244b5d45c16d57232d` · 432 bytes · mode `100644`

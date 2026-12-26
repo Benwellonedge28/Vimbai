@@ -12,6 +12,7 @@
 //! can tell a missing date from the epoch rather than being handed a silent zero.
 
 use crate::temporal::{date_on_day, day_number};
+use crate::Money;
 
 /// The calendar month written in a business date, with the day and time ignored.
 pub fn month_of(date: &str) -> Option<String> {
@@ -66,9 +67,37 @@ pub fn date_after(date: &str, days: i64) -> Option<String> {
     Some(date_of(day_of(date)? + days))
 }
 
+/// The years from the start of the day `first` to the end of the day `last`: three from 2024-01-01 to 2026-12-31. A part of
+/// a year is counted in the days of that year. None have passed when `last` is before `first`.
+pub fn years_through(first: &str, last: &str) -> Option<Money> {
+    let (start, end) = (day_of(first)?, day_of(last)? + 1);
+    if end <= start {
+        return Some(Money::zero());
+    }
+    let (year, month, day) = date_on_day(start);
+    let birthday = |after: i64| day_number(year + after, month, day);
+    let mut whole = date_on_day(end).0 - year;
+    if birthday(whole) > end {
+        whole -= 1;
+    }
+    let days = Money::from_i64(end - birthday(whole));
+    let of = Money::from_i64(birthday(whole + 1) - birthday(whole));
+    Some(Money::from_i64(whole).plus(&days.over(&of)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn years_are_counted_from_birthday_to_birthday() {
+        let years = |first, last| years_through(first, last).map(|years| years.to_fixed(4));
+        assert_eq!(years("2024-01-01", "2026-12-31").unwrap(), "3.0000");
+        assert_eq!(years("2025-07-01", "2026-12-31").unwrap(), "1.5041"); // 184 of 365 days
+        assert_eq!(years("2024-02-29", "2025-02-28").unwrap(), "1.0000");
+        assert_eq!(years("2026-05-01", "2026-04-30").unwrap(), "0.0000");
+        assert_eq!(years("soon", "2026-04-30"), None);
+    }
 
     #[test]
     fn days_are_counted_the_way_a_calendar_counts_them() {

@@ -1,5 +1,11 @@
 # Interim YTD and effective tax
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-26 to [ifrs/src/interim.rs](../../ifrs/src/interim.rs.md), beside the whole interim report, in exact decimals. The addresses are the same.
+
 Pinned source: [rust/crates/calculations/ratios_statements/src/interim_reporting.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/ratios_statements/src/interim_reporting.rs). Git blob `e2b5e31f6e2c0b3fbb940aa667da739ae15ec975`.
 
 **Observed at the pin.** Requires year and nonempty periods or numeric flat figures; actual count emitted, not period_number despite comment. Effective tax guard and comparison fallback .25.

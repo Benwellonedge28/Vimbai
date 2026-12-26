@@ -9,14 +9,12 @@
 pub mod comparative;
 pub mod consolidation;
 pub mod income_statement;
-pub mod interim_reporting;
 pub mod investor_metrics;
 pub mod ledger_controls;
 pub mod management_accounts;
 pub mod management_pack;
 pub mod ratio_analysis;
 pub mod ratios;
-pub mod segment_reporting;
 pub mod statements;
 pub mod trading_account;
 pub mod trial_balance;
