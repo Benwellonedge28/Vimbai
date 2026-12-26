@@ -706,16 +706,20 @@ pub struct KpiDto {
     pub name: String,
     #[serde(default = "default_financial")]
     pub perspective: String,
-    pub target: f64,
-    pub actual: f64,
-    #[serde(default = "default_weight")]
-    pub weight: f64,
+    pub target: Money,
+    pub actual: Money,
+    #[serde(default = "one")]
+    pub weight: Money,
     #[serde(default)]
     pub unit: String,
 }
 
 fn default_financial() -> String {
     "financial".to_string()
+}
+
+fn one() -> Money {
+    Money::from_i64(1)
 }
 
 fn default_weight() -> f64 {
@@ -742,9 +746,9 @@ pub fn scorecard_json(payload: &str) -> Result<String, String> {
             .map(|k| scorecard::Kpi {
                 name: k.name.clone(),
                 perspective: k.perspective.clone(),
-                target: k.target,
-                actual: k.actual,
-                weight: k.weight,
+                target: k.target.clone(),
+                actual: k.actual.clone(),
+                weight: k.weight.clone(),
                 unit: k.unit.clone(),
             })
             .collect(),
@@ -815,22 +819,22 @@ pub fn profit_json(payload: &str) -> Result<String, String> {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ProfitDto {
-    pub revenue: f64,
-    pub total_costs: f64,
+    pub revenue: Money,
+    pub total_costs: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct PurchaseDto {
     pub date: String,
     pub quantity: i64,
-    pub unit_cost: f64,
+    pub unit_cost: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct SaleDto {
     pub date: String,
     pub quantity: i64,
-    pub unit_price: f64,
+    pub unit_price: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -843,18 +847,13 @@ pub struct InventoryDto {
     #[serde(default)]
     pub sales: Vec<SaleDto>,
     #[serde(default)]
-    pub opening_inventory: f64,
+    pub opening_inventory: Money,
     #[serde(default)]
     pub opening_qty: i64,
 }
 
 fn default_fifo() -> String {
     "fifo".to_string()
-}
-
-/// A typed float from the service payload, as the decimal the library works in.
-fn decimal(value: f64) -> Money {
-    Money::parse(&value.to_string()).unwrap_or_else(|_| Money::zero())
 }
 
 pub fn inventory_json(payload: &str) -> Result<String, String> {
@@ -868,7 +867,7 @@ pub fn inventory_json(payload: &str) -> Result<String, String> {
             .map(|p| inventory::PurchaseRecord {
                 date: p.date.clone(),
                 quantity: p.quantity,
-                unit_cost: decimal(p.unit_cost),
+                unit_cost: p.unit_cost.clone(),
             })
             .collect(),
         sales: dto
@@ -877,10 +876,10 @@ pub fn inventory_json(payload: &str) -> Result<String, String> {
             .map(|s| inventory::SaleRecord {
                 date: s.date.clone(),
                 quantity: s.quantity,
-                unit_price: decimal(s.unit_price),
+                unit_price: s.unit_price.clone(),
             })
             .collect(),
-        opening_inventory: decimal(dto.opening_inventory),
+        opening_inventory: dto.opening_inventory,
         opening_qty: dto.opening_qty,
     };
     serde_json::to_string(&inventory::calculate(&request)).map_err(|e| e.to_string())
@@ -897,25 +896,25 @@ pub fn nrv_json(payload: &str) -> Result<String, String> {
 #[derive(Debug, Clone, Deserialize)]
 pub struct NrvDto {
     #[serde(default)]
-    pub selling_price: Option<f64>,
+    pub selling_price: Option<Money>,
     #[serde(default, rename = "selling_Price")]
-    pub selling_price_upper: Option<f64>,
+    pub selling_price_upper: Option<Money>,
     #[serde(default)]
-    pub completion_cost: Option<f64>,
+    pub completion_cost: Option<Money>,
     #[serde(default, rename = "Completion_Cost")]
-    pub completion_cost_upper: Option<f64>,
+    pub completion_cost_upper: Option<Money>,
     #[serde(default)]
-    pub selling_cost: f64,
+    pub selling_cost: Money,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ScrapDto {
-    pub original_cost: f64,
-    pub accumulated_depreciation: f64,
+    pub original_cost: Money,
+    pub accumulated_depreciation: Money,
     #[serde(default)]
-    pub disposal_cost: f64,
+    pub disposal_cost: Money,
     #[serde(default)]
-    pub proceeds_from_sale: f64,
+    pub proceeds_from_sale: Money,
 }
 
 pub fn scrap_json(payload: &str) -> Result<String, String> {
@@ -926,8 +925,8 @@ pub fn scrap_json(payload: &str) -> Result<String, String> {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ResidualDto {
-    pub original_cost: f64,
-    pub depreciation_rate: f64,
+    pub original_cost: Money,
+    pub depreciation_rate: Money,
     pub useful_life_years: i32,
 }
 
@@ -953,7 +952,7 @@ pub fn nrv_compare_json(payload: &str) -> Result<String, String> {
 pub struct ConversionDto {
     pub from_currency: String,
     pub to_currency: String,
-    pub amount: f64,
+    pub amount: Money,
     #[serde(default)]
     pub rate_date: String,
 }
@@ -974,11 +973,11 @@ pub fn fx_convert_json(payload: &str, today: &str) -> Result<String, String> {
 pub struct HedgeDto {
     pub company_id: String,
     pub currency: String,
-    pub exposure_amount: f64,
-    #[serde(default = "default_weight")]
-    pub hedge_ratio: f64,
+    pub exposure_amount: Money,
+    #[serde(default = "one")]
+    pub hedge_ratio: Money,
     #[serde(default)]
-    pub forward_rate: f64,
+    pub forward_rate: Money,
 }
 
 pub fn fx_hedge_json(payload: &str) -> Result<String, String> {
@@ -1438,9 +1437,9 @@ mod risk_tests {
         let out = value(scorecard_json(payload).unwrap());
         // one financial KPI at 80% and one customer KPI at 60%, each weighted 1-2:
         // perspective scores are percentages multiplied by 100 again
-        assert_eq!(out["financial_score"], 8_000.0);
-        assert_eq!(out["customer_score"], 6_000.0);
-        assert_eq!(out["overall_score"], 3_500.0);
+        assert_eq!(out["financial_score"], "8000.0");
+        assert_eq!(out["customer_score"], "6000.0");
+        assert_eq!(out["overall_score"], "3500.0");
 
         let controls = r#"{"company_id":"co","fiscal_year":2026,"controls":[
             {"id":"c1","name":"Bank rec","test_sample_size":40,"exceptions_found":0},
@@ -1457,7 +1456,7 @@ mod risk_tests {
     fn fx_and_inventory_match_the_service() {
         let payload = r#"{"from_currency":"USD","to_currency":"ZAR","amount":1000}"#;
         let out = value(fx_convert_json(payload, "2026-11-03").unwrap());
-        assert_eq!(out["converted_amount"], 18_500.0);
+        assert_eq!(out["converted_amount"], "18500.00");
         assert_eq!(out["rate_date"], "2026-11-03");
 
         let inventory = r#"{"company_id":"co","method":"lifo","opening_inventory":5000,"opening_qty":50,
@@ -1465,8 +1464,8 @@ mod risk_tests {
                          {"date":"2026-01-15","quantity":100,"unit_cost":100}],
             "sales":[{"date":"2026-03-01","quantity":120,"unit_price":200}]}"#;
         let out = value(inventory_json(inventory).unwrap());
-        assert_eq!(out["cost_of_goods_sold"], 13_000.0);
-        assert_eq!(out["ending_inventory"], 13_000.0);
+        assert_eq!(out["cost_of_goods_sold"], "13000.00");
+        assert_eq!(out["ending_inventory"], "13000.00");
     }
 
     #[test]

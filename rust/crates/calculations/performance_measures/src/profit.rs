@@ -2,27 +2,30 @@
 
 use serde::{Deserialize, Serialize};
 
-use vimbai_common::numbers::money;
+use vimbai_common::money::{every_place, two_places};
+use vimbai_common::Money;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ProfitCalculation {
-    pub revenue: f64,
-    pub total_costs: f64,
-    pub profit: f64,
-    pub profit_margin: f64,
+    #[serde(serialize_with = "every_place")]
+    pub revenue: Money,
+    #[serde(serialize_with = "every_place")]
+    pub total_costs: Money,
+    #[serde(serialize_with = "every_place")]
+    pub profit: Money,
+    #[serde(serialize_with = "two_places")]
+    pub profit_margin: Money,
 }
 
 /// Profit and margin. A non-positive revenue reports a zero margin rather than
 /// dividing by it.
-pub fn calculate(revenue: f64, total_costs: f64) -> ProfitCalculation {
-    let profit = revenue - total_costs;
-    let margin = if revenue > 0.0 {
-        profit / revenue * 100.0
+pub fn calculate(revenue: Money, total_costs: Money) -> ProfitCalculation {
+    let profit = revenue.minus(&total_costs);
+    let margin = if revenue > Money::zero() {
+        profit.ratio_pct(&revenue, 2)
     } else {
-        0.0
+        Money::zero()
     };
-    // The service returned these unrounded, and margin is a ratio rather than an
-    // amount, so no rounding is applied: 28.000000000000004 stays as it is.
     ProfitCalculation {
         revenue,
         total_costs,
@@ -33,49 +36,54 @@ pub fn calculate(revenue: f64, total_costs: f64) -> ProfitCalculation {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CashFlowProfit {
-    pub cash_inflows: f64,
-    pub cash_outflows: f64,
-    pub net_cash_flow: f64,
+    #[serde(serialize_with = "every_place")]
+    pub cash_inflows: Money,
+    #[serde(serialize_with = "every_place")]
+    pub cash_outflows: Money,
+    #[serde(serialize_with = "every_place")]
+    pub net_cash_flow: Money,
     pub note: String,
 }
 
 /// Net cash movement, carrying the service's own warning that cash is not profit.
-pub fn from_cash_flow(cash_inflows: f64, cash_outflows: f64) -> CashFlowProfit {
+pub fn from_cash_flow(cash_inflows: Money, cash_outflows: Money) -> CashFlowProfit {
     CashFlowProfit {
-        cash_inflows: money(cash_inflows),
-        cash_outflows: money(cash_outflows),
-        net_cash_flow: money(cash_inflows - cash_outflows),
+        net_cash_flow: cash_inflows.minus(&cash_outflows),
+        cash_inflows,
+        cash_outflows,
         note: "This represents accounting profit (not cash profit)".to_string(),
     }
 }
 
 /// Mean of the years supplied; an empty list is zero, not an error.
-pub fn average_profit(annual_profits: &[f64]) -> f64 {
-    if annual_profits.is_empty() {
-        0.0
-    } else {
-        annual_profits.iter().sum::<f64>() / annual_profits.len() as f64
-    }
+pub fn average_profit(annual_profits: &[Money]) -> Money {
+    let years = Money::from_i64(annual_profits.len().max(1) as i64);
+    Money::sum(annual_profits).over(&years)
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct AverageAccountingProfit {
-    pub total_revenues: f64,
-    pub total_costs: f64,
+    #[serde(serialize_with = "every_place")]
+    pub total_revenues: Money,
+    #[serde(serialize_with = "every_place")]
+    pub total_costs: Money,
     pub years: i32,
-    pub average_annual_profit: f64,
+    #[serde(serialize_with = "two_places")]
+    pub average_annual_profit: Money,
 }
 
 /// Average accounting profit over a period, with the margin on the same basis.
 pub fn average_accounting_profit(
-    total_revenues: f64,
-    total_costs: f64,
+    total_revenues: Money,
+    total_costs: Money,
     years: i32,
 ) -> Option<AverageAccountingProfit> {
     if years <= 0 {
         return None;
     }
-    let annual = (total_revenues - total_costs) / years as f64;
+    let annual = total_revenues
+        .minus(&total_costs)
+        .over(&Money::from_i64(i64::from(years)));
     Some(AverageAccountingProfit {
         total_revenues,
         total_costs,
@@ -86,57 +94,66 @@ pub fn average_accounting_profit(
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct NetProfitAfterTax {
-    pub revenue: f64,
-    pub costs: f64,
-    pub gross_profit: f64,
-    pub tax_rate: f64,
-    pub tax_amount: f64,
-    pub net_profit_after_tax: f64,
+    #[serde(serialize_with = "every_place")]
+    pub revenue: Money,
+    #[serde(serialize_with = "every_place")]
+    pub costs: Money,
+    #[serde(serialize_with = "every_place")]
+    pub gross_profit: Money,
+    pub tax_rate: Money,
+    #[serde(serialize_with = "two_places")]
+    pub tax_amount: Money,
+    #[serde(serialize_with = "every_place")]
+    pub net_profit_after_tax: Money,
 }
 
 /// Net profit after tax. A non-positive rate charges nothing rather than crediting a refund.
-/// Figures are returned unrounded because that is what the service reports.
-pub fn net_profit_after_tax(revenue: f64, costs: f64, tax_rate: f64) -> NetProfitAfterTax {
-    let gross = revenue - costs;
-    let tax = if tax_rate > 0.0 {
-        gross * (tax_rate / 100.0)
+/// The tax is rounded to the cent first, so that profit and tax add up to what they came from.
+pub fn net_profit_after_tax(revenue: Money, costs: Money, tax_rate: Money) -> NetProfitAfterTax {
+    let gross = revenue.minus(&costs);
+    let tax = if tax_rate > Money::zero() {
+        gross.times(&tax_rate).over(&Money::from_i64(100)).round(2)
     } else {
-        0.0
+        Money::zero()
     };
     NetProfitAfterTax {
         revenue,
         costs,
+        net_profit_after_tax: gross.minus(&tax),
         gross_profit: gross,
         tax_rate,
         tax_amount: tax,
-        net_profit_after_tax: gross - tax,
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ProjectProfit {
-    pub revenue: f64,
-    pub costs: f64,
-    pub profit: f64,
+    #[serde(serialize_with = "every_place")]
+    pub revenue: Money,
+    #[serde(serialize_with = "every_place")]
+    pub costs: Money,
+    #[serde(serialize_with = "every_place")]
+    pub profit: Money,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ProfitComparison {
     pub project_a: ProjectProfit,
     pub project_b: ProjectProfit,
-    pub difference: f64,
+    #[serde(serialize_with = "every_place")]
+    pub difference: Money,
     pub recommendation: String,
 }
 
 /// Two projects side by side. A tie recommends neither, and says so.
 pub fn compare_profits(
-    project_a_revenue: f64,
-    project_a_costs: f64,
-    project_b_revenue: f64,
-    project_b_costs: f64,
+    project_a_revenue: Money,
+    project_a_costs: Money,
+    project_b_revenue: Money,
+    project_b_costs: Money,
 ) -> ProfitComparison {
-    let profit_a = project_a_revenue - project_a_costs;
-    let profit_b = project_b_revenue - project_b_costs;
+    let profit_a = project_a_revenue.minus(&project_a_costs);
+    let profit_b = project_b_revenue.minus(&project_b_costs);
     let recommendation = if profit_a > profit_b {
         "Project A"
     } else if profit_b > profit_a {
@@ -145,6 +162,7 @@ pub fn compare_profits(
         "Equal"
     };
     ProfitComparison {
+        difference: profit_a.minus(&profit_b),
         project_a: ProjectProfit {
             revenue: project_a_revenue,
             costs: project_a_costs,
@@ -155,7 +173,6 @@ pub fn compare_profits(
             costs: project_b_costs,
             profit: profit_b,
         },
-        difference: profit_a - profit_b,
         recommendation: recommendation.to_string(),
     }
 }

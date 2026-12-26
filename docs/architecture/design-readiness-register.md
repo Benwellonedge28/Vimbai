@@ -53,9 +53,15 @@ Settled from the designs' own text:
 - **Fixed:** the calculators for capital projects, payment planning, disposals of a group company and audit samples read a whole number in a request
   through a float, which changes the end of one longer than about sixteen digits. Corrected on 2026-12-26 in `amount_of`, with a test. They still
   read a missing amount as zero; that is part of step 6.
+- **Fixed:** the stock valuation took a quantity sent as text, or one with a fraction, for zero. Text is read now, and a fraction is refused. Corrected
+  on 2026-12-26, with a test.
+- **Open, for the owner:** two answers in `performance_measures` are 100 times too large: the possible loss of a currency hedge (`fx.rs`), and the scores
+  of the balanced scorecard (`scorecard.rs`), whose warning for a low score therefore almost never appears.
+- **Open, for the owner:** the currency calculator in `performance_measures/src/fx.rs` uses exchange rates fixed in the program, not today's.
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
-  purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. The
+  purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
+  `group_accounting` and `performance_measures`; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.

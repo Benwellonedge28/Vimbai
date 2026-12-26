@@ -4,12 +4,13 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-Stock valued by first in first out, last in first out, or average. Answers are still floats; that change is open.
+Stock valued by first in first out, last in first out, or average. Exact decimals; amounts are answered as text with two decimal places.
 
 | Rule | Where it is tested |
 | --- | --- |
 | An amount sent as text is read like a number. It was taken for zero before 2026-12-26 | `an_amount_sent_as_text_is_read_and_one_that_cannot_be_read_is_refused` |
 | An amount that cannot be read is refused | `an_amount_sent_as_text_is_read_and_one_that_cannot_be_read_is_refused` |
+| A quantity sent as text is read, and a quantity with a fraction is refused. Both counted as zero before 2026-12-26 | `a_count_sent_as_text_is_read_and_a_fraction_is_refused` |
 
 Pinned source: [rust/crates/calculations/performance_measures/src/inventory.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/performance_measures/src/inventory.rs). Git blob `40d3d29c5a45b36d465ceb8affb33968815a8697`.
 

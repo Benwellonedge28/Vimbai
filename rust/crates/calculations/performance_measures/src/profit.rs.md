@@ -1,5 +1,19 @@
 # Unrounded profit comparison
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Profit, margin, averages, tax on a profit and two projects side by side. Exact decimals, answered as text. Amounts keep every decimal place they have; a margin, an average and a tax have two.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Profit and margin; without revenue the margin is 0 | `profit_matches_the_service` |
+| The average over the years; zero years are refused | `average_accounting_profit_matches_the_service` |
+| Long amounts keep every digit | `long_amounts_keep_every_digit` |
+
+The tax is rounded to the cent before it is taken off, so profit and tax add up. The tax and the comparison of two projects have no test.
+
 Pinned source: [rust/crates/calculations/performance_measures/src/profit.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/performance_measures/src/profit.rs). Git blob `a02aa8cd154a6cfc450ad20d49e9b8cff50207e4`.
 
 **Observed at the pin.** calculate computes revenue minus costs and margin for positive revenue; cash-flow difference, average profits, tax-rate input and two-project comparison are distinct helpers.

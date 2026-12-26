@@ -186,6 +186,11 @@ impl Money {
         format!("{:.*}", scale.max(0) as usize, self.round(scale).0)
     }
 
+    /// All the digits, with at least two decimal places: `5.00`, and `0.005`.
+    pub fn to_every_place(&self) -> String {
+        self.to_fixed(self.0.normalized().fractional_digit_count().max(2))
+    }
+
     /// Round to `scale` decimals using banker's rounding, matching the
     /// `py_round` helper used everywhere else in the workspace.
     pub fn round(&self, scale: i64) -> Self {
@@ -389,6 +394,16 @@ impl FromStr for Money {
     }
 }
 
+/// For an amount in an answer: two decimal places, as text. Use it with `#[serde(serialize_with = "two_places")]`.
+pub fn two_places<S: Serializer>(amount: &Money, out: S) -> Result<S::Ok, S::Error> {
+    out.serialize_str(&amount.to_fixed(2))
+}
+
+/// The same, and more places when the amount has them. For answers that are not rounded, such as a price of 0.005.
+pub fn every_place<S: Serializer>(amount: &Money, out: S) -> Result<S::Ok, S::Error> {
+    out.serialize_str(&amount.to_every_place())
+}
+
 impl Serialize for Money {
     /// Always a string, never a JSON number: the whole point of the type is
     /// that no consumer re-parses it as a binary float.
@@ -503,6 +518,23 @@ mod tests {
 
     fn m(text: &str) -> Money {
         Money::parse(text).expect("valid amount")
+    }
+
+    #[test]
+    fn an_answer_has_two_places_or_every_place() {
+        for (amount, two, every) in [
+            ("5", "5.00", "5.00"),
+            ("0.005", "0.00", "0.005"),
+            ("-1.230", "-1.23", "-1.23"),
+            (
+                "100000000000000000000",
+                "100000000000000000000.00",
+                "100000000000000000000.00",
+            ),
+        ] {
+            assert_eq!(m(amount).to_fixed(2), two);
+            assert_eq!(m(amount).to_every_place(), every);
+        }
     }
 
     #[test]

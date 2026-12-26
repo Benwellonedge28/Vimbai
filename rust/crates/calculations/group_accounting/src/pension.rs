@@ -3,9 +3,10 @@
 use serde::Serialize;
 use serde_json::{json, Value};
 
+use vimbai_common::money::two_places;
 use vimbai_common::Money;
 
-use crate::consolidation::{shown, two_places};
+use crate::consolidation::shown;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PensionRequest {

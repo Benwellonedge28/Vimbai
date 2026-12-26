@@ -11,7 +11,7 @@
 use std::collections::BTreeMap;
 
 use indexmap::IndexMap;
-use serde::{Deserialize, Serialize, Serializer};
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
 use vimbai_common::Money;
@@ -21,12 +21,7 @@ pub type Figures = BTreeMap<String, Money>;
 
 /// An amount as it is answered: two decimal places, as text, so that no digit is lost.
 pub(crate) fn shown(amount: &Money) -> Value {
-    json!(amount.round(2).to_fixed(2))
-}
-
-/// A result's amount on its way out, the same way.
-pub(crate) fn two_places<S: Serializer>(amount: &Money, out: S) -> Result<S::Ok, S::Error> {
-    out.serialize_str(&amount.round(2).to_fixed(2))
+    json!(amount.to_fixed(2))
 }
 
 /// An amount that may not be known.

@@ -4,9 +4,10 @@ use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use vimbai_common::money::two_places;
 use vimbai_common::Money;
 
-use crate::consolidation::{share_of, shown, two_places};
+use crate::consolidation::{share_of, shown};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RemainingPartner {

@@ -1,5 +1,16 @@
 # Weighted scorecard parity
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Marks for how well targets were met, in four areas. Exact decimals; scores and percentages are answered as text with one decimal place.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Meeting a target counts 100% at most, and each target counts by its weight | `scorecard_matches_the_service_including_its_scale_error` |
+| Known fault, kept until the owner decides: scores are 100 times too large, so the warning below 70 almost never appears | `an_empty_perspective_scores_zero_and_a_low_overall_warns` |
+
 Pinned source: [rust/crates/calculations/performance_measures/src/scorecard.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/performance_measures/src/scorecard.rs). Git blob `1a83ac6e95fa8fc4e3ff82cc07ee6b0dd9cf5d07`.
 
 **Observed at the pin.** score has four fixed perspectives, unknown bucket defaults financial, weighted score legacy scaling, overall divided by four, action trigger below80 achievement and warning below70 overall.

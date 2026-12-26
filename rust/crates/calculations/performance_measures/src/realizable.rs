@@ -8,7 +8,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use vimbai_common::numbers::python_float;
+use vimbai_common::money::{every_place, two_places};
 use vimbai_common::Money;
 
 /// An amount in a payload, given as a number or as text. One that cannot be read is an error.
@@ -22,43 +22,48 @@ pub(crate) fn amount_in(payload: &Value, key: &str) -> Result<Money, String> {
     Money::parse(&given).map_err(|_| format!("{key} is not an amount that can be read"))
 }
 
-/// A plain number, as the decimal the library works in.
-fn decimal(value: f64) -> Money {
-    Money::parse(&value.to_string()).unwrap_or_else(|_| Money::zero())
+/// A whole number in a payload, such as a count, given as a number or as text. None is zero; a fraction is an error.
+pub(crate) fn whole_in(payload: &Value, key: &str) -> Result<i64, String> {
+    let amount = amount_in(payload, key)?;
+    let text = amount.to_every_place();
+    let whole = text
+        .strip_suffix(".00")
+        .and_then(|digits| digits.parse().ok());
+    whole.ok_or_else(|| format!("{key} is not a whole number"))
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct NrvResult {
-    pub selling_price: f64,
-    pub completion_cost: f64,
-    pub selling_cost: f64,
-    pub net_realizable_value: f64,
+    #[serde(serialize_with = "every_place")]
+    pub selling_price: Money,
+    #[serde(serialize_with = "every_place")]
+    pub completion_cost: Money,
+    #[serde(serialize_with = "every_place")]
+    pub selling_cost: Money,
+    #[serde(serialize_with = "every_place")]
+    pub net_realizable_value: Money,
     pub formula: String,
 }
 
 /// NRV = selling price less completion and selling costs.
-///
-/// The formula string is built from the typed inputs rather than the decimal
-/// difference, because it only has to read like the numbers the caller sent.
 pub fn net_realizable_value(
     selling_price: Money,
     completion_cost: Money,
     selling_cost: Money,
 ) -> NrvResult {
     let nrv = selling_price.minus(&completion_cost).minus(&selling_cost);
-    let nrv_float = nrv.to_f64_lossy();
     NrvResult {
-        selling_price: selling_price.to_f64_lossy(),
-        completion_cost: completion_cost.to_f64_lossy(),
-        selling_cost: selling_cost.to_f64_lossy(),
-        net_realizable_value: nrv_float,
         formula: format!(
             "{} - {} - {} = {}",
-            python_float(selling_price.to_f64_lossy()),
-            python_float(completion_cost.to_f64_lossy()),
-            python_float(selling_cost.to_f64_lossy()),
-            python_float(nrv_float)
+            selling_price.to_every_place(),
+            completion_cost.to_every_place(),
+            selling_cost.to_every_place(),
+            nrv.to_every_place()
         ),
+        selling_price,
+        completion_cost,
+        selling_cost,
+        net_realizable_value: nrv,
     }
 }
 
@@ -81,13 +86,20 @@ pub fn net_realizable_value_from_json(payload: &Value) -> Result<Value, String> 
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ScrapValueResult {
-    pub original_cost: f64,
-    pub accumulated_depreciation: f64,
-    pub net_book_value: f64,
-    pub disposal_cost: f64,
-    pub proceeds_from_sale: f64,
-    pub scrap_value: f64,
-    pub gain_loss_on_disposal: f64,
+    #[serde(serialize_with = "two_places")]
+    pub original_cost: Money,
+    #[serde(serialize_with = "two_places")]
+    pub accumulated_depreciation: Money,
+    #[serde(serialize_with = "two_places")]
+    pub net_book_value: Money,
+    #[serde(serialize_with = "two_places")]
+    pub disposal_cost: Money,
+    #[serde(serialize_with = "two_places")]
+    pub proceeds_from_sale: Money,
+    #[serde(serialize_with = "two_places")]
+    pub scrap_value: Money,
+    #[serde(serialize_with = "two_places")]
+    pub gain_loss_on_disposal: Money,
 }
 
 /// Scrap value.
@@ -107,13 +119,13 @@ pub fn scrap_value(
         Money::zero()
     };
     ScrapValueResult {
-        original_cost: original_cost.round(2).to_f64_lossy(),
-        accumulated_depreciation: accumulated_depreciation.round(2).to_f64_lossy(),
-        net_book_value: net_book_value.round(2).to_f64_lossy(),
-        disposal_cost: disposal_cost.round(2).to_f64_lossy(),
-        proceeds_from_sale: proceeds_from_sale.round(2).to_f64_lossy(),
-        scrap_value: scrap.round(2).to_f64_lossy(),
-        gain_loss_on_disposal: scrap.minus(&net_book_value).round(2).to_f64_lossy(),
+        gain_loss_on_disposal: scrap.minus(&net_book_value),
+        original_cost,
+        accumulated_depreciation,
+        net_book_value,
+        disposal_cost,
+        proceeds_from_sale,
+        scrap_value: scrap,
     }
 }
 
@@ -130,35 +142,33 @@ pub fn scrap_value_from_json(payload: &Value) -> Result<Value, String> {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ResidualValueResult {
-    pub original_cost: f64,
-    pub depreciation_rate: f64,
+    #[serde(serialize_with = "two_places")]
+    pub original_cost: Money,
+    pub depreciation_rate: Money,
     pub useful_life_years: i32,
-    pub total_depreciation: f64,
-    pub residual_value: f64,
+    #[serde(serialize_with = "two_places")]
+    pub total_depreciation: Money,
+    #[serde(serialize_with = "two_places")]
+    pub residual_value: Money,
 }
 
 /// Straight-line residual value, floored at zero: a rate and life that would
 /// depreciate past the cost report nothing rather than a negative asset.
 pub fn residual_value(
     original_cost: Money,
-    depreciation_rate: f64,
+    depreciation_rate: Money,
     useful_life_years: i32,
 ) -> ResidualValueResult {
-    let rate = decimal(depreciation_rate);
     let total_depreciation = original_cost
-        .times(&rate)
+        .times(&depreciation_rate)
         .times(&Money::from_i64(useful_life_years as i64));
     let residual = original_cost.minus(&total_depreciation);
     ResidualValueResult {
-        original_cost: original_cost.round(2).to_f64_lossy(),
+        original_cost,
         depreciation_rate,
         useful_life_years,
-        total_depreciation: total_depreciation.round(2).to_f64_lossy(),
-        residual_value: if residual > Money::zero() {
-            residual.round(2).to_f64_lossy()
-        } else {
-            Money::zero().round(2).to_f64_lossy()
-        },
+        total_depreciation,
+        residual_value: residual.max_zero(),
     }
 }
 
@@ -166,24 +176,23 @@ pub fn residual_value(
 pub fn residual_value_from_json(payload: &Value) -> Result<Value, String> {
     let result = residual_value(
         amount_in(payload, "original_cost")?,
-        payload
-            .get("depreciation_rate")
-            .and_then(|v| v.as_f64())
-            .unwrap_or(0.0),
-        payload
-            .get("useful_life_years")
-            .and_then(|v| v.as_i64())
-            .unwrap_or(0) as i32,
+        amount_in(payload, "depreciation_rate")?,
+        i32::try_from(whole_in(payload, "useful_life_years")?)
+            .map_err(|_| "useful_life_years is too large".to_string())?,
     );
     serde_json::to_value(result).map_err(|e| e.to_string())
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct InventoryNrvResult {
-    pub estimated_selling_price: f64,
-    pub estimated_completion_cost: f64,
-    pub estimated_selling_expenses: f64,
-    pub net_realizable_value: f64,
+    #[serde(serialize_with = "two_places")]
+    pub estimated_selling_price: Money,
+    #[serde(serialize_with = "two_places")]
+    pub estimated_completion_cost: Money,
+    #[serde(serialize_with = "two_places")]
+    pub estimated_selling_expenses: Money,
+    #[serde(serialize_with = "two_places")]
+    pub net_realizable_value: Money,
     pub accounting_treatment: String,
 }
 
@@ -197,10 +206,10 @@ pub fn inventory_nrv(
         .minus(&estimated_completion_cost)
         .minus(&estimated_selling_expenses);
     InventoryNrvResult {
-        estimated_selling_price: estimated_selling_price.round(2).to_f64_lossy(),
-        estimated_completion_cost: estimated_completion_cost.round(2).to_f64_lossy(),
-        estimated_selling_expenses: estimated_selling_expenses.round(2).to_f64_lossy(),
-        net_realizable_value: nrv.round(2).to_f64_lossy(),
+        estimated_selling_price,
+        estimated_completion_cost,
+        estimated_selling_expenses,
+        net_realizable_value: nrv,
         accounting_treatment: "Write down inventory to NRV if NRV < Cost".to_string(),
     }
 }
@@ -217,14 +226,21 @@ pub fn inventory_nrv_from_json(payload: &Value) -> Result<Value, String> {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CompareCostNrvResult {
-    pub cost: f64,
-    pub selling_price: f64,
-    pub completion_cost: f64,
-    pub selling_cost: f64,
-    pub net_realizable_value: f64,
-    pub lower_of_cost_or_nrv: f64,
+    #[serde(serialize_with = "two_places")]
+    pub cost: Money,
+    #[serde(serialize_with = "two_places")]
+    pub selling_price: Money,
+    #[serde(serialize_with = "two_places")]
+    pub completion_cost: Money,
+    #[serde(serialize_with = "two_places")]
+    pub selling_cost: Money,
+    #[serde(serialize_with = "two_places")]
+    pub net_realizable_value: Money,
+    #[serde(serialize_with = "two_places")]
+    pub lower_of_cost_or_nrv: Money,
     pub write_down_required: bool,
-    pub write_down_amount: f64,
+    #[serde(serialize_with = "two_places")]
+    pub write_down_amount: Money,
 }
 
 /// `/compare-cost-nrv`: the lower of cost and NRV, with the write-down to take.
@@ -250,18 +266,14 @@ pub fn compare_cost_nrv(
     };
     let write_down = cost.minus(&nrv);
     CompareCostNrvResult {
-        cost: cost.round(2).to_f64_lossy(),
-        selling_price: selling_price.round(2).to_f64_lossy(),
-        completion_cost: completion_cost.round(2).to_f64_lossy(),
-        selling_cost: selling_cost.round(2).to_f64_lossy(),
-        net_realizable_value: nrv.round(2).to_f64_lossy(),
-        lower_of_cost_or_nrv: lower.round(2).to_f64_lossy(),
         write_down_required: cost > nrv,
-        write_down_amount: if write_down > Money::zero() {
-            write_down.round(2).to_f64_lossy()
-        } else {
-            Money::zero().round(2).to_f64_lossy()
-        },
+        cost,
+        selling_price,
+        completion_cost,
+        selling_cost,
+        net_realizable_value: nrv,
+        lower_of_cost_or_nrv: lower,
+        write_down_amount: write_down.max_zero(),
     }
 }
 
@@ -280,6 +292,10 @@ pub fn compare_cost_nrv_from_json(payload: &Value) -> Result<Value, String> {
 mod tests {
     use super::*;
 
+    fn m(text: &str) -> Money {
+        Money::parse(text).expect("an amount")
+    }
+
     #[test]
     fn nrv_formula() {
         let r = net_realizable_value(
@@ -287,8 +303,8 @@ mod tests {
             Money::from_i64(15),
             Money::from_i64(5),
         );
-        assert_eq!(r.net_realizable_value, 80.0);
-        assert_eq!(r.formula, "100.0 - 15.0 - 5.0 = 80.0");
+        assert_eq!(r.net_realizable_value, m("80.0"));
+        assert_eq!(r.formula, "100.00 - 15.00 - 5.00 = 80.00");
     }
 
     #[test]
@@ -298,7 +314,7 @@ mod tests {
             Money::parse("15.05").unwrap(),
             Money::parse("5.02").unwrap(),
         );
-        assert_eq!(r.net_realizable_value, 80.03);
+        assert_eq!(r.net_realizable_value, m("80.03"));
     }
 
     #[test]
@@ -309,16 +325,16 @@ mod tests {
             Money::from_i64(500),
             Money::zero(),
         );
-        assert_eq!(r.net_book_value, 6000.0);
-        assert_eq!(r.scrap_value, 0.0);
-        assert_eq!(r.gain_loss_on_disposal, -6000.0);
+        assert_eq!(r.net_book_value, m("6000.0"));
+        assert_eq!(r.scrap_value, m("0.0"));
+        assert_eq!(r.gain_loss_on_disposal, m("-6000.0"));
     }
 
     #[test]
     fn residual_floored_at_zero() {
-        let r = residual_value(Money::from_i64(10000), 0.3, 5);
-        assert_eq!(r.total_depreciation, 15000.0);
-        assert_eq!(r.residual_value, 0.0);
+        let r = residual_value(Money::from_i64(10000), m("0.3"), 5);
+        assert_eq!(r.total_depreciation, m("15000.0"));
+        assert_eq!(r.residual_value, m("0.0"));
     }
 
     #[test]
@@ -329,10 +345,10 @@ mod tests {
             Money::from_i64(10),
             Money::from_i64(5),
         );
-        assert_eq!(r.net_realizable_value, 85.0);
-        assert_eq!(r.lower_of_cost_or_nrv, 85.0);
+        assert_eq!(r.net_realizable_value, m("85.0"));
+        assert_eq!(r.lower_of_cost_or_nrv, m("85.0"));
         assert!(r.write_down_required);
-        assert_eq!(r.write_down_amount, 15.0);
+        assert_eq!(r.write_down_amount, m("15.0"));
         assert!(
             !compare_cost_nrv(
                 Money::from_i64(100),

@@ -1845,34 +1845,49 @@ fn optional_number(payload: &Value, key: &str, fallback: f64) -> Result<f64, Str
     number(payload, key)
 }
 
+/// An amount that has to be there, as a number or as text.
+fn exact(payload: &Value, key: &str) -> Result<common::Money, String> {
+    match payload.get(key) {
+        None | Some(Value::Null) => Err(format!("{key} is required")),
+        given => common::money::amount_of(given).map_err(|why| format!("{key}: {why}")),
+    }
+}
+
+fn exact_list(payload: &Value, key: &str) -> Result<Vec<common::Money>, String> {
+    let items = payload.get(key).and_then(Value::as_array);
+    let items = items.ok_or_else(|| format!("{key} must be a list of numbers"))?;
+    let read = |item| common::money::amount_of(Some(item)).map_err(|why| format!("{key}: {why}"));
+    items.iter().map(read).collect()
+}
+
 fn profit_calculate(payload: &Value) -> Result<Value, String> {
     to_value(&performance_measures::profit::calculate(
-        number(payload, "revenue")?,
-        number(payload, "total_costs")?,
+        exact(payload, "revenue")?,
+        exact(payload, "total_costs")?,
     ))
 }
 
 fn profit_from_cash_flow(payload: &Value) -> Result<Value, String> {
     to_value(&performance_measures::profit::from_cash_flow(
-        number(payload, "cash_inflows")?,
-        number(payload, "cash_outflows")?,
+        exact(payload, "cash_inflows")?,
+        exact(payload, "cash_outflows")?,
     ))
 }
 
 /// An empty year list reports zero rather than refusing, which is what the service does.
 fn profit_average_profit(payload: &Value) -> Result<Value, String> {
-    let profits = number_list(payload, "annual_profits")?;
+    let profits = exact_list(payload, "annual_profits")?;
     Ok(serde_json::json!({
         "annual_profits": profits,
         "number_of_years": profits.len(),
-        "average_profit": performance_measures::profit::average_profit(&profits),
+        "average_profit": performance_measures::profit::average_profit(&profits).to_fixed(2),
     }))
 }
 
 fn profit_average_accounting_profit(payload: &Value) -> Result<Value, String> {
     match performance_measures::profit::average_accounting_profit(
-        number(payload, "total_revenues")?,
-        number(payload, "total_costs")?,
+        exact(payload, "total_revenues")?,
+        exact(payload, "total_costs")?,
         whole(payload, "years")? as i32,
     ) {
         Some(output) => to_value(&output),
@@ -1882,18 +1897,18 @@ fn profit_average_accounting_profit(payload: &Value) -> Result<Value, String> {
 
 fn profit_net_profit(payload: &Value) -> Result<Value, String> {
     to_value(&performance_measures::profit::net_profit_after_tax(
-        number(payload, "revenue")?,
-        number(payload, "costs")?,
-        number(payload, "tax_rate")?,
+        exact(payload, "revenue")?,
+        exact(payload, "costs")?,
+        exact(payload, "tax_rate")?,
     ))
 }
 
 fn profit_compare(payload: &Value) -> Result<Value, String> {
     to_value(&performance_measures::profit::compare_profits(
-        number(payload, "project_a_revenue")?,
-        number(payload, "project_a_costs")?,
-        number(payload, "project_b_revenue")?,
-        number(payload, "project_b_costs")?,
+        exact(payload, "project_a_revenue")?,
+        exact(payload, "project_a_costs")?,
+        exact(payload, "project_b_revenue")?,
+        exact(payload, "project_b_costs")?,
     ))
 }
 

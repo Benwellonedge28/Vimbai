@@ -13,26 +13,30 @@ use crate::profit::{
 use crate::realizable::{net_realizable_value, residual_value, scrap_value};
 use crate::scorecard::{score, Kpi, ScorecardRequest};
 
+fn m(text: &str) -> Money {
+    Money::parse(text).expect("an amount")
+}
+
 #[test]
 fn scorecard_matches_the_service_including_its_scale_error() {
     let request = ScorecardRequest::new(
         "co",
         "2026-Q1",
         vec![
-            Kpi::new("Revenue growth", "financial", 1_000_000.0, 800_000.0).weighted(2.0),
-            Kpi::new("Margin", "financial", 20.0, 25.0),
-            Kpi::new("NPS", "customer", 50.0, 30.0),
-            Kpi::new("Cycle time", "internal", 10.0, 9.0),
-            Kpi::new("Training hours", "learning_growth", 0.0, 5.0),
+            Kpi::new("Revenue growth", "financial", m("1000000"), m("800000")).weighted(m("2")),
+            Kpi::new("Margin", "financial", m("20"), m("25")),
+            Kpi::new("NPS", "customer", m("50"), m("30")),
+            Kpi::new("Cycle time", "internal", m("10"), m("9")),
+            Kpi::new("Training hours", "learning_growth", m("0"), m("5")),
         ],
     );
     let result = score(&request);
     // perspective scores are percentages multiplied by 100 again
-    assert_eq!(result.financial_score, 8_666.7);
-    assert_eq!(result.customer_score, 6_000.0);
-    assert_eq!(result.internal_score, 9_000.0);
-    assert_eq!(result.learning_score, 10_000.0);
-    assert_eq!(result.overall_score, 8_416.7);
+    assert_eq!(result.financial_score, m("8666.7"));
+    assert_eq!(result.customer_score, m("6000"));
+    assert_eq!(result.internal_score, m("9000"));
+    assert_eq!(result.learning_score, m("10000"));
+    assert_eq!(result.overall_score, m("8416.7"));
     assert_eq!(
         result.action_items[0],
         "Excellent performance across all perspectives"
@@ -43,12 +47,12 @@ fn scorecard_matches_the_service_including_its_scale_error() {
     );
     assert_eq!(
         result.perspectives["financial"]["kpis"][0]["achievement_pct"],
-        80.0
+        "80.0"
     );
     // beating a target earns no extra credit
     assert_eq!(
         result.perspectives["financial"]["kpis"][1]["achievement_pct"],
-        100.0
+        "100.0"
     );
 }
 
@@ -57,11 +61,11 @@ fn an_empty_perspective_scores_zero_and_a_low_overall_warns() {
     let request = ScorecardRequest::new(
         "co",
         "2026-Q2",
-        vec![Kpi::new("Margin", "financial", 20.0, 4.0)],
+        vec![Kpi::new("Margin", "financial", m("20"), m("4"))],
     );
     let result = score(&request);
-    assert_eq!(result.customer_score, 0.0);
-    assert_eq!(result.overall_score, 500.0);
+    assert_eq!(result.customer_score, m("0"));
+    assert_eq!(result.overall_score, m("500"));
     // Preserved quirk: because a perspective score is a percentage multiplied by
     // 100 again, the 90-point "excellent" threshold is cleared by a card whose only
     // KPI reaches 20% of target, and the 70-point warning can never fire. Wording
@@ -131,23 +135,23 @@ fn controls_matches_the_service() {
 #[test]
 fn deficiency_bands_are_inclusive_at_the_boundaries() {
     assert_eq!(
-        DeficiencyLevel::from_exception_rate(0.0),
+        DeficiencyLevel::from_exception_rate(&m("0")),
         DeficiencyLevel::None
     );
     assert_eq!(
-        DeficiencyLevel::from_exception_rate(0.05),
+        DeficiencyLevel::from_exception_rate(&m("0.05")),
         DeficiencyLevel::Deficiency
     );
     assert_eq!(
-        DeficiencyLevel::from_exception_rate(0.0501),
+        DeficiencyLevel::from_exception_rate(&m("0.0501")),
         DeficiencyLevel::Significant
     );
     assert_eq!(
-        DeficiencyLevel::from_exception_rate(0.10),
+        DeficiencyLevel::from_exception_rate(&m("0.10")),
         DeficiencyLevel::Significant
     );
     assert_eq!(
-        DeficiencyLevel::from_exception_rate(0.1001),
+        DeficiencyLevel::from_exception_rate(&m("0.1001")),
         DeficiencyLevel::Material
     );
     // an untested control counts as effective, because a zero sample cannot fail
@@ -160,24 +164,23 @@ fn deficiency_bands_are_inclusive_at_the_boundaries() {
 }
 
 #[test]
-fn profit_matches_the_service_unrounded() {
-    let result = profit(250_000.0, 180_000.0);
-    assert_eq!(result.profit, 70_000.0);
-    // the service returned the raw ratio
-    assert!((result.profit_margin - 28.0).abs() < 1e-9);
+fn profit_matches_the_service() {
+    let result = profit(m("250000"), m("180000"));
+    assert_eq!(result.profit, m("70000"));
+    assert_eq!(result.profit_margin, m("28"));
     // a zero revenue reports no margin rather than dividing by it
-    assert_eq!(profit(0.0, 500.0).profit_margin, 0.0);
-    assert_eq!(from_cash_flow(900.0, 400.0).net_cash_flow, 500.0);
-    assert_eq!(average_profit(&[100_000.0, 200_000.0]), 150_000.0);
-    assert_eq!(average_profit(&[]), 0.0);
+    assert_eq!(profit(m("0"), m("500")).profit_margin, m("0"));
+    assert_eq!(from_cash_flow(m("900"), m("400")).net_cash_flow, m("500"));
+    assert_eq!(average_profit(&[m("100000"), m("200000")]), m("150000"));
+    assert_eq!(average_profit(&[]), m("0"));
 }
 
 #[test]
 fn average_accounting_profit_matches_the_service() {
-    let result = average_accounting_profit(1_000_000.0, 700_000.0, 3).expect("valid years");
-    assert_eq!(result.average_annual_profit, 100_000.0);
+    let result = average_accounting_profit(m("1000000"), m("700000"), 3).expect("valid years");
+    assert_eq!(result.average_annual_profit, m("100000"));
     assert_eq!(result.years, 3);
-    assert!(average_accounting_profit(1.0, 1.0, 0).is_none());
+    assert!(average_accounting_profit(m("1"), m("1"), 0).is_none());
 }
 
 #[test]
@@ -201,34 +204,36 @@ fn inventory_methods_match_the_service() {
         ..base()
     });
     assert_eq!(
-        fifo.cost_of_goods_sold, 12_000.0,
+        fifo.cost_of_goods_sold,
+        m("12000"),
         "opening stock goes first"
     );
-    assert_eq!(fifo.ending_inventory, 14_000.0);
+    assert_eq!(fifo.ending_inventory, m("14000"));
     assert_eq!(fifo.ending_qty, 130);
-    assert_eq!(fifo.gross_profit, 12_000.0);
-    assert_eq!(fifo.gross_margin, 50.0);
+    assert_eq!(fifo.gross_profit, m("12000"));
+    assert_eq!(fifo.gross_margin, m("50"));
 
     let lifo = value(&ValuationRequest {
         method: ValuationMethod::Lifo,
         ..base()
     });
     assert_eq!(
-        lifo.cost_of_goods_sold, 13_000.0,
+        lifo.cost_of_goods_sold,
+        m("13000"),
         "newest purchases go first"
     );
-    assert_eq!(lifo.ending_inventory, 13_000.0);
-    assert_eq!(lifo.gross_margin, 45.83);
+    assert_eq!(lifo.ending_inventory, m("13000"));
+    assert_eq!(lifo.gross_margin, m("45.83"));
 
     let average = value(&ValuationRequest {
         method: ValuationMethod::WeightedAverage,
         ..base()
     });
-    assert_eq!(average.total_goods_available, 26_000.0);
+    assert_eq!(average.total_goods_available, m("26000"));
     assert_eq!(average.total_units_available, 250);
-    assert_eq!(average.cost_of_goods_sold, 12_480.0);
-    assert_eq!(average.ending_inventory, 13_520.0);
-    assert_eq!(average.gross_margin, 48.0);
+    assert_eq!(average.cost_of_goods_sold, m("12480"));
+    assert_eq!(average.ending_inventory, m("13520"));
+    assert_eq!(average.gross_margin, m("48"));
 }
 
 #[test]
@@ -238,8 +243,8 @@ fn realizable_values_match_the_service() {
         Money::from_i64(120),
         Money::from_i64(30),
     );
-    assert_eq!(nrv.net_realizable_value, 350.0);
-    assert_eq!(nrv.formula, "500.0 - 120.0 - 30.0 = 350.0");
+    assert_eq!(nrv.net_realizable_value, m("350"));
+    assert_eq!(nrv.formula, "500.00 - 120.00 - 30.00 = 350.00");
 
     let scrap = scrap_value(
         Money::from_i64(100_000),
@@ -247,49 +252,53 @@ fn realizable_values_match_the_service() {
         Money::from_i64(2_000),
         Money::from_i64(30_000),
     );
-    assert_eq!(scrap.net_book_value, 40_000.0);
-    assert_eq!(scrap.scrap_value, 28_000.0);
-    assert_eq!(scrap.gain_loss_on_disposal, -12_000.0);
+    assert_eq!(scrap.net_book_value, m("40000"));
+    assert_eq!(scrap.scrap_value, m("28000"));
+    assert_eq!(scrap.gain_loss_on_disposal, m("-12000"));
 
-    let residual = residual_value(Money::from_i64(100_000), 0.25, 5);
-    assert_eq!(residual.total_depreciation, 125_000.0);
-    assert_eq!(residual.residual_value, 0.0, "floored, never negative");
+    let residual = residual_value(Money::from_i64(100_000), m("0.25"), 5);
+    assert_eq!(residual.total_depreciation, m("125000"));
+    assert_eq!(residual.residual_value, m("0"), "floored, never negative");
 }
 
 #[test]
 fn fx_conversion_matches_the_service() {
-    let request = ConversionRequest::new("USD", "ZAR", 1_000.0).on("2026-03-01");
+    let request = ConversionRequest::new("USD", "ZAR", m("1000")).on("2026-03-01");
     let result = convert(&request, "2026-11-03").expect("known currencies");
-    assert_eq!(result.rate, 18.5);
-    assert_eq!(result.converted_amount, 18_500.0);
+    assert_eq!(result.rate, m("18.5"));
+    assert_eq!(result.converted_amount, m("18500"));
     assert_eq!(result.rate_date, "2026-03-01");
     // an empty date falls back to the caller's date
     let undated =
-        convert(&ConversionRequest::new("USD", "EUR", 10.0), "2026-11-03").expect("known");
+        convert(&ConversionRequest::new("USD", "EUR", m("10")), "2026-11-03").expect("known");
     assert_eq!(undated.rate_date, "2026-11-03");
-    assert_eq!(undated.converted_amount, 9.2);
+    assert_eq!(undated.converted_amount, m("9.2"));
     assert_eq!(rate_of("ZZZ"), None);
-    assert!(convert(&ConversionRequest::new("USD", "ZZZ", 1.0), "2026-11-03").is_err());
+    assert!(convert(&ConversionRequest::new("USD", "ZZZ", m("1")), "2026-11-03").is_err());
 }
 
 #[test]
 fn hedge_matches_the_service_including_its_scale_error() {
-    let request = HedgeRequest::new("co", "EUR", 400_000.0, 0.75).at_forward(0.95);
+    let request = HedgeRequest::new("co", "EUR", m("400000"), m("0.75")).at_forward(m("0.95"));
     let result = hedge(&request).expect("known currency");
-    assert_eq!(result.hedged_amount, 300_000.0);
-    assert_eq!(result.unhedged_amount, 100_000.0);
-    assert_eq!(result.hedge_cost_estimate, 600.0, "0.2% of the hedged part");
+    assert_eq!(result.hedged_amount, m("300000"));
+    assert_eq!(result.unhedged_amount, m("100000"));
+    assert_eq!(
+        result.hedge_cost_estimate,
+        m("600"),
+        "0.2% of the hedged part"
+    );
     // a 3.26% move on 100,000 unhedged reports 326,086.96, not 3,260.87
-    assert_eq!(result.potential_loss_unhedged, 326_086.96);
+    assert_eq!(result.potential_loss_unhedged.round(2), m("326086.96"));
 }
 
 #[test]
 fn hedging_without_a_forward_rate_uses_the_spot_rate() {
-    let request = HedgeRequest::new("co", "GBP", 100_000.0, 1.0);
+    let request = HedgeRequest::new("co", "GBP", m("100000"), m("1"));
     let result = hedge(&request).expect("known currency");
-    assert_eq!(result.forward_rate, 0.79);
-    assert_eq!(result.potential_loss_unhedged, 0.0);
-    assert!(hedge(&HedgeRequest::new("co", "ZZZ", 1.0, 0.5)).is_err());
+    assert_eq!(result.forward_rate, m("0.79"));
+    assert_eq!(result.potential_loss_unhedged, m("0"));
+    assert!(hedge(&HedgeRequest::new("co", "ZZZ", m("1"), m("0.5"))).is_err());
 }
 
 #[test]
@@ -302,11 +311,38 @@ fn an_amount_sent_as_text_is_read_and_one_that_cannot_be_read_is_refused() {
         }))
     };
     let text = asked(serde_json::json!("12.50")).expect("read");
-    assert_eq!(text["cost_of_goods_sold"], serde_json::json!(50.0));
-    assert_eq!(text["total_sales_revenue"], serde_json::json!(80.0));
+    assert_eq!(text["cost_of_goods_sold"], serde_json::json!("50.00"));
+    assert_eq!(text["total_sales_revenue"], serde_json::json!("80.00"));
     assert_eq!(text, asked(serde_json::json!(12.5)).expect("read"));
     assert!(asked(serde_json::json!("12.5O")).is_err());
 
     let wrong = serde_json::json!({"selling_price": "1OO", "selling_cost": 5});
     assert!(crate::realizable::net_realizable_value_from_json(&wrong).is_err());
+}
+
+#[test]
+fn a_count_sent_as_text_is_read_and_a_fraction_is_refused() {
+    let asked = |quantity: serde_json::Value| {
+        crate::inventory::calculate_from_json(&serde_json::json!({
+            "purchases": [{"date": "2026-01-01", "quantity": quantity, "unit_cost": "2.50"}]
+        }))
+    };
+    let answer = asked(serde_json::json!("10")).expect("read");
+    assert_eq!(answer["ending_inventory"], "25.00");
+    assert!(asked(serde_json::json!(2.5)).is_err());
+    assert!(asked(serde_json::json!("ten")).is_err());
+}
+
+#[test]
+fn long_amounts_keep_every_digit() {
+    let long = "123456789012345678901.23";
+    let result = profit(m(long), m("0.01"));
+    assert_eq!(result.profit, m("123456789012345678901.22"));
+    let sold = net_realizable_value(m(long), m("0"), m("0.005"));
+    let answer = serde_json::to_value(sold).expect("an answer");
+    assert_eq!(answer["net_realizable_value"], "123456789012345678901.225");
+    let changed = convert(&ConversionRequest::new("USD", "ZAR", m(long)), "2026-11-03");
+    let changed = serde_json::to_value(changed.expect("known")).expect("an answer");
+    // 123,456,789,012,345,678,901.23 at 18.5 ends in .755, a tie, which goes to the even cent
+    assert_eq!(changed["converted_amount"], "2283950596728395059672.76");
 }

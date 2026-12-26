@@ -2,9 +2,10 @@
 
 use serde::{Deserialize, Serialize};
 
+use vimbai_common::money::two_places;
 use vimbai_common::Money;
 
-use crate::consolidation::{share_of, two_places};
+use crate::consolidation::share_of;
 
 /// The rate of interest on capital until the caller gives another.
 fn five_per_cent() -> Money {

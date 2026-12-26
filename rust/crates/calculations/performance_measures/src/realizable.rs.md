@@ -4,12 +4,12 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-Net realizable value, scrap value and residual value. Answers are still floats; that change is open.
+Net realizable value, scrap value and residual value. Exact decimals, answered as text with two decimal places; a net realizable value keeps every place it has.
 
 | Rule | Where it is tested |
 | --- | --- |
 | An amount that cannot be read is refused | `an_amount_sent_as_text_is_read_and_one_that_cannot_be_read_is_refused` |
-| A number keeps the digits it was sent with, without passing through a float | Not tested in this file |
+| Long amounts keep every digit | `long_amounts_keep_every_digit` |
 
 Pinned source: [rust/crates/calculations/performance_measures/src/realizable.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/performance_measures/src/realizable.rs). Git blob `dbeb1ed9ad9290453089ea6afdf46efea6dd78a1`.
 

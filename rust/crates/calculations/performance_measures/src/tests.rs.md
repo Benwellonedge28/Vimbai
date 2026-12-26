@@ -9,6 +9,8 @@ Tests of this crate.
 | Rule | Where it is tested |
 | --- | --- |
 | Amounts sent as text, as numbers and unreadable | `an_amount_sent_as_text_is_read_and_one_that_cannot_be_read_is_refused` |
+| Counts sent as text and with a fraction | `a_count_sent_as_text_is_read_and_a_fraction_is_refused` |
+| Long amounts | `long_amounts_keep_every_digit` |
 
 Pinned source: [rust/crates/calculations/performance_measures/src/tests.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/performance_measures/src/tests.rs). Git blob `82fca7b88f2332549a67ad10b495ecbd999680b9`.
 

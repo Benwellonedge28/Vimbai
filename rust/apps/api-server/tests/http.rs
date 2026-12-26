@@ -477,9 +477,9 @@ async fn inventory_valuation_costs_the_same_register_the_same_way() {
     let (status, body) = call("/calc/inventory-valuation", Some(register)).await;
     assert_eq!(status, StatusCode::OK);
     // opening stock goes first: 50 @ 100 plus 70 of the January layer
-    assert_eq!(body["cost_of_goods_sold"], 12000.0);
-    assert_eq!(body["ending_inventory"], 14000.0);
-    assert_eq!(body["gross_margin"], 50.0);
+    assert_eq!(body["cost_of_goods_sold"], "12000.00");
+    assert_eq!(body["ending_inventory"], "14000.00");
+    assert_eq!(body["gross_margin"], "50.00");
 }
 
 #[tokio::test]
@@ -501,9 +501,9 @@ async fn inventory_lifo_book_value_is_exact_even_on_a_cent_tie() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["total_goods_available"], 10142.49);
-    assert_eq!(body["cost_of_goods_sold"], 9041.95);
-    assert_eq!(body["ending_inventory"], 1100.54);
+    assert_eq!(body["total_goods_available"], "10142.49");
+    assert_eq!(body["cost_of_goods_sold"], "9041.95");
+    assert_eq!(body["ending_inventory"], "1100.54");
 }
 
 #[tokio::test]
@@ -516,8 +516,8 @@ async fn net_realizable_value_subtracts_at_cost() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["net_realizable_value"], 350.0);
-    assert_eq!(body["formula"], "500.0 - 120.0 - 30.0 = 350.0");
+    assert_eq!(body["net_realizable_value"], "350.00");
+    assert_eq!(body["formula"], "500.00 - 120.00 - 30.00 = 350.00");
 
     // two subtractions that land on a round figure, exactly
     let (_, drift) = call(
@@ -525,7 +525,7 @@ async fn net_realizable_value_subtracts_at_cost() {
         Some(json!({"selling_price": 100.10, "completion_cost": 15.05, "selling_cost": 5.02})),
     )
     .await;
-    assert_eq!(drift["net_realizable_value"], 80.03);
+    assert_eq!(drift["net_realizable_value"], "80.03");
 
     // where a double runs out of room: 0.3 - 0.1 - 0.1 is 0.09999999999999998
     // in Python, and a tenth of a unit here
@@ -534,7 +534,7 @@ async fn net_realizable_value_subtracts_at_cost() {
         Some(json!({"selling_price": 0.3, "completion_cost": 0.1, "selling_cost": 0.1})),
     )
     .await;
-    assert_eq!(tenth["net_realizable_value"], 0.1);
+    assert_eq!(tenth["net_realizable_value"], "0.10");
 }
 
 #[tokio::test]
@@ -547,17 +547,17 @@ async fn nrv_scrap_residual_and_write_down_paths_answer() {
         })),
     )
     .await;
-    assert_eq!(scrap["net_book_value"], 40000.0);
-    assert_eq!(scrap["scrap_value"], 28000.0);
-    assert_eq!(scrap["gain_loss_on_disposal"], -12000.0);
+    assert_eq!(scrap["net_book_value"], "40000.00");
+    assert_eq!(scrap["scrap_value"], "28000.00");
+    assert_eq!(scrap["gain_loss_on_disposal"], "-12000.00");
 
     let (_, residual) = call(
         "/calc/nrv-residual-value",
         Some(json!({"original_cost": 100000, "depreciation_rate": 0.25, "useful_life_years": 5})),
     )
     .await;
-    assert_eq!(residual["total_depreciation"], 125000.0);
-    assert_eq!(residual["residual_value"], 0.0);
+    assert_eq!(residual["total_depreciation"], "125000.00");
+    assert_eq!(residual["residual_value"], "0.00");
 
     let (_, inventory) = call(
         "/calc/nrv-inventory",
@@ -567,17 +567,17 @@ async fn nrv_scrap_residual_and_write_down_paths_answer() {
         })),
     )
     .await;
-    assert_eq!(inventory["net_realizable_value"], 200.0);
+    assert_eq!(inventory["net_realizable_value"], "200.00");
 
     let (_, compared) = call(
         "/calc/nrv-compare-cost",
         Some(json!({"cost": 100, "selling_price": 100, "completion_cost": 10, "selling_cost": 5})),
     )
     .await;
-    assert_eq!(compared["net_realizable_value"], 85.0);
-    assert_eq!(compared["lower_of_cost_or_nrv"], 85.0);
+    assert_eq!(compared["net_realizable_value"], "85.00");
+    assert_eq!(compared["lower_of_cost_or_nrv"], "85.00");
     assert_eq!(compared["write_down_required"], true);
-    assert_eq!(compared["write_down_amount"], 15.0);
+    assert_eq!(compared["write_down_amount"], "15.00");
 
     // a non-positive NRV leaves the cost in place rather than valuing stock at nil
     let (_, nil) = call(
@@ -585,8 +585,8 @@ async fn nrv_scrap_residual_and_write_down_paths_answer() {
         Some(json!({"cost": 100, "selling_price": 50, "completion_cost": 60, "selling_cost": 5})),
     )
     .await;
-    assert_eq!(nil["lower_of_cost_or_nrv"], 100.0);
-    assert_eq!(nil["write_down_amount"], 115.0);
+    assert_eq!(nil["lower_of_cost_or_nrv"], "100.00");
+    assert_eq!(nil["write_down_amount"], "115.00");
 }
 
 #[tokio::test]

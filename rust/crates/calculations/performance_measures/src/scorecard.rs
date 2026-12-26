@@ -2,10 +2,15 @@
 //! a shortfall should trigger.
 
 use indexmap::IndexMap;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, Serializer};
 use serde_json::{json, Value};
 
-use vimbai_common::numbers::round_dp;
+use vimbai_common::Money;
+
+/// A score, which is a percentage and not an amount.
+fn one_place<S: Serializer>(score: &Money, out: S) -> Result<S::Ok, S::Error> {
+    out.serialize_str(&score.to_fixed(1))
+}
 
 /// The four perspectives, in the order the service emitted them.
 pub const PERSPECTIVES: [&str; 4] = ["financial", "customer", "internal", "learning_growth"];
@@ -15,36 +20,37 @@ pub struct Kpi {
     pub name: String,
     /// One of [`PERSPECTIVES`]; anything else lands in financial.
     pub perspective: String,
-    pub target: f64,
-    pub actual: f64,
-    pub weight: f64,
+    pub target: Money,
+    pub actual: Money,
+    pub weight: Money,
     pub unit: String,
 }
 
 impl Kpi {
-    pub fn new(name: &str, perspective: &str, target: f64, actual: f64) -> Kpi {
+    pub fn new(name: &str, perspective: &str, target: Money, actual: Money) -> Kpi {
         Kpi {
             name: name.to_string(),
             perspective: perspective.to_string(),
             target,
             actual,
-            weight: 1.0,
+            weight: Money::from_i64(1),
             unit: "number".to_string(),
         }
     }
 
-    pub fn weighted(mut self, weight: f64) -> Kpi {
+    pub fn weighted(mut self, weight: Money) -> Kpi {
         self.weight = weight;
         self
     }
 
     /// Achievement, capped at 100%: beating a target earns no extra credit and
     /// a zero or negative target is treated as already met.
-    pub fn achievement(&self) -> f64 {
-        if self.target > 0.0 {
-            (self.actual / self.target).min(1.0) * 100.0
+    pub fn achievement(&self) -> Money {
+        let met = Money::from_i64(100);
+        if self.target > Money::zero() && self.actual < self.target {
+            self.actual.times(&met).over(&self.target)
         } else {
-            100.0
+            met
         }
     }
 }
@@ -70,11 +76,16 @@ impl ScorecardRequest {
 pub struct ScorecardResult {
     pub company_id: String,
     pub period: String,
-    pub financial_score: f64,
-    pub customer_score: f64,
-    pub internal_score: f64,
-    pub learning_score: f64,
-    pub overall_score: f64,
+    #[serde(serialize_with = "one_place")]
+    pub financial_score: Money,
+    #[serde(serialize_with = "one_place")]
+    pub customer_score: Money,
+    #[serde(serialize_with = "one_place")]
+    pub internal_score: Money,
+    #[serde(serialize_with = "one_place")]
+    pub learning_score: Money,
+    #[serde(serialize_with = "one_place")]
+    pub overall_score: Money,
     pub perspectives: IndexMap<String, Value>,
     pub action_items: Vec<String>,
 }
@@ -87,9 +98,12 @@ pub struct ScorecardResult {
 /// * the overall score is the plain mean of the four perspectives, so a card with
 ///   twelve financial KPIs and one learning KPI weights them equally.
 pub fn score(request: &ScorecardRequest) -> ScorecardResult {
-    let mut buckets: IndexMap<String, (Vec<Value>, f64, f64)> = IndexMap::new();
+    let mut buckets: IndexMap<String, (Vec<Value>, Money, Money)> = IndexMap::new();
     for perspective in PERSPECTIVES {
-        buckets.insert(perspective.to_string(), (Vec::new(), 0.0, 0.0));
+        buckets.insert(
+            perspective.to_string(),
+            (Vec::new(), Money::zero(), Money::zero()),
+        );
     }
     let mut action_items: Vec<String> = Vec::new();
 
@@ -105,42 +119,48 @@ pub fn score(request: &ScorecardRequest) -> ScorecardResult {
             "name": kpi.name,
             "target": kpi.target,
             "actual": kpi.actual,
-            "achievement_pct": round_dp(achievement, 1),
+            "achievement_pct": achievement.to_fixed(1),
             "weight": kpi.weight,
         }));
-        entry.1 += achievement * kpi.weight;
-        entry.2 += kpi.weight;
-        if achievement < 80.0 {
+        entry.1 = entry.1.plus(&achievement.times(&kpi.weight));
+        entry.2 = entry.2.plus(&kpi.weight);
+        if achievement < Money::from_i64(80) {
             action_items.push(format!(
-                "{}: Below target ({:.0}%) - review strategy",
-                kpi.name, achievement
+                "{}: Below target ({}%) - review strategy",
+                kpi.name,
+                achievement.to_fixed(0)
             ));
         }
     }
 
     let mut perspectives: IndexMap<String, Value> = IndexMap::new();
-    let mut scores: IndexMap<String, f64> = IndexMap::new();
+    let mut scores: IndexMap<String, Money> = IndexMap::new();
     for perspective in PERSPECTIVES {
         let (kpis, weighted, weight_total) = buckets.get(perspective).cloned().unwrap_or_default();
-        let score = if weight_total != 0.0 {
-            round_dp(weighted / weight_total * 100.0, 1)
+        let score = if weight_total.is_zero() {
+            Money::zero()
         } else {
-            0.0
+            weighted
+                .times(&Money::from_i64(100))
+                .over(&weight_total)
+                .round(1)
         };
         perspectives.insert(
             perspective.to_string(),
-            json!({ "kpis": kpis, "score": score }),
+            json!({ "kpis": kpis, "score": score.to_fixed(1) }),
         );
         scores.insert(perspective.to_string(), score);
     }
 
-    let overall = round_dp(scores.values().sum::<f64>() / 4.0, 1);
-    if overall < 70.0 {
+    let overall = Money::sum(scores.values())
+        .over(&Money::from_i64(4))
+        .round(1);
+    if overall < Money::from_i64(70) {
         action_items.insert(
             0,
             "Overall performance below 70% - strategic realignment needed".to_string(),
         );
-    } else if overall >= 90.0 {
+    } else if overall >= Money::from_i64(90) {
         action_items.insert(
             0,
             "Excellent performance across all perspectives".to_string(),
@@ -153,10 +173,10 @@ pub fn score(request: &ScorecardRequest) -> ScorecardResult {
     ScorecardResult {
         company_id: request.company_id.clone(),
         period: request.period.clone(),
-        financial_score: scores["financial"],
-        customer_score: scores["customer"],
-        internal_score: scores["internal"],
-        learning_score: scores["learning_growth"],
+        financial_score: scores["financial"].clone(),
+        customer_score: scores["customer"].clone(),
+        internal_score: scores["internal"].clone(),
+        learning_score: scores["learning_growth"].clone(),
         overall_score: overall,
         perspectives,
         action_items,

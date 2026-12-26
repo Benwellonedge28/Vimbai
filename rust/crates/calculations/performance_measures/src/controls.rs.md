@@ -1,5 +1,16 @@
 # Control exception scoring
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Marks for how often a control failed when it was tested. The rates are exact decimals; percentages are answered as text with one decimal place.
+
+| Rule | Where it is tested |
+| --- | --- |
+| No failures is good, up to 5% is a deficiency, up to 10% is significant, above that is a material weakness | `deficiency_bands_are_inclusive_at_the_boundaries` |
+| A control that was never tested counts as good | `deficiency_bands_are_inclusive_at_the_boundaries` |
+
 Pinned source: [rust/crates/calculations/performance_measures/src/controls.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/performance_measures/src/controls.rs). Git blob `9b8b12ca990680945fbcf30bfbac3776e6632fb8`.
 
 **Observed at the pin.** test computes exception rate per Control; zero maps None, up to 5 percent Deficiency, up to 10 percent Significant, above Material; rates rendered as rounded percent. Zero sample has legacy fallback.

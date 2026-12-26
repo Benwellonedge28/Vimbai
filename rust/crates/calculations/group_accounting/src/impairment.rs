@@ -3,9 +3,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use vimbai_common::money::two_places;
 use vimbai_common::Money;
-
-use crate::consolidation::two_places;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Cgu {
