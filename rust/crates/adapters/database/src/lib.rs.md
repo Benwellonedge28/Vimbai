@@ -1,5 +1,18 @@
 # lib.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+This covers one addition. `Records::every` reads every record of one kind in a Book, in the order they were written, in one read. It is for code that
+adds up; `list` stops at its limit without saying so.
+
+| Rule | Where it is tested |
+| --- | --- |
+| All records come back in the order they were written, whatever cursor the request carries | `a_page_seeks_from_a_place_rather_than_counting_from_the_top` in `tests/sqlite_store.rs` and `tests/postgres_store.rs` |
+
+It has not been run against a real Neo4j. There, records written in the same second have no fixed order.
+
 **Contract:** TRUST7-013 · **Owner lane:** Database adapter · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/lib.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

@@ -57,14 +57,19 @@ Settled from the designs' own text:
   the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
-- **Open:** the sales and purchases ledgers load only the newest 2,000 transactions of a Book, in `transactions` of
-  `rust/crates/domains/receivables/src/sales_ledger.rs` and `rust/crates/domains/payables/src/purchases_ledger.rs`. In a Book with more, customer and
-  supplier balances leave out the older ones. The reconciliation does not notice, because it reads the same 2,000. About 360 other places in
-  `rust/crates` also read a fixed number of records. Those that only show a list are fine; those that add up have to be found. Seen in the code, not
-  yet reproduced in a test.
-- **Open:** the customer and supplier balances in the sales and purchases ledgers are added up by `rust/crates/common/src/ledger.rs`, which counts an
-  entry whose amount is missing or unreadable as zero. The balance is then wrong and nobody is told. It moves to `accumulation`, which refuses
-  such an entry, in step 6.
+- **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
+  followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.
+  Corrected on 2026-12-26, with tests.
+- **Fixed:** both ledgers took the newest transaction for the oldest. A customer's last ten transactions were the first ten, a supplier was named from
+  their oldest transaction, and transactions of one day were shown in reverse. Corrected on 2026-12-26, with tests.
+- **Fixed:** an amount that cannot be read counted as zero in these balances. The answer is now an error that names the transaction, for that customer or
+  supplier and for the totals. Others can still be opened. A transaction recorded without any amount still counts as zero, because both ledgers accept one.
+- **Open:** about 360 other places in `rust/crates` read a fixed number of records. Those that only show a list are fine; those that add up have to be
+  found and moved to `Records::every`.
+- **Open:** `rust/crates/domains/receivables/src/{bad_debts,doubtful,provision,rates}.rs` still take an unreadable amount or rate for zero.
+- **Open:** a refund lowers a customer's or supplier's balance, but the control account leaves refunds out, so the reconciliation reports a difference
+  as soon as there is one. Paying money back to a customer would normally raise what they owe, not lower it. The sign is kept as it was until the owner
+  decides, because it changes balances.
 - **Changed for outside callers:** the till summary, the till metrics and the GraphQL `convert_currency` answer now send amounts as text, such
   as `"150.50"`, where they sent a JSON number. A JSON number cannot be relied on to keep a long amount. The app does not read these answers.
 - **Fixed:** `Money::allocate` in `rust/crates/common/src/money.rs` never returned for ordinary amounts such as 200.00 over twelve months.

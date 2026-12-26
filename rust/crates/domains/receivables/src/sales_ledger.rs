@@ -15,12 +15,14 @@
 //! * an as-at date keeps the transactions up to that day, read as calendar days rather than by clock time;
 //! * a debtor balance reports the last ten transactions of that debtor, not the last ten in the book.
 
+use std::collections::BTreeSet;
+
 use serde_json::{json, Value};
 
 use vimbai_common::dates::day_of;
-use vimbai_common::ledger::replayed_balances;
+use vimbai_common::ledger::{entry_amount, replayed_balances, UnreadableAmount};
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, stored_amount, wire};
+use vimbai_store::amounts::{amount_or_zero, wire};
 use vimbai_store::read::{field, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, DEBTOR_TRANSACTION};
@@ -40,16 +42,26 @@ fn movement(kind: &str) -> i8 {
     }
 }
 
+/// The whole ledger, in the order it was written.
 fn transactions(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Vec<Value>, StoreError> {
-    Records::new(graph, DEBTOR_TRANSACTION).list(scope, 2000)
+    Records::new(graph, DEBTOR_TRANSACTION).every(scope)
 }
 
 /// Each debtor's balance, replayed from the ledger by the one shared walk.
-fn replayed(rows: &[Value]) -> Vec<(String, Money)> {
-    replayed_balances(rows, "debtor_id", movement)
+fn replayed(rows: &[Value]) -> Result<Vec<(String, Money)>, StoreError> {
+    replayed_balances(rows, "debtor_id", movement).map_err(unreadable)
+}
+
+fn unreadable(entry: UnreadableAmount) -> StoreError {
+    StoreError::Invalid(entry.to_string())
+}
+
+/// The amount of one transaction, or an error that names it.
+fn moved_by(row: &Value) -> Result<Money, StoreError> {
+    entry_amount(row).map_err(unreadable)
 }
 
 fn balance_of(balances: &[(String, Money)], debtor_id: &str) -> Money {
@@ -71,8 +83,9 @@ pub fn add_debtor_transaction(
         return Err(vimbai_store::read::refused("debtor_id is required"));
     }
     let moved = amount_or_zero(payload, "amount")?;
-    let before = replayed(&transactions(graph, scope)?);
-    let running = balance_of(&before, &debtor);
+    let mut before = transactions(graph, scope)?;
+    before.retain(|row| field(row, "debtor_id") == debtor);
+    let running = balance_of(&replayed(&before)?, &debtor);
     let direction = movement(&text(payload, "transaction_type"));
     let after = if direction >= 0 {
         running.plus(&moved)
@@ -100,6 +113,10 @@ pub fn control_summary(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
+    control_of(&transactions(graph, scope)?, query)
+}
+
+fn control_of(rows: &[Value], query: &Value) -> Result<Value, StoreError> {
     let as_at = query
         .get("as_of_date")
         .and_then(Value::as_str)
@@ -111,16 +128,16 @@ pub fn control_summary(
     let mut payments = Money::zero();
     let mut bad_debts = Money::zero();
     let mut counted = 0usize;
-    let mut debtors: Vec<String> = Vec::new();
+    let mut debtors: BTreeSet<&str> = BTreeSet::new();
 
-    for row in transactions(graph, scope)?.iter() {
+    for row in rows {
         if let Some(cutoff) = cutoff {
             match day_of(field(row, "date")) {
                 Some(day) if day <= cutoff => {}
                 _ => continue,
             }
         }
-        let moved = stored_amount(row, "amount").unwrap_or_else(|_| Money::zero());
+        let moved = moved_by(row)?;
         match field(row, "transaction_type") {
             INVOICE => invoices = invoices.plus(&moved),
             "credit_note" => credit_notes = credit_notes.plus(&moved),
@@ -129,9 +146,9 @@ pub fn control_summary(
             _ => {}
         }
         counted += 1;
-        let debtor = field(row, "debtor_id").to_owned();
-        if !debtor.is_empty() && !debtors.contains(&debtor) {
-            debtors.push(debtor);
+        let debtor = field(row, "debtor_id");
+        if !debtor.is_empty() {
+            debtors.insert(debtor);
         }
     }
 
@@ -158,19 +175,10 @@ pub fn debtor_balance(
     scope: &BookScope,
     debtor_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows = transactions(graph, scope)?;
-    let balance = balance_of(&replayed(&rows), debtor_id);
-    let held: Vec<&Value> = rows
-        .iter()
-        .filter(|row| field(row, "debtor_id") == debtor_id)
-        .collect();
-    let recent: Vec<Value> = held
-        .iter()
-        .rev()
-        .take(LAST_SHOWN)
-        .rev()
-        .map(|row| (*row).clone())
-        .collect();
+    let mut held = transactions(graph, scope)?;
+    held.retain(|row| field(row, "debtor_id") == debtor_id);
+    let balance = balance_of(&replayed(&held)?, debtor_id);
+    let recent = &held[held.len().saturating_sub(LAST_SHOWN)..];
 
     Ok(json!({
         "debtor_id": debtor_id,
@@ -182,7 +190,7 @@ pub fn debtor_balance(
 
 /// `GET /debtors`.
 pub fn list_debtors(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {
-    let balances = replayed(&transactions(graph, scope)?);
+    let balances = replayed(&transactions(graph, scope)?)?;
     let total = Money::sum(balances.iter().map(|(_, balance)| balance));
     Ok(json!({
         "debtors": balances
@@ -195,12 +203,9 @@ pub fn list_debtors(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<
 
 /// `POST /reconcile`: the control account against the sum of the debtor balances.
 pub fn reconcile(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Value, StoreError> {
-    let ledger = Money::sum(
-        replayed(&transactions(graph, scope)?)
-            .iter()
-            .map(|(_, b)| b),
-    );
-    let control = control_summary(graph, scope, &json!({}))?;
+    let rows = transactions(graph, scope)?;
+    let ledger = Money::sum(replayed(&rows)?.iter().map(|(_, balance)| balance));
+    let control = control_of(&rows, &json!({}))?;
     let control =
         Money::parse(&text(&control, "closing_balance")).unwrap_or_else(|_| Money::zero());
     let difference = control.minus(&ledger).abs();
@@ -219,6 +224,7 @@ pub fn reconcile(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Val
 mod tests {
     use super::*;
     use vimbai_store::fake::FakeGraph;
+    use vimbai_store::sqlite::SqliteGraph;
 
     fn scope() -> BookScope {
         BookScope::new("user-1", "book-1")
@@ -233,9 +239,68 @@ mod tests {
         ]
     }
 
+    /// The store answers with the newest first.
+    fn stored(mut rows: Vec<Value>) -> FakeGraph {
+        rows.reverse();
+        FakeGraph::returning(rows)
+    }
+
+    /// Two thousand and some invoices of 1.00, written into a real store.
+    fn long_ledger() -> SqliteGraph {
+        let graph = SqliteGraph::in_memory().expect("a store");
+        for number in 0..2_005 {
+            let row = json!({"debtor_id": "d-1", "transaction_type": "invoice", "amount": "1.00",
+                             "date": "2026-01-01", "number": number});
+            remember(&graph, &scope(), DEBTOR_TRANSACTION, row).expect("kept");
+        }
+        graph
+    }
+
+    #[test]
+    fn a_long_ledger_is_added_up_to_the_last_transaction() {
+        let graph = long_ledger();
+        let total = json!("2005.000000");
+        let account = debtor_balance(&graph, &scope(), "d-1").expect("balanced");
+        assert_eq!(account["balance"], total);
+        assert_eq!(account["transaction_count"], json!(2_005));
+        // the last ten are the newest ten, in the order they were written
+        let shown = account["transactions"].as_array().expect("a list");
+        let shown: Vec<_> = shown.iter().map(|row| row["number"].clone()).collect();
+        assert_eq!(shown, (1_995..2_005).map(|n| json!(n)).collect::<Vec<_>>());
+
+        // a request that follows a cursor still gets the whole balance
+        let paged = scope().after("zzz");
+        let debtors = list_debtors(&graph, &paged).expect("listed");
+        assert_eq!(debtors["total_balance"], total);
+        let answer = reconcile(&graph, &paged).expect("reconciled");
+        assert_eq!(answer["control_account_balance"], total);
+        assert_eq!(answer["sales_ledger_total"], total);
+    }
+
+    #[test]
+    fn an_unreadable_amount_gives_an_error_that_names_the_transaction() {
+        let mut rows = ledger();
+        rows[2]["amount"] = json!("25O.50");
+        let graph = stored(rows);
+        for answer in [
+            debtor_balance(&graph, &scope(), "d-2"),
+            list_debtors(&graph, &scope()),
+            control_summary(&graph, &scope(), &json!({})),
+            reconcile(&graph, &scope()),
+        ] {
+            let StoreError::Invalid(reason) = answer.expect_err("no balance") else {
+                panic!("a refusal");
+            };
+            assert!(reason.contains("t-3"), "{reason}");
+        }
+        // another customer's balance is known
+        let other = debtor_balance(&graph, &scope(), "d-1").expect("balanced");
+        assert_eq!(other["balance"], json!("500.000000"));
+    }
+
     #[test]
     fn a_debtors_balance_is_the_replay_of_its_own_transactions() {
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let answer = debtor_balance(&graph, &scope(), "d-1").expect("balanced");
         assert_eq!(answer["balance"], json!("500.000000"));
         assert_eq!(answer["transaction_count"], json!(3));
@@ -243,7 +308,7 @@ mod tests {
 
     #[test]
     fn the_control_account_is_the_movements_and_its_closing_figure_agrees_with_the_replay() {
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let answer = control_summary(&graph, &scope(), &json!({})).expect("summarised");
         assert_eq!(answer["total_invoices"], json!("1250.500000"));
         assert_eq!(answer["total_payments"], json!("400.000000"));
@@ -253,7 +318,7 @@ mod tests {
 
     #[test]
     fn an_as_at_date_keeps_only_the_transactions_up_to_that_day() {
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let answer = control_summary(&graph, &scope(), &json!({"as_of_date": "2026-01-20"}))
             .expect("summarised");
         assert_eq!(answer["transaction_count"], json!(3));
@@ -262,7 +327,7 @@ mod tests {
 
     #[test]
     fn reconciling_compares_the_two_and_counts_a_cent_as_agreed() {
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let answer = reconcile(&graph, &scope()).expect("reconciled");
         assert_eq!(answer["difference"], json!("0.000000"));
         assert_eq!(answer["reconciled"], json!(true));
@@ -282,7 +347,7 @@ mod tests {
     #[test]
     fn a_transaction_is_stamped_with_the_balance_it_leaves_behind() {
         let graph = FakeGraph::queue(vec![
-            ledger(),
+            ledger().into_iter().rev().collect(),
             vec![json!({"id": "t-5", "balance": "700.500000"})],
         ]);
         let answer = add_debtor_transaction(

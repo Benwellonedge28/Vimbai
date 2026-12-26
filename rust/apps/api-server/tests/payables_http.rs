@@ -153,10 +153,11 @@ async fn the_creditors_are_listed_with_their_balances() {
 /// still listed, named by their identifier rather than dropped.
 #[tokio::test]
 async fn a_creditor_is_listed_by_name_and_not_only_by_balance() {
+    // newest first, as every store answers
     let graph = Scripted::queue(vec![vec![
-        json!({"id": "t-1", "creditor_id": "paperco", "creditor_name": "Paper Co (old name)", "transaction_type": "purchase_invoice", "amount": "480.000000", "date": "2026-10-20"}),
-        json!({"id": "t-2", "creditor_id": "paperco", "creditor_name": "Paper Co", "transaction_type": "payment", "amount": "180.000000", "date": "2026-11-05"}),
         json!({"id": "t-3", "creditor_id": "unnamed", "transaction_type": "purchase_invoice", "amount": "20.000000", "date": "2026-11-12"}),
+        json!({"id": "t-2", "creditor_id": "paperco", "creditor_name": "Paper Co", "transaction_type": "payment", "amount": "180.000000", "date": "2026-11-05"}),
+        json!({"id": "t-1", "creditor_id": "paperco", "creditor_name": "Paper Co (old name)", "transaction_type": "purchase_invoice", "amount": "480.000000", "date": "2026-10-20"}),
     ]]);
     let (status, body) = call(graph, Method::GET, "/creditors", None).await;
     assert_eq!(status, StatusCode::OK, "{body}");

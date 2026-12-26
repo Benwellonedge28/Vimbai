@@ -1,5 +1,19 @@
 # purchases_ledger.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Transactions of suppliers, and the balances worked out from them. Every transaction of the Book is read, however many there are.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A balance and the payment plan are added up to the last transaction, also when the request follows a page cursor | `a_long_ledger_is_added_up_to_the_last_transaction` |
+| Transactions of one day stay in the order they were written, and a supplier has the name last used | `a_long_ledger_is_added_up_to_the_last_transaction` |
+| An amount that cannot be read gives an error that names the transaction. Other suppliers can still be opened | `an_unreadable_amount_gives_an_error_that_names_the_transaction` |
+
+Open: a refund lowers the balance but is not in the control account, so the reconciliation then reports a difference.
+
 **Contract:** TRUST6-046 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/payables/src/purchases_ledger.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

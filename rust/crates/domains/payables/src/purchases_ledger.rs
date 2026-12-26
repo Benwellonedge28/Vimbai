@@ -16,12 +16,14 @@
 //! * the reconciliation counts anything under a cent as reconciled;
 //! * an as-at date keeps the transactions up to that day, read as calendar days rather than by clock time.
 
+use std::collections::{BTreeSet, HashMap};
+
 use serde_json::{json, Value};
 
 use vimbai_common::dates::day_of;
-use vimbai_common::ledger::replayed_balances;
+use vimbai_common::ledger::{entry_amount, replayed_balances, UnreadableAmount};
 use vimbai_common::Money;
-use vimbai_store::amounts::{amount_or_zero, stored_amount, wire};
+use vimbai_store::amounts::{amount_or_zero, wire};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, CREDITOR_TRANSACTION};
@@ -43,16 +45,26 @@ fn movement(kind: &str) -> i8 {
     }
 }
 
+/// The whole ledger, in the order it was written.
 fn transactions(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Vec<Value>, StoreError> {
-    Records::new(graph, CREDITOR_TRANSACTION).list(scope, 2000)
+    Records::new(graph, CREDITOR_TRANSACTION).every(scope)
 }
 
 /// Each creditor's balance, replayed from the ledger by the one shared walk.
-fn replayed(rows: &[Value]) -> Vec<(String, Money)> {
-    replayed_balances(rows, "creditor_id", movement)
+fn replayed(rows: &[Value]) -> Result<Vec<(String, Money)>, StoreError> {
+    replayed_balances(rows, "creditor_id", movement).map_err(unreadable)
+}
+
+fn unreadable(entry: UnreadableAmount) -> StoreError {
+    StoreError::Invalid(entry.to_string())
+}
+
+/// The amount of one transaction, or an error that names it.
+fn moved_by(row: &Value) -> Result<Money, StoreError> {
+    entry_amount(row).map_err(unreadable)
 }
 
 fn balance_of(balances: &[(String, Money)], creditor_id: &str) -> Money {
@@ -82,7 +94,9 @@ pub fn record_transaction(
         return Err(refused("due_date must be a date, like 2026-11-30"));
     }
     let moved = amount_or_zero(payload, "amount")?;
-    let running = balance_of(&replayed(&transactions(graph, scope)?), &creditor);
+    let mut before = transactions(graph, scope)?;
+    before.retain(|row| field(row, "creditor_id") == creditor);
+    let running = balance_of(&replayed(&before)?, &creditor);
     let direction = movement(&text(payload, "transaction_type"));
     let after = if direction >= 0 {
         running.plus(&moved)
@@ -109,6 +123,10 @@ pub fn purchases_control_summary(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
+    control_of(&transactions(graph, scope)?, query)
+}
+
+fn control_of(rows: &[Value], query: &Value) -> Result<Value, StoreError> {
     let as_at = query
         .get("as_of_date")
         .and_then(Value::as_str)
@@ -119,16 +137,16 @@ pub fn purchases_control_summary(
     let mut debit_notes = Money::zero();
     let mut payments = Money::zero();
     let mut counted = 0usize;
-    let mut creditors: Vec<String> = Vec::new();
+    let mut creditors: BTreeSet<&str> = BTreeSet::new();
 
-    for row in transactions(graph, scope)?.iter() {
+    for row in rows {
         if let Some(cutoff) = cutoff {
             match day_of(field(row, "date")) {
                 Some(day) if day <= cutoff => {}
                 _ => continue,
             }
         }
-        let moved = stored_amount(row, "amount").unwrap_or_else(|_| Money::zero());
+        let moved = moved_by(row)?;
         match field(row, "transaction_type") {
             PURCHASE_INVOICE => invoices = invoices.plus(&moved),
             "debit_note" => debit_notes = debit_notes.plus(&moved),
@@ -136,9 +154,9 @@ pub fn purchases_control_summary(
             _ => {}
         }
         counted += 1;
-        let creditor = field(row, "creditor_id").to_owned();
-        if !creditor.is_empty() && !creditors.contains(&creditor) {
-            creditors.push(creditor);
+        let creditor = field(row, "creditor_id");
+        if !creditor.is_empty() {
+            creditors.insert(creditor);
         }
     }
 
@@ -155,6 +173,15 @@ pub fn purchases_control_summary(
     }))
 }
 
+/// Each creditor's own transactions, in the order they were written.
+fn by_creditor(rows: &[Value]) -> HashMap<&str, Vec<&Value>> {
+    let mut held: HashMap<&str, Vec<&Value>> = HashMap::new();
+    for row in rows {
+        held.entry(field(row, "creditor_id")).or_default().push(row);
+    }
+    held
+}
+
 /// `GET /creditors`.
 ///
 /// A balance on its own is not enough to act on: "c-1 owes 300" says nothing to somebody deciding who to pay. Each
@@ -166,16 +193,14 @@ pub fn list_creditors(
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
     let rows = transactions(graph, scope)?;
-    let balances = replayed(&rows);
+    let balances = replayed(&rows)?;
+    let held = by_creditor(&rows);
     let total = Money::sum(balances.iter().map(|(_, balance)| balance));
     Ok(json!({
         "creditors": balances
             .iter()
             .map(|(creditor, balance)| {
-                let theirs: Vec<&Value> = rows
-                    .iter()
-                    .filter(|row| text(row, "creditor_id") == *creditor)
-                    .collect();
+                let theirs = &held[creditor.as_str()];
                 let named = theirs
                     .iter()
                     .rev()
@@ -252,7 +277,7 @@ pub fn creditor_account(
 
     for row in &theirs {
         let kind = text(row, "transaction_type");
-        let moved = stored_amount(row, "amount").unwrap_or_else(|_| Money::zero());
+        let moved = moved_by(row)?;
         match movement(&kind) {
             1 => {
                 invoices = invoices.plus(&moved);
@@ -306,12 +331,9 @@ pub fn purchases_reconcile(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    let ledger = Money::sum(
-        replayed(&transactions(graph, scope)?)
-            .iter()
-            .map(|(_, balance)| balance),
-    );
-    let control = purchases_control_summary(graph, scope, &json!({}))?;
+    let rows = transactions(graph, scope)?;
+    let ledger = Money::sum(replayed(&rows)?.iter().map(|(_, balance)| balance));
+    let control = control_of(&rows, &json!({}))?;
     let control =
         Money::parse(&text(&control, "closing_balance")).unwrap_or_else(|_| Money::zero());
     let difference = control.minus(&ledger).abs();
@@ -330,9 +352,16 @@ pub fn purchases_reconcile(
 mod tests {
     use super::*;
     use vimbai_store::fake::FakeGraph;
+    use vimbai_store::sqlite::SqliteGraph;
 
     fn scope() -> BookScope {
         BookScope::new("user-1", "book-1")
+    }
+
+    /// The store answers with the newest first.
+    fn stored(mut rows: Vec<Value>) -> FakeGraph {
+        rows.reverse();
+        FakeGraph::returning(rows)
     }
 
     fn ledger() -> Vec<Value> {
@@ -345,8 +374,67 @@ mod tests {
     }
 
     #[test]
+    fn a_long_ledger_is_added_up_to_the_last_transaction() {
+        let graph = SqliteGraph::in_memory().expect("a store");
+        for number in 0..2_005 {
+            let name = if number < 2_004 {
+                "Old name"
+            } else {
+                "New name"
+            };
+            let row = json!({"creditor_id": "c-1", "creditor_name": name, "amount": "1.00",
+                             "transaction_type": "purchase_invoice", "date": "2026-01-01",
+                             "due_date": "2026-01-31", "reference": number.to_string()});
+            remember(&graph, &scope(), CREDITOR_TRANSACTION, row).expect("kept");
+        }
+        let total = json!("2005.000000");
+        // a request that follows a cursor still gets the whole balance
+        for scope in [scope(), scope().after("zzz")] {
+            let listed = list_creditors(&graph, &scope).expect("listed");
+            assert_eq!(listed["total_balance"], total);
+            assert_eq!(listed["creditors"][0]["creditor_name"], json!("New name"));
+            let answer = purchases_reconcile(&graph, &scope).expect("reconciled");
+            assert_eq!(answer["control_account_balance"], total);
+            assert_eq!(answer["purchases_ledger_total"], total);
+            let plan = due_plan_of_book(&graph, &scope, "2026-02-15").expect("planned");
+            assert_eq!(plan["overdue"], total);
+            assert_eq!(plan["creditors"][0]["creditor_name"], json!("New name"));
+        }
+        // one day's work stays in the order it was written
+        let account = creditor_account(&graph, &scope(), "c-1").expect("read");
+        assert_eq!(account["balance"], total);
+        assert_eq!(account["creditor_name"], json!("New name"));
+        let lines = account["lines"].as_array().expect("a list");
+        for (number, line) in lines.iter().enumerate() {
+            assert_eq!(line["reference"], json!(number.to_string()));
+        }
+    }
+
+    #[test]
+    fn an_unreadable_amount_gives_an_error_that_names_the_transaction() {
+        let mut rows = ledger();
+        rows[2]["amount"] = json!("25O.50");
+        let graph = stored(rows);
+        for answer in [
+            creditor_account(&graph, &scope(), "c-2"),
+            list_creditors(&graph, &scope()),
+            purchases_control_summary(&graph, &scope(), &json!({})),
+            purchases_reconcile(&graph, &scope()),
+            due_plan_of_book(&graph, &scope(), "2026-02-15"),
+        ] {
+            let StoreError::Invalid(reason) = answer.expect_err("no balance") else {
+                panic!("a refusal");
+            };
+            assert!(reason.contains("t-3"), "{reason}");
+        }
+        // another supplier's account is known
+        let other = creditor_account(&graph, &scope(), "c-1").expect("read");
+        assert_eq!(other["balance"], json!("500.000000"));
+    }
+
+    #[test]
     fn a_suppliers_account_lists_what_was_billed_and_paid_with_the_balance_each_left() {
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let answer = creditor_account(&graph, &scope(), "c-1").expect("read");
         assert_eq!(answer["creditor_id"], json!("c-1"));
         assert_eq!(answer["transaction_count"], json!(3));
@@ -365,7 +453,7 @@ mod tests {
     #[test]
     fn an_account_closes_at_the_balance_the_creditors_list_reports() {
         // the two are read from the same rows in the same order, so a disagreement here would be a real defect
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let listed = list_creditors(&graph, &scope()).expect("listed");
         let account = creditor_account(&graph, &scope(), "c-1").expect("read");
         assert_eq!(account["balance"], listed["creditors"][0]["balance"]);
@@ -373,7 +461,7 @@ mod tests {
 
     #[test]
     fn an_account_is_ordered_by_day_even_when_it_was_recorded_out_of_order() {
-        let graph = FakeGraph::returning(vec![
+        let graph = stored(vec![
             json!({"id": "t-1", "creditor_id": "c-1", "transaction_type": "payment", "amount": "300.000000", "date": "2026-03-01"}),
             json!({"id": "t-2", "creditor_id": "c-1", "transaction_type": "purchase_invoice", "amount": "900.000000", "date": "2026-01-15"}),
         ]);
@@ -387,7 +475,7 @@ mod tests {
 
     #[test]
     fn a_transaction_without_a_date_is_kept_and_sorts_first() {
-        let graph = FakeGraph::returning(vec![
+        let graph = stored(vec![
             json!({"id": "t-1", "creditor_id": "c-1", "transaction_type": "purchase_invoice", "amount": "200.000000", "date": "2026-02-01"}),
             json!({"id": "t-2", "creditor_id": "c-1", "transaction_type": "purchase_invoice", "amount": "50.000000", "date": ""}),
         ]);
@@ -400,7 +488,7 @@ mod tests {
 
     #[test]
     fn a_discount_on_the_account_is_shown_as_moving_nothing() {
-        let graph = FakeGraph::returning(vec![
+        let graph = stored(vec![
             json!({"id": "t-1", "creditor_id": "c-1", "transaction_type": "purchase_invoice", "amount": "1000.000000", "date": "2026-01-01"}),
             json!({"id": "t-2", "creditor_id": "c-1", "transaction_type": "discount", "amount": "100.000000", "date": "2026-01-05"}),
         ]);
@@ -413,14 +501,14 @@ mod tests {
 
     #[test]
     fn a_supplier_is_named_from_their_own_entries_and_falls_back_to_the_identifier() {
-        let graph = FakeGraph::returning(vec![
+        let graph = stored(vec![
             json!({"id": "t-1", "creditor_id": "c-1", "creditor_name": "Harare Hardware", "transaction_type": "purchase_invoice", "amount": "500.000000", "date": "2026-01-01"}),
         ]);
         let answer = creditor_account(&graph, &scope(), "c-1").expect("read");
         assert_eq!(answer["creditor_name"], json!("Harare Hardware"));
         assert_eq!(answer["last_activity"], json!("2026-01-01"));
 
-        let nameless = FakeGraph::returning(vec![
+        let nameless = stored(vec![
             json!({"id": "t-1", "creditor_id": "c-9", "transaction_type": "purchase_invoice", "amount": "10.000000", "date": "2026-01-01"}),
         ]);
         let answer = creditor_account(&nameless, &scope(), "c-9").expect("read");
@@ -429,7 +517,7 @@ mod tests {
 
     #[test]
     fn a_supplier_with_nothing_on_the_books_answers_an_empty_account_rather_than_failing() {
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let answer = creditor_account(&graph, &scope(), "c-nobody").expect("read");
         assert_eq!(answer["transaction_count"], json!(0));
         assert_eq!(answer["balance"], json!("0.000000"));
@@ -438,14 +526,14 @@ mod tests {
 
     #[test]
     fn an_account_without_a_supplier_is_refused() {
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let refused = creditor_account(&graph, &scope(), "  ");
         assert!(refused.is_err(), "an account must name its supplier");
     }
 
     #[test]
     fn a_creditors_balance_is_the_replay_of_its_own_transactions() {
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let answer = list_creditors(&graph, &scope()).expect("listed");
         let creditors = answer["creditors"].as_array().unwrap();
         assert_eq!(creditors.len(), 2);
@@ -456,7 +544,7 @@ mod tests {
 
     #[test]
     fn the_control_account_is_the_movements_and_its_closing_figure_agrees_with_the_replay() {
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let answer = purchases_control_summary(&graph, &scope(), &json!({})).expect("summarised");
         assert_eq!(answer["total_invoices"], json!("1250.500000"));
         assert_eq!(answer["total_debit_notes"], json!("100.000000"));
@@ -468,7 +556,7 @@ mod tests {
 
     #[test]
     fn an_as_at_date_keeps_only_the_transactions_up_to_that_day() {
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let answer =
             purchases_control_summary(&graph, &scope(), &json!({"as_of_date": "2026-01-20"}))
                 .expect("summarised");
@@ -479,7 +567,7 @@ mod tests {
 
     #[test]
     fn reconciling_compares_the_two_and_counts_a_cent_as_agreed() {
-        let graph = FakeGraph::returning(ledger());
+        let graph = stored(ledger());
         let answer = purchases_reconcile(&graph, &scope()).expect("reconciled");
         assert_eq!(answer["control_account_balance"], json!("750.500000"));
         assert_eq!(answer["purchases_ledger_total"], json!("750.500000"));
@@ -489,7 +577,7 @@ mod tests {
 
     #[test]
     fn a_discount_is_recorded_but_moves_nothing() {
-        let graph = FakeGraph::returning(vec![
+        let graph = stored(vec![
             json!({"id": "t-1", "creditor_id": "c-1", "transaction_type": "purchase_invoice", "amount": "1000.000000", "date": "2026-01-01"}),
             json!({"id": "t-2", "creditor_id": "c-1", "transaction_type": "discount", "amount": "100.000000", "date": "2026-01-05"}),
         ]);
@@ -502,7 +590,7 @@ mod tests {
     #[test]
     fn a_transaction_is_stamped_with_the_balance_it_leaves_behind() {
         let graph = FakeGraph::queue(vec![
-            ledger(),
+            ledger().into_iter().rev().collect(),
             vec![json!({"id": "t-5", "balance": "700.500000"})],
         ]);
         record_transaction(
@@ -551,7 +639,7 @@ mod tests {
 
     #[test]
     fn a_transaction_without_a_creditor_is_refused() {
-        let graph = FakeGraph::returning(vec![]);
+        let graph = stored(vec![]);
         let refused = record_transaction(
             &graph,
             &scope(),
@@ -576,7 +664,7 @@ mod tests {
             json!({"id": "p-1", "creditor_id": "c-1", "transaction_type": "payment",
                    "amount": "300.000000", "date": "2026-02-10"}),
         ];
-        let plan = due_plan(&rows, "2026-02-15");
+        let plan = due_plan(&rows, "2026-02-15").expect("planned");
         // the January bill is settled in full, so nothing is late and the open bill falls due on 1 March
         assert_eq!(plan["overdue"], json!("0.000000"));
         assert_eq!(plan["later"], json!("500.000000"));
@@ -592,7 +680,7 @@ mod tests {
             json!({"id": "p-1", "creditor_id": "c-1", "transaction_type": "payment",
                    "amount": "100.000000", "date": "2026-02-10"}),
         ];
-        let plan = due_plan(&rows, "2026-02-15");
+        let plan = due_plan(&rows, "2026-02-15").expect("planned");
         // 200.00 of the January bill is still open and late; the February bill is not due yet
         assert_eq!(plan["overdue"], json!("200.000000"));
         assert_eq!(plan["later"], json!("500.000000"));
@@ -607,7 +695,7 @@ mod tests {
             billed("b-1", "c-1", "120.000000", "2026-03-01", "2026-03-20"),
             billed("b-2", "c-2", "80.000000", "2026-03-01", "2026-06-30"),
         ];
-        let plan = due_plan(&rows, "2026-03-15");
+        let plan = due_plan(&rows, "2026-03-15").expect("planned");
         assert_eq!(plan["due_soon"], json!("120.000000"));
         assert_eq!(plan["later"], json!("80.000000"));
         assert_eq!(plan["overdue"], json!("0.000000"));
@@ -616,7 +704,7 @@ mod tests {
     #[test]
     fn a_bill_with_no_due_date_is_reported_apart_and_never_as_due_today() {
         let rows = vec![billed("b-1", "c-1", "75.000000", "2026-03-01", "")];
-        let plan = due_plan(&rows, "2026-03-15");
+        let plan = due_plan(&rows, "2026-03-15").expect("planned");
         assert_eq!(plan["undated"], json!("75.000000"));
         assert_eq!(plan["overdue"], json!("0.000000"));
         assert_eq!(plan["due_soon"], json!("0.000000"));
@@ -630,7 +718,7 @@ mod tests {
             json!({"id": "p-1", "creditor_id": "c-1", "transaction_type": "payment",
                    "amount": "300.000000", "date": "2026-02-10"}),
         ];
-        let plan = due_plan(&rows, "2026-02-15");
+        let plan = due_plan(&rows, "2026-02-15").expect("planned");
         assert_eq!(plan["creditors"].as_array().unwrap().len(), 0);
         assert_eq!(plan["overdue"], json!("0.000000"));
         assert_eq!(plan["undated"], json!("0.000000"));
@@ -643,7 +731,7 @@ mod tests {
             json!({"id": "d-1", "creditor_id": "c-1", "transaction_type": "discount",
                    "amount": "300.000000", "date": "2026-02-01"}),
         ];
-        let plan = due_plan(&rows, "2026-02-15");
+        let plan = due_plan(&rows, "2026-02-15").expect("planned");
         assert_eq!(plan["overdue"], json!("300.000000"));
     }
 
@@ -653,14 +741,14 @@ mod tests {
             billed("b-1", "calm", "900.000000", "2026-01-01", "2026-12-31"),
             billed("b-2", "late", "50.000000", "2026-01-01", "2026-02-01"),
         ];
-        let plan = due_plan(&rows, "2026-02-15");
+        let plan = due_plan(&rows, "2026-02-15").expect("planned");
         assert_eq!(plan["creditors"][0]["creditor_id"], json!("late"));
         assert_eq!(plan["creditors"][1]["creditor_id"], json!("calm"));
     }
 
     #[test]
     fn a_due_date_that_is_not_a_date_is_refused_rather_than_stored() {
-        let graph = FakeGraph::returning(vec![]);
+        let graph = stored(vec![]);
         let refused = record_transaction(
             &graph,
             &scope(),
@@ -684,7 +772,7 @@ mod tests {
         )
         .expect("recorded");
         let rows = transactions(&graph, &scope()).expect("read");
-        let plan = due_plan(&rows, "2026-04-02");
+        let plan = due_plan(&rows, "2026-04-02").expect("planned");
         assert_eq!(plan["overdue"], json!("640.000000"));
         assert_eq!(plan["creditors"][0]["creditor_name"], json!("Paper Co"));
     }
@@ -707,14 +795,11 @@ struct OpenBill {
 /// Allocating oldest first is the ordinary reading and it is exact: a payment covers the earliest bill in full before
 /// it touches a later one, so the set left open is the most recent bills, and the earliest day money falls due is the
 /// due date of the oldest of them. Payments beyond the bills clear them all, and the set is then empty.
-fn open_bills(rows: &[&Value], creditor_id: &str) -> Vec<OpenBill> {
+fn open_bills(theirs: &[&Value]) -> Result<Vec<OpenBill>, StoreError> {
     let mut bills: Vec<(&Value, Money)> = Vec::new();
     let mut paid = Money::zero();
-    for row in rows {
-        if text(row, "creditor_id") != creditor_id {
-            continue;
-        }
-        let moved = stored_amount(row, "amount").unwrap_or_else(|_| Money::zero());
+    for &row in theirs {
+        let moved = moved_by(row)?;
         match movement(&text(row, "transaction_type")) {
             1 => bills.push((row, moved)),
             -1 => paid = paid.plus(&moved),
@@ -744,7 +829,7 @@ fn open_bills(rows: &[&Value], creditor_id: &str) -> Vec<OpenBill> {
             amount: left,
         });
     }
-    open
+    Ok(open)
 }
 
 /// `GET /due`: what is owed, arranged by when it has to be paid.
@@ -752,10 +837,10 @@ fn open_bills(rows: &[&Value], creditor_id: &str) -> Vec<OpenBill> {
 /// A total owed says nothing about urgency, and a person paying suppliers needs the order: what is already late, what
 /// falls due this week, and what can wait. Each supplier's balance is split across its open bills, and each open bill
 /// is placed by its own due date. A bill with no due date is reported on its own, never counted as due today.
-pub fn due_plan(rows: &[Value], today: &str) -> Value {
+pub fn due_plan(rows: &[Value], today: &str) -> Result<Value, StoreError> {
     let as_at = day_of(today);
-    let balances = replayed(rows);
-    let borrowed: Vec<&Value> = rows.iter().collect();
+    let balances = replayed(rows)?;
+    let held = by_creditor(rows);
 
     let mut overdue = Money::zero();
     let mut due_soon = Money::zero();
@@ -769,7 +854,8 @@ pub fn due_plan(rows: &[Value], today: &str) -> Value {
         if *balance <= Money::zero() {
             continue;
         }
-        let open = open_bills(&borrowed, creditor);
+        let theirs = &held[creditor.as_str()];
+        let open = open_bills(theirs)?;
         let mut theirs_overdue = Money::zero();
         let mut earliest = String::new();
         let mut earliest_day: Option<i64> = None;
@@ -800,9 +886,8 @@ pub fn due_plan(rows: &[Value], today: &str) -> Value {
         if !earliest.is_empty() && (soonest.is_empty() || earliest < soonest) {
             soonest = earliest.clone();
         }
-        let named = rows
+        let named = theirs
             .iter()
-            .filter(|row| text(row, "creditor_id") == *creditor)
             .rev()
             .map(|row| text(row, "creditor_name"))
             .find(|name| !name.is_empty())
@@ -837,7 +922,7 @@ pub fn due_plan(rows: &[Value], today: &str) -> Value {
             .cmp(&Money::parse(&owed(left)).unwrap_or_else(|_| Money::zero()))
     });
 
-    json!({
+    Ok(json!({
         "as_of": today,
         "overdue": wire(&overdue),
         "due_soon": wire(&due_soon),
@@ -846,7 +931,7 @@ pub fn due_plan(rows: &[Value], today: &str) -> Value {
         "overdue_suppliers": overdue_suppliers,
         "next_due_date": soonest,
         "creditors": suppliers,
-    })
+    }))
 }
 
 /// `GET /due` over the Book's ledger.
@@ -856,5 +941,5 @@ pub fn due_plan_of_book(
     today: &str,
 ) -> Result<Value, StoreError> {
     let rows = transactions(graph, scope)?;
-    Ok(due_plan(&rows, today))
+    due_plan(&rows, today)
 }

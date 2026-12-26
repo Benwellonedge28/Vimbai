@@ -1,5 +1,19 @@
 # sales_ledger.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Transactions of customers, and the balances worked out from them. Every transaction of the Book is read, however many there are.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A balance is added up to the last transaction, also when the request follows a page cursor | `a_long_ledger_is_added_up_to_the_last_transaction` |
+| The ten transactions shown are the newest ten, in the order they were written | `a_long_ledger_is_added_up_to_the_last_transaction` |
+| An amount that cannot be read gives an error that names the transaction. Other customers can still be opened | `an_unreadable_amount_gives_an_error_that_names_the_transaction` |
+
+Open: a refund lowers the balance but is not in the control account, so the reconciliation then reports a difference.
+
 **Batch 067 implementation handoff reconciliation.** Preserve legacy replay behavior for generic debtor payment and refund DTOs; the proposed external refund of unapplied deposit does not reduce AR. See [operation contracts](../../../../../review/BATCH-067-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-067-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST6-051 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
