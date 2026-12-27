@@ -1,13 +1,16 @@
-//! What a calendar means to a business: weeks, months and financial years.
+//! What a calendar means to a business: weeks, months, financial years, holidays and working days.
 //!
 //! Dates themselves are in `vimbai_common::temporal`. Nothing here reads a clock, and nothing here knows whether a period is open or closed.
 
 #![forbid(unsafe_code)]
 
 pub mod arithmetic;
+pub mod business_days;
 pub mod civil;
+pub mod conventions;
 mod error;
 pub mod fiscal;
+pub mod holidays;
 
 pub use error::CalendarError;
 

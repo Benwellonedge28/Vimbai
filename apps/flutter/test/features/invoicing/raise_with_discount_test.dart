@@ -12,6 +12,7 @@ import 'package:http/testing.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/discounts.dart';
 import 'package:vimbai_mobile_client/features/invoicing/data/invoicing_service.dart';
 import 'package:vimbai_mobile_client/features/invoicing/presentation/invoices_page.dart';
+import 'package:vimbai_mobile_client/features/working_days/data/working_days.dart';
 
 const _customers = '''
 [{"id":"c1","customer_id":"ACME-1","name":"Acme","email":"acme@example.com"}]
@@ -61,12 +62,19 @@ class _Engine {
   DiscountService get discounts => DiscountService.fresh()..useClient(client);
 }
 
-Future<void> _openTheForm(WidgetTester tester, _Engine engine) async {
+Future<void> _openTheForm(
+  WidgetTester tester,
+  _Engine engine, {
+  AskAboutDay? askAboutDay,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       home: InvoicesPage(
         service: engine.invoices,
         discountService: engine.discounts,
+        askAboutDay:
+            askAboutDay ??
+            (day) async => DayAsked(working: true, why: '', next: day),
       ),
     ),
   );
@@ -98,6 +106,53 @@ Future<void> _fillOneLine(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('a due date on a day of rest offers the next working day', (
+    tester,
+  ) async {
+    final asked = <DateTime>[];
+    final engine = _Engine();
+    await _openTheForm(
+      tester,
+      engine,
+      askAboutDay: (day) async {
+        asked.add(day);
+        return asked.length == 1
+            ? DayAsked(
+                working: false,
+                why: 'Independence Day',
+                next: DateTime(2100, 4, 19),
+              )
+            : DayAsked(working: true, why: '', next: day);
+      },
+    );
+    expect(
+      find.text('Due on a day you do not work: Independence Day.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Make it 19 April 2100'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Due on a day you do not work'), findsNothing);
+    await _fillOneLine(tester);
+    await _raiseIt(tester);
+    final raised = engine.sent.lastWhere(
+      (one) => one.method == 'POST' && one.url.path.endsWith('/invoices'),
+    );
+    expect((jsonDecode(raised.body) as Map)['due_date'], '2100-04-19');
+  });
+
+  testWidgets(
+    'a business that never said which days it works is told nothing',
+    (tester) async {
+      await _openTheForm(
+        tester,
+        _Engine(),
+        askAboutDay: (_) async =>
+            const DayAsked(working: null, why: 'not said'),
+      );
+      expect(find.textContaining('Due on a day'), findsNothing);
+    },
+  );
+
   testWidgets('the form offers the rules that are only given when asked for', (
     tester,
   ) async {

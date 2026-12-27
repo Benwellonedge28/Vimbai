@@ -415,6 +415,10 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
 - **Decided by the owner on 2026-12-27:** when a total is rounded because it is paid in cash, as in Canada to five cents, the difference goes to the account
   "Cash Rounding Differences". The app has no field for it yet.
 - **Decided by the owner on 2026-12-27:** a financial year may start on any day of a month, not only on the 1st.
+- **Known limits of working days, 2026-12-27:** half days and opening hours are not kept. A holiday that is taken away is gone from past years
+  as well; to stop one, give it a last year, which the engine takes and the app does not ask yet. Only the due date of an invoice uses working days so far; pay days,
+  bills and reminders do not.
+- **Open, for the owner:** which official lists of public holidays Vimbai should offer, if any. Until then each business writes down its own.
 - **Known limits of the financial year, 2026-12-27:** years of whole weeks cannot be chosen yet. Charges for a month, such as depreciation, pay and prepaid
   costs, stay with calendar months and are dated on the last day of the month, also when the Book's own months run from the 15th to the 14th. The longest year a country allows is not checked. The settings `fiscal_year_end` (accounting standards) and
   `financial_year_end` (company accounting) are free text and are not connected to the Book's financial year yet.

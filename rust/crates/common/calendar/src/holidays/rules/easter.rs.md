@@ -1,3 +1,17 @@
+# holidays/rules/easter.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+So many days from Easter, as Western or as Orthodox churches reckon it. The caller says which. Both were compared with another program for every year from 1583 to 4099 on 2026-12-27, with no difference.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Easter is on the days it was and will be | `easter_is_on_the_days_it_was_and_will_be` |
+| It is always a Sunday, and the Western one from 22 March to 25 April | `easter_is_always_a_sunday_and_the_western_one_between_22_march_and_25_april` |
+| Good Friday follows it, and years before 1583 have none | `good_friday_follows_easter_and_years_before_the_calendar_have_none` |
+
 <!-- Calendar easter contract; planned design only, no implementation claimed. -->
 
 # Ownership

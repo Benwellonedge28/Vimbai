@@ -6,6 +6,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- A business can say which days it works, which holidays it keeps and which days it opens all the same, in the app under "Working days and holidays" and at
+  `/accounting/working-days`. A holiday can be the same date every year, a weekday of a month, so many days from Easter, or one day only, and can move when it
+  falls on a day of rest. An invoice that is due on such a day says so and offers the next working day. No country's list is built in.
 - The financial year of a Book can start on any day of any month, such as 6 April or 31 October, in the app under "When your year starts" and at `/accounting/financial-year`. Closing the year, the
   balance sheet and "this year" in the app follow it. When it changes, the days left over are a short year or belong to the year before; closed years keep
   their days. Before, every year was taken to run from January to December. When a year starts on the 15th,

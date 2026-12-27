@@ -1194,6 +1194,9 @@ pub const BOOK_CURRENCY_CHANGE: RecordKind =
     RecordKind::new("BookCurrencyChange", "OWNS_BOOK_CURRENCY_CHANGE");
 /// When the financial years of a Book start, and every change of it. Written once and never altered.
 pub const BOOK_YEAR_CHANGE: RecordKind = RecordKind::new("BookYearChange", "OWNS_BOOK_YEAR_CHANGE");
+/// The days a business works: a week, a holiday, or a day it opens all the same.
+pub const BOOK_WORKING_DAYS: RecordKind =
+    RecordKind::new("BookWorkingDays", "OWNS_BOOK_WORKING_DAYS");
 pub const STANDARDS_CONFIG: RecordKind =
     RecordKind::new("StandardsConfig", "OWNS_STANDARDS_CONFIG");
 pub const ACCOUNT_MAPPING: RecordKind = RecordKind::new("AccountMapping", "OWNS_ACCOUNT_MAPPING");

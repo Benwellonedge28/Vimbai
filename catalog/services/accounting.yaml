@@ -17,6 +17,7 @@ services:
   - DELETE /accounting/accounts/{}
   - DELETE /accounting/journal-entries/{}
   - DELETE /accounting/measures/{}
+  - DELETE /accounting/working-days/{}
   - GET /accounting/accounts
   - GET /accounting/accounts/{}
   - GET /accounting/accounts/{}/period-activity
@@ -79,6 +80,8 @@ services:
   - GET /accounting/taxes
   - GET /accounting/trial-balance
   - GET /accounting/vendor-bills
+  - GET /accounting/working-days
+  - GET /accounting/working-days/day
   - GET /accounting/year-end-close
   - POST /accounting/accounts
   - POST /accounting/accruals
@@ -142,6 +145,9 @@ services:
   - POST /accounting/taxes/retire
   - POST /accounting/taxes/seed
   - POST /accounting/vendor-bills
+  - POST /accounting/working-days
+  - POST /accounting/working-days/holidays
+  - POST /accounting/working-days/open-days
   - POST /accounting/year-end-close
   - PUT /accounting/accounts/{}
   - PUT /accounting/journal-entries/{}

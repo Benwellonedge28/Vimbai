@@ -1,3 +1,11 @@
+# holidays/rules/calendar_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. It needs the other calendar systems, which follow later in this crate.
+
 <!-- Calendar calendar reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

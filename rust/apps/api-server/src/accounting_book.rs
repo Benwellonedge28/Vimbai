@@ -19,7 +19,7 @@ use accounting::measures;
 use accounting::opening_balances;
 use accounting::payroll;
 use accounting::periods;
-use accounting::periods::fiscal_year;
+use accounting::periods::{fiscal_year, working_days};
 use accounting::progress as progress_service;
 use accounting::stock_adjustments;
 use accounting::subsidiary_journals as journals;
@@ -795,6 +795,114 @@ async fn change_financial_year(
         graph.as_ref(),
         &scope,
         &body_of(payload),
+        &crate::today(),
+    ))
+}
+
+/// `GET /accounting/working-days`: the week a business works and its holidays of a year.
+async fn read_working_days(
+    State(graph): GraphState,
+    RawQuery(query): RawQuery,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(working_days::calendar(
+        graph.as_ref(),
+        &scope,
+        &query_object(query.as_deref()),
+        &crate::today(),
+    ))
+}
+
+/// `GET /accounting/working-days/day`: whether a day is a working day, and the working days beside it.
+async fn read_working_day(
+    State(graph): GraphState,
+    RawQuery(query): RawQuery,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(working_days::day(
+        graph.as_ref(),
+        &scope,
+        &query_object(query.as_deref()),
+        &crate::today(),
+    ))
+}
+
+/// `POST /accounting/working-days`: the days of the week the business works.
+async fn change_working_week(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(working_days::change_week(
+        graph.as_ref(),
+        &scope,
+        &body_of(payload),
+        &crate::today(),
+    ))
+}
+
+/// `POST /accounting/working-days/holidays`: one more holiday.
+async fn add_holiday(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(working_days::add_holiday(
+        graph.as_ref(),
+        &scope,
+        &body_of(payload),
+        &crate::today(),
+    ))
+}
+
+/// `POST /accounting/working-days/open-days`: a day the business opens although it would be closed.
+async fn add_open_day(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(working_days::add_open_day(
+        graph.as_ref(),
+        &scope,
+        &body_of(payload),
+        &crate::today(),
+    ))
+}
+
+/// `DELETE /accounting/working-days/{id}`: what was written down by mistake.
+async fn remove_from_working_days(
+    State(graph): GraphState,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(working_days::remove(
+        graph.as_ref(),
+        &scope,
+        &id,
         &crate::today(),
     ))
 }
@@ -2617,6 +2725,24 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(
                 &format!("{prefix}/financial-year"),
                 get(financial_year).post(change_financial_year),
+            )
+            // the days a business works, and its holidays
+            .route(
+                &format!("{prefix}/working-days"),
+                get(read_working_days).post(change_working_week),
+            )
+            .route(&format!("{prefix}/working-days/day"), get(read_working_day))
+            .route(
+                &format!("{prefix}/working-days/holidays"),
+                post(add_holiday),
+            )
+            .route(
+                &format!("{prefix}/working-days/open-days"),
+                post(add_open_day),
+            )
+            .route(
+                &format!("{prefix}/working-days/:id"),
+                delete(remove_from_working_days),
             )
             .route(&format!("{prefix}/fx-settlement"), post(settle_foreign))
             .route(&format!("{prefix}/fx-revaluation"), post(revalue_foreign))

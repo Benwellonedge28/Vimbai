@@ -1,3 +1,15 @@
+# business_days/working_week.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The weekdays a business works. There is no usual week.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A week has the days it was given, and never none | `a_week_has_the_days_it_was_given_and_never_none` |
+
 <!-- Calendar working week contract; planned design only, no implementation claimed. -->
 
 # Ownership

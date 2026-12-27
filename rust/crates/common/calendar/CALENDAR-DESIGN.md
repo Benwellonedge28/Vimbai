@@ -2838,12 +2838,15 @@ what its own folder needs.
 ### As built, 2026-12-27
 
 The crate `vimbai_calendar` exists with its first part: `civil/` (months, weekdays, ISO weeks), `arithmetic/` (months, with a choice for the
-end of the month) and `fiscal/` (financial years). Every page in these three folders says what was built and where it is tested. The pages of the
-other folders are still design.
+end of the month) and `fiscal/` (financial years). The second part is `holidays/`, `business_days/` and `conventions/business_day/`. Every page in
+these folders says what was built and where it is tested. The pages of the other folders are still design.
 
 - The first user is a Book's financial year: `/accounting/financial-year`, closing the year, the balance sheet, and the app.
 - A Book's year may start on any day of a month. Its months are then closed from that day to the day before it, such as `2026-07-15/2026-08-14`.
 - Years of whole weeks, such as 4-4-5, are worked out here, but a Book cannot choose one yet.
+- The second user is a Book's working days and holidays: `/accounting/working-days`, a page in the app, and the due date of an invoice.
+- A business writes down its own holidays. No official list is built in, and none is chosen.
+- Half days and the hours a business is open are not kept yet.
 - Nothing here says how long a law lets a long year be.
 
 ### Still open

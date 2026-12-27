@@ -3,6 +3,7 @@
 use std::fmt;
 
 use vimbai_common::errors::TemporalError;
+use vimbai_common::temporal::CivilDate;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CalendarError {
@@ -14,6 +15,8 @@ pub enum CalendarError {
     Unreadable(String),
     /// Words that name more than one period, with a name for each that is clear.
     Ambiguous { said: String, meant: Vec<String> },
+    /// No working day within a year of this one.
+    NoWorkingDay(CivilDate),
 }
 
 impl CalendarError {
@@ -24,6 +27,7 @@ impl CalendarError {
             Self::Definition(_) => "calendar.definition",
             Self::Unreadable(_) => "calendar.unreadable",
             Self::Ambiguous { .. } => "calendar.ambiguous",
+            Self::NoWorkingDay(_) => "calendar.no_working_day",
         }
     }
 }
@@ -36,6 +40,9 @@ impl fmt::Display for CalendarError {
             Self::Unreadable(said) => write!(f, "{said} is not a period of this calendar"),
             Self::Ambiguous { said, meant } => {
                 write!(f, "{said} can mean {}", meant.join(" or "))
+            }
+            Self::NoWorkingDay(day) => {
+                write!(f, "there is no working day within a year of {day}")
             }
         }
     }

@@ -19,6 +19,7 @@
 //! would block the very entries that belong in it.
 
 pub mod fiscal_year;
+pub mod working_days;
 
 use serde_json::{json, Value};
 use vimbai_books::configuration::financial_year::{financial_years, said};

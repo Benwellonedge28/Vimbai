@@ -48,6 +48,14 @@ impl Weekday {
         }
     }
 
+    /// Reads the name, in capitals or not.
+    pub fn read(name: &str) -> Option<Self> {
+        let name = name.trim();
+        Self::ALL
+            .into_iter()
+            .find(|one| one.name().eq_ignore_ascii_case(name))
+    }
+
     /// Days to go from this weekday to the next `other`: none when they are the same.
     pub fn days_to(self, other: Self) -> i64 {
         (i64::from(other.number()) - i64::from(self.number())).rem_euclid(7)
@@ -71,6 +79,14 @@ mod tests {
         ] {
             assert_eq!(Weekday::of(day(date)).name(), name, "{date}");
         }
+    }
+
+    #[test]
+    fn a_weekday_is_read_by_its_whole_name() {
+        for one in Weekday::ALL {
+            assert_eq!(Weekday::read(&one.name().to_lowercase()), Some(one));
+        }
+        assert_eq!(Weekday::read("Mon"), None);
     }
 
     #[test]

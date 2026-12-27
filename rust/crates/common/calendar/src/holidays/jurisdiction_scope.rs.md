@@ -1,3 +1,11 @@
+# holidays/jurisdiction_scope.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. A Book has one set of holidays, which it wrote down itself. Kinds, sources and places follow when an official list is chosen.
+
 <!-- Calendar jurisdiction scope contract; planned design only, no implementation claimed. -->
 
 # Ownership

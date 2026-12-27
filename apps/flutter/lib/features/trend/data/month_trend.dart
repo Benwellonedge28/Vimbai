@@ -42,7 +42,9 @@ class MonthFigure {
 
   bool get wasRead => profit != null && income != null && expenses != null;
 
-  String get name => monthNames[month.month - 1];
+  /// "July", or "15 July" for a month of the Book's own that starts then.
+  String get name =>
+      '${month.day == 1 ? '' : '${month.day} '}${monthNames[month.month - 1]}';
 
   /// Nothing came in and nothing went out: a real answer, and different from an unread month.
   bool get wasQuiet => wasRead && income!.isZero && expenses!.isZero;

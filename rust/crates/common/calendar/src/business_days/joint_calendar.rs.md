@@ -1,3 +1,15 @@
+# business_days/joint_calendar.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Several calendars together: all open, or any open. As many as the caller has.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two banks are open together, or one of them | `two_banks_are_open_together_or_one_of_them` |
+
 <!-- Calendar joint calendar contract; planned design only, no implementation claimed. -->
 
 # Ownership

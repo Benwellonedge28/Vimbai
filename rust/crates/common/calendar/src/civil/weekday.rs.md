@@ -8,6 +8,7 @@ The seven days, counted from Monday as ISO 8601 does.
 
 | Rule | Where it is tested |
 | --- | --- |
+| A weekday is read by its whole name | `a_weekday_is_read_by_its_whole_name` |
 | Known days have their weekday | `known_days_have_their_weekday` |
 | Another weekday is at most six days away | `days_to_another_weekday_are_never_more_than_six` |
 

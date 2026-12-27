@@ -1,3 +1,11 @@
+# holidays/rules/lunar_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. A holiday that follows the moon depends on who sees it and where, so it is not guessed. It is entered with the rule `Once` when its day is announced.
+
 <!-- Calendar lunar reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

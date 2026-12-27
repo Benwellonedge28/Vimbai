@@ -4,7 +4,7 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-The root of the crate. The first part of Calendar exists: weeks, months and financial years. Its first user is the financial year of a Book.
+The root of the crate. Two parts of Calendar exist: weeks, months and financial years, then holidays and working days. Their users are the financial year, the working days and the holidays of a Book.
 
 # Ownership
 

@@ -1,3 +1,11 @@
+# conventions/business_day/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the files that exist here.
+
 # Ownership
 
 This file owns the conventions / business day module surface contract in Calendar `conventions/business_day`. Planned Rust target: `src/conventions/business_day/mod.rs`. See pinned [Calendar design](../../../CALENDAR-DESIGN.md) at source line 636. This target is not implemented at the pin.

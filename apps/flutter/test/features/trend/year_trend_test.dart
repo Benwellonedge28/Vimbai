@@ -137,6 +137,33 @@ void main() {
     );
   });
 
+  test('a year from 15 July is read from the 15th to the 14th', () {
+    final year = FinancialYear.fromJson(const {
+      'year': '2027',
+      'first_day': '2026-07-15',
+      'last_day': '2027-07-14',
+      'quarters': <Object>[],
+      'periods': [
+        {
+          'period': '2026-07-15/2026-08-14',
+          'first_day': '2026-07-15',
+          'last_day': '2026-08-14',
+          'closed': false,
+        },
+        {
+          'period': '2026-08-15/2026-09-14',
+          'first_day': '2026-08-15',
+          'last_day': '2026-09-14',
+          'closed': false,
+        },
+      ],
+    });
+    expect(year.monthsUpTo(DateTime(2026, 8, 14)), [
+      (DateTime(2026, 7, 15), DateTime(2026, 8, 14)),
+    ]);
+    expect(MonthFigure.unread(year.first).name, '15 July');
+  });
+
   group('the page', () {
     Widget page(YearTrendSource source) => MaterialApp(
       home: YearTrendPage(

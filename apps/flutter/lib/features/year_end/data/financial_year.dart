@@ -8,7 +8,7 @@ import 'package:vimbai_mobile_client/app/config.dart';
 import 'package:vimbai_mobile_client/core/api/session_token.dart';
 import 'package:vimbai_mobile_client/features/books/data/book_context.dart';
 import 'package:vimbai_mobile_client/features/trend/data/month_trend.dart'
-    show monthNames;
+    show endOfMonth, monthNames, monthsSoFar;
 
 /// A day in words: 1 July 2026.
 String yearDayWords(DateTime day) =>
@@ -96,6 +96,18 @@ class FinancialYear {
     return '${monthNames[first.month - 1]} ${first.year} to '
         '${monthNames[last.month - 1]} ${last.year}';
   }
+
+  /// The first and last day of each month of this year up to the one [today] is in. They are the Book's own months, so in a year from
+  /// 15 July each runs from the 15th to the 14th and nothing of the year before is in them.
+  List<(DateTime, DateTime)> monthsUpTo(DateTime today) => periods.isEmpty
+      ? [
+          for (final start in monthsSoFar(first, today))
+            (start, endOfMonth(start)),
+        ]
+      : [
+          for (final one in periods)
+            if (!one.first.isAfter(today)) (one.first, one.last),
+        ];
 
   /// The first day of the quarter [day] is in.
   DateTime quarterStart(DateTime day) {

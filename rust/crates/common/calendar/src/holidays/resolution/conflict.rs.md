@@ -1,3 +1,11 @@
+# holidays/resolution/conflict.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Which holiday is kept on which day is worked out in one place, `business_days/business_calendar.rs`. Two holidays on one day are both kept there.
+
 <!-- Calendar conflict contract; planned design only, no implementation claimed. -->
 
 # Ownership

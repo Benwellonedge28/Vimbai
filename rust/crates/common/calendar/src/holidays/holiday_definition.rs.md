@@ -1,3 +1,15 @@
+# holidays/holiday_definition.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A holiday's name, its rule, whether it moves, and its first and last year.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A holiday is kept only in its years | `a_holiday_is_kept_only_in_its_years` in `business_days/business_calendar.rs` |
+
 <!-- Calendar holiday definition contract; planned design only, no implementation claimed. -->
 
 # Ownership

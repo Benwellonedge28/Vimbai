@@ -79,7 +79,7 @@ class _YearTrendPageState extends State<YearTrendPage> {
       });
       return;
     }
-    final months = monthsSoFar(year.first, _today);
+    final months = year.monthsUpTo(_today);
     // every month at once: they are independent doors and the newest month is not more important than the oldest
     final figures = await Future.wait(months.map(_month));
     if (!mounted) return;
@@ -90,12 +90,10 @@ class _YearTrendPageState extends State<YearTrendPage> {
     });
   }
 
-  Future<MonthFigure> _month(DateTime start) async {
+  Future<MonthFigure> _month((DateTime, DateTime) days) async {
+    final (start, end) = days;
     try {
-      return MonthFigure.of(
-        start,
-        await _source.month(start, endOfMonth(start)),
-      );
+      return MonthFigure.of(start, await _source.month(start, end));
     } catch (_) {
       // one month that could not be read must not take the rest of the year with it
       return MonthFigure.unread(start);

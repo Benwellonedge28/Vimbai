@@ -13,15 +13,26 @@ import 'package:vimbai_mobile_client/features/invoicing/data/invoicing_service.d
 import 'package:vimbai_mobile_client/features/invoicing/presentation/invoice_detail_page.dart';
 import 'package:vimbai_mobile_client/features/invoicing/presentation/who_owes_what_page.dart';
 import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
+import 'package:vimbai_mobile_client/features/working_days/data/working_days.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart'
+    show yearDayWords;
 
 class InvoicesPage extends StatefulWidget {
-  const InvoicesPage({super.key, this.service, this.discountService});
+  const InvoicesPage({
+    super.key,
+    this.service,
+    this.discountService,
+    this.askAboutDay,
+  });
 
   /// A test passes its own service so the page can be exercised without a server.
   final InvoicingService? service;
 
   /// The discounts a Book gives, so a test can hand the form its own rules.
   final DiscountService? discountService;
+
+  /// Whether a day is a working day, so a test can answer.
+  final AskAboutDay? askAboutDay;
 
   @override
   State<InvoicesPage> createState() => _InvoicesPageState();
@@ -75,6 +86,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
       builder: (ctx) => _RaiseInvoiceSheet(
         service: _invoices,
         discounts: _discounts,
+        askAboutDay: widget.askAboutDay ?? WorkingDaysService.instance.dayAsked,
         customers: _customers,
         suggestedNumber: _invoices.nextNumberFor(_held ?? const []),
       ),
@@ -224,6 +236,7 @@ class _RaiseInvoiceSheet extends StatefulWidget {
   const _RaiseInvoiceSheet({
     required this.service,
     required this.discounts,
+    required this.askAboutDay,
     required this.customers,
     required this.suggestedNumber,
   });
@@ -232,6 +245,7 @@ class _RaiseInvoiceSheet extends StatefulWidget {
 
   /// The discounts this Book gives, read when the form opens.
   final DiscountService discounts;
+  final AskAboutDay askAboutDay;
   final List<InvoiceCustomer> customers;
   final String suggestedNumber;
 
@@ -251,6 +265,9 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
   DateTime _due = DateTime.now().add(const Duration(days: 30));
   bool _working = false;
   String? _complaint;
+
+  /// What the engine says the due date is. Null until it answers, and null when it could not: the date can still be used.
+  DayAsked? _dueDay;
 
   /// The discounts this Book gives, read when the form opens. Empty until read, and left empty if the read fails,
   /// because a discount the engine does not know about would be refused at the point the invoice is raised.
@@ -274,6 +291,7 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
     super.initState();
     if (widget.customers.isNotEmpty) _customer = widget.customers.first;
     _loadDiscounts();
+    _askAboutDue();
   }
 
   Future<void> _loadDiscounts() async {
@@ -333,6 +351,20 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
     _lines.map((line) => line.amount).whereType<ExactAmount>(),
   );
 
+  Future<void> _askAboutDue() async {
+    final asked = _due;
+    setState(() => _dueDay = null);
+    DayAsked? day;
+    try {
+      day = await widget.askAboutDay(asked);
+    } catch (_) {
+      // a hint that cannot be had holds nothing up
+      return;
+    }
+    // the date may have been changed again meanwhile
+    if (mounted && asked == _due) setState(() => _dueDay = day);
+  }
+
   Future<void> _pickDate({required bool raised}) async {
     final picked = await showDatePicker(
       context: context,
@@ -349,6 +381,7 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
         _due = picked;
       }
     });
+    await _askAboutDue();
   }
 
   Future<void> _raise() async {
@@ -551,6 +584,21 @@ class _RaiseInvoiceSheetState extends State<_RaiseInvoiceSheet> {
                 ),
               ],
             ),
+            if (_dueDay case DayAsked(working: false, :final why, :final next))
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text('Due on a day you do not work: $why.'),
+                  if (next != null)
+                    TextButton(
+                      onPressed: () {
+                        setState(() => _due = next);
+                        _askAboutDue();
+                      },
+                      child: Text('Make it ${yearDayWords(next)}'),
+                    ),
+                ],
+              ),
             const SizedBox(height: 16),
             const Text('Lines', style: TextStyle(fontWeight: FontWeight.bold)),
             for (var index = 0; index < _lines.length; index++)

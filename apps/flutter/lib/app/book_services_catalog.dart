@@ -60,6 +60,7 @@ import 'package:vimbai_mobile_client/features/integrity/presentation/ledger_inte
 import 'package:vimbai_mobile_client/features/accounting/presentation/general_ledger_page.dart';
 import 'package:vimbai_mobile_client/features/accounting/presentation/trial_balance_page.dart';
 import 'package:vimbai_mobile_client/features/year_end/presentation/close_the_year_page.dart';
+import 'package:vimbai_mobile_client/features/working_days/presentation/working_days_page.dart';
 import 'package:vimbai_mobile_client/features/year_end/presentation/when_the_year_starts_page.dart';
 
 /// One service entry available to a Book type.
@@ -460,6 +461,12 @@ List<BookServiceEntry> servicesForTier(String tier) {
           description: '1 January, or any other day',
           icon: Icons.edit_calendar_outlined,
           page: (context) => const WhenTheYearStartsPage(),
+        ),
+        BookServiceEntry(
+          title: 'Working days and holidays',
+          description: 'The days you work and the holidays you keep',
+          icon: Icons.date_range_outlined,
+          page: (context) => const WorkingDaysPage(),
         ),
         BookServiceEntry(
           title: 'Stock that is not what the books say',
