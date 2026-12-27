@@ -1,5 +1,13 @@
 # relationship.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An average rating or score is exact, with two places as text, and null when there is nothing to average | the tests of this file, and `rust/apps/api-server/tests/bank_relationship_http.rs` |
+
 **Contract:** TRUST9-043 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/banking/src/relationship.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

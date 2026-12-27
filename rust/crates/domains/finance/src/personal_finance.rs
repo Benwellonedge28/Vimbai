@@ -303,12 +303,12 @@ fn debt_state(debt: &Value, payments: &[Value], today: &str) -> Result<Value, St
         let paid = amount_on(payment, "amount")?;
         let paid_at = parse_moment(field(payment, "paid_at"));
         let days = match (paid_at, since) {
-            (Some(then), Some(from)) => ((then - from) as f64 / 86_400.0).max(0.0),
-            _ => 0.0,
+            (Some(then), Some(from)) => Money::from_i64(then - from)
+                .max_zero()
+                .over(&Money::from_i64(86_400)),
+            _ => Money::zero(),
         };
-        let interest = balance
-            .times(&daily_rate)
-            .times(&Money::from_f64_shortest(days).unwrap_or_else(|_| Money::zero()));
+        let interest = balance.times(&daily_rate).times(&days);
         let principal_part = payment_principal(&paid, &interest);
         balance = balance.minus(&principal_part);
         if balance.is_negative() {
@@ -334,7 +334,13 @@ fn debt_state(debt: &Value, payments: &[Value], today: &str) -> Result<Value, St
     let months_left = months_left.round(1);
 
     let payoff = parse_date(today).map(|days| {
-        let offset = (30.5 * months_left.to_f64_lossy()).round() as i64;
+        // a month is thirty days and a half; a time too long to count lands on the last day that can be written
+        let offset = months_left
+            .times(&Money::from_i64(61))
+            .over(&Money::from_i64(2))
+            .to_fixed(0)
+            .parse()
+            .unwrap_or(i64::from(i32::MAX));
         crate::personal_dates::format_date(days + offset)
     });
 
@@ -892,12 +898,11 @@ mod tests {
         assert_eq!(answer["months"], json!(12));
         assert_eq!(answer["monthly_payment"], json!("88.850000"));
         // the year of a 1000 loan at 12% costs about 66 in interest
-        let interest: f64 = answer["total_interest_remaining"]
-            .as_str()
-            .unwrap()
-            .parse()
-            .expect("an amount");
-        assert!((60.0..70.0).contains(&interest), "interest was {interest}");
+        let interest = Money::from_json(&answer["total_interest_remaining"]).expect("an amount");
+        assert!(
+            interest > Money::from_i64(60) && interest < Money::from_i64(70),
+            "interest was {interest}"
+        );
         assert_eq!(answer["schedule"][11]["balance"], json!("0.000000"));
     }
 

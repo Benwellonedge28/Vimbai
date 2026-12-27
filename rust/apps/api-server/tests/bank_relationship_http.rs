@@ -126,7 +126,7 @@ async fn a_relationships_quality_is_summarised_with_its_metrics() {
     ]);
     let (status, body) = call(graph, Method::GET, "/quality-metrics/r-1", None).await;
     assert_eq!(status, StatusCode::OK, "{body}");
-    assert_eq!(body["avg_score"], json!(3.5));
+    assert_eq!(body["avg_score"], json!("3.50"));
     assert_eq!(body["metrics"].as_array().expect("a list").len(), 2);
 }
 
@@ -142,7 +142,7 @@ async fn the_summary_of_a_relationship_book_counts_banks_and_services_once() {
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["unique_banks"], json!(1));
     assert_eq!(body["total_services"], json!(2));
-    assert_eq!(body["avg_rating"], json!(3.0));
+    assert_eq!(body["avg_rating"], json!("3.00"));
 }
 
 #[tokio::test]

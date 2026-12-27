@@ -860,6 +860,7 @@
         "POST /departmental-accounting/departments",
         "POST /departmental-accounting/inter-department-bills",
         "POST /departmental-accounting/inter-department-bills/{}/approve",
+        "POST /departmental-accounting/reports/cost-distribution",
         "POST /departmental-accounting/reports/department-comparison",
         "PUT /departmental-accounting/departments/{}"
       ]

@@ -21,6 +21,7 @@
 
 use serde_json::{json, Value};
 
+use vimbai_common::Money;
 use vimbai_store::read::{field, refused, text, whole};
 use vimbai_store::{BookScope, Graph, Records, StoreError, RISK_ITEM};
 
@@ -249,7 +250,7 @@ pub fn risk_dashboard(
             "total_risks": 0,
             "by_level": {},
             "by_category": {},
-            "avg_score": 0,
+            "avg_score": Value::Null,
             "top_risks": Vec::<Value>::new(),
         }));
     }
@@ -270,11 +271,7 @@ pub fn risk_dashboard(
         by_category.insert((*wanted).to_string(), json!(count));
     }
     let total: u32 = mine.iter().map(|row| whole(row, "risk_score")).sum();
-    // the shipped dashboard divided as a float; the average is the same number here, rounded to two places
-    let avg = {
-        let mean = total as f64 / mine.len() as f64;
-        (mean * 100.0).round() / 100.0
-    };
+    let avg = Money::from_u64(total.into()).over(&Money::from_u64(mine.len() as u64));
     let mut ranked = mine.clone();
     ranked.sort_by_key(|row| std::cmp::Reverse(whole(row, "risk_score")));
     let top: Vec<Value> = ranked.into_iter().take(5).collect();
@@ -283,7 +280,7 @@ pub fn risk_dashboard(
         "total_risks": mine.len(),
         "by_level": Value::Object(by_level),
         "by_category": Value::Object(by_category),
-        "avg_score": avg,
+        "avg_score": avg.to_fixed(2),
         "top_risks": top,
     }))
 }
@@ -409,7 +406,7 @@ mod tests {
         let empty = risk_dashboard(&graph, &scope(), "co-1").expect("a dashboard");
         assert_eq!(empty["total_risks"], json!(0));
         assert_eq!(empty["by_level"], json!({}));
-        assert_eq!(empty["avg_score"], json!(0));
+        assert_eq!(empty["avg_score"], Value::Null);
         assert_eq!(empty["top_risks"], json!([]));
     }
 
@@ -422,7 +419,7 @@ mod tests {
         let read = risk_dashboard(&graph, &scope(), "co-1").expect("a dashboard");
         assert_eq!(read["total_risks"], json!(6));
         // 1 + 4 + 9 + 16 + 25 + 5 = 60 over six is ten
-        assert_eq!(read["avg_score"], json!(10.0));
+        assert_eq!(read["avg_score"], json!("10.00"));
         let top = read["top_risks"].as_array().expect("top");
         assert_eq!(top.len(), 5);
         assert_eq!(top[0]["risk_score"], json!(25));

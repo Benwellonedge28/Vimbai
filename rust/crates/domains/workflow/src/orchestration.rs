@@ -28,7 +28,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::ids::service_id;
-use vimbai_store::read::{number, text};
+use vimbai_store::read::{count, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
 /// A workflow and its steps.
@@ -66,11 +66,11 @@ fn step_of(given: &Value) -> Value {
         "payload": given.get("payload").cloned().unwrap_or_else(|| json!({})),
         "compensation_url": text(given, "compensation_url"),
         "max_retries": match given.get("max_retries") {
-            Some(_) => number(given, "max_retries") as i64,
+            Some(_) => count(given, "max_retries"),
             None => 3,
         },
         "retry_count": match given.get("retry_count") {
-            Some(_) => number(given, "retry_count") as i64,
+            Some(_) => count(given, "retry_count"),
             None => 0,
         },
         "status": if text(given, "status").is_empty() { "pending".to_string() } else { text(given, "status") },

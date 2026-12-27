@@ -6,55 +6,99 @@
 //!
 //! Behaviours kept as shipped, each pinned by a test:
 //!
-//! * the confidence factor is 1.96 at ninety-five per cent or above and 1.645 below it, and nothing else is
-//!   consulted;
-//! * an attribute sample sizes itself from the confidence factor alone and is capped at the population;
-//! * a value sample uses the shipped formula, which puts the error rates in the numerator and the confidence
-//!   factor and tolerance in the denominator (`pop * p(1-p) / (conf^2 * tolerance^2)`) - the inverse of the
-//!   textbook calculation. The shipped answer is kept, because a caller comparing a drawn sample against a
-//!   filed one would otherwise see every sample change size; and the sample is never smaller than thirty nor
-//!   larger than the population, which is the clamp the shipped code applied;
-//! * a stratified draw splits by risk band (seventy and above high, forty and above medium, the rest low), takes
-//!   half for high, thirty-five per cent for medium and fifteen per cent for low, but never fewer items than the
-//!   band actually holds - so a small band is taken whole and the sample can exceed the nominal size;
-//! * a stratified draw is NOT random: it takes the band in order. A plain draw is random from a stated seed, and
-//!   the same seed draws the same items.
-//! * the interval is the population over the sample size (one when the sample is empty) and the margin is half
-//!   the tolerable error rate;
-//! * the conclusion multiplies the stated confidence by a hundred, and the filed confidence is already a
-//!   percentage, so a ninety-five per cent sample states "9500% confidence". That is what the shipped service
-//!   answered - it is pinned by a test rather than quietly corrected, because a caller reading this field today
-//!   reads that number.
+//! * the confidence factor is 1.645 for ninety per cent, 1.96 for ninety-five and 2.576 for ninety-nine. A confidence in
+//!   between takes the factor of the next one up, so that a sample is never smaller than it should be;
+//! * an attribute sample takes half of the items to be wrong, which is the most careful guess. A value sample takes the
+//!   expected error rate. Both are `factor^2 * p * (1 - p) / tolerance^2`, made smaller for a small population, and
+//!   rounded up. A value sample is never smaller than thirty items, and no sample is larger than the population;
+//! * a stratified draw takes half of the sample from the high risks (seventy and above), thirty-five per cent from the
+//!   medium ones (forty and above) and the rest from the low ones. What a band cannot fill is taken from the next;
+//! * a draw is random from a stated seed, and the same seed draws the same items;
+//! * the interval is the population over the sample, and the margin of error is the one the drawn sample really has;
+//! * a figure that is missing or cannot be read is refused by name.
+//!
+//! Until 2026-12-27 a value sample was worked out upside down, a stratified one took whole bands in order, the margin was
+//! always half of the tolerance, and ninety-five per cent was reported as 9500%.
 
 use serde_json::{json, Value};
+use vimbai_common::figures::{ratio, text_or_null};
+use vimbai_common::Money;
 
-/// The confidence factor a stated confidence earns.
-pub fn confidence_factor(confidence_level: f64) -> f64 {
-    if confidence_level >= 95.0 {
-        1.96
+/// `units` thousandths.
+fn thousandths(units: i64) -> Money {
+    Money::from_i64(units).over(&Money::from_i64(1000))
+}
+
+/// The factor a stated confidence, in hundredths, earns.
+pub fn confidence_factor(confidence_level: &Money) -> Money {
+    thousandths(if *confidence_level > Money::from_i64(95) {
+        2576
+    } else if *confidence_level > Money::from_i64(90) {
+        1960
     } else {
-        1.645
+        1645
+    })
+}
+
+/// The part of the items a method takes to be wrong.
+fn wrong_part(expected: &Money, method: &str) -> Money {
+    if method == "attribute" {
+        thousandths(500)
+    } else {
+        expected.clone()
     }
 }
 
 /// The sample size a method and a population earn.
 pub fn sample_size(
     population: usize,
-    expected: f64,
-    tolerable: f64,
-    confidence: f64,
+    expected: &Money,
+    tolerable: &Money,
+    confidence: &Money,
     method: &str,
-) -> f64 {
+) -> usize {
     let factor = confidence_factor(confidence);
-    let pop = population as f64;
-    if method == "attribute" {
-        // the shipped attribute size consulted the confidence factor and the tolerance only
-        let size = (factor * factor * 0.5 * 0.5) / (tolerable * tolerable);
-        return size.min(pop);
+    let one = Money::from_i64(1);
+    let wrong = wrong_part(expected, method);
+    let everyone = Money::from_u64(population as u64);
+    let least = if method == "attribute" { 0 } else { 30 };
+    let endless = factor
+        .times(&factor)
+        .times(&wrong)
+        .times(&one.minus(&wrong));
+    // endless / tolerance^2 is the size for a population without end; this is that size over 1 + (size - 1) / population,
+    // with every division left to the last
+    let square = tolerable.times(tolerable);
+    let below = square.times(&everyone).plus(&endless).minus(&square);
+    let size = ratio(&endless.times(&everyone), &below).unwrap_or_else(Money::zero);
+    rounded_up(&size).max(least).min(population)
+}
+
+/// The next whole number, or the number itself when it is whole.
+fn rounded_up(size: &Money) -> usize {
+    let whole = size.truncate();
+    let whole = if whole < *size {
+        whole.plus(&Money::from_i64(1))
+    } else {
+        whole
+    };
+    whole.to_fixed(0).parse().unwrap_or(usize::MAX)
+}
+
+/// The margin of error the sample that was drawn really has.
+fn margin(population: usize, drawn: usize, wrong: &Money, confidence: &Money) -> Option<Money> {
+    let one = Money::from_i64(1);
+    let (all, drawn) = (
+        Money::from_u64(population as u64),
+        Money::from_u64(drawn as u64),
+    );
+    // everything was looked at, so there is nothing left to be wrong about
+    if all == drawn && !all.is_zero() {
+        return Some(Money::zero());
     }
-    // the shipped formula: the error rates in the numerator, the factor and tolerance in the denominator
-    let size = pop * (expected * (1.0 - expected)) / (factor * factor * tolerable * tolerable);
-    size.max(30.0).min(pop)
+    let spread = wrong.times(&one.minus(wrong)).times(&all.minus(&drawn));
+    let spread = ratio(&spread, &drawn.times(&all.minus(&one)))?;
+    Some(confidence_factor(confidence).times(&spread.square_root()?))
 }
 
 /// The band a risk score sits in.
@@ -69,7 +113,13 @@ pub fn band(risk: u32) -> &'static str {
 }
 
 fn amount_of(item: &Value) -> Value {
-    item.get("amount").cloned().unwrap_or_else(|| json!(0.0))
+    item.get("amount").cloned().unwrap_or(Value::Null)
+}
+
+/// A risk nobody scored is a medium one.
+fn risk_of(item: &Value) -> u32 {
+    let risk = item.get("risk_score").and_then(Value::as_u64).unwrap_or(50);
+    u32::try_from(risk).unwrap_or(u32::MAX)
 }
 
 fn sample_item(item: &Value) -> Value {
@@ -131,78 +181,97 @@ pub fn draw_sample(payload: &Value) -> Result<Value, String> {
         .get("parameters")
         .cloned()
         .unwrap_or_else(|| json!({}));
-    let number = |key: &str, fallback: f64| {
-        parameters
-            .get(key)
-            .and_then(|held| match held {
-                Value::Number(number) => number.as_f64(),
-                Value::String(digits) => digits.trim().parse().ok(),
-                _ => None,
-            })
-            .unwrap_or(fallback)
+    let figure = |key: &str| match parameters.get(key) {
+        None | Some(Value::Null) => Err(format!("{key} is required")),
+        Some(given) => Money::from_json(given).map_err(|why| format!("{key}: {why}")),
     };
-    let expected = number("expected_error_rate", 0.0);
-    let tolerable = number("tolerable_error_rate", 0.0);
-    let confidence = number("confidence_level", 95.0);
+    let expected = figure("expected_error_rate")?;
+    let tolerable = figure("tolerable_error_rate")?;
+    let confidence = match parameters.get("confidence_level") {
+        None | Some(Value::Null) => Money::from_i64(95),
+        Some(_) => figure("confidence_level")?,
+    };
+    let one = Money::from_i64(1);
+    if expected.is_negative() || expected > one {
+        return Err("expected_error_rate must be from zero to one".to_string());
+    }
+    if confidence <= Money::zero() || confidence >= Money::from_i64(100) {
+        return Err("confidence_level must be above zero and below a hundred".to_string());
+    }
     let method = parameters
         .get("sampling_method")
         .and_then(Value::as_str)
         .unwrap_or("")
         .to_string();
 
-    if tolerable <= 0.0 {
-        // the shipped code divided by the tolerance; a zero tolerance has no sample to give
-        return Err("tolerable_error_rate must be greater than zero".to_string());
+    if tolerable <= Money::zero() || tolerable > one {
+        // a tolerance of nothing has no sample to give
+        return Err("tolerable_error_rate must be above zero and at most one".to_string());
     }
 
-    let size = sample_size(population.len(), expected, tolerable, confidence, &method);
+    let size = sample_size(
+        population.len(),
+        &expected,
+        &tolerable,
+        &confidence,
+        &method,
+    );
     let stratify = payload
         .get("stratification")
         .and_then(Value::as_bool)
         .unwrap_or(false);
 
+    let mut draw = Draw::new(payload.get("random_seed").and_then(Value::as_i64));
     let chosen: Vec<Value> = if stratify {
-        // a stratified draw takes each band in order rather than at random
-        let mut taken: Vec<Value> = Vec::new();
-        for (wanted, share) in [("high", 0.5), ("medium", 0.35), ("low", 0.15)] {
-            let band_items: Vec<&Value> = population
+        let bands = ["high", "medium", "low"].map(|wanted| {
+            population
                 .iter()
-                .filter(|item| {
-                    let risk = item.get("risk_score").and_then(Value::as_u64).unwrap_or(50) as u32;
-                    band(risk) == wanted
-                })
-                .collect();
-            // never fewer items than the band holds, which is the max the shipped code took
-            let count = ((size * share) as usize).max(band_items.len());
-            for item in band_items.into_iter().take(count) {
-                taken.push(sample_item(item));
-            }
+                .filter(|item| band(risk_of(item)) == wanted)
+                .collect::<Vec<_>>()
+        });
+        let half = size.div_ceil(2);
+        let third = (size * 35).div_ceil(100).min(size - half);
+        let mut counts = [half, third, size - half - third];
+        for (count, items) in counts.iter_mut().zip(&bands) {
+            *count = (*count).min(items.len());
         }
-        taken
+        // what one band cannot fill comes from the next that still has items
+        for (place, items) in bands.iter().enumerate() {
+            let short = size - counts.iter().sum::<usize>();
+            counts[place] += short.min(items.len() - counts[place]);
+        }
+        bands
+            .iter()
+            .zip(counts)
+            .flat_map(|(items, count)| {
+                draw.draw(items.len(), count)
+                    .into_iter()
+                    .map(|position| sample_item(items[position]))
+                    .collect::<Vec<_>>()
+            })
+            .collect()
     } else {
-        let seed = payload.get("random_seed").and_then(Value::as_i64);
-        let mut draw = Draw::new(seed);
-        let positions = draw.draw(population.len(), size as usize);
-        positions
+        draw.draw(population.len(), size)
             .into_iter()
             .filter_map(|position| population.get(position))
             .map(sample_item)
             .collect()
     };
 
-    let interval = if chosen.is_empty() {
-        1.0
-    } else {
-        population.len() as f64 / chosen.len() as f64
-    };
-    let margin = tolerable * 0.5;
+    let interval = ratio(
+        &Money::from_u64(population.len() as u64),
+        &Money::from_u64(chosen.len() as u64),
+    );
+    let margin = margin(
+        population.len(),
+        chosen.len(),
+        &wrong_part(&expected, &method),
+        &confidence,
+    );
     let counted = |wanted: &str| {
         chosen
             .iter()
-            .filter(|item| {
-                let risk = item.get("risk_score").and_then(Value::as_u64).unwrap_or(50) as u32;
-                band(risk) == wanted
-            })
+            .filter(|item| band(risk_of(item)) == wanted)
             .count()
     };
     Ok(json!({
@@ -215,20 +284,15 @@ pub fn draw_sample(payload: &Value) -> Result<Value, String> {
             "medium": counted("medium"),
             "low": counted("low"),
         },
-        "sampling_interval": round(interval, 2),
-        "confidence_level": confidence,
-        "margin_of_error": round(margin, 4),
+        "sampling_interval": text_or_null(interval.as_ref(), 2),
+        "confidence_level": confidence.to_string(),
+        "margin_of_error": text_or_null(margin.as_ref(), 4),
         "statistical_conclusion": format!(
             "Sample of {} items provides {}% confidence",
             chosen.len(),
-            (confidence * 100.0) as i64
+            confidence
         ),
     }))
-}
-
-fn round(value: f64, places: i32) -> f64 {
-    let factor = 10f64.powi(places);
-    (value * factor).round() / factor
 }
 
 #[cfg(test)]
@@ -241,7 +305,7 @@ mod tests {
                 json!({
                     "item_id": format!("T-{index:03}"),
                     "date": "2026-01-15",
-                    "amount": 100.0 + index as f64,
+                    "amount": (100 + index).to_string(),
                     "description": format!("Sale {index}"),
                     "risk_score": if index % 3 == 0 { 80 } else if index % 3 == 1 { 50 } else { 20 },
                 })
@@ -256,9 +320,9 @@ mod tests {
             "population": population(count),
             "parameters": {
                 "population_size": count,
-                "expected_error_rate": 0.05,
-                "tolerable_error_rate": 0.05,
-                "confidence_level": 95.0,
+                "expected_error_rate": "0.05",
+                "tolerable_error_rate": "0.05",
+                "confidence_level": 95,
                 "sampling_method": method,
             },
             "stratification": stratify,
@@ -266,86 +330,140 @@ mod tests {
         })
     }
 
-    #[test]
-    fn the_confidence_factor_is_one_of_two_numbers() {
-        assert_eq!(confidence_factor(95.0), 1.96);
-        assert_eq!(confidence_factor(99.0), 1.96);
-        assert_eq!(confidence_factor(90.0), 1.645);
+    fn size(
+        population: usize,
+        expected: &str,
+        tolerable: &str,
+        confidence: i64,
+        method: &str,
+    ) -> usize {
+        let read = |text: &str| Money::parse(text).expect("a rate");
+        sample_size(
+            population,
+            &read(expected),
+            &read(tolerable),
+            &Money::from_i64(confidence),
+            method,
+        )
     }
 
     #[test]
-    fn an_attribute_sample_sizes_itself_from_the_factor_and_is_capped_at_the_population() {
-        // 1.96^2 * 0.25 / 0.05^2 is about 384, well above a hundred
-        assert_eq!(sample_size(100, 0.05, 0.05, 95.0, "attribute"), 100.0);
-        let big = sample_size(10_000, 0.05, 0.05, 95.0, "attribute");
-        assert!((big - 384.16).abs() < 0.01, "{big}");
+    fn the_confidence_factor_grows_with_the_confidence() {
+        for (level, factor) in [(90, "1.645"), (95, "1.960"), (97, "2.576"), (99, "2.576")] {
+            assert_eq!(
+                confidence_factor(&Money::from_i64(level)).to_fixed(3),
+                factor
+            );
+        }
     }
 
     #[test]
-    fn a_value_sample_keeps_the_shipped_formula_and_its_clamp() {
-        // the shipped formula usually asks for more than the population, so the sample saturates at it
-        assert_eq!(sample_size(1_000, 0.05, 0.05, 95.0, "monetary"), 1_000.0);
-        assert_eq!(sample_size(100_000, 0.5, 0.05, 95.0, "monetary"), 100_000.0);
-        // and where it asks for almost nothing, the thirty item floor is what it gets
-        assert_eq!(sample_size(1_000, 0.0001, 0.05, 95.0, "monetary"), 30.0);
+    fn an_attribute_sample_is_the_textbook_size() {
+        // 1.96^2 * 0.25 / 0.05^2 is 384.16, which is 385 items of a population without end
+        assert_eq!(size(1_000_000_000, "0", "0.05", 95, "attribute"), 385);
+        // of ten thousand it is 384.16 / (1 + 383.16 / 10000) = 369.98
+        assert_eq!(size(10_000, "0", "0.05", 95, "attribute"), 370);
+        // and of a hundred, 79.51
+        assert_eq!(size(100, "0", "0.05", 95, "attribute"), 80);
     }
 
     #[test]
-    fn an_attribute_draw_counts_the_items_it_took() {
-        let drawn = draw_sample(&request(50, "attribute", false)).expect("a sample");
-        // the attribute size is capped at the population, so every item is drawn
-        assert_eq!(drawn["sample_size"], json!(50));
-        assert_eq!(drawn["sampling_interval"], json!(1.0));
-        assert_eq!(drawn["margin_of_error"], json!(0.025));
-        // the filed confidence is a percentage and the shipped conclusion multiplied it by a hundred again
+    fn a_value_sample_grows_with_the_errors_that_are_expected() {
+        // 1.96^2 * 0.05 * 0.95 / 0.05^2 is 72.99, and of a thousand items 68.09
+        assert_eq!(size(1_000, "0.05", "0.05", 95, "monetary"), 69);
+        assert!(
+            size(1_000, "0.2", "0.05", 95, "monetary")
+                > size(1_000, "0.05", "0.05", 95, "monetary")
+        );
+        // a smaller tolerance needs more items
+        assert!(
+            size(1_000, "0.05", "0.01", 95, "monetary")
+                > size(1_000, "0.05", "0.05", 95, "monetary")
+        );
+        // never fewer than thirty, and never more than there are
+        assert_eq!(size(1_000, "0.0001", "0.05", 95, "monetary"), 30);
+        assert_eq!(size(12, "0.0001", "0.05", 95, "monetary"), 12);
+    }
+
+    #[test]
+    fn a_draw_says_what_it_really_found_out() {
+        let drawn = draw_sample(&request(100, "attribute", false)).expect("a sample");
+        assert_eq!(drawn["sample_size"], json!(80));
+        assert_eq!(drawn["sampling_interval"], json!("1.25"));
+        // 1.96 * sqrt(0.25 / 80 * 20 / 99)
+        assert_eq!(drawn["margin_of_error"], json!("0.0492"));
         assert_eq!(
             drawn["statistical_conclusion"],
-            json!("Sample of 50 items provides 9500% confidence")
+            json!("Sample of 80 items provides 95% confidence")
         );
-        // the shipped answer called the date transaction_date while reading date
         assert_eq!(drawn["sample"][0]["transaction_date"], json!("2026-01-15"));
     }
 
     #[test]
     fn a_plain_draw_is_random_but_the_same_seed_draws_the_same_items() {
-        // a small expected error rate is what leaves a value sample smaller than its population
         let mut small = request(200, "monetary", false);
-        small["parameters"]["expected_error_rate"] = json!(0.0001);
-        let draw_once = draw_sample(&small).expect("a sample");
-        let drawn_twice = draw_sample(&small).expect("a sample");
-        assert_eq!(draw_once["sample"], drawn_twice["sample"]);
-        assert_eq!(draw_once["sample_size"], json!(30));
+        small["parameters"]["expected_error_rate"] = json!("0.0001");
+        let once = draw_sample(&small).expect("a sample");
+        let twice = draw_sample(&small).expect("a sample");
+        assert_eq!(once["sample"], twice["sample"]);
+        assert_eq!(once["sample_size"], json!(30));
 
-        let mut with_another = small.clone();
-        with_another["random_seed"] = json!(7);
-        let other = draw_sample(&with_another).expect("a sample");
-        assert_ne!(draw_once["sample"], other["sample"]);
+        small["random_seed"] = json!(7);
+        let other = draw_sample(&small).expect("a sample");
+        assert_ne!(once["sample"], other["sample"]);
     }
 
     #[test]
-    fn a_stratified_draw_takes_whole_bands_and_can_beat_its_nominal_size() {
-        let drawn = draw_sample(&request(300, "monetary", true)).expect("a sample");
-        // a hundred in each band, with a thirty item nominal size: half of thirty is fifteen, which is fewer
-        // than the band holds, so each band is taken whole
-        assert_eq!(drawn["sample_size"], json!(300));
-        assert_eq!(drawn["stratification_levels"]["high"], json!(100));
-        assert_eq!(drawn["stratification_levels"]["medium"], json!(100));
-        assert_eq!(drawn["stratification_levels"]["low"], json!(100));
-        assert_eq!(drawn["sampling_interval"], json!(1.0));
+    fn a_stratified_draw_looks_hardest_at_the_high_risks() {
+        let mut asked = request(300, "monetary", true);
+        asked["parameters"]["expected_error_rate"] = json!("0.0001");
+        let drawn = draw_sample(&asked).expect("a sample");
+        assert_eq!(drawn["sample_size"], json!(30));
+        assert_eq!(
+            drawn["stratification_levels"],
+            json!({"high": 15, "medium": 11, "low": 4})
+        );
+
+        // two high risks cannot fill fifteen places, so the others take them
+        let items = asked["population"].as_array_mut().expect("items");
+        for (index, item) in items.iter_mut().enumerate() {
+            item["risk_score"] = json!(if index < 2 { 90 } else { 10 });
+        }
+        let drawn = draw_sample(&asked).expect("a sample");
+        assert_eq!(
+            drawn["stratification_levels"],
+            json!({"high": 2, "medium": 0, "low": 28})
+        );
+    }
+
+    #[test]
+    fn a_rate_that_is_missing_or_makes_no_sense_is_refused_by_name() {
+        for (key, value) in [
+            ("expected_error_rate", Value::Null),
+            ("expected_error_rate", json!("1.5")),
+            ("tolerable_error_rate", json!("a little")),
+            ("confidence_level", json!(100)),
+        ] {
+            let mut asked = request(10, "monetary", false);
+            asked["parameters"][key] = value;
+            let refused = draw_sample(&asked).expect_err("refused");
+            assert!(refused.starts_with(key), "{refused}");
+        }
     }
 
     #[test]
     fn a_population_with_no_tolerance_is_refused_rather_than_divided_by_zero() {
         let mut request = request(10, "attribute", false);
-        request["parameters"]["tolerable_error_rate"] = json!(0.0);
+        request["parameters"]["tolerable_error_rate"] = json!(0);
         assert!(draw_sample(&request).is_err());
     }
 
     #[test]
-    fn an_empty_population_answers_a_one_item_interval_and_no_sample() {
+    fn an_empty_population_answers_no_sample_and_no_interval() {
         let drawn = draw_sample(&request(0, "monetary", false)).expect("a sample");
         assert_eq!(drawn["sample_size"], json!(0));
-        assert_eq!(drawn["sampling_interval"], json!(1.0));
+        assert_eq!(drawn["sampling_interval"], Value::Null);
+        assert_eq!(drawn["margin_of_error"], Value::Null);
         assert_eq!(drawn["sample"], json!([]));
     }
 

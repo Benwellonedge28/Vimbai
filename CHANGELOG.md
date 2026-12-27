@@ -6,6 +6,15 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- Every amount, rate and percentage in the engine is now worked out in exact decimals, and percentages leave as text with two places. A check in the
+  pipeline fails when a binary fraction comes back. Times in seconds are the only exception.
+- Sharing a cost pool over departments kept nothing: a run deleted its own results. Runs are now kept, headcount and expenses are used when they are
+  the basis, and nothing is shared while a figure is missing. A budget variance is budget less spending, and it was budget less revenue.
+- An audit sample by value got smaller when more errors were expected; it now gets larger. Its report said 9500% confidence for 95%.
+- An audit plan gave every company a materiality of 500,000. It now uses the company's figure and the auditor's percentages, or says what is missing.
+- The ledger reports made up days to collect, days overdue, provision rates and interest. They use what is sent, or say what is missing.
+- A company with no checks, obligations or requirements recorded no longer scores 100% or 0%; it has no score.
+
 - A report left out entries of its first day when the app asked for it, because the app sends a day with a time and the engine compared the two as
   text. An entry saved with a time on the last day was left out too. Every report and list of a period now compares whole days. This changes the
   profit statement, the balance sheet, the general ledger, the cash books, the tax reports, expenses, petty cash and bank matching.

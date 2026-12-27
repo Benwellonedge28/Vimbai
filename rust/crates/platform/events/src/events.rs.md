@@ -1,6 +1,6 @@
 # events.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -11,6 +11,7 @@ Events and those who listen for them.
 | Every subscription and event is counted | `every_subscription_and_event_is_counted_past_the_old_limits` |
 | An event is sent to every subscription, not to the newest 500 | Not tested past 500; it reads with the same function |
 | The lists of events and subscriptions are read page by page | Tested for alert rules, in the API tests |
+| A budget variance and a fraud score are compared exactly, and one that cannot be read is refused | the tests of this file on the two alerts |
 
 **Contract:** TRUST7-125 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 

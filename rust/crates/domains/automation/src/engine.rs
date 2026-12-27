@@ -6,6 +6,7 @@
 
 use indexmap::IndexMap;
 use serde_json::{json, Value};
+use vimbai_common::figures::percent_of_count;
 
 use crate::defaults::default_tasks;
 use crate::execution::TaskExecution;
@@ -60,7 +61,8 @@ pub struct Metrics {
     pub total_executions: usize,
     pub completed_executions: usize,
     pub failed_executions: usize,
-    pub success_rate: f64,
+    /// The part of all runs that finished, as hundredths; null before the first run.
+    pub success_rate: Value,
 }
 
 impl Metrics {
@@ -332,11 +334,7 @@ impl Engine {
             total_executions,
             completed_executions: completed,
             failed_executions: failed,
-            success_rate: if total_executions == 0 {
-                0.0
-            } else {
-                completed as f64 / total_executions as f64
-            },
+            success_rate: percent_of_count(completed, total_executions),
         }
     }
 

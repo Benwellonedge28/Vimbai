@@ -1,5 +1,24 @@
 # analytics.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+This file reads figures the caller sends and answers reports. It posts nothing and proves nothing; the design keeps it apart from the checks on an entry, and roadmap phase P17 moves each report to the crate that owns it. No crate calls it today.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A bill is in one age band, with its tax, and the bands add up to what is owed. It used to be counted in several | `each_bill_is_in_one_band_with_its_tax_and_the_bands_add_up` |
+| Bills are paid oldest first, with their tax, while the cash lasts | `bills_are_paid_oldest_first_with_their_tax_while_the_cash_lasts` |
+| A bill without a readable date is named; an amount that cannot be read is refused | `a_bill_without_a_date_is_named_and_one_without_an_amount_is_refused` |
+| Days to collect come from the credit sales and the days that are sent, days overdue from the due date, and provisions from rates the caller sends. They used to be 45 days, 30 days and fixed rates for everybody | `the_days_to_collect_and_the_provision_come_from_what_was_sent` and `days_and_provisions_nobody_gave_the_figures_for_are_not_made_up` |
+| A trial balance agrees to the last digit. It used to pass within a cent | `a_trial_balance_agrees_to_the_last_digit_or_not_at_all` |
+| Debits and credits of a batch are counted by the accounts an entry names. They used to be the same sum | `a_batch_of_entries_is_counted_by_its_two_sides` |
+| Gross margin takes off the cost of sales, interest cover uses the interest that was paid, and the cash ratio uses cash | `the_ratios_are_the_textbook_ones` |
+| A ratio without its figures is null, its figures are named, and nothing is then called healthy | `a_ratio_without_its_figures_is_null_and_nothing_is_called_healthy` |
+
+`py_round` and `with_id` are gone from here: rounding is `Money::round`, and `with_id` is in `rust/crates/common/src/lib.rs`.
+
 **Contract:** TRUST6-107 · **Owner lane:** Ledger Core · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/kernel/ledger-core/src/analytics.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

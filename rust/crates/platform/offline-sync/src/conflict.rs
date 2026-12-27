@@ -28,7 +28,7 @@
 
 use serde_json::{json, Value};
 
-use vimbai_store::read::{number, text};
+use vimbai_store::read::{count, text};
 use vimbai_store::shared::SharedRecords;
 use vimbai_store::{Graph, RecordKind, StoreError};
 
@@ -69,7 +69,7 @@ impl Claim {
                 "a declared record needs a key".to_string(),
             ));
         }
-        let version = number(declared, "version") as i64;
+        let version = count(declared, "version");
         if version < 0 {
             return Err(StoreError::Invalid(format!(
                 "a declared version cannot be negative: {version}"
@@ -93,7 +93,7 @@ pub fn held(
 
 /// The version number on a held record. A record with no number is version zero.
 fn version_of(record: &Value) -> i64 {
-    number(record, "version") as i64
+    count(record, "version")
 }
 
 /// One claim decided: the version it leaves the record at, and whether it won by last-write-wins.

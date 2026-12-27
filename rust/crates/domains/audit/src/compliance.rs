@@ -29,7 +29,11 @@
 
 use serde_json::{json, Map, Value};
 
+use vimbai_common::figures::{
+    from_zero_to, hundredths, percent_of_count, ratio, text_or_null, Lines,
+};
 use vimbai_common::hash::sha256_hex;
+use vimbai_common::Money;
 use vimbai_store::read::{field, refused, text, whole};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
@@ -399,11 +403,6 @@ pub fn verify_event(
 // The assessments: pure, answered from the caller's own figures.
 // ---------------------------------------------------------------------------
 
-fn round(value: f64, places: i32) -> f64 {
-    let factor = 10f64.powi(places);
-    (value * factor).round() / factor
-}
-
 fn rows<'a>(payload: &'a Value, key: &str) -> Vec<&'a Value> {
     match payload.get(key) {
         Some(Value::Array(held)) => held.iter().collect(),
@@ -419,7 +418,10 @@ fn stated_text(row: &Value, key: &str) -> String {
 }
 
 /// `POST /planning/plan`: the plan an audit starts from.
-pub fn plan_audit(payload: &Value) -> Value {
+///
+/// Materiality is worked out from a figure of the company's own accounts, `materiality_benchmark`, and three percentages the
+/// auditor chose. No percentage is right for every audit, so none is assumed: what was not given is null and is named.
+pub fn plan_audit(payload: &Value) -> Result<Value, String> {
     let fiscal_year = payload
         .get("fiscal_year")
         .map(|held| match held {
@@ -427,9 +429,24 @@ pub fn plan_audit(payload: &Value) -> Value {
             other => other.to_string(),
         })
         .unwrap_or_default();
-    // the shipped plan worked from a fixed base rather than from the company's own figures
-    let planning_materiality = 1_000_000.0 * 0.5;
-    let performance_materiality = planning_materiality * 0.75;
+    let mut chosen = Lines {
+        lines: payload.as_object().ok_or("the plan must be an object")?,
+        missing: Vec::new(),
+    };
+    let benchmark = chosen.need("materiality_benchmark")?;
+    let mut share_of = |whole: &Option<Money>, name: &str| -> Result<Option<Money>, String> {
+        let percentage = chosen.need(name)?;
+        if let Some(percentage) = &percentage {
+            from_zero_to(percentage, 100, name)?;
+        }
+        Ok(whole
+            .as_ref()
+            .zip(percentage)
+            .map(|(whole, part)| whole.times(&part).over(&Money::from_i64(100))))
+    };
+    let planning = share_of(&benchmark, "overall_materiality_percentage")?;
+    let performance = share_of(&planning, "performance_materiality_percentage")?;
+    let trivial = share_of(&planning, "clearly_trivial_percentage")?;
 
     let mut high = 0;
     let mut medium = 0;
@@ -449,13 +466,13 @@ pub fn plan_audit(payload: &Value) -> Value {
         "low"
     };
 
-    json!({
+    Ok(json!({
         "audit_id": stated_text(payload, "audit_id"),
         "overall_risk": overall_risk,
         "materiality": {
-            "planning_materiality": round(planning_materiality, 2),
-            "performance_materiality": round(performance_materiality, 2),
-            "thresholds_unadjusted": round(performance_materiality * 0.05, 2),
+            "planning_materiality": text_or_null(planning.as_ref(), 2),
+            "performance_materiality": text_or_null(performance.as_ref(), 2),
+            "thresholds_unadjusted": text_or_null(trivial.as_ref(), 2),
         },
         "audit_scope": {
             "entities": ["Entity_1", "Entity_2", "Entity_3"],
@@ -467,13 +484,13 @@ pub fn plan_audit(payload: &Value) -> Value {
             "revenue_recognition": {
                 "inherent_risk": "high",
                 "control_risk": "medium",
-                "detection_risk": 0.10,
+                "detection_risk": "0.10",
                 "risk_level": "high",
             },
             "inventory": {
                 "inherent_risk": "medium",
                 "control_risk": "low",
-                "detection_risk": 0.05,
+                "detection_risk": "0.05",
                 "risk_level": "medium",
             },
         },
@@ -499,7 +516,8 @@ pub fn plan_audit(payload: &Value) -> Value {
             "Going concern assessment",
             "Related party transactions",
         ],
-    })
+        "missing_figures": chosen.missing,
+    }))
 }
 
 /// `POST /reports/generate`: a formal audit report.
@@ -577,11 +595,10 @@ pub fn analyse_trails(payload: &Value) -> Value {
         .filter(|(_, count)| *count > 100)
         .map(|(actor, _)| json!({"user_id": actor, "reason": "High activity volume"}))
         .collect();
-    let average = if counted.is_empty() {
-        0.0
-    } else {
-        round(entries.len() as f64 / counted.len() as f64, 2)
-    };
+    let average = ratio(
+        &Money::from_u64(entries.len() as u64),
+        &Money::from_u64(counted.len() as u64),
+    );
     json!({
         "company_id": stated_text(payload, "company_id"),
         "audit_summary": {
@@ -589,7 +606,7 @@ pub fn analyse_trails(payload: &Value) -> Value {
             "unique_users": counted.len(),
             "start_date": payload.get("start_date").cloned().unwrap_or(Value::Null),
             "end_date": payload.get("end_date").cloned().unwrap_or(Value::Null),
-            "avg_actions_per_user": average,
+            "avg_actions_per_user": text_or_null(average.as_ref(), 2),
         },
         "activity_by_user": activity,
         "suspicious_activities": suspicious,
@@ -606,11 +623,7 @@ pub fn monitor_compliance(payload: &Value) -> Value {
             .count()
     };
     let compliant = counted("Compliant");
-    let rate = if checks.is_empty() {
-        0.0
-    } else {
-        round(compliant as f64 / checks.len() as f64 * 100.0, 2)
-    };
+    let rate = percent_of_count(compliant, checks.len());
     let results: Vec<Value> = checks
         .iter()
         .map(|check| {
@@ -681,11 +694,14 @@ pub fn assess_gdpr(payload: &Value) -> Value {
         violations.push("Missing retention policies".to_string());
     }
     // the floor is a half: two violations still score a half rather than nothing
-    let score = round((1.0 - violations.len() as f64 * 0.15).max(0.5), 4);
+    let score = 100_usize
+        .saturating_sub(violations.len().saturating_mul(15))
+        .max(50);
     json!({
         "company_id": stated_text(payload, "company_id"),
-        "compliance_score": score,
-        "data_subjects_count": consents * 2,
+        "compliance_score": hundredths(score as i64).to_fixed(2),
+        // how many people the records are about, when the caller says; it was twice the number of consents, which nobody counted
+        "data_subjects_count": payload.get("data_subjects_count").cloned().unwrap_or(Value::Null),
         "processing_activities": rows(payload, "data_processing_activities").len(),
         "violations": violations,
         "remediation_required": [
@@ -1097,22 +1113,30 @@ mod tests {
     }
 
     #[test]
-    fn the_plan_works_from_the_shipped_base_and_the_prior_years_findings() {
-        let quiet =
-            plan_audit(&json!({"audit_id": "A-1", "fiscal_year": 2026, "prior_year_findings": []}));
+    fn the_plan_works_from_the_figures_the_auditor_chose_and_the_prior_years_findings() {
+        let quiet = plan_audit(&json!({
+            "audit_id": "A-1", "fiscal_year": 2026, "prior_year_findings": [],
+            "materiality_benchmark": "1000000", "overall_materiality_percentage": "5",
+            "performance_materiality_percentage": "75", "clearly_trivial_percentage": "5"
+        }))
+        .expect("a plan");
         assert_eq!(quiet["overall_risk"], json!("low"));
         assert_eq!(
-            quiet["materiality"]["planning_materiality"],
-            json!(500000.0)
+            quiet["materiality"],
+            json!({"planning_materiality": "50000.00", "performance_materiality": "37500.00",
+                   "thresholds_unadjusted": "2500.00"})
         );
-        assert_eq!(
-            quiet["materiality"]["performance_materiality"],
-            json!(375000.0)
-        );
-        assert_eq!(
-            quiet["materiality"]["thresholds_unadjusted"],
-            json!(18750.0)
-        );
+        assert_eq!(quiet["missing_figures"], json!([]));
+
+        // nothing is assumed about a company nobody described
+        let unsaid = plan_audit(&json!({"audit_id": "A-1", "fiscal_year": 2026})).expect("a plan");
+        assert_eq!(unsaid["materiality"]["planning_materiality"], Value::Null);
+        assert_eq!(unsaid["missing_figures"].as_array().map(Vec::len), Some(4));
+        assert!(plan_audit(&json!({"materiality_benchmark": "a lot"})).is_err());
+        assert!(plan_audit(
+            &json!({"materiality_benchmark": "1", "overall_materiality_percentage": "101"})
+        )
+        .is_err());
         assert_eq!(quiet["timeline"]["fieldwork_end"], json!("2026-05-31"));
 
         // four high findings is what lifts the plan to high; three would not
@@ -1123,13 +1147,15 @@ mod tests {
                 {"risk_level": "high"}, {"risk_level": "high"},
                 {"risk_level": "high"}, {"risk_level": "high"}
             ]
-        }));
+        }))
+        .expect("a plan");
         assert_eq!(loud["overall_risk"], json!("high"));
         let middling = plan_audit(&json!({
             "audit_id": "A-1",
             "fiscal_year": 2026,
             "prior_year_findings": [{"risk_level": "medium"}, {"risk_level": "medium"}, {"risk_level": "medium"}]
-        }));
+        }))
+        .expect("a plan");
         assert_eq!(middling["overall_risk"], json!("medium"));
     }
 
@@ -1186,7 +1212,7 @@ mod tests {
         assert_eq!(analysed["audit_summary"]["unique_users"], json!(2));
         assert_eq!(
             analysed["audit_summary"]["avg_actions_per_user"],
-            json!(61.0)
+            json!("61.00")
         );
         // only the actor over a hundred actions is called out
         assert_eq!(
@@ -1217,13 +1243,13 @@ mod tests {
         assert_eq!(monitored["compliance_summary"]["pending"], json!(1));
         assert_eq!(
             monitored["compliance_summary"]["compliance_rate"],
-            json!(33.33)
+            json!("33.33")
         );
         assert_eq!(monitored["critical_issues"], json!(["No consent log"]));
 
-        // a company with no checks scores nothing rather than dividing by none
+        // a company with no checks has no rate
         let empty = monitor_compliance(&json!({"company_id": "co-1", "checks": []}));
-        assert_eq!(empty["compliance_summary"]["compliance_rate"], json!(0.0));
+        assert_eq!(empty["compliance_summary"]["compliance_rate"], Value::Null);
     }
 
     #[test]
@@ -1249,15 +1275,15 @@ mod tests {
         }));
         assert_eq!(poor["violations"].as_array().map(|h| h.len()), Some(2));
         // two violations cost fifteen points each, and the half-point floor is only reached at four
-        assert_eq!(poor["compliance_score"], json!(0.7));
+        assert_eq!(poor["compliance_score"], json!("0.70"));
         let worse = assess_gdpr(&json!({
             "company_id": "co-1",
             "consent_records": 10,
             "retention_policies": [],
             "extra_violations": 2
         }));
-        assert_eq!(worse["compliance_score"], json!(0.7));
-        assert_eq!(poor["data_subjects_count"], json!(20));
+        assert_eq!(worse["compliance_score"], json!("0.70"));
+        assert_eq!(poor["data_subjects_count"], Value::Null);
         assert_eq!(poor["processing_activities"], json!(1));
 
         let good = assess_gdpr(&json!({
@@ -1266,7 +1292,7 @@ mod tests {
             "retention_policies": [{"name": "a"}, {"name": "b"}, {"name": "c"}],
             "data_processing_activities": []
         }));
-        assert_eq!(good["compliance_score"], json!(1.0));
+        assert_eq!(good["compliance_score"], json!("1.00"));
         assert_eq!(good["violations"], json!([]));
     }
 

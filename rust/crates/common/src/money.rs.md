@@ -1,6 +1,6 @@
 # Exact Money and bounded ingress
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where the two differ, this section is right.
 
@@ -14,6 +14,7 @@ This section describes the current code. Everything below it is the earlier desi
 | A square root is worked out in decimals, to 34 places; a negative number has none | `a_square_root_is_worked_out_in_decimals` |
 | So does one read by `amount_of`, which four calculators use. Until 2026-12-26 it went through a float | `a_long_whole_number_in_a_body_keeps_its_last_digit` |
 | A sum that multiplies again and again can keep to so many digits, so that it ends; a shorter amount stays as it is | `only_an_amount_with_more_digits_is_shortened` |
+| An amount is never made from a binary fraction or turned into one. `from_f64_shortest` and `to_f64_lossy` were taken out on 2026-12-27 | `the_repository_works_out_every_figure_exactly` in `rust/xtask/src/exact_amounts.rs` |
 
 A JSON number with a fraction keeps only about sixteen digits, because the JSON reader holds it as a float. A longer amount has to be sent as text.
 

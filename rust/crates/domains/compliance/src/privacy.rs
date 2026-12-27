@@ -25,7 +25,7 @@
 use serde_json::{json, Value};
 
 use vimbai_common::ids::service_id;
-use vimbai_store::read::{flag, number, text};
+use vimbai_store::read::{count, flag, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
 /// A data subject request.
@@ -202,7 +202,7 @@ pub fn privacy_dashboard(
 /// the same two fields the register stores rather than a second tally that could drift.
 pub fn overdue_requests(rows: &[Value]) -> u64 {
     rows.iter()
-        .filter(|row| text(row, "status") == "pending" && number(row, "days_open") > 30.0)
+        .filter(|row| text(row, "status") == "pending" && count(row, "days_open") > 30)
         .count() as u64
 }
 

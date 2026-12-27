@@ -10,17 +10,14 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
+use common::Money;
 use serde_json::{json, Value};
 use store::fake::MemoryGraph;
 use tower::ServiceExt;
 
-/// An amount as a number, so "500" and "500.000000" are the same figure.
-fn figure(value: &Value) -> f64 {
-    value
-        .as_str()
-        .and_then(|text| text.parse::<f64>().ok())
-        .or_else(|| value.as_f64())
-        .unwrap_or_default()
+/// An amount, so that "500" and "500.000000" are the same figure.
+fn figure(value: &Value) -> Money {
+    Money::from_json(value).expect("an amount")
 }
 
 async fn call(
@@ -86,7 +83,11 @@ async fn a_rent_increase_updates_the_same_recurring_item() {
     )
     .await;
     assert!(status.is_success(), "{status}: {updated}");
-    assert_eq!(figure(&updated["amount"]), 500.0, "{updated}");
+    assert_eq!(
+        figure(&updated["amount"]),
+        Money::from_i64(500),
+        "{updated}"
+    );
     assert_eq!(updated["description"], "Rent", "{updated}");
     assert_eq!(updated["frequency"], "monthly", "{updated}");
 
@@ -103,7 +104,7 @@ async fn a_rent_increase_updates_the_same_recurring_item() {
         .or_else(|| listed.as_array())
         .expect("a list of recurring items");
     assert_eq!(rows.len(), 1, "{listed}");
-    assert_eq!(figure(&rows[0]["amount"]), 500.0, "{listed}");
+    assert_eq!(figure(&rows[0]["amount"]), Money::from_i64(500), "{listed}");
 }
 
 #[tokio::test]
@@ -123,7 +124,7 @@ async fn a_recurring_update_moves_the_next_due_date_and_the_frequency() {
     assert_eq!(updated["next_due"], "2027-01-01", "{updated}");
     assert_eq!(
         figure(&updated["amount"]),
-        450.0,
+        Money::from_i64(450),
         "the amount was not touched: {updated}"
     );
 }

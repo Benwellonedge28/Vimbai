@@ -1,5 +1,11 @@
 # operator.rs
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A number in a rule is compared exactly, so a limit of 1000000000000000.01 is that limit. Text that is a number still counts as one; `nan` and `inf` do not. The tests in `rust/crates/platform/access-control/abac/src/tests.rs` hold the comparisons.
+
 **Contract:** TRUST5-078 · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust subject](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/access-control/abac/src/operator.rs) · [Governing master](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/access-control/ACCESS-CONTROL-DESIGN.md).

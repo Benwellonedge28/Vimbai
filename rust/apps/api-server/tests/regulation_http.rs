@@ -156,7 +156,7 @@ async fn the_board_adds_up_the_regulations() {
     assert_eq!(status, StatusCode::OK, "{board}");
     assert_eq!(board["total_regulations"], json!(2));
     assert_eq!(board["compliant"], json!(1));
-    assert_eq!(board["compliance_rate"], json!(50.0));
+    assert_eq!(board["compliance_rate"], json!("50.00"));
     assert_eq!(board["by_framework"]["AML"]["compliant"], json!(1));
     // the settled AML no longer counts as critical; the pending critical PCI does
     assert_eq!(
@@ -167,10 +167,10 @@ async fn the_board_adds_up_the_regulations() {
 }
 
 #[tokio::test]
-async fn a_company_with_nothing_recorded_reads_a_hundred() {
+async fn a_company_with_nothing_recorded_has_no_rate() {
     let book = Book::new();
     let (status, board) = book.get("/regulation-dashboard?company_id=co-9").await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(board["total_regulations"], json!(0));
-    assert_eq!(board["compliance_rate"], json!(100.0));
+    assert_eq!(board["compliance_rate"], Value::Null);
 }

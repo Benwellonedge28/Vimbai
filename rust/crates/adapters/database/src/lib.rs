@@ -3146,10 +3146,8 @@ pub fn shareholder_record(payload: &Value) -> Value {
             .unwrap_or("individual"),
         "share_class": payload.get("share_class").and_then(Value::as_str).unwrap_or("ordinary"),
         "shares_held": payload.get("shares_held").and_then(Value::as_i64).unwrap_or_default(),
-        "percentage_holding": payload
-            .get("percentage_holding")
-            .and_then(Value::as_f64)
-            .unwrap_or_default(),
+        // worked out from the shares once the holder is on the register
+        "percentage_holding": Value::Null,
         "registration_date": payload
             .get("registration_date")
             .and_then(Value::as_str)

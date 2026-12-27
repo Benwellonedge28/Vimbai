@@ -527,7 +527,5 @@ mod float_history {
         assert_eq!(vimbai_common::Money::to_fixed(&total, 2), "0.30");
         assert_eq!(vimbai_common::Money::to_fixed(&carried, 2), "999.70");
         assert_eq!(vimbai_common::Money::to_fixed(&closing, 2), "999.70");
-        let float_total: f64 = 0.1 + 0.2;
-        assert_ne!(format!("{float_total:.17}"), "0.30000000000000000");
     }
 }

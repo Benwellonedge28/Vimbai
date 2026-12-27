@@ -73,6 +73,12 @@ pub fn ratio(part: &Money, whole: &Money) -> Option<Money> {
     (!whole.is_zero()).then(|| part.over(whole))
 }
 
+/// How many of a number of things, as hundredths of them with two places; null when there are none.
+pub fn percent_of_count(part: usize, whole: usize) -> Value {
+    let count = |of: usize| Money::from_u64(of as u64);
+    text_or_null(percent(&count(part), &count(whole)).as_ref(), 2)
+}
+
 /// So many hundredths.
 pub fn hundredths(of: i64) -> Money {
     Money::from_i64(of).over(&Money::from_i64(100))

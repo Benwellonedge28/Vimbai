@@ -44,7 +44,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 use vimbai_common::Money;
-use vimbai_ledger_core::double_entry::{validate_exact_lines, ValidationError};
+use vimbai_ledger_core::double_entry::{validate_money_lines, ValidationError};
 use vimbai_ledger_core::hash_chain::{
     chain_state_from_digests, compute_entry_hash, journal_link_order, EntryDigest, GENESIS_HASH,
 };
@@ -528,7 +528,7 @@ fn validated_lines(payload: &Value) -> Result<Vec<Value>, StoreError> {
             ))
         })
         .collect::<Result<_, StoreError>>()?;
-    let checked = validate_exact_lines(&amounts);
+    let checked = validate_money_lines(&amounts);
 
     if let Some(error) = checked.errors.into_iter().next() {
         let message = match error {
@@ -613,14 +613,21 @@ fn entry_payload(entry_id: &str, entry: &Value) -> Value {
 
 /// The same payload as the service stamped it before this port: amounts as floating-point numbers.
 fn legacy_payload(entry_id: &str, entry: &Value) -> Value {
-    let floats = |text: &str| text.parse::<f64>().unwrap_or(0.0);
+    // written the way that service wrote them, as JSON numbers with a point, because the stamp was taken over those characters.
+    // Only the old stamps are checked with these; no amount is worked out from them
+    let numbers = |text: &str| {
+        Money::parse(text)
+            .ok()
+            .and_then(|amount| amount.to_every_place().parse::<serde_json::Number>().ok())
+            .map_or_else(|| json!(0.0), Value::Number)
+    };
     let lines: Vec<Value> = entry_lines(entry)
         .iter()
         .map(|line| {
             json!({
                 "account": field(line, "account_number"),
-                "debit": floats(field(line, "debit")),
-                "credit": floats(field(line, "credit")),
+                "debit": numbers(field(line, "debit")),
+                "credit": numbers(field(line, "credit")),
                 "description": field(line, "description"),
             })
         })

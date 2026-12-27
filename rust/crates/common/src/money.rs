@@ -1,9 +1,8 @@
 //! Exact, unbounded monetary amounts.
 //!
-//! Every other module in the workspace works in `f64`, which is fine for
-//! parity with the Python services that produced them but caps out around
-//! 15 significant digits: past that, cents vanish, and sums of ordinary
-//! large balances drift. `Money` is the type to use wherever an amount can
+//! A binary fraction caps out around 15 significant digits: past that, cents
+//! vanish, and sums of ordinary large balances drift. `Money` is the type to
+//! use for every amount, rate and percentage, wherever an amount can
 //! be arbitrarily large: it is a decimal with unbounded precision and
 //! scale, so a billion-trillion-unit balance, a hyperinflated currency or a
 //! ledger of millions of entries all stay exact.
@@ -122,17 +121,6 @@ impl Money {
         Money(BigDecimal::from(value))
     }
 
-    /// Convert a float through its shortest round-trip decimal form. The
-    /// float is *not* the source of truth for money, but this keeps a
-    /// `0.1` coming in from an API as exactly `0.1` rather than
-    /// `0.1000000000000000055511151231257827`.
-    pub fn from_f64_shortest(value: f64) -> Result<Self, MoneyError> {
-        if !value.is_finite() {
-            return Err(MoneyError(format!("amount must be finite, got {value}")));
-        }
-        Money::parse(&format!("{value}"))
-    }
-
     /// The number written in a JSON body, digit for digit as far as JSON
     /// kept it. Whole numbers longer than fifteen digits stay as they are; a
     /// float in between would change their last digits.
@@ -173,12 +161,6 @@ impl Money {
         &self.0
     }
 
-    /// Escape hatch for reporting code that still expects a float. This is
-    /// lossy above ~15 significant digits by definition of the type.
-    pub fn to_f64_lossy(&self) -> f64 {
-        self.0.to_f64().unwrap_or(f64::NAN)
-    }
-
     /// Render with a fixed number of decimals, rounding half to even. Unlike
     /// the decimal's own `Display`, trailing zeros are kept, so a report
     /// column never mixes "0" with "0.00".
@@ -199,8 +181,7 @@ impl Money {
         )
     }
 
-    /// Round to `scale` decimals using banker's rounding, matching the
-    /// `py_round` helper used everywhere else in the workspace.
+    /// Round to `scale` decimals using banker's rounding: a half goes to the even neighbour.
     pub fn round(&self, scale: i64) -> Self {
         if scale <= 0 {
             return Money(self.0.with_scale_round(0, RoundingMode::HalfEven));
@@ -631,8 +612,6 @@ mod tests {
         let huge = m("123456789012345678901234567890123456789012345678901234567890");
         let plus_one = m("123456789012345678901234567890123456789012345678901234567891");
         assert_eq!(plus_one.minus(&huge), Money::from_i64(1));
-        // the same two amounts are identical once forced through a float
-        assert_eq!(huge.to_f64_lossy(), plus_one.to_f64_lossy());
     }
 
     #[test]
@@ -640,7 +619,6 @@ mod tests {
         let note = m("1e400");
         let other = m("3e399");
         assert_eq!(note.minus(&other), m("7e399"));
-        assert!(note.to_f64_lossy().is_infinite());
         // and a 400-digit integer parses without complaint
         let long = "9".repeat(400);
         assert_eq!(m(&long).to_string(), long);
@@ -700,9 +678,6 @@ mod tests {
         let tenth = m("0.1");
         let total = Money::sum(std::iter::repeat_n(&tenth, 1_000_000));
         assert_eq!(total.to_fixed(1), "100000.0");
-        // the float route drifts
-        let float_total: f64 = std::iter::repeat_n(0.1_f64, 1_000_000).sum();
-        assert!((float_total - 100_000.0).abs() > 1e-6);
     }
 
     #[test]
@@ -884,23 +859,10 @@ mod tests {
 
     #[test]
     fn rejects_non_finite_and_garbage() {
-        assert!(Money::from_f64_shortest(f64::NAN).is_err());
-        assert!(Money::from_f64_shortest(f64::INFINITY).is_err());
+        assert!(Money::parse("NaN").is_err());
+        assert!(Money::parse("inf").is_err());
         assert!(Money::parse("twelve").is_err());
         assert!(Money::parse("").is_err());
-    }
-
-    #[test]
-    fn float_bridge_uses_the_shortest_form() {
-        assert_eq!(Money::from_f64_shortest(0.1).unwrap().to_fixed(2), "0.10");
-        assert_eq!(
-            Money::from_f64_shortest(-12.345).unwrap().to_fixed(3),
-            "-12.345"
-        );
-        assert_eq!(
-            Money::from_f64_shortest(1e-9).unwrap().to_fixed(9),
-            "0.000000001"
-        );
     }
 
     #[test]

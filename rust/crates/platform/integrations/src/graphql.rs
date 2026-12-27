@@ -272,16 +272,17 @@ impl<'a> Cursor<'a> {
                 let written = String::from_utf8_lossy(&self.text[start..self.at]).into_owned();
                 Ok(match written.parse::<i64>() {
                     Ok(whole) => json!(whole),
-                    Err(_) => match written.parse::<f64>() {
-                        // a float that would change the figure is passed on as the text it was written as
-                        Ok(fraction)
-                            if Money::from_f64_shortest(fraction) == Money::parse(&written) =>
-                        {
-                            json!(fraction)
+                    Err(_) => {
+                        let exact = Money::parse(&written)
+                            .map_err(|_| format!("{written} is not a number"))?;
+                        // one that JSON would change is passed on as the text it was written as
+                        match serde_json::from_str::<serde_json::Number>(&written) {
+                            Ok(number) if Money::from_number(&number).as_ref() == Ok(&exact) => {
+                                Value::Number(number)
+                            }
+                            _ => json!(written),
                         }
-                        Ok(_) => json!(written),
-                        Err(_) => return Err(format!("{written} is not a number")),
-                    },
+                    }
                 })
             }
             _ => {
@@ -290,14 +291,8 @@ impl<'a> Cursor<'a> {
                     "true" => json!(true),
                     "false" => json!(false),
                     "null" => Value::Null,
-                    other => match other.parse::<i64>() {
-                        Ok(whole) => json!(whole),
-                        Err(_) => match other.parse::<f64>() {
-                            Ok(fraction) => json!(fraction),
-                            // an enum name, which is carried as the text it was written as
-                            Err(_) => json!(other),
-                        },
-                    },
+                    // an enum name, which is carried as the text it was written as
+                    other => json!(other),
                 })
             }
         }
@@ -432,9 +427,9 @@ fn as_graphql(value: &Value) -> String {
 // Answering a field
 // ---------------------------------------------------------------------------
 
-/// A rate as this door answers it: a number, or null when there is none.
+/// A rate as this door answers it: text with every digit it has, or null when there is none.
 fn shown_rate(rate: Option<Money>) -> Value {
-    rate.map_or(Value::Null, |rate| json!(rate.to_f64_lossy()))
+    rate.map_or(Value::Null, |rate| json!(rate.to_every_place()))
 }
 
 fn answer(kind: &str, field: &Field, rates: Rates<'_>) -> Result<(Value, &'static str), String> {
@@ -526,7 +521,7 @@ fn query(asked: &str, field: &Field, rates: Rates<'_>) -> Result<(Value, &'stati
         "exchange_rate" => {
             let from = field.named("from_currency").to_uppercase();
             let to = field.named("to_currency").to_uppercase();
-            (shown_rate(rates(&from, &to)?), "Float")
+            (shown_rate(rates(&from, &to)?), "String")
         }
         "health" => (
             json!({"status": "healthy", "service": "graphql-api"}),
@@ -652,7 +647,7 @@ fn convert_currency(field: &Field, rates: Rates<'_>) -> Result<Value, String> {
         "to_currency": to,
         "original_amount": amount.to_fixed(2),
         "converted_amount": amount.times(&rate).to_fixed(2),
-        "rate_used": rate.to_f64_lossy(),
+        "rate_used": rate.to_every_place(),
     }))
 }
 
@@ -760,7 +755,7 @@ mod tests {
     #[test]
     fn a_rate_is_answered_where_one_is_known_and_nowhere_else() {
         let known = ask("{ exchange_rate(from_currency: \"usd\", to_currency: \"eur\") }");
-        assert_eq!(known["data"]["exchange_rate"], json!(0.95));
+        assert_eq!(known["data"]["exchange_rate"], json!("0.95"));
         // a pair without a rate has none, which is not the same as a rate of one
         let unknown = ask("{ exchange_rate(from_currency: \"USD\", to_currency: \"ZAR\") }");
         assert_eq!(unknown["data"]["exchange_rate"], Value::Null);
@@ -768,8 +763,8 @@ mod tests {
         assert_eq!(
             listed["data"]["currencies"],
             json!([
-                {"code": "USD", "exchange_rate_to_usd": 1.0},
-                {"code": "EUR", "exchange_rate_to_usd": 0.95},
+                {"code": "USD", "exchange_rate_to_usd": "1.00"},
+                {"code": "EUR", "exchange_rate_to_usd": "0.95"},
                 {"code": "GBP", "exchange_rate_to_usd": null}
             ])
         );
@@ -795,7 +790,7 @@ mod tests {
         );
         let converted = &known["data"]["convert_currency"];
         assert_eq!(converted["converted_amount"], json!("95.00"));
-        assert_eq!(converted["rate_used"], json!(0.95));
+        assert_eq!(converted["rate_used"], json!("0.95"));
 
         let unknown = ask(
             r#"mutation { convert_currency(input: {from_currency: "USD", to_currency: "ZAR", amount: 100})

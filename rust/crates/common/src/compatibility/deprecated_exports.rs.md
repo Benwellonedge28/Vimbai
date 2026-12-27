@@ -1,6 +1,6 @@
 # compatibility/deprecated_exports.rs
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -9,6 +9,7 @@ A list of the older names and what takes their place. The older ones stay until 
 | Rule | Where it is tested |
 | --- | --- |
 | Both the old and the new names exist | `both_the_old_and_the_new_names_exist` |
+| `REMOVED` lists the names that worked in binary fractions and are gone since 2026-12-27, each with a name that exists | `both_the_old_and_the_new_names_exist` |
 
 <!-- Common deprecated exports contract; planned design only, no implementation claimed. -->
 

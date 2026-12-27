@@ -29,11 +29,23 @@ pub const MOVED: &[Moved] = &[
     moved("ids::service_id", "primitives::identifiers::random_key"),
     moved("ledger::replayed_balances", "accumulation::KeyedTotals"),
     moved("money::amount_of", "encoding::structured::number_field"),
-    moved("normal::norm_cdf", "numeric::approximation::normal_below"),
-    moved("normal::norm_pdf", "numeric::approximation::normal_height"),
     moved("normal::payload_text", "encoding::structured::text_field"),
+];
+
+/// Names that worked in binary fractions, which cannot hold a tenth. Nobody used them any more and they are gone; this is where
+/// each kind of work is done now, in exact decimals.
+pub const REMOVED: &[Moved] = &[
+    moved("py_round", "numeric::rounding::quantize"),
+    moved("py_round2", "numeric::rounding::quantize"),
+    moved("py_float_repr", "Money::to_every_place"),
     moved("numbers::round_dp", "numeric::rounding::quantize"),
     moved("numbers::money", "monetary::conversion::quantize_amount"),
+    moved("numbers::python_float", "Money::to_every_place"),
+    moved("normal::erf", "numeric::approximation::normal_below"),
+    moved("normal::norm_cdf", "numeric::approximation::normal_below"),
+    moved("normal::norm_pdf", "numeric::approximation::normal_height"),
+    moved("money::Money::from_f64_shortest", "Money::from_number"),
+    moved("money::Money::to_f64_lossy", "Money::to_every_place"),
 ];
 
 #[cfg(test)]
@@ -56,18 +68,23 @@ mod tests {
             ledger::replayed_balances,
             monetary::conversion::quantize_amount,
             money::amount_of,
-            normal::{norm_cdf, norm_pdf, payload_text},
-            numbers::{money, round_dp},
+            normal::payload_text,
             numeric::approximation::{normal_below, normal_height},
             numeric::rounding::quantize,
             primitives::identifiers::random_key,
             temporal::{clocks::SystemWallClock, read_date, read_moment, CivilDate, Instant},
         };
+        let _: [fn(&crate::Money) -> String; 1] = [crate::Money::to_every_place];
+        let _ = crate::Money::from_number;
         let old: BTreeSet<_> = MOVED.iter().map(|moved| moved.old).collect();
         assert_eq!(old.len(), MOVED.len());
         let imports = include_str!("deprecated_exports.rs");
         let imports = &imports[imports.find("use crate::{").expect("the list above")..];
-        for name in MOVED.iter().flat_map(|moved| [moved.old, moved.new]) {
+        for name in MOVED
+            .iter()
+            .flat_map(|moved| [moved.old, moved.new])
+            .chain(REMOVED.iter().map(|moved| moved.new))
+        {
             let last = name.rsplit("::").next().expect("a name");
             assert!(imports.contains(last), "{name} is not checked above");
         }

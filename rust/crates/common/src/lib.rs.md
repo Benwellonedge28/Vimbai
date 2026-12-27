@@ -6,7 +6,10 @@ This section describes the current code. Everything below it is the earlier desi
 
 New modules are declared as they are built: `accumulation`, `compatibility`, `cryptography`, `encoding`, `errors`,
 `foundation`, `monetary`, `numeric`, `primitives`, `temporal` and `validation`. Their tests are listed on their
-own pages. The other modules are unchanged.
+own pages.
+
+Since 2026-12-27 nothing here works in binary fractions: `numbers`, `py_round`, `py_round2` and `py_float_repr` are gone, and `favorable_adverse` takes
+an exact amount. [deprecated_exports.rs](compatibility/deprecated_exports.rs.md) lists what does their work.
 
 Pinned source: [rust/crates/common/src/lib.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/common/src/lib.rs). Git blob `73ad8040a697df04af553b24bb660f5b624d1a4a`.
 

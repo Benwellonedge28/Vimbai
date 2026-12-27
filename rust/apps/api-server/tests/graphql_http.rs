@@ -68,7 +68,7 @@ async fn a_query_answers_the_fields_it_asks_for_and_a_journal_entry_must_balance
         json!({"query": "{ exchange_rate(from_currency: \"USD\", to_currency: \"GBP\") }"}),
     )
     .await;
-    assert_eq!(rate["data"]["exchange_rate"], json!(0.8));
+    assert_eq!(rate["data"]["exchange_rate"], json!("0.80"));
 
     // a pair the Book has no rate for is refused
     let (_, refused) = ask(

@@ -537,9 +537,8 @@ mod tests {
                 row.get("accumulated_depreciation")
                     .and_then(Value::as_str)
                     .unwrap_or("0")
-                    .parse::<f64>()
-                    .map(|value| if value > 0.0 { 1 } else { 0 })
-                    .unwrap_or(0)
+                    .parse::<common::Money>()
+                    .map_or(0, |value| i64::from(value > common::Money::zero()))
             })
             .sum();
         assert_eq!(written_down, 2);

@@ -1,5 +1,13 @@
 # read.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| `seconds` reads a moment and is the only reader that answers a binary fraction; `count` reads a whole number of things; an amount is read with `money`. Until 2026-12-27 one reader, `number`, served all three | `the_repository_works_out_every_figure_exactly` in `rust/xtask/src/exact_amounts.rs` |
+
 **Contract:** TRUST6-018 · **Owner lane:** Database adapter · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/read.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

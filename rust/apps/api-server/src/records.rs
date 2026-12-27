@@ -4758,12 +4758,13 @@ async fn cost_distribution(
     State(graph): GraphState,
     headers: HeaderMap,
     RawQuery(query): RawQuery,
+    payload: Option<Json<Value>>,
 ) -> Response {
     let scope = match scope_of(&headers) {
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    let filters = query_object(query.as_deref());
+    let filters = merged_request(payload, query.as_deref());
     answer(accounting::cost_distribution(
         graph.as_ref(),
         &scope,
@@ -15795,9 +15796,10 @@ async fn post_audit_plan(headers: HeaderMap, payload: Option<Json<Value>>) -> Re
         return *response;
     }
     // a plan is answered from the caller's own figures and kept nowhere
-    answer(Ok(audit_services::compliance::plan_audit(&merged_request(
-        payload, None,
-    ))))
+    answer(
+        audit_services::compliance::plan_audit(&merged_request(payload, None))
+            .map_err(StoreError::BadRequest),
+    )
 }
 
 async fn post_audit_report_generate(headers: HeaderMap, payload: Option<Json<Value>>) -> Response {
@@ -18920,7 +18922,7 @@ fn service_root_without_book_security(graph: GraphHandle) -> Router {
             "/departmental-accounting/reports/department-comparison",
             get(compare_departments).post(compare_departments),
         )
-        .route("/departmental-accounting/reports/cost-distribution", get(cost_distribution))
+        .route("/departmental-accounting/reports/cost-distribution", get(cost_distribution).post(cost_distribution))
         .route("/company-accounting/companies", get(list_companies).post(create_company))
         .route("/company-accounting/companies/:company_id", get(get_company).put(update_company))
         .route(
@@ -19091,7 +19093,7 @@ fn service_root_without_book_security(graph: GraphHandle) -> Router {
             "/records/departmental-accounting/reports/department-comparison",
             get(compare_departments).post(compare_departments),
         )
-        .route("/records/departmental-accounting/reports/cost-distribution", get(cost_distribution))
+        .route("/records/departmental-accounting/reports/cost-distribution", get(cost_distribution).post(cost_distribution))
         .route("/records/company-accounting/companies", get(list_companies).post(create_company))
         .route(
             "/records/company-accounting/companies/:company_id",

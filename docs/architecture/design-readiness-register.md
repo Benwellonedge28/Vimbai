@@ -242,6 +242,10 @@ Settled from the designs' own text:
   `tax_rate`. Forecasts: `growth_rates.default`; the rolling one `base_revenue`, `base_expenses`, `revenue_growth`, `expense_growth`, `revenue_change` and
   `expense_change`. Goodwill: the value its test method uses.
 - **Moved:** the stock calculator in `domains/assets` was a second copy that nothing used. The other one, in `performance_measures`, stays.
+- **Open, for the owner:** a cost pool that names no basis is shared in equal parts. Pools saved before 2026-12-27 as `headcount` were shared in equal parts by
+  mistake; run again, they now need the headcount of every department, and until then nothing is shared.
+- **Known limit:** cost pools run before 2026-12-27 have no saved results, because each run deleted its own. The pools are still there and can be run again.
+- **Open, for the owner:** an audit sample by value never has fewer than thirty items, a fixed figure from the earlier service.
 - **Open, for the owner:** an asset by declining balance that never comes down to its salvage value within its life keeps the rest on the books, here and in the
   register. Some companies change to straight line for the last years.
 - **Open, for the owner:** fixed figures that stay: `fixed-assets` takes a tenth of the cost for replacement, three tenths of the budget for growth and 70 percent

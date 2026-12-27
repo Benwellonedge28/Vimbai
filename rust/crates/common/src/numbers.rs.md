@@ -1,5 +1,11 @@
 # Legacy numeric compatibility helpers
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+This file is gone. It rounded binary fractions, and nobody used it any more. Rounding is `numeric::rounding::quantize`, an amount in its currency is `monetary::conversion::quantize_amount`, and writing one out is `Money::to_every_place`. `REMOVED` in `rust/crates/common/src/compatibility/deprecated_exports.rs` keeps the old names and where each went.
+
 Pinned source: [rust/crates/common/src/numbers.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/common/src/numbers.rs). Git blob `527a3822d8574b88cd0b90a815371336839bcd29`.
 
 **Observed at the pin.** round_dp, money and python_float expose shared f64 rounding and textual compatibility behavior.

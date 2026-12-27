@@ -1,5 +1,11 @@
 # insurance_claims.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The part of a claim that is covered is exact, as text with four places, and null when nothing was claimed.
+
 **Contract:** TRUST9-050 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/finance/src/insurance_claims.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

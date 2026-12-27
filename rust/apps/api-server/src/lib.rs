@@ -1436,10 +1436,10 @@ fn merge_request(query: Option<&str>, body: Option<Value>) -> Value {
         if merged.contains_key(key.as_ref()) {
             continue;
         }
-        // query values arrive as text; give the calculator the number the service's
-        // own type annotation would have given it, and plain text otherwise
-        let filled = match value.parse::<f64>() {
-            Ok(number) if value.trim() == number.to_string() => json!(number),
+        // query values arrive as text. A whole number becomes one; an amount with a fraction stays the text it was written as,
+        // which every calculator reads, so that no digit is lost
+        let filled = match value.parse::<i64>() {
+            Ok(number) if value == number.to_string() => json!(number),
             _ => match value.as_ref() {
                 "true" => json!(true),
                 "false" => json!(false),
@@ -1546,23 +1546,6 @@ fn civil_from_days(days: i64) -> (i64, u32, u32) {
     } as u32;
     (if month <= 2 { year + 1 } else { year }, month, day)
 }
-/// These four calculations take typed arguments rather than a JSON payload, so they had
-/// no way to answer an HTTP request. Rather than reimplement them, these adapters read
-/// the fields the Python service always sent and call the same maths.
-fn number(payload: &Value, key: &str) -> Result<f64, String> {
-    match payload.get(key) {
-        Some(Value::Number(value)) => value
-            .as_f64()
-            .ok_or_else(|| format!("{key} is not a number")),
-        Some(Value::String(text)) => text
-            .trim()
-            .parse::<f64>()
-            .map_err(|_| format!("{key} is not a number")),
-        Some(other) => Err(format!("{key} is {other}, expected a number")),
-        None => Err(format!("{key} is required")),
-    }
-}
-
 fn to_value<T: serde::Serialize>(output: &T) -> Result<Value, String> {
     serde_json::to_value(output).map_err(|error| error.to_string())
 }
@@ -2442,7 +2425,14 @@ mod typed_adapters {
 }
 
 fn whole(payload: &Value, key: &str) -> Result<i64, String> {
-    Ok(number(payload, key)?.trunc() as i64)
+    let count = exact(payload, key)?;
+    if count != count.truncate() {
+        return Err(format!("{key} must be a whole number"));
+    }
+    count
+        .to_fixed(0)
+        .parse()
+        .map_err(|_| format!("{key} is too large"))
 }
 
 /// An amount that has to be there, as a number or as text.

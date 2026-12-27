@@ -1,6 +1,6 @@
 # departments.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -8,7 +8,15 @@ Departments, and shared costs divided over them.
 
 | Rule | Where it is tested |
 | --- | --- |
-| A new run replaces every line of the run before it | Not tested in this file; the reading itself is tested in the database part |
+| A run is kept, and the next one takes its place. Until 2026-12-27 a run deleted its own results as soon as it had written them | `a_run_is_kept_and_the_next_one_takes_its_place` |
+| A pool is shared by headcount, revenue, expenses or in equal parts, and the shares add up to the pool to the last cent. Headcount and expenses used to give equal parts whatever the figures | `a_pool_is_shared_by_headcount_to_the_last_cent`, `a_pool_is_shared_by_the_revenue_or_the_expenses_it_is_given` and `a_pool_nobody_gave_a_basis_is_shared_in_equal_parts` |
+| When a figure is missing, or all are zero, nothing is shared: the pool stays open, the whole of it is unallocated, and the missing figure is named | `nothing_is_shared_while_a_figure_is_missing_or_all_are_nothing` |
+| An excluded department takes no part, and an unknown basis is refused | `an_excluded_department_takes_no_part_and_an_unknown_basis_is_refused` |
+| A department that is changed keeps its id, what was allocated to it, and every field that was not sent | `a_renamed_department_keeps_its_id_and_what_was_allocated_to_it` |
+| A budget variance is the budget less what was spent. It was the budget less revenue | `a_renamed_department_keeps_its_id_and_what_was_allocated_to_it` |
+| A report counts the costs allocated for its own period | `a_department_is_charged_only_for_the_period_that_was_asked_about` |
+| A figure nobody gave is null and named | `figures_nobody_gave_are_named_and_are_not_nothing` |
+| Several departments are compared each with its own figures (`revenue_by_department` and so on), and the best comes first. They all had the same figure before | `departments_are_compared_each_with_its_own_figures_and_the_best_comes_first` |
 
 **Contract:** TRUST7-040 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 

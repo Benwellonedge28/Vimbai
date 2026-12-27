@@ -186,28 +186,17 @@ fn every_generated_imbalance_is_caught() {
 }
 
 #[test]
-fn the_float_door_never_accepts_what_the_exact_door_refuses() {
-    // The wire still carries figures a client wrote as JSON numbers, and those arrive as floats. Two doors therefore
-    // exist: `validate_lines` is the float door (it rounds at ten decimal places so that 0.1 + 0.2 reads as 0.3), and
-    // `validate_money_lines` is the exact one a posted entry uses.
-    //
-    // They are NOT interchangeable, and the direction of the difference is what matters: accumulating floats loses low
-    // bits, so the float door can refuse a set the exact door balances. That is the safe direction - it is conservative.
-    // The unsafe direction would be a float door that accepts something the exact door refuses, which is a ledger that
-    // posts an entry that does not balance. This walks both doors over the same generated sets and asserts the
-    // implication: if the float door says yes, the exact door must say yes too.
+fn both_doors_into_the_ledger_give_the_same_answer() {
+    // `validate_lines` takes lines as they are read from a request, `validate_money_lines` takes pairs. One rule stands
+    // behind both, so whatever one says of a set of lines the other has to say as well.
     let mut seed = Seeded(0x1357_9BDF_2468_ACE0);
-    let mut accepted_by_float = 0;
-
     for case in 0..300 {
         let count = 1 + seed.below(8);
-        // a float holds integers exactly to 2^53, so a client sending a JSON number is held to that bound: ten integer
-        // digits and cents stays inside it, which is the range the wire door is for
         let generated: Vec<Movement> = (0..count)
             .map(|_| {
-                let mut amount = seed.amount(10, 2);
+                let mut amount = seed.amount(16, 2);
                 while amount.is_zero() {
-                    amount = seed.amount(10, 2);
+                    amount = seed.amount(16, 2);
                 }
                 Movement {
                     amount,
@@ -215,67 +204,32 @@ fn the_float_door_never_accepts_what_the_exact_door_refuses() {
                 }
             })
             .collect();
-
-        let plug = balancing_line(&generated);
-        let mut cents = as_lines(&generated);
-        if !plug.0.is_zero() || !plug.1.is_zero() {
-            cents.push(plug);
+        let mut pairs = as_lines(&generated);
+        // half of the sets are balanced and half are left as they fell
+        if case % 2 == 0 {
+            let plug = balancing_line(&generated);
+            if !plug.0.is_zero() || !plug.1.is_zero() {
+                pairs.push(plug);
+            }
         }
-
-        // the exact door, over the same cent amounts
-        let exact = validate_money_lines(&cents);
-        assert!(
-            exact.valid,
-            "the exact door balances it: case {case} {exact:?}"
-        );
-
-        // the same entry as floats, with a plug computed by floats
-        let floated_lines: Vec<JournalLine> = cents
+        let lines: Vec<JournalLine> = pairs
             .iter()
-            .map(|(debit, credit)| JournalLine::new(debit.to_f64_lossy(), credit.to_f64_lossy()))
+            .map(|(debit, credit)| JournalLine::new(debit.clone(), credit.clone()))
             .collect();
-        let floated = validate_lines(&floated_lines);
-
-        if floated.valid {
-            accepted_by_float += 1;
-            assert!(
-                exact.valid,
-                "the float door accepted what the exact door refuses: case {case}"
-            );
-        }
+        assert_eq!(
+            validate_lines(&lines),
+            validate_money_lines(&pairs),
+            "case {case}"
+        );
     }
-
-    assert!(
-        accepted_by_float > 0,
-        "the float door must still work at all"
-    );
 }
 
 #[test]
-fn the_float_door_has_a_boundary_and_the_exact_door_does_not() {
-    // where the float door stops: an amount above 2^53 units cannot be carried exactly by an f64, so two sides that are
-    // exactly equal in the ledger can read as different through the wire door. This is why a posted entry is compared
-    // as Money and why amounts travel as strings.
-    let large = Money::parse("100000000000000001.00").expect("an amount");
-    let exact = validate_money_lines(&[
-        (large.clone(), Money::zero()),
-        (Money::zero(), large.clone()),
-    ]);
-    assert!(exact.valid, "the exact door balances it: {exact:?}");
-
-    let carried = large.round(2).to_f64_lossy();
-    let through_float = validate_lines(&[
-        JournalLine::new(carried, 0.0),
-        JournalLine::new(0.0, carried),
-    ]);
-    // two copies of the same float do balance, because the error is identical on both sides; the loss shows when the
-    // two sides are reached by different routes, which is the case the exact door exists for
-    assert!(through_float.valid, "{through_float:?}");
-    let one_unit_less = carried - 1.0;
-    assert_eq!(
-        one_unit_less, carried,
-        "an f64 cannot hold the difference here"
-    );
+fn a_line_sent_as_text_keeps_every_digit_and_one_unit_matters() {
+    let sent = r#"[{"debit": "100000000000000001.00", "credit": "0"},
+                   {"debit": "0", "credit": "100000000000000001.00"}]"#;
+    let lines: Vec<JournalLine> = serde_json::from_str(sent).expect("lines");
+    assert!(validate_lines(&lines).valid);
 
     // the ledger's own answer, one unit apart, is refused
     let off = Money::parse("100000000000000001.00").expect("an amount");

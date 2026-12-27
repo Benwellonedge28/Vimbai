@@ -1930,13 +1930,12 @@ async fn an_allocation_run_takes_its_pool_from_the_query() {
                     "allocation_basis": "headcount", "allocation_method": "direct",
                     "excluded_departments": []}),
         ],
-        vec![json!({"id": "p-1"})],
         vec![
             json!({"id": "d-1", "department_code": "OPS", "department_name": "Ops",
-                    "status": "active"}),
+                    "status": "active", "headcount": "4"}),
         ],
-        vec![json!({"id": "a-1"})],
         vec![],
+        vec![json!({"id": "a-1"})],
         vec![json!({"id": "p-1", "status": "closed"})],
     ]);
     let (status, body) = call_with(
@@ -1962,13 +1961,12 @@ async fn a_second_allocation_run_replaces_the_first() {
                     "allocation_basis": "headcount", "allocation_method": "direct",
                     "excluded_departments": []}),
         ],
-        vec![json!({"id": "p-1"})],
         vec![
             json!({"id": "d-1", "department_code": "OPS", "department_name": "Ops",
-                    "status": "active"}),
+                    "status": "active", "headcount": "4"}),
         ],
-        vec![json!({"id": "a-2"})],
         vec![json!({"id": "a-1", "cost_pool_id": "p-1"})],
+        vec![json!({"id": "a-2"})],
         vec![json!({"id": "a-1"})],
         vec![json!({"id": "p-1", "status": "closed"})],
     ]);
@@ -1981,16 +1979,18 @@ async fn a_second_allocation_run_replaces_the_first() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    let (cypher, _) = seen.statement(5);
+    // the new result is written before the old one goes
+    let (cypher, params) = seen.statement(4);
     assert!(cypher.contains("DETACH DELETE"), "{cypher}");
+    assert!(params.to_string().contains("a-1"), "{params}");
 }
 
 #[tokio::test]
 async fn the_comparison_report_reads_the_same_on_both_shapes() {
     let query = "period_start=2026-03-01T00:00:00Z&period_end=2026-03-31T00:00:00Z";
     let graph = Scripted::queue(vec![
-        vec![json!({"id": "d-1", "department_name": "Ops"})],
         vec![],
+        vec![json!({"id": "d-1", "department_name": "Ops"})],
     ]);
     let (status, body) = call_with(
         graph,

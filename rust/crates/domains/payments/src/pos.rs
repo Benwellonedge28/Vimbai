@@ -306,7 +306,7 @@ pub fn pos_transactions(
     let from = instant(payload, "start_date");
     let to = instant(payload, "end_date");
     let limit = match payload.get("limit") {
-        Some(_) => (vimbai_store::read::number(payload, "limit").round() as i64).clamp(1, 500),
+        Some(_) => vimbai_store::read::count(payload, "limit").clamp(1, 500),
         None => 100,
     } as usize;
 

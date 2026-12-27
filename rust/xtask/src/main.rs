@@ -9,9 +9,9 @@
 use std::process::ExitCode;
 
 use xtask::{
-    book_policy, boundaries, catalog, deploy, documentation, domains, flutter, gateway, images,
-    makefile, manifests, openapi, owners, preflight, published, reachability, readme, safety,
-    settings, workflows, workspace,
+    book_policy, boundaries, catalog, deploy, documentation, domains, exact_amounts, flutter,
+    gateway, images, makefile, manifests, openapi, owners, preflight, published, reachability,
+    readme, safety, settings, workflows, workspace,
 };
 
 const USAGE: &str = "\
@@ -37,7 +37,7 @@ COMMANDS:
     roadmap            check the roadmap's figures against the tree, and that it names every part
     docs               check the index, the counts, the references and the tests a page names
     book-policy --check check Book policy literals and the legacy progress response
-    safety             check the safe-Rust rule and that no Python is left
+    safety             check the safe-Rust rule, that no Python is left, and that figures are exact
     preflight          check that scripts/preflight.sh runs everything the pipelines run
     workspace          check that every crate on disk is a workspace member
     workflows          check that no workflow names a job, action or file that is not there
@@ -329,12 +329,13 @@ fn main() -> ExitCode {
             let mut problems = safety::roots_without_the_attribute(&root);
             problems.extend(safety::unsafe_that_does_something(&root));
             problems.extend(safety::python_files(&root));
+            problems.extend(exact_amounts::binary_fractions(&root));
             for problem in &problems {
                 println!("{problem}");
             }
             if problems.is_empty() {
                 println!(
-                    "safety: every crate root forbids unsafe code, no unsafe code, and no Python in the repository"
+                    "safety: every crate root forbids unsafe code, no unsafe code, no Python, and no binary fractions in figures"
                 );
                 return ExitCode::SUCCESS;
             }

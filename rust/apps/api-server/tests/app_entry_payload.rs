@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
+use common::Money;
 use serde_json::{json, Value};
 use store::fake::MemoryGraph;
 use tower::ServiceExt;
@@ -132,14 +133,14 @@ async fn the_journal_form_posts_a_payload_the_engine_answers_and_can_read_back()
         assert!(line["account_number"].is_string(), "{line}");
         let debit = line["debit"].as_str().unwrap_or_else(|| panic!("{line}"));
         let credit = line["credit"].as_str().unwrap_or_else(|| panic!("{line}"));
-        assert!(debit.parse::<f64>().is_ok(), "{line}");
-        assert!(credit.parse::<f64>().is_ok(), "{line}");
+        assert!(Money::parse(debit).is_ok(), "{line}");
+        assert!(Money::parse(credit).is_ok(), "{line}");
     }
-    let posted: f64 = lines
+    let posted: Vec<Money> = lines
         .iter()
-        .map(|line| line["debit"].as_str().unwrap().parse::<f64>().unwrap())
-        .sum();
-    assert_eq!(posted, 250.0, "{reply}");
+        .map(|line| Money::from_json(&line["debit"]).expect("an amount"))
+        .collect();
+    assert_eq!(Money::sum(&posted), Money::from_i64(250), "{reply}");
 }
 
 /// The budget screen's own variance payload, answered at the address it posts to.

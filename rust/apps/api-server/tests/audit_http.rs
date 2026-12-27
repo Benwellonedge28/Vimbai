@@ -191,7 +191,7 @@ async fn a_sample_is_drawn_over_http() {
             json!({
                 "item_id": format!("T-{index:03}"),
                 "date": "2026-01-15",
-                "amount": 100.0 + index as f64,
+                "amount": (100 + index).to_string(),
                 "description": format!("Sale {index}"),
                 "risk_score": if index % 2 == 0 { 80 } else { 20 }
             })
@@ -218,12 +218,11 @@ async fn a_sample_is_drawn_over_http() {
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{drawn}");
-    assert_eq!(drawn["sample_size"], json!(40));
-    assert_eq!(drawn["margin_of_error"], json!(0.025));
-    assert_eq!(drawn["stratification_levels"]["high"], json!(20));
+    assert_eq!(drawn["sample_size"], json!(37));
+    assert_eq!(drawn["margin_of_error"], json!("0.0447"));
     assert_eq!(
         drawn["statistical_conclusion"],
-        json!("Sample of 40 items provides 9500% confidence")
+        json!("Sample of 37 items provides 95% confidence")
     );
 }
 

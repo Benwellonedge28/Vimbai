@@ -17,6 +17,7 @@
 
 use serde_json::{json, Value};
 
+use vimbai_common::figures::percent_of_count;
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
@@ -192,12 +193,8 @@ pub fn compliance_dashboard(
     };
     let compliant = counted("compliant");
     let total = held.len();
-    // a company with nothing recorded scores a full hundred, which is what the dashboard has always said
-    let rate = if total == 0 {
-        100.0
-    } else {
-        (compliant as f64 / total as f64 * 100.0 * 100.0).round() / 100.0
-    };
+    // a company with nothing recorded has no rate: nothing was checked, which is not the same as everything being in order
+    let rate = percent_of_count(compliant, total);
 
     let mut frameworks: Vec<(String, u64, u64, u64)> = Vec::new();
     let mut jurisdictions: Vec<(String, u64, u64)> = Vec::new();
@@ -412,7 +409,7 @@ mod tests {
         assert_eq!(board["compliant"], json!(1));
         assert_eq!(board["pending"], json!(2));
         // one of three compliant
-        assert_eq!(board["compliance_rate"], json!(33.33));
+        assert_eq!(board["compliance_rate"], json!("33.33"));
         assert_eq!(board["by_framework"]["AML"]["compliant"], json!(1));
         assert_eq!(board["by_framework"]["AML"]["non_compliant"], json!(0));
         // the critical list holds the high risk pending regulation and the critical one, but not the settled AML
@@ -424,13 +421,13 @@ mod tests {
     }
 
     #[test]
-    fn a_company_with_nothing_recorded_scores_a_hundred() {
+    fn a_company_with_nothing_recorded_has_no_rate() {
         let graph = MemoryGraph::new();
         let board = compliance_dashboard(&graph, &scope(), &json!({"company_id": "co-1"}))
             .expect("a board");
         assert_eq!(board["total_regulations"], json!(0));
         // the shipped dashboard answers a full hundred rather than nothing here
-        assert_eq!(board["compliance_rate"], json!(100.0));
+        assert_eq!(board["compliance_rate"], Value::Null);
         assert_eq!(board["critical_items"], json!([]));
     }
 }

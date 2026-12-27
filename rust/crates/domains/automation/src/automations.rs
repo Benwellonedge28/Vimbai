@@ -28,7 +28,7 @@ use crate::handler::{ActionRequest, StepHandler};
 use serde_json::{json, Value};
 
 use vimbai_common::ids::service_id;
-use vimbai_store::read::{flag, number, text};
+use vimbai_store::read::{count, flag, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
 /// A rule a Book automates.
@@ -91,7 +91,7 @@ pub fn create_automation_rule(
             // a rule is on unless the caller says otherwise
             "enabled": payload.get("enabled").and_then(Value::as_bool).unwrap_or(true),
             "priority": match payload.get("priority") {
-                Some(_) => number(payload, "priority") as i64,
+                Some(_) => count(payload, "priority"),
                 None => 5,
             },
         }),

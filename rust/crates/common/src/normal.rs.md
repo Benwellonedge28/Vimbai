@@ -6,8 +6,9 @@ This section describes the current code. Everything below it is the earlier desi
 
 The old curve and option prices, in floats. No calculator uses them since 2026-12-26: the curve is in
 [normal_curve.rs](numeric/approximation/normal_curve.rs.md) and the option prices are in
-[black_scholes.rs](../../calculations/market_risk/src/black_scholes.rs.md), both exact. The old names stay for programs outside this repository.
-`payload_text` has moved to `encoding::structured::text_field`.
+[black_scholes.rs](../../calculations/market_risk/src/black_scholes.rs.md), both exact. The old names were taken out on 2026-12-27; `REMOVED` in
+[deprecated_exports.rs](compatibility/deprecated_exports.rs.md) says where each kind of work went. Only `payload_text` is left here; its successor is
+`encoding::structured::text_field`.
 
 Pinned source: [rust/crates/common/src/normal.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/common/src/normal.rs). Git blob `659c69aa78b9b26481d995fbf38203db360ca914`.
 

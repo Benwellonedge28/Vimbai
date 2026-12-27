@@ -1,5 +1,17 @@
 # double_entry.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Lines, totals and errors are `Money`, and the two sides have to be equal, however large they are and however small the difference | `the_smallest_difference_is_out_of_balance_at_any_size` |
+| A report is written with every digit | `a_report_is_written_with_every_digit` |
+| Lines and pairs give the same answer, because one function decides | `both_doors_into_the_ledger_give_the_same_answer` in `rust/tests/financial-integrity/tests/properties.rs` |
+
+Until 2026-12-27 a line held binary fractions and was read to ten places (`LEDGER_SCALE`), and the exact check had a second name, `validate_exact_lines`. There is one now: `validate_money_lines`.
+
 **Contract:** TRUST6-108 · **Owner lane:** Ledger Core · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/kernel/ledger-core/src/double_entry.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

@@ -1,5 +1,11 @@
 # cache.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The hit rate is hundredths with two places as text, and null while nothing was read. The tests of this file hold both.
+
 **Contract:** TRUST8-129 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/platform/cache/src/cache.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

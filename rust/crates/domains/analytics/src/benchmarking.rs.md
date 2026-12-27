@@ -1,5 +1,16 @@
 # benchmarking.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A figure is placed in its band exactly, whatever the size of the metric. Until 2026-12-27 a band narrower than one was measured as if it were one | `a_figure_is_placed_in_the_band_it_lands_in` |
+| Where the best quarter of the industry has the smaller figure, as with days to collect a debt, less is better | `a_figure_is_placed_in_the_band_it_lands_in` |
+| A figure that is missing or cannot be read is refused, and so is a median outside its quartiles. They used to count as zero | `a_figure_that_is_missing_or_cannot_be_read_is_refused` |
+| Figures leave as text with at least two places, the percentile with two | `a_book_is_benchmarked_against_a_metric_it_defined` |
+
 **Contract:** TRUST9-036 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/analytics/src/benchmarking.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

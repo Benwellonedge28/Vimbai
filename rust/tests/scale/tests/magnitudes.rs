@@ -93,9 +93,7 @@ fn splitting_a_thirty_digit_amount_across_a_thousand_parts_loses_nothing() {
     // Allocation is the other place a float goes wrong: the parts have to add back to the whole to the last unit, and a
     // thousand parts is when the rounding is most likely to leave a remainder behind.
     let whole = Money::parse("1234567890123456789012345678901.01").expect("an amount");
-    let weights: Vec<Money> = (1..=1000)
-        .map(|index| Money::from_f64_shortest(index as f64).expect("a weight"))
-        .collect();
+    let weights: Vec<Money> = (1..=1000).map(Money::from_i64).collect();
     let parts = whole.allocate(&weights, 2);
     assert_eq!(parts.len(), 1000);
     assert_eq!(

@@ -115,7 +115,7 @@ fn require_type(raw: &Value) -> Result<String, StoreError> {
 /// The entry is accepted when the debits and the credits are the same amount, exactly. The answer carries
 /// both totals and the difference, which is a zero `Money` whenever the entry balances.
 /// The kernel's refusal in the words this service answers with.
-fn describe(failure: &DoubleEntryError<Money>) -> String {
+fn describe(failure: &DoubleEntryError) -> String {
     match failure {
         DoubleEntryError::LineMovesBothSides { line } => {
             format!("line {} moves both a debit and a credit", line + 1)
@@ -154,7 +154,7 @@ pub fn validate_entry(payload: &Value) -> Result<Value, StoreError> {
         let line_credit = amount_or_zero(line, "credit")?;
         lines.push((line_debit, line_credit));
     }
-    let report = vimbai_ledger_core::double_entry::validate_exact_lines(&lines);
+    let report = vimbai_ledger_core::double_entry::validate_money_lines(&lines);
     if let Some(failure) = report
         .errors
         .iter()

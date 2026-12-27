@@ -25,8 +25,10 @@
 
 use serde_json::{json, Map, Value};
 
+use vimbai_common::figures::{as_sent, hundredths};
 use vimbai_common::ids::service_id;
-use vimbai_store::read::{flag, number, refused, text, whole};
+use vimbai_common::Money;
+use vimbai_store::read::{count, flag, money, refused, seconds, text, whole};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 use vimbai_webhooks::webhooks::{signature, Sender};
 
@@ -420,7 +422,7 @@ pub fn bus_events(
     let source_service = text(payload, "source_service");
     let limit = match payload.get("limit") {
         None | Some(Value::Null) => 100,
-        _ => (number(payload, "limit") as i64).clamp(1, 1000),
+        _ => count(payload, "limit").clamp(1, 1000),
     };
     let mut rows: Vec<(i64, Value)> = Records::new(graph, EVENT)
         .list(scope, 1000)?
@@ -429,7 +431,12 @@ pub fn bus_events(
         .filter(|event| {
             source_service.is_empty() || text(event, "source_service") == source_service
         })
-        .map(|event| ((number(&event, "timestamp") * 1000.0) as i64, event.clone()))
+        .map(|event| {
+            (
+                (seconds(&event, "timestamp") * 1000.0) as i64,
+                event.clone(),
+            )
+        })
         .collect();
     rows.sort_by_key(|(order, _)| std::cmp::Reverse(*order));
     rows.truncate(limit as usize);
@@ -458,7 +465,7 @@ pub fn event_deliveries(
         .every_newest_first(scope)?
         .into_iter()
         .filter(|delivery| text(delivery, "event_id") == event_id)
-        .map(|delivery| ((number(&delivery, "created_at") * 1000.0) as i64, delivery))
+        .map(|delivery| ((seconds(&delivery, "created_at") * 1000.0) as i64, delivery))
         .collect();
     rows.sort_by_key(|(order, _)| *order);
     Ok(Value::Array(rows.into_iter().map(|(_, row)| row).collect()))
@@ -529,7 +536,7 @@ pub fn trigger_budget_variance(
     payload: &Value,
     sender: &dyn Sender,
 ) -> Result<Value, StoreError> {
-    let variance = number(payload, "variance_percent");
+    let variance = money(payload, "variance_percent")?;
     let made = publish_of_type(
         graph,
         scope,
@@ -538,10 +545,14 @@ pub fn trigger_budget_variance(
             source_service: "finance-service",
             body: json!({
                 "budget_id": text(payload, "budget_id"),
-                "variance_percent": variance,
+                "variance_percent": as_sent(&variance),
                 "category": text(payload, "category"),
             }),
-            priority: if variance > 20.0 { "high" } else { "normal" },
+            priority: if variance > Money::from_i64(20) {
+                "high"
+            } else {
+                "normal"
+            },
         },
         payload,
         sender,
@@ -556,7 +567,7 @@ pub fn trigger_transaction_flagged(
     payload: &Value,
     sender: &dyn Sender,
 ) -> Result<Value, StoreError> {
-    let score = number(payload, "fraud_score");
+    let score = money(payload, "fraud_score")?;
     let made = publish_of_type(
         graph,
         scope,
@@ -565,10 +576,14 @@ pub fn trigger_transaction_flagged(
             source_service: "fraud-detection-service",
             body: json!({
                 "transaction_id": text(payload, "transaction_id"),
-                "fraud_score": score,
+                "fraud_score": as_sent(&score),
                 "reason": text(payload, "reason"),
             }),
-            priority: if score > 0.8 { "critical" } else { "high" },
+            priority: if score > hundredths(80) {
+                "critical"
+            } else {
+                "high"
+            },
         },
         payload,
         sender,

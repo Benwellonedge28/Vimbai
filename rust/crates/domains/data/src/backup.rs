@@ -22,7 +22,7 @@ use serde_json::{json, Value};
 
 use vimbai_common::hash::sha256_hex;
 use vimbai_common::ids::service_id;
-use vimbai_store::read::{number, text};
+use vimbai_store::read::{count, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 
 /// A backup that was taken.
@@ -160,7 +160,7 @@ pub fn restores(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Valu
 
 /// The size a backup claims, in bytes. Zero means nothing was measured, not that nothing was saved.
 pub fn size_claimed(backup_row: &Value) -> u64 {
-    number(backup_row, "size_bytes") as u64
+    count(backup_row, "size_bytes").max(0) as u64
 }
 
 #[cfg(test)]

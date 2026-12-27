@@ -93,8 +93,8 @@ fn deficiency_of(record: &Value) -> Value {
 pub fn verdict(exceptions: u32, sample: u32) -> &'static str {
     if exceptions == 0 {
         "pass"
-    } else if (exceptions as f64) < (sample as f64) * 0.1 {
-        // the shipped comparison was `< sample * 0.1`, so exactly a tenth fails
+    } else if u64::from(exceptions) * 10 < u64::from(sample) {
+        // exactly a tenth fails
         "pass_with_exception"
     } else {
         "fail"
@@ -103,7 +103,7 @@ pub fn verdict(exceptions: u32, sample: u32) -> &'static str {
 
 /// The severity a failing test earns: significant when more than a fifth of the sample failed.
 pub fn severity_for(exceptions: u32, sample: u32) -> &'static str {
-    if (exceptions as f64) > (sample as f64) * 0.2 {
+    if u64::from(exceptions) * 5 > u64::from(sample) {
         "significant_deficiency"
     } else {
         "control_deficiency"
