@@ -10,6 +10,7 @@ use vimbai_calendar::fiscal::patterns::MonthYear;
 use vimbai_calendar::fiscal::{DaysBetween, FiscalCalendar, Pattern, Transition};
 use vimbai_calendar::CalendarError;
 use vimbai_common::hash::sha256_hex;
+use vimbai_common::temporal::read_date;
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::{BookScope, Graph, Records, StoreError, BOOK_YEAR_CHANGE};
 
@@ -50,18 +51,32 @@ fn apply(calendar: &mut FiscalCalendar, row: &Value) -> Result<(), StoreError> {
         .and_then(|one| u8::try_from(one).ok());
     let first_month = first_month
         .ok_or_else(|| refused("Say with which month the year starts, from 1 to 12."))?;
-    let pattern = Pattern::Months(MonthYear::starting(first_month, 1).map_err(said)?);
+    let day = match &row["day"] {
+        Value::Null => Some(1),
+        said => said.as_u64().and_then(|one| u8::try_from(one).ok()),
+    };
+    let day =
+        day.ok_or_else(|| refused("Say on which day of the month the year starts, from 1 to 31."))?;
+    let rule = MonthYear::starting(first_month, day).map_err(said)?;
+    let pattern = Pattern::Months(rule);
     let starts = field(row, "starts");
     if starts.is_empty() {
         *calendar = FiscalCalendar::new(pattern);
         return Ok(());
     }
-    let from = Month::read(starts).map_err(|_| {
-        refused("starts has to be the first month of the first new year, such as 2027-07.")
-    })?;
-    if from.number() != first_month {
+    let from = match read_date(starts) {
+        Ok(day) => day,
+        // a month alone is enough, because the day is known
+        Err(_) => {
+            let month = Month::read(starts).map_err(|_| {
+                refused("starts has to be the first day of the first new year, such as 2027-07-15.")
+            })?;
+            rule.start_in(month).map_err(said)?
+        }
+    };
+    if from.month() != first_month || rule.start_in(Month::of(from).map_err(said)?) != Ok(from) {
         return Err(refused(&format!(
-            "The first new year has to start in month {first_month}, and {from} is another month."
+            "The first new year has to start on day {day} of month {first_month}, and {from} is another day."
         )));
     }
     let between = match field(row, "days_between") {
@@ -75,18 +90,18 @@ fn apply(calendar: &mut FiscalCalendar, row: &Value) -> Result<(), StoreError> {
         }
     };
     let days_left = {
-        let before = from.plus(-1).and_then(Month::last).map_err(said)?;
+        let before = from.plus_days(-1).map_err(|error| said(error.into()))?;
         let running = calendar.year_on(before).map_err(said)?;
         running.days().last() != before
     };
     if days_left && between.is_none() {
         return Err(refused(
-            "Some months lie between the last full year and the first new one. Say in days_between whether they are a short_year of their own or join_year_before.",
+            "Some days lie between the last full year and the first new one. Say in days_between whether they are a short_year of their own or join_year_before.",
         ));
     }
     calendar
         .change(Transition {
-            from: from.first(),
+            from,
             pattern,
             between: between.unwrap_or(DaysBetween::ShortYear),
         })
@@ -99,18 +114,22 @@ pub struct YearChange {
     record: Value,
 }
 
-/// `first_month` is 1 to 12. Without `starts` the Book has always had such years. With it, such as `2027-07`, they begin there.
+/// `first_month` is 1 to 12 and `day` any day of it, or the 1st when it is not said. Without `starts` the Book has always had such years.
+/// With it, such as `2027-07-15`, they begin there.
 pub fn proposed_change(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
     payload: &Value,
 ) -> Result<YearChange, StoreError> {
-    let first_month = match &payload["first_month"] {
-        Value::String(text) => text.trim().parse().ok(),
-        other => other.as_u64(),
+    let number = |key: &str| match &payload[key] {
+        Value::String(text) => text.trim().parse::<u64>().map(Value::from),
+        other => Ok(other.clone()),
     };
+    // what is not a number is refused below, in words
+    let unreadable = |_| json!("");
     let mut record = json!({
-        "first_month": first_month,
+        "first_month": number("first_month").unwrap_or_else(unreadable),
+        "day": number("day").unwrap_or_else(unreadable),
         "starts": text(payload, "starts").trim(),
         "days_between": text(payload, "days_between").trim(),
         "reason": text(payload, "reason").trim(),
@@ -150,6 +169,7 @@ pub fn changes(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Vec<V
     let rows = stated(graph, scope)?;
     let keys = [
         "first_month",
+        "day",
         "starts",
         "days_between",
         "reason",
@@ -169,7 +189,6 @@ pub fn changes(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Vec<V
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vimbai_common::temporal::read_date;
     use vimbai_store::fake::MemoryGraph;
 
     fn change(
@@ -220,6 +239,29 @@ mod tests {
     }
 
     #[test]
+    fn a_year_may_start_on_any_day_of_a_month() {
+        let (graph, scope) = (MemoryGraph::new(), BookScope::new("user-1", "book-1"));
+        change(&graph, &scope, json!({"first_month": 4, "day": 6})).expect("changed");
+        assert_eq!(
+            year_on(&graph, &scope, "2026-04-05"),
+            "2026 2025-04-06 2026-04-05"
+        );
+        // a month alone is enough, because the day is known
+        for starts in ["2026-10", "2027-10-31"] {
+            let asked = json!({"first_month": 10, "day": "31", "starts": starts, "days_between": "short_year"});
+            change(&graph, &scope, asked).expect("changed");
+        }
+        assert_eq!(
+            year_on(&graph, &scope, "2026-10-30"),
+            "2026-10 2026-04-06 2026-10-30"
+        );
+        assert_eq!(
+            year_on(&graph, &scope, "2027-11-01"),
+            "2028 2027-10-31 2028-10-30"
+        );
+    }
+
+    #[test]
     fn months_between_two_kinds_of_year_have_to_go_somewhere() {
         let (graph, scope) = (MemoryGraph::new(), BookScope::new("user-1", "book-1"));
         let asked = json!({"first_month": 7, "starts": "2027-07"});
@@ -251,6 +293,10 @@ mod tests {
             json!({"first_month": 0}),
             json!({"first_month": 7, "starts": "2027-08"}),
             json!({"first_month": 7, "starts": "July"}),
+            json!({"first_month": 7, "day": 32}),
+            json!({"first_month": 7, "day": "x"}),
+            json!({"first_month": 2, "day": 30}),
+            json!({"first_month": 7, "day": 15, "starts": "2027-07-01"}),
             json!({"first_month": 7, "starts": "2027-07", "days_between": "lost"}),
         ] {
             let error = change(&graph, &scope, wrong.clone()).expect_err("refused");

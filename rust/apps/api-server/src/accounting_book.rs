@@ -961,6 +961,9 @@ fn change_period(
             answer((|| {
                 let authority = trust.load(graph.as_ref(), &context)?;
                 let fields = periods::prepare_protected_change(operation, &payload)?;
+                if matches!(operation, PeriodOperation::Close) {
+                    periods::require_own_period(graph.as_ref(), context.scope(), &fields)?;
+                }
                 security_services::enforcement::integration::ledger::execute_period_change(
                     graph.as_ref(),
                     &context,

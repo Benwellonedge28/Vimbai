@@ -5,7 +5,7 @@ use vimbai_common::temporal::{CivilDate, DatePeriod};
 use crate::civil::Month;
 use crate::CalendarError;
 
-/// Starts on the same day every year, such as 1 July or 6 April.
+/// Starts on the same day every year, such as 1 July, 6 April or 31 October. In a month without that day it is the last day of the month.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MonthYear {
     month: u8,
@@ -15,17 +15,16 @@ pub struct MonthYear {
 impl MonthYear {
     pub const JANUARY: Self = Self { month: 1, day: 1 };
 
-    /// A year cannot start after the 28th, because some months end then.
+    /// Any day the month can have. 29 February is 28 February in a year without it.
     pub fn starting(month: u8, day: u8) -> Result<Self, CalendarError> {
         if !(1..=12).contains(&month) {
             return Err(CalendarError::Definition(
                 "the month has to be from 1 to 12",
             ));
         }
-        if !(1..=28).contains(&day) {
-            return Err(CalendarError::Definition(
-                "a financial year has to start on a day every month has, from the 1st to the 28th",
-            ));
+        // 2000 was a leap year
+        if day == 0 || day > Month::new(2000, month)?.last()?.day() {
+            return Err(CalendarError::Definition("that month has no such day"));
         }
         Ok(Self { month, day })
     }
@@ -38,25 +37,30 @@ impl MonthYear {
         self.day
     }
 
+    /// The day a year or a period starts when it starts in this month.
+    pub fn start_in(self, month: Month) -> Result<CivilDate, CalendarError> {
+        let day = self.day.min(month.last()?.day());
+        Ok(CivilDate::new(month.year(), month.number(), day)?)
+    }
+
     /// The year that ends in `number`.
     pub(crate) fn year(self, number: u16) -> Result<DatePeriod, CalendarError> {
         if self == Self::JANUARY {
             let last = CivilDate::new(number, 12, 31)?;
             return Ok(DatePeriod::new(CivilDate::new(number, 1, 1)?, last)?);
         }
-        let next = CivilDate::new(number, self.month, self.day)?;
-        let first = CivilDate::new(number.saturating_sub(1), self.month, self.day)?;
+        let next = self.start_in(Month::new(number, self.month)?)?;
+        let first = self.start_in(Month::new(number.saturating_sub(1), self.month)?)?;
         Ok(DatePeriod::new(first, next.plus_days(-1)?)?)
     }
 
     fn next_start(self, first: CivilDate) -> Result<CivilDate, CalendarError> {
         let month = Month::of(first)?;
-        let month = if first.day() < self.day {
-            month
-        } else {
-            month.plus(1)?
-        };
-        Ok(CivilDate::new(month.year(), month.number(), self.day)?)
+        let start = self.start_in(month)?;
+        if start > first {
+            return Ok(start);
+        }
+        self.start_in(month.plus(1)?)
     }
 
     /// A period runs from the start day of one month to the day before it in the next.

@@ -1,7 +1,7 @@
 // When the Book's year starts.
 //
-// Many businesses have a year from April or July. Whoever changes it says whether it has always been so, or from which month on, and
-// then what becomes of the months left over. The engine decides which days each year has and keeps the closed years as they were.
+// Many businesses have a year from April or July, and some start it in the middle of a month. Whoever changes it says whether it has always been so, or from which day on, and
+// then what becomes of the days left over. The engine decides which days each year has and keeps the closed years as they were.
 import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
@@ -27,6 +27,7 @@ class _WhenTheYearStartsPageState extends State<WhenTheYearStartsPage> {
   BookYears? _years;
   String? _trouble;
   int _month = 1;
+  int _day = 1;
   DateTime? _starts;
   bool _join = false;
   bool _busy = true;
@@ -48,6 +49,7 @@ class _WhenTheYearStartsPageState extends State<WhenTheYearStartsPage> {
       setState(() {
         _years = years;
         _month = years.firstMonth;
+        _day = years.firstDay;
         _starts = null;
         _busy = false;
       });
@@ -60,21 +62,30 @@ class _WhenTheYearStartsPageState extends State<WhenTheYearStartsPage> {
     }
   }
 
-  /// The next times the chosen month comes round, counted from the start of this year.
-  List<DateTime> get _beginnings {
-    final first = _years!.year.first;
-    final year = _month > first.month ? first.year : first.year + 1;
-    return [for (var more = 0; more < 3; more++) DateTime(year + more, _month)];
+  /// How many days the chosen month can have.
+  int get _daysInMonth => DateTime(2000, _month + 1, 0).day;
+
+  /// The first day of the year that starts in [year]. 29 February is the 28th in a year without it.
+  DateTime _startIn(int year) {
+    final last = DateTime(year, _month + 1, 0).day;
+    return DateTime(year, _month, _day > last ? last : _day);
   }
 
-  String _monthWords(DateTime month) =>
-      '${monthNames[month.month - 1]} ${month.year}';
+  /// The next times the chosen day comes round, counted from the start of this year.
+  List<DateTime> get _beginnings {
+    final first = _years!.year.first;
+    final year = _startIn(first.year).isAfter(first)
+        ? first.year
+        : first.year + 1;
+    return [for (var more = 0; more < 3; more++) _startIn(year + more)];
+  }
 
   @override
   Widget build(BuildContext context) {
     final years = _years;
     final theme = Theme.of(context);
-    final changed = years != null && _month != years.firstMonth;
+    final changed =
+        years != null && (_month != years.firstMonth || _day != years.firstDay);
     return Scaffold(
       appBar: AppBar(title: const Text('When your year starts')),
       body: ListView(
@@ -94,10 +105,10 @@ class _WhenTheYearStartsPageState extends State<WhenTheYearStartsPage> {
             ),
             const SizedBox(height: 20),
             DropdownButtonFormField<int>(
-              key: ValueKey(years.firstMonth),
+              key: ValueKey('month ${years.firstMonth}'),
               initialValue: _month,
               decoration: const InputDecoration(
-                labelText: 'The year starts in',
+                labelText: 'The month the year starts in',
                 border: OutlineInputBorder(),
               ),
               items: [
@@ -111,9 +122,37 @@ class _WhenTheYearStartsPageState extends State<WhenTheYearStartsPage> {
                   ? null
                   : (month) => setState(() {
                       _month = month ?? _month;
+                      if (_day > _daysInMonth) _day = _daysInMonth;
                       _starts = null;
                     }),
             ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              // the days on offer follow the month
+              key: ValueKey('day $_month ${years.firstDay}'),
+              initialValue: _day,
+              decoration: const InputDecoration(
+                labelText: 'The day of the month',
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (var day = 1; day <= _daysInMonth; day++)
+                  DropdownMenuItem(value: day, child: Text('$day')),
+              ],
+              onChanged: _busy
+                  ? null
+                  : (day) => setState(() {
+                      _day = day ?? _day;
+                      _starts = null;
+                    }),
+            ),
+            if (_day != 1) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Each month of the Book then starts on day $_day too, and is closed that way.',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
           ],
           if (changed) ...[
             const SizedBox(height: 12),
@@ -127,10 +166,10 @@ class _WhenTheYearStartsPageState extends State<WhenTheYearStartsPage> {
                     title: Text('It has always been so'),
                     subtitle: Text('For a Book that has not closed a year.'),
                   ),
-                  for (final month in _beginnings)
+                  for (final day in _beginnings)
                     RadioListTile<DateTime?>(
-                      value: month,
-                      title: Text('From ${_monthWords(month)} on'),
+                      value: day,
+                      title: Text('From ${yearDayWords(day)} on'),
                     ),
                 ],
               ),
@@ -138,7 +177,7 @@ class _WhenTheYearStartsPageState extends State<WhenTheYearStartsPage> {
             if (_starts != null) ...[
               const SizedBox(height: 8),
               Text(
-                'The months between the last full year and ${_monthWords(_starts!)}',
+                'The days between the last full year and ${yearDayWords(_starts!)}',
                 style: theme.textTheme.titleSmall,
               ),
               RadioGroup<bool>(
@@ -168,6 +207,7 @@ class _WhenTheYearStartsPageState extends State<WhenTheYearStartsPage> {
                   : () => _ask(
                       () => _service.change(
                         _month,
+                        firstDay: _day,
                         starts: _starts,
                         joinYearBefore: _join,
                       ),

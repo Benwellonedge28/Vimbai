@@ -16,6 +16,22 @@ import 'package:vimbai_mobile_client/features/close/data/close_source.dart';
 import 'package:vimbai_mobile_client/features/close/data/month_close.dart';
 import 'package:vimbai_mobile_client/features/close/presentation/close_the_month_page.dart';
 import 'package:vimbai_mobile_client/features/payables/data/payables_service.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
+
+/// A Book whose year is the calendar's.
+Future<BookYears> _calendarYears(DateTime day) async => BookYears(
+  firstMonth: 1,
+  before: FinancialYear.calendar(day.year - 1),
+  year: FinancialYear.calendar(day.year),
+  after: FinancialYear.calendar(day.year + 1),
+);
+
+BookPeriod _own(String first, String last, {bool closed = false}) => BookPeriod(
+  name: '$first/$last',
+  first: DateTime.parse(first),
+  last: DateTime.parse(last),
+  closed: closed,
+);
 
 /// A door answering canned answers, recording what was asked.
 class _FakeDoor {
@@ -31,6 +47,7 @@ class _FakeDoor {
   final List<http.Request> sent = [];
 
   late final ClosedPeriodsService service = ClosedPeriodsService.fresh()
+    ..years = _calendarYears
     ..useClient(
       MockClient((request) async {
         sent.add(request);
@@ -119,6 +136,29 @@ Finder _inDialog(String words) => find.descendant(
 
 void main() {
   group('the reading', () {
+    test('a Book whose year starts on the 15th closes its own months', () {
+      final months = MonthClose(
+        today: '2026-11-14',
+        closedMonths: const ['2026-08-15/2026-09-14'],
+        closed: const [],
+        periods: [
+          _own('2026-07-15', '2026-08-14'),
+          _own('2026-08-15', '2026-09-14', closed: true),
+          _own('2026-09-15', '2026-10-14'),
+          _own('2026-10-15', '2026-11-14'),
+          _own('2026-11-15', '2026-12-14'),
+        ],
+      );
+      // the 14th is its last day, so it is not over yet
+      expect(months.currentMonth, '2026-10-15/2026-11-14');
+      expect(months.monthOnOffer, '2026-09-15/2026-10-14');
+      expect(
+        months.headline,
+        '15 September 2026 to 14 October 2026 is still open',
+      );
+      expect(months.openFrom, '2026-09-15');
+    });
+
     test(
       'the month on offer is the one just gone, never the one being lived in',
       () {
@@ -369,6 +409,7 @@ void main() {
       'a failed read is reported rather than shown as nothing closed',
       (tester) async {
         final broken = ClosedPeriodsService.fresh()
+          ..years = _calendarYears
           ..useClient(
             MockClient(
               (request) async => http.Response('{"detail":"no book"}', 500),

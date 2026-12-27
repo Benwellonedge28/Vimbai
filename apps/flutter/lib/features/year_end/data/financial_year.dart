@@ -14,6 +14,22 @@ import 'package:vimbai_mobile_client/features/trend/data/month_trend.dart'
 String yearDayWords(DateTime day) =>
     '${day.day} ${monthNames[day.month - 1]} ${day.year}';
 
+/// A month of the Book's own, which is closed as one. In a Book whose year starts on the 15th it runs from the 15th to the 14th.
+class BookPeriod {
+  const BookPeriod({
+    required this.name,
+    required this.first,
+    required this.last,
+    required this.closed,
+  });
+
+  /// `2026-11`, or `2026-07-15/2026-08-14`.
+  final String name;
+  final DateTime first;
+  final DateTime last;
+  final bool closed;
+}
+
 /// One financial year, or one quarter of it.
 class FinancialYear {
   const FinancialYear({
@@ -21,6 +37,7 @@ class FinancialYear {
     required this.first,
     required this.last,
     this.quarters = const [],
+    this.periods = const [],
   });
 
   /// `2027` for a year that ends in 2027. When two years end in 2027 it has the month too: `2027-06`.
@@ -31,6 +48,9 @@ class FinancialYear {
   /// The first and last day of each quarter.
   final List<(DateTime, DateTime)> quarters;
 
+  /// What is closed one by one before the year is.
+  final List<BookPeriod> periods;
+
   factory FinancialYear.fromJson(Map<String, dynamic> json) => FinancialYear(
     name: json['year'] as String,
     first: DateTime.parse(json['first_day'] as String),
@@ -40,6 +60,15 @@ class FinancialYear {
         (
           DateTime.parse((one as Map)['first_day'] as String),
           DateTime.parse(one['last_day'] as String),
+        ),
+    ],
+    periods: [
+      for (final one in (json['periods'] as List?) ?? const [])
+        BookPeriod(
+          name: (one as Map)['period'] as String,
+          first: DateTime.parse(one['first_day'] as String),
+          last: DateTime.parse(one['last_day'] as String),
+          closed: one['closed'] as bool,
         ),
     ],
   );
@@ -55,10 +84,14 @@ class FinancialYear {
     ],
   );
 
-  /// `2026`, or `July 2026 to June 2027` when it is not a calendar year.
+  /// `2026`, `July 2026 to June 2027`, or both days when the year does not start on the 1st.
   String get words {
     if (first.month == 1 && last.month == 12 && first.year == last.year) {
       return '${first.year}';
+    }
+    if (first.day != 1 ||
+        DateTime(last.year, last.month, last.day + 1).day != 1) {
+      return '${yearDayWords(first)} to ${yearDayWords(last)}';
     }
     return '${monthNames[first.month - 1]} ${first.year} to '
         '${monthNames[last.month - 1]} ${last.year}';
@@ -73,16 +106,18 @@ class FinancialYear {
   }
 }
 
-/// The year a day is in, the ones beside it, and the month years start in.
+/// The year a day is in, the ones beside it, and the day years start on.
 class BookYears {
   const BookYears({
     required this.firstMonth,
+    this.firstDay = 1,
     required this.year,
     required this.before,
     required this.after,
   });
 
   final int firstMonth;
+  final int firstDay;
   final FinancialYear year;
   final FinancialYear before;
   final FinancialYear after;
@@ -92,6 +127,7 @@ class BookYears {
         FinancialYear.fromJson(json[key] as Map<String, dynamic>);
     return BookYears(
       firstMonth: json['first_month'] as int,
+      firstDay: json['day'] as int,
       year: one('year'),
       before: one('year_before'),
       after: one('year_after'),
@@ -135,10 +171,11 @@ class FinancialYearService {
 
   Future<FinancialYear> yearOf(DateTime day) async => (await read(day)).year;
 
-  /// Years start in [firstMonth]. Without [starts] it has always been so. With it, they begin in that month, and [joinYearBefore] says
-  /// whether the months left over belong to the year before or are a short year.
+  /// Years start on [firstDay] of [firstMonth]. Without [starts] it has always been so. With it, they begin on that day, and
+  /// [joinYearBefore] says whether the days left over belong to the year before or are a short year.
   Future<BookYears> change(
     int firstMonth, {
+    int firstDay = 1,
     DateTime? starts,
     bool joinYearBefore = false,
   }) async => _answer(
@@ -147,8 +184,9 @@ class FinancialYearService {
       headers: _headers,
       body: jsonEncode({
         'first_month': firstMonth,
+        'day': firstDay,
         if (starts != null) ...{
-          'starts': _written(starts).substring(0, 7),
+          'starts': _written(starts),
           'days_between': joinYearBefore ? 'join_year_before' : 'short_year',
         },
       }),

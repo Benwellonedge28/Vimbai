@@ -11,7 +11,7 @@
 //!
 //! What this keeps, and why:
 //!
-//! * the year is the Book's own financial year, which need not start in January;
+//! * the year is the Book's own financial year, which may start on any day;
 //! * the closing entry is dated the first day of the year after, not the last day of the year it closes. A closed month is
 //!   never written into - that is the rule the whole ledger is held to - and the year's own reports should go on showing
 //!   what it earned. Dated the day after, the entry leaves 2026's sales in 2026 and starts 2027 with nothing behind it;
@@ -39,7 +39,7 @@ use vimbai_store::{BookScope, Graph, Records, StoreError, YEAR_END_CLOSE};
 
 use crate::ledger_book;
 use crate::periods;
-use crate::periods::fiscal_year::{closed_days, months, months_in};
+use crate::periods::fiscal_year::closed_days;
 use crate::subsidiary_journals::{account_named, post_lines};
 
 /// The year a caller means: `2026` for the financial year that ends in 2026, or `2026-03` for the one that ends in that month.
@@ -54,19 +54,6 @@ fn year_of(years: &FiscalCalendar, payload: &Value) -> Result<FiscalYear, StoreE
             "Say which year is being closed, as 2026: the year it ends in. A year is four digits.",
         ),
     })
-}
-
-/// Every month of the year has to be closed first: the year is closed after its months are.
-fn months_still_open<G: Graph + ?Sized>(
-    graph: &G,
-    scope: &BookScope,
-    months: Vec<String>,
-) -> Result<Vec<String>, StoreError> {
-    let closed = periods::closed_months(graph, scope)?;
-    Ok(months
-        .into_iter()
-        .filter(|month| !closed.contains(month))
-        .collect())
 }
 
 /// `POST /year-end-close`: move the year's profit to retained earnings and leave its trading accounts at nothing.
@@ -96,7 +83,8 @@ pub fn close_year(
             field(&already, "entry_date")
         )));
     }
-    let open = months_still_open(graph, scope, months(&closing)?)?;
+    // the year is closed after its months are
+    let open = periods::open_in(graph, scope, &closing)?;
     if !open.is_empty() {
         return Err(refused(&format!(
             "{year} is not ready to close: {} {} still open. Close the months first, because closing the year puts the \
@@ -259,15 +247,15 @@ pub fn list_closed_years<G: Graph + ?Sized>(
     query: &Value,
 ) -> Result<Value, StoreError> {
     let asked = text(query, "year");
-    let closed = periods::closed_months(graph, scope)?;
+    let years = financial_years(graph, scope)?;
     let mut rows: Vec<Value> = Records::new(graph, YEAR_END_CLOSE)
         .list(scope, 5000)?
         .into_iter()
         .filter(|row| asked.trim().is_empty() || field(row, "year") == asked.trim())
         .map(|mut row| {
             let days = closed_days(&row)?;
-            let mut reopened = months_in(days)?;
-            reopened.retain(|month| !closed.contains(month));
+            let year = years.year_on(days.first()).map_err(said)?;
+            let reopened = periods::open_in(graph, scope, &year)?;
             if let Some(object) = row.as_object_mut() {
                 // a closed year whose month has been reopened no longer describes the year: say so rather than let the
                 // closing entry quietly stand for books that have moved since

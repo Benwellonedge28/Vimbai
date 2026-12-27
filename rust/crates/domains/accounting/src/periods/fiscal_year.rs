@@ -2,25 +2,15 @@
 
 use serde_json::{json, Value};
 
+use super::periods_of;
 use vimbai_books::configuration::financial_year::{
     changes, financial_years, proposed_change, record_change, said,
 };
-use vimbai_calendar::civil::months_of;
 use vimbai_calendar::fiscal::{FiscalCalendar, FiscalYear, Length, Pattern};
+use vimbai_common::dates::period_name;
 use vimbai_common::temporal::{read_date, CivilDate, DatePeriod};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::{BookScope, Graph, Records, StoreError, YEAR_END_CLOSE};
-
-/// The months of a year, as they are closed: `2026-07` to `2027-06`.
-pub(crate) fn months(year: &FiscalYear) -> Result<Vec<String>, StoreError> {
-    months_in(year.days())
-}
-
-/// The months that have a day in a period.
-pub(crate) fn months_in(days: DatePeriod) -> Result<Vec<String>, StoreError> {
-    let months = months_of(days).map_err(said)?;
-    Ok(months.iter().map(ToString::to_string).collect())
-}
 
 /// The days of a year that was closed. A close from before 2026-12-27 kept only its year, and that was January to December.
 pub(crate) fn closed_days(row: &Value) -> Result<DatePeriod, StoreError> {
@@ -39,7 +29,7 @@ pub(crate) fn closed_days(row: &Value) -> Result<DatePeriod, StoreError> {
         .map_err(|error| StoreError::Graph(error.to_string()))
 }
 
-fn year_shown(year: &FiscalYear) -> Result<Value, StoreError> {
+fn year_shown(year: &FiscalYear, periods: &[(DatePeriod, bool)]) -> Result<Value, StoreError> {
     let quarters = year.quarters().map_err(said)?;
     let days = |days: &DatePeriod| json!({"first_day": days.first().to_string(), "last_day": days.last().to_string()});
     Ok(json!({
@@ -51,7 +41,12 @@ fn year_shown(year: &FiscalYear) -> Result<Value, StoreError> {
             Length::Short => "short",
             Length::Long => "long",
         },
-        "months": months(year)?,
+        "periods": periods.iter().map(|(days, closed)| json!({
+            "period": period_name(*days),
+            "first_day": days.first().to_string(),
+            "last_day": days.last().to_string(),
+            "closed": closed,
+        })).collect::<Vec<_>>(),
         "quarters": quarters.iter().map(days).collect::<Vec<_>>(),
     }))
 }
@@ -65,15 +60,17 @@ fn shown(
     let year = years.year_on(day).map_err(said)?;
     let before = years.year_before(&year).map_err(said)?;
     let after = years.year_after(&year).map_err(said)?;
-    let first_month = match years.pattern() {
-        Pattern::Months(rule) => json!(rule.month()),
-        Pattern::Weeks(_) => Value::Null,
+    let (first_month, first_day) = match years.pattern() {
+        Pattern::Months(rule) => (json!(rule.month()), json!(rule.day())),
+        Pattern::Weeks(_) => (Value::Null, Value::Null),
     };
+    let periods = periods_of(graph, scope, &[&year, &before, &after])?;
     Ok(json!({
         "first_month": first_month,
-        "year": year_shown(&year)?,
-        "year_before": year_shown(&before)?,
-        "year_after": year_shown(&after)?,
+        "day": first_day,
+        "year": year_shown(&year, &periods[0])?,
+        "year_before": year_shown(&before, &periods[1])?,
+        "year_after": year_shown(&after, &periods[2])?,
         "changes": changes(graph, scope)?,
     }))
 }
@@ -99,7 +96,7 @@ pub fn financial_year(
     shown(graph, scope, &years, day_of(query, today)?)
 }
 
-/// `POST /accounting/financial-year`: start the years in another month. A year that was closed keeps its days.
+/// `POST /accounting/financial-year`: start the years on another day. A year that was closed keeps its days.
 pub fn change_financial_year(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
@@ -112,7 +109,7 @@ pub fn change_financial_year(
         let now = change.years.year_on(closed.first()).map_err(said)?;
         if now.days() != closed {
             return Err(refused(&format!(
-                "The year {} was closed with the days {} to {}, and this change would alter it. Say in starts from which month the years are to be different, after the years that are closed.",
+                "The year {} was closed with the days {} to {}, and this change would alter it. Say in starts from which day the years are to be different, after the years that are closed.",
                 field(&row, "year"),
                 closed.first(),
                 closed.last()
@@ -150,7 +147,8 @@ mod tests {
         let now = change_financial_year(&graph, &scope, &asked, TODAY).expect("changed");
         assert_eq!(now["first_month"], json!(7));
         assert_eq!(now["year"]["year"], json!("2027"));
-        assert_eq!(now["year"]["months"][0], json!("2026-07"));
+        assert_eq!(now["year"]["periods"][0]["period"], json!("2026-07"));
+        assert_eq!(now["day"], json!(1));
         assert_eq!(now["year"]["quarters"][1]["first_day"], json!("2026-10-01"));
         assert_eq!(now["year_before"]["last_day"], json!("2026-06-30"));
         assert_eq!(now["changes"][0]["changed_at"], json!(TODAY));
@@ -159,6 +157,25 @@ mod tests {
         assert_eq!(earlier["year"], now["year_before"]);
         let wrong = json!({"date": "2026-06-31"});
         assert!(financial_year(&graph, &scope, &wrong, TODAY).is_err());
+    }
+
+    #[test]
+    fn a_year_may_start_on_any_day_and_shows_what_is_closed() {
+        let (graph, scope) = (MemoryGraph::new(), BookScope::new("user-1", "book-1"));
+        for month in ["2026-04", "2026-05"] {
+            let close = json!({"period": month, "closes_on": "2026-06-01"});
+            super::super::close_period(&graph, &scope, &close).expect("closed");
+        }
+        let asked = json!({"first_month": 4, "day": 6});
+        let now = change_financial_year(&graph, &scope, &asked, TODAY).expect("changed");
+        assert_eq!((&now["first_month"], &now["day"]), (&json!(4), &json!(6)));
+        assert_eq!(now["year"]["first_day"], json!("2026-04-06"));
+        assert_eq!(now["year"]["last_day"], json!("2027-04-05"));
+        let first = &now["year"]["periods"][0];
+        assert_eq!(first["period"], json!("2026-04-06/2026-05-05"));
+        // April and May were closed as whole months, and that still counts
+        assert_eq!(first["closed"], json!(true));
+        assert_eq!(now["year"]["periods"][1]["closed"], json!(false));
     }
 
     #[test]

@@ -8,6 +8,7 @@ The store on a PostgreSQL server.
 
 | Rule | Where it is tested |
 | --- | --- |
+| A closed period from day to day holds back an entry inside it and no other | `check_closure_before_append` in `rust/crates/adapters/database/tests/journal_append.rs` |
 | The lines of a whole journal are read in one question to the server, not one for every entry | `every_entry_is_read_with_its_own_lines` |
 
 **Contract:** TRUST6-015 · **Owner lane:** Database adapter · **Status:** Proposed · **Acceptance:** NotRun

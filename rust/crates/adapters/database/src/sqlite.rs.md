@@ -1,5 +1,15 @@
 # sqlite.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+An entry is refused in the same step that would write it when its day is in a closed period.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A closed period from day to day holds back an entry inside it and no other | `check_closure_before_append` in `rust/crates/adapters/database/tests/journal_append.rs` |
+
 **Contract:** TRUST6-021 · **Owner lane:** Database adapter · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/adapters/database/src/sqlite.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

@@ -249,6 +249,16 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
     /// the periods module refuses is passed on as the reason the run stopped.
     fn close_period(&self, request: &ActionRequest<'_>) -> Result<Value, String> {
         let period = self.period_of(request);
+        // the rule names a month; in a Book whose year starts on another day, what is over by then ends some days earlier
+        let period = match accounting::periods::period_ending_by(self.graph, self.scope, &period) {
+            Ok(days) => common::dates::period_name(days),
+            Err(StoreError::Invalid(_)) => period,
+            Err(error) => {
+                return Err(format!(
+                    "The periods of the Book could not be read: {error}"
+                ))
+            }
+        };
         let closes_on = {
             let said = request.setting("closes_on");
             if said.is_empty() {
@@ -260,9 +270,13 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
         // a month already closed is answered below as closed, whatever is waiting: refusing it now would help nobody
         let closed = accounting::periods::closed_months(self.graph, self.scope)
             .map_err(|error| format!("The closed months could not be read: {error}"))?;
-        if !closed.contains(&period) {
+        // a month's depreciation is dated on its last day, so what matters is the month that ends inside the period
+        let charged = common::dates::period_days(&period)
+            .and_then(common::dates::month_ending_in)
+            .filter(|_| !closed.contains(&period));
+        if let Some(month) = charged {
             let waiting = self
-                .depreciation_waiting(&period)
+                .depreciation_waiting(&month)
                 .map_err(|error| format!("The month's depreciation could not be read: {error}"))?;
             if !waiting.is_empty() {
                 return Err(format!(
@@ -641,6 +655,23 @@ mod tests {
 
         let months = accounting::periods::list_periods(&graph, &scope()).expect("periods");
         assert_eq!(months["closed_months"].as_array().map(Vec::len), Some(1));
+    }
+
+    #[test]
+    fn a_book_whose_year_starts_on_the_15th_closes_what_is_over_by_the_end_of_the_month() {
+        let graph = MemoryGraph::new();
+        let book = scope();
+        let year = json!({"first_month": 7, "day": 15});
+        accounting::periods::fiscal_year::change_financial_year(&graph, &book, &year, "2026-11-18")
+            .expect("set");
+        let hands = EngineActions::new(&graph, &book, november());
+        let params = step("close_period", json!({"period": "2026-10"}));
+        for _ in 0..2 {
+            let answer = hands
+                .act(&request("close_period", &params["params"]))
+                .expect("closed");
+            assert_eq!(answer["period"], json!("2026-09-15/2026-10-14"));
+        }
     }
 
     #[test]

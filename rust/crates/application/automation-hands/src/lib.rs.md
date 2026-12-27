@@ -6,6 +6,7 @@ This section describes the current code for the points listed. Everything below 
 
 | Rule | Where it is tested |
 | --- | --- |
+| A month-end rule closes the last period of the Book that is over by the end of the month | `a_book_whose_year_starts_on_the_15th_closes_what_is_over_by_the_end_of_the_month` |
 | `post_depreciation` charges the month in the asset register and posts it to the ledger. Both, or it reports a failure | `a_month_charged_reaches_the_ledger_once` |
 | A charge left in the register by an interrupted run is posted by the next one | `a_charge_an_interrupted_run_left_in_the_register_is_posted_by_the_next` |
 | A closed month is not charged in the register either | `a_closed_month_is_not_charged_in_the_register_either` |

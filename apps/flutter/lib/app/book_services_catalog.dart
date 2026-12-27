@@ -457,7 +457,7 @@ List<BookServiceEntry> servicesForTier(String tier) {
         ),
         BookServiceEntry(
           title: 'When your year starts',
-          description: 'January, or any other month',
+          description: '1 January, or any other day',
           icon: Icons.edit_calendar_outlined,
           page: (context) => const WhenTheYearStartsPage(),
         ),

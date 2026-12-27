@@ -22,6 +22,7 @@ Map<String, dynamic> _year(String name, String first, String last) => {
 
 final _january = {
   'first_month': 1,
+  'day': 1,
   'year': _year('2026', '2026-01-01', '2026-12-31'),
   'year_before': _year('2025', '2025-01-01', '2025-12-31'),
   'year_after': _year('2027', '2027-01-01', '2027-12-31'),
@@ -29,6 +30,7 @@ final _january = {
 
 final _july = {
   'first_month': 7,
+  'day': 1,
   'year': _year('2027', '2026-07-01', '2027-06-30'),
   'year_before': _year('2026', '2025-07-01', '2026-06-30'),
   'year_after': _year('2028', '2027-07-01', '2028-06-30'),
@@ -64,7 +66,7 @@ void main() {
   }
 
   Future<void> choose(WidgetTester tester, String month) async {
-    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.tap(find.byType(DropdownButtonFormField<int>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text(month).last);
     await tester.pumpAndSettle();
@@ -78,9 +80,43 @@ void main() {
     await tester.tap(find.text('Change it'));
     await tester.pumpAndSettle();
     expect(sent, [
-      {'first_month': 7},
+      {'first_month': 7, 'day': 1},
     ]);
     expect(find.text('This year: July 2026 to June 2027'), findsOneWidget);
+  });
+
+  testWidgets('a year may start on any day the month has', (tester) async {
+    await open(tester);
+    await choose(tester, 'April');
+    await tester.tap(find.byType(DropdownButtonFormField<int>).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('6').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('then starts on day 6 too'), findsOneWidget);
+    await tester.tap(find.text('From 6 April 2026 on'));
+    await tester.tap(find.text('Change it'));
+    await tester.pumpAndSettle();
+    expect(sent.single['first_month'], 4);
+    expect(sent.single['day'], 6);
+    expect(sent.single['starts'], '2026-04-06');
+  });
+
+  testWidgets('February offers 29 days', (tester) async {
+    await open(tester);
+    await choose(tester, 'February');
+    final days = tester.widget<DropdownButton<int>>(
+      find.byType(DropdownButton<int>).last,
+    );
+    expect(days.items!.length, 29);
+  });
+
+  test('a year is said in days when it does not start on the 1st', () {
+    final year = FinancialYear(
+      name: '2027',
+      first: DateTime(2026, 4, 6),
+      last: DateTime(2027, 4, 5),
+    );
+    expect(year.words, '6 April 2026 to 5 April 2027');
   });
 
   testWidgets('a change from a later month says what the months between are', (
@@ -88,7 +124,7 @@ void main() {
   ) async {
     await open(tester);
     await choose(tester, 'July');
-    await tester.tap(find.text('From July 2027 on'));
+    await tester.tap(find.text('From 1 July 2027 on'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('belong to the year before'));
     await tester.pumpAndSettle();
@@ -97,7 +133,8 @@ void main() {
     expect(sent, [
       {
         'first_month': 7,
-        'starts': '2027-07',
+        'day': 1,
+        'starts': '2027-07-01',
         'days_between': 'join_year_before',
       },
     ]);

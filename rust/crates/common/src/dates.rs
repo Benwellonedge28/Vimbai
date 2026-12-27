@@ -11,7 +11,7 @@
 //! day part is taken and the days are counted from it. A date that cannot be read has no day, so a caller
 //! can tell a missing date from the epoch rather than being handed a silent zero.
 
-use crate::temporal::{date_on_day, day_number, read_date};
+use crate::temporal::{date_on_day, day_number, days_in_month, read_date, CivilDate, DatePeriod};
 use crate::Money;
 
 /// The calendar month written in a business date, with the day and time ignored.
@@ -33,6 +33,46 @@ pub fn month_of(date: &str) -> Option<String> {
         return None;
     }
     Some(format!("{year}-{month}"))
+}
+
+/// The days of a period that is closed as one: `2026-11` for a whole month, or `2026-07-15/2026-08-14`.
+///
+/// Every period has one name, so a whole month is not read when its two days are written. A period is never longer than 31 days.
+pub fn period_days(period: &str) -> Option<DatePeriod> {
+    let days = match period.split_once('/') {
+        None => {
+            let first = read_date(&format!("{period}-01")).ok()?;
+            let last = days_in_month(first.year(), first.month()).ok()?;
+            let last = CivilDate::new(first.year(), first.month(), last).ok()?;
+            DatePeriod::new(first, last).ok()?
+        }
+        Some((first, last)) => {
+            DatePeriod::new(read_date(first).ok()?, read_date(last).ok()?).ok()?
+        }
+    };
+    (days.days() <= 31 && period_name(days) == period).then_some(days)
+}
+
+/// The month whose last day is in a period, such as June in 15 June to 14 July.
+pub fn month_ending_in(days: DatePeriod) -> Option<String> {
+    let (first, last) = (days.first(), days.last());
+    let end = days_in_month(first.year(), first.month()).ok()?;
+    let end = CivilDate::new(first.year(), first.month(), end).ok()?;
+    (end <= last).then(|| format!("{:04}-{:02}", first.year(), first.month()))
+}
+
+/// The name [`period_days`] reads.
+pub fn period_name(days: DatePeriod) -> String {
+    let (first, last) = (days.first(), days.last());
+    let month = (first.year(), first.month());
+    let whole = first.day() == 1
+        && month == (last.year(), last.month())
+        && days_in_month(month.0, month.1) == Ok(last.day());
+    if whole {
+        format!("{:04}-{:02}", month.0, month.1)
+    } else {
+        format!("{first}/{last}")
+    }
 }
 
 /// The day part of a date written `YYYY-MM-DD...`, as a count of days from 1970-01-01. A day the calendar does not have, such as
@@ -353,6 +393,44 @@ mod written_tests {
         // and it reads back to itself
         for seconds in [0.0, 1_000.0, 1_790_000_000.0] {
             assert_eq!(instant_of(&written_at(seconds)), Some(seconds));
+        }
+    }
+}
+
+#[cfg(test)]
+mod period_tests {
+    use super::*;
+
+    #[test]
+    fn a_period_has_one_name() {
+        for name in [
+            "2026-11",
+            "2028-02",
+            "2026-07-15/2026-08-14",
+            "2027-08-01/2027-08-14",
+            "2026-12-31/2027-01-30",
+        ] {
+            let days = period_days(name).expect("a period");
+            assert_eq!(period_name(days), name);
+        }
+        let ending = |name| month_ending_in(period_days(name).expect("a period"));
+        assert_eq!(ending("2026-11").as_deref(), Some("2026-11"));
+        assert_eq!(ending("2026-06-15/2026-07-14").as_deref(), Some("2026-06"));
+        assert_eq!(ending("2027-08-01/2027-08-14"), None);
+        for wrong in [
+            "2026",
+            "2026-13",
+            "26-11",
+            "",
+            "2026-11-01/2026-11-30",
+            "2026-08-14/2026-07-15",
+            "2026-07-15/2026-08-15",
+            "2026-07-15",
+            "2026-07-15/",
+            "2026-02-30/2026-03-01",
+            " 2026-11",
+        ] {
+            assert_eq!(period_days(wrong), None, "{wrong}");
         }
     }
 }

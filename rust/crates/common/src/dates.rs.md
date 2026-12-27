@@ -8,6 +8,7 @@ New on 2026-12-26: `years_through`, the years from the start of one day to the e
 
 | Rule | Where it is tested |
 | --- | --- |
+| A period that is closed has one name: `2026-11`, or `2026-07-15/2026-08-14`; never more than 31 days | `a_period_has_one_name` |
 | Whole years go from birthday to birthday, and a part is counted in the days of its own year | `years_are_counted_from_birthday_to_birthday` |
 | Days are counted the way a calendar counts them | `days_are_counted_the_way_a_calendar_counts_them` |
 | A record is in a period by its day, not by the time that was sent with it | `a_period_holds_its_first_and_its_last_day_however_they_are_written` |

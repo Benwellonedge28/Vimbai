@@ -4,7 +4,7 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-A year by its name: `2027`, or `2027-03` for the year whose last month that is.
+A year by its name: `2027`, or `2027-03` or `2027-03-05` for the year that ends then.
 
 | Rule | Where it is tested |
 | --- | --- |

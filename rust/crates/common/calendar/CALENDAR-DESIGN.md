@@ -2842,7 +2842,8 @@ end of the month) and `fiscal/` (financial years). Every page in these three fol
 other folders are still design.
 
 - The first user is a Book's financial year: `/accounting/financial-year`, closing the year, the balance sheet, and the app.
-- Years of whole weeks, such as 4-4-5, are worked out here, but a Book cannot choose one, because its months are closed one by one.
+- A Book's year may start on any day of a month. Its months are then closed from that day to the day before it, such as `2026-07-15/2026-08-14`.
+- Years of whole weeks, such as 4-4-5, are worked out here, but a Book cannot choose one yet.
 - Nothing here says how long a law lets a long year be.
 
 ### Still open

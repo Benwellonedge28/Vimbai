@@ -414,8 +414,9 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
   old money is turned once and is not revalued as foreign money afterwards; Books with a protected journal cannot change their money.
 - **Decided by the owner on 2026-12-27:** when a total is rounded because it is paid in cash, as in Canada to five cents, the difference goes to the account
   "Cash Rounding Differences". The app has no field for it yet.
-- **Known limits of the financial year, 2026-12-27:** a Book's year starts on the 1st of a month, so neither 6 April nor years of whole weeks can be chosen,
-  because months are closed one by one. The longest year a country allows is not checked. The settings `fiscal_year_end` (accounting standards) and
+- **Decided by the owner on 2026-12-27:** a financial year may start on any day of a month, not only on the 1st.
+- **Known limits of the financial year, 2026-12-27:** years of whole weeks cannot be chosen yet. Charges for a month, such as depreciation, pay and prepaid
+  costs, stay with calendar months and are dated on the last day of the month, also when the Book's own months run from the 15th to the 14th. The longest year a country allows is not checked. The settings `fiscal_year_end` (accounting standards) and
   `financial_year_end` (company accounting) are free text and are not connected to the Book's financial year yet.
 - **Found on 2026-12-27, for phase Audit:** an audit plan (`plan_audit` in `rust/crates/domains/audit/src/compliance.rs`) answers with entities, places, staff,
   hours and dates that nobody entered, such as "Entity_1" and a start on 1 January. They have to come from the Book or be shown as missing.

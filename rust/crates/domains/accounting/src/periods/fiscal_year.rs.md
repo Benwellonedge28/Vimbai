@@ -9,6 +9,7 @@ This section describes the current code. Everything below it is the earlier desi
 | Rule | Where it is tested |
 | --- | --- |
 | The year of a day is told with its months and quarters | `the_year_of_a_day_is_told_with_its_months_and_quarters` |
+| A year may start on any day, and what was closed as whole months before still counts | `a_year_may_start_on_any_day_and_shows_what_is_closed` |
 | A closed year keeps its days, also one closed before 2026-12-27, when only its number was kept | `a_closed_year_keeps_its_days` |
 
 <!-- Accounting fiscal year contract; planned design only, no implementation claimed. -->

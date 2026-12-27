@@ -2,7 +2,7 @@
 
 ## As built, 2026-12-27
 
-When the year starts: another month, always so or from a month on, and what becomes of the months left over.
+When the year starts: any day of any month, always so or from a day on, and what becomes of the days left over.
 
 | Rule | Where it is tested |
 | --- | --- |

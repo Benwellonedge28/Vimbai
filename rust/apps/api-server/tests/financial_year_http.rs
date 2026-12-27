@@ -15,6 +15,19 @@ struct Book {
 }
 
 impl Book {
+    async fn open() -> Self {
+        let mut book = Book {
+            router: vimbai_api::records::router(Arc::new(MemoryGraph::new())),
+            id: "none".into(),
+        };
+        let opened = json!({"name": "The Shop", "tier": "business", "currency": "USD"});
+        book.id = book.post("/books", opened).await["book"]["id"]
+            .as_str()
+            .expect("an id")
+            .into();
+        book
+    }
+
     async fn call(&self, method: Method, path: &str, body: Value) -> (StatusCode, Value) {
         let request = Request::builder()
             .method(method)
@@ -70,15 +83,7 @@ impl Book {
 
 #[tokio::test]
 async fn a_year_from_july_to_june_is_traded_closed_and_reported() {
-    let mut book = Book {
-        router: vimbai_api::records::router(Arc::new(MemoryGraph::new())),
-        id: "none".into(),
-    };
-    let opened = json!({"name": "The Shop", "tier": "business", "currency": "USD"});
-    book.id = book.post("/books", opened).await["book"]["id"]
-        .as_str()
-        .expect("an id")
-        .into();
+    let book = Book::open().await;
     let year = book
         .post("/accounting/financial-year", json!({"first_month": 7}))
         .await;
@@ -159,4 +164,65 @@ async fn a_year_from_july_to_june_is_traded_closed_and_reported() {
         .call(Method::GET, "/accounting/year-end-close", Value::Null)
         .await;
     assert_eq!(listed[0]["months_reopened_since"], json!([]));
+}
+
+#[tokio::test]
+async fn a_year_from_6_april_closes_from_the_6th_to_the_5th() {
+    let book = Book::open().await;
+    let asked = json!({"first_month": 4, "day": 6});
+    book.post("/accounting/financial-year", asked).await;
+    // the last day of one year and the first of the next are in the same month
+    book.sale("2025-04-06", "10").await;
+    book.sale("2026-04-05", "100").await;
+    book.sale("2026-04-06", "7").await;
+    let path = "/accounting/financial-year?date=2026-04-05";
+    let (_, year) = book.call(Method::GET, path, Value::Null).await;
+    let periods = year["year"]["periods"].as_array().unwrap().clone();
+    assert_eq!(periods.len(), 12);
+    assert_eq!(periods[11]["period"], json!("2026-03-06/2026-04-05"));
+
+    let april = json!({"period": "2026-04", "closes_on": "2026-05-10"});
+    let (status, _) = book
+        .call(Method::POST, "/accounting/closed-periods", april)
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    for period in &periods {
+        let close = json!({"period": period["period"], "closes_on": "2026-04-20"});
+        book.post("/accounting/closed-periods", close).await;
+    }
+    let late = json!({"entry_date": "2026-04-05", "description": "Late", "status": "posted", "lines": [
+        {"account_number": "1010", "debit": "1", "credit": "0"},
+        {"account_number": "4000", "debit": "0", "credit": "1"}]});
+    let (status, refused) = book
+        .call(Method::POST, "/accounting/journal-entries", late)
+        .await;
+    assert!(!status.is_success(), "{refused}");
+    assert!(
+        refused
+            .to_string()
+            .contains("2026-03-06/2026-04-05 is closed"),
+        "{refused}"
+    );
+
+    let closed = book
+        .post("/accounting/year-end-close", json!({"year": "2026"}))
+        .await;
+    assert_eq!(closed["profit"], json!("110.000000"));
+    assert_eq!(closed["entry_date"], json!("2026-04-06"));
+    let now = (
+        String::from("Profit so far this year"),
+        String::from("7.000000"),
+    );
+    assert!(book.equity("2026-04-30").await.contains(&now));
+
+    // a late bill opens one period, and the closed year says so
+    let reopen = json!({"period": "2026-03-06/2026-04-05", "reopened_on": "2026-04-21", "reason": "a late bill"});
+    book.post("/accounting/closed-periods/reopen", reopen).await;
+    let (_, listed) = book
+        .call(Method::GET, "/accounting/year-end-close", Value::Null)
+        .await;
+    assert_eq!(
+        listed[0]["months_reopened_since"],
+        json!(["2026-03-06/2026-04-05"])
+    );
 }

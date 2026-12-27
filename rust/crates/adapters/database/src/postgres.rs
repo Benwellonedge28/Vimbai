@@ -40,7 +40,7 @@ use crate::{
 };
 use crate::{check_revision_deadline, RevisionWrite};
 use crate::{
-    closes_month, draft_changed, journal_already_reversed, journal_month, journal_period_closed,
+    closes_period, draft_changed, journal_already_reversed, journal_day, journal_period_closed,
     journal_predecessor, journal_predecessor_consumed, journal_reference, journal_reference_taken,
     journal_reversal, journal_reversal_original_missing, journal_tip_from_candidates,
     verify_journal_reversal, BookScope, FamilyWrite, Graph, RecordKind, StoreError, CLOSED_PERIOD,
@@ -336,10 +336,11 @@ fn lock_book_journal(
     Ok(())
 }
 
+/// Whether this very period is closed.
 fn period_is_closed(
     client: &mut impl GenericClient,
     scope: &BookScope,
-    month: &str,
+    period: &str,
 ) -> Result<bool, StoreError> {
     client
         .query_one(
@@ -347,10 +348,35 @@ fn period_is_closed(
          WHERE kind = $1 AND book_id = $2 AND props ->> 'period' = $3
            AND (COALESCE(props ->> 'reopened_on', '') = ''
                 OR jsonb_typeof(props -> 'reopened_on') <> 'string'))",
-            &[&CLOSED_PERIOD.label, &scope.book_id, &month],
+            &[&CLOSED_PERIOD.label, &scope.book_id, &period],
         )
         .map_err(fault)?
         .try_get(0)
+        .map_err(fault)
+}
+
+/// The closed period a day is in: a whole month, or a period from day to day.
+fn closed_period_on(
+    client: &mut impl GenericClient,
+    scope: &BookScope,
+    day: &str,
+) -> Result<Option<String>, StoreError> {
+    client
+        .query_opt(
+            "SELECT props ->> 'period' FROM store_records
+         WHERE kind = $1 AND book_id = $2
+           AND (props ->> 'period' = substr($3, 1, 7)
+                OR (length(props ->> 'period') = 21
+                    AND substr(props ->> 'period', 1, 10) COLLATE \"C\" <= $3
+                    AND substr(props ->> 'period', 12, 10) COLLATE \"C\" >= $3))
+           AND (COALESCE(props ->> 'reopened_on', '') = ''
+                OR jsonb_typeof(props -> 'reopened_on') <> 'string')
+         LIMIT 1",
+            &[&CLOSED_PERIOD.label, &scope.book_id, &day],
+        )
+        .map_err(fault)?
+        .map(|row| row.try_get(0))
+        .transpose()
         .map_err(fault)
 }
 
@@ -801,9 +827,9 @@ impl PostgresGraph {
                         security,
                     )?;
                 }
-                if let Some(month) = journal_month(&props) {
-                    if period_is_closed(&mut transaction, scope, &month)? {
-                        return Err(journal_period_closed(&month));
+                if let Some(day) = journal_day(&props) {
+                    if let Some(period) = closed_period_on(&mut transaction, scope, day)? {
+                        return Err(journal_period_closed(&period));
                     }
                 }
                 let consumed: bool = transaction
@@ -1103,7 +1129,7 @@ impl Graph for PostgresGraph {
         crate::replica_receipt::reject_mutation(kind)?;
         crate::delegation_usage::reject_mutation(kind)?;
         self.with(|client| {
-            let close = closes_month(kind, &props);
+            let close = closes_period(kind, &props);
             let guarded = matches!(
                 kind,
                 JOURNAL_ENTRY | CLOSED_PERIOD | crate::BANK_RECONCILIATION
@@ -1113,9 +1139,9 @@ impl Graph for PostgresGraph {
                 lock_book_journal(&mut transaction, scope)?;
                 lock_journal_security(&mut transaction, scope, None)?;
             }
-            if let Some(month) = close {
-                if period_is_closed(&mut transaction, scope, month)? {
-                    return Err(journal_period_closed(month));
+            if let Some(period) = close {
+                if period_is_closed(&mut transaction, scope, period)? {
+                    return Err(journal_period_closed(period));
                 }
             }
             insert(&mut transaction, kind.label, &props, false)?;
@@ -1572,7 +1598,7 @@ impl Graph for PostgresGraph {
                  WHERE kind = $1 AND book_id = $2 AND props ->> 'period' = $3
                    AND (COALESCE(props ->> 'reopened_on', '') = ''
                         OR jsonb_typeof(props -> 'reopened_on') <> 'string') LIMIT 2 FOR UPDATE",
-                &[&CLOSED_PERIOD.label, &scope.book_id, &change.month()],
+                &[&CLOSED_PERIOD.label, &scope.book_id, &change.period()],
             ).map_err(fault)?;
             if rows.len() > 1 {
                 return Err(crate::journal_security::evidence_changed());

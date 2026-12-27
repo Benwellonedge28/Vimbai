@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use serde_json::Value;
-use vimbai_common::dates::month_of;
+use vimbai_common::dates::period_days;
 use vimbai_store::{
     protected_reporting::{ReportRead, CLOSED_PERIODS},
     read::field,
@@ -47,10 +47,7 @@ fn project(rows: Vec<(String, Value)>) -> Result<Vec<Value>, StoreError> {
         let reopened = field(&row, "reopened_on");
         if kind != CLOSED_PERIOD.label
             || !is_business_date(closes)
-            || month_of(&format!("{period}-01")).as_deref() != Some(period)
-            || month_of(closes)
-                .as_deref()
-                .is_some_and(|month| month < period)
+            || period_days(period).is_none_or(|days| closes < days.first().to_string().as_str())
             || row
                 .get("reopened_on")
                 .is_some_and(|value| !value.is_null() && !value.is_string())

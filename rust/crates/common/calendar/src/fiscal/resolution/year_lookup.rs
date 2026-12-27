@@ -1,42 +1,45 @@
 //! A year by its name.
 
-use vimbai_common::temporal::CivilDate;
+use vimbai_common::temporal::{read_date, CivilDate};
 
 use crate::civil::Month;
 use crate::fiscal::{FiscalCalendar, FiscalYear};
 use crate::CalendarError;
 
 impl FiscalCalendar {
-    /// Reads `2027`, or `2027-03` for the year whose last month that is. `2027` is refused when two years end in it.
+    /// Reads `2027`, or `2027-03` or `2027-03-05` for the year that ends then. What two years are called is refused.
     pub fn year_named(&self, said: &str) -> Result<FiscalYear, CalendarError> {
         let unreadable = || CalendarError::Unreadable(said.to_owned());
-        if said.len() == 7 {
-            let last = Month::read(said)?;
-            let year = self
-                .year_on(last.last()?)
-                .or_else(|_| self.year_on(last.first()))?;
-            // a year of weeks can end some days before the month does
-            return [Some(year.clone()), self.year_before(&year).ok()]
-                .into_iter()
-                .flatten()
-                .find(|one| Month::of(one.days().last()) == Ok(last))
-                .ok_or_else(unreadable);
-        }
-        if said.len() != 4 || !said.bytes().all(|one| one.is_ascii_digit()) {
-            return Err(unreadable());
-        }
-        let number: u16 = said.parse().map_err(|_| unreadable())?;
-        let mut found = Vec::new();
-        let mut year = self.year_on(CivilDate::new(number, 1, 1)?)?;
-        // a year of weeks called after this one may start a few days into January
-        while year.number <= number {
-            let next = self.year_after(&year).ok();
-            if year.number == number {
-                found.push(year);
+        let digits = said.bytes().all(|one| one.is_ascii_digit());
+        let (first, last) = match said.len() {
+            4 if digits => {
+                let year = said.parse().map_err(|_| unreadable())?;
+                // a year of weeks called after this one may end a few days into January
+                let end = CivilDate::new(year, 12, 31)?;
+                (CivilDate::new(year, 1, 1)?, end.plus_days(6).unwrap_or(end))
             }
-            match next {
-                Some(next) => year = next,
-                None => break,
+            7 => {
+                let month = Month::read(said)?;
+                (month.first(), month.last()?)
+            }
+            10 => {
+                let day = read_date(said).map_err(|_| unreadable())?;
+                (day, day)
+            }
+            _ => return Err(unreadable()),
+        };
+        let mut found = Vec::new();
+        let mut next = Some(self.year_on(first)?);
+        while let Some(year) = next.filter(|year| year.days().first() <= last) {
+            next = self.year_after(&year).ok();
+            let ends = year.days().last();
+            let meant = if digits {
+                said.parse() == Ok(year.number)
+            } else {
+                (first..=last).contains(&ends)
+            };
+            if meant {
+                found.push(year);
             }
         }
         match found.len() {

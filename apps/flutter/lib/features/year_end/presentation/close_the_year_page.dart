@@ -81,7 +81,7 @@ class _CloseTheYearPageState extends State<CloseTheYearPage> {
   /// Everything that would stop the engine closing the year, said before it is asked.
   String? get _refusal {
     final year = _year.text.trim();
-    if (!RegExp(r'^\d{4}(-\d{2})?$').hasMatch(year)) {
+    if (!RegExp(r'^\d{4}(-\d{2}){0,2}$').hasMatch(year)) {
       return 'Say which year is being closed, as 2026. A year is four digits.';
     }
     if (_closed.any((one) => one.year == year)) {
@@ -155,7 +155,7 @@ class _CloseTheYearPageState extends State<CloseTheYearPage> {
                         );
                         await _read();
                       },
-                      child: const Text('My year starts in another month'),
+                      child: const Text('My year starts on another day'),
                     ),
                   ),
                   const SizedBox(height: 12),

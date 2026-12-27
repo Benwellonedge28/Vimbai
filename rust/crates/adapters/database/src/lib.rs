@@ -1131,6 +1131,13 @@ pub fn verify_journal_reversal(
     Ok(())
 }
 
+/// The day an entry is dated, when it has one.
+fn journal_day(props: &Value) -> Option<&str> {
+    let date = props.get("entry_date").and_then(Value::as_str)?;
+    vimbai_common::dates::month_of(date)?;
+    Some(vimbai_common::dates::day_part(date))
+}
+
 fn journal_month(props: &Value) -> Option<String> {
     props
         .get("entry_date")
@@ -1138,7 +1145,8 @@ fn journal_month(props: &Value) -> Option<String> {
         .and_then(vimbai_common::dates::month_of)
 }
 
-fn closes_month(kind: RecordKind, props: &Value) -> Option<&str> {
+/// What a close would lock, such as `2026-11` or `2026-07-15/2026-08-14`.
+fn closes_period(kind: RecordKind, props: &Value) -> Option<&str> {
     if kind != CLOSED_PERIOD || !read::field(props, "reopened_on").is_empty() {
         return None;
     }
@@ -1146,9 +1154,9 @@ fn closes_month(kind: RecordKind, props: &Value) -> Option<&str> {
     (!period.is_empty()).then_some(period)
 }
 
-fn journal_period_closed(month: &str) -> StoreError {
+fn journal_period_closed(period: &str) -> StoreError {
     StoreError::Conflict(format!(
-        "{month} is closed; the requested write cannot be committed."
+        "{period} is closed; the requested write cannot be committed."
     ))
 }
 
