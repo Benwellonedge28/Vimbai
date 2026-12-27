@@ -1,5 +1,21 @@
 # Budgeted and flexible cost estimates
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `budgeted-cost-*`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A plan is its parts | `a_plan_is_its_parts` |
+| `fixed_cost` does not follow the output | `fixed_costs_do_not_follow_the_output` |
+| An item without an amount is named, and there is no total | `an_item_without_an_amount_gives_no_total` |
+| Less output than planned is above zero in `output_variance`, and below zero in `volume_variance` | `less_output_than_planned` |
+| Percentages may miss 100 by a hundredth, and the parts still come to the total | `the_parts_come_to_the_total` |
+
+Until 2026-12-27 fields with other names were ignored, and the answer was zero.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/budgeted_cost.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/budgeted_cost.rs). Git blob `84636a26f031479f7c881de865fbdd1d36f4f096`.
 
 **Observed at the pin.** create_budgeted_cost and total_budget aggregate input; flexible_budget and compare_output use opposite variance ordering; breakdown requires percentages near100.

@@ -1,5 +1,19 @@
 # Standard cost and favorable signs
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `standard-cost-*`. The variance is the standard less the actual cost.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A price, a rate or an overhead, times how much | `a_price_a_rate_and_an_overhead_times_how_much` |
+| Every digit of a large total | `a_large_total_keeps_every_digit` |
+| The cost of one needs units | `the_cost_of_one_needs_units` |
+| Less than planned is favorable | `less_than_planned_is_favorable` |
+| A figure nobody sent is named | `a_figure_nobody_sent_is_named` |
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/standard_cost.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/standard_cost.rs). Git blob `a09a96980cde4d485101cbc4dae926b11edd8da2`.
 
 **Observed at the pin.** Standards multiply price/rate by quantity/hours/activity; per-unit rounds with Common py_round2 and nonpositive unit guard; variance standard−actual.

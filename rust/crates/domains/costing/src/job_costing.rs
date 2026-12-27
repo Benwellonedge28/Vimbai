@@ -9,6 +9,7 @@
 #![forbid(unsafe_code)]
 
 use serde_json::{json, Value};
+use vimbai_common::figures::{ratio, text_or_null};
 use vimbai_common::Money;
 
 use vimbai_store::amounts::{amount, stored_amount, wire};
@@ -17,6 +18,11 @@ use vimbai_store::{BookScope, Graph, Records, StoreError, JOB, JOB_COST_ENTRY};
 /// The settlement arithmetic belongs to the calculation crate, so there is one implementation
 /// rather than a copy per consumer. Re-exported here because this module was its public home.
 pub use vimbai_cost_accounting::job_costing::{settle, JobSettlement};
+
+/// The part of the contract a job keeps, in hundredths, or null without a contract value.
+fn margin_text(settled: &JobSettlement) -> Value {
+    text_or_null(settled.margin.as_ref(), 2)
+}
 
 fn company_jobs<G: Graph + ?Sized>(
     graph: &G,
@@ -52,11 +58,7 @@ pub fn create_job<G: Graph + ?Sized>(
     record["contract_value"] = json!(contract.to_fixed(6));
     record["total_cost"] = json!("0.000000");
     record["gross_profit"] = json!(contract.to_fixed(6));
-    record["gross_margin"] = json!(if contract.is_zero() {
-        0.0
-    } else {
-        contract.ratio_pct(&contract, 6).to_f64_lossy()
-    });
+    record["gross_margin"] = margin_text(&settle(&Money::zero(), &contract));
     Records::new(graph, JOB).create(scope, &record)
 }
 
@@ -104,7 +106,8 @@ pub fn add_cost<G: Graph + ?Sized>(
     let running = stored_amount(&job, "total_cost")?.plus(&charge);
     let contract = stored_amount(&job, "contract_value")?;
     let settled = settle(&running, &contract);
-    let (running, profit, margin) = (settled.total, settled.profit, settled.margin);
+    let margin = margin_text(&settled);
+    let (running, profit) = (settled.total, settled.profit);
     let moved = Records::new(graph, JOB).update(
         scope,
         job_id,
@@ -124,7 +127,8 @@ pub fn add_cost<G: Graph + ?Sized>(
     }))
 }
 
-/// `/jobs/{company_id}/profitability`: the company's jobs, summed exactly.
+/// `/jobs/{company_id}/profitability`: the company's jobs, summed exactly. The average margin is of the jobs with a contract
+/// value.
 pub fn profitability<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
@@ -149,19 +153,18 @@ pub fn profitability<G: Graph + ?Sized>(
         contracts.push(stored_amount(job, "contract_value")?);
         costs.push(stored_amount(job, "total_cost")?);
         profits.push(stored_amount(job, "gross_profit")?);
-        margins.push(
-            job.get("gross_margin")
-                .and_then(Value::as_f64)
-                .unwrap_or_default(),
+        // worked out again, because one that was saved before 2026-12-27 is a float
+        let settled = settle(
+            &stored_amount(job, "total_cost")?,
+            &stored_amount(job, "contract_value")?,
         );
+        margins.extend(settled.margin);
     }
-
     let count = jobs.len();
-    let average_margin = if count == 0 {
-        0.0
-    } else {
-        margins.iter().sum::<f64>() / count as f64
-    };
+    let average = ratio(
+        &Money::sum(&margins),
+        &Money::from_u64(margins.len() as u64),
+    );
     Ok(json!({
         "company_id": company_id,
         "total_jobs": count,
@@ -169,7 +172,7 @@ pub fn profitability<G: Graph + ?Sized>(
         "total_contract_value": wire(&Money::sum(&contracts)),
         "total_cost": wire(&Money::sum(&costs)),
         "total_profit": wire(&Money::sum(&profits)),
-        "avg_margin": average_margin,
+        "avg_margin": text_or_null(average.as_ref(), 2),
     }))
 }
 
@@ -216,7 +219,7 @@ mod tests {
         .unwrap();
         assert_eq!(out["total_cost"], json!("300000.000000"));
         assert_eq!(out["gross_profit"], json!("700000.000000"));
-        assert_eq!(out["gross_margin"], json!(70.0));
+        assert_eq!(out["gross_margin"], json!("70.00"));
     }
 
     #[test]
@@ -240,6 +243,6 @@ mod tests {
         assert_eq!(out["total_contract_value"], json!("750000.000000"));
         assert_eq!(out["total_cost"], json!("510000.000000"));
         assert_eq!(out["total_profit"], json!("240000.000000"));
-        assert_eq!(out["avg_margin"], json!(40.0));
+        assert_eq!(out["avg_margin"], json!("40.00"));
     }
 }

@@ -1,225 +1,121 @@
-//! material-cost-variance-service: total material cost variance and its price
-//! and usage split, for one material or a bill of them.
-//!
-//! PYTHON QUIRK: the service works standard minus actual, so a positive figure
-//! is money saved, the reverse of the labour report next door. Price variance
-//! is measured on the actual quantity and usage variance at the standard price,
-//! which is what makes the two add back to the total.
-use serde::{Deserialize, Serialize};
-use vimbai_common::py_round2;
+//! What material cost against the plan: the part from its price, and the part from how much was used.
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct MaterialInput {
-    #[serde(default)]
-    pub name: String,
-    #[serde(default)]
-    pub standard_price: f64,
-    #[serde(default)]
-    pub actual_price: f64,
-    #[serde(default)]
-    pub standard_quantity: f64,
-    #[serde(default)]
-    pub actual_quantity: f64,
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{as_sent, read, text};
+use vimbai_common::Money;
+
+use crate::standard_cost::good_or_bad;
+
+#[derive(Debug, Clone, Deserialize)]
+struct Material {
+    #[serde(default, alias = "material")]
+    name: String,
+    standard_price: Money,
+    actual_price: Money,
+    standard_quantity: Money,
+    actual_quantity: Money,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct MaterialVariance {
-    pub standard_price: f64,
-    pub actual_price: f64,
-    pub standard_quantity: f64,
-    pub actual_quantity: f64,
-    pub standard_cost: f64,
-    pub actual_cost: f64,
-    pub total_material_cost_variance: f64,
-    pub price_variance: f64,
-    pub usage_variance: f64,
-    /// Price plus usage, which should equal the total.
-    pub total_check: f64,
-    /// Favorable, Adverse, or None when the variance is exactly zero.
-    pub overall: String,
-}
+impl Material {
+    fn planned(&self) -> Money {
+        self.standard_price.times(&self.standard_quantity)
+    }
 
-pub fn material_cost_variance(input: &MaterialInput) -> MaterialVariance {
-    let standard_cost = input.standard_price * input.standard_quantity;
-    let actual_cost = input.actual_price * input.actual_quantity;
-    let total_variance = standard_cost - actual_cost;
-    let price_variance = (input.standard_price - input.actual_price) * input.actual_quantity;
-    let usage_variance = (input.standard_quantity - input.actual_quantity) * input.standard_price;
-
-    MaterialVariance {
-        standard_price: input.standard_price,
-        actual_price: input.actual_price,
-        standard_quantity: input.standard_quantity,
-        actual_quantity: input.actual_quantity,
-        standard_cost,
-        actual_cost,
-        total_material_cost_variance: py_round2(total_variance),
-        price_variance: py_round2(price_variance),
-        usage_variance: py_round2(usage_variance),
-        total_check: py_round2(price_variance + usage_variance),
-        overall: if total_variance > 0.0 {
-            "Favorable".to_string()
-        } else if total_variance < 0.0 {
-            "Adverse".to_string()
-        } else {
-            "None".to_string()
-        },
+    fn spent(&self) -> Money {
+        self.actual_price.times(&self.actual_quantity)
     }
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct SimpleVariance {
-    pub standard_cost: f64,
-    pub actual_cost: f64,
-    pub variance: f64,
-    /// Favorable or Adverse; a zero variance still reads Adverse.
-    pub r#type: String,
+/// The price counts for all that was used, and the use at the planned price, so that the two come to the whole.
+pub fn analyse_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Material = read(payload)?;
+    let (planned, spent) = (sent.planned(), sent.spent());
+    let price = sent
+        .standard_price
+        .minus(&sent.actual_price)
+        .times(&sent.actual_quantity);
+    let usage = sent
+        .standard_quantity
+        .minus(&sent.actual_quantity)
+        .times(&sent.standard_price);
+    let total = planned.minus(&spent);
+    Ok(json!({
+        "standard_price": as_sent(&sent.standard_price),
+        "actual_price": as_sent(&sent.actual_price),
+        "standard_quantity": as_sent(&sent.standard_quantity),
+        "actual_quantity": as_sent(&sent.actual_quantity),
+        "standard_cost": text(&planned, 2),
+        "actual_cost": text(&spent, 2),
+        "total_material_cost_variance": text(&total, 2),
+        "price_variance": text(&price, 2),
+        "usage_variance": text(&usage, 2),
+        "total_check": text(&price.plus(&usage), 2),
+        "overall": good_or_bad(&total),
+    }))
 }
 
-/// `/simple`: two costs, no split.
-pub fn simple_material_variance(standard_cost: f64, actual_cost: f64) -> SimpleVariance {
-    let variance = standard_cost - actual_cost;
-    SimpleVariance {
-        standard_cost,
-        actual_cost,
-        variance: py_round2(variance),
-        r#type: if variance > 0.0 {
-            "Favorable".to_string()
-        } else {
-            "Adverse".to_string()
-        },
-    }
+#[derive(Debug, Clone, Deserialize)]
+struct Materials {
+    materials: Vec<Material>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct MaterialLine {
-    pub material: String,
-    pub standard_cost: f64,
-    pub actual_cost: f64,
-    pub variance: f64,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct MultiMaterialVariance {
-    pub materials: Vec<MaterialLine>,
-    pub total_standard_cost: f64,
-    pub total_actual_cost: f64,
-    pub total_variance: f64,
-}
-
-/// `/multi-material`: one line per material, unrounded at the line's cost and
-/// rounded only on the variance, as the service does.
-pub fn multi_material_variance(materials: &[MaterialInput]) -> MultiMaterialVariance {
-    let mut total_std = 0.0;
-    let mut total_actual = 0.0;
-    let mut lines = Vec::with_capacity(materials.len());
-
-    for m in materials {
-        let std = m.standard_price * m.standard_quantity;
-        let act = m.actual_price * m.actual_quantity;
-        total_std += std;
-        total_actual += act;
-        lines.push(MaterialLine {
-            material: if m.name.is_empty() {
-                "Unknown".to_string()
-            } else {
-                m.name.clone()
-            },
-            standard_cost: std,
-            actual_cost: act,
-            variance: py_round2(std - act),
-        });
-    }
-
-    MultiMaterialVariance {
-        materials: lines,
-        total_standard_cost: total_std,
-        total_actual_cost: total_actual,
-        total_variance: py_round2(total_std - total_actual),
-    }
+pub fn several_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Materials = read(payload)?;
+    let planned: Vec<Money> = sent.materials.iter().map(Material::planned).collect();
+    let spent: Vec<Money> = sent.materials.iter().map(Material::spent).collect();
+    let rows: Vec<Value> = sent
+        .materials
+        .iter()
+        .zip(planned.iter().zip(&spent))
+        .map(|(material, (planned, spent))| {
+            let name = Some(material.name.as_str()).filter(|name| !name.is_empty());
+            json!({
+                "material": name.unwrap_or("Unknown"),
+                "standard_cost": text(planned, 2),
+                "actual_cost": text(spent, 2),
+                "variance": text(&planned.minus(spent), 2),
+            })
+        })
+        .collect();
+    let (planned, spent) = (Money::sum(&planned), Money::sum(&spent));
+    let total = planned.minus(&spent);
+    Ok(json!({
+        "materials": rows,
+        "total_standard_cost": text(&planned, 2),
+        "total_actual_cost": text(&spent, 2),
+        "total_variance": text(&total, 2),
+        "overall": good_or_bad(&total),
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn input() -> MaterialInput {
-        MaterialInput {
-            name: "steel".to_string(),
-            standard_price: 10.0,
-            actual_price: 11.0,
-            standard_quantity: 100.0,
-            actual_quantity: 110.0,
-        }
+    #[test]
+    fn a_dearer_price_and_more_used() {
+        let answer = analyse_from_json(&json!({
+            "standard_price": 5, "actual_price": 6, "standard_quantity": 10, "actual_quantity": 12
+        }))
+        .unwrap();
+        assert_eq!(answer["price_variance"], json!("-12.00"));
+        assert_eq!(answer["usage_variance"], json!("-10.00"));
+        assert_eq!(answer["total_material_cost_variance"], json!("-22.00"));
+        assert_eq!(answer["total_check"], json!("-22.00"));
+        assert_eq!(answer["overall"], json!("Adverse"));
     }
 
     #[test]
-    fn the_split_adds_back_to_the_total() {
-        let v = material_cost_variance(&input());
-        assert_eq!(v.standard_cost, 1000.0);
-        assert_eq!(v.actual_cost, 1210.0);
-        assert_eq!(v.total_material_cost_variance, -210.0);
-        assert_eq!(v.price_variance, -110.0);
-        assert_eq!(v.usage_variance, -100.0);
-        assert_eq!(v.total_check, v.total_material_cost_variance);
-        assert_eq!(v.overall, "Adverse");
-    }
-
-    #[test]
-    fn spending_less_than_standard_is_favourable() {
-        let v = material_cost_variance(&MaterialInput {
-            standard_price: 10.0,
-            actual_price: 9.0,
-            standard_quantity: 100.0,
-            actual_quantity: 90.0,
-            ..Default::default()
-        });
-        assert_eq!(v.total_material_cost_variance, 190.0);
-        assert_eq!(v.overall, "Favorable");
-    }
-
-    #[test]
-    fn an_exact_match_reads_none() {
-        let v = material_cost_variance(&MaterialInput {
-            standard_price: 5.0,
-            actual_price: 5.0,
-            standard_quantity: 20.0,
-            actual_quantity: 20.0,
-            ..Default::default()
-        });
-        assert_eq!(v.total_material_cost_variance, 0.0);
-        assert_eq!(v.overall, "None");
-        // the simple endpoint has no third state and calls a tie adverse
-        assert_eq!(simple_material_variance(100.0, 100.0).r#type, "Adverse");
-    }
-
-    #[test]
-    fn the_multi_material_lines_keep_the_callers_names() {
-        let result = multi_material_variance(&[
-            input(),
-            MaterialInput {
-                name: String::new(),
-                standard_price: 2.0,
-                actual_price: 2.0,
-                standard_quantity: 50.0,
-                actual_quantity: 40.0,
-            },
-        ]);
-        assert_eq!(result.materials[0].material, "steel");
-        assert_eq!(result.materials[1].material, "Unknown");
-        assert_eq!(result.total_standard_cost, 1100.0);
-        assert_eq!(result.total_actual_cost, 1290.0);
-        assert_eq!(result.total_variance, -190.0);
-    }
-
-    #[test]
-    fn empty_material_lists_total_zero() {
-        let result = multi_material_variance(&[]);
-        assert_eq!(result.total_variance, 0.0);
-        assert!(result.materials.is_empty());
-        assert_eq!(
-            material_cost_variance(&MaterialInput::default()).overall,
-            "None"
-        );
+    fn several_materials_together() {
+        let answer = several_from_json(&json!({"materials": [
+            {"name": "steel", "standard_price": 2, "actual_price": 2, "standard_quantity": 10, "actual_quantity": 9},
+            {"standard_price": 1, "actual_price": 1, "standard_quantity": 5, "actual_quantity": 7}
+        ]}))
+        .unwrap();
+        assert_eq!(answer["materials"][0]["variance"], json!("2.00"));
+        assert_eq!(answer["materials"][1]["material"], json!("Unknown"));
+        assert_eq!(answer["total_variance"], json!("0.00"));
+        assert_eq!(answer["overall"], json!("None"));
     }
 }

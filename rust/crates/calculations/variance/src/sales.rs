@@ -12,6 +12,8 @@
 //!    on average budgeted CM, mix variance per product, yield = volume - mix.
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use vimbai_common::figures::read;
 use vimbai_common::money::two_places;
 use vimbai_common::Money;
 
@@ -171,6 +173,38 @@ pub fn sales_volume_cm_analysis(
         volume_variance: volume_var,
         product_details: details,
     }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Items {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    period: String,
+    items: Vec<VarianceItem>,
+}
+
+/// [`sales_price_volume_analysis`] as JSON.
+pub fn sales_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Items = read(payload)?;
+    let answer = sales_price_volume_analysis(&sent.company_id, &sent.period, &sent.items);
+    serde_json::to_value(answer).map_err(|why| why.to_string())
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Volumes {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    period: String,
+    products: Vec<ProductVolume>,
+}
+
+/// [`sales_volume_cm_analysis`] as JSON.
+pub fn contribution_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Volumes = read(payload)?;
+    let answer = sales_volume_cm_analysis(&sent.company_id, &sent.period, &sent.products);
+    serde_json::to_value(answer).map_err(|why| why.to_string())
 }
 
 #[cfg(test)]

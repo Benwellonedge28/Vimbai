@@ -4,7 +4,7 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-What labour cost against the plan, split into the rate and the hours. Exact decimals; amounts are answered as text with two decimal places. Hours keep every place.
+What labour cost against the plan, split into the rate and the hours. Exact decimals; amounts are answered as text with two decimal places. Hours keep every place. Since 2026-12-27 it answers at `labour-variance-analyze` and `labour-variance-departments`.
 
 | Rule | Where it is tested |
 | --- | --- |

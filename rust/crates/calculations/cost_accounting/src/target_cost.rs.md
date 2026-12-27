@@ -1,5 +1,19 @@
 # Exact decimal target costing
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `target-costing`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The price less the margin; feasible when no more than 30 hundredths of the cost has to go | `a_target_cost_is_the_price_less_the_margin` |
+| Every digit of a large price | `components_keep_their_share_of_a_large_total` |
+| Each component gives up the same part, and nothing when the cost is low enough | `each_component_gives_up_the_same_part` |
+| A figure nobody sent is named | `a_figure_nobody_sent_is_named` |
+| Pairs keep their order | `component_pairs_keep_their_order` |
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/target_cost.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/target_cost.rs). Git blob `fd705e028cb0c1af87e7776fc0288245eaa0a6d1`.
 
 **Observed at the pin.** evaluate emits Money strings; rounds profit and target cost to cents and compares reduction to rounded 30 percent ceiling; preserves ordered components.

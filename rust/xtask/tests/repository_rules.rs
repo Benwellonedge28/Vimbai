@@ -272,7 +272,7 @@ fn maths_with_no_door_is_written_down_rather_than_forgotten() {
     // of them looked wired. Two are left, each a decision to route or delete rather than a gap nobody noticed, and the
     // scan has to keep finding them - a scanner that reaches everything is as broken as one that reaches nothing.
     let dead = reachability::unreachable_modules(&root());
-    for module in ["tax::corporate", "cost_accounting::labour_variance"] {
+    for module in ["tax::corporate", "variance::generic"] {
         assert!(
             dead.iter().any(|found| found == module),
             "{module} is no longer reported dead"

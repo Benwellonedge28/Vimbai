@@ -1,5 +1,18 @@
 # Greedy throughput constraint estimate
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `throughput-accounting-analyze`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What earns the most in a minute comes first, in whole units | `the_most_in_a_minute_comes_first` |
+| Minutes left over go to the next product | `minutes_left_over_go_to_the_next` |
+| What costs more than its price is not made | `what_costs_more_than_its_price_is_not_made` |
+| The minutes have to be sent; they were 480 when nobody said | `the_minutes_have_to_be_sent` |
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/throughput.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/throughput.rs). Git blob `a765a6fd821af69e610091a718ca2e55ec71b3b0`.
 
 **Observed at the pin.** analyze_throughput ranks per constraint minute, allocates eligible demand greedily against capacity and reports contribution, operating expense, profit, ROI/utilization with guards.

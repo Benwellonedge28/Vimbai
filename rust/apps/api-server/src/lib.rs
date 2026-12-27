@@ -363,103 +363,103 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     // service published it on
     map.insert(
         "activity-based-costing-calculate",
-        cost_accounting::wire::abc_calculate_from_json,
+        cost_accounting::activity_based::calculate_from_json,
     );
     map.insert(
         "throughput-accounting-analyze",
-        cost_accounting::wire::throughput_accounting_from_json,
+        cost_accounting::throughput::analyse_from_json,
     );
     map.insert(
         "standard-cost-material-standard",
-        cost_accounting::wire::standard_material_from_json,
+        cost_accounting::standard_cost::material_from_json,
     );
     map.insert(
         "standard-cost-labour-standard",
-        cost_accounting::wire::standard_labour_from_json,
+        cost_accounting::standard_cost::labour_from_json,
     );
     map.insert(
         "standard-cost-overhead-standard",
-        cost_accounting::wire::standard_overhead_from_json,
+        cost_accounting::standard_cost::overhead_from_json,
     );
     map.insert(
         "standard-cost-total-standard",
-        cost_accounting::wire::standard_total_from_json,
+        cost_accounting::standard_cost::total_from_json,
     );
     map.insert(
         "standard-cost-per-unit",
-        cost_accounting::wire::standard_per_unit_from_json,
+        cost_accounting::standard_cost::per_unit_from_json,
     );
     map.insert(
         "standard-cost-variance-analysis",
-        cost_accounting::wire::standard_variance_from_json,
+        cost_accounting::standard_cost::variance_from_json,
     );
     map.insert(
         "actual-cost-material-actual",
-        cost_accounting::wire::actual_material_from_json,
+        cost_accounting::actual_cost::material_from_json,
     );
     map.insert(
         "actual-cost-labour-actual",
-        cost_accounting::wire::actual_labour_from_json,
+        cost_accounting::actual_cost::labour_from_json,
     );
     map.insert(
         "actual-cost-total-actual",
-        cost_accounting::wire::actual_total_from_json,
+        cost_accounting::actual_cost::total_from_json,
     );
     map.insert(
         "actual-cost-compare-to-budget",
-        cost_accounting::wire::actual_compare_budget_from_json,
+        cost_accounting::actual_cost::against_budget_from_json,
     );
     map.insert(
         "actual-cost-variance-breakdown",
-        cost_accounting::wire::actual_variance_from_json,
+        cost_accounting::actual_cost::breakdown_from_json,
     );
     map.insert(
         "budgeted-cost-create",
-        cost_accounting::wire::budget_create_from_json,
+        cost_accounting::budgeted_cost::create_from_json,
     );
     map.insert(
         "budgeted-cost-flexible-budget",
-        cost_accounting::wire::budget_flexible_from_json,
+        cost_accounting::budgeted_cost::flexible_from_json,
     );
     map.insert(
         "budgeted-cost-total-budget",
-        cost_accounting::wire::budget_total_from_json,
+        cost_accounting::budgeted_cost::total_from_json,
     );
     map.insert(
         "budgeted-cost-compare-output",
-        cost_accounting::wire::budget_compare_output_from_json,
+        cost_accounting::budgeted_cost::compare_output_from_json,
     );
     map.insert(
         "budgeted-cost-cost-breakdown",
-        cost_accounting::wire::budget_breakdown_from_json,
+        cost_accounting::budgeted_cost::breakdown_from_json,
     );
     map.insert(
         "prime-cost-calculate",
-        cost_accounting::wire::prime_cost_from_json,
+        cost_accounting::prime_cost::prime_cost_from_json,
     );
     map.insert(
         "prime-cost-calculate-with-items",
-        cost_accounting::wire::prime_cost_from_items_from_json,
+        cost_accounting::prime_cost::from_items_from_json,
     );
     map.insert(
         "cost-centre-summary-generate",
-        cost_accounting::wire::cost_centre_summary_from_json,
+        cost_accounting::cost_centre::summary_from_json,
     );
     map.insert(
         "overhead-apportionment-apportion",
-        cost_accounting::wire::overhead_apportion_from_json,
+        cost_accounting::overhead_apportionment::apportion_from_json,
     );
     map.insert(
         "limiting-factor-analyze",
-        cost_accounting::wire::limiting_factor_analyze_from_json,
+        cost_accounting::limiting_factor::analyse_from_json,
     );
     map.insert(
         "limiting-factor-compare-products",
-        cost_accounting::wire::limiting_factor_compare_from_json,
+        cost_accounting::limiting_factor::compare_from_json,
     );
     map.insert(
         "order-acceptance-analyze",
-        cost_accounting::wire::order_acceptance_from_json,
+        cost_accounting::order_acceptance::analyse_from_json,
     );
     map.insert(
         "consolidation-eliminations",
@@ -530,11 +530,11 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "cost-accounting-job-cost",
-        cost_accounting::wire::cost_accounting_job_cost_from_json,
+        cost_accounting::cost_accounting_core::job_cost_from_json,
     );
     map.insert(
         "cost-accounting-standards",
-        cost_accounting::wire::cost_accounting_standards_from_json,
+        cost_accounting::cost_accounting_core::standards_from_json,
     );
     map.insert(
         "cost-of-capital-calculate",
@@ -562,7 +562,7 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "order-acceptance-one-time-order",
-        cost_accounting::wire::one_time_order_from_json,
+        cost_accounting::order_acceptance::one_time_from_json,
     );
 
     map.insert(
@@ -804,7 +804,10 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         "xbrl",
         (|p| via_seam_today(bridge::assurance::xbrl_json, p)) as Calculator,
     );
-    map.insert("margin-of-safety", (|p| margin_safety(p)) as Calculator);
+    map.insert(
+        "margin-of-safety",
+        cost_accounting::margin_safety::margin_from_json,
+    );
     map.insert(
         "arr-decision",
         capital_valuation::capital_returns::return_decision_from_json,
@@ -864,19 +867,19 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     );
     map.insert(
         "marginal-costing-contribution",
-        (|p| marginal_contribution(p)) as Calculator,
+        cost_accounting::marginal::contribution_from_json,
     );
     map.insert(
         "marginal-costing-profit-forecast",
-        (|p| marginal_forecast(p)) as Calculator,
+        cost_accounting::marginal::forecast_from_json,
     );
     map.insert(
         "marginal-costing-cost-item",
-        (|p| marginal_cost_item_adapter(p)) as Calculator,
+        cost_accounting::marginal::cost_item_from_json,
     );
     map.insert(
         "marginal-costing-income-statement",
-        (|p| marginal_income_statement_adapter(p)) as Calculator,
+        cost_accounting::marginal::income_statement_from_json,
     );
     map.insert("segment-reporting-report", ifrs::segments::report_from_json);
     map.insert(
@@ -1095,6 +1098,75 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
     map.insert(
         "time-value-perpetuity",
         capital_valuation::time_value::perpetuity_from_json,
+    );
+    map.insert(
+        "margin-of-safety-from-data",
+        cost_accounting::margin_safety::margin_from_data_from_json,
+    );
+    map.insert(
+        "margin-of-safety-target-sales",
+        cost_accounting::margin_safety::sales_for_target_from_json,
+    );
+    map.insert(
+        "equivalent-units-calculate",
+        cost_accounting::equivalent_units::equivalent_units_from_json,
+    );
+    map.insert(
+        "make-or-buy-analyze",
+        cost_accounting::make_or_buy::analyse_from_json,
+    );
+    map.insert(
+        "lifecycle-cost-calculate",
+        cost_accounting::lifecycle::calculate_from_json,
+    );
+    map.insert(
+        "lifecycle-cost-compare",
+        cost_accounting::lifecycle::compare_from_json,
+    );
+    map.insert(
+        "material-variance-analyze",
+        cost_accounting::material_variance::analyse_from_json,
+    );
+    map.insert(
+        "material-variance-several",
+        cost_accounting::material_variance::several_from_json,
+    );
+    map.insert(
+        "overhead-apportionment-batch",
+        cost_accounting::overhead_apportionment::several_from_json,
+    );
+    map.insert(
+        "overhead-variance-analyze",
+        cost_accounting::overhead_variance::analyse_from_json,
+    );
+    map.insert(
+        "overhead-variance-over-or-under",
+        cost_accounting::overhead_variance::over_or_under_from_json,
+    );
+    map.insert(
+        "overhead-variance-capacity",
+        cost_accounting::overhead_variance::capacity_from_json,
+    );
+    map.insert(
+        "overhead-variance-treatment",
+        cost_accounting::overhead_variance::treatment_from_json,
+    );
+    map.insert(
+        "total-production-cost-calculate",
+        cost_accounting::total_production_cost::calculate_from_json,
+    );
+    map.insert(
+        "labour-variance-analyze",
+        variance::labour::labour_from_json,
+    );
+    map.insert(
+        "labour-variance-departments",
+        variance::labour::departments_from_json,
+    );
+    map.insert("sales-variance-analyze", variance::sales::sales_from_json);
+    map.insert(
+        "sales-variance-contribution",
+        variance::sales::contribution_from_json,
     );
     map.insert("cash-budget-prepare", budgeting::cash::prepare_from_json);
     map.insert(
@@ -1495,16 +1567,6 @@ fn to_value<T: serde::Serialize>(output: &T) -> Result<Value, String> {
     serde_json::to_value(output).map_err(|error| error.to_string())
 }
 
-fn margin_safety(payload: &Value) -> Result<Value, String> {
-    let output = cost_accounting::margin_safety::margin_of_safety(
-        number(payload, "current_output")?,
-        number(payload, "current_revenue")?,
-        number(payload, "break_even_output")?,
-        number(payload, "break_even_revenue")?,
-    );
-    to_value(&output)
-}
-
 #[cfg(test)]
 mod typed_adapters {
     use super::*;
@@ -1530,7 +1592,7 @@ mod typed_adapters {
             }),
         );
         assert!(out.is_object());
-        assert_eq!(out["margin_of_safety_units"], json!(200.0));
+        assert_eq!(out["margin_of_safety_units"], json!("200.00"));
     }
 
     #[test]
@@ -2063,6 +2125,130 @@ mod typed_adapters {
     }
 
     #[test]
+    fn the_new_cost_calculators_are_reachable() {
+        for (name, asked, field, answer) in [
+            (
+                "margin-of-safety-from-data",
+                json!({"selling_price": 10, "fixed_costs": 100, "variable_cost_per_unit": 12,
+                "expected_sales_units": 5}),
+                "risk_level",
+                "high",
+            ),
+            (
+                "margin-of-safety-target-sales",
+                json!({"break_even_revenue": 80, "target_mos_percentage": 20}),
+                "required_revenue",
+                "100.00",
+            ),
+            (
+                "equivalent-units-calculate",
+                json!({"method": "fifo", "units_completed": 10, "beginning_wip_units": 10,
+                "beginning_wip_completion_materials": 1, "beginning_wip_completion_conversion": "0.5", "ending_wip_units": 0,
+                "ending_wip_completion_materials": 0, "ending_wip_completion_conversion": 0, "materials_cost_beginning": 40,
+                "materials_cost_added": 0, "conversion_cost_beginning": 10, "conversion_cost_added": 10}),
+                "cost_of_completed",
+                "60.00",
+            ),
+            (
+                "make-or-buy-analyze",
+                json!({"annual_volume": 1, "make_costs": {"direct_materials": 1, "direct_labour": 1,
+                "variable_overhead": 1}, "buy_costs": {"unit_purchase_price": 4}}),
+                "recommendation",
+                "MAKE",
+            ),
+            (
+                "lifecycle-cost-calculate",
+                json!({"asset_name": "a", "phases": [{"phase": "buy", "one_time_cost": 5}]}),
+                "total_lifecycle_cost",
+                "5.00",
+            ),
+            (
+                "material-variance-analyze",
+                json!({"standard_price": 5, "actual_price": 6, "standard_quantity": 10,
+                "actual_quantity": 12}),
+                "price_variance",
+                "-12.00",
+            ),
+            (
+                "material-variance-several",
+                json!({"materials": []}),
+                "total_variance",
+                "0.00",
+            ),
+            (
+                "overhead-variance-analyze",
+                json!({"budgeted_overhead": 100, "actual_overhead": 90, "budgeted_base_units": 10,
+                "actual_base_units": 10}),
+                "total_variance",
+                "10.00",
+            ),
+            (
+                "overhead-variance-over-or-under",
+                json!({"overhead_absorbed": 5, "actual_overhead": 6}),
+                "status",
+                "under_absorbed",
+            ),
+            (
+                "overhead-variance-capacity",
+                json!({"absorption_rate": 5, "budgeted_capacity": 10, "actual_capacity": 8}),
+                "capacity_variance",
+                "-10.00",
+            ),
+            (
+                "overhead-variance-treatment",
+                json!({"over_absorption": 5, "write_off_to_costing": false}),
+                "net_variance",
+                "5.00",
+            ),
+            (
+                "total-production-cost-calculate",
+                json!({"direct_materials": 1, "direct_labor": 1, "units_produced": 2}),
+                "cost_per_unit",
+                "1.0000",
+            ),
+            (
+                "labour-variance-analyze",
+                json!({"standard_rate": 10, "actual_rate": 12, "standard_hours": 5, "actual_hours": 5}),
+                "rate_variance",
+                "-10.00",
+            ),
+            (
+                "labour-variance-departments",
+                json!({"departments": [{"department": "a", "standard_rate": 10, "actual_rate": 12,
+                "standard_hours": 5, "actual_hours": 5, "standard_output": 1, "actual_output": 1}]}),
+                "total_rate_variance",
+                "10.00",
+            ),
+            (
+                "sales-variance-analyze",
+                json!({"items": [{"product": "a", "budgeted_price": 10, "actual_price": 12,
+                "budgeted_volume": 100, "actual_volume": 90}]}),
+                "total_sales_price_variance",
+                "180.00",
+            ),
+            (
+                "sales-variance-contribution",
+                json!({"products": [{"product": "a", "budgeted_volume": 100, "actual_volume": 120,
+                "budgeted_price": 10, "budgeted_cost": 6}]}),
+                "volume_variance",
+                "80.00",
+            ),
+        ] {
+            assert_eq!(calculate(name, asked)[field], json!(answer), "{name}");
+        }
+        let compared = calculate(
+            "lifecycle-cost-compare",
+            json!({"discount_rate": 0, "models": []}),
+        );
+        assert_eq!(compared["lowest_cost_model"], Value::Null);
+        let shared = calculate(
+            "overhead-apportionment-batch",
+            json!({"period": "2026-01", "overheads": [], "cost_centre_data": []}),
+        );
+        assert_eq!(shared["apportionments"], json!([]));
+    }
+
+    #[test]
     fn projects_risk_and_time_are_reachable() {
         let budget = calculate(
             "capital-budgeting-analyze",
@@ -2257,13 +2443,6 @@ fn whole(payload: &Value, key: &str) -> Result<i64, String> {
     Ok(number(payload, key)?.trunc() as i64)
 }
 
-fn optional_number(payload: &Value, key: &str, fallback: f64) -> Result<f64, String> {
-    if payload.get(key).is_none() || payload.get(key) == Some(&Value::Null) {
-        return Ok(fallback);
-    }
-    number(payload, key)
-}
-
 /// An amount that has to be there, as a number or as text.
 fn exact(payload: &Value, key: &str) -> Result<common::Money, String> {
     match payload.get(key) {
@@ -2413,84 +2592,6 @@ mod capital_adapters {
     }
 }
 
-fn text(payload: &Value, key: &str) -> Result<String, String> {
-    payload
-        .get(key)
-        .and_then(Value::as_str)
-        .map(|value| value.to_string())
-        .ok_or_else(|| format!("{key} must be a string"))
-}
-
-fn number_map(
-    payload: &Value,
-    key: &str,
-) -> Result<std::collections::BTreeMap<String, f64>, String> {
-    let object = payload
-        .get(key)
-        .and_then(Value::as_object)
-        .ok_or_else(|| format!("{key} must be an object of numbers"))?;
-    let mut parsed = std::collections::BTreeMap::new();
-    for (name, value) in object {
-        let amount = match value {
-            Value::Number(number) => number
-                .as_f64()
-                .ok_or_else(|| format!("{key}.{name} is not a number"))?,
-            Value::String(text) => text
-                .trim()
-                .parse::<f64>()
-                .map_err(|_| format!("{key}.{name} is not a number"))?,
-            _ => return Err(format!("{key}.{name} is not a number")),
-        };
-        parsed.insert(name.clone(), amount);
-    }
-    Ok(parsed)
-}
-
-fn marginal_contribution(payload: &Value) -> Result<Value, String> {
-    let output = cost_accounting::marginal::contribution_analysis(
-        &text(payload, "product_id")?,
-        number(payload, "selling_price")?,
-        number(payload, "variable_cost_per_unit")?,
-        number(payload, "units_sold")?,
-        optional_number(payload, "fixed_costs", 0.0)?,
-    );
-    to_value(&output)
-}
-
-fn marginal_forecast(payload: &Value) -> Result<Value, String> {
-    let output = cost_accounting::marginal::forecast_profit(
-        number(payload, "selling_price")?,
-        number(payload, "variable_cost_per_unit")?,
-        number(payload, "fixed_costs")?,
-        number(payload, "expected_units")?,
-    );
-    to_value(&output)
-}
-
-fn marginal_cost_item_adapter(payload: &Value) -> Result<Value, String> {
-    let output = cost_accounting::marginal::marginal_cost_item(
-        &text(payload, "cost_name")?,
-        &text(payload, "cost_code")?,
-        number(payload, "variable_cost")?,
-        number(payload, "fixed_cost")?,
-        number(payload, "units")?,
-        &text(payload, "cost_driver")?,
-    );
-    to_value(&output)
-}
-
-fn marginal_income_statement_adapter(payload: &Value) -> Result<Value, String> {
-    let variable_costs = number_map(payload, "variable_costs")?;
-    let output = cost_accounting::marginal::marginal_income_statement(
-        &text(payload, "company_id")?,
-        &text(payload, "period")?,
-        number(payload, "sales_revenue")?,
-        &variable_costs,
-        number(payload, "fixed_costs")?,
-    );
-    to_value(&output)
-}
-
 #[cfg(test)]
 mod marginal_adapters {
     use super::*;
@@ -2516,10 +2617,10 @@ mod marginal_adapters {
                 "fixed_costs": 5000.0
             }),
         );
-        assert_eq!(out["contribution_per_unit"], json!(40.0));
-        assert_eq!(out["contribution_margin_ratio"], json!(40.0));
-        assert_eq!(out["total_contribution"], json!(20000.0));
-        assert_eq!(out["profit_from_product"], json!(15000.0));
+        assert_eq!(out["contribution_per_unit"], json!("40.00"));
+        assert_eq!(out["contribution_margin_ratio"], json!("40.00"));
+        assert_eq!(out["total_contribution"], json!("20000.00"));
+        assert_eq!(out["profit_from_product"], json!("15000.00"));
     }
 
     #[test]
@@ -2533,8 +2634,8 @@ mod marginal_adapters {
                 "expected_units": 800.0
             }),
         );
-        assert_eq!(out["total_contribution"], json!(80000.0));
-        assert_eq!(out["forecast_profit"], json!(40000.0));
+        assert_eq!(out["total_contribution"], json!("80000.00"));
+        assert_eq!(out["forecast_profit"], json!("40000.00"));
     }
 
     #[test]
@@ -2548,7 +2649,7 @@ mod marginal_adapters {
                 "expected_units": 5.0
             }),
         );
-        assert_eq!(out["contribution_margin_ratio"], json!(0.0));
+        assert_eq!(out["contribution_margin_ratio"], Value::Null);
     }
 
     #[test]
@@ -2563,10 +2664,13 @@ mod marginal_adapters {
                 "fixed_costs": 20000.0
             }),
         );
-        assert_eq!(out["total_variable_costs"], json!(50000.0));
-        assert_eq!(out["contribution"], json!(50000.0));
-        assert_eq!(out["profit"], json!(30000.0));
-        assert_eq!(out["variable_cost_breakdown"]["materials"], json!(30000.0));
+        assert_eq!(out["total_variable_costs"], json!("50000.00"));
+        assert_eq!(out["contribution"], json!("50000.00"));
+        assert_eq!(out["profit"], json!("30000.00"));
+        assert_eq!(
+            out["variable_cost_breakdown"]["materials"],
+            json!("30000.00")
+        );
     }
 }
 

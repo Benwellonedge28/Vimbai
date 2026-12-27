@@ -1,187 +1,158 @@
-#![forbid(unsafe_code)]
-//! Actual costs and budget comparison, ported from actual-cost-service.
+//! What something did cost, and how far that is from the budget.
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{as_sent, percent, read, text, text_or_null};
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ActualMaterialCost {
-    pub actual_quantity: f64,
-    pub actual_price_per_unit: f64,
-    pub actual_material_cost: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct Material {
+    actual_quantity: Money,
+    actual_price_per_unit: Money,
 }
 
-/// `qty * price` (actual-cost-service `/material-actual`).
-pub fn actual_material_cost(
-    actual_quantity: f64,
-    actual_price_per_unit: f64,
-) -> ActualMaterialCost {
-    ActualMaterialCost {
-        actual_quantity,
-        actual_price_per_unit,
-        actual_material_cost: actual_quantity * actual_price_per_unit,
-    }
+pub fn material_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Material = read(payload)?;
+    Ok(json!({
+        "actual_quantity": as_sent(&sent.actual_quantity),
+        "actual_price_per_unit": as_sent(&sent.actual_price_per_unit),
+        "actual_material_cost": text(&sent.actual_quantity.times(&sent.actual_price_per_unit), 2),
+    }))
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ActualLabourCost {
-    pub actual_hours: f64,
-    pub actual_rate_per_hour: f64,
-    pub actual_labour_cost: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct Labour {
+    actual_hours: Money,
+    actual_rate_per_hour: Money,
 }
 
-/// `hours * rate` (actual-cost-service `/labour-actual`).
-pub fn actual_labour_cost(actual_hours: f64, actual_rate_per_hour: f64) -> ActualLabourCost {
-    ActualLabourCost {
-        actual_hours,
-        actual_rate_per_hour,
-        actual_labour_cost: actual_hours * actual_rate_per_hour,
-    }
+pub fn labour_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Labour = read(payload)?;
+    Ok(json!({
+        "actual_hours": as_sent(&sent.actual_hours),
+        "actual_rate_per_hour": as_sent(&sent.actual_rate_per_hour),
+        "actual_labour_cost": text(&sent.actual_hours.times(&sent.actual_rate_per_hour), 2),
+    }))
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TotalActualCost {
-    pub actual_direct_material: f64,
-    pub actual_direct_labour: f64,
-    pub actual_overhead: f64,
-    pub total_actual_cost: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct Total {
+    actual_direct_material: Money,
+    actual_direct_labour: Money,
+    actual_overhead: Money,
 }
 
-/// Sum of the three actual cost families
-/// (actual-cost-service `/total-actual`).
-pub fn total_actual_cost(
-    actual_direct_material: f64,
-    actual_direct_labour: f64,
-    actual_overhead: f64,
-) -> TotalActualCost {
-    TotalActualCost {
-        actual_direct_material,
-        actual_direct_labour,
-        actual_overhead,
-        total_actual_cost: actual_direct_material + actual_direct_labour + actual_overhead,
-    }
+pub fn total_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Total = read(payload)?;
+    let total = sent
+        .actual_direct_material
+        .plus(&sent.actual_direct_labour)
+        .plus(&sent.actual_overhead);
+    Ok(json!({
+        "actual_direct_material": as_sent(&sent.actual_direct_material),
+        "actual_direct_labour": as_sent(&sent.actual_direct_labour),
+        "actual_overhead": as_sent(&sent.actual_overhead),
+        "total_actual_cost": as_sent(&total),
+    }))
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct BudgetComparison {
-    pub actual_cost: f64,
-    pub budgeted_cost: f64,
-    pub variance: f64,
-    pub variance_percent: f64,
-    pub status: &'static str,
+#[derive(Debug, Clone, Deserialize)]
+struct Compared {
+    actual_cost: Money,
+    budgeted_cost: Money,
 }
 
-/// Compare actual to budget (actual-cost-service `/compare-to-budget`).
-pub fn compare_actual_to_budget(actual_cost: f64, budgeted_cost: f64) -> BudgetComparison {
-    let variance = budgeted_cost - actual_cost;
-    let status: &'static str = if variance > 0.0 {
-        "Under budget"
-    } else if variance < 0.0 {
+pub fn against_budget_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Compared = read(payload)?;
+    let variance = sent.budgeted_cost.minus(&sent.actual_cost);
+    let status = if variance.is_zero() {
+        "On budget"
+    } else if variance.is_negative() {
         "Over budget"
     } else {
-        "On budget"
+        "Under budget"
     };
-    BudgetComparison {
-        actual_cost,
-        budgeted_cost,
-        variance,
-        variance_percent: if budgeted_cost != 0.0 {
-            (variance / budgeted_cost) * 100.0
-        } else {
-            0.0
-        },
-        status,
-    }
+    Ok(json!({
+        "actual_cost": as_sent(&sent.actual_cost),
+        "budgeted_cost": as_sent(&sent.budgeted_cost),
+        "variance": as_sent(&variance),
+        "variance_percent": text_or_null(percent(&variance, &sent.budgeted_cost).as_ref(), 2),
+        "status": status,
+    }))
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct VarianceLine {
-    pub actual: f64,
-    pub budgeted: f64,
-    pub variance: f64,
+#[derive(Debug, Clone, Deserialize)]
+struct Parts {
+    actual_material: Money,
+    budgeted_material: Money,
+    actual_labour: Money,
+    budgeted_labour: Money,
+    actual_overhead: Money,
+    budgeted_overhead: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct VarianceBreakdown {
-    pub material: VarianceLine,
-    pub labour: VarianceLine,
-    pub overhead: VarianceLine,
-    pub total_variance: f64,
-}
-
-/// Per-category variance breakdown
-/// (actual-cost-service `/variance-breakdown`).
-pub fn variance_breakdown(
-    actual_material: f64,
-    budgeted_material: f64,
-    actual_labour: f64,
-    budgeted_labour: f64,
-    actual_overhead: f64,
-    budgeted_overhead: f64,
-) -> VarianceBreakdown {
-    let material = VarianceLine {
-        actual: actual_material,
-        budgeted: budgeted_material,
-        variance: budgeted_material - actual_material,
+pub fn breakdown_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Parts = read(payload)?;
+    let mut together = Money::zero();
+    let mut line = |actual: &Money, budgeted: &Money| {
+        let variance = budgeted.minus(actual);
+        together = together.plus(&variance);
+        json!({
+            "actual": as_sent(actual),
+            "budgeted": as_sent(budgeted),
+            "variance": as_sent(&variance),
+        })
     };
-    let labour = VarianceLine {
-        actual: actual_labour,
-        budgeted: budgeted_labour,
-        variance: budgeted_labour - actual_labour,
-    };
-    let overhead = VarianceLine {
-        actual: actual_overhead,
-        budgeted: budgeted_overhead,
-        variance: budgeted_overhead - actual_overhead,
-    };
-    let total_variance = material.variance + labour.variance + overhead.variance;
-    VarianceBreakdown {
-        material,
-        labour,
-        overhead,
-        total_variance,
-    }
+    let material = line(&sent.actual_material, &sent.budgeted_material);
+    let labour = line(&sent.actual_labour, &sent.budgeted_labour);
+    let overhead = line(&sent.actual_overhead, &sent.budgeted_overhead);
+    Ok(json!({
+        "material": material,
+        "labour": labour,
+        "overhead": overhead,
+        "total_variance": as_sent(&together),
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vimbai_common::py_round2;
 
     #[test]
-    fn actual_families() {
-        assert_eq!(actual_material_cost(50.0, 4.0).actual_material_cost, 200.0);
-        assert_eq!(actual_labour_cost(30.0, 15.0).actual_labour_cost, 450.0);
-        let t = total_actual_cost(200.0, 450.0, 350.0);
-        assert_eq!(t.total_actual_cost, 1000.0);
+    fn how_much_times_what_it_cost() {
+        let material =
+            material_from_json(&json!({"actual_quantity": 320, "actual_price_per_unit": "19.005"}));
+        assert_eq!(material.unwrap()["actual_material_cost"], json!("6081.60"));
+        let labour = labour_from_json(&json!({"actual_hours": 400, "actual_rate_per_hour": 15}));
+        assert_eq!(labour.unwrap()["actual_labour_cost"], json!("6000.00"));
+        let total = total_from_json(&json!({
+            "actual_direct_material": 200, "actual_direct_labour": 450, "actual_overhead": 350
+        }));
+        assert_eq!(total.unwrap()["total_actual_cost"], json!("1000.00"));
     }
 
     #[test]
-    fn budget_comparison() {
-        let under = compare_actual_to_budget(900.0, 1000.0);
-        assert_eq!(under.variance, 100.0);
-        assert_eq!(under.variance_percent, 10.0);
-        assert_eq!(under.status, "Under budget");
-        let over = compare_actual_to_budget(1100.0, 1000.0);
-        assert_eq!(over.status, "Over budget");
-        assert_eq!(over.variance_percent, -10.0);
-        assert_eq!(compare_actual_to_budget(100.0, 100.0).status, "On budget");
-        assert_eq!(compare_actual_to_budget(50.0, 0.0).variance_percent, 0.0);
+    fn over_under_and_on_the_budget() {
+        let ask = |actual: i64, budget: i64| {
+            against_budget_from_json(&json!({"actual_cost": actual, "budgeted_cost": budget}))
+                .unwrap()
+        };
+        assert_eq!(ask(900, 1000)["variance_percent"], json!("10.00"));
+        assert_eq!(ask(900, 1000)["status"], json!("Under budget"));
+        assert_eq!(ask(1100, 1000)["variance"], json!("-100.00"));
+        assert_eq!(ask(1100, 1000)["status"], json!("Over budget"));
+        assert_eq!(ask(1000, 1000)["status"], json!("On budget"));
+        assert_eq!(ask(5, 0)["variance_percent"], Value::Null);
     }
 
     #[test]
-    fn breakdown_sums() {
-        let b = variance_breakdown(210.0, 200.0, 440.0, 450.0, 350.0, 350.0);
-        assert_eq!(b.material.variance, -10.0);
-        assert_eq!(b.labour.variance, 10.0);
-        assert_eq!(b.overhead.variance, 0.0);
-        assert_eq!(b.total_variance, 0.0);
-    }
-
-    #[test]
-    fn rounding_helper_matches_python() {
-        // Verified against Python round(x, 2)
-        assert_eq!(py_round2(2.345), 2.35);
-        assert_eq!(py_round2(2.675), 2.67);
-        assert_eq!(py_round2(1.005), 1.0);
+    fn the_parts_come_to_the_whole() {
+        let answer = breakdown_from_json(&json!({
+            "actual_material": 6120, "budgeted_material": 6000, "actual_labour": 5888, "budgeted_labour": 6000,
+            "actual_overhead": 3200, "budgeted_overhead": 4000
+        }))
+        .unwrap();
+        assert_eq!(answer["material"]["variance"], json!("-120.00"));
+        assert_eq!(answer["total_variance"], json!("792.00"));
     }
 }

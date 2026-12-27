@@ -1,5 +1,20 @@
 # job_costing.rs design contract
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Jobs, the costs charged to them and what they leave over.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A new job starts with its contract as profit | `a_new_job_starts_with_its_contract_as_profit` |
+| A cost moves the total of its job | `charging_a_cost_moves_the_jobs_running_total` |
+| No cost can be charged to a job of another Book | `a_cost_cannot_be_charged_to_a_job_outside_the_book` |
+| The jobs of a company together; the average margin is of the jobs with a contract value | `profitability_sums_the_companys_jobs` |
+
+A margin is text with two decimal places, and null without a contract value. It was a float until 2026-12-27.
+
 **Batch 069 implementation handoff reconciliation.** Preserve existing job and cost-entry API behavior; running cost total is not proof of movement, payroll, manufacturing completion or posting. See [operation contracts](../../../../../review/BATCH-069-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-069-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST8-062 · **Owner lane:** Costing · **Status:** Proposed · **Acceptance:** NotRun

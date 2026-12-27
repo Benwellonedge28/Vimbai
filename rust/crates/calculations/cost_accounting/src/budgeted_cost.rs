@@ -1,153 +1,166 @@
-#![forbid(unsafe_code)]
-//! Budgeted costs and flexible budgets, ported from budgeted-cost-service.
+//! What something is planned to cost, and what the plan would be for what was really made.
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{as_sent, not_below_zero, read, text, text_or_null};
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct BudgetedCost {
-    pub department: String,
-    pub period: String,
-    pub direct_material: f64,
-    pub direct_labour: f64,
-    pub overhead: f64,
-    pub other_costs: f64,
-    pub total_budgeted_cost: f64,
-}
-
-/// Budgeted cost breakdown (budgeted-cost-service `/create`).
-pub fn create_budgeted_cost(
-    department: &str,
-    period: &str,
-    direct_material: f64,
-    direct_labour: f64,
-    overhead: f64,
-    other_costs: f64,
-) -> BudgetedCost {
-    BudgetedCost {
-        department: department.to_string(),
-        period: period.to_string(),
-        direct_material,
-        direct_labour,
-        overhead,
-        other_costs,
-        total_budgeted_cost: direct_material + direct_labour + overhead + other_costs,
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct FlexibleBudget {
-    pub budgeted_cost_per_unit: f64,
-    pub budgeted_output: f64,
-    pub actual_output: f64,
-    pub original_budget: f64,
-    pub flexed_budget: f64,
-    pub volume_variance: f64,
-}
-
-/// Flex the budget to actual output
-/// (budgeted-cost-service `/flexible-budget`).
-pub fn flexible_budget(
-    budgeted_cost_per_unit: f64,
-    actual_output: f64,
-    budgeted_output: f64,
-) -> FlexibleBudget {
-    let flexed = budgeted_cost_per_unit * actual_output;
-    let original = budgeted_cost_per_unit * budgeted_output;
-    FlexibleBudget {
-        budgeted_cost_per_unit,
-        budgeted_output,
-        actual_output,
-        original_budget: original,
-        flexed_budget: flexed,
-        volume_variance: flexed - original,
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct BudgetItem {
+#[derive(Debug, Clone, Deserialize)]
+struct Planned {
     #[serde(default)]
-    pub item: String,
+    department: String,
     #[serde(default)]
-    pub amount: f64,
+    period: String,
+    direct_material: Money,
+    direct_labour: Money,
+    overhead: Money,
+    #[serde(default)]
+    other_costs: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TotalBudget {
-    pub budget_items: Vec<BudgetItem>,
-    pub total_budgeted_cost: f64,
+pub fn create_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Planned = read(payload)?;
+    let total = sent
+        .direct_material
+        .plus(&sent.direct_labour)
+        .plus(&sent.overhead)
+        .plus(&sent.other_costs);
+    Ok(json!({
+        "department": sent.department,
+        "period": sent.period,
+        "direct_material": as_sent(&sent.direct_material),
+        "direct_labour": as_sent(&sent.direct_labour),
+        "overhead": as_sent(&sent.overhead),
+        "other_costs": as_sent(&sent.other_costs),
+        "total_budgeted_cost": as_sent(&total),
+    }))
 }
 
-/// Sum budget items (budgeted-cost-service `/total-budget`).
-/// Mirrors the Python dict defaults: missing item -> "", missing amount -> 0.
-pub fn total_budget(items: &[BudgetItem]) -> TotalBudget {
-    let mut total = 0.0;
-    let mut out = Vec::with_capacity(items.len());
-    for i in items {
-        total += i.amount;
-        out.push(i.clone());
+#[derive(Debug, Clone, Deserialize)]
+struct Flexible {
+    #[serde(alias = "variable_cost_per_unit")]
+    budgeted_cost_per_unit: Money,
+    #[serde(default)]
+    fixed_cost: Money,
+    budgeted_output: Money,
+    actual_output: Money,
+}
+
+/// The plan for what was really made. `fixed_cost` stays the same whatever is made.
+///
+/// The variance is what the plan grew by, so more output is above zero here and below zero in `compare_output_from_json`.
+pub fn flexible_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Flexible = read(payload)?;
+    let plan = |units: &Money| {
+        sent.budgeted_cost_per_unit
+            .times(units)
+            .plus(&sent.fixed_cost)
+    };
+    let (original, flexed) = (plan(&sent.budgeted_output), plan(&sent.actual_output));
+    Ok(json!({
+        "budgeted_cost_per_unit": as_sent(&sent.budgeted_cost_per_unit),
+        "fixed_cost": as_sent(&sent.fixed_cost),
+        "budgeted_output": as_sent(&sent.budgeted_output),
+        "actual_output": as_sent(&sent.actual_output),
+        "original_budget": text(&original, 2),
+        "flexed_budget": text(&flexed, 2),
+        "volume_variance": text(&flexed.minus(&original), 2),
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Item {
+    #[serde(default)]
+    item: String,
+    amount: Option<Money>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Items {
+    budgeted_costs: Vec<Item>,
+}
+
+/// The items together. One without an amount is named, and there is no total without it.
+pub fn total_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Items = read(payload)?;
+    let missing: Vec<&str> = sent
+        .budgeted_costs
+        .iter()
+        .filter(|item| item.amount.is_none())
+        .map(|item| item.item.as_str())
+        .collect();
+    let total = missing.is_empty().then(|| {
+        Money::sum(
+            sent.budgeted_costs
+                .iter()
+                .filter_map(|item| item.amount.as_ref()),
+        )
+    });
+    let items: Vec<Value> = sent
+        .budgeted_costs
+        .iter()
+        .map(|item| json!({"item": item.item, "amount": item.amount.as_ref().map(as_sent)}))
+        .collect();
+    Ok(json!({
+        "budget_items": items,
+        "total_budgeted_cost": text_or_null(total.as_ref(), 2),
+        "missing_figures": missing,
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Output {
+    budgeted_units: Money,
+    actual_units: Money,
+    budgeted_cost_per_unit: Money,
+}
+
+pub fn compare_output_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Output = read(payload)?;
+    let budgeted = sent.budgeted_units.times(&sent.budgeted_cost_per_unit);
+    let flexed = sent.actual_units.times(&sent.budgeted_cost_per_unit);
+    Ok(json!({
+        "budgeted_units": as_sent(&sent.budgeted_units),
+        "actual_units": as_sent(&sent.actual_units),
+        "budgeted_cost_per_unit": as_sent(&sent.budgeted_cost_per_unit),
+        "budgeted_total_cost": text(&budgeted, 2),
+        "flexed_budget_cost": text(&flexed, 2),
+        "output_variance": text(&budgeted.minus(&flexed), 2),
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Shares {
+    total_budgeted_cost: Money,
+    material_percent: Money,
+    labour_percent: Money,
+    overhead_percent: Money,
+}
+
+/// A total split by percentages. They may miss 100 by a hundredth, and the parts still come to the total.
+///
+/// Percentages that do not come to 100 are answered with an `error`, as the service did.
+pub fn breakdown_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Shares = read(payload)?;
+    let shares = [
+        sent.material_percent,
+        sent.labour_percent,
+        sent.overhead_percent,
+    ];
+    for share in &shares {
+        not_below_zero(share, "a percentage")?;
     }
-    TotalBudget {
-        budget_items: out,
-        total_budgeted_cost: total,
+    let hundredth = Money::from_i64(1).over(&Money::from_i64(100));
+    if Money::sum(&shares).minus(&Money::from_i64(100)).abs() > hundredth {
+        return Ok(json!({ "error": "Percentages must sum to 100" }));
     }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct OutputComparison {
-    pub budgeted_units: f64,
-    pub actual_units: f64,
-    pub budgeted_cost_per_unit: f64,
-    pub budgeted_total_cost: f64,
-    pub flexed_budget_cost: f64,
-    pub output_variance: f64,
-}
-
-/// Compare budgeted vs actual output
-/// (budgeted-cost-service `/compare-output`).
-pub fn compare_output(
-    budgeted_units: f64,
-    actual_units: f64,
-    budgeted_cost_per_unit: f64,
-) -> OutputComparison {
-    let budgeted_total = budgeted_units * budgeted_cost_per_unit;
-    let flexed = actual_units * budgeted_cost_per_unit;
-    OutputComparison {
-        budgeted_units,
-        actual_units,
-        budgeted_cost_per_unit,
-        budgeted_total_cost: budgeted_total,
-        flexed_budget_cost: flexed,
-        output_variance: budgeted_total - flexed,
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CostBreakdown {
-    pub total_budgeted_cost: f64,
-    pub material: f64,
-    pub labour: f64,
-    pub overhead: f64,
-}
-
-/// Split a budget by percentages
-/// (budgeted-cost-service `/cost-breakdown`). Percentages must sum to
-/// 100 (within 0.01) — the Python `{"error": ...}` becomes an `Err`.
-pub fn cost_breakdown(
-    total_budgeted_cost: f64,
-    material_percent: f64,
-    labour_percent: f64,
-    overhead_percent: f64,
-) -> Result<CostBreakdown, String> {
-    let total_percent = material_percent + labour_percent + overhead_percent;
-    if (total_percent - 100.0).abs() > 0.01 {
-        return Err("Percentages must sum to 100".to_string());
-    }
-    Ok(CostBreakdown {
-        total_budgeted_cost,
-        material: total_budgeted_cost * (material_percent / 100.0),
-        labour: total_budgeted_cost * (labour_percent / 100.0),
-        overhead: total_budgeted_cost * (overhead_percent / 100.0),
-    })
+    let parts = sent.total_budgeted_cost.allocate(&shares, 2);
+    Ok(json!({
+        "total_budgeted_cost": text(&sent.total_budgeted_cost, 2),
+        "material": text(&parts[0], 2),
+        "labour": text(&parts[1], 2),
+        "overhead": text(&parts[2], 2),
+    }))
 }
 
 #[cfg(test)]
@@ -155,49 +168,65 @@ mod tests {
     use super::*;
 
     #[test]
-    fn create_and_total() {
-        let b = create_budgeted_cost("assembly", "2026-09", 1000.0, 2000.0, 500.0, 300.0);
-        assert_eq!(b.total_budgeted_cost, 3800.0);
-        let t = total_budget(&[
-            BudgetItem {
-                item: "a".into(),
-                amount: 10.0,
-            },
-            BudgetItem {
-                item: "b".into(),
-                amount: 15.0,
-            },
-        ]);
-        assert_eq!(t.total_budgeted_cost, 25.0);
-        assert_eq!(total_budget(&[]).total_budgeted_cost, 0.0);
+    fn a_plan_is_its_parts() {
+        let answer = create_from_json(&json!({
+            "department": "Assembly", "direct_material": 12000, "direct_labour": 4500, "overhead": "1500.25"
+        }))
+        .unwrap();
+        assert_eq!(answer["total_budgeted_cost"], json!("18000.25"));
+        assert_eq!(answer["other_costs"], json!("0.00"));
     }
 
     #[test]
-    fn flexible_budget_math() {
-        let f = flexible_budget(5.0, 1200.0, 1000.0);
-        assert_eq!(f.original_budget, 5000.0);
-        assert_eq!(f.flexed_budget, 6000.0);
-        assert_eq!(f.volume_variance, 1000.0);
+    fn fixed_costs_do_not_follow_the_output() {
+        let ask = |fixed: i64| {
+            flexible_from_json(&json!({
+                "variable_cost_per_unit": 12, "fixed_cost": fixed, "budgeted_output": 4000, "actual_output": 5000
+            }))
+            .unwrap()
+        };
+        assert_eq!(ask(0)["flexed_budget"], json!("60000.00"));
+        assert_eq!(ask(40000)["original_budget"], json!("88000.00"));
+        assert_eq!(ask(40000)["flexed_budget"], json!("100000.00"));
+        assert_eq!(ask(40000)["volume_variance"], json!("12000.00"));
     }
 
     #[test]
-    fn output_comparison() {
-        let c = compare_output(1000.0, 900.0, 4.0);
-        assert_eq!(c.budgeted_total_cost, 4000.0);
-        assert_eq!(c.flexed_budget_cost, 3600.0);
-        assert_eq!(c.output_variance, 400.0);
+    fn an_item_without_an_amount_gives_no_total() {
+        let ask = |last: Value| {
+            total_from_json(
+                &json!({"budgeted_costs": [{"item": "material", "amount": 12000}, last]}),
+            )
+            .unwrap()
+        };
+        let whole = ask(json!({"item": "labour", "amount": "0.5"}));
+        assert_eq!(whole["total_budgeted_cost"], json!("12000.50"));
+        let part = ask(json!({"item": "overhead"}));
+        assert_eq!(part["total_budgeted_cost"], Value::Null);
+        assert_eq!(part["missing_figures"], json!(["overhead"]));
     }
 
     #[test]
-    fn breakdown_percent_validation() {
-        let ok = cost_breakdown(10000.0, 50.0, 30.0, 20.0).unwrap();
-        assert_eq!(ok.material, 5000.0);
-        assert_eq!(ok.labour, 3000.0);
-        assert_eq!(ok.overhead, 2000.0);
-        assert!(cost_breakdown(1000.0, 50.0, 30.0, 19.0).is_err());
-        // 0.005 off passes (float tolerance 0.01)
-        assert!(cost_breakdown(1000.0, 50.0, 30.0, 20.005).is_ok());
-        // 0.01+ off fails, matching Python float arithmetic
-        assert!(cost_breakdown(1000.0, 50.0, 30.0, 20.02).is_err());
+    fn less_output_than_planned() {
+        let answer = compare_output_from_json(&json!({
+            "budgeted_units": 1000, "actual_units": 900, "budgeted_cost_per_unit": 4
+        }))
+        .unwrap();
+        assert_eq!(answer["output_variance"], json!("400.00"));
+    }
+
+    #[test]
+    fn the_parts_come_to_the_total() {
+        let ask = |last: &str| {
+            breakdown_from_json(&json!({
+                "total_budgeted_cost": 100, "material_percent": "33.33", "labour_percent": "33.33", "overhead_percent": last
+            }))
+            .unwrap()
+        };
+        let answer = ask("33.33");
+        assert_eq!(answer["material"], json!("33.34"));
+        assert_eq!(answer["labour"], json!("33.33"));
+        assert_eq!(answer["overhead"], json!("33.33"));
+        assert_eq!(ask("33.36")["error"], json!("Percentages must sum to 100"));
     }
 }

@@ -1,202 +1,186 @@
-#![forbid(unsafe_code)]
-//! Activity-based costing, ported from activity-based-costing-service
-//! `/calculate` (three-level driver hierarchy).
+//! Sharing overhead by what causes it.
 
-use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
-use vimbai_common::py_round2;
+use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AbcActivity {
-    pub activity_id: String,
-    pub activity_name: String,
-    pub activity_type: String,
-    pub cost_pool: f64,
-    pub cost_driver: String,
-    pub driver_volume: i64,
+use serde::Deserialize;
+use serde_json::{json, Map, Value};
+use vimbai_common::figures::{as_sent, not_below_zero, ratio, read, text, text_or_null};
+use vimbai_common::Money;
+
+#[derive(Debug, Clone, Deserialize)]
+struct Activity {
+    activity_id: String,
+    #[serde(default)]
+    activity_name: String,
+    /// `unit_level`, `batch_level` or `product_level`.
+    activity_type: String,
+    cost_pool: Money,
+    #[serde(default)]
+    cost_driver: String,
+    #[serde(default)]
+    driver_volume: Money,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AbcProduct {
-    pub product_id: String,
-    pub product_name: String,
-    pub unit_level_drivers: BTreeMap<String, i64>,
-    pub batch_level_drivers: BTreeMap<String, i64>,
-    pub product_level_activities: BTreeMap<String, f64>,
+#[derive(Debug, Clone, Deserialize)]
+struct Product {
+    product_id: String,
+    #[serde(default)]
+    product_name: String,
+    units_produced: Option<Money>,
+    #[serde(default)]
+    unit_level_drivers: BTreeMap<String, Money>,
+    #[serde(default)]
+    batch_level_drivers: BTreeMap<String, Money>,
+    /// Amounts, not numbers of times.
+    #[serde(default)]
+    product_level_activities: BTreeMap<String, Money>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AbcRequest {
-    pub company_id: String,
-    pub activities: Vec<AbcActivity>,
-    pub products: Vec<AbcProduct>,
+#[derive(Debug, Clone, Deserialize)]
+struct Request {
+    #[serde(default)]
+    company_id: String,
+    activities: Vec<Activity>,
+    products: Vec<Product>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ActivityRate {
-    pub activity_id: String,
-    pub activity_name: String,
-    pub activity_type: String,
-    pub rate_per_driver: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ProductCost {
-    pub product_id: String,
-    pub product_name: String,
-    pub unit_level_cost: f64,
-    pub batch_level_cost: f64,
-    pub product_level_cost: f64,
-    pub total_product_cost: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AbcResponse {
-    pub company_id: String,
-    pub activity_rates: Vec<ActivityRate>,
-    pub product_costs: Vec<ProductCost>,
-    pub unit_costs: BTreeMap<String, f64>,
-    pub total_overhead_allocated: f64,
-}
-
-/// Rate per driver unit (`cost_pool / driver_volume`, 0 when volume 0).
-fn rate(activity: &AbcActivity) -> f64 {
-    if activity.driver_volume != 0 {
-        activity.cost_pool / activity.driver_volume as f64
-    } else {
-        0.0
+/// What each time costs, and what each product takes of it.
+///
+/// `unit_costs` needs `units_produced`. Until 2026-12-27 it was the number of times the activities were used, added
+/// together, which is no cost. What no product took is in `not_allocated`, and a driver without an activity of its kind is
+/// named in `unknown_activities`.
+pub fn calculate_from_json(payload: &Value) -> Result<Value, String> {
+    let request: Request = read(payload)?;
+    let mut rates: BTreeMap<(&str, &str), Option<Money>> = BTreeMap::new();
+    let mut rows = Vec::with_capacity(request.activities.len());
+    for activity in &request.activities {
+        not_below_zero(&activity.driver_volume, "driver_volume")
+            .map_err(|why| format!("{}: {why}", activity.activity_id))?;
+        let rate = ratio(&activity.cost_pool, &activity.driver_volume);
+        rows.push(json!({
+            "activity_id": activity.activity_id,
+            "activity_name": activity.activity_name,
+            "activity_type": activity.activity_type,
+            "cost_driver": activity.cost_driver,
+            "rate_per_driver": text_or_null(rate.as_ref(), 4),
+        }));
+        rates.insert((&activity.activity_type, &activity.activity_id), rate);
     }
-}
 
-/// ABC calculation (activity-based-costing-service `/calculate`).
-/// `unit_costs` sums each product's raw unit-level driver volumes
-/// (NOT the priced cost) — quirk kept for parity.
-pub fn calculate_abc(request: &AbcRequest) -> AbcResponse {
-    let activity_rates = request
-        .activities
-        .iter()
-        .map(|a| ActivityRate {
-            activity_id: a.activity_id.clone(),
-            activity_name: a.activity_name.clone(),
-            activity_type: a.activity_type.clone(),
-            rate_per_driver: py_round2(rate(a)),
-        })
-        .collect();
-
-    let mut product_costs = Vec::with_capacity(request.products.len());
-    let mut unit_costs = BTreeMap::new();
-    let mut total_overhead = 0.0;
-    for p in &request.products {
-        let mut unit_cost = 0.0;
-        let mut batch_cost = 0.0;
-        for a in &request.activities {
-            let r = rate(a);
-            match a.activity_type.as_str() {
-                "unit_level" => {
-                    unit_cost += p
-                        .unit_level_drivers
-                        .get(&a.activity_id)
-                        .copied()
-                        .unwrap_or(0) as f64
-                        * r;
+    let mut unknown = BTreeSet::new();
+    let mut together = Money::zero();
+    let mut costs = Vec::with_capacity(request.products.len());
+    let mut unit_costs = Map::new();
+    let mut missing = Vec::new();
+    for product in &request.products {
+        let mut level = |kind: &str, drivers: &BTreeMap<String, Money>| -> Result<Money, String> {
+            let mut cost = Money::zero();
+            for (activity, times) in drivers {
+                match rates.get(&(kind, activity.as_str())) {
+                    Some(Some(rate)) => cost = cost.plus(&rate.times(times)),
+                    Some(None) if times.is_zero() => {}
+                    Some(None) => {
+                        return Err(format!(
+                            "{activity}: driver_volume has to be above zero, {} uses it",
+                            product.product_id
+                        ))
+                    }
+                    None => {
+                        unknown.insert(activity.clone());
+                    }
                 }
-                "batch_level" => {
-                    batch_cost += p
-                        .batch_level_drivers
-                        .get(&a.activity_id)
-                        .copied()
-                        .unwrap_or(0) as f64
-                        * r;
-                }
-                _ => {}
             }
+            Ok(cost)
+        };
+        let unit = level("unit_level", &product.unit_level_drivers)?;
+        let batch = level("batch_level", &product.batch_level_drivers)?;
+        let own = Money::sum(product.product_level_activities.values());
+        let total = Money::sum([&unit, &batch, &own]);
+        together = together.plus(&total);
+        costs.push(json!({
+            "product_id": product.product_id,
+            "product_name": product.product_name,
+            "unit_level_cost": text(&unit, 2),
+            "batch_level_cost": text(&batch, 2),
+            "product_level_cost": text(&own, 2),
+            "total_product_cost": text(&total, 2),
+        }));
+        let each = product
+            .units_produced
+            .as_ref()
+            .and_then(|units| ratio(&total, units));
+        if product.units_produced.is_none() {
+            missing.push(format!("units_produced of {}", product.product_id));
         }
-        let product_level_cost: f64 = p.product_level_activities.values().sum();
-        let product_cost = unit_cost + batch_cost + product_level_cost;
-        total_overhead += product_cost;
-        product_costs.push(ProductCost {
-            product_id: p.product_id.clone(),
-            product_name: p.product_name.clone(),
-            unit_level_cost: py_round2(unit_cost),
-            batch_level_cost: py_round2(batch_cost),
-            product_level_cost: py_round2(product_level_cost),
-            total_product_cost: py_round2(product_cost),
-        });
-        let raw_units: f64 = p.unit_level_drivers.values().map(|v| *v as f64).sum();
-        unit_costs.insert(p.product_id.clone(), py_round2(raw_units));
+        unit_costs.insert(product.product_id.clone(), text_or_null(each.as_ref(), 4));
     }
-
-    AbcResponse {
-        company_id: request.company_id.clone(),
-        activity_rates,
-        product_costs,
-        unit_costs,
-        total_overhead_allocated: total_overhead,
-    }
+    let pools = Money::sum(
+        request
+            .activities
+            .iter()
+            .map(|activity| &activity.cost_pool),
+    );
+    Ok(json!({
+        "company_id": request.company_id,
+        "activity_rates": rows,
+        "product_costs": costs,
+        "unit_costs": unit_costs,
+        "total_cost_pools": as_sent(&pools),
+        "total_overhead_allocated": text(&together, 2),
+        "not_allocated": text(&pools.minus(&together), 2),
+        "unknown_activities": unknown,
+        "missing_figures": missing,
+    }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn req() -> AbcRequest {
-        AbcRequest {
-            company_id: "c1".into(),
-            activities: vec![
-                AbcActivity {
-                    activity_id: " machining".into(), // deliberately unsorted key
-                    activity_name: "Machining".into(),
-                    activity_type: "unit_level".into(),
-                    cost_pool: 10000.0,
-                    cost_driver: "machine_hours".into(),
-                    driver_volume: 1000,
-                },
-                AbcActivity {
-                    activity_id: "setup".into(),
-                    activity_name: "Setup".into(),
-                    activity_type: "batch_level".into(),
-                    cost_pool: 5000.0,
-                    cost_driver: "batches".into(),
-                    driver_volume: 50,
-                },
-                AbcActivity {
-                    activity_id: "design".into(),
-                    activity_name: "Design".into(),
-                    activity_type: "product_level".into(),
-                    cost_pool: 2000.0,
-                    cost_driver: "designs".into(),
-                    driver_volume: 0,
-                },
+    fn ask(machining: i64, units: Value) -> Result<Value, String> {
+        calculate_from_json(&json!({
+            "activities": [
+                {"activity_id": "machining", "activity_type": "unit_level", "cost_pool": 10000, "driver_volume": machining},
+                {"activity_id": "setup", "activity_type": "batch_level", "cost_pool": 5000, "driver_volume": 50},
+                {"activity_id": "design", "activity_type": "product_level", "cost_pool": 2000}
             ],
-            products: vec![AbcProduct {
-                product_id: "p1".into(),
-                product_name: "Widget".into(),
-                unit_level_drivers: [(" machining".to_string(), 100)].into_iter().collect(),
-                batch_level_drivers: [("setup".to_string(), 5)].into_iter().collect(),
-                product_level_activities: [("design fee".to_string(), 500.0)].into_iter().collect(),
-            }],
-        }
+            "products": [{
+                "product_id": "p", "units_produced": units, "unit_level_drivers": {"machining": 100, "polishing": 7},
+                "batch_level_drivers": {"setup": 5}, "product_level_activities": {"design": 500}
+            }]
+        }))
     }
 
     #[test]
-    fn abc_rates_and_costs() {
-        let r = calculate_abc(&req());
-        assert_eq!(r.activity_rates[0].rate_per_driver, 10.0);
-        assert_eq!(r.activity_rates[1].rate_per_driver, 100.0);
-        assert_eq!(r.activity_rates[2].rate_per_driver, 0.0); // zero volume guard
-        let p = &r.product_costs[0];
-        // unit: 100 hrs * 10 = 1000; batch: 5 * 100 = 500; product: 500
-        assert_eq!(p.unit_level_cost, 1000.0);
-        assert_eq!(p.batch_level_cost, 500.0);
-        assert_eq!(p.product_level_cost, 500.0);
-        assert_eq!(p.total_product_cost, 2000.0);
-        assert_eq!(r.total_overhead_allocated, 2000.0);
+    fn a_product_takes_what_it_causes() {
+        let answer = ask(1000, json!(400)).unwrap();
+        assert_eq!(
+            answer["activity_rates"][0]["rate_per_driver"],
+            json!("10.0000")
+        );
+        assert_eq!(answer["activity_rates"][2]["rate_per_driver"], Value::Null);
+        let product = &answer["product_costs"][0];
+        assert_eq!(product["unit_level_cost"], json!("1000.00"));
+        assert_eq!(product["batch_level_cost"], json!("500.00"));
+        assert_eq!(product["total_product_cost"], json!("2000.00"));
+        assert_eq!(answer["total_overhead_allocated"], json!("2000.00"));
+        assert_eq!(answer["not_allocated"], json!("15000.00"));
+        assert_eq!(answer["unknown_activities"], json!(["polishing"]));
     }
 
     #[test]
-    fn unit_costs_sums_raw_driver_volumes() {
-        // Parity quirk: unit_costs[p] = sum of unit driver VOLUMES, not cost
-        let r = calculate_abc(&req());
-        assert_eq!(r.unit_costs["p1"], 100.0);
+    fn the_cost_of_one_is_money_and_needs_the_units() {
+        assert_eq!(
+            ask(1000, json!(400)).unwrap()["unit_costs"]["p"],
+            json!("5.0000")
+        );
+        let without = ask(1000, Value::Null).unwrap();
+        assert_eq!(without["unit_costs"]["p"], Value::Null);
+        assert_eq!(without["missing_figures"], json!(["units_produced of p"]));
+    }
+
+    #[test]
+    fn an_activity_that_is_used_needs_to_know_how_often_in_all() {
+        assert!(ask(0, json!(400)).unwrap_err().contains("machining"));
     }
 }

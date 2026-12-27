@@ -1,5 +1,17 @@
 # Actual cost model and favorable signs
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `actual-cost-*`. The variance is the budget less the actual cost.
+
+| Rule | Where it is tested |
+| --- | --- |
+| How much, times what it cost, and the parts together | `how_much_times_what_it_cost` |
+| Over, under and on the budget; no part of a budget of nothing | `over_under_and_on_the_budget` |
+| The parts of a variance come to the whole | `the_parts_come_to_the_whole` |
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/actual_cost.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/actual_cost.rs). Git blob `3b8c47bd8f12d8692f0d15c7b8b4d14e62060ba9`.
 
 **Observed at the pin.** actual_material_cost and actual_labour_cost multiply quantity by rate; total_actual_cost sums sections; compare_actual_to_budget uses budget less actual.

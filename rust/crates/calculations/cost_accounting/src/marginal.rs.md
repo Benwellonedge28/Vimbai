@@ -1,5 +1,18 @@
 # Marginal costs and contribution
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `marginal-costing-*`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A cost with a fixed and a variable part | `a_cost_with_a_fixed_and_a_variable_part` |
+| A statement with the variable costs first, with every digit | `a_statement_with_the_variable_costs_first` |
+| What a product brings in; without a price there is no ratio | `what_a_product_brings_in` |
+| A forecast takes the fixed costs off once | `a_forecast_takes_the_fixed_costs_off_once` |
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/marginal.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/marginal.rs). Git blob `967d36c322e591bde647b51551f0dd465b6516e9`.
 
 **Observed at the pin.** marginal_cost_item sums variable/fixed with positive unit guard; income_statement subtracts variable and fixed; contribution_analysis and forecast_profit use price less variable unit cost.

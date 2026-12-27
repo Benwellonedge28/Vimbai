@@ -15,6 +15,8 @@
 //!    standard hours flexed to actual output.
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use vimbai_common::figures::read;
 use vimbai_common::money::two_places;
 use vimbai_common::Money;
 
@@ -236,6 +238,28 @@ pub fn department_labour_analysis(
         total_idle_time_variance: Money::zero(),
         departments: results,
     }
+}
+
+/// [`labour_variance`] as JSON.
+pub fn labour_from_json(payload: &Value) -> Result<Value, String> {
+    let input: LabourVarianceInput = read(payload)?;
+    serde_json::to_value(labour_variance(&input)).map_err(|why| why.to_string())
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Departments {
+    #[serde(default)]
+    company_id: String,
+    #[serde(default)]
+    period: String,
+    departments: Vec<DepartmentInput>,
+}
+
+/// [`department_labour_analysis`] as JSON.
+pub fn departments_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Departments = read(payload)?;
+    let answer = department_labour_analysis(&sent.company_id, &sent.period, &sent.departments);
+    serde_json::to_value(answer).map_err(|why| why.to_string())
 }
 
 #[cfg(test)]

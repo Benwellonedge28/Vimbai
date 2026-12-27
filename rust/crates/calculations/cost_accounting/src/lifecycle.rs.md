@@ -1,5 +1,20 @@
 # Lifecycle cost models
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `lifecycle-cost-calculate` and `lifecycle-cost-compare`, new on 2026-12-27.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Money later costs less today, and the yearly amount is worth the same | `money_later_costs_less_today` |
+| Without a rate only the total is known | `without_a_rate_only_the_total_is_known` |
+| The cheapest is the one that costs the least each year | `what_lasts_longer_can_be_cheaper` |
+| Something without years has no cost a year | `something_that_lasts_no_time_has_no_cost_a_year` |
+
+A one-time cost is paid when its phase begins, a yearly one at the end of each year. Until 2026-12-27 the rate was read and not used.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/lifecycle.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/lifecycle.rs). Git blob `5964de9d0cbf8dfd5ccf96d421128e54e74455de`.
 
 **Observed at the pin.** create_model accumulates phase costs and duration; nonpositive duration guarded; compare_models selects valid indices and finds lowest supplied cost.

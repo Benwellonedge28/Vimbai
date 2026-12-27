@@ -1,5 +1,11 @@
 # Absorption bases and attribution
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-27. The rates are in `rust/crates/domains/costing/src/overhead_absorption.rs`, and the variances in [overhead_variance.rs](overhead_variance.rs.md). No address used this file.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/overhead.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/overhead.rs). Git blob `3946f459a763c136e78c7c3bd1b5bcf1fd235145`.
 
 **Observed at the pin.** oar divides positive basis; cost helpers multiply by100; full analysis uses absolute total and Volume on ties, simple zero labels under_absorbed.

@@ -1,106 +1,101 @@
-#![forbid(unsafe_code)]
-//! Prime cost, ported from prime-costing-service... actually
-//! prime-cost-service. Storage-free: item aggregation takes a slice.
+//! The material, the work and the other costs that go straight into a product.
 
-use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{as_sent, read};
+use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DirectCostItem {
-    pub item_name: String,
-    pub item_type: String,
-    pub amount: f64,
-    pub units: f64,
-    pub cost_per_unit: f64,
-    pub product_id: Option<String>,
+fn answer(product_id: &str, period: &str, parts: [&Money; 3]) -> Value {
+    let [materials, labour, expenses] = parts.map(as_sent);
+    let prime = as_sent(&Money::sum(parts));
+    json!({
+        "product_id": product_id,
+        "period": period,
+        "direct_materials": materials,
+        "direct_labor": labour,
+        "direct_expenses": expenses,
+        "prime_cost": prime,
+        "cost_breakdown": {
+            "direct_materials": materials,
+            "direct_labor": labour,
+            "direct_expenses": expenses,
+            "prime_cost": prime,
+        },
+    })
 }
 
-/// Register a direct cost item (prime-cost-service `/direct-costs/add`).
-pub fn direct_cost_item(
-    item_name: &str,
-    item_type: &str,
-    amount: f64,
-    units: f64,
-    product_id: Option<&str>,
-) -> DirectCostItem {
-    DirectCostItem {
-        item_name: item_name.to_string(),
-        item_type: item_type.to_string(),
-        amount,
-        units,
-        cost_per_unit: if units > 0.0 { amount / units } else { 0.0 },
-        product_id: product_id.map(str::to_string),
+#[derive(Debug, Clone, Deserialize)]
+struct Parts {
+    #[serde(default)]
+    product_id: String,
+    #[serde(default)]
+    period: String,
+    direct_materials: Money,
+    direct_labor: Money,
+    #[serde(default)]
+    direct_expenses: Money,
+}
+
+pub fn prime_cost_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Parts = read(payload)?;
+    Ok(answer(
+        &sent.product_id,
+        &sent.period,
+        [
+            &sent.direct_materials,
+            &sent.direct_labor,
+            &sent.direct_expenses,
+        ],
+    ))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Item {
+    #[serde(default)]
+    item_name: String,
+    item_type: String,
+    amount: Money,
+    product_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Items {
+    #[serde(default)]
+    product_id: String,
+    #[serde(default)]
+    period: String,
+    items: Vec<Item>,
+}
+
+/// The costs of one product, from a list.
+///
+/// An item of another product is left out, and one that names no product is this one's. One of an unknown kind is named in
+/// `not_counted`. Until 2026-12-27 items without a product, and of the kinds `material` and `labor`, were left out without
+/// a word, and the prime cost was nothing.
+pub fn from_items_from_json(payload: &Value) -> Result<Value, String> {
+    let sent: Items = read(payload)?;
+    let mut parts = [Money::zero(), Money::zero(), Money::zero()];
+    let mut not_counted = Vec::new();
+    let its_own = |item: &&Item| {
+        item.product_id
+            .as_ref()
+            .is_none_or(|product| *product == sent.product_id)
+    };
+    for item in sent.items.iter().filter(its_own) {
+        let part = match item.item_type.as_str() {
+            "direct_material" | "direct_materials" | "material" | "materials" => &mut parts[0],
+            "direct_labor" | "direct_labour" | "labor" | "labour" => &mut parts[1],
+            "direct_expense" | "direct_expenses" | "expense" | "expenses" => &mut parts[2],
+            _ => {
+                not_counted.push(item.item_name.as_str());
+                continue;
+            }
+        };
+        *part = part.plus(&item.amount);
     }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PrimeCostCalculation {
-    pub product_id: String,
-    pub period: String,
-    pub direct_materials: f64,
-    pub direct_labor: f64,
-    pub direct_expenses: f64,
-    pub prime_cost: f64,
-    pub cost_breakdown: BTreeMap<String, f64>,
-}
-
-fn build(product_id: &str, period: &str, dm: f64, dl: f64, de: f64) -> PrimeCostCalculation {
-    let prime_cost = dm + dl + de;
-    let mut cost_breakdown = BTreeMap::new();
-    cost_breakdown.insert("direct_materials".to_string(), dm);
-    cost_breakdown.insert("direct_labor".to_string(), dl);
-    cost_breakdown.insert("direct_expenses".to_string(), de);
-    cost_breakdown.insert("prime_cost".to_string(), prime_cost);
-    PrimeCostCalculation {
-        product_id: product_id.to_string(),
-        period: period.to_string(),
-        direct_materials: dm,
-        direct_labor: dl,
-        direct_expenses: de,
-        prime_cost,
-        cost_breakdown,
-    }
-}
-
-/// Prime cost from explicit components
-/// (prime-cost-service `/calculate`).
-pub fn prime_cost(
-    product_id: &str,
-    period: &str,
-    direct_materials: f64,
-    direct_labor: f64,
-    direct_expenses: f64,
-) -> PrimeCostCalculation {
-    build(
-        product_id,
-        period,
-        direct_materials,
-        direct_labor,
-        direct_expenses,
-    )
-}
-
-/// Prime cost aggregated from the caller's direct cost items
-/// (prime-cost-service `/calculate-with-items`). Items are matched by
-/// `product_id` and summed per `item_type`, mirroring the Python loop.
-pub fn prime_cost_from_items(
-    product_id: &str,
-    period: &str,
-    items: &[DirectCostItem],
-) -> PrimeCostCalculation {
-    let (mut dm, mut dl, mut de) = (0.0, 0.0, 0.0);
-    for i in items
-        .iter()
-        .filter(|i| i.product_id.as_deref() == Some(product_id))
-    {
-        match i.item_type.as_str() {
-            "direct_material" => dm += i.amount,
-            "direct_labor" => dl += i.amount,
-            "direct_expense" => de += i.amount,
-            _ => {}
-        }
-    }
-    build(product_id, period, dm, dl, de)
+    let mut answer = answer(&sent.product_id, &sent.period, parts.each_ref());
+    answer["not_counted"] = json!(not_counted);
+    Ok(answer)
 }
 
 #[cfg(test)]
@@ -108,31 +103,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn prime_cost_direct() {
-        let c = prime_cost("p1", "2026-09", 5000.0, 3000.0, 500.0);
-        assert_eq!(c.prime_cost, 8500.0);
-        assert_eq!(c.cost_breakdown["prime_cost"], 8500.0);
+    fn the_parts_together() {
+        let answer = prime_cost_from_json(&json!({
+            "product_id": "p", "direct_materials": 10, "direct_labor": 20, "direct_expenses": 5
+        }))
+        .unwrap();
+        assert_eq!(answer["prime_cost"], json!("35.00"));
+        assert_eq!(answer["cost_breakdown"]["direct_labor"], json!("20.00"));
     }
 
     #[test]
-    fn prime_cost_from_items_aggregates() {
-        let items = vec![
-            direct_cost_item("steel", "direct_material", 1000.0, 1.0, Some("p1")),
-            direct_cost_item("bolts", "direct_material", 200.0, 1.0, Some("p1")),
-            direct_cost_item("welding", "direct_labor", 800.0, 1.0, Some("p1")),
-            direct_cost_item("setup", "direct_expense", 100.0, 1.0, Some("p1")),
-            direct_cost_item("other product", "direct_material", 999.0, 1.0, Some("p2")),
-        ];
-        let c = prime_cost_from_items("p1", "2026-09", &items);
-        assert_eq!(c.direct_materials, 1200.0);
-        assert_eq!(c.direct_labor, 800.0);
-        assert_eq!(c.direct_expenses, 100.0);
-        assert_eq!(c.prime_cost, 2100.0);
-    }
-
-    #[test]
-    fn cost_per_unit_guard() {
-        let i = direct_cost_item("x", "direct_material", 100.0, 0.0, None);
-        assert_eq!(i.cost_per_unit, 0.0);
+    fn items_of_this_product_count_whatever_their_kind_is_called() {
+        let item = |kind: &str, amount: i64, product: Value| json!({"item_name": kind, "item_type": kind, "amount": amount, "product_id": product});
+        let answer = from_items_from_json(&json!({"product_id": "p", "items": [
+            item("direct_material", 100, json!("p")),
+            item("material", 10, Value::Null),
+            item("labour", 20, Value::Null),
+            item("direct_expense", 5, json!("p")),
+            item("direct_material", 999, json!("other")),
+            item("rent", 50, Value::Null)
+        ]}))
+        .unwrap();
+        assert_eq!(answer["direct_materials"], json!("110.00"));
+        assert_eq!(answer["prime_cost"], json!("135.00"));
+        assert_eq!(answer["not_counted"], json!(["rent"]));
     }
 }

@@ -1,5 +1,11 @@
 # Floating target-cost compatibility
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-27 to [target_cost.rs](target_cost.rs.md), which has the same sum in exact decimals. No address used this file.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/target_costing.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/target_costing.rs). Git blob `7f3060d558f68d68cb49ebcb6c6866286b42b554`.
 
 **Observed at the pin.** calculate_target_cost subtracts desired margin, guards zero current denominator and treats reductions up to30 percent feasible; component proportions use component totals.

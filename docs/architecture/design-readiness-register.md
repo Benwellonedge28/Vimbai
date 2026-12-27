@@ -131,6 +131,19 @@ Settled from the designs' own text:
   the tactical part, which comes to 105 or 95 hundredths; the second loan of a purchase, 25 parts to 60 and 3% dearer; 4,000 points
   for each point of strategy, and a million of worth for each point of the financial score, whatever the currency; joining costs a tenth higher and gains
   worth three quarters. A gain that comes back every year counts for one year.
+- **Fixed:** three rules in `cost_accounting`. The fixed costs an order adds were left out of the advice, so an order that lost 1,800 was accepted. First
+  in, first out, the money spent on goods begun before was lost. What is sold below its cost was a low risk. Corrected on 2026-12-27 as the owner
+  decided, tested.
+- **Fixed:** in the same crate, a product that loses money was put in the production plan; the cost of one unit by activities was a number of times;
+  items called `material` or `labor` were left out of the prime cost without a word; the rate for the cost over a lifetime was not used; and the
+  shares of an overhead could miss a cent. Corrected on 2026-12-27, tested.
+- **Changed for outside callers:** `cost_accounting` answers amounts as text, and refuses a question without a figure it needs, where it took zero.
+  The margin of a job is text. `throughput-accounting-analyze` needs its minutes and `order-acceptance-one-time-order` needs `has_spare_capacity`.
+  Eighteen addresses are new: fourteen in `cost_accounting` and four in `variance`.
+- **Moved:** `absorption.rs`, `labour_variance.rs`, `overhead.rs` and `target_costing.rs` of `cost_accounting` were second copies, and `wire.rs` was
+  taken apart. Their pages say where the sums are.
+- **Open, for the owner:** a target cost is feasible when no more than 30 hundredths of the cost has to go, and the margin of safety is a low risk
+  from 20 hundredths and a medium one from 10. Making and buying at the same cost gives the advice to buy.
 - **Open, for the owner:** the score of `ratio-analysis-ratios` and the health of `financial-statements-prepare` are made of fixed weights that come
   from no standard.
 - **Open, for the owner:** when an invoice is sold, `net_to_company` takes off the fee and not the discount, which is only in the cost.
@@ -173,11 +186,11 @@ Settled from the designs' own text:
   deleted, and each page says where it was built.
 - **Open:** `rolling_forecast` (`budgeting/src/budget.rs`) starts from sales of 1,000,000 whatever the company; nothing uses it yet.
 - **Fixed:** a figure sent as text was put in an XBRL filing as 0. It is read now, and an unreadable one is refused. Corrected on 2026-12-26, with a test.
-- **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are most of
-  the files under `rust/crates/calculations`, and in `domains` mainly assets, budgeting, finance and treasury. The asset register, the sales and
+- **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are
+  in `domains`, mainly assets, budgeting and treasury. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
   `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx`, `advisory`, `reporting`, `ifrs`, `equity_payroll`,
-  `ratios_statements` and `capital_valuation`; these answer amounts as text. The
+  `ratios_statements`, `capital_valuation` and `cost_accounting`, so all of `calculations` that works with money; these answer amounts as text. The
   rest move one file at a time, as step 6 of the build order in `rust/crates/common/COMMON-DESIGN.md`.
 - **Fixed:** customer and supplier balances were added up from the newest 2,000 transactions of a Book only, and from a part of them when the request
   followed a page cursor. With 2,005 invoices of 1.00 the balance was 2,000.00. Both ledgers now read every transaction, through `Records::every`.

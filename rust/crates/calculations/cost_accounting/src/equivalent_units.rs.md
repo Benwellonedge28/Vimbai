@@ -1,5 +1,19 @@
 # Equivalent-unit cost models
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Address `equivalent-units-calculate`, new on 2026-12-27.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The average shares all the money | `the_average_takes_all_the_money_there_is` |
+| First in, first out: the finished goods keep what was spent on them before | `first_in_first_out_keeps_the_money_spent_before` |
+| Finished and unfinished goods together are all the money, to the cent | `first_in_first_out_keeps_the_money_spent_before` |
+| Money without any work is null | `money_without_any_work_is_not_shared_out` |
+| A part of a unit is from 0 to 1, and nothing is below zero | `more_than_whole_or_less_than_nothing_is_refused` |
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/equivalent_units.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/equivalent_units.rs). Git blob `aa39d97705a2a24c8100af224fe3b26f44a1edf9`.
 
 **Observed at the pin.** Separates materials/conversion; weighted average blends opening costs, FIFO isolates current; zero equivalent denominator gives zero rate.

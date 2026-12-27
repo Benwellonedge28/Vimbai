@@ -1,5 +1,19 @@
 # Single-factor allocation estimate
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `limiting-factor-analyze` and `limiting-factor-compare-products`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The product that brings in the most for one of what is short comes first | `the_best_for_each_hour_comes_first` |
+| A product that loses money is not made | `a_product_that_loses_money_is_not_made` |
+| A part of a unit is cut after four places | `no_more_is_made_than_there_is_material_for` |
+| What needs none of it is made as wanted, and comes first | `what_needs_none_of_it_is_made_as_wanted` |
+| A plan needs the demand and a comparison does not | `a_comparison_needs_no_demand_and_a_plan_does` |
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/limiting_factor.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/limiting_factor.rs). Git blob `1db5f017d0d8f5f31ce8d48aa7bf0d4841f6b9d7`.
 
 **Observed at the pin.** analyze_limiting_factor ranks contribution per positive factor and caps by remaining capacity over factor and demand; nonpositive factor takes demand.

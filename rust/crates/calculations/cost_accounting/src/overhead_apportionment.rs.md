@@ -1,5 +1,21 @@
 # Basis-weighted apportionment
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Addresses `overhead-apportionment-apportion` and `overhead-apportionment-batch`; the second is new on 2026-12-27.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A cost is shared by the basis, and a centre without a figure is named | `a_cost_is_shared_by_the_basis` |
+| The parts come to the whole, to the cent | `the_parts_come_to_the_whole` |
+| Without a basis the amount is in `unapportioned` | `without_a_basis_nothing_is_shared` |
+| A figure that cannot be read, or is below zero, is refused | `a_figure_that_cannot_be_read_is_refused` |
+| Several costs, each by their own basis | `several_costs_each_by_their_own_basis` |
+
+Rules that are kept, and results that are saved, are in `rust/crates/domains/costing/src/basis_apportionment.rs`.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/overhead_apportionment.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/overhead_apportionment.rs). Git blob `16b14e1c85fe0df05ebdd86fb0bebf51386452b1`.
 
 **Observed at the pin.** Sums selected flattened basis, absent value zero; positive total emits every centre including zero-basis rows, all-zero emits none; batch preserves order.

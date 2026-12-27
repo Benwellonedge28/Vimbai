@@ -1,5 +1,11 @@
 # Department labour variance
 
+## As built, 2026-12-26
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Moved on 2026-12-27 to `rust/crates/calculations/variance/src/labour.rs`, which has the same sums in exact decimals. They answer at `labour-variance-analyze` and `labour-variance-departments` now. No address used this file.
+
 Pinned source: [rust/crates/calculations/cost_accounting/src/labour_variance.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/cost_accounting/src/labour_variance.rs). Git blob `f02bee20fd0d1f711b3551d5543208c622e7288b`.
 
 **Observed at the pin.** analyse_labour_variance rate=(actual−standard)×hours and efficiency=(hours−flex hours)×standard; flexes on positive outputs, idle fixed zero.

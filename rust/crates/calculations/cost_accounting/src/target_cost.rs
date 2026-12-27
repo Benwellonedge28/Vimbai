@@ -1,22 +1,14 @@
-//! Target costing, ported from target-costing-service.
-//!
-//! Every money figure is a decimal, not a float: a selling price of 10^24 keeps all
-//! of its digits through the subtraction, and a component split adds back to the
-//! total. Percentages are carried to two places the way the service rounded them.
-//!
-//! Money leaves this module as a decimal string so the wire cannot round it. The
-//! Python service in front of it still publishes floats; the seam converts there,
-//! not here.
+//! What something may cost, from the price it can be sold at.
 
 use serde_json::{json, Value};
+use vimbai_common::figures::{ratio, text, text_or_null};
+use vimbai_common::money::amount_of;
 use vimbai_common::Money;
 
-fn money_of(value: &Value) -> Result<Money, String> {
+fn money_of(value: Option<&Value>, name: &str) -> Result<Money, String> {
     match value {
-        Value::String(text) => Money::parse(text).map_err(|e| e.0),
-        Value::Number(number) => Money::from_number(number).map_err(|e| format!("{}: {e}", number)),
-        Value::Null => Ok(Money::zero()),
-        other => Err(format!("expected an amount, found {other}")),
+        None | Some(Value::Null) => Err(format!("{name} is needed")),
+        sent => amount_of(sent).map_err(|why| format!("{name}: {why}")),
     }
 }
 
@@ -36,7 +28,7 @@ fn components_of(payload: &Value) -> Result<Vec<(String, Money)>, String> {
         Value::Object(map) => {
             let mut out = Vec::with_capacity(map.len());
             for (name, amount) in map {
-                out.push((name.clone(), money_of(amount)?));
+                out.push((name.clone(), money_of(Some(amount), name)?));
             }
             Ok(out)
         }
@@ -50,10 +42,7 @@ fn components_of(payload: &Value) -> Result<Vec<(String, Money)>, String> {
                     .first()
                     .and_then(Value::as_str)
                     .ok_or_else(|| "a component pair needs a name".to_string())?;
-                let amount = items
-                    .get(1)
-                    .ok_or_else(|| "a component pair needs an amount".to_string())?;
-                out.push((name.to_string(), money_of(amount)?));
+                out.push((name.to_string(), money_of(items.get(1), name)?));
             }
             Ok(out)
         }
@@ -64,55 +53,51 @@ fn components_of(payload: &Value) -> Result<Vec<(String, Money)>, String> {
     }
 }
 
-/// Target costing for one product.
+/// The price less the margin asked for, and how far today's cost is above that.
 ///
-/// The acceptance rule is the service's: a reduction is feasible while it stays
-/// within 30% of current cost.
+/// It is called feasible when no more than 30 hundredths of the cost has to go. Each component gives up the same part of its
+/// cost, and nothing when the cost is low enough already.
 pub fn evaluate(payload: &Value) -> Result<Value, String> {
-    let selling = money_of(payload.get("target_selling_price").unwrap_or(&Value::Null))?;
-    let margin_pct = money_of(
-        payload
-            .get("desired_profit_margin_pct")
-            .unwrap_or(&Value::Null),
-    )?;
-    let current = money_of(payload.get("current_cost").unwrap_or(&Value::Null))?;
-
-    // target_profit = price x margin/100, exact before the two-place report rounding
+    let sent = |name: &str| money_of(payload.get(name), name);
+    let selling = sent("target_selling_price")?;
+    let margin = sent("desired_profit_margin_pct")?;
+    let current = sent("current_cost")?;
     let hundred = Money::from_i64(100);
-    let target_profit = selling.times(&margin_pct.over(&hundred)).round(2);
+
+    let target_profit = selling.times(&margin).over(&hundred).round(2);
     let target_cost = selling.minus(&target_profit).round(2);
     let reduction = current.minus(&target_cost);
-    let reduction_pct = reduction.ratio_pct(&current, 2);
+    let part = ratio(&reduction, &current);
+    let feasible = reduction.times(&hundred) <= current.times(&Money::from_i64(30));
 
-    let ceiling = current.times(&Money::from_i64(30)).over(&hundred).round(2);
-    let feasible = reduction <= ceiling;
-
-    let component_amounts = components_of(payload)?;
-    let total: Money = Money::sum(component_amounts.iter().map(|(_, amount)| amount));
-
-    let mut analysis = Vec::with_capacity(component_amounts.len());
-    for (name, amount) in &component_amounts {
-        let proportion = amount.ratio_pct(&total, 1);
-        let suggested = amount.times(&reduction_pct).over(&hundred).round(2);
-        analysis.push(json!({
-            "component": name,
-            "current_cost": amount.to_fixed(2),
-            "proportion_of_total": proportion.to_fixed(1),
-            "suggested_reduction": suggested.to_fixed(2),
-            "target_cost": amount.minus(&suggested).round(2).to_fixed(2),
-        }));
-    }
-
+    let components = components_of(payload)?;
+    let total = Money::sum(components.iter().map(|(_, amount)| amount));
+    let analysis: Vec<Value> = components
+        .iter()
+        .map(|(name, amount)| {
+            let share = ratio(&amount.times(&hundred), &total);
+            let less = ratio(&amount.times(&reduction.max_zero()), &current)
+                .unwrap_or_default()
+                .round(2);
+            json!({
+                "component": name,
+                "current_cost": text(amount, 2),
+                "proportion_of_total": text_or_null(share.as_ref(), 1),
+                "suggested_reduction": text(&less, 2),
+                "target_cost": text(&amount.minus(&less), 2),
+            })
+        })
+        .collect();
     Ok(json!({
         "company_id": text_of(payload, "company_id"),
         "product_name": text_of(payload, "product_name"),
-        "target_selling_price": selling.round(2).to_fixed(2),
-        "desired_margin": margin_pct.round(2).to_fixed(2),
-        "target_profit": target_profit.to_fixed(2),
-        "target_cost": target_cost.to_fixed(2),
-        "current_cost": current.round(2).to_fixed(2),
-        "cost_reduction_needed": reduction.round(2).to_fixed(2),
-        "cost_reduction_pct": reduction_pct.to_fixed(2),
+        "target_selling_price": text(&selling, 2),
+        "desired_margin": text(&margin, 2),
+        "target_profit": text(&target_profit, 2),
+        "target_cost": text(&target_cost, 2),
+        "current_cost": text(&current, 2),
+        "cost_reduction_needed": text(&reduction, 2),
+        "cost_reduction_pct": text_or_null(part.map(|part| part.times(&hundred)).as_ref(), 2),
         "feasible": feasible,
         "component_analysis": analysis,
     }))
@@ -175,9 +160,27 @@ mod tests {
     }
 
     #[test]
+    fn each_component_gives_up_the_same_part() {
+        let out = evaluate(&payload("100", "120")).unwrap();
+        // a third of each
+        assert_eq!(out["component_analysis"][0]["suggested_reduction"], "20.00");
+        assert_eq!(out["component_analysis"][1]["suggested_reduction"], "13.33");
+        let cheap = evaluate(&payload("200", "120")).unwrap();
+        assert_eq!(cheap["cost_reduction_needed"], "-40.00");
+        assert_eq!(cheap["component_analysis"][0]["target_cost"], "60.00");
+        assert_eq!(cheap["feasible"], true);
+    }
+
+    #[test]
+    fn a_figure_nobody_sent_is_named() {
+        let why = evaluate(&json!({"target_selling_price": 1, "current_cost": 1})).unwrap_err();
+        assert!(why.contains("desired_profit_margin_pct"));
+    }
+
+    #[test]
     fn a_zero_current_cost_does_not_divide() {
         let out = evaluate(&payload("100", "0")).unwrap();
-        assert_eq!(out["cost_reduction_pct"], "0.00");
+        assert_eq!(out["cost_reduction_pct"], Value::Null);
     }
 }
 

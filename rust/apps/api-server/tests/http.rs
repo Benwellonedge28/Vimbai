@@ -783,8 +783,7 @@ async fn the_cost_accounting_endpoints_all_answer() {
             "budgeted-cost-create",
             json!({
                 "department": "Assembly", "period": "2026-Q1",
-                "items": [{"item": "material", "amount": 12000}, {"item": "labour", "amount": 4500},
-                          {"item": "overhead", "amount": 1500}]
+                "direct_material": 12000, "direct_labour": 4500, "overhead": 1500
             }),
         ),
         (
@@ -804,8 +803,7 @@ async fn the_cost_accounting_endpoints_all_answer() {
         (
             "budgeted-cost-compare-output",
             json!({
-                "budgeted_output": 4000, "actual_output": 4800,
-                "budgeted_cost": 96000.0, "actual_cost": 108000.0
+                "budgeted_units": 4000, "actual_units": 4800, "budgeted_cost_per_unit": 24
             }),
         ),
         (
@@ -922,8 +920,8 @@ async fn the_cost_accounting_endpoints_all_answer() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["activity_rates"][0]["rate_per_driver"], 10.0);
-    assert_eq!(body["product_costs"][0]["unit_level_cost"], 1200.0);
+    assert_eq!(body["activity_rates"][0]["rate_per_driver"], "10.0000");
+    assert_eq!(body["product_costs"][0]["unit_level_cost"], "1200.00");
 }
 
 #[tokio::test]
