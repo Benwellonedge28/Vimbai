@@ -1,3 +1,11 @@
+# compatibility/legacy_epoch_seconds.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The old dates and times are `dates.rs` and `clock.rs` in Common. They stay there until their users have moved, as decided in the design.
+
 <!-- Calendar legacy epoch seconds contract; planned design only, no implementation claimed. -->
 
 # Ownership

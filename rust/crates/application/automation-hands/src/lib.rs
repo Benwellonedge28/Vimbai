@@ -22,6 +22,7 @@ use common::dates::{month_before, written_at};
 use serde_json::{json, Value};
 use store::read::field;
 use store::{BookScope, Graph, StoreError};
+use vimbai_books::configuration::time_zone::seconds_ahead;
 
 /// The actions this runner knows. A person choosing an action for a step is told these, rather than finding out when the
 /// rule runs that nothing can do what they asked.
@@ -31,6 +32,17 @@ pub const ACTIONS: [&str; 3] = [
     "close_period",
 ];
 
+/// A moment moved to the clock of the Book. A rule of the calendar, such as the first of a month, is due by this clock.
+pub fn on_the_clock(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    moment: f64,
+) -> Result<f64, StoreError> {
+    let seconds = common::temporal::Instant::from_unix_seconds(moment.floor() as i64)
+        .map_err(|_| StoreError::Graph("the clock of this computer gives no day".into()))?;
+    Ok(moment + seconds_ahead(graph, scope, seconds)? as f64)
+}
+
 /// The hands a rule is given, bound to one Book and one instant.
 pub struct EngineActions<'a, G: Graph + ?Sized> {
     graph: &'a G,
@@ -38,46 +50,60 @@ pub struct EngineActions<'a, G: Graph + ?Sized> {
     /// The instant the run is happening. An action that needs a period takes it from here when the step does not name
     /// one, which is what "automatic" means: the rule says what, the clock says when.
     now: f64,
-    /// The instant the work was due, which is what decides the month it is about. A run the worker makes up late is
-    /// still about the month it was due for.
-    due: f64,
+    /// When the work was due by the Book's clock, which is what decides the month it is about. A run the worker makes up
+    /// late is still about the month it was due for. Nothing for a run that a person starts, which is about now.
+    due: Option<f64>,
 }
 
 impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
     pub fn new(graph: &'a G, scope: &'a BookScope, now: f64) -> Self {
-        Self::late(graph, scope, now, now)
+        Self {
+            graph,
+            scope,
+            now,
+            due: None,
+        }
     }
 
-    /// The hands of a run happening at `now` that was due at `due`.
+    /// The hands of a run happening at `now` that was due at `due` by the clock of the Book.
     pub fn late(graph: &'a G, scope: &'a BookScope, now: f64, due: f64) -> Self {
         Self {
             graph,
             scope,
             now,
-            due,
+            due: Some(due),
         }
     }
 
     /// The month this run was due in, as the engine writes a period.
-    fn month_due(&self) -> String {
-        written_at(self.due).chars().take(7).collect()
+    fn month_due(&self) -> Result<String, String> {
+        Ok(written_at(self.when_due()?).chars().take(7).collect())
+    }
+
+    /// Now, by the clock of the Book.
+    fn clock(&self) -> Result<f64, String> {
+        on_the_clock(self.graph, self.scope, self.now).map_err(|error| error.to_string())
+    }
+
+    fn when_due(&self) -> Result<f64, String> {
+        self.due.map_or_else(|| self.clock(), Ok)
     }
 
     /// The day this run falls on, as the engine writes a date.
-    fn day_now(&self) -> String {
-        written_at(self.now).chars().take(10).collect()
+    fn day_now(&self) -> Result<String, String> {
+        Ok(written_at(self.clock()?).chars().take(10).collect())
     }
 
     /// The period a step asks for: the month it names, the month that just ended, or the month the run was due in.
     ///
     /// "last_month" exists because that is what a month-end rule means: a rule that fires on the first of December is
     /// charging November, and saying so in the rule keeps the rule honest about which month it is about.
-    fn period_of(&self, request: &ActionRequest<'_>) -> String {
-        match request.setting("period").as_str() {
-            "" => self.month_due(),
-            "last_month" => month_before(self.due),
+    fn period_of(&self, request: &ActionRequest<'_>) -> Result<String, String> {
+        Ok(match request.setting("period").as_str() {
+            "" => self.month_due()?,
+            "last_month" => month_before(self.when_due()?),
             named => named.to_string(),
-        }
+        })
     }
 
     /// The assets whose depreciation for a month is not in the ledger yet, by name.
@@ -134,7 +160,7 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
     /// was disposed of without being marked. Each refusal is counted, and the run is only stopped when something is
     /// wrong that a person has to fix, in which case the sentence names it.
     fn post_depreciation(&self, request: &ActionRequest<'_>) -> Result<Value, String> {
-        let period = self.period_of(request);
+        let period = self.period_of(request)?;
         if period.len() != 7 || !period.contains('-') {
             return Err(format!(
                 "A period reads as a month: write it like 2026-11, the year and then the month; got \"{period}\"."
@@ -252,7 +278,7 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
         let made = accounting::repeating_entries::post_due(
             self.graph,
             self.scope,
-            &self.day_now(),
+            &self.day_now()?,
             &written_at(self.now),
         )
         .map_err(|error| format!("The repeating entries could not be posted: {error}"))?;
@@ -286,7 +312,7 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
     /// A month that is already closed is not an error: the run asked for a state, and the Book is in it. Anything else
     /// the periods module refuses is passed on as the reason the run stopped.
     fn close_period(&self, request: &ActionRequest<'_>) -> Result<Value, String> {
-        let period = self.period_of(request);
+        let period = self.period_of(request)?;
         // the rule names a month; in a Book whose year starts on another day, what is over by then ends some days earlier
         let period = match accounting::periods::period_ending_by(self.graph, self.scope, &period) {
             Ok(days) => common::dates::period_name(days),
@@ -300,7 +326,7 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
         let closes_on = {
             let said = request.setting("closes_on");
             if said.is_empty() {
-                self.day_now()
+                self.day_now()?
             } else {
                 said
             }
@@ -331,7 +357,7 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
                 self.graph,
                 self.scope,
                 days,
-                &self.day_now(),
+                &self.day_now()?,
             )
             .map_err(|error| format!("The repeating entries could not be read: {error}"))?;
             if !waiting.is_empty() {

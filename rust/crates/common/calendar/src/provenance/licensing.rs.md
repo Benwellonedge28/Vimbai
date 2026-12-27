@@ -1,3 +1,11 @@
+# provenance/licensing.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. No official list of holidays or other calendar data is taken from outside. The only outside data, the time zones, comes with the program. Whom to take holidays from is an open question for the owner.
+
 # Ownership
 
 This file owns the licensing contract in Calendar `provenance`. Planned Rust target: `src/provenance/licensing.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 893. This target is not implemented at the pin.

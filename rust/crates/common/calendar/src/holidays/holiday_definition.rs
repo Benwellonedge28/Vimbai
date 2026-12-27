@@ -2,9 +2,12 @@
 
 use vimbai_common::temporal::CivilDate;
 
-use super::rules::{Easter, FixedDate, WeekdayOccurrence};
+use super::rules::{CalendarDay, Easter, FixedDate, WeekdayOccurrence};
 use super::Moved;
 use crate::CalendarError;
+
+/// How many days an announced day can be from the expected one. More than that and it is another year's.
+const NEAR: i64 = 7;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Rule {
@@ -14,7 +17,9 @@ pub enum Rule {
     Weekday(WeekdayOccurrence),
     /// So many days from Easter.
     Easter(Easter),
-    /// One day only. A holiday that follows the moon is entered this way, once its day is announced.
+    /// A day of another calendar.
+    OtherCalendar(CalendarDay),
+    /// One day only.
     Once(CivilDate),
 }
 
@@ -28,18 +33,34 @@ pub struct HolidayDefinition {
 }
 
 impl HolidayDefinition {
-    /// The holiday's own day in a year, before anything is moved. Nothing when there is none that year.
-    pub fn day_in(&self, year: u16) -> Result<Option<CivilDate>, CalendarError> {
+    /// The holiday's own days in a year, before anything is moved. Most have one, and some years have none.
+    pub fn days_in(&self, year: u16) -> Result<Vec<CivilDate>, CalendarError> {
         let outside = self.first_year.is_some_and(|first| year < first)
             || self.last_year.is_some_and(|last| year > last);
         if outside {
-            return Ok(None);
+            return Ok(Vec::new());
         }
-        match self.rule {
-            Rule::EachYear(rule) => rule.day_in(year),
-            Rule::Weekday(rule) => rule.day_in(year).map(Some),
-            Rule::Easter(rule) => rule.day_in(year),
-            Rule::Once(day) => Ok((day.year() == year).then_some(day)),
-        }
+        let day = match self.rule {
+            Rule::EachYear(rule) => rule.day_in(year)?,
+            Rule::Weekday(rule) => Some(rule.day_in(year)?),
+            Rule::Easter(rule) => rule.day_in(year)?,
+            Rule::OtherCalendar(rule) => return rule.days_in(year),
+            Rule::Once(day) => (day.year() == year).then_some(day),
+        };
+        Ok(day.into_iter().collect())
+    }
+
+    /// Whether the day can still turn out to be another one, because the moon has to be seen first.
+    pub fn can_differ(&self) -> bool {
+        matches!(self.rule, Rule::OtherCalendar(rule) if rule.system().certainty().can_differ())
+    }
+
+    /// Whether this one says on which day the other was kept in the end: a single day, under the same name, close to it.
+    pub(crate) fn settles(&self, other: &Self, expected: CivilDate) -> bool {
+        let Rule::Once(day) = self.rule else {
+            return false;
+        };
+        let name = |one: &Self| one.name.trim().to_lowercase();
+        other.can_differ() && name(self) == name(other) && day.days_until(expected).abs() <= NEAR
     }
 }

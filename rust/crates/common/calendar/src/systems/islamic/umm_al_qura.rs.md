@@ -1,3 +1,15 @@
+# systems/islamic/umm_al_qura.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The calendar Saudi Arabia publishes, for the years 1420 to 1450, which are April 1999 to May 2029. Only in these years do two independent sources, ICU 78 and the package `hijridate` 2.7, agree on every month. Other years are refused. More years need the published tables themselves.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Written, and back again | `every_day_comes_back_as_itself` and `one_day_is_written_in_every_calendar` in `systems/calendar_system.rs` |
+
 <!-- Calendar umm al qura contract; planned design only, no implementation claimed. -->
 
 # Ownership

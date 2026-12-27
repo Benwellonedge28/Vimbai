@@ -1,3 +1,15 @@
+# systems/calendar_capabilities.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+How sure a date is: by rule, published, or only expected because the moon has to be seen first.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A holiday of the moon is expected until its day is announced | `a_holiday_of_the_moon_is_expected_until_its_day_is_announced` in `business_days/business_calendar.rs` |
+
 <!-- Calendar calendar capabilities contract; planned design only, no implementation claimed. -->
 
 # Ownership

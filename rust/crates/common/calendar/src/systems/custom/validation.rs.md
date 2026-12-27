@@ -1,3 +1,11 @@
+# systems/custom/validation.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Nobody has asked for a calendar of their own.
+
 <!-- Calendar validation contract; planned design only, no implementation claimed. -->
 
 # Ownership

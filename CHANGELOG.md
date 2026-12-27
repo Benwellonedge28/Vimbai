@@ -6,6 +6,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- A business can say where it is, in the app under "Where your business is" and at `/accounting/time-zone`. Its day starts, its month is closed and its
+  rent is posted by the clock of that place. Until now this went by universal time, so a month in New York was closed five hours early.
+- A day can be seen in ten other calendars, such as the Ethiopian and the Islamic one, at `/accounting/calendars/day` and in the app. A holiday can follow
+  one of them. A holiday that follows the moon is shown as expected until its announced day is written down.
 - What comes back by itself, such as the rent, is written down once and posted on its day, in the app under "What comes back by itself" and at
   `/accounting/repeating-entries`. It comes every so many days, weeks, months or years, can end, can move off a day of rest, can be left out once, and can be
   stopped. None is posted twice. What cannot be posted waits and says why, and a month is not closed by itself while one of its entries waits.

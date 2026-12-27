@@ -1,3 +1,11 @@
+# timezones/iana/validation.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. `every_name_leads_to_rules_that_can_be_read` in `timezones/iana/zone_index.rs` reads the rules of every zone, so an edition that cannot be read does not pass the tests.
+
 <!-- Calendar validation contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# systems/calendar_algorithm.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What a calendar has to say about its years and months, and the two conversions that follow from it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every day comes back as itself | `every_day_comes_back_as_itself` in `systems/calendar_system.rs` |
+
 <!-- Calendar calendar algorithm contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1526,6 +1526,22 @@ fn dated(payload: &Value, field: &str) -> Value {
     asked
 }
 
+/// This moment, as the clock of this computer has it.
+pub(crate) fn moment_now() -> Result<common::temporal::Instant, store::StoreError> {
+    common::clock::unix_microseconds()
+        .and_then(|now| common::temporal::Instant::from_unix_microseconds(now).ok())
+        .ok_or_else(|| store::StoreError::Graph("the clock of this computer gives no day".into()))
+}
+
+/// The day it is for a Book, by its own time zone.
+pub(crate) fn book_day(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+) -> Result<String, store::StoreError> {
+    let day = vimbai_books::configuration::time_zone::day_at(graph, scope, moment_now()?)?;
+    Ok(day.to_string())
+}
+
 /// Today as an ISO date, for the seams that date their own defaults.
 pub fn today() -> String {
     let seconds = std::time::SystemTime::now()

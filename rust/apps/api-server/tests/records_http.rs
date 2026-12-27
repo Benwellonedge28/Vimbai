@@ -64,6 +64,7 @@ impl Graph for Scripted {
         // whether the Book has changed its money is asked beside almost every report, and is no part of a script
         if cypher.contains(store::BOOK_CURRENCY_CHANGE.label)
             || cypher.contains(store::BOOK_YEAR_CHANGE.label)
+            || cypher.contains(store::BOOK_TIME_ZONE.label)
         {
             return Ok(Vec::new());
         }

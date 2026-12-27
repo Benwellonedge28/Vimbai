@@ -75,6 +75,7 @@ impl Graph for FakeGraph {
         // are answered with nothing and not counted. A Book that did change is tested on MemoryGraph.
         if cypher.contains(crate::BOOK_CURRENCY_CHANGE.label)
             || cypher.contains(crate::BOOK_YEAR_CHANGE.label)
+            || cypher.contains(crate::BOOK_TIME_ZONE.label)
         {
             return Ok(Vec::new());
         }

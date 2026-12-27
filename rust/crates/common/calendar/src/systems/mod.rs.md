@@ -1,3 +1,11 @@
+# systems/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Ten other calendars. A record keeps the day itself, and a calendar only says how it is called. Every day from 1697 to 2325 that a calendar reaches was compared once, on 2026-12-27, with the Unicode library ICU 78, and every seventh day of the Julian calendar with the package `convertdate`. None differed. That comparison is not among the tests.
+
 # Ownership
 
 This file owns the systems module surface contract in Calendar `systems`. Planned Rust target: `src/systems/mod.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at source line 409. This target is not implemented at the pin.

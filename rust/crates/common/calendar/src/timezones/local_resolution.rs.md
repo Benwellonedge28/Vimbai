@@ -1,3 +1,15 @@
+# timezones/local_resolution.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Which moment a time on the wall is: once, twice, or never. Nobody chooses for the caller.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An hour can come twice or never | `an_hour_can_come_twice_or_never` |
+
 <!-- Scoped local-time resolution; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# systems/japanese/era_mapping.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The common calendar with years counted from the start of an era, from 1873. The next era is added when it is announced.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Written, and back again | `every_day_comes_back_as_itself` and `one_day_is_written_in_every_calendar` in `systems/calendar_system.rs` |
+
 <!-- Calendar era mapping contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -415,6 +415,11 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
 - **Decided by the owner on 2026-12-27:** when a total is rounded because it is paid in cash, as in Canada to five cents, the difference goes to the account
   "Cash Rounding Differences". The app has no field for it yet.
 - **Decided by the owner on 2026-12-27:** a financial year may start on any day of a month, not only on the 1st.
+- **Known limits of time zones and calendars, 2026-12-27:** the zone decides "today" in the accounting services, the automatic rules and the days the
+  engine works out itself. Pages of the app that send a day themselves still send the day of the device. Rules that repeat after a number of seconds go by
+  universal time. The Saudi calendar is known until May 2029, because two sources disagree after that. Chinese and other calendars that need published
+  tables are not there.
+- **Open, for the owner:** whether a new Book has to say its time zone when it is opened. Today it may leave it out, and then has universal time.
 - **Known limits of working days, 2026-12-27:** half days and opening hours are not kept. A holiday that is taken away is gone from past years
   as well; to stop one, give it a last year, which the engine takes and the app does not ask yet. Only the due date of an invoice uses working days so far; pay days,
   bills and reminders do not.

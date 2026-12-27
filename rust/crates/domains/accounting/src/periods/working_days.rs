@@ -70,6 +70,7 @@ pub fn calendar(
             "date": one.day.to_string(),
             "weekday": Weekday::of(one.day).name(),
             "moved_from": one.moved_from.map(|day| day.to_string()),
+            "can_differ": one.can_differ,
         })).collect::<Vec<_>>(),
         "rules": of("holiday"),
         "open_days": of("open_day"),
@@ -110,6 +111,7 @@ pub fn day(
         Day::OpenAnyway(why) => (true, why),
         Day::Rest(weekday) => (false, format!("{} is not a working day", weekday.name())),
         Day::Holiday(one) => match one.moved_from {
+            None if one.can_differ => (false, format!("{}, expected", one.name)),
             None => (false, one.name),
             Some(from) => (false, format!("{}, moved from {from}", one.name)),
         },

@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
+import 'package:vimbai_mobile_client/features/other_calendars/data/other_calendars.dart';
 import 'package:vimbai_mobile_client/features/trend/data/month_trend.dart'
     show monthNames;
 import 'package:vimbai_mobile_client/features/working_days/data/working_days.dart';
@@ -12,9 +13,10 @@ import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart'
     show yearDayWords;
 
 class WorkingDaysPage extends StatefulWidget {
-  const WorkingDaysPage({super.key, this.service, this.today});
+  const WorkingDaysPage({super.key, this.service, this.calendars, this.today});
 
   final WorkingDaysService? service;
+  final OtherCalendarsService? calendars;
   final DateTime? today;
 
   @override
@@ -73,9 +75,17 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
   }
 
   Future<void> _addHoliday() async {
+    var calendars = const <OtherCalendar>[];
+    try {
+      calendars = await (widget.calendars ?? OtherCalendarsService.instance)
+          .all();
+    } catch (_) {
+      // the other kinds of holiday can still be added
+    }
+    if (!mounted) return;
     final holiday = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (_) => HolidayForm(today: _today),
+      builder: (_) => HolidayForm(today: _today, calendars: calendars),
     );
     if (holiday != null) await _do(() => _service.addHoliday(holiday));
   }
@@ -176,8 +186,13 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
                 title: Text(one.name),
                 subtitle: Text(
                   '${one.weekday}, ${yearDayWords(one.date)}'
-                  '${one.movedFrom == null ? '' : ', moved from ${yearDayWords(one.movedFrom!)}'}',
+                  '${one.movedFrom == null ? '' : ', moved from ${yearDayWords(one.movedFrom!)}'}'
+                  '${one.canDiffer ? ', expected' : ''}',
                 ),
+              ),
+            if (held.holidays.any((one) => one.canDiffer))
+              const Text(
+                'An expected day can still be a day or two earlier or later. Once it is announced, add it under the same name as one day only.',
               ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
@@ -224,9 +239,16 @@ class _WorkingDaysPageState extends State<WorkingDaysPage> {
 
 /// Asks for one holiday and answers with what the engine is told.
 class HolidayForm extends StatefulWidget {
-  const HolidayForm({super.key, required this.today});
+  const HolidayForm({
+    super.key,
+    required this.today,
+    this.calendars = const [],
+  });
 
   final DateTime today;
+
+  /// The other calendars a holiday can follow.
+  final List<OtherCalendar> calendars;
 
   @override
   State<HolidayForm> createState() => _HolidayFormState();
@@ -243,11 +265,16 @@ class _HolidayFormState extends State<HolidayForm> {
   late int _month = widget.today.month;
   late int _day = widget.today.day;
   late DateTime _once = widget.today;
+  late OtherCalendar? _calendar = widget.calendars.firstOrNull;
+  int _otherMonth = 1;
+  int _otherDay = 1;
 
-  static const Map<String, String> _rules = {
+  Map<String, String> get _rules => {
     'each_year': 'The same date every year',
     'weekday': 'A weekday of a month',
     'easter': 'So many days from Easter',
+    if (widget.calendars.isNotEmpty)
+      'other_calendar': 'A day of another calendar, such as Eid',
     'once': 'One day only',
   };
 
@@ -260,7 +287,8 @@ class _HolidayFormState extends State<HolidayForm> {
 
   int get _daysInMonth => DateTime(2000, _month + 1, 0).day;
 
-  bool get _counts => _rule == 'weekday' || _rule == 'easter';
+  bool get _counts =>
+      _rule == 'weekday' || _rule == 'easter' || _rule == 'other_calendar';
 
   /// Whether everything that is needed was said.
   bool get _complete =>
@@ -281,6 +309,11 @@ class _HolidayFormState extends State<HolidayForm> {
     if (_rule == 'each_year') 'day': _day,
     if (_rule == 'weekday') ...{'which': _which, 'weekday': _weekday},
     if (_rule == 'easter') 'tradition': _tradition,
+    if (_rule == 'other_calendar') ...{
+      'calendar': _calendar!.code,
+      'month': _otherMonth,
+      'day': _otherDay,
+    },
     if (_counts) 'days_after': int.parse(_after.text.trim()),
     if (_rule == 'once') 'date': WorkingDaysService.written(_once),
     'moved': _moved,
@@ -363,6 +396,29 @@ class _HolidayFormState extends State<HolidayForm> {
                   'western': 'Western churches',
                   'orthodox': 'Orthodox churches',
                 }, (one) => _tradition = one),
+              if (_rule == 'other_calendar') ...[
+                _choice(
+                  'Which calendar',
+                  _calendar!,
+                  {for (final one in widget.calendars) one: one.name},
+                  (one) {
+                    _calendar = one;
+                    _otherMonth = 1;
+                  },
+                ),
+                _choice(
+                  'Month of the ${_calendar!.name} calendar',
+                  _otherMonth,
+                  {
+                    for (var one = 1; one <= _calendar!.months.length; one++)
+                      one: _calendar!.months[one - 1],
+                  },
+                  (one) => _otherMonth = one,
+                ),
+                _choice('Day of that month', _otherDay, {
+                  for (var one = 1; one <= 31; one++) one: '$one',
+                }, (one) => _otherDay = one),
+              ],
               if (_counts)
                 TextField(
                   controller: _after,

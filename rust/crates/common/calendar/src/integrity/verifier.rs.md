@@ -1,3 +1,11 @@
+# integrity/verifier.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. No official list of holidays or other calendar data is taken from outside. The only outside data, the time zones, comes with the program.
+
 # Ownership
 
 This file owns the verifier contract in Calendar `integrity`. Planned Rust target: `src/integrity/verifier.rs`. See pinned [Calendar design](../../CALENDAR-DESIGN.md) at pinned source line 902. This target is not implemented at the pin.

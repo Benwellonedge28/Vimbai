@@ -29,7 +29,7 @@
 //! alone; with it the worker advances the instant by whole periods until it is in the future.
 
 use automation::automations::{walk_steps, EXECUTION, RULE};
-use automation_hands::EngineActions;
+use automation_hands::{on_the_clock, EngineActions};
 use serde_json::{json, Value};
 use store::read::{flag, text};
 use store::{BookScope, Graph, Records, StoreError};
@@ -72,7 +72,7 @@ pub fn due_at_of(rule: &Value) -> Option<f64> {
         .as_f64()
 }
 
-/// How the rule repeats by the calendar, when it does: "month" is the only one the clock's own work needs.
+/// How the rule repeats by the calendar, when it does: "month" or "day". Such a rule is due by the clock of its Book.
 ///
 /// A month-end rule written as 2,592,000 seconds drifts: after a year of thirty-day "months" it charges November's
 /// depreciation in December. So a calendar repeat is a word, and the worker advances by the calendar.
@@ -171,10 +171,15 @@ fn run_one(
     // month finds it closed, and a step nothing can do stops the run in words rather than passing for done
     //
     // a run made late is about the month it was due for. A rule counted in seconds is not made up, so it is about now
-    let meant = if every_of(rule).is_none() && repeat_of(rule).is_some() {
-        now
-    } else {
+    let meant = if every_of(rule).is_some() {
         due_at
+    } else {
+        let moment = if repeat_of(rule).is_some() {
+            now
+        } else {
+            due_at
+        };
+        on_the_clock(graph, scope, moment)?
     };
     let hands = EngineActions::late(graph, scope, now, meant);
     let outcome = walk_steps(&steps, &hands, &id);
@@ -244,6 +249,8 @@ fn run_one(
     }))
 }
 
+const DAY: f64 = 86_400.0;
+
 /// Move the rule to its next due instant, so one due cannot fire twice.
 ///
 /// A monthly rule moves one month at a time, because each month is its own work: a worker that was off for a quarter
@@ -257,9 +264,14 @@ fn advance(
 ) -> Result<(), StoreError> {
     let next = match every_of(rule).as_deref() {
         Some("month") => common::dates::first_of_next_month(due_at),
+        // days that were missed are not made up one by one: the work of a day looks back by itself
+        Some("day") => {
+            let days = ((on_the_clock(graph, scope, now)? - due_at) / DAY).floor();
+            due_at + (days.max(0.0) + 1.0) * DAY
+        }
         Some(other) => {
             return Err(StoreError::BadRequest(format!(
-                "A rule repeats every month, or after a number of seconds; \"{other}\" is neither."
+                "A rule repeats every month, every day, or after a number of seconds; \"{other}\" is none of these."
             )))
         }
         None => {
@@ -331,12 +343,13 @@ fn due_rules(
     scope: &BookScope,
     now: f64,
 ) -> Result<Vec<(f64, Value)>, StoreError> {
+    let clock = on_the_clock(graph, scope, now)?;
     let mut due: Vec<(f64, Value)> = Records::new(graph, RULE)
         .list(scope, 500)?
         .into_iter()
         .filter(is_scheduled)
         .filter_map(|rule| due_at_of(&rule).map(|due_at| (due_at, rule)))
-        .filter(|(due_at, _)| *due_at <= now)
+        .filter(|(due_at, rule)| *due_at <= if every_of(rule).is_some() { clock } else { now })
         .collect();
     due.sort_by(|(one_at, one), (other_at, other)| {
         one_at

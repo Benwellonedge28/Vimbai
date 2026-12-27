@@ -19,7 +19,7 @@ use accounting::measures;
 use accounting::opening_balances;
 use accounting::payroll;
 use accounting::periods;
-use accounting::periods::{fiscal_year, working_days};
+use accounting::periods::{fiscal_year, other_calendars, working_days};
 use accounting::progress as progress_service;
 use accounting::repeating_entries;
 use accounting::stock_adjustments;
@@ -39,6 +39,7 @@ use common::clock::moment;
 use serde_json::{json, Value};
 use store::protected_ledger_read::LedgerResource;
 use store::read::text;
+use vimbai_books::configuration::time_zone;
 
 use crate::records::{answer, query_object, scope_of, GraphHandle};
 
@@ -774,11 +775,15 @@ async fn financial_year(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
     answer(fiscal_year::financial_year(
         graph.as_ref(),
         &scope,
         &query_object(query.as_deref()),
-        &crate::today(),
+        &today,
     ))
 }
 
@@ -792,11 +797,15 @@ async fn change_financial_year(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
     answer(fiscal_year::change_financial_year(
         graph.as_ref(),
         &scope,
         &body_of(payload),
-        &crate::today(),
+        &today,
     ))
 }
 
@@ -810,11 +819,15 @@ async fn read_working_days(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
     answer(working_days::calendar(
         graph.as_ref(),
         &scope,
         &query_object(query.as_deref()),
-        &crate::today(),
+        &today,
     ))
 }
 
@@ -828,11 +841,15 @@ async fn read_working_day(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
     answer(working_days::day(
         graph.as_ref(),
         &scope,
         &query_object(query.as_deref()),
-        &crate::today(),
+        &today,
     ))
 }
 
@@ -846,11 +863,15 @@ async fn change_working_week(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
     answer(working_days::change_week(
         graph.as_ref(),
         &scope,
         &body_of(payload),
-        &crate::today(),
+        &today,
     ))
 }
 
@@ -864,11 +885,15 @@ async fn add_holiday(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
     answer(working_days::add_holiday(
         graph.as_ref(),
         &scope,
         &body_of(payload),
-        &crate::today(),
+        &today,
     ))
 }
 
@@ -882,11 +907,15 @@ async fn add_open_day(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
     answer(working_days::add_open_day(
         graph.as_ref(),
         &scope,
         &body_of(payload),
-        &crate::today(),
+        &today,
     ))
 }
 
@@ -900,12 +929,69 @@ async fn remove_from_working_days(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    answer(working_days::remove(
-        graph.as_ref(),
-        &scope,
-        &id,
-        &crate::today(),
-    ))
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(working_days::remove(graph.as_ref(), &scope, &id, &today))
+}
+
+/// `GET /accounting/time-zone`: the clock of the Book, with the date and time on it.
+async fn read_time_zone(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(crate::moment_now().and_then(|now| time_zone::read(graph.as_ref(), &scope, now)))
+}
+
+/// `POST /accounting/time-zone`: the Book keeps another clock from now on.
+async fn change_time_zone(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(
+        crate::moment_now().and_then(|now| time_zone::change(graph.as_ref(), &scope, &body, now)),
+    )
+}
+
+/// `GET /accounting/time-zones`: every time zone, with its date and time now.
+async fn list_time_zones(headers: HeaderMap) -> Response {
+    if let Err(response) = scope_of(&headers) {
+        return *response;
+    }
+    answer(crate::moment_now().and_then(time_zone::all))
+}
+
+/// `GET /accounting/calendars`: the other calendars, with their months.
+async fn list_calendars(headers: HeaderMap) -> Response {
+    if let Err(response) = scope_of(&headers) {
+        return *response;
+    }
+    answer(Ok(other_calendars::list()))
+}
+
+/// `GET /accounting/calendars/day`: one day in every calendar, or the day that another calendar calls so.
+async fn day_in_calendars(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        crate::book_day(graph.as_ref(), &scope)
+            .and_then(|today| other_calendars::day(&asked, &today)),
+    )
 }
 
 /// `GET /accounting/repeating-entries`: what comes back by itself, when it comes next, and what waits.
@@ -914,11 +1000,11 @@ async fn list_repeating(State(graph): GraphState, headers: HeaderMap) -> Respons
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    answer(repeating_entries::list(
-        graph.as_ref(),
-        &scope,
-        &crate::today(),
-    ))
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(repeating_entries::list(graph.as_ref(), &scope, &today))
 }
 
 /// `POST /accounting/repeating-entries`: write one down. The first one gives the Book the rule that posts them every day.
@@ -932,8 +1018,12 @@ async fn create_repeating(
         Err(response) => return *response,
     };
     answer(may_repeat_entries(graph.as_ref(), &scope).and_then(|()| {
-        let kept =
-            repeating_entries::create(graph.as_ref(), &scope, &body_of(payload), &crate::today())?;
+        let kept = repeating_entries::create(
+            graph.as_ref(),
+            &scope,
+            &body_of(payload),
+            &crate::book_day(graph.as_ref(), &scope)?,
+        )?;
         automation_hands::standard::install_repeating_rule(graph.as_ref(), &scope, moment())?;
         Ok(kept)
     }))
@@ -963,7 +1053,7 @@ async fn post_repeating(State(graph): GraphState, headers: HeaderMap) -> Respons
         repeating_entries::post_due(
             graph.as_ref(),
             &scope,
-            &crate::today(),
+            &crate::book_day(graph.as_ref(), &scope)?,
             &common::dates::written_at(moment()),
         )
     }))
@@ -998,12 +1088,11 @@ async fn stop_repeating(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    answer(repeating_entries::stop(
-        graph.as_ref(),
-        &scope,
-        &id,
-        &crate::today(),
-    ))
+    let today = match crate::book_day(graph.as_ref(), &scope) {
+        Ok(today) => today,
+        Err(error) => return answer(Err(error)),
+    };
+    answer(repeating_entries::stop(graph.as_ref(), &scope, &id, &today))
 }
 
 /// `POST /accounting/book-currency`: keep the Book in another money from now on. What was recorded stays as it was.
@@ -1018,8 +1107,9 @@ async fn change_book_money(
     };
     let mut body = body_of(payload);
     // the day is the engine's: a change counts from when it is made
-    body["changed_at"] = json!(crate::today());
     let changed = may_change_its_money(graph.as_ref(), &scope)
+        .and_then(|()| crate::book_day(graph.as_ref(), &scope))
+        .map(|today| body["changed_at"] = json!(today))
         .and_then(|()| functional_currency::change_book_money(graph.as_ref(), &scope, &body));
     answer(changed)
 }
@@ -2830,6 +2920,13 @@ pub fn router(graph: GraphHandle) -> Router {
                 &format!("{prefix}/working-days"),
                 get(read_working_days).post(change_working_week),
             )
+            .route(
+                &format!("{prefix}/time-zone"),
+                get(read_time_zone).post(change_time_zone),
+            )
+            .route(&format!("{prefix}/time-zones"), get(list_time_zones))
+            .route(&format!("{prefix}/calendars"), get(list_calendars))
+            .route(&format!("{prefix}/calendars/day"), get(day_in_calendars))
             .route(&format!("{prefix}/working-days/day"), get(read_working_day))
             .route(
                 &format!("{prefix}/working-days/holidays"),

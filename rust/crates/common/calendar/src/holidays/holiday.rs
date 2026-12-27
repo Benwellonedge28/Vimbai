@@ -8,4 +8,6 @@ pub struct Holiday {
     pub day: CivilDate,
     /// The holiday's own day, when it is also kept on this one.
     pub moved_from: Option<CivilDate>,
+    /// It follows the moon, so the day can still turn out to be another one.
+    pub can_differ: bool,
 }

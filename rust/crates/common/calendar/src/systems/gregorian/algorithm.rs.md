@@ -1,3 +1,15 @@
+# systems/gregorian/algorithm.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The years and months of the common calendar, for the calendars that only count its years in another way.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The last year ends where the calendar ends | `the_last_year_ends_where_the_calendar_ends` |
+
 <!-- Calendar algorithm contract; planned design only, no implementation claimed. -->
 
 # Ownership

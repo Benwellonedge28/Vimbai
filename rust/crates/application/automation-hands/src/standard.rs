@@ -25,9 +25,10 @@ use serde_json::{json, Value};
 use store::read::text;
 use store::{BookScope, Graph, StoreError};
 
+use crate::on_the_clock;
 use automation::automations::{automations, create_automation_rule};
 
-/// The rules a Book is given when it starts.
+/// The rules a Book is given when it starts. `now` is the time on the clock of the Book, and so is every `due_at` here.
 pub fn standard_rules(now: f64) -> Vec<Value> {
     let due = first_of_next_month(now);
     vec![
@@ -79,13 +80,14 @@ pub fn install_repeating_rule(
         return Ok(());
     }
     let day = 86_400.0;
+    let now = on_the_clock(graph, scope, now)?;
     let rule = json!({
         "name": REPEATING,
         "description": "Every day, posts the repeating entries that are due, such as the rent.",
         "trigger": "scheduled",
         "enabled": true,
         // the start of the next day, so that it runs before the rule that closes a month
-        "condition": { "schedule": { "due_at": ((now / day).floor() + 1.0) * day, "repeat_seconds": day } },
+        "condition": { "schedule": { "due_at": ((now / day).floor() + 1.0) * day, "every": "day" } },
         "steps": [{
             "step_id": "repeat",
             "step_name": "Post what is due",
@@ -110,7 +112,7 @@ pub fn install_standard_rules(
 
     let mut added: Vec<String> = Vec::new();
     let mut kept: Vec<String> = Vec::new();
-    for rule in standard_rules(now) {
+    for rule in standard_rules(on_the_clock(graph, scope, now)?) {
         let name = text(&rule, "name");
         if existing.contains(&name) {
             kept.push(name);

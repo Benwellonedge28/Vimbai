@@ -7,8 +7,11 @@ use serde_json::{json, Value};
 
 use vimbai_calendar::business_days::{BusinessCalendar, WorkingWeek};
 use vimbai_calendar::civil::Weekday;
-use vimbai_calendar::holidays::rules::{Easter, FixedDate, Tradition, WeekdayOccurrence, Which};
+use vimbai_calendar::holidays::rules::{
+    CalendarDay, Easter, FixedDate, Tradition, WeekdayOccurrence, Which,
+};
 use vimbai_calendar::holidays::{HolidayDefinition, Moved, Rule};
+use vimbai_calendar::systems::CalendarSystem;
 use vimbai_calendar::CalendarError;
 use vimbai_common::temporal::{read_date, CivilDate};
 use vimbai_store::read::{field, refused, text};
@@ -140,10 +143,17 @@ fn holiday_of(row: &Value) -> Result<HolidayDefinition, StoreError> {
             let after = whole(row, "days_after")?.unwrap_or(0);
             Rule::Easter(Easter::new(tradition, after).map_err(said)?)
         }
+        "other_calendar" => {
+            let system = CalendarSystem::find(field(row, "calendar"))
+                .ok_or_else(|| refused("Say which calendar, such as ethiopian or umm_al_qura."))?;
+            let after = whole(row, "days_after")?.unwrap_or(0);
+            let (month, day) = (needed(row, "month")?, needed(row, "day")?);
+            Rule::OtherCalendar(CalendarDay::new(system, month, day, after).map_err(said)?)
+        }
         "once" => Rule::Once(day_of(field(row, "date"))?),
         _ => {
             return Err(refused(
-                "rule has to be each_year, weekday, easter or once.",
+                "rule has to be each_year, weekday, easter, other_calendar or once.",
             ))
         }
     };
@@ -225,7 +235,15 @@ pub fn state_holiday(
     now: &str,
 ) -> Result<Value, StoreError> {
     let mut row = json!({"kind": HOLIDAY, "name": text(payload, "name").trim()});
-    for key in ["rule", "weekday", "which", "tradition", "date", "moved"] {
+    for key in [
+        "rule",
+        "weekday",
+        "which",
+        "tradition",
+        "calendar",
+        "date",
+        "moved",
+    ] {
         row[key] = json!(text(payload, key).trim());
     }
     for key in ["month", "day", "days_after", "first_year", "last_year"] {

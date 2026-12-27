@@ -5,4 +5,5 @@ pub mod figures;
 pub mod financial_year;
 pub mod revisions;
 pub mod settings;
+pub mod time_zone;
 pub mod working_days;

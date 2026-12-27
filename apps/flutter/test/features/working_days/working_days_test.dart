@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:vimbai_mobile_client/features/other_calendars/data/other_calendars.dart';
 import 'package:vimbai_mobile_client/features/working_days/data/working_days.dart';
 import 'package:vimbai_mobile_client/features/working_days/presentation/working_days_page.dart';
 
@@ -49,6 +50,21 @@ void main() {
     addTearDown(tester.view.reset);
     final client = MockClient((request) async {
       sent.add(request);
+      if (request.url.path.endsWith('/calendars')) {
+        return http.Response(
+          jsonEncode({
+            'calendars': [
+              {
+                'calendar': 'umm_al_qura',
+                'name': 'Umm al-Qura',
+                'months': ['Muharram', 'Shawwal'],
+                'can_differ': true,
+              },
+            ],
+          }),
+          200,
+        );
+      }
       if (request.method != 'GET' && refusal != null) {
         return http.Response(jsonEncode({'detail': refusal}), 422);
       }
@@ -58,6 +74,7 @@ void main() {
       MaterialApp(
         home: WorkingDaysPage(
           service: WorkingDaysService(client: client),
+          calendars: OtherCalendarsService(client: client),
           today: DateTime(2026, 12, 27),
         ),
       ),
@@ -203,6 +220,46 @@ void main() {
       'rule': 'easter',
       'tradition': 'western',
       'days_after': -2,
+      'moved': 'never',
+    });
+  });
+
+  testWidgets('a holiday of another calendar is expected', (tester) async {
+    final held = _held(week: ['Monday'], full: true);
+    held['holidays'] = [
+      {
+        'name': 'Eid al-Fitr',
+        'date': '2027-03-09',
+        'weekday': 'Tuesday',
+        'moved_from': null,
+        'can_differ': true,
+      },
+    ];
+    await open(tester, held);
+    expect(find.text('Tuesday, 9 March 2027, expected'), findsOneWidget);
+    expect(find.textContaining('Once it is announced'), findsOneWidget);
+
+    await tester.tap(find.text('Add a holiday'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Its name'),
+      'Eid al-Fitr',
+    );
+    await choose(
+      tester,
+      'The same date every year',
+      'A day of another calendar, such as Eid',
+    );
+    await choose(tester, 'Muharram', 'Shawwal');
+    await tester.tap(find.text('Add it'));
+    await tester.pumpAndSettle();
+    expect(told(), {
+      'name': 'Eid al-Fitr',
+      'rule': 'other_calendar',
+      'calendar': 'umm_al_qura',
+      'month': 2,
+      'day': 1,
+      'days_after': 0,
       'moved': 'never',
     });
   });

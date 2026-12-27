@@ -95,7 +95,7 @@ fn prepare_change_of_money(
         return Ok(());
     }
     if let Some(fields) = body.as_object_mut() {
-        fields.insert("changed_at".into(), json!(crate::today()));
+        fields.insert("changed_at".into(), json!(crate::book_day(graph, scope)?));
     }
     crate::accounting_book::may_change_its_money(graph, scope)
 }

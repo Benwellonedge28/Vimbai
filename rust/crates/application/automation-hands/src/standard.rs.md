@@ -6,6 +6,7 @@ This section describes the current code. Everything below it is the earlier desi
 
 | Rule | Where it is tested |
 | --- | --- |
+| The rules are due by the clock of the Book | `a_month_ends_when_it_ends_where_the_business_is` in `rust/apps/worker/tests/month_end.rs` |
 | The first repeating entry gives the Book a daily rule that posts them, once | `rent_is_posted_every_month_before_the_month_is_closed` in `rust/apps/worker/tests/month_end.rs` |
 
 **Contract:** TRUST9-035 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun

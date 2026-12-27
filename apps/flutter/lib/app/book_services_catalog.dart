@@ -5,6 +5,8 @@
 // show exactly the services that fit the active Book.
 import 'package:flutter/material.dart';
 
+import 'package:vimbai_mobile_client/features/other_calendars/presentation/other_calendars_page.dart';
+import 'package:vimbai_mobile_client/features/time_zone/presentation/time_zone_page.dart';
 import 'package:vimbai_mobile_client/features/aged_payables/presentation/aged_payables_page.dart';
 import 'package:vimbai_mobile_client/features/aged_receivables/presentation/aged_receivables_page.dart';
 import 'package:vimbai_mobile_client/features/bank_reconciliation/presentation/bank_reconciliation_page.dart';
@@ -468,6 +470,18 @@ List<BookServiceEntry> servicesForTier(String tier) {
           description: 'The rent, and anything else you pay again and again',
           icon: Icons.event_repeat_outlined,
           page: (context) => const RepeatingEntriesPage(),
+        ),
+        BookServiceEntry(
+          title: 'Where your business is',
+          description: 'Your time zone: when your day starts and month ends',
+          icon: Icons.public_outlined,
+          page: (context) => const TimeZonePage(),
+        ),
+        BookServiceEntry(
+          title: 'A day in other calendars',
+          description: 'Ethiopian, Islamic, Hebrew, Persian and more',
+          icon: Icons.calendar_view_month_outlined,
+          page: (context) => const OtherCalendarsPage(),
         ),
         BookServiceEntry(
           title: 'Working days and holidays',

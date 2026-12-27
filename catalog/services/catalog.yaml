@@ -182,6 +182,8 @@ services:
   - GET /accounting/bank-reconciliation
   - GET /accounting/bank-reconciliation/latest/{}
   - GET /accounting/book-currency
+  - GET /accounting/calendars
+  - GET /accounting/calendars/day
   - GET /accounting/capital-calculations
   - GET /accounting/capital-calculations/{}
   - GET /accounting/cash-disbursements-journal
@@ -231,6 +233,8 @@ services:
   - GET /accounting/tax
   - GET /accounting/tax-ledger
   - GET /accounting/taxes
+  - GET /accounting/time-zone
+  - GET /accounting/time-zones
   - GET /accounting/trial-balance
   - GET /accounting/vendor-bills
   - GET /accounting/working-days
@@ -301,6 +305,7 @@ services:
   - POST /accounting/taxes/compute
   - POST /accounting/taxes/retire
   - POST /accounting/taxes/seed
+  - POST /accounting/time-zone
   - POST /accounting/vendor-bills
   - POST /accounting/working-days
   - POST /accounting/working-days/holidays

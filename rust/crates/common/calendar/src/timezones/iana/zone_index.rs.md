@@ -1,3 +1,15 @@
+# timezones/iana/zone_index.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Finds a zone by any of its names.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every name leads to rules that can be read, and any other name is refused | `every_name_leads_to_rules_that_can_be_read` |
+
 <!-- Calendar zone index contract; planned design only, no implementation claimed. -->
 
 # Ownership

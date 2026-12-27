@@ -2839,7 +2839,7 @@ what its own folder needs.
 
 The crate `vimbai_calendar` exists with its first part: `civil/` (months, weekdays, ISO weeks), `arithmetic/` (months, with a choice for the
 end of the month) and `fiscal/` (financial years). The second part is `holidays/`, `business_days/` and `conventions/business_day/`. Every page in
-these folders says what was built and where it is tested. The pages of the other folders are still design.
+these folders says what was built and where it is tested.
 
 - The first user is a Book's financial year: `/accounting/financial-year`, closing the year, the balance sheet, and the app.
 - A Book's year may start on any day of a month. Its months are then closed from that day to the day before it, such as `2026-07-15/2026-08-14`.
@@ -2848,11 +2848,16 @@ these folders says what was built and where it is tested. The pages of the other
 - A business writes down its own holidays. No official list is built in, and none is chosen.
 - The third part is `conventions/day_count/`, `conventions/roll/`, `recurrence/`, `schedules/` and `intervals/`. Its users are entries that come back by
   themselves (`/accounting/repeating-entries`), interest between two days (`/calc/interest-between-dates`), household bills, subscriptions and loans.
+- The fourth part is `timezones/`, `systems/` and `localisation/month_names.rs`. Its users are the clock of a Book (`/accounting/time-zone`), by which its day
+  starts and its month is closed, a day in other calendars (`/accounting/calendars/day`), and holidays that follow another calendar.
+- Of the calendars in section 5, ten are built. The Chinese, Korean, Vietnamese, Vikram Samvat, Bengali, Nepali, Tibetan, Burmese, Bahá’í, Armenian and
+  Revised Julian calendars are not, and neither are historical, indigenous and custom ones. Most of them need published tables, and no source is chosen.
+- Every page of this crate now says what was built, where it is tested, or why it was not.
 - Half days and the hours a business is open are not kept yet.
 - Nothing here says how long a law lets a long year be.
 
 ### Still open
 
-- The time-zone data, the holiday sources and their licences are not chosen.
+- The holiday sources and their licences are not chosen. The time zones are those of IANA, which are in the public domain.
 
 No test named in this design has been run.

@@ -1,3 +1,11 @@
+# historical/historical_holiday.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. No record from before 1900 is kept yet. Such a day can be written with the Julian calendar.
+
 <!-- Calendar historical holiday contract; planned design only, no implementation claimed. -->
 
 # Ownership

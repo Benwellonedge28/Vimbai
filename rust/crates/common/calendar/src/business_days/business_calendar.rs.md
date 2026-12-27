@@ -8,6 +8,7 @@ One business: its week and every change of it, its holidays, and the days it ope
 
 | Rule | Where it is tested |
 | --- | --- |
+| A holiday of the moon is expected until its day is announced, and the announced day takes its place | `a_holiday_of_the_moon_is_expected_until_its_day_is_announced` |
 | A day is a working day, a day of rest, a holiday, or open all the same, and the reason is told | `a_week_and_holidays_say_what_each_day_is` |
 | A holiday that moves goes to the next day that is free, and its own day stays a holiday | `a_holiday_on_a_sunday_is_kept_on_the_next_free_day` |
 | The nearest day may be in the year before | `a_holiday_moved_to_the_nearest_day_may_be_kept_the_year_before` |

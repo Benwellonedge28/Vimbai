@@ -1,3 +1,11 @@
+# systems/tabulated/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The one table there is stands in `systems/islamic/umm_al_qura.rs`, with the years it covers.
+
 # Ownership
 
 This file owns the systems / tabulated module surface contract in Calendar `systems/tabulated`. Planned Rust target: `src/systems/tabulated/mod.rs`. See pinned [Calendar design](../../../CALENDAR-DESIGN.md) at source line 478. This target is not implemented at the pin.

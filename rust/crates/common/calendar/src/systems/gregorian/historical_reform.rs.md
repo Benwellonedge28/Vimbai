@@ -1,3 +1,11 @@
+# systems/gregorian/historical_reform.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Days before the reform are written with the Julian calendar. Which country changed when is not kept.
+
 <!-- Calendar historical reform contract; planned design only, no implementation claimed. -->
 
 # Ownership

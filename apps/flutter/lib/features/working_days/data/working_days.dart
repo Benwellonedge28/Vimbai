@@ -26,11 +26,15 @@ class HolidayKept {
     required this.date,
     required this.weekday,
     this.movedFrom,
+    this.canDiffer = false,
   });
 
   final String name;
   final DateTime date;
   final String weekday;
+
+  /// It follows the moon, so its day is an expectation until it is announced.
+  final bool canDiffer;
 
   /// The holiday's own day, when it is also kept on this one.
   final DateTime? movedFrom;
@@ -42,6 +46,7 @@ class HolidayKept {
     movedFrom: json['moved_from'] == null
         ? null
         : DateTime.parse(json['moved_from'] as String),
+    canDiffer: json['can_differ'] as bool? ?? false,
   );
 }
 

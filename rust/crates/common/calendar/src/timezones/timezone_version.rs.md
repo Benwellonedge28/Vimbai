@@ -1,3 +1,11 @@
+# timezones/timezone_version.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The edition is in `timezones/iana/tzdb_version.rs`. One edition is built in at a time. Records keep days, so a new edition changes none that were written down.
+
 <!-- Frozen timezone edition reference; planned design only, no implementation claimed. -->
 
 # Ownership

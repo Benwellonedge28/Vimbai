@@ -201,3 +201,73 @@ fn rent_is_posted_every_month_before_the_month_is_closed() {
         .count();
     assert_eq!(about_rent, 2);
 }
+
+#[test]
+fn a_month_ends_when_it_ends_where_the_business_is() {
+    let hour = 3_600.0;
+    let midnight = first_of_december();
+    // New York is five hours behind and Harare two hours ahead
+    for (zone, too_early, over) in [
+        ("America/New_York", 4.9, 5.0),
+        ("Africa/Harare", -2.1, -2.0),
+    ] {
+        let (graph, scope) = book_with_a_van("business");
+        let now = common::temporal::Instant::from_unix_seconds(NOVEMBER as i64).expect("a moment");
+        // the rules were there before the zone was said
+        vimbai_books::configuration::time_zone::change(
+            &graph,
+            &scope,
+            &json!({"time_zone": zone}),
+            now,
+        )
+        .expect("a zone");
+        let early = tick_book(&graph, &scope, midnight + too_early * hour).expect("a tick");
+        assert!(early.is_empty(), "{zone}: {early:?}");
+        tick_book(&graph, &scope, midnight + over * hour).expect("a tick");
+        assert_eq!(closed(&graph, &scope), ["2026-11"], "{zone}");
+        assert_eq!(
+            field(&entries(&graph, &scope)[0], "entry_date"),
+            "2026-11-30"
+        );
+        // and the next month as well, once
+        let january = common::dates::first_of_next_month(midnight);
+        tick_book(&graph, &scope, january + too_early * hour).expect("a tick");
+        assert_eq!(closed(&graph, &scope).len(), 1, "{zone}");
+        tick_book(&graph, &scope, january + over * hour).expect("a tick");
+        assert_eq!(closed(&graph, &scope), ["2026-11", "2026-12"], "{zone}");
+    }
+}
+
+#[test]
+fn rent_is_posted_when_its_day_begins_where_the_business_is() {
+    let (graph, scope) = book_with_a_van("business");
+    let now = common::temporal::Instant::from_unix_seconds(NOVEMBER as i64).expect("a moment");
+    let zone = json!({"time_zone": "Africa/Harare"});
+    vimbai_books::configuration::time_zone::change(&graph, &scope, &zone, now).expect("a zone");
+    let accounts = accounting::ledger_book::list_accounts(&graph, &scope).expect("accounts");
+    let of = |kind: &str| {
+        let mut rows = accounts.as_array().expect("accounts").iter();
+        rows.find(|row| field(row, "account_type").eq_ignore_ascii_case(kind))
+            .expect("an account")["account_number"]
+            .clone()
+    };
+    let rent = json!({
+        "description": "Rent", "unit": "month", "first_date": "2026-12-05",
+        "lines": [
+            {"account_number": of("expense"), "debit": "750.00", "credit": "0"},
+            {"account_number": of("asset"), "debit": "0", "credit": "750.00"},
+        ],
+    });
+    accounting::repeating_entries::create(&graph, &scope, &rent, "2026-11-18").expect("kept");
+    automation_hands::standard::install_repeating_rule(&graph, &scope, NOVEMBER).expect("a rule");
+    let rents = |graph: &SqliteGraph| {
+        let mut rows = entries(graph, &scope);
+        rows.retain(|row| field(row, "entry_date") == "2026-12-05");
+        rows.len()
+    };
+    let fifth = first_of_december() + 4.0 * 86_400.0;
+    tick_book(&graph, &scope, fifth - 2.1 * 3_600.0).expect("a tick");
+    assert_eq!(rents(&graph), 0);
+    tick_book(&graph, &scope, fifth - 2.0 * 3_600.0).expect("a tick");
+    assert_eq!(rents(&graph), 1);
+}

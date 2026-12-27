@@ -71,8 +71,11 @@ impl BusinessCalendar {
         let mut own = Vec::new();
         for near in year.saturating_sub(1).max(1)..=year.saturating_add(1).min(9999) {
             for definition in &self.holidays {
-                if let Some(day) = definition.day_in(near)? {
-                    own.push((day, definition));
+                for day in definition.days_in(near)? {
+                    // once a day is announced, the expected one no longer counts
+                    if !self.holidays.iter().any(|one| one.settles(definition, day)) {
+                        own.push((day, definition));
+                    }
                 }
             }
         }
@@ -84,6 +87,7 @@ impl BusinessCalendar {
                 name: definition.name.clone(),
                 day,
                 moved_from,
+                can_differ: definition.can_differ(),
             };
             kept.push(holiday(day, None));
             if let Some(other) = self.moved_to(day, definition.moved, &taken)? {
@@ -162,8 +166,10 @@ impl WorkingDays for BusinessCalendar {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::holidays::rules::CalendarDay;
     use crate::holidays::rules::{Easter, FixedDate, Tradition, WeekdayOccurrence, Which};
     use crate::holidays::Rule;
+    use crate::systems::CalendarSystem;
     use crate::tests::day;
     use vimbai_common::temporal::DatePeriod;
     use Weekday::{Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday};
@@ -333,5 +339,27 @@ mod tests {
             shop.on_or_after(day("2026-01-01")),
             Err(CalendarError::NoWorkingDay(day("2026-01-01")))
         );
+    }
+
+    #[test]
+    fn a_holiday_of_the_moon_is_expected_until_its_day_is_announced() {
+        let mut calendar = calendar(&[Weekday::Monday, Weekday::Friday]);
+        let eid = CalendarDay::new(CalendarSystem::UmmAlQura, 10, 1, 0).expect("a day");
+        calendar.add_holiday(holiday(
+            "Eid al-Fitr",
+            Rule::OtherCalendar(eid),
+            Moved::Never,
+        ));
+        let of = |calendar: &BusinessCalendar, year| {
+            let days = calendar.holidays_in(year).expect("holidays").into_iter();
+            days.map(|one| (one.day.to_string(), one.can_differ))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(of(&calendar, 2027), [("2027-03-09".to_owned(), true)]);
+        // the moon was seen a day later. The next year is still expected
+        let announced = Rule::Once(day("2027-03-10"));
+        calendar.add_holiday(holiday("eid al-fitr", announced, Moved::Never));
+        assert_eq!(of(&calendar, 2027), [("2027-03-10".to_owned(), false)]);
+        assert_eq!(of(&calendar, 2028), [("2028-02-26".to_owned(), true)]);
     }
 }

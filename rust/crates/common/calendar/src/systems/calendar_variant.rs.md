@@ -1,3 +1,11 @@
+# systems/calendar_variant.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Each variant is a calendar of its own in `CalendarSystem`, in `systems/calendar_system.rs`, such as the Islamic calendar by rule and the one of Saudi Arabia.
+
 <!-- Calendar calendar variant contract; planned design only, no implementation claimed. -->
 
 # Ownership

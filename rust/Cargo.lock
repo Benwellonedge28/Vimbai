@@ -3416,6 +3416,7 @@ dependencies = [
  "serde_json",
  "vimbai_assets",
  "vimbai_automation",
+ "vimbai_books",
  "vimbai_common",
  "vimbai_service_accounting",
  "vimbai_store",

@@ -14113,11 +14113,16 @@ async fn toggle_automation(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
+    // a monthly rule is due by the clock of the Book
+    let now = match automation_hands::on_the_clock(graph.as_ref(), &scope, moment()) {
+        Ok(now) => now,
+        Err(error) => return answer(Err(error)),
+    };
     answer(automation::automations::toggle_automation(
         graph.as_ref(),
         &scope,
         &rule_id,
-        moment(),
+        now,
     ))
 }
 
