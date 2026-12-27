@@ -10,6 +10,7 @@ import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/features/cashbook/presentation/cash_book_page.dart';
 import 'package:vimbai_mobile_client/features/overview/data/stand_source.dart';
 import 'package:vimbai_mobile_client/features/overview/presentation/where_you_stand_page.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
 
 /// A Book that answers four figures, or refuses some of them, on demand.
 class _Ask implements WhereYouStandSource {
@@ -34,6 +35,13 @@ class _Ask implements WhereYouStandSource {
   }
 
   @override
+  Future<FinancialYear> thisYear() async => FinancialYear(
+    name: '2027',
+    first: DateTime(2026, 7),
+    last: DateTime(2027, 6, 30),
+  );
+
+  @override
   Future<ExactAmount> moneyHeld() async => _orRefuse('held', held);
 
   @override
@@ -47,7 +55,7 @@ class _Ask implements WhereYouStandSource {
 }
 
 Widget _page(WhereYouStandSource source) =>
-    MaterialApp(home: WhereYouStandPage(source: source, year: 2026));
+    MaterialApp(home: WhereYouStandPage(source: source));
 
 void main() {
   testWidgets('the four figures are printed as the doors answered them', (

@@ -14,6 +14,7 @@ import 'package:http/testing.dart';
 import 'package:vimbai_mobile_client/features/progress/data/measures_reading.dart';
 import 'package:vimbai_mobile_client/features/progress/data/progress_reading.dart';
 import 'package:vimbai_mobile_client/features/progress/presentation/how_am_i_doing_page.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
 
 const _october = '''
 {"from":"2026-10-01","to":"2026-10-20","days":20,
@@ -109,6 +110,7 @@ Future<void> _open(
         service: service,
         measures: _measuresReturning(figures),
         today: '2026-10-20',
+        yearOf: calendarYearOf,
       ),
     ),
   );
@@ -350,6 +352,23 @@ void main() {
         expect(asked.last.queryParameters['to'], '2026-10-20');
       },
     );
+
+    testWidgets('a chosen period starts on the day that was chosen', (
+      tester,
+    ) async {
+      final asked = <Uri>[];
+      await _open(tester, _serviceReturning(_october, asked: asked));
+      await tester.tap(find.text('Choose a period'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('5').first);
+      await tester.tap(find.text('9').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final last = asked.last.queryParameters;
+      expect(last['from'], endsWith('-05'));
+      expect(last['from']!.substring(0, 8), last['to']!.substring(0, 8));
+    });
 
     testWidgets('a week is asked for from its Monday, not from the day', (
       tester,

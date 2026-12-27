@@ -16,15 +16,13 @@ import 'package:vimbai_mobile_client/features/cashbook/presentation/cash_book_pa
 import 'package:vimbai_mobile_client/features/invoicing/presentation/invoices_page.dart';
 import 'package:vimbai_mobile_client/features/overview/data/stand_source.dart';
 import 'package:vimbai_mobile_client/features/payables/presentation/payables_page.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
 
 class WhereYouStandPage extends StatefulWidget {
-  const WhereYouStandPage({super.key, this.source, this.year});
+  const WhereYouStandPage({super.key, this.source});
 
   /// A test answers the four figures itself, so the page can be exercised without a server.
   final WhereYouStandSource? source;
-
-  /// A test fixes the year the profit is counted from.
-  final int? year;
 
   @override
   State<WhereYouStandPage> createState() => _WhereYouStandPageState();
@@ -44,7 +42,8 @@ class _Reading {
 class _WhereYouStandPageState extends State<WhereYouStandPage> {
   late final WhereYouStandSource _source = widget.source ?? BookStandSource();
 
-  late final int _year = widget.year ?? DateTime.now().year;
+  /// The first day the profit is counted from, once the engine has said it.
+  DateTime? _since;
 
   bool _loading = true;
   _Reading? _held;
@@ -73,14 +72,21 @@ class _WhereYouStandPageState extends State<WhereYouStandPage> {
     });
     // all four at once: none of them needs another's answer, and waiting for them one after another would make the page
     // slower than its slowest door four times over
+    final since = _source.thisYear().then<DateTime?>(
+      (year) => year.first,
+      // the profit card then shows the reason, because it is counted from the same day
+      onError: (_) => null,
+    );
     final answers = await Future.wait([
       _ask(_source.moneyHeld()),
       _ask(_source.owedToYou()),
       _ask(_source.youOwe()),
       _ask(_source.profitThisYear()),
     ]);
+    final first = await since;
     if (!mounted) return;
     setState(() {
+      _since = first;
       _held = answers[0];
       _owed = answers[1];
       _owing = answers[2];
@@ -140,7 +146,7 @@ class _WhereYouStandPageState extends State<WhereYouStandPage> {
                     label: 'Profit this year',
                     reading: _profit,
                     note:
-                        'Income less expenses since 1 January $_year, '
+                        'Income less expenses since ${_since == null ? 'the first day of the year' : yearDayWords(_since!)}, '
                         'before anything taken out by the owner.',
                     what: 'The income statement',
                     icon: Icons.trending_up,

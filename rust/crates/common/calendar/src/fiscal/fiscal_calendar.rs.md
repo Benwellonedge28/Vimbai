@@ -1,3 +1,19 @@
+# fiscal/fiscal_calendar.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The years of one organisation, with every change of the rule. Years before a change stay as they were.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A year may start on any day every month has, and every day is in exactly one year | `a_year_may_start_on_any_day_every_month_has` |
+| A change leaves a short year, or makes the year before longer | `a_change_leaves_a_short_year_of_its_own`, `a_change_can_make_the_year_before_longer` |
+| Two years that end in one calendar year are named with their month | `two_years_that_end_in_one_calendar_year_are_called_after_their_month_too` |
+| A change that makes no sense is refused | `a_change_that_makes_no_sense_is_refused` |
+| The first and last years there are | `the_first_and_last_years_there_are` |
+
 <!-- Calendar fiscal calendar contract; planned design only, no implementation claimed. -->
 
 # Ownership

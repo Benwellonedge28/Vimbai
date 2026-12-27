@@ -2,6 +2,8 @@
 
 ## As built, 2026-12-27
 
+"That year" and "That quarter" are those of the Book. A period that was chosen starts on the day that was chosen; before 2026-12-27 it started on the first of the month whatever was chosen. Tested in "a chosen period starts on the day that was chosen" in `apps/flutter/test/features/progress/how_am_i_doing_test.dart`.
+
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
 | Rule | Where it is tested |

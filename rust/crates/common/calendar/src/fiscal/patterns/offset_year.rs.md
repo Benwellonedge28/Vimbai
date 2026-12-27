@@ -1,3 +1,15 @@
+# fiscal/patterns/offset_year.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Twelve months from the same day every year, from the 1st to the 28th. A period runs from that day of one month to the day before it in the next.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A year from 1 July, 1 March and 6 April | `a_year_may_start_on_any_day_every_month_has` in `fiscal/fiscal_calendar.rs` |
+
 <!-- Calendar offset year contract; planned design only, no implementation claimed. -->
 
 # Ownership

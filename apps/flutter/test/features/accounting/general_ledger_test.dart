@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_service.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/general_ledger.dart';
 import 'package:vimbai_mobile_client/features/accounting/presentation/general_ledger_page.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
 
 const big = '123456789012345678901234567890.500000';
 const bigShown = '123456789012345678901234567890.50';
@@ -79,6 +80,12 @@ class _LedgerEngine extends AccountingApiService {
   }
 }
 
+Future<FinancialYear> _fromApril(DateTime day) async => FinancialYear(
+  name: '2026',
+  first: DateTime(2025, 4),
+  last: DateTime(2026, 3, 31),
+);
+
 void main() {
   testWidgets('every account is listed with what it opened and closed on', (
     tester,
@@ -149,7 +156,11 @@ void main() {
     final engine = _LedgerEngine();
     await tester.pumpWidget(
       MaterialApp(
-        home: GeneralLedgerPage(service: engine, today: DateTime(2026, 3, 15)),
+        home: GeneralLedgerPage(
+          service: engine,
+          today: DateTime(2026, 3, 15),
+          yearOf: _fromApril,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -167,8 +178,9 @@ void main() {
 
     await tester.tap(find.text('This year'));
     await tester.pumpAndSettle();
-    expect(engine.askedStart, DateTime(2026));
-    expect(engine.askedEnd, DateTime(2026, 12, 31));
+    // the Book's own year, which starts in April here
+    expect(engine.askedStart, DateTime(2025, 4));
+    expect(engine.askedEnd, DateTime(2026, 3, 31));
   });
 
   testWidgets('a report that could not be read is said out loud', (

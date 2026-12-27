@@ -3426,6 +3426,7 @@ name = "vimbai_books"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "vimbai_calendar",
  "vimbai_common",
  "vimbai_currency",
  "vimbai_store",
@@ -3480,6 +3481,13 @@ dependencies = [
  "vimbai_service_payroll",
  "vimbai_service_treasury",
  "vimbai_store",
+]
+
+[[package]]
+name = "vimbai_calendar"
+version = "0.1.0"
+dependencies = [
+ "vimbai_common",
 ]
 
 [[package]]
@@ -3698,6 +3706,7 @@ dependencies = [
  "serde_json",
  "vimbai-ledger-core",
  "vimbai_books",
+ "vimbai_calendar",
  "vimbai_common",
  "vimbai_currency",
  "vimbai_ledger_services",

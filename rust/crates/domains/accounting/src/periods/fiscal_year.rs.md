@@ -1,3 +1,16 @@
+# periods/fiscal_year.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`GET` and `POST /accounting/financial-year`: the financial year a day is in, the years beside it, and changing when they start.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The year of a day is told with its months and quarters | `the_year_of_a_day_is_told_with_its_months_and_quarters` |
+| A closed year keeps its days, also one closed before 2026-12-27, when only its number was kept | `a_closed_year_keeps_its_days` |
+
 <!-- Accounting fiscal year contract; planned design only, no implementation claimed. -->
 
 # Ownership

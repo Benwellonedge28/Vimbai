@@ -43,6 +43,7 @@
 use std::collections::BTreeMap;
 
 use crate::foreign_currency::functional_currency::{as_recorded, former_money, in_present_money};
+use crate::periods::fiscal_year::first_day_of_year;
 use serde_json::{json, Value};
 use vimbai_books::configuration::figures::{money_of, RECORDED_IN};
 use vimbai_books::configuration::revisions::CurrencyHistory;
@@ -1762,7 +1763,7 @@ impl SnapshotReport {
             }
             Self::TrialBalance => trial_balance_from(chart, journals, query),
             Self::IncomeStatement => income_statement_from(chart, journals, query),
-            Self::BalanceSheet => balance_sheet_from(chart, journals, query),
+            Self::BalanceSheet => balance_sheet_from(chart, journals, query, None),
             Self::CashFlow => cash_flow_from(chart, journals, cash_accounts, query),
         }
     }
@@ -2095,12 +2096,19 @@ pub fn balance_sheet<G: Graph + ?Sized>(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    let _ = optional(query, "as_of_date").ok_or_else(|| refused("as_of_date is required"))?;
+    let as_of = optional(query, "as_of_date").ok_or_else(|| refused("as_of_date is required"))?;
+    let began = first_day_of_year(graph, scope, &as_of)?;
     let all = entries(graph, scope)?;
-    balance_sheet_from(&accounts(graph, scope)?, &all, query)
+    balance_sheet_from(&accounts(graph, scope)?, &all, query, began.as_deref())
 }
 
-fn balance_sheet_from(chart: &[Value], all: &[Value], query: &Value) -> Result<Value, StoreError> {
+/// `began` is the first day of the financial year. Without it, profit of several years cannot be told apart and is shown as one figure.
+fn balance_sheet_from(
+    chart: &[Value],
+    all: &[Value],
+    query: &Value,
+    began: Option<&str>,
+) -> Result<Value, StoreError> {
     let as_of = optional(query, "as_of_date").ok_or_else(|| refused("as_of_date is required"))?;
 
     let lines = |account_type: &str| -> Result<(Vec<Value>, Money), StoreError> {
@@ -2135,21 +2143,44 @@ fn balance_sheet_from(chart: &[Value], all: &[Value], query: &Value) -> Result<V
     // The year's profit belongs to the owners until the year is closed: it is what is left of what the Book earned after
     // what it used up. Without it a sheet in the middle of a year states the owners' stake as it stood at the last
     // close, and the two sides disagree by exactly the profit - a balance sheet that does not balance.
-    let earned = |account_type: &str| -> Result<Money, StoreError> {
+    let earned = |account_type: &str, from: Option<&str>| -> Result<Money, StoreError> {
+        // what closed an earlier year is dated in this one, and it is not what this one earned
+        let counted: Vec<&Value> = all
+            .iter()
+            .filter(|entry| from.is_none() || trading(entry))
+            .collect();
         let mut total = zero();
         for account in accounts_of_type(chart, account_type) {
             let number = field(account, "account_number").to_string();
-            let window = movements(all, &number, None, Some(&as_of))?;
+            let window = movements(counted.iter().copied(), &number, from, Some(&as_of))?;
             let (debit, credit) = totals(&window);
             total = total.plus(&balance_of(account, &debit, &credit));
         }
         Ok(total)
     };
-    let profit = earned("revenue")?.minus(&earned("expense")?);
-    if profit != zero() {
-        equity.push(json!({"category": "Profit so far this year", "amount": wire(&profit)}));
-        total_equity = total_equity.plus(&profit);
+    let profit_from = |from: Option<&str>| -> Result<Money, StoreError> {
+        Ok(earned("revenue", from)?.minus(&earned("expense", from)?))
+    };
+    let profit = profit_from(None)?;
+    let parts = match began {
+        Some(began) => {
+            let this_year = profit_from(Some(began))?;
+            vec![
+                (
+                    "Profit of earlier years not closed yet",
+                    profit.minus(&this_year),
+                ),
+                ("Profit so far this year", this_year),
+            ]
+        }
+        None => vec![("Profit not closed yet", profit.clone())],
+    };
+    for (category, amount) in parts {
+        if !amount.is_zero() {
+            equity.push(json!({"category": category, "amount": wire(&amount)}));
+        }
     }
+    total_equity = total_equity.plus(&profit);
 
     Ok(json!({
         "as_of_date": as_of,

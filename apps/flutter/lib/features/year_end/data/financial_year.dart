@@ -1,0 +1,171 @@
+// When this Book's year starts. It need not be January.
+//
+// The engine works out every year, its months and its quarters. The app asks for the year a day is in and never assumes one.
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:vimbai_mobile_client/app/config.dart';
+import 'package:vimbai_mobile_client/core/api/session_token.dart';
+import 'package:vimbai_mobile_client/features/books/data/book_context.dart';
+import 'package:vimbai_mobile_client/features/trend/data/month_trend.dart'
+    show monthNames;
+
+/// A day in words: 1 July 2026.
+String yearDayWords(DateTime day) =>
+    '${day.day} ${monthNames[day.month - 1]} ${day.year}';
+
+/// One financial year, or one quarter of it.
+class FinancialYear {
+  const FinancialYear({
+    required this.name,
+    required this.first,
+    required this.last,
+    this.quarters = const [],
+  });
+
+  /// `2027` for a year that ends in 2027. When two years end in 2027 it has the month too: `2027-06`.
+  final String name;
+  final DateTime first;
+  final DateTime last;
+
+  /// The first and last day of each quarter.
+  final List<(DateTime, DateTime)> quarters;
+
+  factory FinancialYear.fromJson(Map<String, dynamic> json) => FinancialYear(
+    name: json['year'] as String,
+    first: DateTime.parse(json['first_day'] as String),
+    last: DateTime.parse(json['last_day'] as String),
+    quarters: [
+      for (final one in (json['quarters'] as List?) ?? const [])
+        (
+          DateTime.parse((one as Map)['first_day'] as String),
+          DateTime.parse(one['last_day'] as String),
+        ),
+    ],
+  );
+
+  /// January to December.
+  factory FinancialYear.calendar(int year) => FinancialYear(
+    name: '$year',
+    first: DateTime(year),
+    last: DateTime(year, 12, 31),
+    quarters: [
+      for (var month = 1; month <= 12; month += 3)
+        (DateTime(year, month), DateTime(year, month + 3, 0)),
+    ],
+  );
+
+  /// `2026`, or `July 2026 to June 2027` when it is not a calendar year.
+  String get words {
+    if (first.month == 1 && last.month == 12 && first.year == last.year) {
+      return '${first.year}';
+    }
+    return '${monthNames[first.month - 1]} ${first.year} to '
+        '${monthNames[last.month - 1]} ${last.year}';
+  }
+
+  /// The first day of the quarter [day] is in.
+  DateTime quarterStart(DateTime day) {
+    final date = DateTime(day.year, day.month, day.day);
+    return quarters
+        .lastWhere((one) => !one.$1.isAfter(date), orElse: () => (first, last))
+        .$1;
+  }
+}
+
+/// The year a day is in, the ones beside it, and the month years start in.
+class BookYears {
+  const BookYears({
+    required this.firstMonth,
+    required this.year,
+    required this.before,
+    required this.after,
+  });
+
+  final int firstMonth;
+  final FinancialYear year;
+  final FinancialYear before;
+  final FinancialYear after;
+
+  factory BookYears.fromJson(Map<String, dynamic> json) {
+    FinancialYear one(String key) =>
+        FinancialYear.fromJson(json[key] as Map<String, dynamic>);
+    return BookYears(
+      firstMonth: json['first_month'] as int,
+      year: one('year'),
+      before: one('year_before'),
+      after: one('year_after'),
+    );
+  }
+}
+
+/// How a page asks which year a day is in. A test answers without a server.
+typedef YearOf = Future<FinancialYear> Function(DateTime day);
+
+/// What the engine answers for a Book from January to December. For tests of other things.
+Future<FinancialYear> calendarYearOf(DateTime day) async =>
+    FinancialYear.calendar(day.year);
+
+class FinancialYearService {
+  FinancialYearService({http.Client? client})
+    : _client = client ?? http.Client();
+
+  final http.Client _client;
+
+  static final FinancialYearService instance = FinancialYearService();
+
+  static const String _address = '${AppConfig.accountingRoute}/financial-year';
+
+  Map<String, String> get _headers => {
+    'Content-Type': 'application/json',
+    if (SessionToken.or(null) != null)
+      'Authorization': 'Bearer ${SessionToken.or(null)}',
+    ...BookContext.instance.headers(),
+  };
+
+  static String _written(DateTime day) =>
+      '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+
+  Future<BookYears> read(DateTime day) async => _answer(
+    await _client.get(
+      Uri.parse(_address).replace(queryParameters: {'date': _written(day)}),
+      headers: _headers,
+    ),
+  );
+
+  Future<FinancialYear> yearOf(DateTime day) async => (await read(day)).year;
+
+  /// Years start in [firstMonth]. Without [starts] it has always been so. With it, they begin in that month, and [joinYearBefore] says
+  /// whether the months left over belong to the year before or are a short year.
+  Future<BookYears> change(
+    int firstMonth, {
+    DateTime? starts,
+    bool joinYearBefore = false,
+  }) async => _answer(
+    await _client.post(
+      Uri.parse(_address),
+      headers: _headers,
+      body: jsonEncode({
+        'first_month': firstMonth,
+        if (starts != null) ...{
+          'starts': _written(starts).substring(0, 7),
+          'days_between': joinYearBefore ? 'join_year_before' : 'short_year',
+        },
+      }),
+    ),
+  );
+
+  BookYears _answer(http.Response answer) {
+    final body = answer.body.isEmpty ? null : jsonDecode(answer.body);
+    if (answer.statusCode == 200 && body is Map<String, dynamic>) {
+      return BookYears.fromJson(body);
+    }
+    if (body is Map<String, dynamic>) {
+      for (final key in ['detail', 'message', 'error']) {
+        final words = body[key];
+        if (words is String && words.trim().isNotEmpty) throw Exception(words);
+      }
+    }
+    throw Exception('The engine refused this: ${answer.statusCode}.');
+  }
+}

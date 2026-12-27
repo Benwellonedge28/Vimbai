@@ -1,3 +1,11 @@
+# periods/calendar.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The rule of a Book is read by `configuration/financial_year.rs` of the Books crate, and its years are worked out by `vimbai_calendar`.
+
 <!-- Accounting calendar contract; planned design only, no implementation claimed. -->
 
 # Ownership

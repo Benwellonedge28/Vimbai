@@ -11,7 +11,9 @@ import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/features/accounting/data/accounting_api_service.dart';
 import 'package:vimbai_mobile_client/features/accounting/models/accounting_models.dart';
 import 'package:vimbai_mobile_client/features/accounting/presentation/income_statement_page.dart';
+import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/trend/data/month_trend.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
 import 'package:vimbai_mobile_client/core/widgets/whole_amount.dart';
 
 abstract class YearTrendSource {
@@ -31,12 +33,15 @@ class RealYearTrendSource implements YearTrendSource {
 }
 
 class YearTrendPage extends StatefulWidget {
-  const YearTrendPage({super.key, this.source, this.today});
+  const YearTrendPage({super.key, this.source, this.today, this.yearOf});
 
   final YearTrendSource? source;
 
   /// A test pins the year so "so far" does not drift under it.
   final DateTime? today;
+
+  /// Which financial year a day is in. The engine answers it.
+  final YearOf? yearOf;
 
   @override
   State<YearTrendPage> createState() => _YearTrendPageState();
@@ -48,6 +53,8 @@ class _YearTrendPageState extends State<YearTrendPage> {
 
   bool _loading = true;
   YearTrend? _trend;
+  FinancialYear? _year;
+  Object? _failure;
 
   @override
   void initState() {
@@ -58,12 +65,26 @@ class _YearTrendPageState extends State<YearTrendPage> {
   Future<void> _load() async {
     setState(() {
       _loading = true;
+      _failure = null;
     });
-    final months = monthsSoFar(_today);
+    final FinancialYear year;
+    try {
+      final yearOf = widget.yearOf ?? FinancialYearService.instance.yearOf;
+      year = await yearOf(_today);
+    } catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _failure = failure;
+        _loading = false;
+      });
+      return;
+    }
+    final months = monthsSoFar(year.first, _today);
     // every month at once: they are independent doors and the newest month is not more important than the oldest
     final figures = await Future.wait(months.map(_month));
     if (!mounted) return;
     setState(() {
+      _year = year;
       _trend = YearTrend(figures);
       _loading = false;
     });
@@ -86,7 +107,9 @@ class _YearTrendPageState extends State<YearTrendPage> {
     final trend = _trend;
     return Scaffold(
       appBar: AppBar(
-        title: Text('${_today.year} so far'),
+        title: Text(
+          _year == null ? 'The year so far' : '${_year!.words} so far',
+        ),
         actions: [
           IconButton(
             tooltip: 'Read again',
@@ -97,6 +120,8 @@ class _YearTrendPageState extends State<YearTrendPage> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
+          : _failure != null
+          ? CouldNotRead(what: 'The year', error: _failure, onRetry: _load)
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
@@ -120,7 +145,7 @@ class _YearTrendPageState extends State<YearTrendPage> {
     final theme = Theme.of(context);
     if (trend.read.isEmpty) {
       return Text(
-        'Not one month of ${_today.year} could be read, so there is nothing to say about the year yet.',
+        'Not one month of ${_year!.words} could be read, so there is nothing to say about the year yet.',
         style: theme.textTheme.titleMedium,
       );
     }

@@ -1,5 +1,15 @@
 # File companion: close_the_year_page.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The page shows the first and last day of this year and the one before, and leads to where the start is changed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The page shows the first and last day of this year and the one before, and leads to where the start is changed | `apps/flutter/test/features/year_end/close_the_year_test.dart` |
+
 **Exact source:** [apps/flutter/lib/features/year_end/presentation/close_the_year_page.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/year_end/presentation/close_the_year_page.dart)
 
 **Git blob:** `c7ef3730ebaab78591b6cf603aa32802f22d95bd` · 6683 bytes · mode `100644`

@@ -13,6 +13,7 @@
 // Nothing is calculated here. The engine answers over the window; this reads it and says it plainly.
 import 'package:flutter/material.dart';
 
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
 import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/progress/data/measures_reading.dart';
@@ -49,7 +50,13 @@ String dayWords(String day) {
 }
 
 class HowAmIDoingPage extends StatefulWidget {
-  const HowAmIDoingPage({super.key, this.service, this.measures, this.today});
+  const HowAmIDoingPage({
+    super.key,
+    this.service,
+    this.measures,
+    this.today,
+    this.yearOf,
+  });
 
   /// A test passes its own service so the page can be exercised without a server.
   final ProgressService? service;
@@ -59,6 +66,9 @@ class HowAmIDoingPage extends StatefulWidget {
 
   /// The day to report on. Fixed in a test so the page cannot drift with the clock.
   final String? today;
+
+  /// Which financial year a day is in. The engine answers it.
+  final YearOf? yearOf;
 
   @override
   State<HowAmIDoingPage> createState() => _HowAmIDoingPageState();
@@ -104,9 +114,10 @@ class _HowAmIDoingPageState extends State<HowAmIDoingPage> {
     });
     try {
       // the figures are the Book's own rows and the pace comes from the window comparison, so both are read together
+      final from = await _firstDayFor(_from);
       final answers = await Future.wait([
-        _service.read(to: _today, from: _firstDayFor(_from)),
-        _measures.read(to: _today, from: _firstDayFor(_from)),
+        _service.read(to: _today, from: from),
+        _measures.read(to: _today, from: from),
       ]);
       if (!mounted) return;
       setState(() {
@@ -279,7 +290,7 @@ class _HowAmIDoingPageState extends State<HowAmIDoingPage> {
   }
 
   /// The first day of the window the person chose, so the engine is asked for a real window rather than guessing one.
-  String _firstDayFor(String choice) {
+  Future<String> _firstDayFor(String choice) async {
     final parts = _today.split('-');
     if (parts.length != 3) return '';
     final year = int.tryParse(parts[0]) ?? 0;
@@ -294,12 +305,17 @@ class _HowAmIDoingPageState extends State<HowAmIDoingPage> {
         final monday = at.subtract(Duration(days: at.weekday - 1));
         return writtenDay(monday);
       case 'quarter':
-        final firstMonth = ((month - 1) ~/ 3) * 3 + 1;
-        return '$year-${firstMonth.toString().padLeft(2, '0')}-01';
       case 'year':
-        return '$year-01-01';
+        // the Book's own year and its quarters, which need not start in January
+        final yearOf = widget.yearOf ?? FinancialYearService.instance.yearOf;
+        final day = DateTime(year, month, dayOfMonth);
+        final inside = await yearOf(day);
+        return writtenDay(
+          choice == 'year' ? inside.first : inside.quarterStart(day),
+        );
       default:
-        return '';
+        // a day the person chose, or nothing for the month so far
+        return choice;
     }
   }
 

@@ -1,3 +1,11 @@
+# fiscal/fiscal_transition.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+From which day the years follow another rule, and whether the days left over are a short year or belong to the year before. Whether a law allows a long year is not decided here.
+
 <!-- Fiscal extra-week boundary; planned design only, no implementation claimed. -->
 
 # Ownership

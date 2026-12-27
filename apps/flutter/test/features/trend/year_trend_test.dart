@@ -11,6 +11,7 @@ import 'package:vimbai_mobile_client/features/accounting/models/accounting_model
 import 'package:vimbai_mobile_client/features/accounting/presentation/income_statement_page.dart';
 import 'package:vimbai_mobile_client/features/trend/data/month_trend.dart';
 import 'package:vimbai_mobile_client/features/trend/presentation/year_trend_page.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
 
 ExactAmount _money(String digits) => ExactAmount.fromJson(digits);
 
@@ -55,10 +56,17 @@ class _Months implements YearTrendSource {
 void main() {
   group('the months asked for', () {
     test('January to the month that holds today, and no part month', () {
-      final months = monthsSoFar(DateTime(2026, 11, 18));
+      final months = monthsSoFar(DateTime(2026), DateTime(2026, 11, 18));
       expect(months.length, 11);
       expect(months.first, DateTime(2026, 1));
       expect(months.last, DateTime(2026, 11));
+    });
+
+    test('a year from July has its own months', () {
+      final months = monthsSoFar(DateTime(2025, 7), DateTime(2026, 2));
+      expect(months.length, 8);
+      expect(months.first, DateTime(2025, 7));
+      expect(months.last, DateTime(2026, 2));
     });
 
     test('a month ends on its own last day', () {
@@ -131,7 +139,11 @@ void main() {
 
   group('the page', () {
     Widget page(YearTrendSource source) => MaterialApp(
-      home: YearTrendPage(source: source, today: DateTime(2026, 3, 15)),
+      home: YearTrendPage(
+        source: source,
+        today: DateTime(2026, 3, 15),
+        yearOf: calendarYearOf,
+      ),
     );
 
     testWidgets('the year reads month by month with a total', (tester) async {

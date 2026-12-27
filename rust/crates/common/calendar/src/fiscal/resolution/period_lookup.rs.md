@@ -1,3 +1,15 @@
+# fiscal/resolution/period_lookup.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The period a day is in.
+
+| Rule | Where it is tested |
+| --- | --- |
+| December is the sixth period of a year from July | `december_is_the_sixth_period_of_a_year_from_july` |
+
 <!-- Edition-qualified fiscal period lookup; planned design only, no implementation claimed. -->
 
 # Ownership

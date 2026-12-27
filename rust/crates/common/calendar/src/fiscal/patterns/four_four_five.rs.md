@@ -1,3 +1,15 @@
+# fiscal/patterns/four_four_five.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+How 52 weeks are shared out: 4-4-5, 4-5-4, 5-4-4 or thirteen fours.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every shape has 52 weeks | `every_shape_has_52_weeks` |
+
 <!-- Calendar four four five contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# error.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`CalendarError`: every way a period can be wrong, each with a fixed code. It has only the kinds that something returns.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A name that can mean two years tells both | `a_year_is_found_by_its_name` in `fiscal/resolution/year_lookup.rs` |
+
 # Ownership
 
 This file owns the error contract in Calendar `src`. Planned Rust target: `src/error.rs`. See pinned [Calendar design](../CALENDAR-DESIGN.md) at source line 367. This target is not implemented at the pin.

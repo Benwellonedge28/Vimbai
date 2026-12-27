@@ -1,5 +1,15 @@
 # File companion: general_ledger_page.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+"This year" is the financial year of the Book.
+
+| Rule | Where it is tested |
+| --- | --- |
+| "This year" is the financial year of the Book | `apps/flutter/test/features/accounting/general_ledger_test.dart` |
+
 **Exact source:** [apps/flutter/lib/features/accounting/presentation/general_ledger_page.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/accounting/presentation/general_ledger_page.dart)
 
 **Git blob:** `e27f75cbd5270edbb875f27edfef6224935415eb` · 9784 bytes · mode `100644`

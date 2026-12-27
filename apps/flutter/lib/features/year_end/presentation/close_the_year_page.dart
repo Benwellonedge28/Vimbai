@@ -12,13 +12,18 @@
 import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
+import 'package:vimbai_mobile_client/features/year_end/data/financial_year.dart';
 import 'package:vimbai_mobile_client/features/year_end/data/year_end_posting.dart';
+import 'package:vimbai_mobile_client/features/year_end/presentation/when_the_year_starts_page.dart';
 
 class CloseTheYearPage extends StatefulWidget {
-  const CloseTheYearPage({super.key, this.posting});
+  const CloseTheYearPage({super.key, this.posting, this.years});
 
   /// A test passes its own service so the page can be exercised without a server.
   final YearEndPostingService? posting;
+
+  /// The financial years around a day. The engine answers them.
+  final Future<BookYears> Function(DateTime day)? years;
 
   @override
   State<CloseTheYearPage> createState() => _CloseTheYearPageState();
@@ -33,6 +38,7 @@ class _CloseTheYearPageState extends State<CloseTheYearPage> {
   );
 
   List<ClosedYear> _closed = const [];
+  BookYears? _years;
   bool _reading = true;
   bool _closing = false;
   String? _trouble;
@@ -55,9 +61,11 @@ class _CloseTheYearPageState extends State<CloseTheYearPage> {
       _trouble = null;
     });
     try {
-      final closed = await _posting.read();
+      final ask = widget.years ?? FinancialYearService.instance.read;
+      final (closed, years) = await (_posting.read(), ask(DateTime.now())).wait;
       if (!mounted) return;
       setState(() {
+        _years = years;
         _closed = closed;
         _reading = false;
       });
@@ -73,7 +81,7 @@ class _CloseTheYearPageState extends State<CloseTheYearPage> {
   /// Everything that would stop the engine closing the year, said before it is asked.
   String? get _refusal {
     final year = _year.text.trim();
-    if (!RegExp(r'^\d{4}$').hasMatch(year)) {
+    if (!RegExp(r'^\d{4}(-\d{2})?$').hasMatch(year)) {
       return 'Say which year is being closed, as 2026. A year is four digits.';
     }
     if (_closed.any((one) => one.year == year)) {
@@ -130,12 +138,34 @@ class _CloseTheYearPageState extends State<CloseTheYearPage> {
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 20),
+                if (_years != null) ...[
+                  for (final year in [_years!.before, _years!.year])
+                    Text(
+                      '${year.name}: ${yearDayWords(year.first)} to ${yearDayWords(year.last)}',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const WhenTheYearStartsPage(),
+                          ),
+                        );
+                        await _read();
+                      },
+                      child: const Text('My year starts in another month'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 TextField(
                   controller: _year,
-                  keyboardType: TextInputType.number,
+                  keyboardType: TextInputType.datetime,
                   decoration: const InputDecoration(
                     labelText: 'Which year',
-                    helperText: 'Four digits, as 2026.',
+                    helperText: 'The year it ends in, as 2026.',
                     border: OutlineInputBorder(),
                   ),
                   onChanged: (value) => setState(() {}),

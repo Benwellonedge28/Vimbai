@@ -1,5 +1,15 @@
 # File companion: year_trend_page.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The year is the financial year of the Book. When the engine cannot tell it, the page says so.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The year is the financial year of the Book | `apps/flutter/test/features/trend/year_trend_test.dart` |
+
 **Exact source:** [apps/flutter/lib/features/trend/presentation/year_trend_page.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/trend/presentation/year_trend_page.dart)
 
 **Git blob:** `8b960f1a143ec2bf83ae8d0b37788a37e9c2e6e6` · 8379 bytes · mode `100644`

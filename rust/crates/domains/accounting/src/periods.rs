@@ -15,6 +15,8 @@
 //! twice. A period later than the day of the close is refused too, because closing a month nobody has traded through yet
 //! would block the very entries that belong in it.
 
+pub mod fiscal_year;
+
 use serde_json::{json, Value};
 use vimbai_store::read::{field, refused, text};
 use vimbai_store::{

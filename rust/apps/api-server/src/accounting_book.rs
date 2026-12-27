@@ -19,6 +19,7 @@ use accounting::measures;
 use accounting::opening_balances;
 use accounting::payroll;
 use accounting::periods;
+use accounting::periods::fiscal_year;
 use accounting::progress as progress_service;
 use accounting::stock_adjustments;
 use accounting::subsidiary_journals as journals;
@@ -760,6 +761,42 @@ async fn book_money(State(graph): GraphState, headers: HeaderMap) -> Response {
         Err(response) => return *response,
     };
     answer(functional_currency::book_money(graph.as_ref(), &scope))
+}
+
+/// `GET /accounting/financial-year`: the financial year a day is in, with the years beside it.
+async fn financial_year(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(fiscal_year::financial_year(
+        graph.as_ref(),
+        &scope,
+        &query_object(query.as_deref()),
+        &crate::today(),
+    ))
+}
+
+/// `POST /accounting/financial-year`: start the financial years in another month.
+async fn change_financial_year(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(fiscal_year::change_financial_year(
+        graph.as_ref(),
+        &scope,
+        &body_of(payload),
+        &crate::today(),
+    ))
 }
 
 /// `POST /accounting/book-currency`: keep the Book in another money from now on. What was recorded stays as it was.
@@ -2572,6 +2609,11 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(
                 &format!("{prefix}/book-currency"),
                 get(book_money).post(change_book_money),
+            )
+            // the financial year a day is in, which need not start in January
+            .route(
+                &format!("{prefix}/financial-year"),
+                get(financial_year).post(change_financial_year),
             )
             .route(&format!("{prefix}/fx-settlement"), post(settle_foreign))
             .route(&format!("{prefix}/fx-revaluation"), post(revalue_foreign))

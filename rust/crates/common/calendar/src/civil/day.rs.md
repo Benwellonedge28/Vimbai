@@ -1,3 +1,11 @@
+# civil/day.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. A date, its parts and the length of a month are `CivilDate` and `days_in_month` in `vimbai_common::temporal`, which this crate uses.
+
 <!-- Calendar day contract; planned design only, no implementation claimed. -->
 
 # Ownership

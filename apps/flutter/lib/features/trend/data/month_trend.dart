@@ -63,12 +63,16 @@ class MonthFigure {
       items.fold(ExactAmount.zero, (running, item) => running + item.amount);
 }
 
-/// The months of the year so far, January to the month that holds [today].
+/// The months of the year so far, from the month that holds [first] to the one that holds [today].
 ///
 /// Whole months, because a part month read against whole ones would look like a collapse in trade on the first of the month.
-List<DateTime> monthsSoFar(DateTime today) => [
-  for (var month = 1; month <= today.month; month++)
-    DateTime(today.year, month),
+List<DateTime> monthsSoFar(DateTime first, DateTime today) => [
+  for (
+    var month = DateTime(first.year, first.month);
+    !month.isAfter(today);
+    month = DateTime(month.year, month.month + 1)
+  )
+    month,
 ];
 
 /// The last day of [start]'s month, which is what the engine reads as the end of a period.

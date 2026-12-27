@@ -1,3 +1,15 @@
+# fiscal/fiscal_year.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One year: its name, its days, its periods, and whether it is full, short or long.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Its days and periods are right | `a_change_leaves_a_short_year_of_its_own`, `a_change_can_make_the_year_before_longer` in `fiscal/fiscal_calendar.rs` |
+
 <!-- Calendar fiscal year contract; planned design only, no implementation claimed. -->
 
 # Ownership

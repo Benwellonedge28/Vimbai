@@ -6,6 +6,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- The financial year of a Book can start in any month, in the app under "When your year starts" and at `/accounting/financial-year`. Closing the year, the
+  balance sheet and "this year" in the app follow it. When it changes, the months left over are a short year or belong to the year before; closed years keep
+  their days. Before, every year was taken to run from January to December.
+- The balance sheet tells the profit of this year from that of earlier years that are not closed yet.
 - Stock can be kept by quantity at `/inventory`: bought by the carton, drum or bag and sold one by one, by the kilogram or in any unit that fits. Nobody
   can sell more than there is, a litre becomes a kilogram only when the business says what a litre weighs, and a mistake is taken back without erasing it.
   It keeps quantities only; it does not change the ledger yet, and there is no app screen yet.
@@ -31,6 +35,7 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- A period chosen under "How am I doing" started on the first of the month, whatever day was chosen. It now starts on that day.
 - Till takings were always rounded to two decimals, and reports from Square and Stripe always divided by a hundred. Both now follow the Book's money, and
   **a report in another money is refused**.
 - A petty cash fund could not be changed; every attempt was refused.

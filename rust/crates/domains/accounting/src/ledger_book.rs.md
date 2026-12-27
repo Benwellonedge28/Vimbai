@@ -8,6 +8,7 @@ The general ledger: accounts, the journal, drafts, and the statements worked out
 
 | Rule | Where it is tested |
 | --- | --- |
+| A balance sheet tells the profit of this financial year from that of earlier years not closed yet | `a_year_from_july_to_june_is_traded_closed_and_reported` in `rust/apps/api-server/tests/financial_year_http.rs` |
 | Balances and statements are worked out from every entry of the Book, not only the newest 4,000 | `the_reports_and_the_guard_on_an_account_see_every_entry`, on the store the app uses |
 | An account cannot be deleted while any entry uses it, however old. Before 2026-12-26 only the newest 2,000 entries were looked at | `the_reports_and_the_guard_on_an_account_see_every_entry`, on the store the app uses |
 | A period holds its whole first and last day, sent as days or as moments. Until 2026-12-27 a sale dated `2026-03-01` was left out of a period sent as `2026-03-01T00:00:00.000` | `a_window_sent_as_moments_still_holds_its_first_and_last_day` |

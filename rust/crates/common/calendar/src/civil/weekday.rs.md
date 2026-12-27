@@ -1,3 +1,16 @@
+# civil/weekday.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The seven days, counted from Monday as ISO 8601 does.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Known days have their weekday | `known_days_have_their_weekday` |
+| Another weekday is at most six days away | `days_to_another_weekday_are_never_more_than_six` |
+
 <!-- Calendar weekday contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -2835,6 +2835,16 @@ what its own folder needs.
 | `recurrence/anchor.rs` | `schedules/anchor.rs` |
 | `clock/clock_quality.rs` | `diagnostics/clock_quality.rs` |
 
+### As built, 2026-12-27
+
+The crate `vimbai_calendar` exists with its first part: `civil/` (months, weekdays, ISO weeks), `arithmetic/` (months, with a choice for the
+end of the month) and `fiscal/` (financial years). Every page in these three folders says what was built and where it is tested. The pages of the
+other folders are still design.
+
+- The first user is a Book's financial year: `/accounting/financial-year`, closing the year, the balance sheet, and the app.
+- Years of whole weeks, such as 4-4-5, are worked out here, but a Book cannot choose one, because its months are closed one by one.
+- Nothing here says how long a law lets a long year be.
+
 ### Still open
 
 - The time-zone data, the holiday sources and their licences are not chosen.
