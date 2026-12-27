@@ -1,5 +1,15 @@
 # File companion: budget_variance_report_page.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Lines the ledger has no figure for are named, the totals say "Not known", and the page does not say that everything is within tolerance | `a missing figure is named, and nothing is called fine` in `test/features/budgeting/budget_comparison_test.dart` |
+| More income than planned is green and more cost is red | `more income is green, more cost is red, and no budget says so` |
+| It says that all items are within tolerance only when every line has a figure | `a complete budget inside its limits says so` |
+
 **Exact source:** [apps/flutter/lib/features/budgeting/presentation/budget_variance_report_page.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/budgeting/presentation/budget_variance_report_page.dart)
 
 **Git blob:** `bdbc3cbe3369c85560b9fc7e71e68b75eb2b3927` · 6369 bytes · mode `100644`

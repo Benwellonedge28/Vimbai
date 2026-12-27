@@ -527,10 +527,12 @@ pub fn historical_rates(
         })
         .collect();
     if !start.is_empty() {
-        held.retain(|rate| field(rate, "effective_date") >= start.as_str());
+        held.retain(|rate| {
+            vimbai_common::dates::on_or_after(field(rate, "effective_date"), &start)
+        });
     }
     if !end.is_empty() {
-        held.retain(|rate| field(rate, "effective_date") <= end.as_str());
+        held.retain(|rate| vimbai_common::dates::on_or_before(field(rate, "effective_date"), &end));
     }
     held.sort_by(|left, right| field(right, "effective_date").cmp(field(left, "effective_date")));
     let kept: Vec<Value> = held.into_iter().take(limit).collect();

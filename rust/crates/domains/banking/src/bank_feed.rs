@@ -465,10 +465,10 @@ pub fn list_feed_transactions(
         mine.retain(|held| field(held, "status").eq_ignore_ascii_case(&state));
     }
     if !from.is_empty() {
-        mine.retain(|held| field(held, "date") >= from.as_str());
+        mine.retain(|held| vimbai_common::dates::on_or_after(field(held, "date"), from.as_str()));
     }
     if !until.is_empty() {
-        mine.retain(|held| field(held, "date") <= until.as_str());
+        mine.retain(|held| vimbai_common::dates::on_or_before(field(held, "date"), until.as_str()));
     }
     mine.sort_by(|left, right| field(right, "date").cmp(field(left, "date")));
     let paged: Vec<Value> = mine.into_iter().skip(offset).take(limit).collect();

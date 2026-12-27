@@ -1,6 +1,6 @@
 # subsidiary_journals.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -9,6 +9,7 @@ The journals beside the general ledger, and the ledgers of customers, suppliers,
 | Rule | Where it is tested |
 | --- | --- |
 | The ledgers of customers and suppliers add up every document, not only the newest 2,000. The asset ledger reads every asset | `the_ledgers_are_added_up_to_the_last_document` |
+| A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
 
 **Contract:** TRUST6-037 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 

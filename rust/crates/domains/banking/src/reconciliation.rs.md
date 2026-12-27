@@ -1,6 +1,6 @@
 # reconciliation.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -10,6 +10,7 @@ A bank statement matched against the cash book.
 | --- | --- |
 | Every entry of the cash book is looked at, not only the newest 2,000 | Not tested in this file; the reading itself is, by `a_page_seeks_from_a_place_rather_than_counting_from_the_top` in the database part |
 | Two amounts that cannot be read are an error. They used to count as zero and so to match each other | `matching_needs_the_same_reference_and_an_amount_within_a_cent` |
+| A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
 
 **Contract:** TRUST9-042 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 

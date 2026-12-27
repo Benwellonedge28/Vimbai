@@ -1,6 +1,6 @@
 # currency.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -11,6 +11,7 @@ Currencies, rates and conversion.
 | A new Book starts with fifteen currencies and no rates, and a conversion without a rate is refused. A Book from before 2026-12-26 keeps its fifteen rates, marked `default` | `a_new_book_has_no_rates_until_someone_states_one` |
 | A rate has to be above zero, and a currency is worth one of itself | `a_new_book_has_no_rates_until_someone_states_one` |
 | The comparison of a direct with a crossed conversion stops when an amount cannot be read | Not tested in this file; `amount_on` itself is tested in the database part |
+| A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
 
 **Contract:** TRUST9-039 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 

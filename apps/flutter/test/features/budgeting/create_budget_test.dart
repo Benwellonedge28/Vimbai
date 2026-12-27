@@ -284,6 +284,20 @@ void main() {
       const bigBudget = '100000000000.000001';
       var sentBody = '';
       ApiClient.transport = MockClient((request) async {
+        if (request.url.path.endsWith('/general-ledger')) {
+          return http.Response(
+            json.encode({
+              'accounts': [
+                {
+                  'account_number': '6100',
+                  'account_type': 'expense',
+                  'activity': '100000000000.000002',
+                },
+              ],
+            }),
+            200,
+          );
+        }
         sentBody = request.body;
         return http.Response(
           json.encode({
@@ -322,12 +336,7 @@ void main() {
         isOffline: true,
       );
 
-      final report = await service.getBudgetVarianceAnalysis(
-        budget.id!,
-        actuals: {
-          budget.items.single.id!: ExactAmount.parse('100000000000.000002'),
-        },
-      );
+      final report = await service.getBudgetVarianceAnalysis(budget.id!);
 
       final sent = json.decode(sentBody) as Map<String, dynamic>;
       final line =

@@ -1,6 +1,6 @@
 # npo.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -9,6 +9,7 @@ Non-profit organisations: funds, grants, donors.
 | Rule | Where it is tested |
 | --- | --- |
 | A donor whose total cannot be read is refused; it was saved as zero before | Not tested in this file |
+| A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
 
 **Batch 065 implementation handoff reconciliation.** Preserve existing fundraising and contribution routes and response statuses; legacy labels are not independently reconciled bank, Accounting or restriction evidence. See [operation contracts](../../../../../review/BATCH-065-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-065-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 

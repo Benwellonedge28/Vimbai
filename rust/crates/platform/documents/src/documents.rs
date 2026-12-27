@@ -415,8 +415,13 @@ pub fn search_documents(
                     .any(|held| tags.contains(held))
         })
         .filter(|document| {
-            (from.is_empty() || field(document, "created_at") >= from.as_str())
-                && (to.is_empty() || field(document, "created_at") <= to.as_str())
+            (from.is_empty()
+                || vimbai_common::dates::on_or_after(field(document, "created_at"), from.as_str()))
+                && (to.is_empty()
+                    || vimbai_common::dates::on_or_before(
+                        field(document, "created_at"),
+                        to.as_str(),
+                    ))
         })
         .filter(|document| {
             linked_type.is_empty() || field(document, "linked_entity_type") == linked_type

@@ -1,6 +1,6 @@
 # year_end_close.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -9,6 +9,8 @@ Closing a year.
 | Rule | Where it is tested |
 | --- | --- |
 | A year already closed is found however many closings there are | Not tested in this file; the reading itself is tested in the database part |
+| Closing a year changes nothing in the next year's profit | `closing_a_year_takes_nothing_off_the_next_years_sales` |
+| Neither does taking the closing back | `taking_back_the_closing_of_a_year_is_not_trading_either` |
 
 **Contract:** TRUST6-039 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 

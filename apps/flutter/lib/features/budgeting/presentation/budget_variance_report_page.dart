@@ -55,7 +55,7 @@ class _BudgetVarianceReportPageState extends State<BudgetVarianceReportPage> {
     }
   }
 
-  Widget _buildTotalRow(String label, ExactAmount value, {Color? color}) {
+  Widget _buildTotalRow(String label, ExactAmount? value, {Color? color}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Row(
@@ -64,7 +64,7 @@ class _BudgetVarianceReportPageState extends State<BudgetVarianceReportPage> {
           Text(label, style: const TextStyle(fontSize: 16)),
           WholeAmount(
             child: Text(
-              value.toDecimalString(),
+              value?.toDecimalString() ?? 'Not known',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -136,10 +136,23 @@ class _BudgetVarianceReportPageState extends State<BudgetVarianceReportPage> {
             color: Colors.red,
           ),
           const SizedBox(height: 20),
-          if (result.itemsOutsideTolerance.isEmpty)
+          if (result.missing.isNotEmpty) ...[
+            Text(
+              'The ledger has no figure for: ${result.missing.join('; ')}.',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
             const Text(
-              'All items are within tolerance.',
-              style: TextStyle(fontStyle: FontStyle.italic),
+              'Give each of these lines the number of an account in this Book. Until then there are no totals.',
+            ),
+            const SizedBox(height: 20),
+          ],
+          if (result.itemsOutsideTolerance.isEmpty)
+            Text(
+              result.missing.isEmpty
+                  ? 'All items are within tolerance.'
+                  : 'No other item is outside tolerance.',
+              style: const TextStyle(fontStyle: FontStyle.italic),
             )
           else ...[
             const Text(
@@ -161,10 +174,11 @@ class _BudgetVarianceReportPageState extends State<BudgetVarianceReportPage> {
                 ),
                 trailing: WholeAmount(
                   child: Text(
-                    '${item.variance.toDecimalString()} (${item.variancePct.toStringAsFixed(1)}%)',
+                    '${item.variance.toDecimalString()} '
+                    '(${item.variancePct == null ? 'no budget' : '${item.variancePct!.toDecimalString()}%'})',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: item.variance.negative ? Colors.green : Colors.red,
+                      color: item.favorable ? Colors.green : Colors.red,
                     ),
                   ),
                 ),

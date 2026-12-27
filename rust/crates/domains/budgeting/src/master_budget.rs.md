@@ -18,6 +18,8 @@ Budgets against what was spent, and forecasts.
 | Each quarter has its own factor | `a_seasonal_factor_lands_on_the_quarter_its_period_falls_in` |
 | A rolling forecast starts from the sales and costs that were sent | `a_rolling_forecast_starts_from_what_was_sent` |
 | How far better and worse are is sent too, or there are none | `a_rolling_forecast_guesses_nothing` |
+| In the comparison, a line without an actual is named and there are no totals. It counted as nothing spent until 2026-12-27 | `a_line_nobody_read_is_named_and_takes_the_totals_with_it` |
+| Each line says whether it went the right way | `less_income_than_planned_is_unfavourable_line_by_line` |
 
 **Contract:** TRUST8-053 · **Owner lane:** Budgeting · **Status:** Proposed · **Acceptance:** NotRun
 

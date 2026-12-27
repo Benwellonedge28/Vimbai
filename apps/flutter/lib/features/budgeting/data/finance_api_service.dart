@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/api/api_client.dart';
 import 'package:vimbai_mobile_client/core/local_db/user_local_data.dart';
 import 'package:vimbai_mobile_client/app/config.dart';
+import 'package:vimbai_mobile_client/features/budgeting/data/budget_comparison.dart';
 import 'package:vimbai_mobile_client/features/budgeting/data/financial_ratios_exchange.dart';
 import 'package:vimbai_mobile_client/features/budgeting/models/finance_models.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -128,12 +128,13 @@ class FinanceApiService {
   }
 
   // --- Remote compute: budget variance analysis ---
-  /// Detailed variance analysis for a locally stored budget, computed by
-  /// the budget-service. [actuals] maps item id -> actual amount; items
-  /// without an entry contribute an actual of 0.
+  /// A locally stored budget against what the ledger holds for its period.
+  ///
+  /// The ledger is read here, and the engine does the comparing. A line whose
+  /// account the ledger does not hold comes back in
+  /// [VarianceAnalysisResult.missing]; it is never counted as nothing spent.
   Future<VarianceAnalysisResult> getBudgetVarianceAnalysis(
     String budgetId, {
-    Map<String, ExactAmount> actuals = const {},
     double tolerancePercentage = 5.0,
   }) async {
     final budget = await _dbHelper.getBudget(budgetId);
@@ -141,6 +142,15 @@ class FinanceApiService {
       throw Exception('Budget $budgetId not found.');
     }
     final items = await _dbHelper.getBudgetItemsForBudget(budgetId);
+    final namesAnAccount = items.any(
+      (item) => item.accountNumber.trim().isNotEmpty,
+    );
+    final ledger = namesAnAccount
+        ? await _accounting.getGeneralLedger(
+            startDate: budget.startDate,
+            endDate: budget.endDate,
+          )
+        : null;
 
     final headers = await _getHeaders();
     final response = await _client.post(
@@ -149,17 +159,7 @@ class FinanceApiService {
       body: json.encode({
         'company_id': _companyId,
         'budget_id': budgetId,
-        'actual_results': items
-            .map(
-              (item) => {
-                'account_id': item.accountNumber,
-                'description': item.category,
-                'budget': item.budgetedAmount.toDecimalString(),
-                'actual': (actuals[item.id] ?? ExactAmount.zero)
-                    .toDecimalString(),
-              },
-            )
-            .toList(),
+        'actual_results': budgetComparison(items, ledger),
         'tolerance_percentage': tolerancePercentage,
       }),
     );

@@ -233,11 +233,11 @@ pub fn list_cash_book(
     // has to be named, and the entries are the caller's own.
     let mut mine = cash_entries(graph, scope)?;
     if !from.is_empty() {
-        mine.retain(|row| field(row, "date") >= from.as_str());
+        mine.retain(|row| vimbai_common::dates::on_or_after(field(row, "date"), from.as_str()));
     }
     let last = until.as_str();
     if !last.is_empty() {
-        mine.retain(|row| field(row, "date") <= last);
+        mine.retain(|row| vimbai_common::dates::on_or_before(field(row, "date"), last));
     }
     if let Some(wanted_flag) = matched {
         mine.retain(|row| flag(row, "matched") == wanted_flag);

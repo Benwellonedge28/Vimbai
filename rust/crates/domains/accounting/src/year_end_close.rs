@@ -373,6 +373,64 @@ mod tests {
     }
 
     #[test]
+    fn closing_a_year_takes_nothing_off_the_next_years_sales() {
+        // the closing entry is dated the first of January, inside the next year's own reports
+        let (graph, scope) = business();
+        trade(&graph, &scope);
+        close_months(&graph, &scope, "2026");
+        close_year(&graph, &scope, &json!({"year": "2026"})).expect("closed");
+        post(
+            &graph,
+            &scope,
+            "2027-01-05",
+            "S-2027",
+            "1100",
+            "4000",
+            "1200.00",
+        );
+        let window = json!({"start_date": "2027-01-01", "end_date": "2027-01-31"});
+        let statement =
+            crate::ledger_book::income_statement(&graph, &scope, &window).expect("a statement");
+        assert_eq!(statement["revenues"][0]["amount"], json!("1200.000000"));
+        assert_eq!(statement["net_income"], json!("1200.000000"));
+
+        // the ledger still shows the closing entry, and says beside it what the business did
+        let ledger = crate::ledger_book::general_ledger(&graph, &scope, &window).expect("a ledger");
+        let sales = ledger["accounts"]
+            .as_array()
+            .expect("accounts")
+            .iter()
+            .find(|account| field(account, "account_number") == "4000")
+            .expect("sales");
+        assert_eq!(sales["total_debit"], json!("1000.000000"));
+        assert_eq!(sales["activity"], json!("1200.000000"));
+        assert_eq!(sales["end_balance"], json!("1200.000000"));
+    }
+
+    #[test]
+    fn taking_back_the_closing_of_a_year_is_not_trading_either() {
+        let (graph, scope) = business();
+        trade(&graph, &scope);
+        close_months(&graph, &scope, "2026");
+        let closed = close_year(&graph, &scope, &json!({"year": "2026"})).expect("closed");
+        crate::ledger_book::reverse_entry(
+            &graph,
+            &scope,
+            field(&closed, "journal_entry_id"),
+            Some("2027-01-02"),
+        )
+        .expect("reversed");
+        let statement = crate::ledger_book::income_statement(
+            &graph,
+            &scope,
+            &json!({"start_date": "2027-01-01", "end_date": "2027-01-31"}),
+        )
+        .expect("a statement");
+        assert_eq!(statement["net_income"], json!("0.000000"));
+        assert_eq!(statement["revenues"], json!([]));
+    }
+
+    #[test]
     fn the_entry_balances_and_the_books_still_agree_after_the_close() {
         let (graph, scope) = business();
         trade(&graph, &scope);

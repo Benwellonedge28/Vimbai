@@ -349,6 +349,183 @@ pub fn purchases_reconcile(
     }))
 }
 
+/// One bill still open after the payments are applied, and the day it falls due.
+///
+/// A bill carries a due date when the supplier gave terms; when it carries none the bill is kept with no day rather
+/// than being given an invented one, because "due on the day it arrived" and "due thirty days later" are both guesses
+/// and a guessed day is what makes a person pay the wrong supplier first.
+#[derive(Debug, Clone)]
+struct OpenBill {
+    due: String,
+    amount: Money,
+}
+
+/// The bills still open for one creditor, with the money already paid applied to the oldest bills first.
+///
+/// The ledger records what a supplier was billed and what was paid to them, and never which bill a payment settled.
+/// Allocating oldest first is the ordinary reading and it is exact: a payment covers the earliest bill in full before
+/// it touches a later one, so the set left open is the most recent bills, and the earliest day money falls due is the
+/// due date of the oldest of them. Payments beyond the bills clear them all, and the set is then empty.
+fn open_bills(theirs: &[&Value]) -> Result<Vec<OpenBill>, StoreError> {
+    let mut bills: Vec<(&Value, Money)> = Vec::new();
+    let mut paid = Money::zero();
+    for &row in theirs {
+        let moved = moved_by(row)?;
+        let kind = text(row, "transaction_type");
+        match movement(&kind) {
+            // money paid back is money not paid, so a bill it had settled is open again
+            1 if kind == REFUND => paid = paid.minus(&moved),
+            1 => bills.push((row, moved)),
+            -1 => paid = paid.plus(&moved),
+            _ => {}
+        }
+    }
+    // oldest bill first, and a bill with no readable date before the dated ones so it is never lost
+    bills.sort_by(|(left, _), (right, _)| {
+        match (day_of(&text(left, "date")), day_of(&text(right, "date"))) {
+            (Some(left), Some(right)) => left.cmp(&right),
+            (None, Some(_)) => std::cmp::Ordering::Less,
+            (Some(_), None) => std::cmp::Ordering::Greater,
+            (None, None) => std::cmp::Ordering::Equal,
+        }
+    });
+
+    let mut open = Vec::new();
+    if paid.is_negative() {
+        // more came back than was ever paid: it is owed, but no bill says when, so it is reported without a day
+        open.push(OpenBill {
+            due: String::new(),
+            amount: paid.abs(),
+        });
+        paid = Money::zero();
+    }
+    for (row, amount) in bills {
+        if paid >= amount {
+            paid = paid.minus(&amount);
+            continue;
+        }
+        let left = amount.minus(&paid);
+        paid = Money::zero();
+        open.push(OpenBill {
+            due: text(row, "due_date"),
+            amount: left,
+        });
+    }
+    Ok(open)
+}
+
+/// `GET /due`: what is owed, arranged by when it has to be paid.
+///
+/// A total owed says nothing about urgency, and a person paying suppliers needs the order: what is already late, what
+/// falls due this week, and what can wait. Each supplier's balance is split across its open bills, and each open bill
+/// is placed by its own due date. A bill with no due date is reported on its own, never counted as due today.
+pub fn due_plan(rows: &[Value], today: &str) -> Result<Value, StoreError> {
+    let as_at = day_of(today);
+    let balances = replayed(rows)?;
+    let held = by_creditor(rows);
+
+    let mut overdue = Money::zero();
+    let mut due_soon = Money::zero();
+    let mut later = Money::zero();
+    let mut undated = Money::zero();
+    let mut overdue_suppliers = 0_usize;
+    let mut soonest = String::new();
+    let mut suppliers: Vec<Value> = Vec::new();
+
+    for (creditor, balance) in &balances {
+        if *balance <= Money::zero() {
+            continue;
+        }
+        let theirs = &held[creditor.as_str()];
+        let open = open_bills(theirs)?;
+        let mut theirs_overdue = Money::zero();
+        let mut earliest = String::new();
+        let mut earliest_day: Option<i64> = None;
+
+        for bill in &open {
+            match (day_of(&bill.due), as_at) {
+                (Some(due), Some(today)) => {
+                    if due < today {
+                        overdue = overdue.plus(&bill.amount);
+                        theirs_overdue = theirs_overdue.plus(&bill.amount);
+                    } else if due - today <= 7 {
+                        due_soon = due_soon.plus(&bill.amount);
+                    } else {
+                        later = later.plus(&bill.amount);
+                    }
+                    if earliest_day.is_none_or(|held| due < held) {
+                        earliest_day = Some(due);
+                        earliest = bill.due.clone();
+                    }
+                }
+                // no day on the bill, or no day to compare it against: reported apart rather than guessed at
+                _ => undated = undated.plus(&bill.amount),
+            }
+        }
+        if theirs_overdue > Money::zero() {
+            overdue_suppliers += 1;
+        }
+        if !earliest.is_empty() && (soonest.is_empty() || earliest < soonest) {
+            soonest = earliest.clone();
+        }
+        let named = theirs
+            .iter()
+            .rev()
+            .map(|row| text(row, "creditor_name"))
+            .find(|name| !name.is_empty())
+            .unwrap_or_else(|| creditor.clone());
+        suppliers.push(json!({
+            "creditor_id": creditor,
+            "creditor_name": named,
+            "owed": wire(balance),
+            "overdue": wire(&theirs_overdue),
+            "due_date": earliest,
+            "open_bills": open.len(),
+        }));
+    }
+
+    // the most urgent supplier first: what is late, then what falls due soonest
+    suppliers.sort_by(|left, right| {
+        let late = |value: &Value| text(value, "overdue");
+        let owed = |value: &Value| text(value, "owed");
+        let by_late = Money::parse(&late(right))
+            .unwrap_or_else(|_| Money::zero())
+            .cmp(&Money::parse(&late(left)).unwrap_or_else(|_| Money::zero()));
+        if by_late != std::cmp::Ordering::Equal {
+            return by_late;
+        }
+        let left_day = day_of(&text(left, "due_date")).unwrap_or(i64::MAX);
+        let right_day = day_of(&text(right, "due_date")).unwrap_or(i64::MAX);
+        if left_day != right_day {
+            return left_day.cmp(&right_day);
+        }
+        Money::parse(&owed(right))
+            .unwrap_or_else(|_| Money::zero())
+            .cmp(&Money::parse(&owed(left)).unwrap_or_else(|_| Money::zero()))
+    });
+
+    Ok(json!({
+        "as_of": today,
+        "overdue": wire(&overdue),
+        "due_soon": wire(&due_soon),
+        "later": wire(&later),
+        "undated": wire(&undated),
+        "overdue_suppliers": overdue_suppliers,
+        "next_due_date": soonest,
+        "creditors": suppliers,
+    }))
+}
+
+/// `GET /due` over the Book's ledger.
+pub fn due_plan_of_book(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    today: &str,
+) -> Result<Value, StoreError> {
+    let rows = transactions(graph, scope)?;
+    due_plan(&rows, today)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -824,181 +1001,4 @@ mod tests {
         assert_eq!(plan["overdue"], json!("640.000000"));
         assert_eq!(plan["creditors"][0]["creditor_name"], json!("Paper Co"));
     }
-}
-
-/// One bill still open after the payments are applied, and the day it falls due.
-///
-/// A bill carries a due date when the supplier gave terms; when it carries none the bill is kept with no day rather
-/// than being given an invented one, because "due on the day it arrived" and "due thirty days later" are both guesses
-/// and a guessed day is what makes a person pay the wrong supplier first.
-#[derive(Debug, Clone)]
-struct OpenBill {
-    due: String,
-    amount: Money,
-}
-
-/// The bills still open for one creditor, with the money already paid applied to the oldest bills first.
-///
-/// The ledger records what a supplier was billed and what was paid to them, and never which bill a payment settled.
-/// Allocating oldest first is the ordinary reading and it is exact: a payment covers the earliest bill in full before
-/// it touches a later one, so the set left open is the most recent bills, and the earliest day money falls due is the
-/// due date of the oldest of them. Payments beyond the bills clear them all, and the set is then empty.
-fn open_bills(theirs: &[&Value]) -> Result<Vec<OpenBill>, StoreError> {
-    let mut bills: Vec<(&Value, Money)> = Vec::new();
-    let mut paid = Money::zero();
-    for &row in theirs {
-        let moved = moved_by(row)?;
-        let kind = text(row, "transaction_type");
-        match movement(&kind) {
-            // money paid back is money not paid, so a bill it had settled is open again
-            1 if kind == REFUND => paid = paid.minus(&moved),
-            1 => bills.push((row, moved)),
-            -1 => paid = paid.plus(&moved),
-            _ => {}
-        }
-    }
-    // oldest bill first, and a bill with no readable date before the dated ones so it is never lost
-    bills.sort_by(|(left, _), (right, _)| {
-        match (day_of(&text(left, "date")), day_of(&text(right, "date"))) {
-            (Some(left), Some(right)) => left.cmp(&right),
-            (None, Some(_)) => std::cmp::Ordering::Less,
-            (Some(_), None) => std::cmp::Ordering::Greater,
-            (None, None) => std::cmp::Ordering::Equal,
-        }
-    });
-
-    let mut open = Vec::new();
-    if paid.is_negative() {
-        // more came back than was ever paid: it is owed, but no bill says when, so it is reported without a day
-        open.push(OpenBill {
-            due: String::new(),
-            amount: paid.abs(),
-        });
-        paid = Money::zero();
-    }
-    for (row, amount) in bills {
-        if paid >= amount {
-            paid = paid.minus(&amount);
-            continue;
-        }
-        let left = amount.minus(&paid);
-        paid = Money::zero();
-        open.push(OpenBill {
-            due: text(row, "due_date"),
-            amount: left,
-        });
-    }
-    Ok(open)
-}
-
-/// `GET /due`: what is owed, arranged by when it has to be paid.
-///
-/// A total owed says nothing about urgency, and a person paying suppliers needs the order: what is already late, what
-/// falls due this week, and what can wait. Each supplier's balance is split across its open bills, and each open bill
-/// is placed by its own due date. A bill with no due date is reported on its own, never counted as due today.
-pub fn due_plan(rows: &[Value], today: &str) -> Result<Value, StoreError> {
-    let as_at = day_of(today);
-    let balances = replayed(rows)?;
-    let held = by_creditor(rows);
-
-    let mut overdue = Money::zero();
-    let mut due_soon = Money::zero();
-    let mut later = Money::zero();
-    let mut undated = Money::zero();
-    let mut overdue_suppliers = 0_usize;
-    let mut soonest = String::new();
-    let mut suppliers: Vec<Value> = Vec::new();
-
-    for (creditor, balance) in &balances {
-        if *balance <= Money::zero() {
-            continue;
-        }
-        let theirs = &held[creditor.as_str()];
-        let open = open_bills(theirs)?;
-        let mut theirs_overdue = Money::zero();
-        let mut earliest = String::new();
-        let mut earliest_day: Option<i64> = None;
-
-        for bill in &open {
-            match (day_of(&bill.due), as_at) {
-                (Some(due), Some(today)) => {
-                    if due < today {
-                        overdue = overdue.plus(&bill.amount);
-                        theirs_overdue = theirs_overdue.plus(&bill.amount);
-                    } else if due - today <= 7 {
-                        due_soon = due_soon.plus(&bill.amount);
-                    } else {
-                        later = later.plus(&bill.amount);
-                    }
-                    if earliest_day.is_none_or(|held| due < held) {
-                        earliest_day = Some(due);
-                        earliest = bill.due.clone();
-                    }
-                }
-                // no day on the bill, or no day to compare it against: reported apart rather than guessed at
-                _ => undated = undated.plus(&bill.amount),
-            }
-        }
-        if theirs_overdue > Money::zero() {
-            overdue_suppliers += 1;
-        }
-        if !earliest.is_empty() && (soonest.is_empty() || earliest < soonest) {
-            soonest = earliest.clone();
-        }
-        let named = theirs
-            .iter()
-            .rev()
-            .map(|row| text(row, "creditor_name"))
-            .find(|name| !name.is_empty())
-            .unwrap_or_else(|| creditor.clone());
-        suppliers.push(json!({
-            "creditor_id": creditor,
-            "creditor_name": named,
-            "owed": wire(balance),
-            "overdue": wire(&theirs_overdue),
-            "due_date": earliest,
-            "open_bills": open.len(),
-        }));
-    }
-
-    // the most urgent supplier first: what is late, then what falls due soonest
-    suppliers.sort_by(|left, right| {
-        let late = |value: &Value| text(value, "overdue");
-        let owed = |value: &Value| text(value, "owed");
-        let by_late = Money::parse(&late(right))
-            .unwrap_or_else(|_| Money::zero())
-            .cmp(&Money::parse(&late(left)).unwrap_or_else(|_| Money::zero()));
-        if by_late != std::cmp::Ordering::Equal {
-            return by_late;
-        }
-        let left_day = day_of(&text(left, "due_date")).unwrap_or(i64::MAX);
-        let right_day = day_of(&text(right, "due_date")).unwrap_or(i64::MAX);
-        if left_day != right_day {
-            return left_day.cmp(&right_day);
-        }
-        Money::parse(&owed(right))
-            .unwrap_or_else(|_| Money::zero())
-            .cmp(&Money::parse(&owed(left)).unwrap_or_else(|_| Money::zero()))
-    });
-
-    Ok(json!({
-        "as_of": today,
-        "overdue": wire(&overdue),
-        "due_soon": wire(&due_soon),
-        "later": wire(&later),
-        "undated": wire(&undated),
-        "overdue_suppliers": overdue_suppliers,
-        "next_due_date": soonest,
-        "creditors": suppliers,
-    }))
-}
-
-/// `GET /due` over the Book's ledger.
-pub fn due_plan_of_book(
-    graph: &(impl Graph + ?Sized),
-    scope: &BookScope,
-    today: &str,
-) -> Result<Value, StoreError> {
-    let rows = transactions(graph, scope)?;
-    due_plan(&rows, today)
 }

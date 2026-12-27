@@ -54,6 +54,7 @@ class GeneralLedgerAccount {
     required this.totalCredit,
     required this.endBalance,
     required this.entries,
+    this.activity,
   });
 
   final String accountNumber;
@@ -65,6 +66,10 @@ class GeneralLedgerAccount {
   final ExactAmount totalCredit;
   final ExactAmount endBalance;
   final List<GeneralLedgerRow> entries;
+
+  /// What the business did here over the window, on the account's own side, without the entry that closes a year. Null when the
+  /// engine did not say.
+  final ExactAmount? activity;
 
   /// Whether the account moved at all inside the window.
   bool get moved => entries.isNotEmpty;
@@ -79,6 +84,7 @@ class GeneralLedgerAccount {
         totalDebit: ExactAmount.fromJson(json['total_debit']),
         totalCredit: ExactAmount.fromJson(json['total_credit']),
         endBalance: ExactAmount.fromJson(json['end_balance']),
+        activity: exactAmountFromJsonNullable(json['activity']),
         entries: ((json['entries'] as List<dynamic>?) ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(GeneralLedgerRow.fromJson)

@@ -1,5 +1,11 @@
 # File companion: create_budget_test.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The large budget is compared with a figure read from the general ledger since 2026-12-27. The test used to hand the figure in itself.
+
 **Exact source:** [apps/flutter/test/features/budgeting/create_budget_test.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/test/features/budgeting/create_budget_test.dart)
 
 **Git blob:** `21b1ef9a88f39e450a983e84727b6f8bd79b11e7` · 12089 bytes · mode `100644`

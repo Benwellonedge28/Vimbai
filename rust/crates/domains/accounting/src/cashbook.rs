@@ -398,11 +398,11 @@ pub fn list_entries<G: Graph + ?Sized>(
                     .unwrap_or(true)
                 && start
                     .as_deref()
-                    .map(|want| field(row, "entry_date") >= want)
+                    .map(|want| vimbai_common::dates::on_or_after(field(row, "entry_date"), want))
                     .unwrap_or(true)
                 && end
                     .as_deref()
-                    .map(|want| field(row, "entry_date") <= want)
+                    .map(|want| vimbai_common::dates::on_or_before(field(row, "entry_date"), want))
                     .unwrap_or(true)
                 && reconciled
                     .map(|want| flag(row, "reconciled") == want)
@@ -483,11 +483,11 @@ pub fn summary<G: Graph + ?Sized>(
         .filter(|row| {
             start
                 .as_deref()
-                .map(|want| field(row, "entry_date") >= want)
+                .map(|want| vimbai_common::dates::on_or_after(field(row, "entry_date"), want))
                 .unwrap_or(true)
                 && end
                     .as_deref()
-                    .map(|want| field(row, "entry_date") <= want)
+                    .map(|want| vimbai_common::dates::on_or_before(field(row, "entry_date"), want))
                     .unwrap_or(true)
         })
         .collect();
@@ -754,11 +754,11 @@ pub fn list_cash_flow<G: Graph + ?Sized>(
                     .unwrap_or(true)
                 && start
                     .as_deref()
-                    .map(|want| field(row, "entry_date") >= want)
+                    .map(|want| vimbai_common::dates::on_or_after(field(row, "entry_date"), want))
                     .unwrap_or(true)
                 && end
                     .as_deref()
-                    .map(|want| field(row, "entry_date") <= want)
+                    .map(|want| vimbai_common::dates::on_or_before(field(row, "entry_date"), want))
                     .unwrap_or(true)
         })
         .collect();
@@ -778,7 +778,8 @@ fn period_rows<G: Graph + ?Sized>(
         .into_iter()
         .filter(|row| {
             let date = field(row, "entry_date");
-            date >= start && date <= end
+            vimbai_common::dates::on_or_after(date, start)
+                && vimbai_common::dates::on_or_before(date, end)
         })
         .collect())
 }
@@ -906,7 +907,9 @@ pub fn cash_position_history<G: Graph + ?Sized>(
     let mut days: Vec<(String, Money, Money)> = Vec::new();
     for row in Records::new(graph, CASH_ENTRY).every_newest_first(scope)? {
         let date = field(&row, "entry_date");
-        if date < start.as_str() || date > end.as_str() {
+        if !vimbai_common::dates::on_or_after(date, &start)
+            || !vimbai_common::dates::on_or_before(date, &end)
+        {
             continue;
         }
         // the day, not the timestamp

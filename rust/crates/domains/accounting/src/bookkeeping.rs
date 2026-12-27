@@ -73,13 +73,13 @@ fn listing(
         .into_iter()
         .filter(|row| {
             from.as_deref()
-                .map(|b| field(row, date_key) >= b)
+                .map(|b| vimbai_common::dates::on_or_after(field(row, date_key), b))
                 .unwrap_or(true)
         })
         .filter(|row| {
             until
                 .as_deref()
-                .map(|b| field(row, date_key) <= b)
+                .map(|b| vimbai_common::dates::on_or_before(field(row, date_key), b))
                 .unwrap_or(true)
         })
         .filter(|row| {
@@ -279,7 +279,7 @@ fn reconciliation_from(
         .iter()
         .filter(|entry| field(entry, "status") == "posted")
     {
-        if field(entry, "entry_date") > statement_date.as_str() {
+        if !vimbai_common::dates::on_or_before(field(entry, "entry_date"), &statement_date) {
             continue;
         }
         for line in entry

@@ -1,6 +1,6 @@
 # petty_cash.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -9,6 +9,7 @@ Petty cash funds, what went in and out, and what they hold.
 | Rule | Where it is tested |
 | --- | --- |
 | A fund holds what all its transactions left in it, not only the newest 2,000 of the Book | `a_fund_holds_what_its_every_transaction_left_in_it` |
+| A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
 
 **Contract:** TRUST9-104 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 

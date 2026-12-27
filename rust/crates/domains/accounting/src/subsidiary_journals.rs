@@ -648,13 +648,13 @@ fn listing(
         .into_iter()
         .filter(|row| {
             from.as_deref()
-                .map(|b| field(row, date_key) >= b)
+                .map(|b| vimbai_common::dates::on_or_after(field(row, date_key), b))
                 .unwrap_or(true)
         })
         .filter(|row| {
             until
                 .as_deref()
-                .map(|b| field(row, date_key) <= b)
+                .map(|b| vimbai_common::dates::on_or_before(field(row, date_key), b))
                 .unwrap_or(true)
         })
         .filter(|row| {
@@ -1482,7 +1482,7 @@ pub fn receivables_ledger(
         let invoice_date = field(&record, "invoice_date").to_string();
         if as_of
             .as_deref()
-            .map(|b| invoice_date.as_str() > b)
+            .map(|b| !vimbai_common::dates::on_or_before(&invoice_date, b))
             .unwrap_or(false)
         {
             continue;

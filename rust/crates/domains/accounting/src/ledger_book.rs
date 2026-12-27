@@ -341,23 +341,29 @@ fn posted(entry: &Value) -> bool {
     field(entry, "status") == "posted"
 }
 
+/// Whether an entry is what the business did. Closing a year is not: that entry empties the year's revenue and cost
+/// accounts, and it is dated in the next year, so counting it would take last year's sales off this year's.
+fn trading(entry: &Value) -> bool {
+    field(entry, "source_module") != CLOSING_ENTRY_MODULE
+}
+
 fn dated_on_or_after(entry: &Value, bound: &str) -> bool {
-    field(entry, "entry_date") >= bound
+    vimbai_common::dates::on_or_after(field(entry, "entry_date"), bound)
 }
 
 fn dated_on_or_before(entry: &Value, bound: &str) -> bool {
-    field(entry, "entry_date") <= bound
+    vimbai_common::dates::on_or_before(field(entry, "entry_date"), bound)
 }
 
 /// The movements an account saw, as (debit, credit) pairs, from posted entries only.
-fn movements(
-    entries: &[Value],
+fn movements<'a>(
+    entries: impl IntoIterator<Item = &'a Value>,
     account_number: &str,
     from: Option<&str>,
     until: Option<&str>,
 ) -> Result<Vec<(Money, Money)>, StoreError> {
     let mut rows = Vec::new();
-    for entry in entries.iter().filter(|entry| posted(entry)) {
+    for entry in entries.into_iter().filter(|entry| posted(entry)) {
         if let Some(bound) = from {
             if !dated_on_or_after(entry, bound) {
                 continue;
@@ -473,9 +479,7 @@ pub fn posted_activity<G: Graph + ?Sized>(
         if !dated_on_or_after(entry, from) || !dated_on_or_before(entry, until) {
             continue;
         }
-        // closing a year is not trading: its entry empties the year's revenue and cost accounts, so counting it would
-        // report a year that earned nothing because it had just been closed
-        if field(entry, "source_module") == CLOSING_ENTRY_MODULE {
+        if !trading(entry) {
             continue;
         }
         for line in entry_lines(entry) {
@@ -1468,7 +1472,8 @@ fn reversal_posting(original: &Value, corrected: Option<&str>) -> Result<Value, 
         } else {
             format!("{reference}-R")
         },
-        "source_module": "Manual",
+        // taking back the closing of a year is no more trading than closing it was
+        "source_module": if trading(original) { "Manual" } else { CLOSING_ENTRY_MODULE },
         "status": "posted",
         "lines": lines,
     }))
@@ -1735,6 +1740,7 @@ fn account_ledger(
     let mut running = opening.clone();
     let mut moved_debit = zero();
     let mut moved_credit = zero();
+    let mut activity = zero();
     let mut rows = Vec::new();
     for entry in within(all, from, until) {
         for line in entry_lines(&entry) {
@@ -1745,11 +1751,15 @@ fn account_ledger(
             let credit = journal_amount(&line, "credit")?;
             moved_debit = moved_debit.plus(&debit);
             moved_credit = moved_credit.plus(&credit);
-            running = if debit_normal {
-                running.plus(&debit).minus(&credit)
+            let moved = if debit_normal {
+                debit.minus(&credit)
             } else {
-                running.plus(&credit).minus(&debit)
+                credit.minus(&debit)
             };
+            running = running.plus(&moved);
+            if trading(&entry) {
+                activity = activity.plus(&moved);
+            }
             rows.push(json!({
                 "entry_id": field(&entry, "id"),
                 "entry_date": field(&entry, "entry_date"),
@@ -1784,6 +1794,9 @@ fn account_ledger(
         // what moved the account inside the window, which is what makes the opening and closing figures reconcile
         "total_debit": wire(&moved_debit),
         "total_credit": wire(&moved_credit),
+        // what the business did here, on the account's own side: the same figure as `posted_activity`, so a budget is
+        // compared with what was spent and not with a year being closed
+        "activity": wire(&activity),
         "entries": rows,
         "end_balance": wire(&end_balance),
     });
@@ -1859,7 +1872,7 @@ fn before(
     };
     let mut rows = Vec::new();
     for entry in entries.iter().filter(|entry| posted(entry)) {
-        if field(entry, "entry_date") >= bound {
+        if dated_on_or_after(entry, bound) {
             continue;
         }
         for line in entry_lines(entry) {
@@ -1983,7 +1996,12 @@ fn income_statement_from(
 
     for account in accounts_of_type(chart, "revenue") {
         let number = field(account, "account_number").to_string();
-        let (debit, credit) = totals(&movements(all, &number, Some(&from), Some(&until))?);
+        let (debit, credit) = totals(&movements(
+            all.iter().filter(|entry| trading(entry)),
+            &number,
+            Some(&from),
+            Some(&until),
+        )?);
         let net = credit.minus(&debit);
         // an account whose period runs against its natural side is left out entirely
         if positive(&net) {
@@ -1994,7 +2012,12 @@ fn income_statement_from(
 
     for account in accounts_of_type(chart, "expense") {
         let number = field(account, "account_number").to_string();
-        let (debit, credit) = totals(&movements(all, &number, Some(&from), Some(&until))?);
+        let (debit, credit) = totals(&movements(
+            all.iter().filter(|entry| trading(entry)),
+            &number,
+            Some(&from),
+            Some(&until),
+        )?);
         let net = debit.minus(&credit);
         if positive(&net) {
             total_expense = total_expense.plus(&net);
@@ -3053,6 +3076,31 @@ mod tests {
         assert_eq!(answer["total_debit"], json!("75.000000"));
         assert_eq!(answer["total_credit"], json!("75.000000"));
         assert_eq!(answer["is_balanced"], json!(true));
+    }
+
+    #[test]
+    fn a_window_sent_as_moments_still_holds_its_first_and_last_day() {
+        // the app writes a day as a moment, and an entry made on the phone carries the time it was made
+        let script = || {
+            vec![
+                vec![
+                    json!({"id": "e-1", "entry_date": "2026-03-01", "status": "posted",
+                       "lines": [{"account_number": "4000", "debit": "0", "credit": "30.00"}]}),
+                    json!({"id": "e-2", "entry_date": "2026-03-31T17:20:00.000", "status": "posted",
+                       "lines": [{"account_number": "4000", "debit": "0", "credit": "12.00"}]}),
+                ],
+                vec![account("4000", "revenue", "credit")],
+            ]
+        };
+        let window =
+            json!({"start_date": "2026-03-01T00:00:00.000", "end_date": "2026-03-31T00:00:00.000"});
+        let ledger =
+            general_ledger(&FakeGraph::queue(script()), &scope(), &window).expect("ledger");
+        assert_eq!(ledger["accounts"][0]["start_balance"], json!("0.000000"));
+        assert_eq!(ledger["accounts"][0]["activity"], json!("42.000000"));
+        let statement =
+            income_statement(&FakeGraph::queue(script()), &scope(), &window).expect("statement");
+        assert_eq!(statement["net_income"], json!("42.000000"));
     }
 
     #[test]

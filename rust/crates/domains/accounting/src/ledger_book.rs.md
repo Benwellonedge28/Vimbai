@@ -1,6 +1,6 @@
 # ledger_book.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -10,6 +10,9 @@ The general ledger: accounts, the journal, drafts, and the statements worked out
 | --- | --- |
 | Balances and statements are worked out from every entry of the Book, not only the newest 4,000 | `the_reports_and_the_guard_on_an_account_see_every_entry`, on the store the app uses |
 | An account cannot be deleted while any entry uses it, however old. Before 2026-12-26 only the newest 2,000 entries were looked at | `the_reports_and_the_guard_on_an_account_see_every_entry`, on the store the app uses |
+| A period holds its whole first and last day, sent as days or as moments. Until 2026-12-27 a sale dated `2026-03-01` was left out of a period sent as `2026-03-01T00:00:00.000` | `a_window_sent_as_moments_still_holds_its_first_and_last_day` |
+| The entry that closes a year is not trading, and neither is taking it back. Until 2026-12-27 it took last year's sales off the next year's profit | `closing_a_year_takes_nothing_off_the_next_years_sales` and `taking_back_the_closing_of_a_year_is_not_trading_either` in `year_end_close.rs` |
+| The general ledger says beside each account what the business did there, as `activity` | `closing_a_year_takes_nothing_off_the_next_years_sales` in `year_end_close.rs` |
 
 **Contract:** TRUST6-034 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 

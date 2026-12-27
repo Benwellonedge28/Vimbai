@@ -1,5 +1,14 @@
 # File companion: finance_models.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A total the engine leaves out is unknown, not zero, and the lines without a figure are named | `a missing figure is named, and nothing is called fine` in `test/features/budgeting/budget_comparison_test.dart` |
+| A percentage is an exact figure, and there is none where nothing was budgeted | `more income is green, more cost is red, and no budget says so` in the same file |
+
 **Exact source:** [apps/flutter/lib/features/budgeting/models/finance_models.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/budgeting/models/finance_models.dart)
 
 **Git blob:** `b648f3a2c4aa1f750bbdea30ecb2b67c8835a105` · 17350 bytes · mode `100644`

@@ -1,6 +1,6 @@
 # Business civil date arithmetic
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -10,6 +10,7 @@ New on 2026-12-26: `years_through`, the years from the start of one day to the e
 | --- | --- |
 | Whole years go from birthday to birthday, and a part is counted in the days of its own year | `years_are_counted_from_birthday_to_birthday` |
 | Days are counted the way a calendar counts them | `days_are_counted_the_way_a_calendar_counts_them` |
+| A record is in a period by its day, not by the time that was sent with it | `a_period_holds_its_first_and_its_last_day_however_they_are_written` |
 
 Pinned source: [rust/crates/common/src/dates.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/common/src/dates.rs). Git blob `c6a2e8b74659c24ef1981631cfe21b09d854d615`.
 

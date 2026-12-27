@@ -312,11 +312,11 @@ pub fn list_transactions(
                     .unwrap_or(true)
                 && start
                     .as_deref()
-                    .map(|from| field(row, "date") >= from)
+                    .map(|from| vimbai_common::dates::on_or_after(field(row, "date"), from))
                     .unwrap_or(true)
                 && end
                     .as_deref()
-                    .map(|to| field(row, "date") <= to)
+                    .map(|to| vimbai_common::dates::on_or_before(field(row, "date"), to))
                     .unwrap_or(true)
         })
         .collect();
@@ -501,11 +501,11 @@ pub fn list_vouchers(
                     .unwrap_or(true)
                 && start
                     .as_deref()
-                    .map(|from| field(row, "date") >= from)
+                    .map(|from| vimbai_common::dates::on_or_after(field(row, "date"), from))
                     .unwrap_or(true)
                 && end
                     .as_deref()
-                    .map(|to| field(row, "date") <= to)
+                    .map(|to| vimbai_common::dates::on_or_before(field(row, "date"), to))
                     .unwrap_or(true)
         })
         .collect();
@@ -640,11 +640,11 @@ pub fn fund_report(
         .filter(|row| {
             start
                 .as_deref()
-                .map(|from| field(row, "date") >= from)
+                .map(|from| vimbai_common::dates::on_or_after(field(row, "date"), from))
                 .unwrap_or(true)
                 && end
                     .as_deref()
-                    .map(|to| field(row, "date") <= to)
+                    .map(|to| vimbai_common::dates::on_or_before(field(row, "date"), to))
                     .unwrap_or(true)
         })
         .collect();
@@ -747,12 +747,12 @@ pub fn category_summary(
             continue;
         }
         if let Some(from) = start.as_deref() {
-            if field(&row, "date") < from {
+            if !vimbai_common::dates::on_or_after(field(&row, "date"), from) {
                 continue;
             }
         }
         if let Some(to) = end.as_deref() {
-            if field(&row, "date") > to {
+            if !vimbai_common::dates::on_or_before(field(&row, "date"), to) {
                 continue;
             }
         }

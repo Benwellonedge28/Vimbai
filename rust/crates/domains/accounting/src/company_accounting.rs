@@ -444,11 +444,15 @@ pub fn list_capital_transactions<G: Graph + ?Sized>(
                     .unwrap_or(true)
                 && start
                     .as_deref()
-                    .map(|want| field(row, "transaction_date") >= want)
+                    .map(|want| {
+                        vimbai_common::dates::on_or_after(field(row, "transaction_date"), want)
+                    })
                     .unwrap_or(true)
                 && end
                     .as_deref()
-                    .map(|want| field(row, "transaction_date") <= want)
+                    .map(|want| {
+                        vimbai_common::dates::on_or_before(field(row, "transaction_date"), want)
+                    })
                     .unwrap_or(true)
         })
         .collect();
@@ -762,7 +766,7 @@ pub fn equity_statement<G: Graph + ?Sized>(
     let mut movements = Vec::new();
     for transaction in kept(graph, scope, CAPITAL_TRANSACTION, company_id)? {
         let date = field(&transaction, "transaction_date");
-        if !as_of.is_empty() && date > as_of.as_str() {
+        if !as_of.is_empty() && !vimbai_common::dates::on_or_before(date, &as_of) {
             continue;
         }
         movements.push(json!({

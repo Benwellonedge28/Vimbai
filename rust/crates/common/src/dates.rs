@@ -49,6 +49,25 @@ pub fn day_of(value: &str) -> Option<i64> {
     Some(day_number(year, month, day))
 }
 
+/// The day a date or a moment was written on: `2026-01-31` of `2026-01-31T23:59:00`. Anything shorter is itself.
+pub fn day_part(value: &str) -> &str {
+    let text = value.trim();
+    text.get(..10).unwrap_or(text)
+}
+
+/// Whether a record is dated on the first day of a period or later.
+///
+/// A date is compared with a day, never with a moment. One caller sends `2026-11-01`, another `2026-11-01T00:00:00.000`, and as
+/// plain text the second is later than a sale of the first of November, which was then left out of its own month.
+pub fn on_or_after(date: &str, first: &str) -> bool {
+    day_part(date) >= day_part(first)
+}
+
+/// Whether a record is dated on the last day of a period or earlier, whatever the time of day.
+pub fn on_or_before(date: &str, last: &str) -> bool {
+    day_part(date) <= day_part(last)
+}
+
 /// Days from `earlier` to `later`, both written as dates. Negative when `later` is the first of the two.
 pub fn days_between(later: &str, earlier: &str) -> Option<i64> {
     Some(day_of(later)? - day_of(earlier)?)
@@ -88,6 +107,25 @@ pub fn years_through(first: &str, last: &str) -> Option<Money> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_period_holds_its_first_and_its_last_day_however_they_are_written() {
+        for first in [
+            "2026-11-01",
+            "2026-11-01T00:00:00.000",
+            "2026-11-01T09:30:00Z",
+        ] {
+            assert!(on_or_after("2026-11-01", first), "{first}");
+            assert!(on_or_after("2026-11-01T00:00:00", first), "{first}");
+            assert!(!on_or_after("2026-10-31T23:59:59", first), "{first}");
+        }
+        for last in ["2026-11-30", "2026-11-30T00:00:00.000"] {
+            assert!(on_or_before("2026-11-30T17:45:00", last), "{last}");
+            assert!(on_or_before("2026-11-30", last), "{last}");
+            assert!(!on_or_before("2026-12-01", last), "{last}");
+        }
+        assert_eq!(day_part(" 2026-11 "), "2026-11");
+    }
 
     #[test]
     fn years_are_counted_from_birthday_to_birthday() {

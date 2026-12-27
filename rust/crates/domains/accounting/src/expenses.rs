@@ -360,11 +360,13 @@ pub fn list_expenses(
         .filter(|row| {
             start
                 .as_deref()
-                .map(|want| field(row, "expense_date") >= want)
+                .map(|want| vimbai_common::dates::on_or_after(field(row, "expense_date"), want))
                 .unwrap_or(true)
                 && end
                     .as_deref()
-                    .map(|want| field(row, "expense_date") <= want)
+                    .map(|want| {
+                        vimbai_common::dates::on_or_before(field(row, "expense_date"), want)
+                    })
                     .unwrap_or(true)
                 && account
                     .as_deref()

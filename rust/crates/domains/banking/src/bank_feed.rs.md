@@ -1,6 +1,6 @@
 # bank_feed.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -9,6 +9,7 @@ Transactions from the bank, and the rules that recognise them.
 | Rule | Where it is tested |
 | --- | --- |
 | A rule with an amount that cannot be read, or a transaction with one, matches nothing | `a_rule_whose_band_or_a_transaction_whose_amount_cannot_be_read_matches_nothing` |
+| A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
 
 **Batch 072 implementation handoff reconciliation.** Retain per-connection duplicate behavior and placeholder balance compatibility; quarantine changed native rows in the new typed pilot. See [operation contracts](../../../../../review/BATCH-072-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-072-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 

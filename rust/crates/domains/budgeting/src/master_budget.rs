@@ -235,6 +235,9 @@ pub fn analyze(payload: &Value) -> Result<Value, StoreError> {
 }
 
 /// `POST /variance-analysis`: the two sides of the variance, what fell outside tolerance, and what to do when it went the wrong way.
+///
+/// A line whose actual was not sent is named in `missing_figures`. The comparison is then only a part of the budget, so it has no
+/// totals: spending nobody read is not spending of nothing.
 pub fn detailed_variance(payload: &Value) -> Result<Value, StoreError> {
     let results = payload
         .get("actual_results")
@@ -247,16 +250,25 @@ pub fn detailed_variance(payload: &Value) -> Result<Value, StoreError> {
     let mut favorable = Money::zero();
     let mut unfavorable = Money::zero();
     let mut outside = Vec::new();
+    let mut missing = Vec::new();
     let (mut less_income, mut more_cost) = (false, false);
 
     for item in &results {
         let budget = Money::parse(&decimal(item, "budget", "0"))
             .map_err(|_| refused("budget must be an amount"))?;
-        let actual = Money::parse(&decimal(item, "actual", "0"))
-            .map_err(|_| refused("actual must be an amount"))?;
+        let Some(actual) = if_sent(item, "actual")? else {
+            missing.push(format!("{}: actual", line_name(item)));
+            continue;
+        };
         let variance = actual.minus(&budget);
         let out = out_by(&variance, &budget);
 
+        let income = is_income(item);
+        let worse = if income {
+            variance.negate()
+        } else {
+            variance.clone()
+        };
         if further_than(&tolerance, &variance, out.as_ref()) {
             outside.push(json!({
                 "account_id": item.get("account_id").cloned().unwrap_or(Value::Null),
@@ -265,15 +277,10 @@ pub fn detailed_variance(payload: &Value) -> Result<Value, StoreError> {
                 "actual": rounded(&actual),
                 "variance": rounded(&variance),
                 "variance_pct": text_or_null(out.as_ref(), 2),
+                "favorable": worse.is_negative(),
             }));
         }
 
-        let income = is_income(item);
-        let worse = if income {
-            variance.negate()
-        } else {
-            variance.clone()
-        };
         if worse.is_negative() {
             favorable = favorable.plus(&worse.abs());
         } else {
@@ -285,6 +292,7 @@ pub fn detailed_variance(payload: &Value) -> Result<Value, StoreError> {
 
     // the net is the unfavourable side less the favourable one, so an underspend reads as a negative net
     let net = unfavorable.minus(&favorable);
+    let whole = |total: &Money| text_or_null(missing.is_empty().then_some(total), 2);
     let mut actions = Vec::new();
     if less_income {
         actions.push("Review pricing strategy");
@@ -297,14 +305,21 @@ pub fn detailed_variance(payload: &Value) -> Result<Value, StoreError> {
     Ok(json!({
         "company_id": text(payload, "company_id"),
         "budget_id": text(payload, "budget_id"),
-        "total_variance": rounded(&net),
-        "favorable_variance": rounded(&favorable),
-        "unfavorable_variance": rounded(&unfavorable),
+        "total_variance": whole(&net),
+        "favorable_variance": whole(&favorable),
+        "unfavorable_variance": whole(&unfavorable),
+        "tolerance_percentage": text_or_null(Some(&tolerance), 2),
         "items_outside_tolerance": outside,
         // only a person knows why, so this is what the caller wrote
         "root_causes": payload.get("root_causes").cloned().unwrap_or_else(|| json!({})),
         "corrective_actions": actions,
+        "missing_figures": missing,
     }))
+}
+
+/// What a line is called in a message: its description, or its account when it has none.
+fn line_name(line: &Value) -> String {
+    optional(line, "description").unwrap_or_else(|| text(line, "account_id"))
 }
 
 /// A rate that was sent inside a group of them.
@@ -533,6 +548,47 @@ mod tests {
             analyze(&json!({"items": [{"category": "Revenue", "budget": 10, "actual": 9}]}))
                 .expect("analysed");
         assert_eq!(answer["item_analysis"][0]["favorable"], json!(false));
+    }
+
+    #[test]
+    fn a_line_nobody_read_is_named_and_takes_the_totals_with_it() {
+        let answer = detailed_variance(&json!({"actual_results": [
+            {"account_id": "6100", "description": "Rent", "budget": 40, "actual": "0"},
+            {"account_id": "6200", "description": "Power", "budget": 60, "actual": null}
+        ]}))
+        .expect("analysed");
+        // nothing was spent on rent, and that is a figure; nobody knows about power
+        let outside = answer["items_outside_tolerance"].as_array().unwrap();
+        assert_eq!(outside.len(), 1);
+        assert_eq!(outside[0]["variance"], json!("-40.00"));
+        assert_eq!(outside[0]["favorable"], json!(true));
+        assert_eq!(answer["missing_figures"], json!(["Power: actual"]));
+        for total in [
+            "total_variance",
+            "favorable_variance",
+            "unfavorable_variance",
+        ] {
+            assert_eq!(answer[total], Value::Null, "{total}");
+        }
+        assert_eq!(answer["tolerance_percentage"], json!("5.00"));
+        assert!(
+            detailed_variance(&json!({"actual_results": [{"budget": 1, "actual": "lots"}]}))
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn less_income_than_planned_is_unfavourable_line_by_line() {
+        let answer = detailed_variance(&json!({"actual_results": [
+            {"account_id": "4000", "budget_type": "revenue", "budget": 1000, "actual": 800}
+        ]}))
+        .expect("analysed");
+        assert_eq!(
+            answer["items_outside_tolerance"][0]["favorable"],
+            json!(false)
+        );
+        assert_eq!(answer["unfavorable_variance"], json!("200.00"));
+        assert_eq!(answer["missing_figures"], json!([]));
     }
 
     #[test]

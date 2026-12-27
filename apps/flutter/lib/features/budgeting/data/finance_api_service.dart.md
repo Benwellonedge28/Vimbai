@@ -1,8 +1,12 @@
 # File companion: finance_api_service.dart
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The budget comparison reads the general ledger once, for the budget's own dates. Until 2026-12-27 it compared every line with nothing spent | `a large budget reaches the variance engine and comes back exact` in `test/features/budgeting/create_budget_test.dart` |
 
 What the engine is asked for the financial ratios, and how the answer is read, is in [financial_ratios_exchange.dart](financial_ratios_exchange.dart.md) since 2026-12-26.
 

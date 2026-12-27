@@ -4,6 +4,16 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ## [Unreleased]
 
+### Fixed
+
+- A report left out entries of its first day when the app asked for it, because the app sends a day with a time and the engine compared the two as
+  text. An entry saved with a time on the last day was left out too. Every report and list of a period now compares whole days. This changes the
+  profit statement, the balance sheet, the general ledger, the cash books, the tax reports, expenses, petty cash and bank matching.
+- The profit statement of a new year took last year's sales and costs off this year's, because the entry that closes a year is dated the first of
+  January. That entry, and one that takes it back, no longer counts as trading. The balance sheet and the ledger still show it.
+- The budget comparison in the app compared every line with nothing spent. It now reads the general ledger. A line the ledger has no figure for is
+  named, and the page then gives no totals and does not say that everything is fine. More income than planned is shown as good.
+
 ### Added
 
 - `docs/ROADMAP.md` now plans the work from today to the complete design, in phases P15 to P33, with the steps for every part, the proof that ends

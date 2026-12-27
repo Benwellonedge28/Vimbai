@@ -60,7 +60,7 @@ pub fn exchange_differences<G: Graph + ?Sized>(
             "Say the period to report on: from and to, as dates like 2026-10-01 and 2026-10-31.",
         ));
     }
-    if from > until {
+    if !vimbai_common::dates::on_or_before(&from, &until) {
         return Err(refused(&format!(
             "The period runs backwards: from {from} is after to {until}."
         )));
@@ -91,7 +91,9 @@ pub fn exchange_differences<G: Graph + ?Sized>(
             continue;
         }
         let date = field(&entry, "entry_date").to_string();
-        if date.as_str() < from.as_str() || date.as_str() > until.as_str() {
+        if !vimbai_common::dates::on_or_after(&date, &from)
+            || !vimbai_common::dates::on_or_before(&date, &until)
+        {
             continue;
         }
         let money_in_hand = realised(&entry);

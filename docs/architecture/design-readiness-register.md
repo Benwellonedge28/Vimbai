@@ -301,6 +301,12 @@ Settled from the designs' own text:
 - **Fixed:** a short amount such as `1e-8000000` was accepted, and adding one to it kept the engine busy for seconds; a larger exponent could stop
   it. An exponent may now add at most 100,000 zeros. Digits written out in full are not limited. Corrected on 2026-12-26 in
   `rust/crates/common/src/money.rs`, with tests.
+- **Fixed:** dates were compared as text, so a period sent as `2026-11-01T00:00:00.000` left out the entries of the first of November, and an entry
+  with a time on the last day was left out as well. `on_or_after` and `on_or_before` in `rust/crates/common/src/dates.rs` compare whole days, and the
+  filters of accounting, banking, treasury, non-profits and documents use them. Corrected on 2026-12-27, with tests.
+- **Fixed:** the entry that closes a year is dated in the next year, and that year's profit statement counted it as trading. Corrected on 2026-12-27,
+  with tests. The closing taken back before that date was saved as a manual entry and still counts.
+- **Fixed:** the app's budget comparison sent nothing spent for every line. Corrected on 2026-12-27, with tests.
 - **Open:** a sign-in code for a method other than the app is never sent, and setting one up writes the code into the audit record.
 
 ## The two halves of a design
