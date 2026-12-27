@@ -23,6 +23,8 @@
 //! Vimbai does not move money: depreciation is the one journal where there is no money to move.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::{kept, money_of, turned, RECORDED_IN};
+use vimbai_books::configuration::revisions::CurrencyHistory;
 use vimbai_common::Money;
 use vimbai_store::amounts::WIRE_AMOUNT_SCALE;
 use vimbai_store::read::{field, journal_amount, money, refused, text};
@@ -249,7 +251,9 @@ fn post_row<G: Graph + ?Sized>(
     }
     let reference = format!("DEP-{asset_id}-{period}");
     let entry = post_payload(
-        &json!({"entry_date": entry_date, "created_at": created_at}),
+        // a month worked out before the Book changed its money is posted in the money it was worked out in
+        &json!({"entry_date": entry_date, "created_at": created_at,
+                RECORDED_IN: money_of(&CurrencyHistory::read(graph, scope)?, row)}),
         format!("Depreciation for {period}"),
         &reference,
         "Depreciation",
@@ -346,6 +350,7 @@ pub fn post_month<G: Graph + ?Sized>(
     let mut posted = Vec::new();
     let mut already = Vec::new();
     let mut total = Money::zero();
+    let history = CurrencyHistory::read(graph, scope)?;
     for row in &rows {
         // an asset worth its salvage value from the start, such as land, wears by nothing and must not stop the others
         if field(row, "journal_entry_id").is_empty()
@@ -380,10 +385,12 @@ pub fn post_month<G: Graph + ?Sized>(
         })();
         match outcome {
             Ok(PostingOutcome::Committed(stamped)) => {
-                total = total.plus(&journal_amount(&stamped, "depreciation_amount")?);
+                let stamped = turned(&history, DEPRECIATION_ENTRY, stamped)?;
+                total = total.plus(&money(&stamped, "depreciation_amount")?);
                 posted.push(with_asset_name(stamped, &names));
             }
             Ok(PostingOutcome::AlreadyPosted(current)) => {
+                let current = turned(&history, DEPRECIATION_ENTRY, current)?;
                 already.push(with_asset_name(current, &names));
             }
             Err(source) => {
@@ -489,7 +496,7 @@ pub fn list_posted<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let asset = text(query, "asset_id");
     let period = text(query, "period");
-    let mut rows: Vec<Value> = Records::new(graph, DEPRECIATION_ENTRY)
+    let mut rows: Vec<Value> = kept(graph, DEPRECIATION_ENTRY)
         .list(scope, 5000)?
         .into_iter()
         .filter(|row| !field(row, "journal_entry_id").trim().is_empty())
@@ -514,7 +521,7 @@ pub fn list_posted<G: Graph + ?Sized>(
 /// A Book whose register has run ahead of its ledger is not wrong, it is late, and this says by how much rather than
 /// leaving somebody to compare two lists by eye.
 pub fn unposted<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, DEPRECIATION_ENTRY).every_newest_first(scope)?;
+    let rows = kept(graph, DEPRECIATION_ENTRY).every_newest_first(scope)?;
     let mut waiting: Vec<Value> = rows
         .into_iter()
         .filter(|row| field(row, "journal_entry_id").trim().is_empty())

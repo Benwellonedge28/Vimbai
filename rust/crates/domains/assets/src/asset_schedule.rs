@@ -23,13 +23,14 @@
 use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
 
 use vimbai_store::amounts::stored_amount;
 
 use crate::fixed_assets_register::schedule_view;
 use vimbai_store::read::present;
-use vimbai_store::{BookScope, Graph, Records, StoreError, ASSET_SCHEDULE, FIXED_ASSET};
+use vimbai_store::{BookScope, Graph, StoreError, ASSET_SCHEDULE, FIXED_ASSET};
 
 /// A field under either of the two spellings the two services used.
 fn alias<'a>(record: &'a Value, names: &[&str]) -> Option<&'a Value> {
@@ -61,7 +62,7 @@ pub fn list_with_count<G: Graph + ?Sized>(
     category: Option<&str>,
     status: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, FIXED_ASSET).list(scope, 1000)?;
+    let rows = kept(graph, FIXED_ASSET).list(scope, 1000)?;
     let filtered: Vec<Value> = rows
         .into_iter()
         .map(|row| schedule_view(&row))
@@ -104,7 +105,7 @@ pub fn update_asset<G: Graph + ?Sized>(
     }
     // a charge being worked out from the old figures has to notice that they changed
     patch["revision"] = json!(vimbai_common::ids::service_id());
-    let updated = Records::new(graph, FIXED_ASSET).update(scope, asset_id, &patch)?;
+    let updated = kept(graph, FIXED_ASSET).update(scope, asset_id, &patch)?;
     Ok(schedule_view(&updated))
 }
 
@@ -147,7 +148,7 @@ pub fn generate_schedule<G: Graph + ?Sized>(
     if as_of_date.trim().is_empty() {
         return Err(StoreError::Invalid("as_of_date is required".to_string()));
     }
-    let rows = Records::new(graph, FIXED_ASSET).every_newest_first(scope)?;
+    let rows = kept(graph, FIXED_ASSET).every_newest_first(scope)?;
 
     let mut total_cost = Money::zero();
     let mut total_accumulated = Money::zero();
@@ -160,7 +161,7 @@ pub fn generate_schedule<G: Graph + ?Sized>(
     }
     let category_summary = summarise(&rows)?;
 
-    let stored = Records::new(graph, ASSET_SCHEDULE).create(
+    let stored = kept(graph, ASSET_SCHEDULE).create(
         scope,
         &json!({
             "as_of_date": as_of_date,
@@ -185,7 +186,7 @@ pub fn generate_schedule<G: Graph + ?Sized>(
 
 /// `/summary`: the schedule service's total shape, over the same register.
 pub fn summary<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, FIXED_ASSET).every_newest_first(scope)?;
+    let rows = kept(graph, FIXED_ASSET).every_newest_first(scope)?;
     let mut total_cost = Money::zero();
     let mut total_accumulated = Money::zero();
     let mut total_nbv = Money::zero();

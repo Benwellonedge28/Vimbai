@@ -1,6 +1,6 @@
 # activity_based_budget.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -10,6 +10,7 @@ A budget built from activities.
 | --- | --- |
 | Every activity is found | Not tested in this file; the reading itself is tested in the database part |
 | A rate that cannot be read is an error | Not tested in this file; `amount_on` itself is tested in the database part |
+| Amounts are read and changed in the money the Book keeps now | No test of its own yet; tested in `rust/crates/platform/books/src/configuration/figures.rs` |
 
 **Contract:** TRUST8-051 · **Owner lane:** Budgeting · **Status:** Proposed · **Acceptance:** NotRun
 

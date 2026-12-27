@@ -7,13 +7,20 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 ### Added
 
 - A Book can change the money it keeps at any time, in the app and at `/accounting/book-currency`. What is recorded stays exactly as it was written; reports
-  show it in the new money at the rate given. A Book with a protected journal cannot do this yet, and assets, stock, budgets and payroll are not turned.
+  show it in the new money at the rate given. Assets, stock adjustments, budgets, petty cash and payroll
+  follow it, and what was begun in the old money, such as a pay run or prepaid insurance, is finished in it. A Book with a protected journal cannot do this
+  yet, and shares, costing, treasury and some other registers are not turned.
 - A Book can be opened in the money it keeps. The app asks for it; until now the choice was ignored and every Book kept US dollars.
 - A register of currencies with their decimal places, the day each began or ended, and what replaced it. It has the Caribbean guilder and Zimbabwe Gold,
   and says that the Bulgarian lev and the Antillean guilder have ended.
 
 ### Fixed
 
+- A petty cash fund could not be changed; every attempt was refused.
+- Spending more than was committed from an appropriation did not lower what was left. It does now, and **releasing more than is committed or returning more
+  than was spent is refused**.
+- A budget sent without a currency was labelled as dollars. It is now in the Book's own money, and **a budget in a money the Book never kept is no longer
+  compared one for one**; it is refused by name.
 - Changing the reporting currency in a Book's settings made every old figure be read as the new money. **It now needs `exchange_rate`** or
   `old_units_for_one` once the Book holds figures.
 - Invoices, foreign documents and journals are rounded to the places their currency has: none for yen, three for Kuwaiti dinars. It was always two.

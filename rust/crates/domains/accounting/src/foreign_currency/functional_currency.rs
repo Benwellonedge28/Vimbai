@@ -7,15 +7,16 @@
 use std::collections::{HashMap, HashSet};
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::{self, RECORDED_IN};
 use vimbai_books::configuration::revisions::CurrencyHistory;
 use vimbai_books::configuration::settings::{book_currency, places};
 use vimbai_common::Money;
 use vimbai_currency::registry::bundled;
-use vimbai_store::amounts::{amount, wire, WIRE_AMOUNT_SCALE};
-use vimbai_store::read::{field, money_or_nothing, text};
+use vimbai_store::amounts::{amount, wire};
+use vimbai_store::read::{field, text};
 use vimbai_store::{
-    BookScope, Graph, Records, StoreError, BOOK_CURRENCY_CHANGE, CASH_BANK_ACCOUNT, CASH_ENTRY,
-    INVOICE, JOURNAL_ENTRY, JOURNAL_LINE, STANDARDS_CONFIG,
+    BookScope, Graph, Records, StoreError, BOOK_BUDGET, BOOK_CURRENCY_CHANGE, CASH_BANK_ACCOUNT,
+    CASH_ENTRY, INVOICE, JOURNAL_ENTRY, JOURNAL_LINE, PAY_RUN, STANDARDS_CONFIG,
 };
 
 /// The journal entries as reports read them: every amount in the Book's present money, and `recorded_in` where that is not the money
@@ -43,7 +44,7 @@ pub(crate) fn in_present_money(
         {
             turn(line, &["debit", "credit"], &rate)?;
         }
-        entry["recorded_in"] = json!(code);
+        entry[RECORDED_IN] = json!(code);
     }
     Ok(entries)
 }
@@ -117,25 +118,59 @@ fn turn(row: &mut Value, columns: &[&str], rate: &Money) -> Result<(), StoreErro
     if *rate == Money::from_i64(1) {
         return Ok(());
     }
-    for column in columns {
-        if row.get(*column).is_some_and(|held| !held.is_null()) {
-            // every digit is kept, so that adding the lines gives what adding the originals gave, times the rate
-            let turned = money_or_nothing(row, column)?.times(rate);
-            row[*column] = if turned.round(WIRE_AMOUNT_SCALE) == turned {
-                wire(&turned)
-            } else {
-                json!(turned.to_every_place())
-            };
-        }
+    columns
+        .iter()
+        .try_for_each(|column| figures::turn(row, column, rate))
+}
+
+/// The money an entry is in when that is one the Book used to keep, or `None` for the present one.
+///
+/// Something begun before a change is finished in the money it was begun in: a month of insurance paid in dollars is used up in
+/// dollars, and the asset account comes to nothing.
+pub(crate) fn former_money(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    code: &str,
+) -> Result<Option<String>, StoreError> {
+    if code.is_empty() {
+        return Ok(None);
     }
-    Ok(())
+    let history = CurrencyHistory::read(graph, scope)?;
+    if history.present().is_none_or(|present| present == code) {
+        return Ok(None);
+    }
+    history.rate_to_present(code)?;
+    Ok(Some(code.to_owned()))
+}
+
+/// The money one journal entry was recorded in, when that is one the Book used to keep.
+pub(crate) fn former_money_of_entry(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    entry_id: &str,
+) -> Result<Option<String>, StoreError> {
+    let history = CurrencyHistory::read(graph, scope)?;
+    let Some(present) = history.present() else {
+        return Ok(None);
+    };
+    let entries = Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)?;
+    let kept_in = money_of_entries(&history, &entries);
+    let code = entries
+        .iter()
+        .zip(kept_in)
+        .find(|(entry, _)| field(entry, "id") == entry_id)
+        .map_or_else(
+            || history.first().unwrap_or_default().to_owned(),
+            |(_, code)| code,
+        );
+    Ok((code != present).then_some(code))
 }
 
 /// The money each entry was recorded in, in the order given.
 ///
 /// A change remembers the last stamps of the journal. An entry they lead back to was there before the change. An entry without a
 /// stamp is older than stamps are. An entry that takes another back is in the money of the one it takes back, whenever it was made,
-/// so the two always come to nothing.
+/// so the two always come to nothing. An entry that finishes something begun before the change says so itself.
 fn money_of_entries(history: &CurrencyHistory, entries: &[Value]) -> Vec<String> {
     let before: HashMap<&str, &str> = entries
         .iter()
@@ -173,6 +208,10 @@ fn money_of_entries(history: &CurrencyHistory, entries: &[Value]) -> Vec<String>
                     break;
                 }
                 origin = taken_back;
+            }
+            let said = field(origin, RECORDED_IN);
+            if !said.is_empty() {
+                return said.to_owned();
             }
             let stamp = field(origin, "entry_hash");
             let change = history
@@ -293,12 +332,12 @@ fn holds_other_figures(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<bool, StoreError> {
-    for kind in [CASH_BANK_ACCOUNT, CASH_ENTRY, INVOICE] {
+    for kind in [CASH_BANK_ACCOUNT, CASH_ENTRY, INVOICE, PAY_RUN, BOOK_BUDGET] {
         if !Records::new(graph, kind).list(scope, 1)?.is_empty() {
             return Ok(true);
         }
     }
-    Ok(false)
+    figures::any_held(graph, scope)
 }
 
 fn rate_of(from: &str, to: &str, payload: &Value) -> Result<Money, StoreError> {

@@ -1,5 +1,16 @@
 # stock_adjustments.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What a stock count found, written into the books.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every adjustment is posted with a journal entry, once for an item and a day | The tests in the file |
+| The list is in the money the Book keeps now | `what_was_begun_before_a_change_is_posted_in_the_money_it_was_begun_in` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+
 **Batch 064 implementation handoff reconciliation.** Preserve existing stock count adjustment behavior; cost-only corrections must not dispatch a stock count adjustment or change quantity. See [operation contracts](../../../../../review/BATCH-064-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-064-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST7-053 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun

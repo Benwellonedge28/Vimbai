@@ -20,15 +20,15 @@
 
 use serde_json::{json, Value};
 
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
 use vimbai_store::query::query_page;
 use vimbai_store::read::{
     field, money, money_or_nothing, optional, or_default, refused, text, whole,
 };
-use vimbai_store::write::remember;
 use vimbai_store::{
-    BookScope, Graph, Records, StoreError, PETTY_CASH_FUND, PETTY_CASH_REPLENISHMENT,
+    BookScope, Graph, StoreError, PETTY_CASH_FUND, PETTY_CASH_REPLENISHMENT,
     PETTY_CASH_TRANSACTION, PETTY_CASH_VOUCHER,
 };
 
@@ -84,7 +84,7 @@ fn fund_of(
     scope: &BookScope,
     fund_id: &str,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, PETTY_CASH_FUND)
+    kept(graph, PETTY_CASH_FUND)
         .list(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == fund_id)
@@ -108,10 +108,8 @@ pub fn create_fund(
         return Err(refused("minimum_balance cannot be above maximum_balance"));
     }
 
-    remember(
-        graph,
+    kept(graph, PETTY_CASH_FUND).remember(
         scope,
-        PETTY_CASH_FUND,
         json!({
             "fund_code": text(payload, "fund_code"),
             "fund_name": text(payload, "fund_name"),
@@ -137,7 +135,7 @@ pub fn list_funds(
 ) -> Result<Value, StoreError> {
     let status = optional(query, "status");
     let custodian = optional(query, "custodian_id");
-    let mut funds: Vec<Value> = Records::new(graph, PETTY_CASH_FUND)
+    let mut funds: Vec<Value> = kept(graph, PETTY_CASH_FUND)
         .list(scope, 2000)?
         .into_iter()
         .filter(|row| {
@@ -171,8 +169,8 @@ pub fn update_fund(
     fund_id: &str,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let existing = fund_of(graph, scope, fund_id)?;
-    let mut next = existing.clone();
+    fund_of(graph, scope, fund_id)?;
+    let mut next = json!({});
     for key in [
         "fund_code",
         "fund_name",
@@ -198,7 +196,7 @@ pub fn update_fund(
     if let Some(status) = optional(payload, "status") {
         next["status"] = json!(checked(&status, FUND_STATUS, "status")?);
     }
-    Records::new(graph, PETTY_CASH_FUND).update(scope, fund_id, &next)
+    kept(graph, PETTY_CASH_FUND).update(scope, fund_id, &next)
 }
 
 /// `POST /funds/{fund_id}/close`: closed by status, so the history stays readable.
@@ -209,7 +207,7 @@ pub fn close_fund(
     payload: &Value,
 ) -> Result<Value, StoreError> {
     fund_of(graph, scope, fund_id)?;
-    Records::new(graph, PETTY_CASH_FUND).update(scope, fund_id, &json!({"status": "closed"}))?;
+    kept(graph, PETTY_CASH_FUND).update(scope, fund_id, &json!({"status": "closed"}))?;
     Ok(json!({
         "status": "closed",
         "fund_id": fund_id,
@@ -243,10 +241,8 @@ pub fn create_transaction(
         }
     }
 
-    remember(
-        graph,
+    kept(graph, PETTY_CASH_TRANSACTION).remember(
         scope,
-        PETTY_CASH_TRANSACTION,
         json!({
             "fund_id": fund_id,
             "transaction_type": transaction_type,
@@ -273,7 +269,7 @@ fn transactions_of(
     scope: &BookScope,
     fund_id: Option<&str>,
 ) -> Result<Vec<Value>, StoreError> {
-    let mut rows: Vec<Value> = Records::new(graph, PETTY_CASH_TRANSACTION)
+    let mut rows: Vec<Value> = kept(graph, PETTY_CASH_TRANSACTION)
         .every_newest_first(scope)?
         .into_iter()
         .filter(|row| {
@@ -330,7 +326,7 @@ pub fn get_transaction(
     scope: &BookScope,
     transaction_id: &str,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, PETTY_CASH_TRANSACTION)
+    kept(graph, PETTY_CASH_TRANSACTION)
         .list(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == transaction_id)
@@ -391,7 +387,7 @@ pub fn fund_summary(
 
     // the originals counted transactions whose status was "pending"; a transaction has no status, so that
     // count was always zero. What is actually outstanding is a voucher still waiting, so that is counted.
-    let outstanding = Records::new(graph, PETTY_CASH_VOUCHER)
+    let outstanding = kept(graph, PETTY_CASH_VOUCHER)
         .every(scope)?
         .into_iter()
         .filter(|row| field(row, "fund_id") == fund_id && field(row, "status") == "pending")
@@ -433,10 +429,8 @@ pub fn create_voucher(
     let voucher_number = text(payload, "voucher_number");
     let date = text(payload, "date");
 
-    let voucher = remember(
-        graph,
+    let voucher = kept(graph, PETTY_CASH_VOUCHER).remember(
         scope,
-        PETTY_CASH_VOUCHER,
         json!({
             "fund_id": fund_id,
             "voucher_number": voucher_number,
@@ -453,10 +447,8 @@ pub fn create_voucher(
         }),
     )?;
 
-    remember(
-        graph,
+    kept(graph, PETTY_CASH_TRANSACTION).remember(
         scope,
-        PETTY_CASH_TRANSACTION,
         json!({
             "fund_id": text(&voucher, "fund_id"),
             "transaction_type": "payment",
@@ -487,7 +479,7 @@ pub fn list_vouchers(
     let end = optional(query, "end_date");
     let limit = query_page(query, 100, 2000);
 
-    let mut rows: Vec<Value> = Records::new(graph, PETTY_CASH_VOUCHER)
+    let mut rows: Vec<Value> = kept(graph, PETTY_CASH_VOUCHER)
         .list(scope, 2000)?
         .into_iter()
         .filter(|row| {
@@ -521,7 +513,7 @@ pub fn approve_voucher(
     voucher_id: &str,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let vouchers = Records::new(graph, PETTY_CASH_VOUCHER);
+    let vouchers = kept(graph, PETTY_CASH_VOUCHER);
     let voucher = vouchers
         .list(scope, 2000)?
         .into_iter()
@@ -552,10 +544,8 @@ pub fn create_replenishment(
         "status",
     )?;
 
-    remember(
-        graph,
+    kept(graph, PETTY_CASH_REPLENISHMENT).remember(
         scope,
-        PETTY_CASH_REPLENISHMENT,
         json!({
             "fund_id": fund_id,
             "amount": wire(&money(payload, "amount")?),
@@ -582,7 +572,7 @@ pub fn list_replenishments(
 ) -> Result<Value, StoreError> {
     let fund_id = optional(query, "fund_id");
     let status = optional(query, "status");
-    let mut rows: Vec<Value> = Records::new(graph, PETTY_CASH_REPLENISHMENT)
+    let mut rows: Vec<Value> = kept(graph, PETTY_CASH_REPLENISHMENT)
         .list(scope, 2000)?
         .into_iter()
         .filter(|row| {
@@ -607,7 +597,7 @@ pub fn approve_replenishment(
     replenishment_id: &str,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let replenishments = Records::new(graph, PETTY_CASH_REPLENISHMENT);
+    let replenishments = kept(graph, PETTY_CASH_REPLENISHMENT);
     let found = replenishments
         .list(scope, 2000)?
         .into_iter()
@@ -696,7 +686,7 @@ pub fn cash_position(
     let mut funds = Vec::new();
     let mut total = Money::zero();
 
-    for fund in Records::new(graph, PETTY_CASH_FUND).every_newest_first(scope)? {
+    for fund in kept(graph, PETTY_CASH_FUND).every_newest_first(scope)? {
         let fund_id = text(&fund, "id");
         let balance = balance_of(graph, scope, &fund_id)?;
         let maximum = money_or_nothing(&fund, "maximum_balance")?;

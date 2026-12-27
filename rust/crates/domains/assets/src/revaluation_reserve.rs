@@ -26,13 +26,14 @@
 //!   reserve therefore only falls by utilizations in the summary, which computes its own total.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
 
 use vimbai_store::amounts::{amount, amount_or_zero, stored_amount, wire};
 use vimbai_store::read::required_text;
 use vimbai_store::read::text;
 use vimbai_store::{
-    BookScope, Graph, Records, StoreError, CUMULATIVE_REVALUATION, REVALUATION_ENTRY,
+    BookScope, Graph, StoreError, CUMULATIVE_REVALUATION, REVALUATION_ENTRY,
     REVALUATION_UTILIZATION,
 };
 
@@ -114,7 +115,7 @@ pub fn record_revaluation<G: Graph + ?Sized>(
             "net_effect": wire(&net_effect),
             "status": "completed",
     });
-    let stored_entry = Records::new(graph, REVALUATION_ENTRY).create(scope, &entry_fields)?;
+    let stored_entry = kept(graph, REVALUATION_ENTRY).create(scope, &entry_fields)?;
     let entry = {
         let mut answer = entry_fields.clone();
         answer["id"] = stored_entry.get("id").cloned().unwrap_or(Value::Null);
@@ -147,7 +148,7 @@ pub fn record_revaluation<G: Graph + ?Sized>(
     let saved = match &cumulative {
         Some(record) => {
             let id = record.get("id").and_then(Value::as_str).unwrap_or_default();
-            Records::new(graph, CUMULATIVE_REVALUATION).update(
+            kept(graph, CUMULATIVE_REVALUATION).update(
                 scope,
                 id,
                 &json!({
@@ -159,7 +160,7 @@ pub fn record_revaluation<G: Graph + ?Sized>(
                 }),
             )
         }
-        None => Records::new(graph, CUMULATIVE_REVALUATION).create(scope, &cumulative_fields),
+        None => kept(graph, CUMULATIVE_REVALUATION).create(scope, &cumulative_fields),
     }?;
 
     // answer with the figures this call computed, not with the store's echo of the node
@@ -242,7 +243,7 @@ pub fn record_utilization<G: Graph + ?Sized>(
         fields["related_asset_id"] = json!(related);
     }
 
-    let saved = Records::new(graph, REVALUATION_UTILIZATION).create(scope, &fields)?;
+    let saved = kept(graph, REVALUATION_UTILIZATION).create(scope, &fields)?;
     let reference = format!(
         "REV-UTIL-{}",
         saved
@@ -276,7 +277,7 @@ fn cumulative_for<G: Graph + ?Sized>(
     scope: &BookScope,
     asset_id: &str,
 ) -> Result<Option<Value>, StoreError> {
-    let rows = Records::new(graph, CUMULATIVE_REVALUATION).list(scope, 1000)?;
+    let rows = kept(graph, CUMULATIVE_REVALUATION).list(scope, 1000)?;
     Ok(rows
         .into_iter()
         .find(|row| row.get("asset_id").and_then(Value::as_str) == Some(asset_id)))
@@ -289,7 +290,7 @@ pub fn list_revaluations<G: Graph + ?Sized>(
     company_id: Option<&str>,
     asset_id: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, REVALUATION_ENTRY).list(scope, 1000)?;
+    let rows = kept(graph, REVALUATION_ENTRY).list(scope, 1000)?;
     let keep = |row: &Value, key: &str, wanted: Option<&str>| match wanted {
         None => true,
         Some(value) => row.get(key).and_then(Value::as_str) == Some(value),
@@ -320,7 +321,7 @@ pub fn summary<G: Graph + ?Sized>(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let entries = Records::new(graph, REVALUATION_ENTRY).every_newest_first(scope)?;
+    let entries = kept(graph, REVALUATION_ENTRY).every_newest_first(scope)?;
     let mut gains = Money::zero();
     let mut losses = Money::zero();
     let mut assets: Vec<String> = Vec::new();
@@ -337,7 +338,7 @@ pub fn summary<G: Graph + ?Sized>(
         }
     }
 
-    let utilizations = Records::new(graph, REVALUATION_UTILIZATION).every_newest_first(scope)?;
+    let utilizations = kept(graph, REVALUATION_UTILIZATION).every_newest_first(scope)?;
     let mut utilized = Money::zero();
     for row in utilizations
         .iter()

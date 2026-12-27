@@ -1,6 +1,6 @@
 # zero_based_budget.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -10,6 +10,7 @@ A budget built from nothing each time.
 | --- | --- |
 | The summary adds up every package | Not tested in this file; the reading itself is tested in the database part |
 | An item whose amount cannot be read is an error | `an_item_whose_amount_cannot_be_read_is_an_error` |
+| Amounts are read and changed in the money the Book keeps now | No test of its own yet; tested in `rust/crates/platform/books/src/configuration/figures.rs` |
 
 **Contract:** TRUST8-057 · **Owner lane:** Budgeting · **Status:** Proposed · **Acceptance:** NotRun
 

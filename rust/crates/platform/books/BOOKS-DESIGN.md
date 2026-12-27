@@ -573,6 +573,7 @@ src/configuration/
 ├── defaults.rs
 ├── inheritance.rs
 ├── overrides.rs
+├── figures.rs
 ├── revisions.rs
 ├── validation.rs
 ├── compatibility.rs

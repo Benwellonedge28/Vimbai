@@ -1,5 +1,18 @@
 # budget_register.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A spending plan, kept by the engine for everybody who shares the Book.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A plan that names no currency is in the Book's own | `a_plan_is_compared_in_the_money_the_book_keeps_now` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+| Plan and spending are compared in the money the Book keeps now; the answer names both (`currency`, `planned_in`) | `a_plan_is_compared_in_the_money_the_book_keeps_now` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+| A plan in a money the Book never kept is refused by name, and not compared one for one | `a_plan_is_compared_in_the_money_the_book_keeps_now` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+| Until 2026-12-27 a plan sent without a currency was written down as dollars. In a Book that never kept dollars it is read as the Book's first money | No test yet |
+
 **Contract:** TRUST7-064 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/budgeting/src/budget_register.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

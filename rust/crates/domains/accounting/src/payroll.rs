@@ -30,6 +30,7 @@
 //! two liabilities this posts. They are not this journal's business, and doing them here would be Vimbai paying people.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::RECORDED_IN;
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
 use vimbai_store::read::{field, journal_amount, money, money_or_nothing, refused, text};
@@ -316,7 +317,8 @@ pub fn post_run(
         format!("Payroll for {period}: {what}")
     };
     // dated in the month whose profit it changes, not on the day somebody pressed the button
-    let dated = json!({"entry_date": entry_date, "created_at": text(payload, "created_at")});
+    let dated = json!({"entry_date": entry_date, "created_at": text(payload, "created_at"),
+                       RECORDED_IN: text(payload, RECORDED_IN)});
     let entry_id = match interrupted(graph, scope, reference.trim(), &entry_date, &lines)? {
         Some(entry_id) => entry_id,
         None => post_lines(
@@ -414,12 +416,38 @@ fn interrupted(
     Ok(Some(field(&entry, "id").to_string()))
 }
 
-/// `GET /payroll`: the runs this Book has posted, newest month first, for one month when asked.
+/// `GET /payroll`: the runs this Book has posted, in the Book's present money.
 pub fn list_runs<G: Graph + ?Sized>(
     graph: &G,
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
+    crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        recorded_runs(graph, scope, query)?,
+        &[
+            "gross_wages",
+            "paye",
+            "nassa",
+            "pension",
+            "medical_aid",
+            "other_deductions",
+            "withheld",
+            "employer_contributions",
+            "net_pay",
+            "total_cost",
+        ],
+    )
+    .map(Value::Array)
+}
+
+/// The same runs as they were recorded, newest month first, for one month when asked.
+pub fn recorded_runs<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    query: &Value,
+) -> Result<Vec<Value>, StoreError> {
     let period = text(query, "period");
     let mut rows: Vec<Value> = Records::new(graph, PAYROLL_RUN)
         .list(scope, 5000)?
@@ -431,7 +459,7 @@ pub fn list_runs<G: Graph + ?Sized>(
             .cmp(field(a, "period"))
             .then_with(|| field(a, "reference_number").cmp(field(b, "reference_number")))
     });
-    Ok(Value::Array(rows))
+    Ok(rows)
 }
 
 #[cfg(test)]

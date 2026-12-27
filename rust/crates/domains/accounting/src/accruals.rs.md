@@ -4,6 +4,10 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
+| Rule | Where it is tested |
+| --- | --- |
+| A prepaid month is used up in the money that was paid, so the prepaid account comes to nothing. Lists are in the present money | `a_prepaid_month_is_used_up_in_the_money_that_was_paid` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+
 The cash side of an accrual is in the currency of the document, or else of the Book. Until 2026-12-27 a repeated request without a document was taken to be in dollars. This change has no test of its own; the tests in this file cover the rest.
 
 **Batch 074 implementation handoff reconciliation.** Preserve the existing accrual administration while qualifying exact prior interest basis separately from lease installment scheduling. See [operation contracts](../../../../../review/BATCH-074-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-074-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.

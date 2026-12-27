@@ -17,12 +17,13 @@
 //! * Only an `active` intangible can be amortised.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
 
 use vimbai_store::amounts::{amount, stored_amount, wire};
 use vimbai_store::read::required_text;
 use vimbai_store::read::{text, whole_signed};
-use vimbai_store::{BookScope, Graph, Records, StoreError, AMORTIZATION_ENTRY, INTANGIBLE_ASSET};
+use vimbai_store::{BookScope, Graph, StoreError, AMORTIZATION_ENTRY, INTANGIBLE_ASSET};
 
 /// The six types the service accepted.
 pub const TYPES: [&str; 6] = [
@@ -60,7 +61,7 @@ pub fn create_asset<G: Graph + ?Sized>(
         }
     };
 
-    Records::new(graph, INTANGIBLE_ASSET).create(
+    kept(graph, INTANGIBLE_ASSET).create(
         scope,
         &json!({
             "name": required_text(payload, "name")?,
@@ -84,7 +85,7 @@ pub fn list_assets<G: Graph + ?Sized>(
     asset_type: Option<&str>,
     status: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, INTANGIBLE_ASSET).list(scope, 1000)?;
+    let rows = kept(graph, INTANGIBLE_ASSET).list(scope, 1000)?;
     let keep = |row: &Value, key: &str, wanted: Option<&str>| match wanted {
         None => true,
         Some(value) => row.get(key).and_then(Value::as_str) == Some(value),
@@ -102,7 +103,7 @@ pub fn get_asset<G: Graph + ?Sized>(
     scope: &BookScope,
     asset_id: &str,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, INTANGIBLE_ASSET).get(scope, asset_id)
+    kept(graph, INTANGIBLE_ASSET).get(scope, asset_id)
 }
 
 /// The monthly amortisation for one intangible.
@@ -154,7 +155,7 @@ pub fn amortize<G: Graph + ?Sized>(
     if period.trim().is_empty() {
         return Err(StoreError::Invalid("period is required".to_string()));
     }
-    let assets = Records::new(graph, INTANGIBLE_ASSET);
+    let assets = kept(graph, INTANGIBLE_ASSET);
     let asset = assets.get(scope, asset_id)?;
 
     let status = asset
@@ -189,7 +190,7 @@ pub fn amortize<G: Graph + ?Sized>(
         }),
     )?;
 
-    Records::new(graph, AMORTIZATION_ENTRY).create(
+    kept(graph, AMORTIZATION_ENTRY).create(
         scope,
         &json!({
             "asset_id": asset_id,
@@ -207,7 +208,7 @@ pub fn list_entries<G: Graph + ?Sized>(
     scope: &BookScope,
     asset_id: &str,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, AMORTIZATION_ENTRY).list(scope, 1000)?;
+    let rows = kept(graph, AMORTIZATION_ENTRY).list(scope, 1000)?;
     Ok(Value::Array(
         rows.into_iter()
             .filter(|row| row.get("asset_id").and_then(Value::as_str) == Some(asset_id))

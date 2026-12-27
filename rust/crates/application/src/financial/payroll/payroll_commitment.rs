@@ -64,6 +64,8 @@ fn posting(run: &Value, payload: &Value) -> Value {
         "other_deductions": held["other"],
         "employer_contributions": totals["employer"],
         "created_at": payload["created_at"],
+        // a run worked out before the Book changed its money is posted in the money its payslips are in
+        "recorded_in": run["currency"],
     });
     for account in ACCOUNTS {
         let named = text(payload, account);
@@ -80,13 +82,10 @@ fn recorded(
     scope: &BookScope,
     asked: &Value,
 ) -> Result<Option<Value>, StoreError> {
-    let runs = books::list_runs(graph, scope, &json!({"period": asked["period"]}))?;
+    let runs = books::recorded_runs(graph, scope, &json!({"period": asked["period"]}))?;
     Ok(runs
-        .as_array()
         .into_iter()
-        .flatten()
-        .find(|row| row["reference_number"] == asked["reference"])
-        .cloned())
+        .find(|row| row["reference_number"] == asked["reference"]))
 }
 
 /// The entry this posting made, now or in an attempt that stopped before it could say so.

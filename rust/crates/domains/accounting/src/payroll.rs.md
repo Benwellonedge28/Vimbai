@@ -1,11 +1,12 @@
 # payroll.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 | Rule | Where it is tested |
 | --- | --- |
 | A posting that stopped after its journal and before its register row is finished by the same request, with no second journal | `a_posting_that_stopped_halfway_is_finished_and_not_repeated` |
 | The same reference with other figures is refused | the same test |
+| The list of posted runs is in the money the Book keeps now; `recorded_runs` gives them as they were written | `what_was_begun_before_a_change_is_posted_in_the_money_it_was_begun_in` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
 
 `entry_for` is public so the application layer can ask whether a run already has a journal. Everything below is the earlier design.
 

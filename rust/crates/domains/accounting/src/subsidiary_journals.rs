@@ -38,6 +38,7 @@
 //! matched, so the filter did nothing. The port filters on the document's own date, which is what it meant.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::{kept, RECORDED_IN};
 use vimbai_common::Money;
 use vimbai_store::amounts::{amount, stored_amount, wire};
 use vimbai_store::{
@@ -207,6 +208,7 @@ pub(crate) fn post_payload(
         "source_module": source_module,
         "status": "posted",
         "created_at": text(payload, "created_at"),
+        RECORDED_IN: text(payload, RECORDED_IN),
         "lines": [
             {"account_number": debit_account, "debit": wire(amount), "credit": wire(&zero),
              "description": line_note},
@@ -249,6 +251,7 @@ pub(crate) fn post_lines_payload(
         "source_module": source_module,
         "status": "posted",
         "created_at": text(payload, "created_at"),
+        RECORDED_IN: text(payload, RECORDED_IN),
         "lines": lines
             .iter()
             .map(|(account, debit, credit, note)| json!({
@@ -1636,7 +1639,7 @@ pub fn fixed_assets_ledger<G: Graph + ?Sized>(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, FIXED_ASSET).every_newest_first(scope)?;
+    let rows = kept(graph, FIXED_ASSET).every_newest_first(scope)?;
 
     let mut entries: Vec<Value> = Vec::new();
     let mut total_cost = Money::zero();

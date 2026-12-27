@@ -30,6 +30,7 @@
 //! name them when a Book numbers its chart its own way.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::RECORDED_IN;
 use vimbai_common::Money;
 use vimbai_store::amounts::{wire, WIRE_AMOUNT_SCALE};
 use vimbai_store::read::{field, journal_amount, or_default, refused, text};
@@ -40,6 +41,7 @@ use vimbai_store::{
 };
 
 use crate::cashbook;
+use crate::foreign_currency::functional_currency::{former_money_of_entry, posted_with_journals};
 use crate::ledger_book;
 use crate::periods;
 /// The cost account an accrual or a prepayment belongs to, which only the business can say.
@@ -517,7 +519,7 @@ pub fn list_accruals<G: Graph + ?Sized>(
             }
         }
     }
-    Ok(Value::Array(rows))
+    posted_with_journals(graph, scope, rows, &["amount"]).map(Value::Array)
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1150,8 +1152,11 @@ pub fn release_prepayment(
     let entry_date = periods::last_day_of(&period)
         .ok_or_else(|| refused("That period does not read as a month."))?;
     let reference = release_reference(&prepayment, &period);
+    // the month is used up in the money that was paid, so the prepaid account comes to nothing at the end
+    let paid_in = former_money_of_entry(graph, scope, field(&prepayment, "journal_entry_id"))?;
     let posting = post_payload(
-        &json!({"entry_date": entry_date, "created_at": text(payload, "created_at")}),
+        &json!({"entry_date": entry_date, "created_at": text(payload, "created_at"),
+                RECORDED_IN: paid_in}),
         format!("Prepayments Journal: {reference}"),
         &reference,
         "PrepaymentsJournal",
@@ -1647,7 +1652,18 @@ pub fn list_prepayments<G: Graph + ?Sized>(
             prepayment_projection(graph, scope, row)
         })
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(Value::Array(rows))
+    posted_with_journals(
+        graph,
+        scope,
+        rows,
+        &[
+            "total_amount",
+            "still_to_use",
+            "schedule.amount",
+            "release_receipts.amount",
+        ],
+    )
+    .map(Value::Array)
 }
 
 #[cfg(test)]

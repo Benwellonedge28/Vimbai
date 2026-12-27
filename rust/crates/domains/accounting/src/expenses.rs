@@ -387,6 +387,12 @@ pub fn list_expenses(
         .collect();
     kept.sort_by(|left, right| field(right, "expense_date").cmp(field(left, "expense_date")));
     kept.truncate(limit);
+    let kept = crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        kept,
+        &["amount"],
+    )?;
     Ok(Value::Array(kept.into_iter().map(public_receipt).collect()))
 }
 

@@ -18,11 +18,11 @@
 
 use serde_json::{json, Value};
 
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
 use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::read::{decimal, field, optional, refused, text};
-use vimbai_store::write::remember;
-use vimbai_store::{BookScope, Graph, Records, StoreError, ZERO_BASED_PACKAGE};
+use vimbai_store::{BookScope, Graph, StoreError, ZERO_BASED_PACKAGE};
 
 /// The five states a package can be in.
 const STATUSES: &[&str] = &["draft", "submitted", "reviewed", "approved", "rejected"];
@@ -80,7 +80,7 @@ fn package_of(
     scope: &BookScope,
     package_id: &str,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, ZERO_BASED_PACKAGE)
+    kept(graph, ZERO_BASED_PACKAGE)
         .list(scope, 2000)?
         .into_iter()
         .find(|row| field(row, "id") == package_id)
@@ -108,10 +108,8 @@ pub fn create_package(
     }
     let total = total_of(&items)?;
 
-    remember(
-        graph,
+    kept(graph, ZERO_BASED_PACKAGE).remember(
         scope,
-        ZERO_BASED_PACKAGE,
         json!({
             "company_id": text(payload, "company_id"),
             "period": text(payload, "period"),
@@ -139,7 +137,7 @@ pub fn list_packages(
         .unwrap_or_default();
 
     Ok(Value::Array(
-        Records::new(graph, ZERO_BASED_PACKAGE)
+        kept(graph, ZERO_BASED_PACKAGE)
             .list(scope, 2000)?
             .into_iter()
             .filter(|row| field(row, "company_id") == company)
@@ -165,7 +163,7 @@ pub fn add_item(
     items.push(item);
     let total = total_of(&items)?;
 
-    Records::new(graph, ZERO_BASED_PACKAGE).update(
+    kept(graph, ZERO_BASED_PACKAGE).update(
         scope,
         package_id,
         &json!({"items": items, "total_amount": wire(&total)}),
@@ -203,7 +201,7 @@ pub fn update_status(
         checked_status(&asked)?.to_string()
     };
     package_of(graph, scope, package_id)?;
-    Records::new(graph, ZERO_BASED_PACKAGE).update(
+    kept(graph, ZERO_BASED_PACKAGE).update(
         scope,
         package_id,
         &json!({
@@ -231,7 +229,7 @@ pub fn set_item_priority(
     }
     let wanted_status = optional(query, "status").unwrap_or_default();
 
-    let packages = Records::new(graph, ZERO_BASED_PACKAGE);
+    let packages = kept(graph, ZERO_BASED_PACKAGE);
     for package in packages.list(scope, 2000)? {
         let mut items = items_of(&package);
         let mut found = None;
@@ -271,7 +269,7 @@ pub fn summary(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let packages: Vec<Value> = Records::new(graph, ZERO_BASED_PACKAGE)
+    let packages: Vec<Value> = kept(graph, ZERO_BASED_PACKAGE)
         .every_newest_first(scope)?
         .into_iter()
         .filter(|row| field(row, "company_id") == company_id)

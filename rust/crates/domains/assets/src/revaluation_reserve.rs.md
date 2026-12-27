@@ -1,6 +1,6 @@
 # revaluation_reserve.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -9,6 +9,7 @@ Assets valued again, and the reserve that comes from it.
 | Rule | Where it is tested |
 | --- | --- |
 | The summary adds up every revaluation | Not tested in this file; the reading itself is tested in the database part |
+| Amounts are read and changed in the money the Book keeps now | No test of its own yet; tested in `rust/crates/platform/books/src/configuration/figures.rs` |
 
 **Contract:** TRUST8-049 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
 

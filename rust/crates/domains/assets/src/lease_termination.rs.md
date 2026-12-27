@@ -1,5 +1,15 @@
 # lease_termination.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What it costs to end a lease early. The rules of the calculation are tested in the file.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Amounts are read and changed in the money the Book keeps now | No test of its own yet; tested in `rust/crates/platform/books/src/configuration/figures.rs` |
+
 **Batch 074 implementation handoff reconciliation.** Keep legacy termination calculations observable; a candidate gain/loss or draft event does not prove asset return, liability release or journal. See [operation contracts](../../../../../review/BATCH-074-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-074-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 
 **Contract:** TRUST8-046 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun

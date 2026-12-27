@@ -17,6 +17,8 @@ A Book may change the money it keeps at any time. No entry is rewritten. The cha
 | The settings route cannot make old figures be read as new money. Until 2026-12-27 it did | `the_settings_route_does_not_read_old_figures_as_new_money` |
 | Cash accounts and entries, sales and bills are turned the same way. An invoice keeps the money it was raised in | `cash_and_invoices_follow_the_books_money`. Sales and bills have no test of their own yet |
 | A Book with a protected journal cannot change its money yet: its reports do not read the changes | No test yet |
+| An entry that finishes something begun before a change is in the money it was begun in | `a_prepaid_month_is_used_up_in_the_money_that_was_paid` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+| A change needs its rate as soon as the Book holds any asset, budget, pay run or petty cash, also when it has no entries | No test of its own yet |
 
 All the tests are in `rust/apps/api-server/tests/money_of_the_book_http.rs`.
 

@@ -42,8 +42,10 @@
 
 use std::collections::BTreeMap;
 
-use crate::foreign_currency::functional_currency::{as_recorded, in_present_money};
+use crate::foreign_currency::functional_currency::{as_recorded, former_money, in_present_money};
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::{money_of, RECORDED_IN};
+use vimbai_books::configuration::revisions::CurrencyHistory;
 use vimbai_common::Money;
 use vimbai_ledger_core::double_entry::{validate_money_lines, ValidationError};
 use vimbai_ledger_core::hash_chain::{
@@ -609,10 +611,13 @@ fn entry_payload(entry_id: &str, entry: &Value) -> Value {
     // which entry this one corrects is part of what it says, so it is inside the stamp. Only added when there is one:
     // an entry posted before corrections existed was stamped over a payload without this key, and adding it there
     // would fail every one of those hashes for a fact they never carried.
-    let corrects = field(entry, "reverses_entry_id");
-    if !corrects.is_empty() {
-        if let Some(object) = payload.as_object_mut() {
-            object.insert("reverses_entry_id".into(), json!(corrects));
+    // so is the money of an entry that is in one the Book used to keep
+    for key in ["reverses_entry_id", RECORDED_IN] {
+        let said = field(entry, key);
+        if !said.is_empty() {
+            if let Some(object) = payload.as_object_mut() {
+                object.insert(key.into(), json!(said));
+            }
         }
     }
     payload
@@ -862,6 +867,9 @@ fn write_posting<G: Graph + ?Sized>(
     if let Some(original) = reverses {
         body["reverses_entry_id"] = json!(original);
     }
+    if let Some(code) = former_money(graph, scope, field(payload, RECORDED_IN))? {
+        body[RECORDED_IN] = json!(code);
+    }
 
     let prev_hash = graph.store_journal_tip(scope)?;
 
@@ -990,6 +998,10 @@ fn save_draft<G: Graph + ?Sized>(
         "created_at": text(payload, "created_at"),
         "updated_at": text(payload, "updated_at"),
     });
+    let mut body = body;
+    if let Some(present) = CurrencyHistory::read(graph, scope)?.present() {
+        body[RECORDED_IN] = json!(present);
+    }
     let held: Vec<Value> = lines
         .iter()
         .enumerate()
@@ -1090,6 +1102,8 @@ pub fn post_draft<G: Graph + ?Sized>(
         "status": "posted",
         "created_at": field(&draft, "created_at"),
         "lines": entry_lines(&draft),
+        // a note written before the Book changed its money is posted in the money it was written in
+        RECORDED_IN: money_of(&CurrencyHistory::read(graph, scope)?, &draft),
     });
     write_posting(graph, scope, &posting, Some(&draft), None, None, None)
 }
@@ -1116,7 +1130,7 @@ pub fn account_postings<G: Graph + ?Sized>(
     let mut credits = zero();
     // which money an entry was recorded in is known from the whole journal, and only a Book that changed its money needs it
     let present: BTreeMap<(String, String), Value> =
-        if vimbai_books::configuration::revisions::CurrencyHistory::read(graph, scope)?.is_empty() {
+        if CurrencyHistory::read(graph, scope)?.is_empty() {
             BTreeMap::new()
         } else {
             entries(graph, scope)?
@@ -1244,7 +1258,13 @@ pub fn list_entries<G: Graph + ?Sized>(
     // the notes come too: a person looking at their entries expects the one they have not posted yet to be there,
     // carrying its own status so the list can say it is not in the statements
     let mut all = as_recorded(graph, scope, recorded(graph, scope)?)?;
-    all.extend(drafts(graph, scope)?);
+    let history = CurrencyHistory::read(graph, scope)?;
+    for mut draft in drafts(graph, scope)? {
+        if let Some(code) = money_of(&history, &draft).map(str::to_owned) {
+            draft["currency"] = json!(code);
+        }
+        all.push(draft);
+    }
     let rows: Vec<Value> = all
         .into_iter()
         .filter(|entry| {

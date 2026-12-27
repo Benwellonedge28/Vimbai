@@ -31,6 +31,7 @@ use vimbai_store::read::{field, refused, text};
 use vimbai_store::write::remember;
 use vimbai_store::{BookScope, Graph, Records, StoreError, STOCK_ADJUSTMENT};
 
+use crate::foreign_currency::functional_currency::posted_with_journals;
 use crate::periods;
 use crate::subsidiary_journals::{account_named, must_be_open, positive, post};
 
@@ -195,7 +196,7 @@ pub fn list_adjustments<G: Graph + ?Sized>(
             .cmp(field(a, "entry_date"))
             .then_with(|| field(a, "item").cmp(field(b, "item")))
     });
-    Ok(Value::Array(rows))
+    posted_with_journals(graph, scope, rows, &["amount"]).map(Value::Array)
 }
 
 #[cfg(test)]

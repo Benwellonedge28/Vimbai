@@ -407,8 +407,10 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
   to two decimals, and several take a record without a currency for dollars. They are wrong for a Book in yen or dinars. Each is corrected in the
   roadmap phase of its domain.
 - **Changing the currency of a Book that has entries: decided by the owner on 2026-12-27.** It is allowed at any time and the original entries do not
-  change. Built in `rust/crates/domains/accounting/src/foreign_currency/functional_currency.rs`. Not covered yet: assets, stock values, budgets, payroll,
-  petty cash and other records that hold an amount without a currency are still read as the present money; what a customer or supplier owes in the
+  change. Built in `rust/crates/domains/accounting/src/foreign_currency/functional_currency.rs`. Assets, stock adjustments, budgets, pay runs,
+  petty cash and prepaid months follow it too (`rust/crates/platform/books/src/configuration/figures.rs`). Not covered yet: records in the other
+  parts that hold an amount without a currency (shares, receivables and payables registers, costing, treasury, taxation, partnerships, non-profit) are
+  still read as the present money; forecasts and scenario models do not say whether a figure is money; what a customer or supplier owes in the
   old money is turned once and is not revalued as foreign money afterwards; Books with a protected journal cannot change their money.
 - **Open, for the owner:** whether to ask for permission to use the official ISO 4217 list. Until then Vimbai keeps its own table.
 - Sixteen masters still open with a "Worked for" line. Their SHA-256 is recorded by other

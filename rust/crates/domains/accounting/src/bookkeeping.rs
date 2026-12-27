@@ -36,6 +36,7 @@
 //! before each line, which is not a running balance at all.
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
 use vimbai_store::{
@@ -65,7 +66,7 @@ fn listing(
     query: &Value,
     date_key: &str,
     owner: Option<(&str, &str)>,
-) -> Result<Value, StoreError> {
+) -> Result<Vec<Value>, StoreError> {
     let from = optional(query, "start_date");
     let until = optional(query, "end_date");
     let mut rows: Vec<Value> = Records::new(graph, kind)
@@ -95,7 +96,7 @@ fn listing(
             .cmp(field(one, date_key))
             .then(field(two, "created_at").cmp(field(one, "created_at")))
     });
-    Ok(Value::Array(rows))
+    Ok(rows)
 }
 
 // --- petty cash ---
@@ -108,10 +109,8 @@ pub fn create_petty_cash_fund(
 ) -> Result<Value, StoreError> {
     let imprest = money(payload, "imprest_amount")?;
     let balance = money_or_nothing(payload, "current_balance")?;
-    remember(
-        graph,
+    kept(graph, PETTY_CASH_FUND).remember(
         scope,
-        PETTY_CASH_FUND,
         json!({
             "fund_name": text(payload, "fund_name"),
             "fund_number": text(payload, "fund_number"),
@@ -129,7 +128,7 @@ pub fn list_petty_cash_funds(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, PETTY_CASH_FUND)
+    kept(graph, PETTY_CASH_FUND)
         .list(scope, 2000)
         .map(Value::Array)
 }
@@ -204,14 +203,21 @@ pub fn list_petty_cash_entries(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    listing(
+    let rows = listing(
         graph,
         scope,
         PETTY_CASH_ENTRY,
         query,
         "voucher_date",
         Some(("fund_id", "petty_cash_fund_id")),
+    )?;
+    crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        rows,
+        &["amount"],
     )
+    .map(Value::Array)
 }
 
 // --- bank reconciliation ---
@@ -365,6 +371,7 @@ pub fn list_bank_reconciliations(
         "statement_date",
         Some(("bank_account", "bank_account_number")),
     )
+    .map(Value::Array)
 }
 
 /// `GET /bank-reconciliation/latest/{account}`: the most recent statement for one account.

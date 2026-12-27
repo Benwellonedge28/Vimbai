@@ -10,18 +10,19 @@
 //! * refund lowers spent.
 //!
 //! `available` is approved less committed less spent, and once it reaches zero or below the
-//! appropriation is marked exhausted and stays that way. Two behaviours are inherited on purpose:
-//! spending more than was committed drives committed negative, and an unrecognised transaction type
-//! is answered as not-found rather than as a bad request. Both are what the Python did, and the
-//! tests pin them so a future change is a decision rather than an accident.
+//! appropriation is marked exhausted and stays that way. Spending more than was committed uses up the
+//! commitment and takes the rest from what is available. One behaviour is inherited on purpose: an
+//! unrecognised transaction type is answered as not-found rather than as a bad request. That is what
+//! the Python did, and a test pins it so a future change is a decision rather than an accident.
 
 #![forbid(unsafe_code)]
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
 
 use vimbai_store::amounts::{stored_amount, wire};
-use vimbai_store::{BookScope, Graph, Records, StoreError, APPROPRIATION, APPROPRIATION_TX};
+use vimbai_store::{BookScope, Graph, StoreError, APPROPRIATION, APPROPRIATION_TX};
 
 /// The control transaction types the service accepts.
 const TX_TYPES: [&str; 4] = ["commit", "spend", "uncommit", "refund"];
@@ -72,7 +73,7 @@ pub fn create<G: Graph + ?Sized>(
     let committed = money_in(payload.get("committed_amount"), "committed_amount")?;
     let available = approved.minus(&committed).minus(&spent);
 
-    let stored = Records::new(graph, APPROPRIATION).create(
+    let stored = kept(graph, APPROPRIATION).create(
         scope,
         &json!({
             "company_id": company_id,
@@ -98,7 +99,7 @@ pub fn list<G: Graph + ?Sized>(
     company_id: &str,
     department: &str,
 ) -> Result<Value, StoreError> {
-    let mut rows: Vec<Value> = Records::new(graph, APPROPRIATION)
+    let mut rows: Vec<Value> = kept(graph, APPROPRIATION)
         .list(scope, 500)?
         .into_iter()
         .filter(|row| row.get("company_id").and_then(Value::as_str) == Some(company_id))
@@ -140,7 +141,7 @@ pub fn transact<G: Graph + ?Sized>(
         .ok_or(StoreError::NotFound)?;
     let amount = money_in(payload.get("amount"), "amount")?;
 
-    let rows = Records::new(graph, APPROPRIATION);
+    let rows = kept(graph, APPROPRIATION);
     // `get` already answers NotFound for an appropriation outside the caller's Book.
     let current = rows.get(scope, appropriation_id)?;
 
@@ -151,9 +152,21 @@ pub fn transact<G: Graph + ?Sized>(
         "commit" => committed = committed.plus(&amount),
         "spend" => {
             spent = spent.plus(&amount);
-            committed = committed.minus(&amount);
+            // spending more than was committed takes the rest out of what is available. Until 2026-12-27 it made the
+            // commitment negative, so the overspending did not show
+            committed = committed.minus(&amount).max_zero();
+        }
+        "uncommit" if amount.gt(&committed) => {
+            return Err(StoreError::Invalid(
+                "More cannot be released than is committed.".into(),
+            ))
         }
         "uncommit" => committed = committed.minus(&amount),
+        _ if amount.gt(&spent) => {
+            return Err(StoreError::Invalid(
+                "More cannot come back than was spent.".into(),
+            ))
+        }
         _ => spent = spent.minus(&amount),
     }
     let available = approved.minus(&committed).minus(&spent);
@@ -167,7 +180,7 @@ pub fn transact<G: Graph + ?Sized>(
             .unwrap_or("active")
     };
 
-    let stored = Records::new(graph, APPROPRIATION_TX).create(
+    let stored = kept(graph, APPROPRIATION_TX).create(
         scope,
         &json!({
             "appropriation_id": appropriation_id,
@@ -204,7 +217,7 @@ pub fn check<G: Graph + ?Sized>(
     appropriation_id: &str,
     amount: &Value,
 ) -> Result<Value, StoreError> {
-    let row = Records::new(graph, APPROPRIATION).get(scope, appropriation_id)?;
+    let row = kept(graph, APPROPRIATION).get(scope, appropriation_id)?;
     let available = stored_amount(&row, "available_amount")?;
     let requested = money_in(Some(amount), "amount")?;
     Ok(json!({
@@ -325,5 +338,30 @@ mod tests {
         )
         .unwrap();
         assert_eq!(out["available"], json!("12345678901234.540000"));
+    }
+
+    #[test]
+    fn spending_past_the_commitment_shows_in_what_is_left() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let made = create(
+            &graph,
+            &scope(),
+            &json!({"company_id": "c-1", "department": "Ops", "approved_amount": "1000"}),
+        )
+        .expect("set aside");
+        let act = |kind: &str, amount: &str| {
+            transact(
+                &graph,
+                &scope(),
+                &json!({"appropriation_id": made["id"], "type": kind, "amount": amount}),
+            )
+        };
+        act("commit", "200").expect("committed");
+        let answer = act("spend", "500").expect("spent");
+        assert_eq!(answer["available"], "500.000000");
+        assert!(act("uncommit", "1").is_err(), "nothing is committed now");
+        assert!(act("refund", "501").is_err(), "only 500 was spent");
+        let answer = act("refund", "500").expect("all of it back");
+        assert_eq!(answer["available"], "1000.000000");
     }
 }

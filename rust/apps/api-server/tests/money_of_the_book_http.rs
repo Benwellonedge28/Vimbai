@@ -43,8 +43,13 @@ impl Book {
     }
 
     async fn open(currency: &str) -> Self {
+        let router = vimbai_api::records::router(Arc::new(MemoryGraph::new()));
+        Self::open_on(router, currency).await
+    }
+
+    async fn open_on(router: axum::Router, currency: &str) -> Self {
         let mut book = Self {
-            router: vimbai_api::records::router(Arc::new(MemoryGraph::new())),
+            router,
             id: String::new(),
         };
         let opened = book
@@ -330,4 +335,284 @@ async fn the_rate_a_law_fixed_need_not_be_typed() {
     book.changes_money(json!({"currency": "EUR"})).await;
     let accounts = book.get("/cashbook/accounts").await;
     assert_eq!(accounts[0]["current_balance"], json!("1000.000000"));
+}
+
+/// A Book in dollars, on the test store and on a store that writes a journal and its receipt together.
+async fn dollar_books() -> [Book; 2] {
+    let kept = store::sqlite::SqliteGraph::in_memory().expect("a store");
+    [
+        Book::open("USD").await,
+        Book::open_on(vimbai_api::records::router(Arc::new(kept)), "USD").await,
+    ]
+}
+
+fn to_zwg() -> Value {
+    json!({"currency": "ZWG", "exchange_rate": "26.5"})
+}
+
+#[tokio::test]
+async fn an_asset_goes_on_in_the_new_money_and_an_old_month_is_posted_in_the_old() {
+    for book in dollar_books().await {
+        let van = json!({"asset_code": "V-1", "asset_name": "Van", "category": "vehicles",
+                         "acquisition_date": "2026-01-01", "acquisition_cost": "1200", "salvage_value": "0",
+                         "useful_life_years": 1, "depreciation_method": "straight_line"});
+        let van = book
+            .post("/records/fixed-assets-register/assets", van)
+            .await;
+        let at = format!(
+            "/records/fixed-assets-register/assets/{}",
+            van["id"].as_str().expect("an id")
+        );
+        book.post(
+            &format!("{at}/depreciate?period=2026-01"),
+            json!({"period": "2026-01"}),
+        )
+        .await;
+        book.changes_money(to_zwg()).await;
+
+        let seen = book.get(&at).await;
+        assert_eq!(seen["acquisition_cost"], json!("31800.000000"), "{seen}");
+        assert_eq!(seen["net_book_value"], json!("29150.000000"), "{seen}");
+        let sum = book.get("/records/fixed-assets-register/summary").await;
+        assert_eq!(sum["total_net_book_value"], json!("29150.00"), "{sum}");
+
+        // the next month is charged in the new money, and the register still adds up
+        let next = book
+            .post(
+                &format!("{at}/depreciate?period=2026-02"),
+                json!({"period": "2026-02"}),
+            )
+            .await;
+        assert_eq!(next["depreciation_amount"], json!("2650.000000"), "{next}");
+        let seen = book.get(&at).await;
+        assert_eq!(seen["acquisition_cost"], json!("31800.000000"), "{seen}");
+        assert_eq!(seen["net_book_value"], json!("26500.000000"), "{seen}");
+        assert_eq!(
+            seen["earlier_figures"][0]["net_book_value"],
+            json!("1100.000000")
+        );
+
+        // January was worked out in dollars and reaches the books as the same 100 dollars
+        for month in ["2026-01", "2026-02"] {
+            let posted = book
+                .post("/accounting/depreciation", json!({"period": month}))
+                .await;
+            assert_eq!(posted["total"], json!("2650.00"), "{posted}");
+        }
+        let entries = book.journal().await;
+        let january = entries
+            .iter()
+            .find(|entry| entry.to_string().contains("Depreciation for 2026-01"))
+            .expect("January");
+        assert_eq!(january["recorded_in"], json!("USD"), "{january}");
+        assert!(january.to_string().contains("\"100.000000\""), "{january}");
+        let statement = "/accounting/income-statement?start_date=2026-01-01&end_date=2026-02-28";
+        assert_eq!(
+            book.get(statement).await["net_income"],
+            json!("-5300.000000")
+        );
+        let chain = book.get("/accounting/ledger/integrity").await;
+        assert!(!chain.to_string().contains("\"valid\":false"), "{chain}");
+    }
+}
+
+#[tokio::test]
+async fn a_prepaid_month_is_used_up_in_the_money_that_was_paid() {
+    for book in dollar_books().await {
+        let bank = json!({"account_name": "Bank", "account_number": "1010", "account_code": "bank", "account_type": "bank", "opening_balance": "500.00",
+                          "currency": "USD"});
+        book.post("/cashbook/accounts", bank).await;
+        let paid = json!({"reference_number": "INS-1", "total_amount": "100.00", "months": "3",
+                          "covers_from": "2026-01", "entry_date": "2026-01-05", "expense_account": "6100",
+                          "paid_from": "bank", "money_account": "1010"});
+        let paid = book.post("/accounting/prepayments", paid).await;
+        book.changes_money(json!({"currency": "ZWG", "exchange_rate": "26.4587"}))
+            .await;
+        for month in ["2026-01", "2026-02", "2026-03"] {
+            book.post(
+                "/accounting/prepayments/release",
+                json!({"prepayment_id": paid["id"], "period": month}),
+            )
+            .await;
+        }
+        let prepaid = paid["prepaid_account"].as_str().expect("an account");
+        let left = book.balance(prepaid, "debit").await;
+        assert!(left.is_null() || left == json!("0.000000"), "{left}");
+        let listed = book.get("/accounting/prepayments").await;
+        assert_eq!(listed[0]["total_amount"], json!("2645.870000"), "{listed}");
+        let cost = book.balance("6100", "debit").await;
+        assert_eq!(cost, json!("2645.870000"));
+    }
+}
+
+#[tokio::test]
+async fn petty_cash_and_appropriations_carry_on_in_the_new_money() {
+    for book in dollar_books().await {
+        let fund = json!({"fund_code": "F-1", "fund_name": "Front desk", "maximum_balance": "100",
+                          "minimum_balance": "10", "replenishment_threshold": "20"});
+        let fund = book.post("/records/petty-cash/funds", fund).await;
+        let id = fund["id"].as_str().expect("an id");
+        let moves = |kind: &str, amount: &str| {
+            json!({"fund_id": id, "transaction_type": kind, "category": "office_supplies",
+                   "amount": amount, "date": "2026-03-01"})
+        };
+        book.post("/records/petty-cash/transactions", moves("receipt", "50"))
+            .await;
+        let set_aside = json!({"company_id": "c-1", "department": "Ops", "fiscal_year": "2026",
+                               "approved_amount": "1000"});
+        let set_aside = book
+            .post("/records/appropriation-control/appropriations", set_aside)
+            .await;
+        book.changes_money(to_zwg()).await;
+
+        // 50 dollars were 1325, so 1300 can still be paid out and 1400 could not
+        let (status, _) = book
+            .call(
+                Method::POST,
+                "/records/petty-cash/transactions",
+                moves("payment", "1400"),
+            )
+            .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+        book.post("/records/petty-cash/transactions", moves("payment", "1300"))
+            .await;
+        let left = book
+            .get(&format!("/records/petty-cash/funds/{id}/balance"))
+            .await;
+        assert_eq!(left["current_balance"], json!("25.000000"), "{left}");
+        let seen = book.get(&format!("/records/petty-cash/funds/{id}")).await;
+        assert_eq!(seen["maximum_balance"], json!("2650.000000"), "{seen}");
+        let fewer = json!({"fund_name": "Reception", "minimum_balance": "300"});
+        let (status, seen) = book
+            .call(
+                Method::PUT,
+                &format!("/records/petty-cash/funds/{id}"),
+                fewer,
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{seen}");
+        assert_eq!(seen["fund_name"], json!("Reception"), "{seen}");
+        assert_eq!(seen["maximum_balance"], json!("2650.000000"), "{seen}");
+
+        let spent = json!({"appropriation_id": set_aside["id"], "type": "spend", "amount": "500"});
+        let spent = book
+            .post("/records/appropriation-control/transactions", spent)
+            .await;
+        assert_eq!(spent["available"], json!("26000.000000"), "{spent}");
+        let held = book
+            .get("/records/appropriation-control/appropriations/c-1")
+            .await;
+        assert_eq!(
+            held["appropriations"][0]["approved_amount"],
+            json!("26500.000000"),
+            "{held}"
+        );
+        assert_eq!(
+            held["appropriations"][0]["spent_amount"],
+            json!("500.000000"),
+            "{held}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_plan_is_compared_in_the_money_the_book_keeps_now() {
+    let book = Book::with_a_chart().await;
+    let plan = |currency: &str| {
+        json!({"name": "2026", "start_date": "2026-01-01", "end_date": "2026-12-31", "currency": currency,
+               "lines": [{"category": "rent", "account_number": "5000", "budgeted_amount": "100"}]})
+    };
+    let unsaid = book
+        .post("/records/budget-register/budgets", plan(""))
+        .await;
+    assert_eq!(unsaid["currency"], json!("USD"));
+    let foreign = book
+        .post("/records/budget-register/budgets", plan("EUR"))
+        .await;
+    let compared = |plan: &Value| {
+        let id = plan["id"].as_str().expect("an id").to_owned();
+        format!("/records/budget-register/budgets/{id}/variance")
+    };
+    let (status, why) = book.call(Method::GET, &compared(&foreign), json!({})).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{why}");
+
+    book.enters("2026-03-01", "5000", "1000", "40").await;
+    book.changes_money(to_zwg()).await;
+    book.enters("2026-03-02", "5000", "1000", "90").await;
+    let answer = book.get(&compared(&unsaid)).await;
+    assert_eq!(answer["currency"], json!("ZWG"), "{answer}");
+    assert_eq!(answer["planned_in"], json!("USD"), "{answer}");
+    assert_eq!(answer["total_budgeted"], json!("2650.000000"), "{answer}");
+    assert_eq!(answer["remaining_amount"], json!("1500.000000"), "{answer}");
+    let later = book
+        .post("/records/budget-register/budgets", plan(""))
+        .await;
+    assert_eq!(later["currency"], json!("ZWG"));
+}
+
+#[tokio::test]
+async fn what_was_begun_before_a_change_is_posted_in_the_money_it_was_begun_in() {
+    for book in dollar_books().await {
+        let run = json!({"period": "2026-02", "reference": "PAY-1", "people": [{"name": "Rudo", "items": [
+            {"name": "Salary", "effect": "earning", "amount": "1000"},
+            {"name": "Tax", "effect": "deduction", "held_for": "income_tax", "amount": "200"}]}]});
+        let run = book.post("/accounting/pay-runs", run).await;
+        let at = format!(
+            "/accounting/pay-runs/{}",
+            run["id"].as_str().expect("an id")
+        );
+        book.post(
+            &format!("{at}/approve"),
+            json!({"revision": run["revision"]}),
+        )
+        .await;
+        let note = json!({"entry_date": "2026-02-10", "description": "A note", "status": "draft", "lines": [
+            {"account_number": "1000", "debit": "10", "credit": "0"},
+            {"account_number": "4000", "debit": "0", "credit": "10"}]});
+        let note = book.post("/accounting/journal-entries", note).await;
+        book.post(
+            "/accounting/stock-adjustments",
+            json!({"entry_date": "2026-02-11", "item": "Rice", "direction": "down", "amount": "3"}),
+        )
+        .await;
+        book.changes_money(to_zwg()).await;
+
+        let posted = book.post(&format!("{at}/post"), json!({})).await;
+        assert_eq!(posted["status"], json!("posted"), "{posted}");
+        assert_eq!(posted["currency"], json!("USD"), "{posted}");
+        let again = book.post(&format!("{at}/post"), json!({})).await;
+        assert_eq!(again["journal_entry_id"], posted["journal_entry_id"]);
+        let runs = book.get("/accounting/payroll?period=2026-02").await;
+        assert_eq!(runs[0]["gross_wages"], json!("26500.000000"), "{runs}");
+
+        let id = note["id"].as_str().expect("an id");
+        let entry = book
+            .post(&format!("/accounting/journal-entries/{id}/post"), json!({}))
+            .await;
+        assert_eq!(entry["recorded_in"], json!("USD"), "{entry}");
+        assert_eq!(book.balance("1000", "debit").await, json!("265.000000"));
+
+        let counted = book.get("/accounting/stock-adjustments").await;
+        assert_eq!(counted[0]["amount"], json!("79.500000"), "{counted}");
+        let chain = book.get("/accounting/ledger/integrity").await;
+        assert!(!chain.to_string().contains("\"valid\":false"), "{chain}");
+    }
+}
+
+#[tokio::test]
+async fn an_entry_cannot_claim_money_the_book_never_kept() {
+    let book = Book::with_a_chart().await;
+    let entry = |code: &str| {
+        json!({"entry_date": "2026-03-01", "description": "Traded", "status": "posted", "recorded_in": code,
+               "lines": [{"account_number": "1000", "debit": "2", "credit": "0"},
+                         {"account_number": "4000", "debit": "0", "credit": "2"}]})
+    };
+    book.post("/accounting/journal-entries", entry("USD")).await;
+    book.changes_money(to_zwg()).await;
+    let (status, why) = book
+        .call(Method::POST, "/accounting/journal-entries", entry("EUR"))
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT, "{why}");
+    book.post("/accounting/journal-entries", entry("USD")).await;
+    assert_eq!(book.balance("1000", "debit").await, json!("106.000000"));
 }

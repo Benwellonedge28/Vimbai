@@ -19,11 +19,11 @@
 use crate::figures::{amount, hundred, rate, rounded};
 use serde_json::{json, Value};
 
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::Money;
 use vimbai_store::amounts::{amount_on, wire};
 use vimbai_store::read::{field, refused, text};
-use vimbai_store::write::remember;
-use vimbai_store::{BookScope, Graph, Records, StoreError, SCENARIO};
+use vimbai_store::{BookScope, Graph, StoreError, SCENARIO};
 
 /// An assumption carried in the payload, where an omitted figure keeps the rate the service shipped.
 fn assumption(payload: &Value) -> Result<Value, StoreError> {
@@ -150,10 +150,8 @@ pub fn open_scenario(
         return Err(refused("name is required"));
     }
     let net = amount(payload, "net_projection", "0")?;
-    remember(
-        graph,
+    kept(graph, SCENARIO).remember(
         scope,
-        SCENARIO,
         json!({
             "company_id": text(payload, "company_id"),
             "name": name,
@@ -172,7 +170,7 @@ pub fn scenarios_for_company(
 ) -> Result<Value, StoreError> {
     let wanted = company_id.to_string();
     Ok(Value::Array(
-        Records::new(graph, SCENARIO)
+        kept(graph, SCENARIO)
             .list(scope, 2000)?
             .into_iter()
             .filter(|row| field(row, "company_id") == wanted)
@@ -186,7 +184,7 @@ pub fn compare_assumptions(
     scope: &BookScope,
     company_id: &str,
 ) -> Result<Value, StoreError> {
-    let scenarios: Vec<Value> = Records::new(graph, SCENARIO)
+    let scenarios: Vec<Value> = kept(graph, SCENARIO)
         .list(scope, 2000)?
         .into_iter()
         .filter(|row| field(row, "company_id") == company_id)

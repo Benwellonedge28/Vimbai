@@ -1,6 +1,6 @@
 # asset_schedule.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -9,6 +9,7 @@ The schedule of assets and its totals.
 | Rule | Where it is tested |
 | --- | --- |
 | The totals add up every asset | Not tested in this file; the reading itself is tested in the database part |
+| Amounts are read and changed in the money the Book keeps now | `an_asset_goes_on_in_the_new_money_and_an_old_month_is_posted_in_the_old` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
 
 **Contract:** TRUST8-035 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
 

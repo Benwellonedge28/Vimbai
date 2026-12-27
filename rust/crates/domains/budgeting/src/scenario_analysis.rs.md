@@ -1,6 +1,6 @@
 # scenario_analysis.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -10,6 +10,7 @@ Best, base and worst case from one set of figures.
 | --- | --- |
 | A rate that is left out has the shipped value; one that cannot be read is refused | `a_rate_that_cannot_be_read_is_refused_and_not_taken_for_zero` |
 | A stored projection that cannot be read is an error when scenarios are compared | Not tested in this file; `amount_on` itself is tested in the database part |
+| Amounts are read and changed in the money the Book keeps now | No test of its own yet; tested in `rust/crates/platform/books/src/configuration/figures.rs` |
 
 **Contract:** TRUST7-067 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 

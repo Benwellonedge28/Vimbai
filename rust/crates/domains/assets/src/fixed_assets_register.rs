@@ -41,13 +41,14 @@
 use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
+use vimbai_books::configuration::figures::kept;
 use vimbai_common::{dates, ids::service_id, Money};
 
 use vimbai_store::amounts::{amount, amount_on, stored_amount, wire};
 use vimbai_store::read::{field, key_under, required_text, text, whole_signed};
 use vimbai_store::{
-    BookScope, BookTextQuery, Graph, RecordKind, Records, StoreError, ASSET_DISPOSAL,
-    DEPRECIATION_ENTRY, FIXED_ASSET,
+    BookScope, BookTextQuery, Graph, RecordKind, StoreError, ASSET_DISPOSAL, DEPRECIATION_ENTRY,
+    FIXED_ASSET,
 };
 
 /// The categories the register service accepted. `IT` is upper case on the wire.
@@ -184,7 +185,7 @@ pub fn create_asset<G: Graph + ?Sized>(
         fields["notes"] = json!(notes);
     }
 
-    Records::new(graph, FIXED_ASSET).create(scope, &fields)
+    kept(graph, FIXED_ASSET).create(scope, &fields)
 }
 
 /// `/assets`: the caller's register, optionally narrowed.
@@ -195,7 +196,7 @@ pub fn list_assets<G: Graph + ?Sized>(
     status: Option<&str>,
     department: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, FIXED_ASSET).list(scope, 1000)?;
+    let rows = kept(graph, FIXED_ASSET).list(scope, 1000)?;
     let keep = |row: &Value, key: &str, wanted: Option<&str>| match wanted {
         None => true,
         Some(value) => row.get(key).and_then(Value::as_str) == Some(value),
@@ -214,7 +215,7 @@ pub fn get_asset<G: Graph + ?Sized>(
     scope: &BookScope,
     asset_id: &str,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, FIXED_ASSET).get(scope, asset_id)
+    kept(graph, FIXED_ASSET).get(scope, asset_id)
 }
 
 /// The method the register recorded for an asset, refusing one the register does not know.
@@ -398,7 +399,7 @@ fn change_with_record<G: Graph + ?Sized>(
     let id = service_id();
     patch["revision"] = json!(service_id());
     record["id"] = json!(id);
-    Records::new(graph, FIXED_ASSET).archive_revision(
+    kept(graph, FIXED_ASSET).archive_revision(
         scope,
         field(asset, "id"),
         field(asset, "revision"),
@@ -406,7 +407,7 @@ fn change_with_record<G: Graph + ?Sized>(
         kind,
         &record,
     )?;
-    Records::new(graph, kind).get(scope, &id)
+    kept(graph, kind).get(scope, &id)
 }
 
 /// `/assets/{id}/depreciate`: charge one period and record the entry.
@@ -429,7 +430,7 @@ fn depreciate_once<G: Graph + ?Sized>(
         return Err(StoreError::Invalid("period is required".to_string()));
     }
     // the asset is read before its charges, so a charge made in between shows either as a row or as a changed asset
-    let asset = Records::new(graph, FIXED_ASSET).get(scope, asset_id)?;
+    let asset = kept(graph, FIXED_ASSET).get(scope, asset_id)?;
 
     let status = asset
         .get("status")
@@ -505,7 +506,7 @@ fn entries_of<G: Graph + ?Sized>(
     scope: &BookScope,
     asset_id: &str,
 ) -> Result<Vec<Value>, StoreError> {
-    Records::new(graph, DEPRECIATION_ENTRY).list_by_text(
+    kept(graph, DEPRECIATION_ENTRY).list_by_text(
         scope,
         BookTextQuery {
             equals: Some(("asset_id", asset_id)),
@@ -534,7 +535,7 @@ fn dispose_once<G: Graph + ?Sized>(
     asset_id: &str,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let asset = Records::new(graph, FIXED_ASSET).get(scope, asset_id)?;
+    let asset = kept(graph, FIXED_ASSET).get(scope, asset_id)?;
     if asset.get("status").and_then(Value::as_str) == Some("disposed") {
         return Err(StoreError::Invalid("Asset already disposed".to_string()));
     }
@@ -578,7 +579,7 @@ fn dispose_once<G: Graph + ?Sized>(
 
 /// `/summary`: the register totals, in exact amounts.
 pub fn summary<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    let rows = Records::new(graph, FIXED_ASSET).every(scope)?;
+    let rows = kept(graph, FIXED_ASSET).every(scope)?;
 
     let mut total_cost = Money::zero();
     let mut total_accumulated = Money::zero();
@@ -640,6 +641,7 @@ pub fn summary<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value,
 mod tests {
     use super::*;
     use vimbai_store::fake::{FakeGraph, MemoryGraph};
+    use vimbai_store::Records;
 
     fn scope() -> BookScope {
         BookScope::new("user-1", "book-1")
