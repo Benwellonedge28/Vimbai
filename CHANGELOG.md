@@ -6,6 +6,12 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- `docs/ROADMAP.md` now plans the work from today to the complete design, in phases P15 to P33, with the steps for every part, the proof that ends
+  it, a gate for a first release and a gate for the full one. The first plan is kept below it. `cargo run -p xtask -- roadmap` fails when a crate or
+  a master design is missing from the plan.
+
+### Added
+
 - A Book made by mistake can be taken away. Every other part of a Book is reversible - its name, its members, its roles, an
   entry through a reversal - and the Book itself was not, so somebody who made one by accident or picked the wrong tier kept it
   forever. `DELETE /books/{id}` removes it, and refuses once the Book means anything: a Book that has been posted into holds

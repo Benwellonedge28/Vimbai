@@ -34,7 +34,7 @@ COMMANDS:
     domains            report a routed service with no domain page, and a page that is stale, and exit 1
     reachability       report the modules no door can reach, one per line
     readme             check the front page's figure and citations against the catalogue and the decisions
-    roadmap            check the roadmap's status table figures against the tree
+    roadmap            check the roadmap's figures against the tree, and that it names every part
     docs               check the index, the counts, the references and the tests a page names
     book-policy --check check Book policy literals and the legacy progress response
     safety             check the safe-Rust rule and that no Python is left
@@ -185,12 +185,13 @@ fn main() -> ExitCode {
             }
         }
         "roadmap" => {
-            let problems = readme::roadmap_claims(&root);
+            let mut problems = readme::roadmap_claims(&root);
+            problems.extend(readme::roadmap_omissions(&root));
             for problem in &problems {
                 println!("{problem}");
             }
             if problems.is_empty() {
-                println!("roadmap: the status table's figures are the tree's figures");
+                println!("roadmap: the status table's figures are the tree's figures, and every part has its place in the plan");
                 ExitCode::SUCCESS
             } else {
                 println!("roadmap: {} outstanding", problems.len());

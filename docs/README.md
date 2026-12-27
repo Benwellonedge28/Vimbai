@@ -24,7 +24,8 @@ decision in `decisions/` outranks every design.
 
 ## Start here
 
-- `ROADMAP.md` - what is being built, in what order, and what proves each step is finished. The working plan.
+- `ROADMAP.md` - the one plan, from today to the complete design: what is built, in what order, and what proves each step is finished. Everyone who
+  works on Vimbai follows it, people and AI agents alike.
 - `Vimbai_Design_Document_V1.5.md` - the product and functional design the platform is built to.
 
 ## Decisions (binding)

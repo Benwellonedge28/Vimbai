@@ -1900,7 +1900,7 @@ tests are beside the code. Two of its habits are kept for existing users and mus
    `ledger.rs` refuses unreadable amounts. The rest is still to do.
 
 This replaces the order of phases 5 to 11 in section 49, which put Money before the errors and budgets it needs. The specialists follow in the
-order of section 32.
+order of phases P16 and P25 of [the roadmap](../../../docs/ROADMAP.md), which keeps every need in section 32.
 
 ### Still open
 

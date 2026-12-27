@@ -1,5 +1,14 @@
 # README and roadmap fact checks
 
+## As built, 2026-12-27
+
+`roadmap_omissions` was added. The rest of the file is as described below.
+
+| Rule | Where tested |
+| --- | --- |
+| Part two of `docs/ROADMAP.md` names every crate and every folder with a master design | `the_roadmap_says_when_every_part_is_built` in `rust/xtask/tests/repository_rules.rs` |
+| A part named only in part one, the finished plan, is reported. Outside `rust/` one name covers the folders under it | `a_part_the_roadmap_leaves_out_is_reported` in `rust/xtask/tests/repository_rules.rs` |
+
 Pinned source: [rust/xtask/src/readme.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/xtask/src/readme.rs). Git blob `6c653d8ba8113d77a92904bcb23ac34bc7f5ec6c`.
 
 **Observed at the pin.** readme_claims compares routed-service count and ADR references; roadmap_claims checks supported structured facts.

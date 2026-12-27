@@ -1,5 +1,412 @@
 # Vimbai roadmap
 
+The one plan for building Vimbai, from today to the complete design. Every developer and every AI agent follows it. `AGENTS.md`,
+section 11, makes that binding: work goes in phase order, and a later phase does not start because it is convenient.
+
+This file has two parts.
+
+- **Part two, phases P15 to P33, is the current plan.** It comes first because it is what to work on now.
+- **Part one, phases P0 to P14, is the first plan.** It put the structure in place, and its record is kept unchanged below. Its rules in
+  section 2 and its definition of done in section 4 still apply.
+
+Nothing here has a date. A phase ends when its proof is committed, not when a day arrives.
+
+---
+
+# Part two: from here to the complete Vimbai
+
+## A. Where Vimbai stands
+
+Counted on 2026-12-27.
+
+| What was counted | Figure |
+| --- | --- |
+| Design pages that describe a Rust file | 86,910 |
+| Those pages with the Rust file beside them | 1,345 |
+| Pages with an "As built" section | 452 |
+
+Many small pages describe one job and are built as one file, so these figures are not a percentage of the work. The engine runs and its tests
+pass, but **Vimbai is not ready for real customers**. A phase marked done in part one means its structure was put in place. It does not mean that
+every design in that area is built.
+
+## B. How to use this plan
+
+1. Read `AGENTS.md`, then this page, then the design of the part you will build.
+2. Take the first part in section F that is not finished and that nobody has claimed. Do not skip ahead.
+3. Claim it as section 8 of `AGENTS.md` says, with a draft pull request. One part has one owner.
+4. Build it with the steps in section C. Stop at its end and prove it with section D.
+5. Change its state in section G in the same commit as the work.
+
+**Which document wins when two disagree**
+
+1. An accepted decision in `docs/decisions/`.
+2. `AGENTS.md`.
+3. This roadmap, for the order of the work.
+4. The part's master design, the file ending in `-DESIGN.md` in its folder. Its last section, "How the two halves fit together", settles
+   differences with `RECONCILED-REQUIREMENTS.md`.
+5. The page of a single file, `name.rs.md`.
+
+A design decides what a part does and where its files go. This page decides only when. If a design cannot be followed, write down why in
+`docs/architecture/design-readiness-register.md` and ask the owner. Do not choose a business rule yourself.
+
+## C. The steps for every part
+
+1. **Read** the master design, its second half, the pages of its files, and the code that already does part of the job.
+2. **Settle** what is open: missing rules, two owners for one job, and the matching OVL findings in
+   `docs/architecture/MASTER-ARCHITECTURAL-RECONCILIATION.md`. Questions about business rules go to the owner.
+3. **Plan the files.** Several pages that describe one job become one program file. Every rule on every page is kept, and each page says
+   where its rule was built. Never create a file only because a page exists.
+4. **Build the inside first:** types, then rules, then errors, then storage, then the addresses and the screen.
+5. **Test with figures worked out separately** from the code, including wrong, missing, very large and unreadable input.
+6. **Connect it to its users,** through the engine, the contract, the gateway and the app where the design asks for them. Work offline too, where it does.
+7. **Write the page with the code.** Add "As built" with the date, and name the test that proves each rule.
+8. **Check and save:** `./scripts/preflight.sh`, then commit and push to a branch. Never push to `main`.
+
+Work in small pieces. Each saved piece must leave the engine working.
+
+## D. When a part is finished
+
+All of these must be true. Sections 68 and 69 of `AGENTS.md` have the full list.
+
+- [ ] Every rule in its designs is built, or is listed as open with a reason.
+- [ ] Every rule that is built has a test that fails without it, and the page names that test.
+- [ ] No amount, rate or quantity uses `f32` or `f64`. Every digit is kept and shown.
+- [ ] A missing or unreadable figure is refused or shown as missing. It never becomes zero and is never made up.
+- [ ] No account number, currency, tax rate, country rule or limit is written into the code. It is data that can be changed.
+- [ ] One business cannot see or change another business's data, and a test proves it.
+- [ ] Something real uses it, from the screen or address through to the store and back.
+- [ ] Old records still open and old addresses still answer, or a tested move is provided.
+- [ ] There is one home for each job. An older copy is moved into it and nothing is lost.
+- [ ] `./scripts/preflight.sh` passes, and the state in section G is right.
+
+A part whose only missing piece is a user from a later phase is marked **built, waiting for its user**. It is finished when that user is connected.
+
+## E. The order and why
+
+```
+P15 correct what runs today
+ └─ P16 first nine specialists
+     └─ P17 ledger-core ─ P18 database ─ P19 ledger-services
+         └─ P20 sign-in, permissions, offline
+             └─ P21 accounting, tenancy, books
+                 └─ P22 shared services
+                     └─ P23 everyday business
+                         └─ P24 GATE: first release
+                             └─ P25 other seven specialists
+                                 └─ P26 finance, groups and advice
+                                     └─ P27 industries
+                                         └─ P28 people, insurance, public bodies
+                                             └─ P29 intelligence and subscriptions
+                                                 └─ P30 programs complete
+                                                     └─ P31 app complete
+                                                         └─ P32 regulation, operations
+                                                             └─ P33 GATE: full release
+```
+
+- **Not all sixteen specialists come first.** The nine that accounting needs do. The other seven are built just before the parts that use them,
+  because a specialist is only proven when something real uses it.
+- **Contracts is in the first nine** because Economic Events needs it (`COMMON-DESIGN.md`, section 32).
+- **A domain never uses another domain directly** (rule R5). The order among domains is therefore about usefulness, not about what compiles.
+- **Programs and app are not left to the end.** Each part is connected as it is built. P30 and P31 finish what their own designs still ask for.
+- **P24 may be released before the rest is built.** Whether to release there is the owner's choice. The work after it does not change.
+
+Paths below start at `rust/crates/` unless they start with another folder of the repository. "Runs" means code exists and still has to be
+brought up to its design. "New" means there is no crate yet.
+
+## F. The phases
+
+### P15. Correct what runs today
+
+Finish step 6 of `common`, and put right the faults already known.
+
+| Order | Work |
+| --- | --- |
+| 1 | Budget comparison screen: use the real figures from the ledger, judge income the other way round from costs, and show a missing percentage as missing |
+| 2 | Move the remaining files that use `f64` to exact decimals. About 50 files hold it; some only for things that are not amounts, and those say so |
+| 3 | Remove figures made up inside the ledger reports, such as an interest cost of 5% |
+| 4 | Sign-in codes: send them by the method chosen, and keep them out of the audit record |
+| 5 | GraphQL: answer from the Book, not from sample rows |
+| 6 | An unreadable amount in the app is shown as unreadable, not as zero |
+| 7 | Move every user of the old names in `common`, then close step 6 |
+
+**Proof:** no float in a calculation of an amount, held by a check in `rust/xtask`; each fault above has a test that failed before the fix.
+
+### P16. The first nine specialists
+
+One at a time, in this order. Each is new and gets its own crate, as ADR-019 decides.
+
+| Order | Part | Needs | First real user that proves it |
+| --- | --- | --- | --- |
+| 1 | `common/currency` | common | An invoice in a currency without cents and one with three decimals |
+| 2 | `common/units` | common | A stock quantity in one unit, sold in another |
+| 3 | `common/calendar` | common | A financial year that does not start in January |
+| 4 | `common/jurisdiction` | common | The rules that apply to a Book on a given day |
+| 5 | `common/classification` | common | The groups of a Book's chart of accounts |
+| 6 | `common/internationalisation` | common | The app in a second language, every digit of an amount shown |
+| 7 | `common/standards` | common, Jurisdiction | The accounting standard and edition named on a report |
+| 8 | `common/contracts` | Calendar, Currency, Jurisdiction, Units | The terms of a sale over several months |
+| 9 | `common/economic_events` | Classification, Contracts, Currency, Units | A sale recorded as an event before it is posted |
+
+**Proof:** each user in the last column works with a test. Rule R10 holds: none of them imports a layer above it.
+
+### P17. The ledger
+
+`kernel/ledger-core`, runs. The only part that may post. Build its files in the waves of section 88.58 of its
+`RECONCILED-REQUIREMENTS.md`, as its master design decides.
+
+Include: balances kept up to date so a large Book stays fast, and hashes made earlier that still verify.
+
+**Proof:** the suites `tests/financial-integrity` and `tests/scale`, extended; an unbalanced, changed or repeated entry is refused.
+
+### P18. The database
+
+`adapters/database`, runs. Postgres for a server and SQLite on a device, with one set of rules (ADR-007, ADR-011).
+
+Include: reading more than a fixed number of records, a label for people that is not the label for ledger accounts, repair of an interrupted
+move or restore, the work package `docs/architecture/verified-store-cutover.md`, and `apps/store-move`.
+
+**Proof:** one conformance suite, grown into `tests/conformance`, passes on both stores, and a full copy is taken, restored and compared.
+
+### P19. Ledger services
+
+`kernel/ledger-services`, runs. Reading, checking and reporting on what the ledger holds. It never posts.
+
+Include ADR-015: a ledger account is found, or created when a posting needs it, and a control account is never invented
+(`docs/architecture/posting-account-resolution.md`).
+
+**Proof:** trial balance, profit and loss and balance sheet agree with the entries for any two dates.
+
+### P20. Sign-in, permissions, security and offline work
+
+| Order | Part | Today |
+| --- | --- | --- |
+| 1 | `platform/identity` | Runs |
+| 2 | `domains/identity` | Runs |
+| 3 | `platform/offline-sync`, with `docs/architecture/book-sync-at-scale.md` | Runs |
+| 4 | `platform/access-control/rbac` | Runs |
+| 5 | `platform/access-control/abac` | Runs |
+| 6 | `platform/access-control`, the contract that joins the two | Design |
+| 7 | `domains/security` | Runs |
+
+**Proof:** a person without permission is refused at every address, a stolen or old session is refused, and a device that was offline sends its work once.
+
+### P21. Accounting, businesses and Books
+
+| Order | Part | Today |
+| --- | --- | --- |
+| 1 | `domains/accounting` | Runs |
+| 2 | `platform/tenancy` | Runs |
+| 3 | `platform/books` | New. It takes over Book work done elsewhere today |
+
+`domains/accounting` has four more designs inside its folder, built with it: `domains/accounting/docs/universal_domains`,
+`domains/accounting/docs/distributed_accounting`, `domains/accounting/docs/product_accounting` and
+`domains/accounting/docs/project_accounting`. The last two need goods and projects, so they stay "built, waiting for its user" until P23 and P27.
+`platform/books` has one, for very small businesses: `platform/books/docs/profiles/hustle`.
+
+Work packages: `docs/architecture/book-policy-gate.md`, `docs/architecture/book-access-and-navigation.md`,
+`docs/architecture/period-reopening.md` and `docs/domains/accounting-policy-evidence.md`. Also the lines of part one's status table that are still
+open for P12.
+
+**Proof:** one Book is opened, trades, closes a month and is reported on, end to end, and every report agrees with the ledger.
+
+### P22. Shared services
+
+In this order: `platform/runtime` (new), `platform/reference-data` (new), `platform/capabilities` (new), `platform/cache`, `platform/webhooks`,
+`platform/events`, `platform/documents`, `platform/notifications`, `platform/alerts`, `platform/integrations`, `platform/admin`. The last eight run
+today.
+
+Work package: `docs/domains/business-document-evidence.md`. ADR-006 still defers the developer platform, so `platform/integrations` covers only
+what Vimbai itself uses.
+
+**Proof:** currency, tax and calendar data can be updated without a new program, and a message is delivered once even after a crash.
+
+### P23. Everyday business
+
+What almost every business uses. Finish the calculators first, then the parts that use them.
+
+| Order | Group | Parts |
+| --- | --- | --- |
+| 1 | Calculators | `calculations/reporting`, `calculations/tax`, `calculations/tax_reporting`, `calculations/performance_measures`, `calculations/assurance`, `calculations/variance`, `calculations/budgeting`, `calculations/equity_payroll` |
+| 2 | What is sold and agreed | `domains/catalogue` (new), `domains/contracts` (new) |
+| 3 | Selling | `domains/sales` (new), `domains/invoicing`, `domains/receivables` |
+| 4 | Buying | `domains/procurement` (new), `domains/purchases` (new), `domains/payables` |
+| 5 | Stock | `domains/inventory` (new) |
+| 6 | Money in the bank | `domains/banking`, `domains/payments` |
+| 7 | Tax | `domains/taxation` |
+| 8 | Pay | `domains/payroll` |
+| 9 | What the business owns and owes | `domains/assets`, `domains/liabilities` (new) |
+| 10 | Planning | `domains/budgeting`, `domains/departmental` (new) |
+| 11 | Control | `domains/workflow`, `domains/automation`, `domains/audit`, `domains/compliance` |
+| 12 | Reports and data | `domains/reporting`, `domains/data` |
+
+Work packages: `docs/domains/financial-report-completeness.md`, `docs/domains/statement-import-and-replay.md`,
+`docs/domains/jurisdiction-tax-rule-versions.md` and `docs/domains/foreign-currency-settlement.md`.
+
+`domains/payments` stays a record of payments and till support. Vimbai does not hold or move customers' money (ADR-005).
+
+**Proof:** a test business buys, sells, pays staff and tax, and closes a year in the app, online and offline.
+
+### P24. Gate: first release
+
+Nothing new is built here. Everything built so far is proven together. **All of these must be true before a real business uses Vimbai:**
+
+- [ ] P15 to P23 are finished, and no known fault can give a wrong figure or show one business's data to another.
+- [ ] A server is set up from the files in `infrastructure/`, used, updated and rolled back.
+- [ ] A backup is made and restored on another machine, and the Books are identical (`docs/architecture/portable-book-recovery.md`).
+- [ ] The Android app is signed with a release key (`docs/architecture/android-pilot-release.md`).
+- [ ] The hosted release can be built again and gives the same program (`docs/architecture/hosted-and-self-hosted-release.md`).
+- [ ] The system stays quick and correct with many businesses working at once.
+- [ ] An accountant from outside has checked the figures, and a security expert from outside has checked the system.
+- [ ] Tax rules for each country offered are approved by someone qualified there.
+- [ ] Terms, privacy policy and a way to get help are ready.
+- [ ] A few businesses have used it with test data, and what they found is fixed.
+- [ ] The owner approves the release.
+
+### P25. The other seven specialists
+
+All are new. Each is finished when its user in P26, P27 or P28 is connected.
+
+| Order | Part | Needs | First user |
+| --- | --- | --- | --- |
+| 1 | `common/statistics` | common | Forecasts and audit samples |
+| 2 | `common/financial_math` | common, Calendar | Loans and the value of money over time |
+| 3 | `common/financial_instruments` | Contracts, Currency, Classification | Treasury |
+| 4 | `common/market_data` | Currency, Units, Financial Instruments, Calendar | Treasury and Investment |
+| 5 | `common/valuation` | Financial Mathematics, Statistics, Market Data, Financial Instruments | Investment |
+| 6 | `common/commodities` | Units, Classification | Trade and farming |
+| 7 | `common/actuarial` | Statistics, Financial Mathematics, Calendar | Insurance and pensions |
+
+### P26. Finance, groups and advice
+
+| Order | Group | Parts |
+| --- | --- | --- |
+| 1 | Calculators | `calculations/market_risk`, `calculations/capital_valuation`, `calculations/treasury_fx`, `calculations/group_accounting`, `calculations/ifrs`, `calculations/ratios_statements`, `calculations/cost_accounting`, `calculations/advisory` |
+| 2 | The master of all calculators | `calculations`, closed against its own register |
+| 3 | Money and cost | `domains/finance`, `domains/treasury`, `domains/costing` |
+| 4 | Who owns the business | `domains/ownership` (new), `domains/equity`, `domains/partnerships` |
+| 5 | Investing and risk | `domains/investment` (new), `domains/risk` (new) |
+| 6 | Understanding the business | `domains/analytics` |
+| 7 | Use cases that join the parts | `application` |
+
+Work package: `docs/domains/cross-book-consolidation.md`.
+
+**Proof:** the accounts of a group of companies in two currencies are put together from their own Books, and every figure can be traced to an entry.
+
+### P27. Industries
+
+`domains/projects`, `domains/manufacturing`, `domains/maintenance`, `domains/trade`, `domains/logistics`, `domains/transport`,
+`domains/environmental` (all new), and `domains/multimodal`, which runs. In this order.
+
+**Proof:** for each, one real job of that industry goes from start to the accounts.
+
+### P28. People, insurance and public bodies
+
+`domains/human_resources` (new), `domains/pensions` (new), `domains/insurance` (new), `domains/npo` (runs), `domains/public_finance` (new). In this
+order. Work package: `docs/domains/government-budget-control-pilot.md`.
+
+**Proof:** for each, a case from the design is checked by someone who works in that field.
+
+### P29. Intelligence and subscriptions
+
+| Order | Part | Today |
+| --- | --- | --- |
+| 1 | `platform/intelligence` | New. It advises. It never posts, and it shows where each answer came from |
+| 2 | `platform/monetization` | New. Charging for Vimbai itself, kept outside customers' Books |
+
+Work packages: `docs/architecture/commercial-subscriptions.md` and `docs/architecture/referral-awards.md`. If the owner wants to charge
+from the first release, `platform/monetization` moves before P24 by a written change to this page.
+
+### P30. Programs complete
+
+| Order | Part |
+| --- | --- |
+| 1 | `adapters/wire`, `adapters/gateway`, `gateway/go` |
+| 2 | `application/automation-hands`, `rust/apps/worker` |
+| 3 | `rust/apps/api-server`, `contracts`, `catalog` |
+| 4 | `rust/apps/local-runtime`, `rust/apps/sync-server`, `rust/apps/store-move` |
+
+**Proof:** every address has a contract and a test, amounts travel as text from end to end, and a program stopped at any moment starts again without
+losing or repeating work.
+
+### P31. App complete
+
+`apps/flutter`, for every part above: Android, iOS, web, Windows, macOS and Linux, each to its own design in that folder. Work package:
+`docs/architecture/windows-offline-release.md`.
+
+**Proof:** every job a person does in Vimbai can be done from the app, by someone using a screen reader, on a small phone, without a connection where the
+design says so.
+
+### P32. Regulation and operations
+
+| Order | Part |
+| --- | --- |
+| 1 | `regulatory`, in the order of its own `regulatory/REGULATORY-ROADMAP.md`, and `legal-and-policies` |
+| 2 | `infrastructure`: servers, monitoring and alarms, and Neo4j no longer started |
+| 3 | `.github`, `scripts`, `rust/xtask` |
+| 4 | `rust/tests`: `tests/financial-integrity`, `tests/scale`, `tests/support`, `tests/conformance` and the other suites its design adds |
+
+A completed page here never means that a regulator has approved Vimbai.
+
+### P33. Gate: full release
+
+- [ ] Every part in this plan meets section D, and every design page says where it was built or why it is not needed.
+- [ ] No OVL finding and no item in the readiness register is open without the owner's written answer.
+- [ ] Every check in P24 is done again on the complete system.
+- [ ] The owner approves the release.
+
+**Not in this plan:** Vimbai Pay (ADR-005), and the developer platform with `docs/architecture/partner-event-delivery.md` (ADR-006). Each needs a new
+decision by the owner first.
+
+## G. State
+
+Change this table in the commit that does the work. Use only these words: not started, in progress, built and waiting for its user, done.
+
+| Phase | Work | State | Evidence |
+| --- | --- | --- | --- |
+| P15 | Correct what runs today | in progress | Steps 1 to 5 of `rust/crates/common` are done; see "Build order" in `rust/crates/common/COMMON-DESIGN.md`. Most calculators use exact decimals |
+| P16 | First nine specialists | not started | |
+| P17 | Ledger core | not started | Code runs; the work to bring it up to its design has not begun as a phase |
+| P18 | Database | not started | Code runs |
+| P19 | Ledger services | not started | Code runs |
+| P20 | Sign-in, permissions, security, offline | not started | Code runs |
+| P21 | Accounting, businesses, Books | not started | Code runs, except Books |
+| P22 | Shared services | not started | Eight of eleven parts run |
+| P23 | Everyday business | not started | Partly runs |
+| P24 | Gate: first release | not started | |
+| P25 | Other seven specialists | not started | |
+| P26 | Finance, groups and advice | not started | Partly runs |
+| P27 | Industries | not started | |
+| P28 | People, insurance, public bodies | not started | |
+| P29 | Intelligence and subscriptions | not started | |
+| P30 | Programs complete | not started | All programs run |
+| P31 | App complete | not started | The app runs |
+| P32 | Regulation and operations | not started | |
+| P33 | Gate: full release | not started | |
+
+## H. Answers needed from the owner
+
+The full list, with details, is in `docs/architecture/design-readiness-register.md` under "Open, for the owner". These hold up a phase:
+
+| Before | Question |
+| --- | --- |
+| P15 ends | Which approved source of random numbers makes new identifiers |
+| P17 | The format of the proof bytes of an entry, whether an entry may hold more than six decimal places, and whether part of an entry may be reversed |
+| P23 | VAT and withholding tax rates, and who approves them for each country |
+| P23 | What happens to an asset that never comes down to its final value |
+| P24 | Whether to release after P23 or wait for P33, and who the first customers are |
+| P26 | How a partnership shares a loss, and how a partner's loan is treated when the partner leaves |
+| P26 | The fixed scores, limits and percentages in advice, valuation, treasury and hedging |
+
+## I. Changing this plan
+
+The order changes only by a commit that edits this page, gives the reason and has the owner's agreement. Nobody changes it by simply
+building something else. A new part is added here before its first line of code. `cargo run -p xtask -- roadmap` fails when a crate or a master
+design is missing from part two.
+
+---
+
+# Part one: the first plan (P0 to P14)
+
 The plan this repository is worked to. It is ordered: each phase assumes the one before it, and a phase is only
 finished when its exit criteria are met with evidence committed to the repository. Nothing here is scheduled by date,
 because the work is sequential rather than calendar-driven. Progress is recorded in the status table at the end, which
