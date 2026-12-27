@@ -18,6 +18,12 @@ impl NumericCode {
     }
 }
 
+impl NumericCode {
+    pub fn number(self) -> u16 {
+        self.0
+    }
+}
+
 impl fmt::Display for NumericCode {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{:03}", self.0)

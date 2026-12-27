@@ -1,3 +1,11 @@
+# standards/mappings/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. No other list of codes is mapped; the ISO number is in the definition.
+
 # Ownership
 
 This file owns the standards / mappings module surface contract for Currency `standards/mappings`. The planned target `src/standards/mappings/mod.rs` appears in the [pinned master](../../../CURRENCY-DESIGN.md) at pinned source line 290.

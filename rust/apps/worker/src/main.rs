@@ -69,6 +69,7 @@ fn pass(graph: &GraphHandle) {
 }
 
 fn main() {
+    vimbai_books::configuration::currency_list::start();
     let Some(graph) = store_from_env() else {
         eprintln!("the worker has nowhere to work: no store is configured");
         std::process::exit(1);

@@ -22,7 +22,7 @@ use serde_json::{json, Value};
 use crate::own_currency::own_money;
 use vimbai_books::configuration::settings::{places_among, standard_places};
 use vimbai_common::Money;
-use vimbai_currency::registry::bundled;
+use vimbai_currency::updates::{current, edition_in_use};
 use vimbai_store::amounts::{amount, amount_on, amount_or_zero, stored_amount, wire};
 use vimbai_store::read::{field, label, refused, text};
 use vimbai_store::{BookScope, Graph, Records, StoreError, CURRENCY, EXCHANGE_RATE};
@@ -288,7 +288,7 @@ pub fn create_currency(
         own["created_at"] = json!(text(payload, "created_at"));
         return Records::new(graph, CURRENCY).create(scope, &own);
     }
-    let (name, places) = match bundled().money(&code) {
+    let (name, places) = match current().money(&code) {
         Ok(known) => (
             if named.is_empty() {
                 known.name.clone()
@@ -324,7 +324,7 @@ pub fn create_currency(
 
 /// The sign that tells a currency apart, or its code.
 fn sign_of(code: &str) -> String {
-    let register = bundled();
+    let register = current();
     match register.money(code) {
         Ok(known) => register.sign_of(known).to_owned(),
         Err(_) => code.to_owned(),
@@ -358,11 +358,30 @@ fn agreed_places(code: &str, stated: Option<i64>) -> Result<i64, StoreError> {
     }
 }
 
+/// `GET /currencies/register`: which list of currencies is in use, and for which money something is missing in it. Number 0 is the list
+/// the program came with.
+pub fn register(today: &str) -> Result<Value, StoreError> {
+    let today =
+        vimbai_common::temporal::read_date(today).map_err(|_| refused("today is not a date"))?;
+    let edition = edition_in_use();
+    let found = edition.register.coverage(today);
+    Ok(json!({
+        "number": edition.number,
+        "made_on": edition.made_on.map(|day| day.to_string()),
+        "identity": edition.register.snapshot_id().as_str(),
+        "in_use": found.in_use,
+        "without_place": found.without_place,
+        "without_issuer": found.without_issuer,
+        "without_sign": found.without_sign,
+        "without_notes_and_coins": found.without_notes_and_coins,
+    }))
+}
+
 /// `GET /currencies/catalogue`: the money a Book can choose. What is no longer used on `today` stays in the list and says so.
 pub fn catalogue(today: &str) -> Result<Value, StoreError> {
     let today =
         vimbai_common::temporal::read_date(today).map_err(|_| refused("today is not a date"))?;
-    let register = bundled();
+    let register = current();
     let mut rows: Vec<Value> = Vec::new();
     for one in register.definitions() {
         // where one code was used twice, the later money answers for it, as it does on a document
@@ -449,7 +468,7 @@ pub fn update_currency(
         }
     }
     if let Some(places) = stated_places(payload)? {
-        let places = match bundled().money(code) {
+        let places = match current().money(code) {
             Ok(_) => agreed_places(code, Some(places))?,
             Err(_) => places,
         };

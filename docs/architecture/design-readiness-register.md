@@ -414,6 +414,7 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
   old money is turned once and is not revalued as foreign money afterwards; Books with a protected journal cannot change their money.
 - **Decided by the owner on 2026-12-27:** when a total is rounded because it is paid in cash, as in Canada to five cents, the difference goes to the account
   "Cash Rounding Differences". The app has no field for it yet.
+- **Open, for the owner:** who may sign a newer list of currencies for every installation. Until then a list is a file that whoever runs the engine puts there.
 - **Open, for the owner:** whether to ask for permission to use the official ISO 4217 list. Until then Vimbai keeps its own table.
 - Sixteen masters still open with a "Worked for" line. Their SHA-256 is recorded by other
   files, so editing them would invalidate those records.

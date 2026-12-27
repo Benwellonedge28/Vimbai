@@ -18815,6 +18815,11 @@ fn service_root_without_book_security(graph: GraphHandle) -> Router {
         // currency: the currencies a Book deals in, the rates between them and the conversions over them
         .route("/currencies", get(get_currencies).post(post_currency))
         // the currencies of the world, so a Book chooses from them rather than typing a code and hoping
+        // which list of currencies this program works with, and what it does not know
+        .route(
+            "/currencies/register",
+            get(|| async { answer(banking::currency::register(&crate::today())) }),
+        )
         .route(
             "/currencies/catalogue",
             get(|| async { answer(banking::currency::catalogue(&crate::today())) }),

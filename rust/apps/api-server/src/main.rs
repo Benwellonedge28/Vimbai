@@ -22,6 +22,7 @@ fn workers() -> usize {
 }
 
 fn main() {
+    vimbai_books::configuration::currency_list::start();
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(workers())
         .enable_all()

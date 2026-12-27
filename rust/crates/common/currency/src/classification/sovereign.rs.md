@@ -1,3 +1,11 @@
+# classification/sovereign.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Money of a state is `CurrencyClass::Official` in `classification/classification.rs`; whose money it is, is a role in `jurisdiction/currency_usage.rs`.
+
 <!-- Currency sovereign contract; planned design only, no implementation claimed. -->
 
 # Ownership

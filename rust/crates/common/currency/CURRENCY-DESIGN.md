@@ -1741,11 +1741,13 @@ Built on 2026-12-27, with tests: `error`, `identity` (codes, number, namespace, 
 `provenance/source_reference`, `classification`, `definition`, `redenomination` (ratio and event), `historical` (lookup and timeline), `registry`,
 `discovery/search`, `custom/custom_definition`, `standards/iso_4217`, `jurisdiction`, `monetary_unions`, `issuing_authorities`,
 `denomination`, `lifecycle`, `precision/cash_increment`, `redenomination/redemption_terms`,
-`localisation` (without `cldr`), `digital`, `community` and `discovery`.
+`localisation`, `digital`, `community`, `discovery`, `interoperability`, `updates` and `diagnostics`.
 
-A file whose subject is one value of a type in another file is not made; its page says where the subject is.
+A file whose subject is one value of a type in another file is not made; its page says where the subject is. The checks and the digest of `validation` and
+`integrity` are in `registry` and `updates`.
 
-Still to build: `compatibility`, `diagnostics`, `integrity`, `interoperability`, `localisation/cldr`,
-`updates`, `validation`, and the files of the built folders that are not named above.
+Every page of this crate now says how it was built, or that it was not and why. Not built, because nothing in Vimbai needs them yet: a register run by
+others, extensions, Unicode CLDR, a table for spreadsheets, five more indexes, the history of decimal places, and the benchmarks. Waiting for the owner: reading
+the official ISO 4217 list, and signed lists of currencies.
 
 The other tests this design names have not been written.

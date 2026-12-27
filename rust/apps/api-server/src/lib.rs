@@ -1522,7 +1522,7 @@ fn dated(payload: &Value, field: &str) -> Value {
 }
 
 /// Today as an ISO date, for the seams that date their own defaults.
-fn today() -> String {
+pub fn today() -> String {
     let seconds = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|elapsed| elapsed.as_secs())

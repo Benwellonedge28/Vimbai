@@ -1,3 +1,11 @@
+# custom/namespace_registration.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. A namespace is open to anybody, see `identity/namespace.rs`; no request can define money outside `book`, `digital` and `community`.
+
 <!-- Currency namespace registration contract; planned design only, no implementation claimed. -->
 
 # Ownership

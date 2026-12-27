@@ -7,4 +7,6 @@ authors.workspace = true
 description = "Which currencies there are, how exact each is, and what replaced what"
 
 [dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
 vimbai_common = { path = ".." }

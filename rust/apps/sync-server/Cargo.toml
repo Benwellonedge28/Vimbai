@@ -11,6 +11,7 @@ name = "vimbai-sync"
 path = "src/main.rs"
 
 [dependencies]
+vimbai_books = { path = "../../crates/platform/books" }
 api = { package = "vimbai_api", path = "../api-server" }
 axum = { version = "0.7", features = ["ws"] }
 chrono = "0.4"

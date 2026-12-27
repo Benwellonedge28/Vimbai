@@ -26,6 +26,7 @@ use vimbai_gateway::gateway;
 use vimbai_gateway::Gateway;
 
 fn main() {
+    vimbai_books::configuration::currency_list::start();
     let options = Options::from_args(std::env::args().skip(1));
     let store = options.store_file();
     std::env::set_var("VIMBAI_JWT_SECRET", options.secret());

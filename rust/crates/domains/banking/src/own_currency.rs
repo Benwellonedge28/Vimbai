@@ -13,7 +13,7 @@ use vimbai_currency::digital::{
     digital_currency, native_currency, DigitalKind, NetworkReference, TokenReference,
 };
 use vimbai_currency::identity::CurrencyId;
-use vimbai_currency::registry::bundled;
+use vimbai_currency::updates::current;
 use vimbai_currency::CurrencyError;
 use vimbai_store::read::{refused, text};
 use vimbai_store::StoreError;
@@ -31,7 +31,7 @@ pub(crate) fn own_money(
     if kind.is_empty() {
         return Ok(None);
     }
-    match bundled().money(code) {
+    match current().money(code) {
         Err(CurrencyError::UnknownCurrency(_)) => {}
         Err(error @ CurrencyError::InvalidIdentifier(_)) => return Err(said(error)),
         _ => {
@@ -105,7 +105,7 @@ fn digital(kind: &str, stated: &Stated<'_>, payload: &Value) -> Result<Added, St
     more.push(("contract", token.contract().to_owned()));
     let mut other = || -> Result<CurrencyId, StoreError> {
         let named = text(payload, "follows");
-        let money = bundled().money(&named).map_err(|_| {
+        let money = current().money(&named).map_err(|_| {
             refused("follows has to be the code of the money it is meant to keep pace with, such as USD")
         })?;
         more.push(("follows", money.code.to_string()));

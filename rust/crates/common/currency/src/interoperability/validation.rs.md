@@ -1,3 +1,11 @@
+# interoperability/validation.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. See `interoperability/import.rs`.
+
 # Ownership
 
 This file owns the validation contract for Currency `interoperability`. The planned target `src/interoperability/validation.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at pinned source line 558.

@@ -11,6 +11,7 @@ name = "vimbai-worker"
 path = "src/main.rs"
 
 [dependencies]
+vimbai_books = { path = "../../crates/platform/books" }
 automation = { package = "vimbai_automation", path = "../../crates/domains/automation" }
 automation_hands = { package = "vimbai_automation_hands", path = "../../crates/application/automation-hands" }
 common = { package = "vimbai_common", path = "../../crates/common" }

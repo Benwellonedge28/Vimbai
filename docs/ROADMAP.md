@@ -364,7 +364,7 @@ Change this table in the commit that does the work. Use only these words: not st
 | Phase | Work | State | Evidence |
 | --- | --- | --- | --- |
 | P15 | Correct what runs today | done | Step 1, the budget comparison, step 2, exact decimals everywhere, step 3, no made-up figures in the ledger reports, step 4, sign-in codes, step 5, GraphQL from the Book, step 6, unreadable amounts in the app, and step 7, the old names in `common`, are done. New identifiers use the random numbers of the operating system, as the owner approved on 2026-12-27; `cargo run -p xtask -- safety` keeps binary fractions out. Steps 1 to 6 of `rust/crates/common` are done; see "Build order" in `rust/crates/common/COMMON-DESIGN.md`. |
-| P16 | First nine specialists | in progress | Step 1, Currency: its proof passes. The rest of its design is still to build, listed at the end of [CURRENCY-DESIGN.md](../rust/crates/common/currency/CURRENCY-DESIGN.md) |
+| P16 | First nine specialists | in progress | Step 1, Currency, is done; what was left out and why is at the end of [CURRENCY-DESIGN.md](../rust/crates/common/currency/CURRENCY-DESIGN.md). Step 2, Units, is next |
 | P17 | Ledger core | not started | Code runs; the work to bring it up to its design has not begun as a phase |
 | P18 | Database | not started | Code runs |
 | P19 | Ledger services | not started | Code runs |

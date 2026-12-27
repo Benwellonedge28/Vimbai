@@ -17,6 +17,8 @@ pub enum CurrencyError {
     InvalidEffectivePeriod(String),
     InvalidRedenomination(String),
     InvalidDenomination(String),
+    /// A newer list of currencies cannot be used.
+    InvalidUpdate(String),
 }
 
 impl CurrencyError {
@@ -33,6 +35,7 @@ impl CurrencyError {
             Self::InvalidEffectivePeriod(_) => "currency.invalid_effective_period",
             Self::InvalidRedenomination(_) => "currency.invalid_redenomination",
             Self::InvalidDenomination(_) => "currency.invalid_denomination",
+            Self::InvalidUpdate(_) => "currency.invalid_update",
         }
     }
 }
@@ -68,6 +71,9 @@ impl fmt::Display for CurrencyError {
                 write!(f, "the change from {what} is not a valid one")
             }
             Self::InvalidDenomination(what) => write!(f, "{what} is not a valid note or coin"),
+            Self::InvalidUpdate(why) => {
+                write!(f, "the list of currencies cannot be used: {why}")
+            }
         }
     }
 }

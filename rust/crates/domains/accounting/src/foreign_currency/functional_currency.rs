@@ -11,7 +11,7 @@ use vimbai_books::configuration::figures::{self, RECORDED_IN};
 use vimbai_books::configuration::revisions::CurrencyHistory;
 use vimbai_books::configuration::settings::{book_currency, places};
 use vimbai_common::Money;
-use vimbai_currency::registry::bundled;
+use vimbai_currency::updates::current;
 use vimbai_store::amounts::{amount, wire};
 use vimbai_store::read::{field, text};
 use vimbai_store::{
@@ -360,7 +360,7 @@ fn rate_of(from: &str, to: &str, payload: &Value) -> Result<Money, StoreError> {
     if let Some(units) = stated("old_units_for_one")? {
         return Ok(one.over(&units));
     }
-    let register = bundled();
+    let register = current();
     let legal = register
         .money(from)
         .ok()

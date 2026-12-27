@@ -160,7 +160,7 @@ impl RateBook {
         if let Some(currency) = self.currency(code) {
             return Ok(i64::from(currency.decimal_places));
         }
-        vimbai_currency::registry::bundled()
+        vimbai_currency::updates::current()
             .money(code)
             .and_then(vimbai_currency::definition::CurrencyDefinition::places)
             .map_err(|_| CurrencyError::UnknownPlaces {

@@ -3328,6 +3328,7 @@ dependencies = [
  "vimbai_capital_valuation",
  "vimbai_common",
  "vimbai_cost_accounting",
+ "vimbai_currency",
  "vimbai_documents",
  "vimbai_equity_payroll",
  "vimbai_group_accounting",
@@ -3515,6 +3516,8 @@ dependencies = [
 name = "vimbai_currency"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "vimbai_common",
 ]
 
@@ -3603,6 +3606,7 @@ dependencies = [
  "tokio",
  "tower",
  "vimbai_api",
+ "vimbai_books",
  "vimbai_gateway",
  "vimbai_sso",
 ]
@@ -4018,6 +4022,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "vimbai_api",
+ "vimbai_books",
  "vimbai_common",
  "vimbai_gateway",
  "vimbai_sso",
@@ -4101,6 +4106,7 @@ dependencies = [
  "vimbai_assets",
  "vimbai_automation",
  "vimbai_automation_hands",
+ "vimbai_books",
  "vimbai_common",
  "vimbai_notifications",
  "vimbai_service_accounting",

@@ -1,3 +1,16 @@
+# updates/update_package.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The file with a newer list: its number, the day it was made, the program it was made for, its identity, and a whole register.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A file of another kind, cut short or larger than 16 megabytes is refused | `a_file_for_another_program_or_of_another_kind_is_refused` in `updates/verification.rs` |
+| Only sealing writes a new identity into it | `a_new_currency_and_a_better_name_are_taken` in `updates/verification.rs` |
+
 <!-- Currency update package contract; planned design only, no implementation claimed. -->
 
 # Ownership

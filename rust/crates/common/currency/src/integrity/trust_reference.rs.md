@@ -1,3 +1,11 @@
+# integrity/trust_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. A file is trusted because whoever runs the engine put it there. It is not signed. Who would sign lists of currencies for everybody is an open question for the owner.
+
 <!-- Currency trust reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

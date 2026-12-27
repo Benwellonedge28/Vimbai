@@ -6,6 +6,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- A newer list of currencies can be used without a new version of the program: a checked file named in `VIMBAI_CURRENCY_LIST`, made with the tool
+  `currency-list`. A file that is wrong is refused and the built-in list stays. `GET /currencies/register` tells which list is in use.
 - A group can keep a money of its own, such as vouchers, credit between members or hours of work. In the app: "Add a money of your own". The engine also
   takes digital money, told apart by its network and contract. None of them is given a value in other money until the Book states a rate.
 - The list of currencies tells the sign of each, such as US$ or ZiG, and a currency is found by its sign, by names such as "Renminbi" or "eNaira", and by its

@@ -1,3 +1,11 @@
+# custom/custom_identifier.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. The identity is made in `custom/custom_definition.rs`, `community/community_currency.rs` and `digital/digital_currency.rs`.
+
 <!-- Currency custom identifier contract; planned design only, no implementation claimed. -->
 
 # Ownership

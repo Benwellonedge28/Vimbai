@@ -32,6 +32,7 @@ const CORE_MEMBERS: [&str; 4] = [
 ];
 
 fn main() {
+    vimbai_books::configuration::currency_list::start();
     let options = Options::from_args(std::env::args().skip(1));
     // The store has to be chosen before the graph is built, and the graph is built from the environment, so the
     // runtime hands the engine its answers rather than reaching into it.

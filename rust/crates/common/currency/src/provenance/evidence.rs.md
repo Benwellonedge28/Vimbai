@@ -1,3 +1,11 @@
+# provenance/evidence.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Only the name of the source is kept, not a copy of it.
+
 <!-- Currency evidence contract; planned design only, no implementation claimed. -->
 
 # Ownership

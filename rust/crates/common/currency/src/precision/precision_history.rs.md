@@ -1,3 +1,11 @@
+# precision/precision_history.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. The places of a currency have one value for all its days. When they really change, as those of the Icelandic króna did in 2007, it needs a new version of the program: amounts already recorded were rounded by them.
+
 <!-- Currency precision history contract; planned design only, no implementation claimed. -->
 
 # Ownership

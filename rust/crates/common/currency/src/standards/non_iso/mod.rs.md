@@ -1,3 +1,11 @@
+# standards/non_iso/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Money outside ISO 4217 is in `custom`, `community` and `digital`.
+
 # Ownership
 
 This file owns the standards / non iso module surface contract for Currency `standards/non_iso`. The planned target `src/standards/non_iso/mod.rs` appears in the [pinned master](../../../CURRENCY-DESIGN.md) at pinned source line 285.

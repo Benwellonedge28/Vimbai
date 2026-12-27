@@ -1,3 +1,11 @@
+# integrity/signature_envelope.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. A file is trusted because whoever runs the engine put it there. It is not signed. Who would sign lists of currencies for everybody is an open question for the owner.
+
 # Ownership
 
 This file owns the signature envelope contract for Currency `integrity`. The planned target `src/integrity/signature_envelope.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at source line 544.

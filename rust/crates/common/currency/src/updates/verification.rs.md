@@ -1,3 +1,21 @@
+# updates/verification.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Whether a file may take the place of the built-in list.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Changed after it was sealed: refused | `a_new_currency_and_a_better_name_are_taken` |
+| Made for another version of the program: refused | `a_file_for_another_program_or_of_another_kind_is_refused` |
+| A currency that is missing: refused | `known_money_cannot_be_divided_differently_or_be_lost` |
+| Another number of decimal places, code or kind for a known currency: refused, also with a higher edition | same test |
+| Anything else about a known currency needs a higher edition | same test |
+
+A mistake in a file is told by name. The seal shows that a file was changed by accident; it is not a signature and does not say who made it.
+
 <!-- Currency verification contract; planned design only, no implementation claimed. -->
 
 # Ownership

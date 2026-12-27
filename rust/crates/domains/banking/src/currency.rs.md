@@ -19,6 +19,7 @@ Currencies, rates and conversion.
 | The catalogue tells the notes and coins, the cash steps, how a currency stands today and where old money can be handed in | `the_catalogue_says_what_cash_there_is_and_where_old_money_goes` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
 | The catalogue tells the sign, other names and digital forms, and a currency added without a sign gets its own | `the_catalogue_tells_signs_and_other_names` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
 | A money with a `kind` is made by `own_currency.rs` | see that page |
+| `GET /currencies/register` says which list is in use and what is missing in it | `new_money_is_taken_from_a_file_and_a_bad_file_changes_nothing` in `rust/apps/api-server/tests/currency_list_update_http.rs` |
 
 **Contract:** TRUST9-039 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 

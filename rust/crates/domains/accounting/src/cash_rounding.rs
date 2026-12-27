@@ -9,7 +9,7 @@ use serde_json::Value;
 use vimbai_books::configuration::settings::book_currency;
 use vimbai_common::Money;
 use vimbai_currency::jurisdiction::JurisdictionReference;
-use vimbai_currency::registry::bundled;
+use vimbai_currency::updates::current;
 use vimbai_store::read::{money, refused, text};
 use vimbai_store::{BookScope, Graph, StoreError};
 
@@ -59,8 +59,8 @@ pub(crate) fn rounded_cash(
     };
     let day = vimbai_common::temporal::read_date(&text(payload, "entry_date"))
         .map_err(|_| refused("entry_date is not a date"))?;
-    let kept = bundled().money(&code).ok();
-    let fits = bundled().cash_increments().iter().any(|one| {
+    let kept = current().money(&code).ok();
+    let fits = current().cash_increments().iter().any(|one| {
         kept.is_some_and(|kept| *kept.currency() == one.currency)
             && country.is_none_or(|country| country == one.place)
             && one.period.includes(day)

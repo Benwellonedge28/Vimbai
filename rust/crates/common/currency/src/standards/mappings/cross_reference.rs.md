@@ -1,3 +1,11 @@
+# standards/mappings/cross_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. No other list of codes is used anywhere in Vimbai yet.
+
 <!-- Currency cross reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

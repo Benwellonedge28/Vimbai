@@ -1,3 +1,11 @@
+# updates/update_report.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. What was added and revised is said when the program starts; see `rust/crates/platform/books/src/configuration/currency_list.rs`.
+
 <!-- Currency update report contract; planned design only, no implementation claimed. -->
 
 # Ownership

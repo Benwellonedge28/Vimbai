@@ -120,3 +120,15 @@ setting that matters there: `VIMBAI_LOCAL_PROFILE`, with `VIMBAI_LOCAL_MEMBERS` 
 
 A secret (`VIMBAI_POSTGRES_URL` when it carries a password, `VIMBAI_JWT_SECRET`, `VIMBAI_MESSAGE_GATEWAY_SECRET`) comes from the secret store of whatever
 runs the manifests, never from the file itself.
+
+## A currency begins, ends or gets a new name
+
+The program comes with a list of currencies. A newer one can be used without a new version of the program:
+
+1. `currency-list export 1 > list.json` writes the built-in list. Count the number up each time.
+2. Edit the file. A currency that is told differently needs a higher `edition`. Its decimal places cannot be changed.
+3. `currency-list seal list.json > sealed.json`, then `currency-list check sealed.json`. Read what it says is new.
+4. Set `VIMBAI_CURRENCY_LIST` to the path of the sealed file for the engine, the worker and the sync server, and start them again. Each says which list it uses.
+
+A file that cannot be used is refused with the reason, and the built-in list is used. A new version of the program refuses files made for an older one: export
+again and repeat the changes, before anybody works with money that only the file has. `GET /currencies/register` tells the number of the list in use.

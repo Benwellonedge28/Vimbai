@@ -1,3 +1,11 @@
+# interoperability/csv.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. A register has twelve lists of different shapes, which one table cannot hold. Nobody has asked for a table of codes and names alone.
+
 <!-- Currency csv contract; planned design only, no implementation claimed. -->
 
 # Ownership

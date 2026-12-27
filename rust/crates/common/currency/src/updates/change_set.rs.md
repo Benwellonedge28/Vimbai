@@ -1,3 +1,15 @@
+# updates/change_set.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What one register has that another has not.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Added, revised and lost currencies are named | `a_new_currency_and_a_better_name_are_taken` in `updates/verification.rs` |
+
 <!-- Currency change set contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,11 @@
+# precision/settlement_precision.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. A payment is made to the smallest part in `precision/minor_units.rs`, and in cash to the step in `precision/cash_increment.rs`.
+
 <!-- Settlement precision qualification; planned design only, no implementation claimed. -->
 
 # Ownership

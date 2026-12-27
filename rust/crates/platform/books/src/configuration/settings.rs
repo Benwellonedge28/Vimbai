@@ -6,7 +6,7 @@
 
 use serde_json::Value;
 use vimbai_common::Money;
-use vimbai_currency::registry::bundled;
+use vimbai_currency::updates::current;
 use vimbai_currency::CurrencyError;
 
 use vimbai_store::read::field;
@@ -60,7 +60,7 @@ pub fn places_among(held: &[Value], code: &str) -> Result<i64, StoreError> {
 
 /// The places a currency has in the register, for work that has no Book.
 pub fn standard_places(code: &str) -> Result<i64, StoreError> {
-    bundled()
+    current()
         .money(code)
         .and_then(vimbai_currency::definition::CurrencyDefinition::places)
         .map_err(|error| StoreError::BadRequest(in_words(&error)))

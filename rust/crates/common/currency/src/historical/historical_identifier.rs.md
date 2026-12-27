@@ -1,3 +1,11 @@
+# historical/historical_identifier.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Money that ended is in the namespace `historical`; see `identity/namespace.rs`.
+
 <!-- Currency historical identifier contract; planned design only, no implementation claimed. -->
 
 # Ownership

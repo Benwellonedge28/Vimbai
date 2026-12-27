@@ -1,7 +1,7 @@
 //! Check currency identity against the currency captured by an authoritative caller.
 
 use vimbai_currency::definition::CurrencyDefinition;
-use vimbai_currency::registry::bundled;
+use vimbai_currency::updates::current;
 use vimbai_store::{read::refused, StoreError};
 
 /// Find the currency in the register and enforce its canonical spelling.
@@ -12,7 +12,7 @@ pub fn require_bound_currency(
     if expected.len() != 3 || !expected.bytes().all(|byte| byte.is_ascii_uppercase()) {
         return Err(refused("security.money.unknown_bound_currency"));
     }
-    let currency = bundled()
+    let currency = current()
         .money(expected)
         .map_err(|_| refused("security.money.unknown_bound_currency"))?;
     if presented != currency.code.as_str() {

@@ -1,3 +1,15 @@
+# interoperability/export.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Writes a register down with every digit and every day.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Written and read again it is the same register, with the same identity | `a_register_written_and_read_again_is_the_same_register` in `interoperability/import.rs` |
+
 <!-- Currency export contract; planned design only, no implementation claimed. -->
 
 # Ownership
