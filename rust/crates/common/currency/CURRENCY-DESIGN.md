@@ -1739,9 +1739,11 @@ what its own folder needs.
 
 Built on 2026-12-27, with tests: `error`, `identity` (codes, number, namespace, identity of a currency and of a definition), `precision/minor_units`,
 `provenance/source_reference`, `classification`, `definition`, `redenomination` (ratio and event), `historical` (lookup and timeline), `registry`,
-`discovery/search`, `custom/custom_definition` and `standards/iso_4217`.
+`discovery/search`, `custom/custom_definition`, `standards/iso_4217`, `jurisdiction`, `monetary_unions` and `issuing_authorities`.
 
-Still to build: `community`, `compatibility`, `denomination`, `diagnostics`, `digital`, `integrity`, `interoperability`, `issuing_authorities`,
-`jurisdiction`, `lifecycle`, `localisation`, `monetary_unions`, `updates`, `validation`, and the files of the built folders that are not named above.
+A file whose subject is one value of a type in another file is not made; its page says where the subject is.
+
+Still to build: `community`, `compatibility`, `denomination`, `diagnostics`, `digital`, `integrity`, `interoperability`, `lifecycle`,
+`localisation`, `updates`, `validation`, and the files of the built folders that are not named above.
 
 The other tests this design names have not been written.

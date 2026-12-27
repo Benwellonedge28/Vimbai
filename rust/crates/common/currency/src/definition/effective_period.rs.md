@@ -10,6 +10,7 @@ The first and the last day a currency was used, both included. Either may be unr
 | --- | --- |
 | Both ends are days of use, and the last does not come before the first | `both_ends_are_days_of_use` |
 | An unrecorded end may meet anything | `an_end_that_is_not_known_may_meet_anything` |
+| Two periods share the days from the later start to the earlier end | `two_periods_share_the_days_between_the_later_start_and_the_earlier_end` |
 
 <!-- Currency effective period contract; planned design only, no implementation claimed. -->
 

@@ -1,3 +1,15 @@
+# monetary_unions/membership_history.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Who was a member on a day, and which union a place is in.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The euro area had 11 members in 1999 and has 21 in 2026 | `the_euro_area_grew_from_eleven_to_twenty_one` |
+
 <!-- Currency membership history contract; planned design only, no implementation claimed. -->
 
 # Ownership

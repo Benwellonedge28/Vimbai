@@ -1,3 +1,17 @@
+# jurisdiction/usage_history.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Every recorded use of a currency: those of a place itself and those that follow from a monetary union.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A use may be interrupted: the dollar in Zimbabwe from 2009 to June 2019, and again from March 2020 | `the_dollar_in_zimbabwe_was_interrupted` |
+| Every ordinary money in use has at least one place | `every_ordinary_money_in_use_is_used_somewhere` |
+| A use never lasts longer than the currency | `a_place_keeps_the_money_of_its_day` in `official_currency.rs` |
+
 <!-- Currency usage history contract; planned design only, no implementation claimed. -->
 
 # Ownership

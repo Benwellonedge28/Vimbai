@@ -1,3 +1,15 @@
+# jurisdiction/official_currency.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The official money of a place on a day.
+
+| Rule | Where it is tested |
+| --- | --- |
+| There may be two, as in the month of a changeover, and none is chosen. What is not recorded gives nothing | `a_place_keeps_the_money_of_its_day` |
+
 <!-- Currency official currency contract; planned design only, no implementation claimed. -->
 
 # Ownership

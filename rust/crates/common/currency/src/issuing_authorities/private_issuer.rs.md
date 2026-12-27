@@ -1,3 +1,11 @@
+# issuing_authorities/private_issuer.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is a kind in `issuing_authorities/authority_type.rs`; the issuers are in `central_bank.rs`.
+
 <!-- Private issuer scoped evidence; planned design only, no implementation claimed. -->
 
 # Ownership

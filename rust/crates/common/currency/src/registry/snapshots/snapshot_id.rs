@@ -5,6 +5,9 @@ use std::fmt;
 use vimbai_common::cryptography::hashing::sha256;
 
 use crate::definition::CurrencyDefinition;
+use crate::issuing_authorities::Issuance;
+use crate::jurisdiction::CurrencyUsage;
+use crate::monetary_unions::MonetaryUnion;
 use crate::redenomination::Redenomination;
 
 /// The same currencies and changes always give the same identity. Any difference gives another.
@@ -23,10 +26,13 @@ impl fmt::Display for RegistrySnapshotId {
     }
 }
 
-/// Both lists have to be in order already.
+/// Every list has to be in order already.
 pub(in crate::registry) fn digest_of(
     definitions: &[CurrencyDefinition],
     changes: &[Redenomination],
+    usages: &[CurrencyUsage],
+    unions: &[MonetaryUnion],
+    issuances: &[Issuance],
 ) -> RegistrySnapshotId {
     let mut out = Vec::new();
     // each part is written after its length, so no two lists of parts give the same bytes
@@ -37,7 +43,7 @@ pub(in crate::registry) fn digest_of(
     let day = |day: Option<vimbai_common::temporal::CivilDate>| {
         day.map_or_else(|| "-".to_owned(), |day| day.day_number().to_string())
     };
-    write("currency.registry@1");
+    write("currency.registry@2");
     write(&definitions.len().to_string());
     for one in definitions {
         write(&one.id.to_string());
@@ -59,6 +65,35 @@ pub(in crate::registry) fn digest_of(
         write(&one.ratio().old_units().to_every_place());
         write(&day(Some(one.effective())));
         write(one.source().as_str());
+    }
+    for one in usages {
+        write("usage");
+        write(one.place.as_str());
+        write(&one.currency.to_string());
+        write(one.role.as_str());
+        write(&day(one.period.first()));
+        write(&day(one.period.last()));
+        write(one.source.as_str());
+    }
+    for one in unions {
+        write("union");
+        write(one.name());
+        write(&one.currency().to_string());
+        write(one.source().as_str());
+        for member in one.members() {
+            write(member.place.as_str());
+            write(&day(member.period.first()));
+            write(&day(member.period.last()));
+        }
+    }
+    for one in issuances {
+        write("issuer");
+        write(&one.currency.to_string());
+        write(one.authority.name());
+        write(one.authority.kind().as_str());
+        write(&day(one.period.first()));
+        write(&day(one.period.last()));
+        write(one.source.as_str());
     }
     RegistrySnapshotId(sha256(&out).hex())
 }

@@ -7,6 +7,8 @@ mod active;
 mod special_codes;
 mod withdrawn;
 
+pub(crate) use active::day;
+
 use crate::definition::CurrencyDefinition;
 use crate::redenomination::Redenomination;
 use crate::CurrencyError;

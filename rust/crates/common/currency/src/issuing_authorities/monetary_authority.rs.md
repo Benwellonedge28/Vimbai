@@ -1,3 +1,11 @@
+# issuing_authorities/monetary_authority.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is a kind in `issuing_authorities/authority_type.rs`; the issuers are in `central_bank.rs`.
+
 # Ownership
 
 This file owns the monetary authority contract for Currency `issuing_authorities`. The planned target `src/issuing_authorities/monetary_authority.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at pinned source line 448.

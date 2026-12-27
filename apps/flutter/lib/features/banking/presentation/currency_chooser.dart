@@ -17,13 +17,9 @@ class _CurrencyChooserState extends State<CurrencyChooser> {
 
   @override
   Widget build(BuildContext context) {
-    final wanted = _asked.trim().toLowerCase();
     final shown = [
       for (final one in widget.offered)
-        if (wanted.isEmpty ||
-            one.code.toLowerCase().contains(wanted) ||
-            one.name.toLowerCase().contains(wanted))
-          one,
+        if (one.matches(_asked)) one,
     ];
     return SafeArea(
       child: Padding(
@@ -38,7 +34,7 @@ class _CurrencyChooserState extends State<CurrencyChooser> {
               child: TextField(
                 decoration: const InputDecoration(
                   labelText: 'Which currency',
-                  hintText: 'USD, or dollar',
+                  hintText: 'USD, dollar, or a country',
                 ),
                 onChanged: (value) => setState(() => _asked = value),
               ),
@@ -52,9 +48,11 @@ class _CurrencyChooserState extends State<CurrencyChooser> {
                   return ListTile(
                     title: Text('${one.code} · ${one.name}'),
                     subtitle: Text(
-                      one.inUse
-                          ? one.placesWord
-                          : '${one.ended}. ${one.placesWord}',
+                      [
+                        if (!one.inUse) one.ended,
+                        if (one.usedIn.isNotEmpty) one.placesUsed,
+                        one.placesWord,
+                      ].join('. '),
                     ),
                     onTap: () => Navigator.of(context).pop(one),
                   );

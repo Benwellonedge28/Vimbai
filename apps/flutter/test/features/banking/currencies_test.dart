@@ -15,6 +15,9 @@ const _catalogue = r'''
 {"count":3,"currencies":[
  {"code":"JPY","name":"Japanese Yen","decimal_places":0},
  {"code":"KWD","name":"Kuwaiti Dinar","decimal_places":3},
+ {"code":"ZAR","name":"South African Rand","decimal_places":2,"used_in":[
+  {"code":"LS","name":"Lesotho","as":"legal_tender"},{"code":"NA","name":"Namibia","as":"legal_tender"},
+  {"code":"ZA","name":"South Africa","as":"official"}]},
  {"code":"BGN","name":"Bulgarian Lev","decimal_places":2,"in_use":false,"replaced_by":"EUR"},
  {"code":"XXA","name":"Money without an answer"},
  {"code":"USD","name":"US Dollar","decimal_places":2}]}
@@ -133,6 +136,23 @@ void main() {
       find.text('Kuwaiti Dinar (KWD), three decimal places.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a currency is found by the name of a country that uses it', (
+    tester,
+  ) async {
+    await _pump(tester, _Engine().service);
+    await tester.tap(find.text('Add a currency'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'namib');
+    await tester.pumpAndSettle();
+
+    expect(find.text('ZAR · South African Rand'), findsOneWidget);
+    expect(
+      find.text('Lesotho, Namibia and 1 more. two decimal places'),
+      findsOneWidget,
+    );
+    expect(find.text('KWD · Kuwaiti Dinar'), findsNothing);
   });
 
   testWidgets('an added currency the Book does not show is not confirmed', (

@@ -353,12 +353,25 @@ pub fn catalogue(today: &str) -> Result<Value, StoreError> {
         let successor = register
             .successor(one.currency())
             .and_then(|change| register.by_identity(change.to()));
+        let used_in: Vec<Value> = register
+            .places_of(one.currency(), today)
+            .iter()
+            .map(|used| {
+                json!({
+                    "code": used.place.as_str(),
+                    "name": used.place.name(),
+                    "as": used.role.as_str(),
+                })
+            })
+            .collect();
         rows.push(json!({
             "code": one.code.as_str(),
             "name": one.name,
             "decimal_places": one.places().map_err(|error| refused(&error.to_string()))?,
             "in_use": one.period.includes(today),
             "replaced_by": successor.map(|next| next.code.as_str()),
+            "issued_by": register.issuers_of(one.currency()).map(|by| by.authority.name()).collect::<Vec<_>>(),
+            "used_in": used_in,
         }));
     }
     rows.sort_by(|one, other| field(one, "code").cmp(field(other, "code")));

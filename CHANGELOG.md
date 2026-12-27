@@ -6,6 +6,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- The list of currencies says in which countries each one is used today and, for many, who issues it. In the app a currency is found by the name of a
+  country, such as "Namibia".
 - A Book can change the money it keeps at any time, in the app and at `/accounting/book-currency`. What is recorded stays exactly as it was written; reports
   show it in the new money at the rate given. Assets, stock adjustments, budgets, petty cash and payroll
   follow it, and what was begun in the old money, such as a pay run or prepaid insurance, is finished in it. A Book with a protected journal cannot do this

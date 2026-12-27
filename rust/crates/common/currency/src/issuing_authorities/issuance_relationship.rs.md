@@ -1,3 +1,15 @@
+# issuing_authorities/issuance_relationship.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Which currency an issuer issues, for how long, and the source.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A currency nobody defined cannot have an issuer | The same check as `a_use_told_twice_or_of_an_unknown_currency_is_refused` in `registry/builder.rs`; no test of its own yet |
+
 <!-- Currency issuance relationship contract; planned design only, no implementation claimed. -->
 
 # Ownership

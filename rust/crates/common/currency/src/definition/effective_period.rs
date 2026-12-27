@@ -40,6 +40,16 @@ impl EffectivePeriod {
         self.first.is_none_or(|first| first <= day) && self.last.is_none_or(|last| day <= last)
     }
 
+    /// The days both have in common, or `None` when there are none.
+    pub fn within(self, other: Self) -> Option<Self> {
+        let first = self.first.max(other.first);
+        let last = match (self.last, other.last) {
+            (Some(one), Some(two)) => Some(one.min(two)),
+            (one, two) => one.or(two),
+        };
+        Self::new(first, last).ok()
+    }
+
     pub fn overlaps(self, other: Self) -> bool {
         let starts_in_time = |one: Self, other: Self| match (one.first, other.last) {
             (Some(first), Some(last)) => first <= last,
@@ -70,6 +80,17 @@ mod tests {
         assert!(!used.includes(day(2008).expect("a day")));
         assert!(!used.includes(day(2020).expect("a day")));
         assert!(EffectivePeriod::new(day(2019), day(2009)).is_err());
+    }
+
+    #[test]
+    fn two_periods_share_the_days_between_the_later_start_and_the_earlier_end() {
+        let one = period(day(2009), None);
+        assert_eq!(
+            one.within(period(None, day(2019))),
+            Some(period(day(2009), day(2019)))
+        );
+        assert_eq!(one.within(EffectivePeriod::NOT_RECORDED), Some(one));
+        assert_eq!(one.within(period(None, day(2008))), None);
     }
 
     #[test]

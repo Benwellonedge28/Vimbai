@@ -1,3 +1,11 @@
+# jurisdiction/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the files of this folder. It holds no logic.
+
 # Ownership
 
 This file owns the jurisdiction module surface contract for Currency `jurisdiction`. The planned target `src/jurisdiction/mod.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at pinned source line 423.

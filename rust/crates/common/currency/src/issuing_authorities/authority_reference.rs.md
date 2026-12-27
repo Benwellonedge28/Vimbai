@@ -1,3 +1,15 @@
+# issuing_authorities/authority_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+An issuer: its name and its kind.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An issuer has to have a name, and the kind is part of what it is | `one_name_with_two_kinds_is_two_issuers` |
+
 <!-- Currency authority reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -27,7 +27,7 @@ pub(super) struct Row {
     pub source: &'static str,
 }
 
-pub(super) fn day((year, month, day): (u16, u8, u8)) -> Result<CivilDate, CurrencyError> {
+pub(crate) fn day((year, month, day): (u16, u8, u8)) -> Result<CivilDate, CurrencyError> {
     CivilDate::new(year, month, day)
         .map_err(|_| CurrencyError::InvalidEffectivePeriod(format!("{year}-{month}-{day}")))
 }

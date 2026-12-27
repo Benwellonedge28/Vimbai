@@ -149,6 +149,27 @@ async fn the_catalogue_says_which_money_has_ended() {
     assert_eq!(of("XCG")["in_use"], json!(true));
 }
 
+#[tokio::test]
+async fn the_catalogue_says_where_money_is_used_and_who_issues_it() {
+    let book = Book::open("USD").await;
+    let list = book.get("/currencies/catalogue").await;
+    let rows = list["currencies"].as_array().expect("rows");
+    let of = |code: &str| rows.iter().find(|row| row["code"] == code).expect("a row");
+    let places = |code: &str| -> Vec<&str> {
+        let used = of(code)["used_in"].as_array().expect("places");
+        used.iter()
+            .filter_map(|place| place["name"].as_str())
+            .collect()
+    };
+    assert_eq!(places("ZWG"), ["Zimbabwe"]);
+    assert_eq!(places("ZAR"), ["Lesotho", "Namibia", "South Africa"]);
+    assert!(places("USD").contains(&"Zimbabwe") && places("EUR").contains(&"Bulgaria"));
+    assert!(places("ZWL").is_empty(), "it is no longer used");
+    assert_eq!(of("ZWG")["issued_by"], json!(["Reserve Bank of Zimbabwe"]));
+    // nobody on record is an empty list, not a guess
+    assert_eq!(of("TOP")["issued_by"], json!([]));
+}
+
 impl Book {
     async fn get(&self, path: &str) -> Value {
         let (status, answer) = self.call(Method::GET, path, json!({})).await;

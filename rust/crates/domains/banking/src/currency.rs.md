@@ -15,6 +15,7 @@ Currencies, rates and conversion.
 | Names and decimal places of the world's currencies come from `vimbai_currency`. They cannot be changed; money of the Book's own has to state its places | `changing_the_symbol_leaves_the_rest_and_a_dollar_keeps_its_cents` |
 | Changing one thing leaves the others. Until 2026-12-27 a new symbol emptied the name and set the decimal places to none | same test |
 | The catalogue says what has ended on the day it is asked and what came after | `the_catalogue_says_what_is_no_longer_used_and_what_came_after` |
+| The catalogue says where each money is used today, as what, and who issues it | `the_catalogue_says_where_money_is_used_and_who_issues_it` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
 
 **Contract:** TRUST9-039 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 

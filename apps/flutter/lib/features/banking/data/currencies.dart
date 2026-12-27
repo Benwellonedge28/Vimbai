@@ -19,6 +19,7 @@ class IsoCurrency {
     required this.decimalPlaces,
     this.inUse = true,
     this.replacedBy = '',
+    this.usedIn = const [],
   });
 
   final String code;
@@ -33,12 +34,16 @@ class IsoCurrency {
   /// The code of the money that came after it, or empty.
   final String replacedBy;
 
+  /// The countries and territories where it is money today, by name.
+  final List<String> usedIn;
+
   factory IsoCurrency.fromJson(Map<String, dynamic> json) => IsoCurrency(
     code: (json['code'] as String?) ?? '',
     name: (json['name'] as String?) ?? '',
     decimalPlaces: _places(json['decimal_places']),
     inUse: json['in_use'] != false,
     replacedBy: (json['replaced_by'] as String?) ?? '',
+    usedIn: _names(json['used_in']),
   );
 
   /// "two decimal places", "no decimal places", "three decimal places".
@@ -60,9 +65,34 @@ class IsoCurrency {
         : 'No longer used, replaced by $replacedBy';
   }
 
+  /// "South Africa, Lesotho and 2 more", or empty when the engine did not say.
+  String get placesUsed => switch (usedIn) {
+    [] => '',
+    [final one] => one,
+    [final one, final two] => '$one and $two',
+    [final one, final two, ...final rest] =>
+      '$one, $two and ${rest.length} more',
+  };
+
+  /// Whether [text] is part of the code, the name, or the name of a country that uses it.
+  bool matches(String text) {
+    final wanted = text.trim().toLowerCase();
+    return wanted.isEmpty ||
+        code.toLowerCase().contains(wanted) ||
+        name.toLowerCase().contains(wanted) ||
+        usedIn.any((place) => place.toLowerCase().contains(wanted));
+  }
+
   /// "US Dollar (USD), money in two decimal places."
   String get reading => '$name ($code), $placesWord.';
 }
+
+List<String> _names(Object? places) => [
+  if (places is List<dynamic>)
+    for (final place in places)
+      if (place is Map<String, dynamic> && place['name'] is String)
+        place['name'] as String,
+];
 
 int? _places(Object? value) {
   if (value is int) return value;

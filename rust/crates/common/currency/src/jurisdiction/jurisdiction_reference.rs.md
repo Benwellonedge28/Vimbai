@@ -1,3 +1,17 @@
+# jurisdiction/jurisdiction_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A country or territory, by the two letters of ISO 3166. It points at a place and decides nothing about it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two letters, or it is refused; a place that is not known here has no name | `a_place_is_two_letters_and_a_place_nobody_named_has_no_name` |
+
+The English names are in `areas.rs` until the specialist for jurisdictions is built.
+
 <!-- Currency jurisdiction reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

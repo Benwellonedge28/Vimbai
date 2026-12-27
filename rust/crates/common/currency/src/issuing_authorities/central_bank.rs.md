@@ -1,3 +1,15 @@
+# issuing_authorities/central_bank.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Vimbai's own table of issuers. It covers 46 of them so far, public and private. The issuers of the other currencies are not recorded.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every row names a currency the register has | The register does not start otherwise; `bundled()` in `registry/registry.rs` |
+
 # Ownership
 
 This file owns the central bank contract for Currency `issuing_authorities`. The planned target `src/issuing_authorities/central_bank.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at pinned source line 447.

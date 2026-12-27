@@ -6,14 +6,21 @@ use std::sync::OnceLock;
 use super::{RegistryBuilder, RegistrySnapshotId};
 use crate::definition::CurrencyDefinition;
 use crate::identity::{AlphabeticCode, CurrencyId};
+use crate::issuing_authorities::{every_issuance, Issuance};
+use crate::jurisdiction::{areas::every_usage, CurrencyUsage};
+use crate::monetary_unions::{every_union, MonetaryUnion};
 use crate::redenomination::Redenomination;
 use crate::standards::iso_4217;
+use crate::CurrencyError;
 
 /// Every currency of one snapshot. It cannot change; an addition makes another register with another snapshot identity.
 #[derive(Clone, Debug)]
 pub struct CurrencyRegistry {
     pub(super) definitions: Vec<CurrencyDefinition>,
     pub(super) changes: Vec<Redenomination>,
+    pub(super) usages: Vec<CurrencyUsage>,
+    pub(super) unions: Vec<MonetaryUnion>,
+    pub(super) issuances: Vec<Issuance>,
     pub(super) by_id: BTreeMap<CurrencyId, usize>,
     pub(super) by_code: BTreeMap<AlphabeticCode, Vec<usize>>,
     pub(super) snapshot: RegistrySnapshotId,
@@ -29,6 +36,19 @@ impl CurrencyRegistry {
         &self.changes
     }
 
+    /// Uses recorded for a place itself. Those that follow from a union are in [`usages`](Self::usages) as well.
+    pub fn own_usages(&self) -> &[CurrencyUsage] {
+        &self.usages
+    }
+
+    pub fn unions(&self) -> &[MonetaryUnion] {
+        &self.unions
+    }
+
+    pub fn issuances(&self) -> &[Issuance] {
+        &self.issuances
+    }
+
     pub fn snapshot_id(&self) -> &RegistrySnapshotId {
         &self.snapshot
     }
@@ -42,16 +62,27 @@ impl CurrencyRegistry {
 pub fn bundled() -> &'static CurrencyRegistry {
     static BUNDLED: OnceLock<CurrencyRegistry> = OnceLock::new();
     BUNDLED.get_or_init(|| {
-        iso_4217::every_currency()
-            .and_then(|(definitions, changes)| {
-                let builder = definitions
-                    .into_iter()
-                    .fold(RegistryBuilder::new(), RegistryBuilder::currency);
-                changes
-                    .into_iter()
-                    .fold(builder, RegistryBuilder::change)
-                    .build()
-            })
-            .expect("the currencies that come with the program agree with each other")
+        put_together().expect("the currencies that come with the program agree with each other")
     })
+}
+
+fn put_together() -> Result<CurrencyRegistry, CurrencyError> {
+    let (definitions, changes) = iso_4217::every_currency()?;
+    let mut builder = RegistryBuilder::new();
+    for one in definitions {
+        builder = builder.currency(one);
+    }
+    for one in changes {
+        builder = builder.change(one);
+    }
+    for one in every_usage()? {
+        builder = builder.usage(one);
+    }
+    for one in every_union()? {
+        builder = builder.union(one);
+    }
+    for one in every_issuance()? {
+        builder = builder.issuance(one);
+    }
+    builder.build()
 }

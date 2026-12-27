@@ -1,3 +1,15 @@
+# issuing_authorities/multiple_issuers.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+All the issuers of a currency.
+
+| Rule | Where it is tested |
+| --- | --- |
+| There may be several. None on record is an empty list, and does not mean that nobody issues it | `a_currency_may_have_several_issuers_or_none_on_record` |
+
 <!-- Multiple issuers scoped evidence; planned design only, no implementation claimed. -->
 
 # Ownership
