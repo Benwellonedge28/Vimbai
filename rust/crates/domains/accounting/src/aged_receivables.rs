@@ -63,8 +63,18 @@ pub fn aged_receivables<G: Graph + ?Sized>(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    let invoices = Records::new(graph, SALES_JOURNAL).every_newest_first(scope)?;
-    let receipts = Records::new(graph, CASH_RECEIPTS_JOURNAL).every_newest_first(scope)?;
+    let invoices = crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        Records::new(graph, SALES_JOURNAL).every_newest_first(scope)?,
+        &["total_amount"],
+    )?;
+    let receipts = crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        Records::new(graph, CASH_RECEIPTS_JOURNAL).every_newest_first(scope)?,
+        &["amount"],
+    )?;
 
     let asked = optional(query, "as_of_date").or_else(|| optional(query, "as_of"));
     let (as_of, aged_from) = match asked

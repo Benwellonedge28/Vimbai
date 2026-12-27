@@ -1479,7 +1479,12 @@ pub fn receivables_ledger(
     let mut customers: Vec<String> = Vec::new();
     let mut overdue = 0;
 
-    for record in Records::new(graph, SALES_JOURNAL).every_newest_first(scope)? {
+    for record in crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        Records::new(graph, SALES_JOURNAL).every_newest_first(scope)?,
+        &["total_amount"],
+    )? {
         let invoice_date = field(&record, "invoice_date").to_string();
         if as_of
             .as_deref()
@@ -1552,7 +1557,12 @@ pub fn payables_ledger(
     let mut vendors: Vec<String> = Vec::new();
     let mut overdue = 0;
 
-    for record in Records::new(graph, PURCHASES_JOURNAL).every_newest_first(scope)? {
+    for record in crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        Records::new(graph, PURCHASES_JOURNAL).every_newest_first(scope)?,
+        &["total_amount"],
+    )? {
         let bill_date = field(&record, "purchase_date").to_string();
         if as_of
             .as_deref()

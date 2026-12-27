@@ -71,8 +71,18 @@ pub(crate) fn open_bills<G: Graph + ?Sized>(
     scope: &BookScope,
     as_of: &str,
 ) -> Result<OwedOnADay, StoreError> {
-    let bills = Records::new(graph, VENDOR_BILL).every_newest_first(scope)?;
-    let payments = Records::new(graph, CASH_DISBURSEMENTS_JOURNAL).every_newest_first(scope)?;
+    let bills = crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        Records::new(graph, VENDOR_BILL).every_newest_first(scope)?,
+        &["total_amount"],
+    )?;
+    let payments = crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        Records::new(graph, CASH_DISBURSEMENTS_JOURNAL).every_newest_first(scope)?,
+        &["amount"],
+    )?;
 
     let mut open: Vec<Owed> = Vec::new();
     for row in &bills {
@@ -186,8 +196,18 @@ pub fn aged_payables<G: Graph + ?Sized>(
     scope: &BookScope,
     query: &Value,
 ) -> Result<Value, StoreError> {
-    let bills = Records::new(graph, VENDOR_BILL).every_newest_first(scope)?;
-    let payments = Records::new(graph, CASH_DISBURSEMENTS_JOURNAL).every_newest_first(scope)?;
+    let bills = crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        Records::new(graph, VENDOR_BILL).every_newest_first(scope)?,
+        &["total_amount"],
+    )?;
+    let payments = crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        Records::new(graph, CASH_DISBURSEMENTS_JOURNAL).every_newest_first(scope)?,
+        &["amount"],
+    )?;
 
     let asked = optional(query, "as_of_date").or_else(|| optional(query, "as_of"));
     let (as_of, aged_from) = match asked

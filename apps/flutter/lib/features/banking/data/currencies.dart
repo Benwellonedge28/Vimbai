@@ -99,6 +99,55 @@ class CurrencyBook {
   }
 }
 
+/// One change of the money a Book keeps.
+class MoneyChange {
+  const MoneyChange({
+    required this.from,
+    required this.to,
+    required this.rate,
+    required this.day,
+  });
+
+  final String from;
+  final String to;
+
+  /// What one of the old money is worth in the new, every digit as the engine sent it.
+  final String rate;
+  final String day;
+
+  factory MoneyChange.fromJson(Map<String, dynamic> json) => MoneyChange(
+    from: '${json['from_currency'] ?? ''}',
+    to: '${json['to_currency'] ?? ''}',
+    rate: '${json['exchange_rate'] ?? ''}',
+    day: '${json['changed_at'] ?? ''}',
+  );
+}
+
+/// The money a Book keeps now, and what it kept before.
+class BookMoney {
+  const BookMoney({required this.code, this.changes = const []});
+
+  final String code;
+
+  /// Oldest first.
+  final List<MoneyChange> changes;
+
+  factory BookMoney.fromJson(Object? body) {
+    if (body is! Map<String, dynamic> || body['currency'] is! String) {
+      throw const FormatException('The answer does not name a currency.');
+    }
+    final rows = body['changes'];
+    return BookMoney(
+      code: body['currency'] as String,
+      changes: [
+        if (rows is List)
+          for (final row in rows)
+            if (row is Map<String, dynamic>) MoneyChange.fromJson(row),
+      ],
+    );
+  }
+}
+
 /// Reads the Book's currencies and the world's catalogue, and adds one when the owner picks it.
 class CurrencyService {
   CurrencyService._();
@@ -172,6 +221,39 @@ class CurrencyService {
     if (answer.statusCode != 200 && answer.statusCode != 201) {
       throw Exception(_reason(answer.body, answer.statusCode));
     }
+  }
+
+  static const String _bookMoney = '${AppConfig.accountingRoute}/book-currency';
+
+  /// Which money this Book keeps, with every change of it.
+  Future<BookMoney> bookMoney() async {
+    final answer = await _client.get(Uri.parse(_bookMoney), headers: _headers);
+    if (answer.statusCode != 200) {
+      throw Exception(_reason(answer.body, answer.statusCode));
+    }
+    return BookMoney.fromJson(jsonDecode(answer.body));
+  }
+
+  /// Keep the Book in [code] from now on. [rate] goes as it was typed, so no digit is lost. [turnedRound] means it says how many of
+  /// the old money make one of the new.
+  Future<BookMoney> changeBookMoney(
+    String code, {
+    String rate = '',
+    bool turnedRound = false,
+  }) async {
+    final answer = await _client.post(
+      Uri.parse(_bookMoney),
+      headers: _headers,
+      body: jsonEncode({
+        'currency': code,
+        if (rate.isNotEmpty)
+          (turnedRound ? 'old_units_for_one' : 'exchange_rate'): rate,
+      }),
+    );
+    if (answer.statusCode != 200 && answer.statusCode != 201) {
+      throw Exception(_reason(answer.body, answer.statusCode));
+    }
+    return BookMoney.fromJson(jsonDecode(answer.body));
   }
 
   String _reason(String body, int status) {

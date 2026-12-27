@@ -316,7 +316,8 @@ fn replace_configuration<G: Graph + ?Sized>(
         "" => reporting_currency(graph, scope)?,
         stated => stated.to_uppercase(),
     };
-    vimbai_books::configuration::settings::places(graph, scope, &currency)?;
+    // a change is written down with its rate before the setting changes, so that what was recorded keeps its own money
+    crate::foreign_currency::functional_currency::record_change(graph, scope, &currency, payload)?;
     let body = config_body(
         organization_id,
         payload,
@@ -730,24 +731,21 @@ mod tests {
 
     #[test]
     fn configuring_an_organization_replaces_its_configuration() {
-        let graph = FakeGraph::queue(vec![
-            vec![json!({"id": "c-9", "organization_id": "org-1", "created_at": "2026-01-01"})],
-            vec![json!({"id": "c-9"})],
-            vec![json!({"id": "c-1"})],
-        ]);
-        let answer = configure_organization(
-            &graph,
-            &scope(),
-            "org-1",
-            &json!({"primary_standard": "ifrs", "reporting_currency": "USD",
-                    "selected_standards": ["ifrs"]}),
-        )
-        .expect("configured");
-        assert_eq!(answer["id"], json!("c-1"));
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let send = |standard: &str| {
+            let sent = json!({"primary_standard": standard, "reporting_currency": "USD"});
+            configure_organization(&graph, &scope(), "org-1", &sent).expect("configured")
+        };
+        send("ifrs");
+        let answer = send("us_gaap");
         assert_eq!(answer["organization_id"], json!("org-1"));
         // the earlier configuration was removed rather than left beside the new one
-        let (cypher, _) = graph.statement(1);
-        assert!(cypher.contains("DETACH DELETE"), "{cypher}");
+        let held = Records::new(&graph, STANDARDS_CONFIG)
+            .every(&scope())
+            .expect("the configurations");
+        assert_eq!(held.len(), 1);
+        assert_eq!(held[0]["primary_standard"], json!("us_gaap"));
+        assert_eq!(held[0]["id"], answer["id"]);
     }
 
     #[test]

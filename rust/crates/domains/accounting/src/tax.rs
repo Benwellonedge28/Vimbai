@@ -77,7 +77,10 @@ pub fn tax_due<G: Graph + ?Sized>(
     let mut credits: std::collections::BTreeMap<String, Money> = Default::default();
 
     // the lines are read once and placed against the account they moved, so the figure is the ledger's own
-    for entry in Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)? {
+    let journal = Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)?;
+    for entry in
+        crate::foreign_currency::functional_currency::in_present_money(graph, scope, journal)?
+    {
         if field(&entry, "status") != "posted" {
             continue;
         }

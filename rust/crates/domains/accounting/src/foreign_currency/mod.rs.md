@@ -1,3 +1,11 @@
+# foreign_currency/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `functional_currency`. The other files of this folder are not built yet; what they describe is in `fx_balances.rs`, `fx_revaluation.rs`, `fx_settlement.rs`, `document_currency.rs` and `exchange.rs`.
+
 # Ownership
 
 This file owns the proposed Accounting contract for `src/foreign_currency/mod.rs`, listed in the [pinned design](../../ACCOUNTING-DESIGN.md). Compose recognition, revaluation, settlement and presentation without taking ownership of rate publication or cash execution.

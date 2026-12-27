@@ -45,6 +45,7 @@ pub mod exchange;
 pub mod expenses;
 pub mod facts;
 pub mod find;
+pub mod foreign_currency;
 pub mod fund_accounting;
 pub mod fx_balances;
 pub mod fx_revaluation;

@@ -71,6 +71,11 @@ impl Graph for FakeGraph {
     }
     fn run(&self, statement: crate::Statement<'_>) -> Result<Vec<Value>, StoreError> {
         let (cypher, params) = statement.into_parts();
+        // Nearly every report also asks whether the Book has changed its money. A script is about the other reads, so this one
+        // is answered with nothing and not counted. A Book that did change is tested on MemoryGraph.
+        if cypher.contains(crate::BOOK_CURRENCY_CHANGE.label) {
+            return Ok(Vec::new());
+        }
         let index = self.seen.borrow().len();
         self.seen.borrow_mut().push((cypher.to_owned(), params));
         let scripts = self.scripts.borrow();

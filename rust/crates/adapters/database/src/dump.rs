@@ -178,6 +178,8 @@ pub const KINDS: &[RecordKind] = &[
     DEVICE_QUARANTINE_EVIDENCE,
     JOURNAL_DRAFT,
     CLOSED_PERIOD,
+    BOOK_CURRENCY_CHANGE,
+    INVOICE,
     STANDARDS_CONFIG,
     ACCOUNT_MAPPING,
     ACCOUNTING_POLICY,
@@ -378,7 +380,6 @@ pub const KINDS_OF_OTHER_CRATES: &[RecordKind] = &[
     RecordKind::new("DiscountRule", "OWNS_DISCOUNT_RULE"),
     // crates/domains/invoicing/src/invoices.rs
     RecordKind::new("InvoiceCustomer", "OWNS_INVOICE_CUSTOMER"),
-    RecordKind::new("Invoice", "OWNS_INVOICE"),
     RecordKind::new("InvoicePayment", "OWNS_INVOICE_PAYMENT"),
     // crates/domains/multimodal/src/capture.rs
     RecordKind::new("MultimodalCapture", "OWNS_MULTIMODAL_CAPTURE"),

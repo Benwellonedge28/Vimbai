@@ -1,6 +1,6 @@
 # fake.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -9,6 +9,7 @@ The stores used in tests only.
 | Rule | Where it is tested |
 | --- | --- |
 | A read with children stops at its limit, as the real stores do | `a_read_with_children_stops_at_its_limit_as_the_real_stores_do` |
+| The scripted fake answers the question whether a Book changed its money with nothing, and does not count it | The tests that use it |
 
 **Contract:** TRUST6-008 · **Owner lane:** Database adapter · **Status:** Proposed · **Acceptance:** NotRun
 

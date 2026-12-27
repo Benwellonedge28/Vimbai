@@ -225,6 +225,8 @@ pub fn create_bank_reconciliation(
     let parsed = parse_reconciliation(payload)?;
     let journal = Records::new(graph, vimbai_store::JOURNAL_ENTRY)
         .every_with_children(scope, vimbai_store::JOURNAL_LINE)?;
+    let journal =
+        crate::foreign_currency::functional_currency::in_present_money(graph, scope, journal)?;
     remember(
         graph,
         scope,

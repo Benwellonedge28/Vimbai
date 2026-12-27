@@ -46,6 +46,10 @@ impl Scripted {
 impl Graph for Scripted {
     fn run(&self, statement: Statement<'_>) -> Result<Vec<Value>, StoreError> {
         let (cypher, params) = statement.into_parts();
+        // whether the Book has changed its money is asked beside almost every report, and is no part of a script
+        if cypher.contains(store::BOOK_CURRENCY_CHANGE.label) {
+            return Ok(Vec::new());
+        }
         self.seen.lock().unwrap().push((cypher.to_owned(), params));
         let mut queue = self.queue.lock().unwrap();
         if queue.is_empty() {

@@ -4,6 +4,10 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
+| Rule | Where it is tested |
+| --- | --- |
+| What a foreign document is carried at recorded before a change of the Book's money are read in the present one | No test of its own yet; the reading is tested through `ledger_book.rs` |
+
 What is still owed on a foreign document, and what a part payment clears, are rounded to the places of the Book's currency, which the caller passes. Tested by `a_debt_in_a_yen_book_is_cleared_in_whole_yen_and_in_a_dinar_book_to_three_places`.
 
 **Contract:** TRUST6-030 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun

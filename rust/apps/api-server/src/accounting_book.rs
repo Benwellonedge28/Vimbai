@@ -11,6 +11,7 @@ use accounting::depreciation;
 use accounting::doubtful_debts;
 use accounting::expenses;
 use accounting::find;
+use accounting::foreign_currency::functional_currency;
 use accounting::fx_revaluation;
 use accounting::fx_settlement;
 use accounting::ledger_book as book;
@@ -750,6 +751,46 @@ async fn list_vendor_bills(
         &scope,
         &query_object(query.as_deref()),
     ))
+}
+
+/// `GET /accounting/book-currency`: the money the Book keeps, and every change of it.
+async fn book_money(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(functional_currency::book_money(graph.as_ref(), &scope))
+}
+
+/// `POST /accounting/book-currency`: keep the Book in another money from now on. What was recorded stays as it was.
+async fn change_book_money(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let mut body = body_of(payload);
+    // the day is the engine's: a change counts from when it is made
+    body["changed_at"] = json!(crate::today());
+    let changed = may_change_its_money(graph.as_ref(), &scope)
+        .and_then(|()| functional_currency::change_book_money(graph.as_ref(), &scope, &body));
+    answer(changed)
+}
+
+/// The reports of a protected Book are worked out from its sealed journal, and they do not read the changes yet.
+pub(crate) fn may_change_its_money(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+) -> Result<(), store::StoreError> {
+    match crate::journal_trust::mode(graph, &scope.book_id)? {
+        crate::journal_trust::JournalMode::Legacy => Ok(()),
+        crate::journal_trust::JournalMode::Protected(_) => Err(store::StoreError::BadRequest(
+            "A Book with a protected journal cannot change its currency yet.".into(),
+        )),
+    }
 }
 
 /// `POST /accounting/fx-difference/`: the difference the rate made on a payment, posted on its own.
@@ -2528,6 +2569,10 @@ pub fn router(graph: GraphHandle) -> Router {
             )
             // a foreign debt paid at a different rate records the difference, and a period end restates what is held:
             // both are records of what happened, never a movement of money
+            .route(
+                &format!("{prefix}/book-currency"),
+                get(book_money).post(change_book_money),
+            )
             .route(&format!("{prefix}/fx-settlement"), post(settle_foreign))
             .route(&format!("{prefix}/fx-revaluation"), post(revalue_foreign))
             // the documents held in another money, so a restatement can start from the books rather than from memory

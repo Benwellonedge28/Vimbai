@@ -14,6 +14,7 @@ The general ledger: accounts, the journal, drafts, and the statements worked out
 | The entry that closes a year is not trading, and neither is taking it back. Until 2026-12-27 it took last year's sales off the next year's profit | `closing_a_year_takes_nothing_off_the_next_years_sales` and `taking_back_the_closing_of_a_year_is_not_trading_either` in `year_end_close.rs` |
 | The general ledger says beside each account what the business did there, as `activity` | `closing_a_year_takes_nothing_off_the_next_years_sales` in `year_end_close.rs` |
 | An account that is changed keeps its id, and what was posted to it stays joined to it. Until 2026-12-27 it was deleted and made again | `an_account_that_is_changed_stays_the_same_account` in `chart.rs` |
+| Reports add up in the money the Book keeps now. The list of entries, a correction and the check of the chain read what was recorded, and the list says in which money | `a_book_changes_its_money_and_its_entries_stay_as_they_were` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
 
 **Contract:** TRUST6-034 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 

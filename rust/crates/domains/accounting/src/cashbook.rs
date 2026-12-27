@@ -26,8 +26,10 @@
 use serde_json::{json, Value};
 use vimbai_common::Money;
 
+use crate::foreign_currency::functional_currency::{balance_after, marked};
 use crate::ledger_book;
 use crate::subsidiary_journals;
+use vimbai_books::configuration::revisions::CurrencyHistory;
 use vimbai_store::amounts::{amount, amount_or_zero, stored_amount, wire};
 use vimbai_store::read::{field, flag, optional, or_default, refused, text};
 use vimbai_store::{
@@ -77,15 +79,23 @@ pub fn create_account<G: Graph + ?Sized>(
     // refused for want of a money account the person has already registered.
     let name = text(payload, "account_name");
     let chart_account = account_for_money(graph, scope, payload, &name)?;
+    let currency = crate::document_currency::stated_or_book(graph, scope, payload)?;
+    let present = CurrencyHistory::read(graph, scope)?
+        .present()
+        .unwrap_or_default()
+        .to_owned();
     records.create(
         scope,
         &json!({
+            // the money the two balances are in, which is the Book's and not always the account's own
+            "opening_currency": present,
+            "balance_currency": present,
             "account_code": code,
             "account_name": name,
             "account_type": or_default(payload, "account_type", "bank"),
             "bank_name": text(payload, "bank_name"),
             "account_number": chart_account,
-            "currency": crate::document_currency::stated_or_book(graph, scope, payload)?,
+            "currency": currency,
             "opening_balance": wire(&opening),
             "current_balance": wire(&opening),
             "is_active": payload.get("is_active").and_then(Value::as_bool).unwrap_or(true),
@@ -194,7 +204,11 @@ pub fn list_accounts<G: Graph + ?Sized>(
     let kind = optional(query, "account_type");
     let currency = optional(query, "currency");
     let active = vimbai_store::query::query_flag(query, "is_active");
-    let rows = Records::new(graph, CASH_BANK_ACCOUNT).list(scope, 1000)?;
+    let rows = accounts_now(
+        graph,
+        scope,
+        Records::new(graph, CASH_BANK_ACCOUNT).list(scope, 1000)?,
+    )?;
     let kept: Vec<Value> = rows
         .into_iter()
         .filter(|row| {
@@ -219,7 +233,8 @@ pub fn get_account<G: Graph + ?Sized>(
     scope: &BookScope,
     account_id: &str,
 ) -> Result<Value, StoreError> {
-    Records::new(graph, CASH_BANK_ACCOUNT).get(scope, account_id)
+    let held = Records::new(graph, CASH_BANK_ACCOUNT).get(scope, account_id)?;
+    accounts_now(graph, scope, vec![held.clone()]).map(|mut rows| rows.pop().unwrap_or(held))
 }
 
 /// `/accounts/{id}` update. Unlike opening a new one, the balance sent here is taken as given.
@@ -262,10 +277,47 @@ pub fn update_account<G: Graph + ?Sized>(
             .and_then(Value::as_bool)
             .unwrap_or_else(|| flag(&existing, "reconciliation_enabled")),
     });
+    // a balance the caller states is in the money the Book keeps now, and one left alone stays in the money it was kept in
+    let history = CurrencyHistory::read(graph, scope)?;
+    for (balance, mark) in BALANCES {
+        if payload.get(balance).is_some() {
+            patch[mark] = json!(history.present().unwrap_or_default());
+        }
+    }
     if patch.get("account_type") == Some(&json!("")) {
         patch["account_type"] = json!("bank");
     }
     records.update(scope, account_id, &patch)
+}
+
+/// The balances of a cash account, and where it says which money each is in.
+const BALANCES: [(&str, &str); 2] = [
+    ("opening_balance", "opening_currency"),
+    ("current_balance", "balance_currency"),
+];
+
+/// Cash accounts with their balances in the money the Book keeps now.
+fn accounts_now<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    rows: Vec<Value>,
+) -> Result<Vec<Value>, StoreError> {
+    let mut rows = marked(graph, scope, rows, &BALANCES)?;
+    // a balance is shown to the six places an amount holds, also when it was turned at a long rate
+    for row in &mut rows {
+        for (balance, mark) in BALANCES {
+            if !field(row, mark).is_empty() {
+                row[balance] = wire(&stored_amount(row, balance)?);
+            }
+        }
+    }
+    Ok(rows)
+}
+
+/// Cash entries, newest first, with the base amount in the money the Book keeps now. The amount and currency stay as recorded.
+fn entries_now<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
+    let rows = Records::new(graph, CASH_ENTRY).every_newest_first(scope)?;
+    marked(graph, scope, rows, &[("base_amount", "base_currency")])
 }
 
 pub(crate) fn account_by_code<G: Graph + ?Sized>(
@@ -273,10 +325,11 @@ pub(crate) fn account_by_code<G: Graph + ?Sized>(
     scope: &BookScope,
     code: &str,
 ) -> Result<Option<Value>, StoreError> {
-    Ok(Records::new(graph, CASH_BANK_ACCOUNT)
+    let held = Records::new(graph, CASH_BANK_ACCOUNT)
         .list(scope, 1000)?
         .into_iter()
-        .find(|row| field(row, "account_code") == code))
+        .find(|row| field(row, "account_code") == code);
+    Ok(accounts_now(graph, scope, held.into_iter().collect())?.pop())
 }
 
 fn move_balance<G: Graph + ?Sized>(
@@ -284,6 +337,7 @@ fn move_balance<G: Graph + ?Sized>(
     scope: &BookScope,
     code: &str,
     delta: &Money,
+    delta_in: &str,
 ) -> Result<(), StoreError> {
     if code.is_empty() {
         return Ok(());
@@ -291,13 +345,9 @@ fn move_balance<G: Graph + ?Sized>(
     let Some(account) = account_by_code(graph, scope, code)? else {
         return Ok(());
     };
-    let balance = stored_amount(&account, "current_balance")?.plus(delta);
+    let after = balance_after(graph, scope, &account, delta, delta_in)?;
     let id = field(&account, "id").to_string();
-    Records::new(graph, CASH_BANK_ACCOUNT).update(
-        scope,
-        &id,
-        &json!({ "current_balance": wire(&balance) }),
-    )?;
+    Records::new(graph, CASH_BANK_ACCOUNT).update(scope, &id, &after)?;
     Ok(())
 }
 
@@ -315,7 +365,13 @@ pub fn create_entry<G: Graph + ?Sized>(
     } else {
         base.negate()
     };
-    move_balance(graph, scope, &text(payload, "bank_account"), &delta)?;
+    move_balance(
+        graph,
+        scope,
+        &text(payload, "bank_account"),
+        &delta,
+        field(&fields, "base_currency"),
+    )?;
     Records::new(graph, CASH_ENTRY).create(scope, &fields)
 }
 
@@ -364,6 +420,7 @@ pub(crate) fn entry_fields<G: Graph + ?Sized>(
         "currency": currency,
         "exchange_rate": wire(&rate),
         "base_amount": wire(&base),
+        "base_currency": book,
         "narration": text(payload, "narration"),
         "posted_by": text(payload, "posted_by"),
         "status": or_default(payload, "status", "pending"),
@@ -463,7 +520,13 @@ pub fn void_entry<G: Graph + ?Sized>(
     } else {
         base
     };
-    move_balance(graph, scope, field(&entry, "bank_account"), &undo)?;
+    move_balance(
+        graph,
+        scope,
+        field(&entry, "bank_account"),
+        &undo,
+        field(&entry, "base_currency"),
+    )?;
     records.update(scope, entry_id, &json!({ "status": "voided" }))?;
     Ok(json!({
         "status": "voided",
@@ -484,8 +547,7 @@ pub fn summary<G: Graph + ?Sized>(
     };
     let start = optional(query, "start_date");
     let end = optional(query, "end_date");
-    let entries: Vec<Value> = Records::new(graph, CASH_ENTRY)
-        .every_newest_first(scope)?
+    let entries: Vec<Value> = entries_now(graph, scope)?
         .into_iter()
         .filter(|row| field(row, "bank_account") == account_code)
         .filter(|row| {
@@ -548,7 +610,7 @@ pub fn create_reconciliation<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let account_code = text(payload, "bank_account");
     let mut book_balance = Money::zero();
-    for row in Records::new(graph, CASH_ENTRY).every_newest_first(scope)? {
+    for row in entries_now(graph, scope)? {
         if field(&row, "bank_account") != account_code || field(&row, "status") != "posted" {
             continue;
         }
@@ -678,8 +740,7 @@ pub fn outstanding_items<G: Graph + ?Sized>(
 ) -> Result<Value, StoreError> {
     let reconciliation = Records::new(graph, CASH_RECONCILIATION).get(scope, reconciliation_id)?;
     let account_code = field(&reconciliation, "bank_account").to_string();
-    let mut rows: Vec<Value> = Records::new(graph, CASH_ENTRY)
-        .every_newest_first(scope)?
+    let mut rows: Vec<Value> = entries_now(graph, scope)?
         .into_iter()
         .filter(|row| {
             field(row, "bank_account") == account_code
@@ -867,9 +928,14 @@ pub fn cash_position<G: Graph + ?Sized>(
     let mut by_currency: Vec<(String, Money)> = Vec::new();
     let mut by_account = Vec::new();
 
-    for account in Records::new(graph, CASH_BANK_ACCOUNT).every_newest_first(scope)? {
+    let held = Records::new(graph, CASH_BANK_ACCOUNT).every_newest_first(scope)?;
+    for account in accounts_now(graph, scope, held)? {
         let balance = stored_amount(&account, "current_balance")?;
-        let currency = or_default(&account, "currency", "USD");
+        // once a Book has changed its money, the balances are in the present one, whatever the account itself is in
+        let currency = match field(&account, "balance_currency") {
+            "" => or_default(&account, "currency", "USD"),
+            present => present.to_owned(),
+        };
         by_account.push(json!({
             "account_code": field(&account, "account_code"),
             "account_name": field(&account, "account_name"),
@@ -913,7 +979,7 @@ pub fn cash_position_history<G: Graph + ?Sized>(
     let start = text(query, "start_date");
     let end = text(query, "end_date");
     let mut days: Vec<(String, Money, Money)> = Vec::new();
-    for row in Records::new(graph, CASH_ENTRY).every_newest_first(scope)? {
+    for row in entries_now(graph, scope)? {
         let date = field(&row, "entry_date");
         if !vimbai_common::dates::on_or_after(date, &start)
             || !vimbai_common::dates::on_or_before(date, &end)

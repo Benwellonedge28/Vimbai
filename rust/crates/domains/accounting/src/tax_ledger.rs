@@ -143,11 +143,14 @@ pub fn tax_ledger<G: Graph + ?Sized>(
     }
     numbers.sort();
 
-    let mut entries: Vec<Value> = Records::new(graph, JOURNAL_ENTRY)
-        .every_with_children(scope, JOURNAL_LINE)?
-        .into_iter()
-        .filter(|entry| field(entry, "status") == "posted")
-        .collect();
+    let mut entries: Vec<Value> = crate::foreign_currency::functional_currency::in_present_money(
+        graph,
+        scope,
+        Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)?,
+    )?
+    .into_iter()
+    .filter(|entry| field(entry, "status") == "posted")
+    .collect();
     // oldest first, so the running balance reads the way the account was lived
     entries.sort_by(|one, two| {
         field(one, "entry_date")
@@ -284,11 +287,14 @@ fn owed_on<G: Graph + ?Sized>(
     scope: &BookScope,
     account: &str,
 ) -> Result<Money, StoreError> {
-    let entries: Vec<Value> = Records::new(graph, JOURNAL_ENTRY)
-        .every_with_children(scope, JOURNAL_LINE)?
-        .into_iter()
-        .filter(|entry| field(entry, "status") == "posted")
-        .collect();
+    let entries: Vec<Value> = crate::foreign_currency::functional_currency::in_present_money(
+        graph,
+        scope,
+        Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)?,
+    )?
+    .into_iter()
+    .filter(|entry| field(entry, "status") == "posted")
+    .collect();
     let mut owed = Money::zero();
     for movement in movements_for(&entries, account)? {
         let debit = money_or_nothing(&movement, "debit")?;

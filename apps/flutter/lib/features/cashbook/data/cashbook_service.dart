@@ -43,7 +43,11 @@ class CashAccount {
     name: (json['account_name'] as String?) ?? '',
     type: (json['account_type'] as String?) ?? 'bank',
     bankName: (json['bank_name'] as String?) ?? '',
-    currency: (json['currency'] as String?) ?? 'USD',
+    // once the Book has changed its money, its balances are in the present one and the engine names it
+    currency: switch (json['balance_currency']) {
+      final String kept when kept.isNotEmpty => kept,
+      _ => (json['currency'] as String?) ?? 'USD',
+    },
     openingBalance: ExactAmount.fromJson(json['opening_balance']),
     balance: ExactAmount.fromJson(json['current_balance']),
   );

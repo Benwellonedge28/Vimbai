@@ -1170,6 +1170,11 @@ pub const JOURNAL_DRAFT: RecordKind = RecordKind::new("JournalDraft", "OWNS_JOUR
 pub const CLOSED_PERIOD: RecordKind = RecordKind::new("ClosedPeriod", "OWNS_CLOSED_PERIOD");
 
 /// The records accounting-standards-service owns.
+/// An invoice to a customer.
+pub const INVOICE: RecordKind = RecordKind::new("Invoice", "OWNS_INVOICE");
+/// A change of the money a Book keeps. Written once and never altered.
+pub const BOOK_CURRENCY_CHANGE: RecordKind =
+    RecordKind::new("BookCurrencyChange", "OWNS_BOOK_CURRENCY_CHANGE");
 pub const STANDARDS_CONFIG: RecordKind =
     RecordKind::new("StandardsConfig", "OWNS_STANDARDS_CONFIG");
 pub const ACCOUNT_MAPPING: RecordKind = RecordKind::new("AccountMapping", "OWNS_ACCOUNT_MAPPING");

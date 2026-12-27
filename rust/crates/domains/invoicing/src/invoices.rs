@@ -33,7 +33,7 @@ use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
 /// A customer the Book bills.
 pub const CUSTOMER: RecordKind = RecordKind::new("InvoiceCustomer", "OWNS_INVOICE_CUSTOMER");
 /// An invoice raised against a customer.
-pub const INVOICE: RecordKind = RecordKind::new("Invoice", "OWNS_INVOICE");
+pub use vimbai_store::INVOICE;
 /// A payment recorded against an invoice.
 pub const PAYMENT: RecordKind = RecordKind::new("InvoicePayment", "OWNS_INVOICE_PAYMENT");
 
@@ -336,6 +336,8 @@ pub fn create_invoice(
             "total_amount": wire(&total),
             "discount_amount": wire(&discount),
             "currency": raised_in.clone(),
+            // the money the figures are in, said even when it is the Book's own, because a Book may change its money
+            "total_currency": money,
             "exchange_rate": exchange_rate.as_ref().map(wire),
             "discounts": discounts,
             "amount_due": wire(&due_after_discount),
@@ -362,6 +364,25 @@ pub fn invoice(
     held_invoice(graph, scope, invoice_number)?.ok_or(StoreError::NotFound)
 }
 
+/// The money an invoice is in. One that never said is in what the Book kept first.
+fn money_of(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    held: &Value,
+) -> Result<String, StoreError> {
+    for key in ["currency", "total_currency"] {
+        let named = text(held, key);
+        if !named.is_empty() {
+            return Ok(named);
+        }
+    }
+    let history = vimbai_books::configuration::revisions::CurrencyHistory::read(graph, scope)?;
+    match history.first() {
+        Some(first) => Ok(first.to_owned()),
+        None => currencies::book_currency(graph, scope),
+    }
+}
+
 /// `PUT /invoices/{invoice_number}`: change the fields the caller named, and only those.
 ///
 /// A new total is checked against the lines that stand, so an invoice cannot be re-totalled away from what it bills.
@@ -380,10 +401,7 @@ pub fn update_invoice(
             .cloned()
             .unwrap_or_default(),
     };
-    let money = match text(&held, "currency") {
-        unnamed if unnamed.is_empty() => currencies::book_currency(graph, scope)?,
-        named => named,
-    };
+    let money = money_of(graph, scope, &held)?;
     let places = currencies::places(graph, scope, &money)?;
     let mut change = json!({"updated_at": stamp(payload)});
     if payload.get("items").is_some() {
@@ -446,10 +464,7 @@ pub fn record_invoice_payment(
             "payment_amount must be more than nothing".into(),
         ));
     }
-    let money = match text(&held, "currency") {
-        unnamed if unnamed.is_empty() => currencies::book_currency(graph, scope)?,
-        named => named,
-    };
+    let money = money_of(graph, scope, &held)?;
     let places = currencies::places(graph, scope, &money)?;
     currencies::payable(&money, places, &paid, "The payment")?;
 

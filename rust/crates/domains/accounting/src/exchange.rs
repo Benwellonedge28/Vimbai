@@ -86,7 +86,10 @@ pub fn exchange_differences<G: Graph + ?Sized>(
     let mut per_account: Vec<Value> = Vec::new();
     let mut entries: Vec<Value> = Vec::new();
 
-    for entry in Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)? {
+    let journal = Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)?;
+    for entry in
+        crate::foreign_currency::functional_currency::in_present_money(graph, scope, journal)?
+    {
         if field(&entry, "status") != "posted" {
             continue;
         }

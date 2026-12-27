@@ -12,7 +12,8 @@ use axum::{
     Json, Router,
 };
 use serde_json::{json, Value};
-use store::StoreError;
+use store::read::text;
+use store::{BookScope, StoreError};
 
 use crate::records::{
     answer, body_or_query, overlay, query_object, query_param, scope_of, GraphHandle,
@@ -83,6 +84,22 @@ async fn measurement_guide(headers: HeaderMap, Path(standard): Path<String>) -> 
     answer(service::measurement_guide(&standard))
 }
 
+/// These settings hold the Book's money too, so a change of it here is dated and guarded as on its own route.
+fn prepare_change_of_money(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &BookScope,
+    body: &mut Value,
+) -> Result<(), StoreError> {
+    let asked = text(body, "reporting_currency").trim().to_uppercase();
+    if asked.is_empty() || asked == accounting::document_currency::book_currency(graph, scope)? {
+        return Ok(());
+    }
+    if let Some(fields) = body.as_object_mut() {
+        fields.insert("changed_at".into(), json!(crate::today()));
+    }
+    crate::accounting_book::may_change_its_money(graph, scope)
+}
+
 async fn configure_organization(
     State(graph): GraphState,
     headers: HeaderMap,
@@ -93,15 +110,13 @@ async fn configure_organization(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    let body = payload
+    let mut body = payload
         .map(|Json(value)| value)
         .unwrap_or_else(|| json!({}));
-    answer(service::configure_organization(
-        graph.as_ref(),
-        &scope,
-        &organization_id,
-        &body,
-    ))
+    let saved = prepare_change_of_money(graph.as_ref(), &scope, &mut body).and_then(|()| {
+        service::configure_organization(graph.as_ref(), &scope, &organization_id, &body)
+    });
+    answer(saved)
 }
 
 async fn get_configuration(
@@ -130,15 +145,13 @@ async fn update_configuration(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    let body = payload
+    let mut body = payload
         .map(|Json(value)| value)
         .unwrap_or_else(|| json!({}));
-    answer(service::update_configuration(
-        graph.as_ref(),
-        &scope,
-        &organization_id,
-        &body,
-    ))
+    let saved = prepare_change_of_money(graph.as_ref(), &scope, &mut body).and_then(|()| {
+        service::update_configuration(graph.as_ref(), &scope, &organization_id, &body)
+    });
+    answer(saved)
 }
 
 async fn activate_standard(

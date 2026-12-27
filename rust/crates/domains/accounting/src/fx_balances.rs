@@ -173,7 +173,13 @@ fn abroad(
     reference_field: &str,
 ) -> Result<Vec<ForeignDocument>, StoreError> {
     let mut documents: Vec<ForeignDocument> = Vec::new();
-    for record in Records::new(graph, journal).list(scope, 4000)? {
+    let held = crate::foreign_currency::functional_currency::posted_with_journals(
+        graph,
+        scope,
+        Records::new(graph, journal).list(scope, 4000)?,
+        &["total_amount", "document_rate"],
+    )?;
+    for record in held {
         let currency = text(&record, "document_currency").trim().to_uppercase();
         if currency.is_empty() {
             continue;

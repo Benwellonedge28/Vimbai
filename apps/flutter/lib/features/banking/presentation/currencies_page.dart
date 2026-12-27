@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/banking/data/currencies.dart';
+import 'package:vimbai_mobile_client/features/banking/presentation/change_book_money_page.dart';
 import 'package:vimbai_mobile_client/features/banking/presentation/currency_chooser.dart';
 
 class CurrenciesPage extends StatefulWidget {
@@ -152,6 +153,16 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
                   onPressed: _working || _catalogue.isEmpty ? null : _choose,
                   icon: const Icon(Icons.add),
                   label: const Text('Add a currency'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) =>
+                          ChangeBookMoneyPage(service: _service),
+                    ),
+                  ),
+                  child: const Text('Money this Book keeps'),
                 ),
                 if (_working)
                   const Padding(

@@ -1,3 +1,29 @@
+# foreign_currency/functional_currency.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A Book may change the money it keeps at any time. No entry is rewritten. The change is written down with its rate, new entries are in the new money, and reports turn the older ones into it while they add up.
+
+`GET /accounting/book-currency` answers the money the Book keeps and every change. `POST` changes it: `currency`, with `exchange_rate` (what one of the old is worth in the new) or `old_units_for_one`. The settings route of `standards.rs` goes through the same code.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The journal is the same before and after a change, and its chain still holds | `a_book_changes_its_money_and_its_entries_stay_as_they_were` |
+| A Book that holds figures needs the rate, unless a law fixed it. Without one the change is refused and nothing is written | same test; the legal rate: `the_rate_a_law_fixed_need_not_be_typed` |
+| Every line of an entry is turned at one rate with every digit kept, so a trial balance still balances | same tests, and `a_year_that_saw_a_change_of_money_closes` |
+| An entry taken back after a change comes to nothing, because the entry that takes it back is read in the money of the first | `a_book_changes_its_money_and_its_entries_stay_as_they_were` |
+| The settings route cannot make old figures be read as new money. Until 2026-12-27 it did | `the_settings_route_does_not_read_old_figures_as_new_money` |
+| Cash accounts and entries, sales and bills are turned the same way. An invoice keeps the money it was raised in | `cash_and_invoices_follow_the_books_money`. Sales and bills have no test of their own yet |
+| A Book with a protected journal cannot change its money yet: its reports do not read the changes | No test yet |
+
+All the tests are in `rust/apps/api-server/tests/money_of_the_book_http.rs`.
+
+**How it knows which money an entry is in.** A change keeps the stamps of the last entries. What they lead back to was there before it. An entry without a stamp is older than stamps are.
+
+**Known limits.** One rate turns every older entry, whatever its date. An entry posted at the very moment of a change may be counted on either side of it. Assets, stock values, budgets, payroll and other records with an amount and no currency are not turned; see the register.
+
 <!-- Accounting functional currency contract; planned design only, no implementation claimed. -->
 
 # Ownership

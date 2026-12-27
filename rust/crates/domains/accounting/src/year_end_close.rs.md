@@ -11,6 +11,7 @@ Closing a year.
 | A year already closed is found however many closings there are | Not tested in this file; the reading itself is tested in the database part |
 | Closing a year changes nothing in the next year's profit | `closing_a_year_takes_nothing_off_the_next_years_sales` |
 | Neither does taking the closing back | `taking_back_the_closing_of_a_year_is_not_trading_either` |
+| A year that saw a change of money closes in the present money, to six places, and the profit takes the remainder | `a_year_that_saw_a_change_of_money_closes` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
 
 **Contract:** TRUST6-039 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 

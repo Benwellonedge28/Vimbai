@@ -128,6 +128,8 @@ pub fn close_year(
     let mut earned = Money::zero();
     let mut spent = Money::zero();
     for (number, moved) in &activity {
+        // an entry holds six places, and a figure turned into the Book's present money may have more
+        let moved = &moved.round(vimbai_store::amounts::WIRE_AMOUNT_SCALE);
         if moved.is_zero() {
             continue;
         }

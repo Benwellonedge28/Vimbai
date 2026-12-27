@@ -3683,6 +3683,7 @@ dependencies = [
  "vimbai-ledger-core",
  "vimbai_books",
  "vimbai_common",
+ "vimbai_currency",
  "vimbai_ledger_services",
  "vimbai_store",
 ]

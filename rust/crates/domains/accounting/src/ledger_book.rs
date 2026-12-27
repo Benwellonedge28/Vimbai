@@ -42,6 +42,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::foreign_currency::functional_currency::{as_recorded, in_present_money};
 use serde_json::{json, Value};
 use vimbai_common::Money;
 use vimbai_ledger_core::double_entry::{validate_money_lines, ValidationError};
@@ -332,9 +333,15 @@ pub fn delete_account<G: Graph + ?Sized>(
 
 // --- the journal ---
 
-fn entries<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
+/// The journal as it was recorded: what the chain vouches for, and what a correction takes back.
+fn recorded<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
     // the lines are records of their own now, so they are read with the entry rather than out of it
     Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)
+}
+
+/// The journal as a report adds it up: in the money the Book keeps now, whatever it kept when an entry was made.
+fn entries<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
+    in_present_money(graph, scope, recorded(graph, scope)?)
 }
 
 fn posted(entry: &Value) -> bool {
@@ -823,7 +830,7 @@ fn write_posting<G: Graph + ?Sized>(
     let unique_reference =
         !reference.is_empty() && REFERENCE_CHECKED.contains(&source_module.as_str());
     if unique_reference {
-        let taken = entries(graph, scope)?.into_iter().any(|entry| {
+        let taken = recorded(graph, scope)?.into_iter().any(|entry| {
             field(&entry, "reference_number") == reference
                 && field(&entry, "source_module") == source_module
         });
@@ -1107,8 +1114,28 @@ pub fn account_postings<G: Graph + ?Sized>(
     let mut postings: Vec<Value> = Vec::new();
     let mut debits = zero();
     let mut credits = zero();
+    // which money an entry was recorded in is known from the whole journal, and only a Book that changed its money needs it
+    let present: BTreeMap<(String, String), Value> =
+        if vimbai_books::configuration::revisions::CurrencyHistory::read(graph, scope)?.is_empty() {
+            BTreeMap::new()
+        } else {
+            entries(graph, scope)?
+                .iter()
+                .flat_map(|entry| {
+                    let id = field(entry, "id").to_owned();
+                    entry_lines(entry)
+                        .into_iter()
+                        .map(move |line| ((id.clone(), line["line_no"].to_string()), line))
+                })
+                .collect()
+        };
     for row in &rows {
         let line = row.get("l").cloned().unwrap_or(Value::Null);
+        let key = (
+            field(row, "entry_id").to_owned(),
+            line["line_no"].to_string(),
+        );
+        let line = present.get(&key).cloned().unwrap_or(line);
         let debit = money_or_nothing(&line, "debit")?;
         let credit = money_or_nothing(&line, "credit")?;
         debits = debits.plus(&debit);
@@ -1216,7 +1243,7 @@ pub fn list_entries<G: Graph + ?Sized>(
     let until = optional(query, "end_date");
     // the notes come too: a person looking at their entries expects the one they have not posted yet to be there,
     // carrying its own status so the list can say it is not in the statements
-    let mut all = entries(graph, scope)?;
+    let mut all = as_recorded(graph, scope, recorded(graph, scope)?)?;
     all.extend(drafts(graph, scope)?);
     let rows: Vec<Value> = all
         .into_iter()
@@ -1292,7 +1319,7 @@ pub fn reverse_entry<G: Graph + ?Sized>(
     entry_id: &str,
     corrected: Option<&str>,
 ) -> Result<Value, StoreError> {
-    let held = entries(graph, scope)?;
+    let held = recorded(graph, scope)?;
     let Some(original) = held
         .iter()
         .find(|entry| field(entry, "id") == entry_id)
@@ -1538,7 +1565,7 @@ pub(crate) fn journal_stamp_matches(entry: &Value) -> bool {
 /// older floating-point payload. The whole chain is then walked in order, so a link broken between two
 /// entries is still seen.
 pub fn verify_chain<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Value, StoreError> {
-    Ok(verify_journal_snapshot(entries(graph, scope)?))
+    Ok(verify_journal_snapshot(recorded(graph, scope)?))
 }
 
 /// Check the chain over one complete, already-authorised journal snapshot.
@@ -2163,6 +2190,12 @@ pub fn cash_flow<G: Graph + ?Sized>(
     let _ = optional(query, "start_date").ok_or_else(|| refused("start_date is required"))?;
     let _ = optional(query, "end_date").ok_or_else(|| refused("end_date is required"))?;
     let cash_accounts = Records::new(graph, CASH_BANK_ACCOUNT).list(scope, 1000)?;
+    let cash_accounts = crate::foreign_currency::functional_currency::marked(
+        graph,
+        scope,
+        cash_accounts,
+        &[("current_balance", "balance_currency")],
+    )?;
     if !cash_accounts.iter().any(|row| flag(row, "is_active")) {
         return Err(no_cash_account());
     }
