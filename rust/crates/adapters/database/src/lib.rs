@@ -2884,8 +2884,7 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
             .to_owned();
         let held = children
             .iter()
-            .enumerate()
-            .map(|(index, line)| self.child_fields(scope, line, &id, parent_key, index))
+            .map(|line| self.child_fields(scope, line, &id, parent_key))
             .collect::<Result<Vec<Value>, StoreError>>()?;
         Ok((Value::Object(props), held))
     }
@@ -3067,7 +3066,7 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
             .get("id")
             .and_then(Value::as_str)
             .map(str::to_owned)
-            .unwrap_or_else(|| uuid_like(&scope.book_id, props.len()));
+            .unwrap_or_else(uuid_like);
         props.insert("id".into(), json!(id));
         stamped(&mut props);
         Ok(props)
@@ -3080,7 +3079,6 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
         line: &Value,
         parent_id: &str,
         parent_key: &str,
-        index: usize,
     ) -> Result<Value, StoreError> {
         let mut child_props = line
             .as_object()
@@ -3093,7 +3091,7 @@ impl<'a, G: Graph + ?Sized> Records<'a, G> {
         }
         child_props.insert("user_id".into(), json!(scope.user_id));
         child_props.insert("book_id".into(), json!(scope.book_id));
-        child_props.insert("id".into(), json!(uuid_like(&scope.book_id, index)));
+        child_props.insert("id".into(), json!(uuid_like()));
         child_props.insert(parent_key.to_string(), json!(parent_id));
         Ok(Value::Object(child_props))
     }
@@ -3575,29 +3573,23 @@ impl<'a, G: Graph + ?Sized> PlatformRecords<'a, G> {
 /// Handed to a caller that has to stamp something over the record's own id before writing it - a hash chain vouches for
 /// the id it was taken over, so an entry stamped over a placeholder and then given a different id by the store verifies as
 /// tampered. One rule for the id, here, rather than a second one beside it.
-pub fn minted_id(book_id: &str) -> String {
-    uuid_like(book_id, 0)
+pub fn minted_id() -> String {
+    uuid_like()
 }
 
-/// An id is unique by what made it, not by the clock.
+/// An id says when it was made, and ends in random digits that nobody can work out.
 ///
-/// The clock alone cannot carry this. Its resolution is coarse enough for two threads writing at once to read the same
-/// value, and the store then refuses the second record with a uniqueness error - a write lost for a reason that has
-/// nothing to do with the data. This was not theoretical: eight writers on one device collided inside a quarter second.
-///
-/// So three things are mixed, and each answers a way the others fail:
-/// - a counter that only ever goes up, which makes two ids minted in the same instant differ;
-/// - the clock, in nanoseconds, which keeps ids apart across restarts of the same process;
-/// - a seed the operating system hands out once per process, which keeps them apart across devices and processes
-///   writing the same Book, where two counters both start at zero and the clock can agree.
-///
-/// The value is well mixed rather than added together, and the count is also carried in the clear, so two ids can only be
-/// equal if the same process minted them at the same count - which it cannot.
-fn uuid_like(book_id: &str, salt: usize) -> String {
+/// - The clock comes first, in nanoseconds. Record timestamps are kept to the second, so two entries posted inside one second
+///   carry the same one, and the ledger falls back to the id to say which came first.
+/// - A counter comes second. A coarse clock gives two threads the same instant, and eight writers on one device once collided
+///   inside a quarter second.
+/// - Eighty bits from the operating system come last. They keep two devices apart that write the same Book at the same instant
+///   with counters that both began at zero. Until 2026-12-27 this was thirty-two bits, mixed from the clock and a seed.
+fn uuid_like() -> String {
     use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    /// Every id this process has minted, so a coarse clock cannot repeat one.
+    /// Every id this process has minted, so a coarse clock cannot put two in the wrong order.
     static MINTED: AtomicU64 = AtomicU64::new(0);
 
     let nanos = SystemTime::now()
@@ -3605,38 +3597,16 @@ fn uuid_like(book_id: &str, salt: usize) -> String {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let count = MINTED.fetch_add(1, Ordering::Relaxed);
-    mixed_id(book_id, salt, nanos, count)
+    laid_out(
+        nanos,
+        count,
+        &vimbai_common::primitives::identifiers::random_hex(10),
+    )
 }
 
-/// The value the clock and the count produce together, with both handed in.
-///
-/// Split out from [`uuid_like`] so the property that matters can be asserted without waiting for a coarse clock to turn
-/// up on the machine running the test: the same instant, written twice, is two ids.
-///
-/// The two parts are laid out rather than added together, and the order of the layout is deliberate: the clock first,
-/// the count second, the seed-mixed remainder last. Record timestamps are kept to the second, so two entries posted
-/// inside one second carry the same one, and the ledger falls back to the id to say which came first. An id whose
-/// digits ascend with the moment it was minted keeps that fallback honest; a well-mixed id alone would put the two in
-/// an order of its own choosing, and the ledger would report a chain that is whole as broken.
-fn mixed_id(book_id: &str, salt: usize, nanos: u128, count: u64) -> String {
-    use std::collections::hash_map::RandomState;
-    use std::hash::{BuildHasher, Hash, Hasher};
-    use std::sync::OnceLock;
-
-    /// The seed the operating system gave this process, asked for once rather than on every id.
-    static SEED: OnceLock<RandomState> = OnceLock::new();
-
-    let mut hasher = SEED.get_or_init(RandomState::new).build_hasher();
-    book_id.hash(&mut hasher);
-    nanos.hash(&mut hasher);
-    count.hash(&mut hasher);
-    salt.hash(&mut hasher);
-    // clock, then count, then the part the seed mixed in: two devices writing the same instant and their own first
-    // record still differ, and the first two parts keep ids in the order they were minted
-    format!(
-        "{nanos:016x}{count:010x}{mixed:010x}",
-        mixed = hasher.finish() as u32 as u64
-    )
+/// The three parts, one after the other, so that ids ascend in the order they were made.
+fn laid_out(nanos: u128, count: u64, random: &str) -> String {
+    format!("{nanos:016x}{count:010x}{random}")
 }
 
 #[cfg(test)]
@@ -3651,30 +3621,29 @@ mod tests {
         // is the only thing that differs, and it must be enough.
         use std::collections::HashSet;
 
-        let ids: Vec<String> = (0..1000)
-            .map(|count| mixed_id("book-1", 4, 1_700_000_000_000_000_000, count))
-            .collect();
-        let distinct: HashSet<&String> = ids.iter().collect();
+        let made = |random: &str| -> Vec<String> {
+            (0..1000)
+                .map(|count| laid_out(1_700_000_000_000_000_000, count, random))
+                .collect()
+        };
+        let mut ids: HashSet<String> = made("00000000000000000000").into_iter().collect();
         assert_eq!(
-            distinct.len(),
             ids.len(),
+            1000,
             "two records minted the same id in one instant"
         );
-        // and it is still a function of what it was given, not of when it ran
-        assert_eq!(
-            mixed_id("book-1", 4, 1_700_000_000_000_000_000, 7),
-            mixed_id("book-1", 4, 1_700_000_000_000_000_000, 7)
-        );
-        // a different Book or a different salt is a different id
-        assert_ne!(
-            mixed_id("book-1", 4, 1_700_000_000_000_000_000, 7),
-            mixed_id("book-2", 4, 1_700_000_000_000_000_000, 7)
-        );
-        // and they ascend with the order they were minted in, which is what the ledger leans on: record timestamps
-        // are kept to the second, so two entries posted inside one second are told apart by their ids
+        // another device at the same instant with the same counts is told apart by the random part alone
+        ids.extend(made("00000000000000000001"));
+        assert_eq!(ids.len(), 2000, "two devices minted the same id");
+        // they ascend with the order they were made in, whatever the random part is, which is what the ledger leans on: record
+        // timestamps are kept to the second, so two entries posted inside one second are told apart by their ids
         let ordered: Vec<String> = (0..50)
-            .map(|count| mixed_id("book-1", 4, 1_700_000_000_000_000_000, count))
+            .map(|count| {
+                let random = vimbai_common::primitives::identifiers::random_hex(10);
+                laid_out(1_700_000_000_000_000_000, count, &random)
+            })
             .collect();
+        assert!(minted_id() > ordered[49]);
         let mut sorted = ordered.clone();
         sorted.sort();
         assert_eq!(
@@ -3696,7 +3665,7 @@ mod tests {
         for _ in 0..8 {
             let minted = Arc::clone(&minted);
             hands.push(std::thread::spawn(move || {
-                let mine: Vec<String> = (0..200).map(|_| minted_id("book-1")).collect();
+                let mine: Vec<String> = (0..200).map(|_| minted_id()).collect();
                 minted.lock().expect("the list").extend(mine);
             }));
         }

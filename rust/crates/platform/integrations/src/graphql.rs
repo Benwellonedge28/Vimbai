@@ -1199,7 +1199,7 @@ mod tests {
 
     /// The small engine answers at once, so one look is enough.
     fn answered(payload: Value, engine: &Small) -> Result<Value, StoreError> {
-        let mut asked = Box::pin(graphql_request(&payload, engine));
+        let mut asked = std::pin::pin!(graphql_request(&payload, engine));
         match asked.as_mut().poll(&mut Context::from_waker(Waker::noop())) {
             Poll::Ready(answer) => answer,
             Poll::Pending => panic!("the small engine never waits"),

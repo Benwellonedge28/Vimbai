@@ -149,23 +149,37 @@ impl Options {
         if let Some(configured) = common::secret_from_environment() {
             return configured;
         }
-        let path = self.data_dir.with_file_name("jwt_secret");
-        if let Ok(existing) = std::fs::read_to_string(&path) {
-            let trimmed = existing.trim();
-            if !trimmed.is_empty() {
-                return trimmed.to_string();
-            }
-        }
-        let secret = format!(
-            "{:032x}",
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|since| since.as_nanos())
-                .unwrap_or_default()
-        );
-        let _ = std::fs::write(&path, &secret);
-        secret
+        secret_in(&self.data_dir)
     }
+}
+
+/// The secret kept beside the data, made on the first start.
+fn secret_in(data_dir: &std::path::Path) -> String {
+    let path = data_dir.with_file_name("jwt_secret");
+    if let Ok(existing) = std::fs::read_to_string(&path) {
+        let trimmed = existing.trim();
+        if !trimmed.is_empty() && !made_from_the_clock(trimmed) {
+            return trimmed.to_string();
+        }
+    }
+    let secret = common::primitives::identifiers::random_hex(48);
+    std::fs::write(&path, &secret)
+        .unwrap_or_else(|err| panic!("cannot write {}: {err}", path.display()));
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+    }
+    secret
+}
+
+/// Until 2026-12-27 this server wrote its secret from the clock: the nanoseconds since 1970 in 32 digits, the first half of them
+/// zero. Somebody who knew roughly when the server first started could work it out and sign in as anybody, so such a secret is
+/// replaced and everybody signs in again.
+fn made_from_the_clock(secret: &str) -> bool {
+    secret.len() == 32
+        && secret.starts_with("0000000000000000")
+        && secret.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
 #[cfg(test)]
@@ -177,6 +191,25 @@ mod tests {
             assert_eq!(name, "VIMBAI_SYNC_ADDR");
             value.map(str::to_string)
         })
+    }
+
+    #[test]
+    fn a_secret_made_from_the_clock_is_replaced_once_and_then_kept() {
+        assert!(made_from_the_clock("000000000000000018446744073709ab"));
+        assert!(!made_from_the_clock("a secret the owner chose"));
+        assert!(!made_from_the_clock("9f86d081884c7d659a2feaa0c55ad015"));
+
+        let home = std::env::temp_dir().join(format!("vimbai-sync-{}", common::ids::service_id()));
+        std::fs::create_dir_all(&home).expect("a folder");
+        let file = home.join("jwt_secret");
+        std::fs::write(&file, "000000000000000018446744073709ab").expect("the old secret");
+        let read = || secret_in(&home.join("data"));
+        let made = read();
+        assert_eq!(made.len(), 96);
+        assert_eq!(read(), made, "the secret changed between two starts");
+        std::fs::write(&file, "a secret the owner chose").expect("a secret");
+        assert_eq!(read(), "a secret the owner chose");
+        std::fs::remove_dir_all(&home).expect("the folder goes");
     }
 
     #[test]

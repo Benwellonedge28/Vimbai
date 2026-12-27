@@ -1,5 +1,15 @@
 # Service response identity
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`service_id` is the short way to a new version 4 UUID. The digits are random numbers of the operating system. An identifier that is already stored is not touched.
+
+| Rule | Where it is tested |
+| --- | --- |
+| It has five parts and says version 4 | `the_identifier_keeps_the_five_part_shape_and_a_version_four_marker` |
+
 Pinned source: [rust/crates/common/src/ids.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/common/src/ids.rs). Git blob `15163aa4bfbf170f18c5845733a2be5b1c3f4512`.
 
 **Observed at the pin.** service_id supplies an identifier deliberately minted outside pure arithmetic when a service requires one.

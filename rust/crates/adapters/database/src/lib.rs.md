@@ -10,6 +10,7 @@ adds up; `list` stops at its limit without saying so.
 | Rule | Where it is tested |
 | --- | --- |
 | `Records::every_with_children` does the same for records with lines, such as journal entries, newest first | `every_entry_is_read_with_its_own_lines` in `tests/postgres_store.rs` |
+| A new id is the time, a count and eighty random bits, so ids ascend and two devices do not share one | `two_records_written_in_the_same_instant_do_not_share_an_id`, `ids_minted_at_the_same_instant_by_eight_hands_are_all_different` in `src/lib.rs` |
 | All records come back in the order they were written, whatever cursor the request carries | `a_page_seeks_from_a_place_rather_than_counting_from_the_top` in `tests/sqlite_store.rs` and `tests/postgres_store.rs` |
 
 It has not been run against a real Neo4j. There, records written in the same second have no fixed order.

@@ -363,7 +363,7 @@ Change this table in the commit that does the work. Use only these words: not st
 
 | Phase | Work | State | Evidence |
 | --- | --- | --- | --- |
-| P15 | Correct what runs today | in progress | Step 1, the budget comparison, step 2, exact decimals everywhere, step 3, no made-up figures in the ledger reports, step 4, sign-in codes, step 5, GraphQL from the Book, step 6, unreadable amounts in the app, and step 7, the old names in `common`, are done. Left: the source of random numbers for new identifiers, which waits for the owner; `cargo run -p xtask -- safety` keeps binary fractions out. Steps 1 to 5 of `rust/crates/common` are done; see "Build order" in `rust/crates/common/COMMON-DESIGN.md`. |
+| P15 | Correct what runs today | done | Step 1, the budget comparison, step 2, exact decimals everywhere, step 3, no made-up figures in the ledger reports, step 4, sign-in codes, step 5, GraphQL from the Book, step 6, unreadable amounts in the app, and step 7, the old names in `common`, are done. New identifiers use the random numbers of the operating system, as the owner approved on 2026-12-27; `cargo run -p xtask -- safety` keeps binary fractions out. Steps 1 to 6 of `rust/crates/common` are done; see "Build order" in `rust/crates/common/COMMON-DESIGN.md`. |
 | P16 | First nine specialists | not started | |
 | P17 | Ledger core | not started | Code runs; the work to bring it up to its design has not begun as a phase |
 | P18 | Database | not started | Code runs |
@@ -389,7 +389,6 @@ The full list, with details, is in `docs/architecture/design-readiness-register.
 
 | Before | Question |
 | --- | --- |
-| P15 ends | Which approved source of random numbers makes new identifiers |
 | P17 | The format of the proof bytes of an entry, whether an entry may hold more than six decimal places, and whether part of an entry may be reversed |
 | P23 | VAT and withholding tax rates, and who approves them for each country |
 | P23 | What happens to an asset that never comes down to its final value |

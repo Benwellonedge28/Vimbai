@@ -6,6 +6,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- The sync server made the secret that signs its tokens from the clock, so it could be worked out. It is now random. A secret made the old way is replaced at
+  the next start, and **people who use that server sign in again**. A secret the operator set is kept.
+- New identifiers are made from the random numbers of the operating system. They were made from the clock. Existing ones do not change.
 - Calculators for selling or buying a company, projects, budgets, tax, going concern, governance, operational losses and audit samples read a figure that was
   not sent as zero. They now refuse it by name, or answer null where a figure may be left out. **Callers that relied on this have to send the figure.**
 - A customer or supplier transaction that moves money has to have an amount, and a memo no longer changes the balance it is stamped with.

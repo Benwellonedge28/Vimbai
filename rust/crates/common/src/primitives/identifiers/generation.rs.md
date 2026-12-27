@@ -10,9 +10,10 @@ Makes a version 4 UUID from random bytes that the program supplies, or a key tha
 | --- | --- |
 | The key is the bytes given, with the version marked | `a_key_is_the_bytes_given_with_the_version_marked` |
 | No randomness means no key. There is no fallback to a clock or a counter | `no_randomness_means_no_key` |
+| The operating system gives other numbers each time | `the_operating_system_never_gives_the_same_numbers_twice` |
 | The same content has one key in each place, on every device | `the_same_content_has_one_key_in_each_place` |
 
-Still to do: the part that asks the operating system for randomness, whose library is not approved yet. Until then `service_id` in `src/ids.rs` stays as it is.
+`SystemRandom` asks the operating system, through the library `getrandom`, which the owner approved on 2026-12-27. `service_id` in `src/ids.rs` uses it.
 
 <!-- Common generation contract; planned design only, no implementation claimed. -->
 

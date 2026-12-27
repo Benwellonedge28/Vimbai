@@ -1,5 +1,17 @@
 # main.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Reads the settings and starts the server.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Without a secret from the operator, one is drawn at random on the first start and kept beside the data | `a_secret_made_from_the_clock_is_replaced_once_and_then_kept` |
+| A secret that an older version made from the clock is replaced, and people sign in again | `a_secret_made_from_the_clock_is_replaced_once_and_then_kept` |
+| The configured address is used, and otherwise only this machine can connect | `the_configured_address_is_the_one_used`, `an_unconfigured_machine_keeps_the_loopback_default` |
+
 **Contract:** TRUST9-031 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/sync-server/src/main.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

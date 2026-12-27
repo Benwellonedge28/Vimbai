@@ -3483,6 +3483,7 @@ name = "vimbai_common"
 version = "0.1.0"
 dependencies = [
  "bigdecimal",
+ "getrandom 0.2.17",
  "serde",
  "serde_json",
  "sha2 0.10.9",

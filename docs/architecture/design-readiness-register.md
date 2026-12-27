@@ -318,9 +318,11 @@ Settled from the designs' own text:
   five years for a tenure nobody sent, and going concern took 0.5 for cash over a debt that was not there; both are null. Corrected on 2026-12-27, with tests.
 - **Fixed:** 31 February was read as 3 March, and a clock such as `09:xx` as nine o'clock. Corrected on 2026-12-27, with tests.
 - **Decided from the design:** the older names in `common`, such as `sha256_hex` and `day_of`, stay as short forms (`COMMON-DESIGN.md`, 43.1). What was wrong
-  behind them is corrected, and a test holds each to its successor. This closes step 6 of the build order, except the source of random numbers below.
-- **Open, for the owner:** new identifiers are still made from the clock. Recommended: the random numbers of the operating system, through the library
-  `getrandom`, which the engine already uses for sessions and codes. Identifiers that exist stay as they are.
+  behind them is corrected, and a test holds each to its successor. This closes step 6 of the build order.
+- **Decided by the owner on 2026-12-27:** new identifiers use the random numbers of the operating system, through the library `getrandom`. A stored
+  record's id still begins with the time and a count, because the ledger puts entries of one second in order by it. Identifiers that exist stay.
+- **Fixed:** the sync server made the secret that signs its tokens from the clock, so it could be worked out. It is now random, and a secret made the old
+  way is replaced at the next start; everybody then signs in again. A secret the owner set is never replaced. Corrected on 2026-12-27, with a test.
 - **Fixed:** the app showed an amount it could not read as 0.00, and added such an amount into totals as nothing. It is now "unreadable" everywhere, and no
   comparison is made with it. Corrected on 2026-12-27, with tests.
 - **Fixed:** the GraphQL address answered sample rows and changed nothing. It now works on the caller's Book. Corrected on 2026-12-27, with tests.

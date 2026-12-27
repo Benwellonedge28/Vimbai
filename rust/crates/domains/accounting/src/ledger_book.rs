@@ -837,7 +837,7 @@ fn write_posting<G: Graph + ?Sized>(
     // the id comes first, because the stamp has to be taken over the id the entry will actually carry
     let entry_id = draft
         .map(|draft| field(draft, "id").to_owned())
-        .unwrap_or_else(|| vimbai_store::minted_id(&scope.book_id));
+        .unwrap_or_else(vimbai_store::minted_id);
     let body = json!({
         "id": entry_id,
         "entry_date": entry_date,

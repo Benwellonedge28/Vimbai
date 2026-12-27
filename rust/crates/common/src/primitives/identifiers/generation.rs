@@ -16,6 +16,29 @@ pub trait RandomSource {
     fn fill(&mut self, bytes: &mut [u8]) -> Result<(), CommonError>;
 }
 
+/// The random numbers of the operating system, which nobody can work out from the time or from earlier ones. The owner approved
+/// this source on 2026-12-27.
+pub struct SystemRandom;
+
+impl RandomSource for SystemRandom {
+    fn fill(&mut self, bytes: &mut [u8]) -> Result<(), CommonError> {
+        getrandom::getrandom(bytes).map_err(|_| ValidationError::Unverified.into())
+    }
+}
+
+/// So many random bytes from the operating system, as hexadecimal digits, two for each byte.
+///
+/// # Panics
+///
+/// When the operating system has no randomness to give. There is nothing safe to go on with.
+pub fn random_hex(bytes: usize) -> String {
+    let mut drawn = vec![0_u8; bytes];
+    SystemRandom
+        .fill(&mut drawn)
+        .expect("the operating system provides randomness");
+    drawn.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
 /// A new version 4 UUID, in lower case. Uniqueness is very likely, not certain: the store still has to refuse a key it has.
 pub fn random_key(source: &mut impl RandomSource) -> Result<String, CommonError> {
     let mut bytes = [0_u8; 16];
@@ -68,6 +91,15 @@ mod tests {
     use super::super::{read_key, Spelling};
     use super::*;
     use crate::validation::WorkCost;
+
+    #[test]
+    fn the_operating_system_never_gives_the_same_numbers_twice() {
+        let drawn: std::collections::HashSet<String> = (0..1000).map(|_| random_hex(16)).collect();
+        assert_eq!(drawn.len(), 1000);
+        assert!(drawn.iter().all(|one| one.len() == 32));
+        let key = random_key(&mut SystemRandom).expect("a key");
+        assert_eq!(read_key(&key, Spelling::Uuid).as_deref(), Ok(key.as_str()));
+    }
 
     #[test]
     fn the_same_content_has_one_key_in_each_place() {
