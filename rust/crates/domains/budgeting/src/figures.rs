@@ -1,14 +1,12 @@
 #![forbid(unsafe_code)]
 //! The small figures every budgeting service reaches for, in one place.
 //!
-//! Six of these were copied into each service as it was ported: a one and a hundred to turn rates into arithmetic, a
-//! reader that turns a payload field into money, a reader for a rate that may be absent, a two-place rendering for an
-//! answer, and a two-place rounding of a plain number. Copies drift, so they live here once and every service in this
-//! crate imports them.
+//! A one and a hundred to turn rates into arithmetic, a reader that turns a payload field into money, a reader for a rate
+//! that may be absent, and an answer in two places. Copies drift, so they live here once.
 
 use serde_json::{json, Value};
 
-use vimbai_common::{py_round, Money};
+use vimbai_common::Money;
 use vimbai_store::amounts::amount_on;
 use vimbai_store::read::{decimal, refused};
 use vimbai_store::StoreError;
@@ -37,16 +35,6 @@ pub(crate) fn rate(payload: &Value, key: &str) -> Result<Money, StoreError> {
 /// An answer figure: money rounded to two places and given as its digits.
 pub(crate) fn rounded(value: &Money) -> Value {
     json!(value.round(2).to_fixed(2))
-}
-
-/// A plain number rounded the way the services rounded it.
-pub(crate) fn r2(value: f64) -> f64 {
-    py_round(value, 2)
-}
-
-/// A plain number read as money.
-pub(crate) fn money(value: f64) -> Money {
-    Money::from_f64_shortest(value).unwrap_or_else(|_| Money::zero())
 }
 
 #[cfg(test)]
@@ -86,7 +74,5 @@ mod tests {
     fn a_hundred_and_a_one_are_what_the_arithmetic_expects() {
         assert_eq!(one().to_fixed(0), "1");
         assert_eq!(hundred().to_fixed(0), "100");
-        assert_eq!(money(2.5).to_fixed(1), "2.5");
-        assert_eq!(r2(2.345), 2.35);
     }
 }

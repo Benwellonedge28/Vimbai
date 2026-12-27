@@ -1,5 +1,17 @@
 # debt_management.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Loans, and how each is paid back.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every payment is in whole cents, the last one clears what is left, and the lines add up to the loan | `a_loan_pays_down_month_by_month_and_lands_on_nothing` |
+| Without interest the loan is split evenly | `a_loan_at_no_rate_is_the_principal_split_evenly`, `a_zero_rate_pays_the_principal_down_over_the_term` |
+| The loans kept and the live calculator use the same schedule | `a_schedule_ends_at_nothing_owed_and_never_below_it` |
+
 **Contract:** TRUST9-100 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/treasury/src/debt_management.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

@@ -56,12 +56,12 @@ mod tests {
         assert_eq!(
             depreciation_schedule(&json!({"cost": 900, "salvage_value": 0, "useful_life": 3, "method": "straight_line"}))
                 .expect("a schedule")["schedule"][0]["depreciation"],
-            json!(300.0)
+            json!("300.00")
         );
         assert_eq!(
             amortize(&json!({"principal": 1200, "annual_rate": 0, "years": 1}))
                 .expect("a schedule")["monthly_payment"],
-            json!(100.0)
+            json!("100.00")
         );
 
         // the doors refuse the same things the calculators do, rather than answering a guess

@@ -1,225 +1,216 @@
-//! depreciation-service: batch calculation and per-method schedules.
-use serde::{Deserialize, Serialize};
+//! How an asset's cost is spread over the years it is used.
+//!
+//! One set of rules answers for one asset, for several, and for the short question the live calculator asks. What the
+//! books charge each month is worked out by the register, from the method recorded on the asset.
+
+use serde::Deserialize;
 use serde_json::{json, Value};
+use vimbai_common::figures::{not_below_zero, read, text};
 use vimbai_common::Money;
 use vimbai_store::StoreError;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DepreciationAsset {
-    pub asset_id: String,
-    pub cost: Money,
-    #[serde(default)]
-    pub salvage: Money,
-    #[serde(default = "default_life")]
-    pub useful_life_years: i64,
-}
-fn default_life() -> i64 {
-    5
+/// Nothing is used for longer, and a schedule has a line for every year.
+const MOST_YEARS: i64 = 1200;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Method {
+    StraightLine,
+    /// Twice the straight share, of what is left on the books.
+    DoubleDeclining,
+    SumOfYears,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AssetDepreciationRow {
-    pub asset_id: String,
-    pub annual_depreciation: f64,
-    pub accumulated: f64,
-}
-
-/// One line of the register's five-year forecast: what the whole register charges in that year.
-///
-/// The service this came from published `total * 0.9` for every year, which is not a schedule: it claimed the
-/// register depreciated 450% of its annual charge over five years, and a person reading it to plan a year's cash
-/// had no way to know the figures were made up. The line now carries the charge the register actually makes in that
-/// year, from the same rules the single-asset schedule uses, and an asset that has finished its life contributes
-/// nothing to the years after it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct DepreciationScheduleRow {
-    pub year: i64,
-    pub depreciation: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DepreciationOutput {
-    pub total_depreciation: f64,
-    pub asset_depreciation: Vec<AssetDepreciationRow>,
-    pub schedule: Vec<DepreciationScheduleRow>,
-}
-
-/// Batch `/calculate`: what each asset charges in a year, and what the register charges in each of the next five.
-///
-/// The method rules are the ones the single-asset schedule already uses, and are shared rather than restated:
-/// straight line spreads cost less salvage over the life, declining balance charges 2/life of full cost (the
-/// shipped rule, which ignores salvage), time based takes the straight-line annual charge for the days an asset was
-/// held, and any other method is treated as straight line. An asset with no stated
-/// life is given five years, which is the shipped default.
-///
-/// The five-year line for a year is the sum of the charges every asset still alive makes in it: an asset with a
-/// three-year life is charged in years one to three and nothing afterwards, so the forecast cannot outlive the
-/// assets it is forecasting.
-pub fn depreciation_batch(method: &str, assets: &[DepreciationAsset]) -> DepreciationOutput {
-    let two = Money::from_i64(2);
-    let mut annuals: Vec<Money> = Vec::with_capacity(assets.len());
-    let mut rows = Vec::with_capacity(assets.len());
-    for a in assets {
-        let life = Money::from_i64(if a.useful_life_years > 0 {
-            a.useful_life_years
-        } else {
-            5
-        });
-        let annual = match method {
-            "straight_line" => a.cost.minus(&a.salvage).over(&life),
-            "declining_balance" => a.cost.times(&two).over(&life),
-            // the register charges a time-based asset the same annual figure as straight line, taken for the days it
-            // was held; a whole year held is a whole annual charge
-            "time_based" => a.cost.minus(&a.salvage).over(&life),
-            _ => a.cost.over(&life),
-        };
-        annuals.push(annual.clone());
-        rows.push(AssetDepreciationRow {
-            asset_id: a.asset_id.clone(),
-            annual_depreciation: annual.round(2).to_f64_lossy(),
-            accumulated: annual.round(2).to_f64_lossy(),
-        });
-    }
-    let total = Money::sum(&annuals);
-    // the years each asset is still charged in, so a five-year forecast stops where the assets stop
-    let lives: Vec<i64> = assets
-        .iter()
-        .map(|asset| {
-            if asset.useful_life_years > 0 {
-                asset.useful_life_years
-            } else {
-                5
+impl Method {
+    pub(crate) fn named(name: &str) -> Result<Self, String> {
+        match name {
+            // the register charges time_based by the day, which a schedule of whole years cannot show
+            "straight_line" | "time_based" => Ok(Self::StraightLine),
+            "declining_balance" | "double_declining" | "reducing_balance" => {
+                Ok(Self::DoubleDeclining)
             }
-        })
-        .collect();
-    let schedule = (1..=5_i64)
+            "sum_of_years" => Ok(Self::SumOfYears),
+            _ => Err(format!(
+                "Unknown depreciation method '{name}': use straight_line, time_based, declining_balance or sum_of_years"
+            )),
+        }
+    }
+}
+
+/// What each year takes, before rounding. An asset is never taken below what it will be sold for.
+///
+/// Until 2026-12-27 the declining methods charged the first year's amount every year, so that an asset used for five years
+/// was charged twice its cost.
+fn yearly(method: Method, cost: &Money, salvage: &Money, life: i64) -> Result<Vec<Money>, String> {
+    not_below_zero(cost, "cost")?;
+    not_below_zero(salvage, "salvage value")?;
+    if salvage > cost {
+        return Err("the salvage value cannot be above the cost".to_string());
+    }
+    if !(1..=MOST_YEARS).contains(&life) {
+        return Err(format!(
+            "the useful life has to be from 1 to {MOST_YEARS} years"
+        ));
+    }
+    let to_charge = cost.minus(salvage);
+    let years = Money::from_i64(life);
+    let digits = Money::from_i64(life * (life + 1) / 2);
+    let mut left = cost.clone();
+    Ok((1..=life)
         .map(|year| {
-            let charge = Money::sum(
-                &annuals
-                    .iter()
-                    .zip(&lives)
-                    .filter(|(_, life)| **life >= year)
-                    .map(|(annual, _)| annual.clone())
-                    .collect::<Vec<Money>>(),
-            );
-            DepreciationScheduleRow {
-                year,
-                depreciation: charge.round(2).to_f64_lossy(),
+            let charge = match method {
+                Method::StraightLine => to_charge.over(&years),
+                Method::SumOfYears => to_charge
+                    .times(&Money::from_i64(life - year + 1))
+                    .over(&digits),
+                Method::DoubleDeclining => left
+                    .times(&Money::from_i64(2))
+                    .over(&years)
+                    .min(left.minus(salvage)),
+            };
+            left = left.minus(&charge);
+            charge
+        })
+        .collect())
+}
+
+struct Year {
+    charge: Money,
+    accumulated: Money,
+    book_value: Money,
+}
+
+/// The years in whole cents. What was charged so far is rounded, so the lines add up to it.
+fn schedule(method: Method, cost: &Money, salvage: &Money, life: i64) -> Result<Vec<Year>, String> {
+    let mut exact = Money::zero();
+    let mut shown = Money::zero();
+    Ok(yearly(method, cost, salvage, life)?
+        .iter()
+        .map(|charge| {
+            exact = exact.plus(charge);
+            let accumulated = exact.round(2);
+            let charge = accumulated.minus(&shown);
+            shown = accumulated.clone();
+            Year {
+                charge,
+                book_value: cost.minus(&accumulated),
+                accumulated,
             }
         })
-        .collect();
-    DepreciationOutput {
-        total_depreciation: total.round(2).to_f64_lossy(),
-        asset_depreciation: rows,
-        schedule,
-    }
+        .collect())
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct MethodScheduleRow {
-    pub year: i64,
-    pub depreciation: f64,
-    pub accumulated: f64,
-    pub book_value: f64,
+fn lines(years: &[Year]) -> Vec<Value> {
+    (1..)
+        .zip(years)
+        .map(|(year, line): (i64, &Year)| {
+            json!({
+                "year": year,
+                "depreciation": text(&line.charge, 2),
+                "accumulated": text(&line.accumulated, 2),
+                "book_value": text(&line.book_value, 2),
+            })
+        })
+        .collect()
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DepreciationMethodOutput {
-    pub annual_depreciation: f64,
-    pub monthly_depreciation: f64,
-    pub schedule: Vec<MethodScheduleRow>,
+#[derive(Debug, Clone, Deserialize)]
+struct Asset {
+    asset_id: String,
+    cost: Money,
+    #[serde(default)]
+    salvage: Money,
+    useful_life_years: i64,
 }
 
-/// `/method`: straight line on depreciable amount, double declining on
-/// full cost. Python subtracts the annual amount from `remaining` WITHOUT
-/// flooring, so the final book value can dip below salvage by one
-/// year's worth only after max(0, ...) on the book value itself.
+#[derive(Debug, Clone, Deserialize)]
+struct Several {
+    company_id: String,
+    assets: Vec<Asset>,
+    method: String,
+    period_start: String,
+    period_end: String,
+}
+
+/// What each asset takes in its first year, and what they all take in each of the next five.
 ///
-/// The schedule is the accumulation that matters here: each year's book value is
-/// last year's carrying amount less the exact charge.
-pub fn depreciation_method(
-    method: &str,
-    cost: &Money,
-    salvage: &Money,
-    useful_life: i64,
-) -> DepreciationMethodOutput {
-    let zero = Money::zero();
-    let life = Money::from_i64(if useful_life > 0 { useful_life } else { 1 });
-    let two = Money::from_i64(2);
-    let depreciable = cost.minus(salvage);
-    let annual = match method {
-        "straight_line" | "time_based" => depreciable.over(&life),
-        "double_declining" => cost.times(&two).over(&life),
-        _ => depreciable.over(&life),
-    };
-    let mut remaining = depreciable.clone();
-    let mut schedule = Vec::with_capacity(useful_life.max(0) as usize);
-    for y in 1..=useful_life {
-        remaining = remaining.minus(&annual);
-        let book_value = salvage.plus(&remaining);
-        schedule.push(MethodScheduleRow {
-            year: y,
-            depreciation: annual.round(2).to_f64_lossy(),
-            accumulated: annual.times(&Money::from_i64(y)).round(2).to_f64_lossy(),
-            book_value: if book_value > zero {
-                book_value.round(2).to_f64_lossy()
-            } else {
-                0.0
-            },
-        });
-    }
-    DepreciationMethodOutput {
-        annual_depreciation: annual.round(2).to_f64_lossy(),
-        monthly_depreciation: annual.over(&Money::from_i64(12)).round(2).to_f64_lossy(),
-        schedule,
-    }
-}
-
-/// The service's `/calculate` body. The period is only echoed back.
+/// An asset whose life has ended takes nothing.
 pub fn depreciation_batch_from_json(payload: &Value) -> Result<Value, String> {
-    #[derive(Deserialize)]
-    struct Request {
-        company_id: String,
-        assets: Vec<DepreciationAsset>,
-        method: String,
-        period_start: String,
-        period_end: String,
+    let sent: Several = read(payload)?;
+    let method = Method::named(&sent.method)?;
+    let mut by_year = vec![Money::zero(); 5];
+    let mut rows = Vec::with_capacity(sent.assets.len());
+    for asset in &sent.assets {
+        let years = schedule(method, &asset.cost, &asset.salvage, asset.useful_life_years)
+            .map_err(|why| format!("{}: {why}", asset.asset_id))?;
+        for (all, year) in by_year.iter_mut().zip(&years) {
+            *all = all.plus(&year.charge);
+        }
+        rows.push(json!({
+            "asset_id": asset.asset_id,
+            "annual_depreciation": text(&years[0].charge, 2),
+            "accumulated": text(&years[0].accumulated, 2),
+        }));
     }
-    let request: Request =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    let output = depreciation_batch(&request.method, &request.assets);
-    Ok(serde_json::json!({
-        "company_id": request.company_id,
-        "period": {"start": request.period_start, "end": request.period_end},
-        "total_depreciation": output.total_depreciation,
-        "asset_depreciation": output.asset_depreciation,
-        "schedule": output.schedule,
+    let forecast: Vec<Value> = (1..)
+        .zip(&by_year)
+        .map(|(year, charge): (i64, &Money)| json!({"year": year, "depreciation": text(charge, 2)}))
+        .collect();
+    Ok(json!({
+        "company_id": sent.company_id,
+        "period": {"start": sent.period_start, "end": sent.period_end},
+        "total_depreciation": text(&by_year[0], 2),
+        "asset_depreciation": rows,
+        "schedule": forecast,
     }))
 }
 
-/// The service's `/method` body. The endpoint has always published the schedule
-/// as `depreciation_schedule`, so the name is kept here rather than in clients.
+#[derive(Debug, Clone, Deserialize)]
+struct One {
+    cost: Money,
+    salvage_value: Money,
+    useful_life: i64,
+    method: String,
+}
+
+/// One asset, year by year. The yearly and the monthly amount are those of the first year.
 pub fn depreciation_method_from_json(payload: &Value) -> Result<Value, String> {
-    #[derive(Deserialize)]
-    struct Request {
-        cost: Money,
-        salvage_value: Money,
-        useful_life: i64,
-        method: String,
-    }
-    let request: Request =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    let output = depreciation_method(
-        &request.method,
-        &request.cost,
-        &request.salvage_value,
-        request.useful_life,
-    );
-    Ok(serde_json::json!({
-        "method": request.method,
-        "annual_depreciation": output.annual_depreciation,
-        "monthly_depreciation": output.monthly_depreciation,
-        "depreciation_schedule": output.schedule,
+    let sent: One = read(payload)?;
+    let method = Method::named(&sent.method)?;
+    let years = schedule(method, &sent.cost, &sent.salvage_value, sent.useful_life)?;
+    let first = &yearly(method, &sent.cost, &sent.salvage_value, sent.useful_life)?[0];
+    Ok(json!({
+        "method": sent.method,
+        "annual_depreciation": text(first, 2),
+        "monthly_depreciation": text(&first.over(&Money::from_i64(12)), 2),
+        "depreciation_schedule": lines(&years),
+    }))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct Quick {
+    cost: Money,
+    #[serde(default)]
+    salvage_value: Money,
+    useful_life: i64,
+    #[serde(default)]
+    method: String,
+}
+
+/// The short question of the live calculator. No method is straight line, and a name that is not a method is refused.
+pub fn quick_depreciation(payload: &Value) -> Result<Value, StoreError> {
+    let sent: Quick = read(payload).map_err(StoreError::Invalid)?;
+    let name = if sent.method.is_empty() {
+        "straight_line"
+    } else {
+        &sent.method
+    };
+    let years = Method::named(name)
+        .and_then(|method| schedule(method, &sent.cost, &sent.salvage_value, sent.useful_life))
+        .map_err(StoreError::Invalid)?;
+    Ok(json!({
+        "method": name,
+        "total_depreciable": text(&sent.cost.minus(&sent.salvage_value), 2),
+        "schedule": lines(&years),
     }))
 }
 
@@ -227,264 +218,152 @@ pub fn depreciation_method_from_json(payload: &Value) -> Result<Value, String> {
 mod tests {
     use super::*;
 
-    fn asset(id: &str, cost: i64, salvage: i64, life: i64) -> DepreciationAsset {
-        DepreciationAsset {
-            asset_id: id.into(),
-            cost: Money::from_i64(cost),
-            salvage: Money::from_i64(salvage),
-            useful_life_years: life,
-        }
+    fn quick(method: &str, cost: i64, salvage: i64, life: i64) -> Result<Value, StoreError> {
+        quick_depreciation(&json!({
+            "cost": cost, "salvage_value": salvage, "useful_life": life, "method": method
+        }))
+    }
+
+    fn column(answer: &Value, name: &str) -> Vec<String> {
+        let rows = answer["schedule"].as_array().expect("a schedule");
+        rows.iter()
+            .map(|row| row[name].as_str().expect("an amount").to_string())
+            .collect()
+    }
+
+    fn several(method: &str, assets: Value) -> Result<Value, String> {
+        depreciation_batch_from_json(&json!({
+            "company_id": "c", "method": method, "period_start": "2026-01-01", "period_end": "2026-12-31", "assets": assets
+        }))
     }
 
     #[test]
-    fn straight_line_annual() {
-        let r = depreciation_batch("straight_line", &[asset("a", 10_000, 1_000, 5)]);
-        assert_eq!(r.total_depreciation, 1800.0);
-        assert_eq!(r.asset_depreciation[0].annual_depreciation, 1800.0);
-    }
-
-    #[test]
-    fn declining_balance_ignores_salvage() {
-        let r = depreciation_batch("declining_balance", &[asset("a", 10_000, 5_000, 5)]);
-        assert_eq!(r.total_depreciation, 4000.0);
-    }
-
-    #[test]
-    fn method_schedule_accumulates() {
-        let r = depreciation_method(
-            "straight_line",
-            &Money::from_i64(10_000),
-            &Money::from_i64(1_000),
-            5,
+    fn straight_line_ends_at_what_the_asset_will_be_sold_for() {
+        let answer = quick("", 1000, 100, 3).unwrap();
+        assert_eq!(answer["method"], json!("straight_line"));
+        assert_eq!(answer["total_depreciable"], json!("900.00"));
+        assert_eq!(
+            column(&answer, "book_value"),
+            ["700.00", "400.00", "100.00"]
         );
-        assert_eq!(r.annual_depreciation, 1800.0);
-        assert_eq!(r.schedule[4].accumulated, 9000.0);
-        assert_eq!(r.schedule[4].book_value, 1000.0);
     }
 
     #[test]
-    fn double_declining_final_book_value_floored() {
-        let r = depreciation_method(
-            "double_declining",
-            &Money::from_i64(10_000),
-            &Money::from_i64(1_000),
-            5,
+    fn the_lines_add_up_to_the_cent() {
+        let answer = quick("straight_line", 100, 0, 3).unwrap();
+        assert_eq!(column(&answer, "depreciation"), ["33.33", "33.34", "33.33"]);
+        assert_eq!(column(&answer, "accumulated"), ["33.33", "66.67", "100.00"]);
+    }
+
+    #[test]
+    fn a_declining_charge_gets_smaller_every_year() {
+        let answer = quick("declining_balance", 1000, 0, 5).unwrap();
+        assert_eq!(
+            column(&answer, "depreciation"),
+            ["400.00", "240.00", "144.00", "86.40", "51.84"]
         );
-        assert_eq!(r.annual_depreciation, 4000.0);
-        // 5 years of 4000 never exhausts: remaining goes very negative -> 0
-        assert_eq!(r.schedule[4].book_value, 0.0);
-    }
-}
-
-/// `/depreciation` on the realtime engine: a year-by-year schedule by one of three named methods.
-///
-/// This is kept apart from [`depreciation_method`] because the two answer different questions and the shipped services
-/// disagreed on both the method set and the arithmetic. Here `straight_line` charges the depreciable amount evenly,
-/// `declining_balance` is DOUBLE declining on the carrying amount with the charge held back so the asset never falls
-/// below its salvage, and everything else - `sum_of_years` included - sums the years' digits. That last part is shipped
-/// behaviour rather than an oversight: the original fell through to sum-of-years for any name it did not recognise, so
-/// a misspelling depreciated the asset instead of refusing it. Kept, and pinned by a test.
-pub fn quick_depreciation(payload: &Value) -> Result<Value, StoreError> {
-    #[derive(Deserialize)]
-    struct Request {
-        cost: Money,
-        #[serde(default)]
-        salvage_value: Money,
-        useful_life: i64,
-        #[serde(default)]
-        method: String,
-    }
-    let request: Request = serde_json::from_value(payload.clone())
-        .map_err(|error| StoreError::Invalid(format!("invalid request: {error}")))?;
-    if request.useful_life < 1 {
-        return Err(StoreError::Invalid(
-            "useful_life must be at least one".into(),
-        ));
-    }
-    let method = if request.method.is_empty() {
-        "straight_line".to_string()
-    } else {
-        request.method.clone()
-    };
-    let life = request.useful_life;
-    let depreciable = request.cost.minus(&request.salvage_value);
-    let mut schedule = Vec::with_capacity(life as usize);
-
-    match method.as_str() {
-        // a time-based asset spreads the same depreciable amount over the same life; the difference is that the
-        // register charges it for the days it was held, which a whole-year schedule cannot show
-        "straight_line" | "time_based" => {
-            let annual = depreciable.over(&Money::from_i64(life));
-            for year in 1..=life {
-                let charged = annual.times(&Money::from_i64(year));
-                schedule.push(json!({
-                    "year": year,
-                    "depreciation": annual.round(2).to_f64_lossy(),
-                    "accumulated": charged.round(2).to_f64_lossy(),
-                    "book_value": request.cost.minus(&charged).round(2).to_f64_lossy(),
-                }));
-            }
-        }
-        "declining_balance" => {
-            let rate = Money::from_i64(2).over(&Money::from_i64(life));
-            let mut carried = request.cost.clone();
-            for year in 1..=life {
-                let mut charge = carried.times(&rate);
-                // the charge never takes the asset below what it is expected to be worth at the end
-                if carried.minus(&charge) < request.salvage_value {
-                    charge = carried.minus(&request.salvage_value);
-                }
-                carried = carried.minus(&charge);
-                schedule.push(json!({
-                    "year": year,
-                    "depreciation": charge.round(2).to_f64_lossy(),
-                    "accumulated": request.cost.minus(&carried).round(2).to_f64_lossy(),
-                    "book_value": carried.round(2).to_f64_lossy(),
-                }));
-            }
-        }
-        _ => {
-            let digits = Money::from_i64(life)
-                .times(&Money::from_i64(life + 1))
-                .over(&Money::from_i64(2));
-            let mut charged = Money::zero();
-            for year in 1..=life {
-                let weight = Money::from_i64(life - year + 1);
-                let charge = depreciable.times(&weight).over(&digits);
-                charged = charged.plus(&charge);
-                schedule.push(json!({
-                    "year": year,
-                    "depreciation": charge.round(2).to_f64_lossy(),
-                    "accumulated": charged.round(2).to_f64_lossy(),
-                    "book_value": request.cost.minus(&charged).round(2).to_f64_lossy(),
-                }));
-            }
-        }
-    }
-
-    Ok(json!({
-        "method": method,
-        "total_depreciable": depreciable.round(2).to_f64_lossy(),
-        "schedule": schedule,
-    }))
-}
-
-#[cfg(test)]
-mod quick_tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn straight_line_charges_the_depreciable_amount_evenly() {
-        let answer = quick_depreciation(
-            &json!({"cost": 1000, "salvage_value": 100, "useful_life": 3, "method": "straight_line"}),
-        )
-        .expect("a schedule");
-        assert_eq!(answer["total_depreciable"], json!(900.0));
-        let rows = answer["schedule"].as_array().expect("rows");
-        assert_eq!(rows[0]["depreciation"], json!(300.0));
-        assert_eq!(rows[2]["accumulated"], json!(900.0));
-        // the asset lands exactly on its salvage, which is what straight line is for
-        assert_eq!(rows[2]["book_value"], json!(100.0));
+        assert_eq!(column(&answer, "book_value")[4], "77.76");
     }
 
     #[test]
-    fn declining_balance_is_double_declining_and_never_undercuts_the_salvage() {
-        let answer = quick_depreciation(
-            &json!({"cost": 1000, "salvage_value": 0, "useful_life": 5, "method": "declining_balance"}),
-        )
-        .expect("a schedule");
-        let rows = answer["schedule"].as_array().expect("rows");
-        // forty percent of the carrying amount each year
-        assert_eq!(rows[0]["depreciation"], json!(400.0));
-        assert_eq!(rows[1]["depreciation"], json!(240.0));
-        assert_eq!(rows[4]["book_value"], json!(77.76));
-
-        // with a salvage the charge is held back rather than taking the asset below it
-        let held = quick_depreciation(
-            &json!({"cost": 1000, "salvage_value": 900, "useful_life": 5, "method": "declining_balance"}),
-        )
-        .expect("a schedule");
-        let rows = held["schedule"].as_array().expect("rows");
-        assert_eq!(rows[0]["depreciation"], json!(100.0));
-        assert_eq!(rows[4]["book_value"], json!(900.0));
+    fn a_declining_charge_stops_at_what_the_asset_will_be_sold_for() {
+        let answer = quick("double_declining", 10_000, 1_000, 5).unwrap();
+        assert_eq!(
+            column(&answer, "depreciation"),
+            ["4000.00", "2400.00", "1440.00", "864.00", "296.00"]
+        );
+        assert_eq!(column(&answer, "book_value")[4], "1000.00");
+        // a life of one year would take twice the cost
+        assert_eq!(
+            column(
+                &quick("double_declining", 100, 10, 1).unwrap(),
+                "depreciation"
+            ),
+            ["90.00"]
+        );
     }
 
     #[test]
-    fn anything_that_is_not_a_named_method_sums_the_years_digits() {
-        // shipped behaviour rather than an oversight: the original fell through to sum-of-years for any name it did
-        // not recognise, so a misspelling depreciated the asset instead of refusing it
-        let answer = quick_depreciation(
-            &json!({"cost": 1000, "salvage_value": 0, "useful_life": 4, "method": "sum_of_years"}),
-        )
-        .expect("a schedule");
-        let rows = answer["schedule"].as_array().expect("rows");
-        assert_eq!(rows[0]["depreciation"], json!(400.0));
-        assert_eq!(rows[3]["depreciation"], json!(100.0));
-        assert_eq!(rows[3]["accumulated"], json!(1000.0));
+    fn the_sum_of_the_years_takes_the_most_first() {
+        let answer = quick("sum_of_years", 1000, 0, 4).unwrap();
+        assert_eq!(
+            column(&answer, "depreciation"),
+            ["400.00", "300.00", "200.00", "100.00"]
+        );
+    }
 
-        let misspelt = quick_depreciation(
-            &json!({"cost": 1000, "salvage_value": 0, "useful_life": 4, "method": "sum of years"}),
-        )
-        .expect("a schedule");
-        assert_eq!(misspelt["method"], json!("sum of years"));
-        assert_eq!(misspelt["schedule"][0]["depreciation"], json!(400.0));
-
-        // a life of nothing is refused rather than divided by
+    #[test]
+    fn a_name_that_is_not_a_method_is_refused() {
         assert!(matches!(
-            quick_depreciation(&json!({"cost": 1000, "salvage_value": 0, "useful_life": 0})),
+            quick("sum of years", 1000, 0, 4),
             Err(StoreError::Invalid(_))
         ));
-    }
-}
-
-#[cfg(test)]
-mod register_forecast_tests {
-    use super::*;
-
-    fn asset(id: &str, cost: &str, salvage: &str, life: i64) -> DepreciationAsset {
-        DepreciationAsset {
-            asset_id: id.to_string(),
-            cost: Money::parse(cost).expect("a cost"),
-            salvage: Money::parse(salvage).expect("a salvage"),
-            useful_life_years: life,
-        }
+        assert!(several("units", json!([])).is_err());
     }
 
     #[test]
-    fn a_year_charges_what_the_register_charges_in_it() {
-        // 1200 over 4 years is 300 a year; 600 over 2 years is 300 a year
-        let out = depreciation_batch(
-            "straight_line",
-            &[asset("a-1", "1200", "0", 4), asset("a-2", "600", "0", 2)],
+    fn a_life_or_an_amount_that_cannot_be_is_refused() {
+        assert!(quick("straight_line", 1000, 0, 0).is_err());
+        assert!(quick("straight_line", 1000, 0, 100_000).is_err());
+        assert!(quick("straight_line", 1000, 1001, 5).is_err());
+        assert!(quick("straight_line", -1, 0, 5).is_err());
+        let why = several("straight_line", json!([{"asset_id": "van", "cost": 1}])).unwrap_err();
+        assert!(why.contains("useful_life_years"), "{why}");
+    }
+
+    #[test]
+    fn one_asset_says_what_its_first_year_takes() {
+        let answer = depreciation_method_from_json(&json!({
+            "method": "double_declining", "cost": 10000, "salvage_value": 1000, "useful_life": 5
+        }))
+        .unwrap();
+        assert_eq!(answer["annual_depreciation"], json!("4000.00"));
+        assert_eq!(answer["monthly_depreciation"], json!("333.33"));
+        assert_eq!(
+            answer["depreciation_schedule"][1]["depreciation"],
+            json!("2400.00")
         );
-        assert_eq!(out.total_depreciation, 600.0, "300 + 300 a year");
-        let charges: Vec<f64> = out.schedule.iter().map(|row| row.depreciation).collect();
-        assert_eq!(charges, vec![600.0, 600.0, 300.0, 300.0, 0.0]);
     }
 
     #[test]
-    fn the_forecast_cannot_outlive_the_assets_it_forecasts() {
-        let out = depreciation_batch("straight_line", &[asset("a-1", "900", "0", 3)]);
-        let charges: Vec<f64> = out.schedule.iter().map(|row| row.depreciation).collect();
-        assert_eq!(charges, vec![300.0, 300.0, 300.0, 0.0, 0.0]);
-        // and it never claims more than the asset cost, which the shipped placeholder did
-        let total: f64 = charges.iter().sum();
-        assert_eq!(total, 900.0);
+    fn an_asset_whose_life_has_ended_takes_nothing() {
+        let answer = several(
+            "straight_line",
+            json!([
+                {"asset_id": "a", "cost": 1200, "useful_life_years": 4},
+                {"asset_id": "b", "cost": 600, "useful_life_years": 2}
+            ]),
+        )
+        .unwrap();
+        assert_eq!(answer["total_depreciation"], json!("600.00"));
+        assert_eq!(
+            column(&answer, "depreciation"),
+            ["600.00", "600.00", "300.00", "300.00", "0.00"]
+        );
     }
 
     #[test]
-    fn an_asset_with_no_life_is_forecast_over_five_years() {
-        let out = depreciation_batch("straight_line", &[asset("a-1", "500", "0", 0)]);
-        let charges: Vec<f64> = out.schedule.iter().map(|row| row.depreciation).collect();
-        assert_eq!(charges, vec![100.0, 100.0, 100.0, 100.0, 100.0]);
+    fn several_assets_never_take_more_than_they_cost() {
+        let answer = several(
+            "declining_balance",
+            json!([{"asset_id": "a", "cost": 2000, "useful_life_years": 5}]),
+        )
+        .unwrap();
+        assert_eq!(
+            column(&answer, "depreciation"),
+            ["800.00", "480.00", "288.00", "172.80", "103.68"]
+        );
     }
 
     #[test]
-    fn declining_balance_forecasts_by_its_own_rule() {
-        // 2/life of full cost: 2000 over 5 years charges 800 a year for five years
-        let out = depreciation_batch("declining_balance", &[asset("a-1", "2000", "0", 5)]);
-        let charges: Vec<f64> = out.schedule.iter().map(|row| row.depreciation).collect();
-        assert_eq!(charges, vec![800.0; 5]);
+    fn a_long_amount_keeps_every_digit() {
+        let answer = depreciation_method_from_json(&json!({
+            "method": "straight_line", "cost": "200000000000000000000.02", "salvage_value": 0, "useful_life": 2
+        }))
+        .unwrap();
+        assert_eq!(
+            answer["annual_depreciation"],
+            json!("100000000000000000000.01")
+        );
     }
 }

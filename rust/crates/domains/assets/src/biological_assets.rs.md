@@ -1,5 +1,23 @@
 # biological_assets.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Living animals and growing plants (IAS 41).
+
+| Rule | Where it is tested |
+| --- | --- |
+| Worth the price less what selling costs | `a_herd_is_worth_its_price_less_what_selling_costs` |
+| A price nobody sent is null and named, and then there is no total. A mature animal was worth 5,000 until 2026-12-27 | `a_price_nobody_sent_is_not_guessed` |
+| Growth is profit, and is told from a change in price by the value of one | `growth_is_profit_and_is_told_from_the_price` |
+| A harvest starts in the stock without the cost of selling | `a_harvest_starts_in_the_stock_without_the_cost_of_selling` |
+| The three ways to find a value | `the_three_ways_to_find_a_value` |
+| A figure that is needed is refused by name | `a_figure_that_was_not_sent_or_cannot_be_is_refused` |
+| A plant that bears is written off (IAS 16), an animal is not | `a_plant_that_bears_is_written_off_and_an_animal_is_not` |
+| How each value was found has to be sent | `how_each_value_was_found_has_to_be_sent` |
+| Every digit is kept | `a_long_amount_keeps_every_digit` |
+
 **Contract:** TRUST8-036 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/assets/src/biological_assets.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

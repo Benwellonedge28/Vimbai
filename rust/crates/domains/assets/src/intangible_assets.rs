@@ -174,7 +174,7 @@ pub fn amortize<G: Graph + ?Sized>(
     let accumulated = stored_amount(&asset, "accumulated_amortization")?.plus(&charge);
     let mut net_book_value = cost.minus(&accumulated);
     let mut new_status = "active";
-    if net_book_value.to_f64_lossy() <= residual.to_f64_lossy() {
+    if net_book_value <= residual {
         net_book_value = residual.clone();
         new_status = "fully_amortized";
     }

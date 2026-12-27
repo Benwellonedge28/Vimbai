@@ -65,8 +65,8 @@ async fn the_four_figures_are_answered_by_the_calculators_that_already_own_them(
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{depreciation}");
-    assert_eq!(depreciation["total_depreciable"], json!(900.0));
-    assert_eq!(depreciation["schedule"][2]["book_value"], json!(100.0));
+    assert_eq!(depreciation["total_depreciable"], json!("900.00"));
+    assert_eq!(depreciation["schedule"][2]["book_value"], json!("100.00"));
 
     // a loan paid down month by month, which lands on nothing
     let (status, loan) = call(
@@ -76,8 +76,8 @@ async fn the_four_figures_are_answered_by_the_calculators_that_already_own_them(
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{loan}");
-    assert_eq!(loan["monthly_payment"], json!(88.85));
-    assert_eq!(loan["schedule"][11]["balance"], json!(0.0));
+    assert_eq!(loan["monthly_payment"], json!("88.85"));
+    assert_eq!(loan["schedule"][11]["balance"], json!("0.00"));
 
     // the loan door takes its three figures from the query string too, as the shipped one did
     let request = Request::builder()
@@ -93,7 +93,7 @@ async fn the_four_figures_are_answered_by_the_calculators_that_already_own_them(
         .await
         .unwrap();
     let queried: Value = serde_json::from_slice(&bytes).unwrap();
-    assert_eq!(queried["monthly_payment"], json!(100.0));
+    assert_eq!(queried["monthly_payment"], json!("100.00"));
 
     // a series of nothing is refused rather than answered with a guess
     let (status, _) = call(

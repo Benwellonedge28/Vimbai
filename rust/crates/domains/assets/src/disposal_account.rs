@@ -152,7 +152,7 @@ pub fn post_disposal(entry: &DisposalEntry) -> DisposalJournal {
         entry.original_cost.clone(),
     ));
 
-    if entry.profit_on_disposal.to_f64_lossy() > 0.0 {
+    if entry.profit_on_disposal > Money::zero() {
         entries.push(line(
             "7100",
             "Profit on Disposal".to_string(),

@@ -337,12 +337,12 @@ async fn amortization_charges_exact_decimals_down_to_the_cent() {
     assert_eq!(body["period"]["start"], "2026-01-01");
     let patent = &body["schedules"][1];
     // (123456.79 - 20000.05) * 0.2 = 20691.348, to the cent
-    assert_eq!(patent["annual_amortization"], 20691.35);
-    assert_eq!(patent["monthly_amortization"], 1724.28);
-    assert_eq!(patent["net_book_value"], 82765.39);
+    assert_eq!(patent["annual_amortization"], "20691.35");
+    assert_eq!(patent["monthly_amortization"], "1724.28");
+    assert_eq!(patent["net_book_value"], "82765.39");
     // totals are summed as decimals, not folded in a double
-    assert_eq!(body["total_amortization"], 32691.35);
-    assert_eq!(body["total_net_book_value"], 108765.39);
+    assert_eq!(body["total_amortization"], "32691.35");
+    assert_eq!(body["total_net_book_value"], "108765.39");
 }
 
 #[tokio::test]
@@ -365,14 +365,14 @@ async fn depreciation_totals_the_register_as_decimals() {
     // (1234567.89 - 1234.56) / 7 = 176190.4757..., to the cent
     assert_eq!(
         body["asset_depreciation"][1]["annual_depreciation"],
-        176190.48
+        "176190.48"
     );
     // 1800 + 176190.4757 = 177990.4757: the register total is exact before rounding
-    assert_eq!(body["total_depreciation"], 177990.48);
+    assert_eq!(body["total_depreciation"], "177990.48");
     // the forecast is what the register charges in each year, not the shipped total * 0.9: both assets are still
     // inside their lives in year one, so year one charges what the whole register charges
-    assert_eq!(body["schedule"][0]["depreciation"], 177990.48);
-    assert_eq!(body["schedule"][4]["depreciation"], 177990.48);
+    assert_eq!(body["schedule"][0]["depreciation"], "177990.48");
+    assert_eq!(body["schedule"][4]["depreciation"], "177990.48");
     assert_eq!(body["schedule"].as_array().unwrap().len(), 5);
 }
 
@@ -387,10 +387,10 @@ async fn depreciation_method_walks_the_carrying_amount_down() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["annual_depreciation"], 352733.68);
+    assert_eq!(body["annual_depreciation"], "352733.68");
     // the schedule keeps the name the endpoint has always published
-    assert_eq!(body["depreciation_schedule"][1]["accumulated"], 705467.37);
-    assert_eq!(body["depreciation_schedule"][1]["book_value"], 529100.52);
+    assert_eq!(body["depreciation_schedule"][1]["accumulated"], "604686.31");
+    assert_eq!(body["depreciation_schedule"][1]["book_value"], "629881.58");
     assert_eq!(body["depreciation_schedule"].as_array().unwrap().len(), 7);
 }
 
@@ -418,22 +418,22 @@ async fn fixed_assets_reports_a_register_in_decimals() {
     .await;
     assert_eq!(status, StatusCode::OK);
     // 60000.00 + 1234567.89 summed as a decimal, not folded in a double
-    assert_eq!(body["asset_summary"]["total_cost"], 1294567.89);
-    assert_eq!(body["asset_summary"]["net_book_value"], 800444.44);
+    assert_eq!(body["asset_summary"]["total_cost"], "1294567.89");
+    assert_eq!(body["asset_summary"]["net_book_value"], "800444.44");
     // (1234567.89 - 12345.67) / 10 = 122222.222, to the cent
     assert_eq!(
         body["depreciation_schedule"][1]["annual_depreciation"],
-        122222.22
+        "122222.22"
     );
-    assert_eq!(body["asset_category_analysis"][1]["net_value"], 776444.44);
+    assert_eq!(body["asset_category_analysis"][1]["net_value"], "776444.44");
     // replacement needs are a tenth of cost, expansion a third of the budget
     assert_eq!(
         body["capital_expenditure_plan"]["replacement_needs"],
-        129456.79
+        "129456.79"
     );
     assert_eq!(
         body["capital_expenditure_plan"]["expansion_allocations"],
-        60000.0
+        "60000.00"
     );
 }
 
@@ -449,11 +449,11 @@ async fn goodwill_impairment_caps_the_loss_at_goodwill_first() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["recoverable_amount"], 750.0);
-    assert_eq!(body["impairment_loss"], 250.0);
-    assert_eq!(body["goodwill_impaired"], 200.0);
-    assert_eq!(body["other_assets_impaired"], 50.0);
-    assert_eq!(body["post_impairment_carrying"], 750.0);
+    assert_eq!(body["recoverable_amount"], "750.00");
+    assert_eq!(body["impairment_loss"], "250.00");
+    assert_eq!(body["goodwill_impaired"], "200.00");
+    assert_eq!(body["other_assets_impaired"], "50.00");
+    assert_eq!(body["post_impairment_carrying"], "750.00");
     assert_eq!(body["is_impaired"], true);
 
     // a one-cent shortfall is a real impairment, and it hits goodwill only
@@ -466,9 +466,9 @@ async fn goodwill_impairment_caps_the_loss_at_goodwill_first() {
         })),
     )
     .await;
-    assert_eq!(cent["impairment_loss"], 0.01);
-    assert_eq!(cent["other_assets_impaired"], 0.0);
-    assert_eq!(cent["post_impairment_carrying"], 1234567.88);
+    assert_eq!(cent["impairment_loss"], "0.01");
+    assert_eq!(cent["other_assets_impaired"], "0.00");
+    assert_eq!(cent["post_impairment_carrying"], "1234567.88");
 }
 
 #[tokio::test]

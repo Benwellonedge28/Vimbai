@@ -201,7 +201,7 @@ pub fn impairment_test<G: Graph + ?Sized>(
 
     // a package worth more than it carries is not impaired, so the loss never goes below zero
     let shortfall = carrying.minus(&fair_value);
-    let impairment = if shortfall.to_f64_lossy() > 0.0 {
+    let impairment = if shortfall > Money::zero() {
         shortfall
     } else {
         Money::zero()

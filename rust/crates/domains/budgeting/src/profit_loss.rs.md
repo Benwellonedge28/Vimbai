@@ -1,5 +1,22 @@
 # profit_loss.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+From what was sold to what is left.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Each step down to the profit after tax | `step_by_step_to_what_is_left` |
+| Other income is part of the profit, and not of the margins on sales. It was left out of the profit until 2026-12-27 | `other_income_is_profit_and_no_part_of_the_gross_margin` |
+| A loss is not taxed | `a_loss_is_not_taxed_and_needs_no_rate` |
+| A tax rate nobody sent is named; it was a quarter | `a_rate_nobody_sent_is_named_and_not_guessed` |
+| Without sales there is no margin | `without_sales_there_is_no_margin` |
+| A change is of the size of what was there before, and there is none from nothing | `coming_out_of_a_loss_is_a_rise` |
+| Every digit is kept | `a_long_amount_keeps_every_digit` |
+| A figure that cannot be read is refused | `a_figure_that_cannot_be_read_is_refused` |
+
 **Contract:** TRUST8-054 · **Owner lane:** Budgeting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/budgeting/src/profit_loss.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

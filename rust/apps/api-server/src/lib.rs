@@ -2353,7 +2353,8 @@ mod typed_adapters {
             "scenario-budget-analyze",
             json!({"company_id": "acme", "base_revenue": "1000000",
                    "base_expenses": "800000", "worst_case_multiplier": 0.75,
-                   "best_case_multiplier": 1.25}),
+                   "best_case_multiplier": 1.25, "worst_case_expense_multiplier": 0.9,
+                   "best_case_expense_multiplier": 1.1}),
         );
         assert_eq!(scenarios["worst_case"]["profit"], json!("30000.00"));
         assert_eq!(
@@ -2368,7 +2369,8 @@ mod typed_adapters {
                    "depreciation": "30000", "interest_expense": "20000",
                    "other_expenses": "5000", "tax_rate": 0.25}),
         );
-        assert_eq!(pnl["net_income"], json!("138750.00"));
+        // 185000 from trading and 50000 of other income, less a quarter
+        assert_eq!(pnl["net_income"], json!("176250.00"));
         assert_eq!(pnl["ebit"], json!("210000.00"));
 
         let compared = calculate(
@@ -2379,7 +2381,7 @@ mod typed_adapters {
                    "other_expenses": "5000", "tax_rate": 0.25,
                    "previous_revenue": "800000", "previous_net_income": "100000"}),
         );
-        assert_eq!(compared["revenue_change_pct"], json!(12.5));
+        assert_eq!(compared["revenue_change_pct"], json!("12.50"));
 
         let suspense = calculate(
             "suspense-error-analyze",
@@ -2998,7 +3000,10 @@ mod asset_domain_doors {
             fair_value["total_fair_value_or_carrying_amount"],
             json!("1200.00")
         );
-        assert_eq!(fair_value["fair_value_gain_loss_in_oci"], json!("200.00"));
+        assert_eq!(
+            fair_value["fair_value_gain_loss_in_statement_of_profit_or_loss"],
+            json!("200.00")
+        );
 
         let cost = calculate(
             "investment-property-cost-model",
@@ -3006,7 +3011,7 @@ mod asset_domain_doors {
                 "company_id": "c-1",
                 "reporting_date": "2026-10-31",
                 "properties": [{"property_id": "P1", "property_name": "Block A",
-                                "acquisition_cost": "100000", "fair_value_last_reporting": "1000"}],
+                                "acquisition_cost": "100000", "accumulated_depreciation": "0"}],
                 "depreciation_rate": 0.02
             }),
         );
@@ -3030,7 +3035,8 @@ mod asset_domain_doors {
             "investment-property-fair-value-disclosure",
             json!({
                 "properties": [{"property_id": "P1", "acquisition_cost": "900000",
-                                "fair_value_last_reporting": "20000000"}],
+                                "fair_value_last_reporting": "20000000", "fair_value_level": 3,
+                                "valuation_technique": "Discounted cash flows"}],
                 "current_fair_values": {}
             }),
         );
@@ -3043,10 +3049,10 @@ mod asset_domain_doors {
         let yields = calculate(
             "investment-property-yields",
             json!({"rental_income_annual": "120000", "current_fair_value": "2000000",
-                   "capitalization_rate": 6.0}),
+                   "capitalization_rate": 6.0, "operating_expenses_annual": "36000"}),
         );
-        assert_eq!(yields["gross_yield"], json!(6.0));
-        assert_eq!(yields["net_yield"], json!(4.2));
+        assert_eq!(yields["gross_yield"], json!("6.00"));
+        assert_eq!(yields["net_yield"], json!("4.20"));
     }
 
     #[test]
@@ -3057,7 +3063,8 @@ mod asset_domain_doors {
                 "company_id": "c-1",
                 "reporting_date": "2026-10-31",
                 "assets": [{"asset_id": "A1", "asset_name": "Herd", "asset_category": "bearer_biological",
-                            "quantity": "10", "unit": "head", "maturity_status": "mature"}],
+                            "quantity": "10", "unit": "head", "maturity_status": "mature",
+                            "market_price_per_unit": "5000", "costs_to_sell_percentage": "0.05"}],
                 "transformations": [],
                 "harvests": [{"quantity_harvested": "500", "selling_price_per_unit": "12.50",
                               "costs_to_sell": "300"}]
@@ -3096,7 +3103,7 @@ mod asset_domain_doors {
         let disclosure = calculate(
             "biological-assets-disclosure-template",
             json!({"assets": [{"asset_id": "A1", "asset_category": "bearer_biological",
-                               "location": "Farm A", "quantity": "1"}],
+                               "location": "Farm A", "quantity": "1", "fair_value_level": 3}],
                    "reporting_date": "2026-10-31"}),
         );
         assert_eq!(disclosure["level_3_assets"], json!(1));

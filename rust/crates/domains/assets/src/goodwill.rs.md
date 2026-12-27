@@ -1,5 +1,17 @@
 # goodwill.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Whether a part of the business is worth less than the books say.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The loss comes off goodwill first and the rest off the other assets | `the_loss_comes_off_goodwill_first` |
+| The higher of the two values counts, unless one of them is asked for | `one_of_the_two_can_be_asked_for` |
+| A value that is needed and was not sent is refused by name. It counted as zero until 2026-12-27 | `a_figure_nobody_sent_is_not_a_loss` |
+
 **Contract:** TRUST8-042 · **Owner lane:** Assets · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/assets/src/goodwill.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

@@ -1,120 +1,111 @@
-//! amortization-service `/calculate`: straight line and reducing balance.
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
+//! How the cost of something that cannot be touched, such as a licence, is spread over the years it is used.
+
+use serde::Deserialize;
+use serde_json::{json, Value};
+use vimbai_common::figures::{
+    as_sent, from_zero_to, not_below_zero, ratio, read, text, text_or_null,
+};
 use vimbai_common::Money;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AmortizationAsset {
-    pub intangible_id: String,
+#[derive(Debug, Clone, Deserialize)]
+struct Intangible {
+    intangible_id: String,
     #[serde(default)]
-    pub r#type: String,
-    pub cost: Money,
+    r#type: String,
+    cost: Money,
     #[serde(default)]
-    pub residual_value: Money,
+    residual_value: Money,
+    useful_life_years: Option<i64>,
     #[serde(default)]
-    pub useful_life_years: i64,
-    #[serde(default)]
-    pub accumulated_amortization: Money,
-    /// reducing-balance rate, exact so a 25% charge is a quarter and not the
-    /// nearest double to 0.25
-    #[serde(default)]
-    pub rate: Money,
-    #[serde(default)]
-    pub method: String,
+    accumulated_amortization: Money,
+    /// A part of one: 0.25 is a quarter.
+    rate: Option<Money>,
+    method: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AmortizationRow {
-    pub intangible_id: String,
-    pub r#type: String,
-    pub cost: f64,
-    pub residual_value: f64,
-    pub annual_amortization: f64,
-    pub monthly_amortization: f64,
-    pub accumulated_amortization: f64,
-    pub net_book_value: f64,
-    pub method: String,
-    pub remaining_life_years: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AmortizationOutput {
-    pub total_amortization: f64,
-    pub total_net_book_value: f64,
-    pub schedules: Vec<AmortizationRow>,
-}
-
-/// Straight line annual = (cost - residual) / life (0 if life <= 0);
-/// reducing balance annual = (cost - accumulated) * rate. NBV can go
-/// negative when accumulated exceeds cost; Python does not floor it.
-///
-/// The charges are decimals: a schedule adds one year's charge to the next, and
-/// the totals here sum every asset on the register, which is the kind of
-/// accumulation that drifts in a double once the amounts have many digits.
-pub fn amortization(intangibles: &[AmortizationAsset]) -> AmortizationOutput {
-    let zero = Money::zero();
-    let mut annuals: Vec<Money> = Vec::with_capacity(intangibles.len());
-    let mut nbvs: Vec<Money> = Vec::with_capacity(intangibles.len());
-    let mut rows = Vec::with_capacity(intangibles.len());
-    for a in intangibles {
-        let depreciable = a.cost.minus(&a.residual_value);
-        let annual = if a.method == "straight_line" {
-            if a.useful_life_years > 0 {
-                depreciable.over(&Money::from_i64(a.useful_life_years))
-            } else {
-                zero.clone()
+impl Intangible {
+    /// What this year takes, and the years left after it when they can be told.
+    ///
+    /// A life of 0 is one without an end, and takes nothing. Nothing is taken below the residual value.
+    fn year(&self) -> Result<(Money, Option<Money>), String> {
+        not_below_zero(&self.cost, "cost")?;
+        not_below_zero(&self.residual_value, "residual_value")?;
+        not_below_zero(&self.accumulated_amortization, "accumulated_amortization")?;
+        let book = self.cost.minus(&self.accumulated_amortization);
+        let left = book.minus(&self.residual_value).max_zero();
+        match self.method.as_str() {
+            "straight_line" => {
+                let life = self
+                    .useful_life_years
+                    .ok_or("useful_life_years is needed for straight_line")?;
+                if life < 0 {
+                    return Err("useful_life_years cannot be below zero".to_string());
+                }
+                let each = self
+                    .cost
+                    .minus(&self.residual_value)
+                    .over(&Money::from_i64(life))
+                    .max_zero();
+                let charge = each.clone().min(left.clone());
+                let years = ratio(&left.minus(&charge), &each);
+                Ok((charge, years))
             }
-        } else {
-            a.cost.minus(&a.accumulated_amortization).times(&a.rate)
-        };
-        let new_accumulated = a.accumulated_amortization.plus(&annual);
-        let nbv = a.cost.minus(&new_accumulated);
-        let remaining_years = if annual > zero {
-            nbv.over(&annual).round(1).to_f64_lossy()
-        } else {
-            0.0
-        };
-        annuals.push(annual.clone());
-        nbvs.push(nbv.clone());
-        rows.push(AmortizationRow {
-            intangible_id: a.intangible_id.clone(),
-            r#type: a.r#type.clone(),
-            cost: a.cost.to_f64_lossy(),
-            residual_value: a.residual_value.to_f64_lossy(),
-            annual_amortization: annual.round(2).to_f64_lossy(),
-            monthly_amortization: annual.over(&Money::from_i64(12)).round(2).to_f64_lossy(),
-            accumulated_amortization: new_accumulated.round(2).to_f64_lossy(),
-            net_book_value: nbv.round(2).to_f64_lossy(),
-            method: a.method.clone(),
-            remaining_life_years: remaining_years,
-        });
-    }
-    AmortizationOutput {
-        total_amortization: Money::sum(&annuals).round(2).to_f64_lossy(),
-        total_net_book_value: Money::sum(&nbvs).round(2).to_f64_lossy(),
-        schedules: rows,
+            "reducing_balance" | "declining_balance" => {
+                let rate = self
+                    .rate
+                    .as_ref()
+                    .ok_or("rate is needed for reducing_balance")?;
+                from_zero_to(rate, 1, "rate")?;
+                Ok((book.times(rate).max_zero().min(left), None))
+            }
+            other => Err(format!(
+                "Unknown amortization method '{other}': use straight_line or reducing_balance"
+            )),
+        }
     }
 }
 
-/// The service's `/calculate` body, in and out, so the Rust API can answer the
-/// same request the Python service did. The period is only echoed back.
+#[derive(Debug, Clone, Deserialize)]
+struct Request {
+    company_id: String,
+    intangibles: Vec<Intangible>,
+    period_start: String,
+    period_end: String,
+}
+
+/// One more year for each. The totals are those of the lines, in whole cents.
 pub fn amortization_from_json(payload: &Value) -> Result<Value, String> {
-    #[derive(Deserialize)]
-    struct Request {
-        company_id: String,
-        intangibles: Vec<AmortizationAsset>,
-        period_start: String,
-        period_end: String,
+    let sent: Request = read(payload)?;
+    let (mut charged, mut books) = (Money::zero(), Money::zero());
+    let mut rows = Vec::with_capacity(sent.intangibles.len());
+    for asset in &sent.intangibles {
+        let (exact, years) = asset
+            .year()
+            .map_err(|why| format!("{}: {why}", asset.intangible_id))?;
+        let charge = exact.round(2);
+        let accumulated = asset.accumulated_amortization.plus(&charge);
+        let book = asset.cost.minus(&accumulated);
+        charged = charged.plus(&charge);
+        books = books.plus(&book);
+        rows.push(json!({
+            "intangible_id": asset.intangible_id,
+            "type": asset.r#type,
+            "cost": as_sent(&asset.cost),
+            "residual_value": as_sent(&asset.residual_value),
+            "annual_amortization": text(&charge, 2),
+            "monthly_amortization": text(&exact.over(&Money::from_i64(12)), 2),
+            "accumulated_amortization": text(&accumulated, 2),
+            "net_book_value": text(&book, 2),
+            "method": asset.method,
+            "remaining_life_years": text_or_null(years.as_ref(), 1),
+        }));
     }
-    let request: Request =
-        serde_json::from_value(payload.clone()).map_err(|e| format!("invalid request: {e}"))?;
-    let output = amortization(&request.intangibles);
-    Ok(serde_json::json!({
-        "company_id": request.company_id,
-        "period": {"start": request.period_start, "end": request.period_end},
-        "total_amortization": output.total_amortization,
-        "total_net_book_value": output.total_net_book_value,
-        "schedules": output.schedules,
+    Ok(json!({
+        "company_id": sent.company_id,
+        "period": {"start": sent.period_start, "end": sent.period_end},
+        "total_amortization": text(&charged, 2),
+        "total_net_book_value": text(&books, 2),
+        "schedules": rows,
     }))
 }
 
@@ -122,41 +113,67 @@ pub fn amortization_from_json(payload: &Value) -> Result<Value, String> {
 mod tests {
     use super::*;
 
-    fn a(method: &str) -> AmortizationAsset {
-        AmortizationAsset {
-            intangible_id: "i1".into(),
-            r#type: "software".into(),
-            cost: Money::from_i64(48_000),
-            residual_value: Money::zero(),
-            useful_life_years: 4,
-            accumulated_amortization: Money::from_i64(10_000),
-            rate: Money::parse("0.25").unwrap(),
-            method: method.into(),
+    fn ask(change: Value) -> Result<Value, String> {
+        let mut asset = json!({
+            "intangible_id": "licence", "cost": 48000, "useful_life_years": 4, "accumulated_amortization": 10000,
+            "rate": "0.25", "method": "straight_line"
+        });
+        for (name, value) in change.as_object().unwrap() {
+            asset[name] = value.clone();
         }
+        amortization_from_json(&json!({
+            "company_id": "c", "period_start": "2026-01-01", "period_end": "2026-12-31", "intangibles": [asset]
+        }))
     }
 
     #[test]
-    fn straight_line() {
-        let r = amortization(&[a("straight_line")]);
-        assert_eq!(r.total_amortization, 12000.0);
-        assert_eq!(r.schedules[0].monthly_amortization, 1000.0);
-        assert_eq!(r.schedules[0].accumulated_amortization, 22000.0);
-        assert_eq!(r.schedules[0].net_book_value, 26000.0);
+    fn the_same_amount_every_year() {
+        let answer = ask(json!({})).unwrap();
+        let row = &answer["schedules"][0];
+        assert_eq!(row["annual_amortization"], json!("12000.00"));
+        assert_eq!(row["monthly_amortization"], json!("1000.00"));
+        assert_eq!(row["accumulated_amortization"], json!("22000.00"));
+        assert_eq!(row["net_book_value"], json!("26000.00"));
+        assert_eq!(row["remaining_life_years"], json!("2.2"));
+        assert_eq!(answer["total_amortization"], json!("12000.00"));
     }
 
     #[test]
-    fn reducing_balance_uses_carrying_amount() {
-        let r = amortization(&[a("reducing_balance")]);
-        // (48000-10000)*0.25 = 9500
-        assert_eq!(r.schedules[0].annual_amortization, 9500.0);
-        assert_eq!(r.schedules[0].net_book_value, 28500.0);
+    fn a_part_of_what_is_left() {
+        let answer = ask(json!({"method": "reducing_balance"})).unwrap();
+        let row = &answer["schedules"][0];
+        assert_eq!(row["annual_amortization"], json!("9500.00"));
+        assert_eq!(row["remaining_life_years"], Value::Null);
     }
 
     #[test]
-    fn zero_life_guarded() {
-        let mut x = a("straight_line");
-        x.useful_life_years = 0;
-        let r = amortization(&[x]);
-        assert_eq!(r.total_amortization, 0.0);
+    fn nothing_is_taken_below_the_residual_value() {
+        let last = ask(json!({"accumulated_amortization": 40000, "residual_value": 4000})).unwrap();
+        assert_eq!(
+            last["schedules"][0]["annual_amortization"],
+            json!("4000.00")
+        );
+        assert_eq!(last["schedules"][0]["net_book_value"], json!("4000.00"));
+        assert_eq!(last["schedules"][0]["remaining_life_years"], json!("0.0"));
+        let done = ask(json!({"accumulated_amortization": 48000})).unwrap();
+        assert_eq!(done["total_amortization"], json!("0.00"));
+        assert_eq!(done["total_net_book_value"], json!("0.00"));
+    }
+
+    #[test]
+    fn a_life_without_an_end_takes_nothing() {
+        let answer = ask(json!({"useful_life_years": 0})).unwrap();
+        assert_eq!(answer["total_amortization"], json!("0.00"));
+        assert_eq!(answer["schedules"][0]["remaining_life_years"], Value::Null);
+    }
+
+    #[test]
+    fn what_the_method_needs_has_to_be_sent() {
+        assert!(ask(json!({"useful_life_years": null}))
+            .unwrap_err()
+            .contains("licence"));
+        assert!(ask(json!({"method": "reducing_balance", "rate": null})).is_err());
+        assert!(ask(json!({"method": "reducing_balance", "rate": 25})).is_err());
+        assert!(ask(json!({"method": "reducing"})).is_err());
     }
 }

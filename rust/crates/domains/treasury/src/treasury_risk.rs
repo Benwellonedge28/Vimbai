@@ -3,8 +3,7 @@
 //! scenarios it runs, and the dashboard over all of it.
 //!
 //! Amounts are exact. Two figures are approximations and say so: the value at risk scales by the square root of
-//! the holding period, and a square root has no exact decimal form, so that factor is the nearest double and
-//! everything it multiplies is exact from there; and a percentage is divided out and rounded, as shipped.
+//! the holding period, which is taken to 34 digits because it has no end; and a percentage is divided out and rounded.
 //!
 //! Behaviours kept as shipped, each pinned by a test:
 //!
@@ -21,12 +20,13 @@
 //!   risk rather than a sum of them, because adding yesterday's risk to today's would double it.
 
 use crate::helpers::{
-    field, money, money_or_nothing, number, or_default, percent, refused, remember, text,
+    field, money, money_or_nothing, or_default, percent, refused, remember, text,
 };
 use serde_json::{json, Value};
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
 use vimbai_store::query::{query_page, query_text};
+use vimbai_store::read::whole_signed;
 use vimbai_store::{
     BookScope, Graph, Records, StoreError, RISK_EXPOSURE, STRESS_RESULT, STRESS_SCENARIO,
     VAR_RESULT,
@@ -91,23 +91,26 @@ pub fn calculate_var(
     let confidence = percent(payload, "confidence_level", "0.95");
     // the z-score the service carried for each confidence it allows, not a computed one
     let z = match confidence.as_str() {
-        "0.9" | "0.90" => 1.282,
-        "0.95" => 1.645,
-        "0.99" => 2.326,
+        "0.9" | "0.90" => "1.282",
+        "0.95" => "1.645",
+        "0.99" => "2.326",
         _ => return Err(refused("Confidence must be one of [0.9, 0.95, 0.99]")),
     };
-    let days = number(payload, "holding_period_days").unwrap_or(1.0);
-    if days <= 0.0 {
+    let z = Money::parse(z).expect("money");
+    let days = match payload.get("holding_period_days") {
+        None | Some(Value::Null) => 1,
+        Some(_) => whole_signed(payload, "holding_period_days")?,
+    };
+    if days <= 0 {
         return Err(refused("holding_period_days must be positive"));
     }
     let volatility = Money::parse(&percent(payload, "daily_volatility", "0.01"))
         .map_err(|error| refused(&format!("daily_volatility: {error}")))?;
 
-    // the only approximation: the square root of the holding period has no exact decimal form
-    let scale = z * days.sqrt();
-    let factor =
-        Money::from_f64_shortest(scale).map_err(|error| refused(&format!("scale: {error}")))?;
-    let var_amount = portfolio.times(&volatility).times(&factor).round(2);
+    let root = Money::from_i64(days)
+        .square_root()
+        .ok_or_else(|| refused("holding_period_days must be positive"))?;
+    let var_amount = portfolio.times(&volatility).times(&z).times(&root).round(2);
 
     let var_pct = if portfolio > Money::zero() {
         var_amount
@@ -125,7 +128,7 @@ pub fn calculate_var(
         json!({
             "portfolio_value": wire(&portfolio),
             "confidence_level": confidence,
-            "holding_period_days": days as i64,
+            "holding_period_days": days,
             "var_amount": var_amount.to_fixed(2),
             "var_pct": var_pct.to_fixed(4),
             "method": or_default(payload, "method", "parametric"),

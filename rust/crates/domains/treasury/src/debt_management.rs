@@ -7,8 +7,8 @@
 //! * a monthly payment is `principal * r * (1+r)^n / ((1+r)^n - 1)` with `r` the annual rate over twelve, and a
 //!   zero rate simply divides the principal over the term, because the annuity formula divides by nothing at zero;
 //! * a schedule walks the balance period by period, charging interest on what is still owed and putting the rest
-//!   of the payment against the principal, and reports a balance of nothing rather than a negative from the last
-//!   penny of rounding;
+//!   of the payment against the principal. Every line is in whole cents and the last payment clears what is left, so
+//!   the lines add up to the loan;
 //! * the summary adds the remaining balances, the monthly payments and the interest over the life of the loans,
 //!   weights the rate by balance rather than by loan, and reports no ratio rather than dividing by nothing when
 //!   there is no debt or no equity.
@@ -18,6 +18,7 @@
 
 use serde_json::{json, Value};
 
+use vimbai_common::figures::{self, as_sent};
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
 use vimbai_store::{BookScope, Graph, Records, StoreError, DEBT_LOAN};
@@ -176,22 +177,27 @@ pub fn paydown_rows(
     rate: &Money,
     months: u32,
 ) -> Result<Vec<PaydownRow>, StoreError> {
-    let each = payment(principal, rate, months)?;
+    let each = payment(principal, rate, months)?.round(2);
     let monthly = rate.over(&Money::parse("12").expect("money"));
 
     let mut balance = principal.clone();
     let mut rows = Vec::with_capacity(months as usize);
     for period in 1..=months {
-        let interest = balance.times(&monthly);
-        let against = each.minus(&interest);
+        let interest = balance.times(&monthly).round(2);
+        // the last payment clears what is still owed, whatever the rounding of the others left
+        let paid = if period == months {
+            balance.plus(&interest)
+        } else {
+            each.clone()
+        };
+        let against = paid.minus(&interest);
         balance = balance.minus(&against);
         rows.push(PaydownRow {
             period,
-            payment: each.round(2),
-            principal_component: against.round(2),
-            interest_component: interest.round(2),
-            // the last penny of rounding must not leave the loan owing less than nothing
-            balance: balance.round(2).max_zero(),
+            payment: paid,
+            principal_component: against,
+            interest_component: interest,
+            balance: balance.clone(),
         });
     }
     Ok(rows)
@@ -240,10 +246,10 @@ pub fn quick_amortisation(payload: &Value) -> Result<Value, StoreError> {
         .map(|row| {
             json!({
                 "month": row.period,
-                "payment": row.payment.to_f64_lossy(),
-                "interest": row.interest_component.to_f64_lossy(),
-                "principal": row.principal_component.to_f64_lossy(),
-                "balance": row.balance.to_f64_lossy(),
+                "payment": figures::text(&row.payment, 2),
+                "interest": figures::text(&row.interest_component, 2),
+                "principal": figures::text(&row.principal_component, 2),
+                "balance": figures::text(&row.balance, 2),
             })
         })
         .collect();
@@ -251,12 +257,12 @@ pub fn quick_amortisation(payload: &Value) -> Result<Value, StoreError> {
         total.plus(&row.interest_component)
     });
     Ok(json!({
-        "principal": principal.round(2).to_f64_lossy(),
-        "annual_rate": percent.to_f64_lossy(),
+        "principal": figures::text(&principal, 2),
+        "annual_rate": as_sent(&percent),
         "years": years,
         "months": months,
-        "monthly_payment": rows.first().map(|row| row.payment.to_f64_lossy()).unwrap_or(0.0),
-        "total_interest": interest.round(2).to_f64_lossy(),
+        "monthly_payment": rows.first().map(|row| figures::text(&row.payment, 2)),
+        "total_interest": figures::text(&interest, 2),
         "schedule": schedule,
     }))
 }
@@ -356,9 +362,7 @@ mod tests {
             })
             .collect();
         assert!(
-            charged
-                .windows(2)
-                .all(|pair| pair[1].to_f64_lossy() < pair[0].to_f64_lossy()),
+            charged.windows(2).all(|pair| pair[1] < pair[0]),
             "interest falls as the balance does"
         );
     }
@@ -436,33 +440,36 @@ mod quick_tests {
         let schedule = answer["schedule"].as_array().expect("rows");
         assert_eq!(schedule.len(), 12);
         // the first month charges one percent on the whole balance, as 12% over twelve months must
-        assert_eq!(schedule[0]["interest"], json!(10.0));
-        assert_eq!(schedule[0]["balance"], json!(921.15));
-        assert_eq!(answer["monthly_payment"], json!(88.85));
+        assert_eq!(schedule[0]["interest"], json!("10.00"));
+        assert_eq!(schedule[0]["balance"], json!("921.15"));
+        assert_eq!(answer["monthly_payment"], json!("88.85"));
         // the schedule lands on nothing, so the loan is actually cleared
-        assert_eq!(schedule[11]["balance"], json!(0.0));
+        assert_eq!(schedule[11]["balance"], json!("0.00"));
         // and what is paid over the year is the principal plus the interest
-        let principal: f64 = schedule
-            .iter()
-            .map(|row| row["principal"].as_f64().unwrap())
-            .sum();
-        let interest: f64 = schedule
-            .iter()
-            .map(|row| row["interest"].as_f64().unwrap())
-            .sum();
-        assert!((principal + interest - 88.85 * 12.0).abs() < 0.02);
-        assert!((interest - answer["total_interest"].as_f64().unwrap()).abs() < 0.02);
+        let total = |name: &str| {
+            let of = |row: &Value| Money::from_json(&row[name]).expect("an amount");
+            Money::sum(&schedule.iter().map(of).collect::<Vec<_>>())
+        };
+        assert_eq!(total("principal").to_fixed(2), "1000.00");
+        assert_eq!(
+            answer["total_interest"],
+            json!(total("interest").to_fixed(2))
+        );
+        assert_eq!(
+            total("payment").to_fixed(2),
+            total("principal").plus(&total("interest")).to_fixed(2)
+        );
     }
 
     #[test]
     fn a_loan_at_no_rate_is_the_principal_split_evenly() {
         let answer = quick_amortisation(&json!({"principal": 1200, "annual_rate": 0, "years": 1}))
             .expect("a schedule");
-        assert_eq!(answer["monthly_payment"], json!(100.0));
-        assert_eq!(answer["total_interest"], json!(0.0));
+        assert_eq!(answer["monthly_payment"], json!("100.00"));
+        assert_eq!(answer["total_interest"], json!("0.00"));
         let schedule = answer["schedule"].as_array().expect("rows");
-        assert_eq!(schedule[5]["payment"], json!(100.0));
-        assert_eq!(schedule[5]["balance"], json!(600.0));
+        assert_eq!(schedule[5]["payment"], json!("100.00"));
+        assert_eq!(schedule[5]["balance"], json!("600.00"));
 
         // a term of nothing, or a principal of nothing, is refused rather than divided by
         assert!(matches!(

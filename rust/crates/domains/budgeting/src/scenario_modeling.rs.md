@@ -1,5 +1,20 @@
 # scenario_modeling.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Scenarios made of named figures, and rules that change them.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Sales grow for every whole month, and the days left over take their part of a month | `a_revenue_projection_compounds_over_the_months_between_the_dates`, `days_left_over_take_their_part_of_a_month` |
+| What a type cannot do without is refused by name. Sales started at 100,000 and grew by 5 percent until 2026-12-27 | `what_a_type_cannot_do_without_is_refused_and_not_guessed` |
+| A word counts for nothing in a sum; digits that cannot be read are refused | `what_a_type_cannot_do_without_is_refused_and_not_guessed` |
+| A what-if names each figure that changed and by how much. It was a fixed split of the difference until 2026-12-27 | `a_what_if_records_both_outcomes_and_what_each_figure_did` |
+| Every condition of a rule has to hold | `every_condition_must_hold_for_a_rule_to_fire` |
+| A comparison names the best and the worst | `a_comparison_names_the_best_and_the_worst_of_what_it_was_given` |
+
 **Contract:** TRUST7-068 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/budgeting/src/scenario_modeling.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

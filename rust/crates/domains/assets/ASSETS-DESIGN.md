@@ -89,7 +89,7 @@ The crate's source documentation and public exports establish the following resp
 | fixed_assets_register.rs | Asset registration and lifecycle records                     |
 | goodwill.rs              | Goodwill impairment testing                                  |
 | intangible_assets.rs     | Intangible asset registration and amortisation               |
-| inventory.rs             | Inventory valuation                                          |
+| inventory.rs             | Moved on 2026-12-27 to calculations/performance_measures       |
 | investment_property.rs   | Investment property processing                               |
 | lease_termination.rs     | Lease exits and settlements                                  |
 | revaluation.rs           | Asset revaluation                                            |

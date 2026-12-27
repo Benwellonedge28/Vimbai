@@ -8,7 +8,7 @@ This file does not own inventory, prices, trade, biological or chemical procedur
 
 # Invariants
 
-[Assets inventory valuation](../../domains/assets/src/inventory.rs) provides legacy inventory calculations; commodity identity and approved specification evidence never replace inventory ownership, costing methods or Accounting recognition.
+[Assets inventory valuation](../../calculations/performance_measures/src/inventory.rs) provides legacy inventory calculations; commodity identity and approved specification evidence never replace inventory ownership, costing methods or Accounting recognition.
 
 # Integration
 

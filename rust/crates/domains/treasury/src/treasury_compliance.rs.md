@@ -1,5 +1,18 @@
 # treasury_compliance.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The checks a treasury runs.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The first look at a company makes six checks, all waiting for a review | `the_first_read_seeds_the_six_default_checks_and_keeps_them` |
+| Without checks there is no rate. It was a perfect one until 2026-12-27 | `a_report_over_no_checks_says_to_run_them_first_and_claims_no_failure` |
+| The rate is over every check, reviewed or not | `a_report_counts_findings_and_carries_only_the_notes_that_exist` |
+| A verdict it does not know is refused | `a_verdict_the_service_does_not_know_is_refused_with_the_list` |
+
 **Contract:** TRUST9-107 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/treasury/src/treasury_compliance.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

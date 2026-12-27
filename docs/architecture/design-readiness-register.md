@@ -187,7 +187,7 @@ Settled from the designs' own text:
 - **Open:** `rolling_forecast` (`budgeting/src/budget.rs`) starts from sales of 1,000,000 whatever the company; nothing uses it yet.
 - **Fixed:** a figure sent as text was put in an XBRL filing as 0. It is read now, and an unreadable one is refused. Corrected on 2026-12-26, with a test.
 - **Open:** many calculators still work in floats, so an answer longer than about fifteen digits can be wrong at the end. They are
-  in `domains`, mainly assets, budgeting and treasury. The asset register, the sales and
+  spread over `domains` and the kernel. Assets, budgeting and treasury in `domains` were finished on 2026-12-27. The asset register, the sales and
   purchases reconciliations, expenses, the revaluation reserve and the check that an entry balances were moved to decimals on 2026-12-26. So were all of
   `group_accounting`, `performance_measures`, `tax_reporting`, `variance`, `assurance`, `budgeting`, `tax`, `market_risk`, `treasury_fx`, `advisory`, `reporting`, `ifrs`, `equity_payroll`,
   `ratios_statements`, `capital_valuation` and `cost_accounting`, so all of `calculations` that works with money; these answer amounts as text. The
@@ -223,8 +223,29 @@ Settled from the designs' own text:
   cost splitting. It is an error now. A tax band with an unreadable limit was taken for the top band, and a discount with an unreadable minimum
   was given on every invoice. Corrected on 2026-12-26, partly tested; each page says which.
 - **Fixed:** the stock valuation calculator took an amount sent as text, such as `"12.50"`, for zero. Corrected on 2026-12-26, with a test.
-- **Open:** on purpose or for want of a rule, an unreadable figure still counts as zero in two places: the size band of a non-profit
-  organisation, and budget scenarios (`scenario_modeling.rs`), where a figure may also be a word.
+- **Open:** on purpose or for want of a rule, an unreadable figure still counts as zero in the size band of a non-profit organisation. In budget scenarios
+  (`scenario_modeling.rs`) a word counts for nothing, and digits that cannot be read are refused since 2026-12-27.
+- **Fixed:** double-declining depreciation charged the first year's amount every year, up to twice the cost. It is worked out on what is left now, and a list
+  of assets, one asset and the live calculator use the same rules. A written-off asset still took its yearly amount in `fixed-assets`, and only the first ten
+  assets had a line. Corrected on 2026-12-27, tested.
+- **Fixed:** investment property. How far a value can be relied on was guessed from its size; gains went to other comprehensive income in place of profit or
+  loss; by cost, every property was two years old and sold for a tenth above its cost. Corrected on 2026-12-27, tested.
+- **Fixed:** animals and crops had invented prices, 5,000 for a mature animal, and their growth was left out of the profit. The price and the cost of selling have to
+  be sent now. Same date, tested.
+- **Fixed:** budgets. In a scenario costs moved by a tenth whatever the business. An account without an actual was taken to have spent 95 percent. More sales than
+  planned was unfavourable. Spending without a budget was on track. Every company had the same two causes for a variance. A forecast started from all periods
+  added together, and the rolling forecast from sales of a million. Other income was left out of the profit. Same date, tested.
+- **Fixed:** a loan schedule could be a cent out in the end, and a treasury that had never been checked had a perfect score. Same date, tested.
+- **Changed for outside callers:** these addresses need more figures now, and answer amounts as text. Investment property: `fair_value_level`,
+  `accumulated_depreciation`, `disposal_proceeds` when sold, `operating_expenses_annual`. Animals and crops: `market_price_per_unit`,
+  `costs_to_sell_percentage`, `adjustment_factor`. `scenario-budget`: `worst_case_expense_multiplier` and `best_case_expense_multiplier`. `profit-loss`:
+  `tax_rate`. Forecasts: `growth_rates.default`; the rolling one `base_revenue`, `base_expenses`, `revenue_growth`, `expense_growth`, `revenue_change` and
+  `expense_change`. Goodwill: the value its test method uses.
+- **Moved:** the stock calculator in `domains/assets` was a second copy that nothing used. The other one, in `performance_measures`, stays.
+- **Open, for the owner:** an asset by declining balance that never comes down to its salvage value within its life keeps the rest on the books, here and in the
+  register. Some companies change to straight line for the last years.
+- **Open, for the owner:** fixed figures that stay: `fixed-assets` takes a tenth of the cost for replacement, three tenths of the budget for growth and 70 percent
+  written off as the line for renewal; a forecast has a band of a tenth either way; a budget is on track within 5 percent; the scenario risk is never high.
 - **Fixed:** the group accounts made up figures: the parent's own accounts, anything a company did not send, the cash flow, the split into long and
   short term, goodwill on a purchase, and the currency adjustment; and its validation always said passed. Every figure comes from the caller now. A
   missing one is `null` and named in `missing_figures`. There were two copies; there is one now, in `group_accounting`. Corrected on 2026-12-26, with
