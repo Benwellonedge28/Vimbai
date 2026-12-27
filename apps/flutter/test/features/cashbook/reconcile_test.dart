@@ -208,5 +208,9 @@ void main() {
     final level = CashReconciliation.fromJson(_check(statement: '1150.000000'));
     expect(level.agrees, isTrue);
     expect(reconciliationLine(level), contains('agreed'));
+
+    final unread = CashReconciliation.fromJson(_check(statement: '1,150'));
+    expect(unread.agrees, isFalse);
+    expect(reconciliationLine(unread), contains('not compared'));
   });
 }

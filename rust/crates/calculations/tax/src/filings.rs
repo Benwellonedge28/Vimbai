@@ -7,6 +7,7 @@
 //! kept because a client screen renders them directly.
 
 use serde_json::{Map, Value};
+use vimbai_common::figures::text_or_null;
 use vimbai_common::Money;
 
 use crate::figure;
@@ -30,19 +31,22 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     let mut requirements = Vec::with_capacity(filings.len());
     let mut deadlines = Vec::new();
     let mut outstanding = Vec::new();
-    let mut exposure = Money::zero();
+    let mut exposure = Some(Money::zero());
 
     for filing in &filings {
         let submitted = filing
             .get("submitted")
             .and_then(Value::as_bool)
             .unwrap_or(false);
-        let penalty = if submitted {
-            Money::zero()
-        } else {
-            figure(filing, "late_penalty")?
+        // a penalty nobody stated is not a penalty of nothing: it is null, and so is the whole
+        let penalty = match filing.get("late_penalty") {
+            _ if submitted => Some(Money::zero()),
+            None | Some(Value::Null) => None,
+            Some(_) => Some(figure(filing, "late_penalty")?),
         };
-        exposure = exposure.plus(&penalty);
+        exposure = exposure
+            .zip(penalty.as_ref())
+            .map(|(so_far, more)| so_far.plus(more));
 
         if !submitted {
             outstanding.push(Value::String(format!(
@@ -68,7 +72,7 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
             "deadline": string_of(filing.get("deadline")),
             "status": if submitted { "submitted" } else { "pending" },
             "submitted": submitted,
-            "late_filing_penalty": penalty.to_fixed(2),
+            "late_filing_penalty": text_or_null(penalty.as_ref(), 2),
         }));
     }
 
@@ -105,7 +109,7 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     );
     out.insert(
         "late_filing_exposure".into(),
-        Value::from(exposure.to_fixed(2)),
+        text_or_null(exposure.as_ref(), 2),
     );
     out.insert(
         "recommendations".into(),
@@ -180,5 +184,8 @@ mod tests {
         .unwrap();
         assert_eq!(out["filing_requirements"][0]["status"], json!("pending"));
         assert_eq!(out["company_id"], json!("c-1"));
+        // nobody said what being late costs
+        assert!(out["filing_requirements"][0]["late_filing_penalty"].is_null());
+        assert!(out["late_filing_exposure"].is_null());
     }
 }

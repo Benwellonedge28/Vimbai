@@ -196,7 +196,7 @@ class BudgetVarianceItem {
   final ExactAmount budgetedAmount;
   final ExactAmount actualAmount;
   final ExactAmount variance;
-  final double variancePercentage;
+  final double? variancePercentage;
 
   BudgetVarianceItem({
     required this.category,

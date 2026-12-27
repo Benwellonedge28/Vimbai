@@ -7,9 +7,10 @@
 //! and repayment extensions are disclosed but never move the verdict.
 
 use serde_json::{Map, Value};
+use vimbai_common::figures::{ratio, text_or_null};
 use vimbai_common::Money;
 
-use crate::{figure, hundredths};
+use crate::{figure, hundredths, or_nothing};
 
 /// A score out of a hundred, never below nothing or above it.
 fn score(part: &Money) -> Money {
@@ -70,19 +71,28 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     for row in rows.into_iter().flatten() {
         debt = debt.plus(&figure(Some(row), "amount")?);
     }
-    let cash_flow = cash("operating")?.plus(&cash("financing")?);
-    let cash_flow_adequacy = if debt.is_zero() {
-        hundredths(50)
+    let cash_sent = payload
+        .get("cash_flows")
+        .and_then(|cash| cash.get("operating"))
+        .is_some_and(|operating| !operating.is_null());
+    let cash_flow = if cash_sent {
+        let financing = or_nothing(payload.get("cash_flows"), "financing")?;
+        Some(cash("operating")?.plus(&financing))
     } else {
-        cash_flow.over(&debt.plus(&one))
+        None
     };
+    // how much of the debt the cash covers: no figure without cash figures, and none without a debt
+    let cash_flow_adequacy = cash_flow.as_ref().and_then(|cash| ratio(cash, &debt));
 
     let negative_working_capital = working_capital.is_negative();
     let borrowing_agreement_breaches = covenants(payload, "breach");
     let covenant_violations = covenants(payload, "violation");
-    let going_concern_modifications = financial("going_concern_modifications")? > Money::zero();
-    let arrears_on_dividends = financial("dividend_arrears")? > Money::zero();
-    let loan_repayment_extensions = financial("extensions_granted")? > Money::zero();
+    let going_concern_modifications =
+        or_nothing(payload.get("financial_data"), "going_concern_modifications")? > Money::zero();
+    let arrears_on_dividends =
+        or_nothing(payload.get("financial_data"), "dividend_arrears")? > Money::zero();
+    let loan_repayment_extensions =
+        or_nothing(payload.get("financial_data"), "extensions_granted")? > Money::zero();
 
     let risk_count = [
         negative_working_capital,
@@ -114,7 +124,7 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
             "Committed financing facilities in place".into(),
         ));
     }
-    if cash_flow > Money::zero() {
+    if cash_flow.is_some_and(|cash| cash > Money::zero()) {
         mitigating.push(Value::String("Positive cash flow from operations".into()));
     }
 
@@ -143,7 +153,7 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     );
     out.insert(
         "cash_flow_adequacy".into(),
-        Value::from(cash_flow_adequacy.to_fixed(4)),
+        text_or_null(cash_flow_adequacy.as_ref(), 4),
     );
     out.insert("assessment_result".into(), Value::String(result.into()));
     out.insert(
@@ -242,13 +252,14 @@ mod tests {
     }
 
     #[test]
-    fn no_debt_leaves_cash_flow_adequacy_at_half() {
+    fn without_a_debt_or_cash_figures_nothing_is_said_about_the_cash() {
         let out = assess(&json!({
             "company_id": "c-3", "audit_id": "gc-3",
-            "financial_data": {"current_assets": 100.0, "current_liabilities": 20.0}
+            "financial_data": {"current_assets": 100.0, "current_liabilities": 20.0,
+                "non_current_assets": 0, "non_current_liabilities": 0}
         }))
         .unwrap();
-        assert_eq!(out["cash_flow_adequacy"], json!("0.5000"));
+        assert!(out["cash_flow_adequacy"].is_null());
         assert_eq!(out["solvency_score"], json!("80.00"));
         // no cash figures were sent, so nobody can say the cash flow is positive
         assert_eq!(

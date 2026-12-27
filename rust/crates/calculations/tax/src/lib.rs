@@ -22,13 +22,8 @@ pub mod statutory;
 pub mod transfer_pricing;
 
 use serde_json::Value;
-use vimbai_common::money::amount_of;
+use vimbai_common::figures::needed as figure;
 use vimbai_common::Money;
-
-/// The figure of that name, zero when it was not sent. One that cannot be read is refused by name.
-fn figure(from: &Value, key: &str) -> Result<Money, String> {
-    amount_of(from.get(key)).map_err(|why| format!("{key}: {why}"))
-}
 
 /// The figure `key` of every row in the list `list`.
 fn figures(from: &Value, list: &str, key: &str) -> Result<Vec<Money>, String> {

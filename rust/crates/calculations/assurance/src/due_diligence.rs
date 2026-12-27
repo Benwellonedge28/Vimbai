@@ -15,7 +15,7 @@
 use serde_json::{json, Map, Value};
 use vimbai_common::Money;
 
-use crate::{figure, hundredths};
+use crate::{figure, hundredths, or_nothing};
 
 /// The figures that were sent, and the names of the ones that were not.
 struct Figures<'a> {
@@ -74,7 +74,7 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         .get("key_person_risk")
         .and_then(Value::as_bool)
         .unwrap_or(false);
-    let litigation_risk = figure(Some(payload), "litigation_risk")?;
+    let litigation_risk = or_nothing(Some(payload), "litigation_risk")?;
     let environmental_risk = payload
         .get("environmental_risk")
         .and_then(Value::as_bool)

@@ -1,5 +1,13 @@
 # File companion: fixed_asset_page.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A gain or a loss is shown only for a price that is a figure. Since 2026-12-27 | `a price nobody could read promises no gain and no loss` in `apps/flutter/test/features/assets/fixed_assets_page_test.dart` |
+
 **Exact source:** [apps/flutter/lib/features/assets/presentation/fixed_asset_page.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/assets/presentation/fixed_asset_page.dart)
 
 **Git blob:** `39b9b509c98dcf0a8a2b2bc2707d33fd7f203eff` · 19151 bytes · mode `100644`

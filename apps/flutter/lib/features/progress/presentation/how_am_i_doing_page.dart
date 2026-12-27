@@ -435,8 +435,7 @@ class _HowAmIDoingPageState extends State<HowAmIDoingPage> {
 
   Widget _paceCard(BuildContext context, ProgressReading reading) {
     final change =
-        ExactAmount.tryParse(reading.changeProfit) ?? ExactAmount.zero;
-    final ahead = !change.negative;
+        ExactAmount.tryParse(reading.changeProfit) ?? ExactAmount.unreadable;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -450,7 +449,11 @@ class _HowAmIDoingPageState extends State<HowAmIDoingPage> {
             const SizedBox(height: 6),
             Text(
               '${_money(reading.comparedProfit)} made over ${reading.comparedWindow}. '
-              'That is ${_money(reading.changeProfit)} ${ahead ? 'ahead' : 'behind'}.',
+              '${!change.isReadable
+                  ? 'The difference could not be read.'
+                  : change.isNegative
+                  ? 'That is ${change.negated().toDecimalString()} behind.'
+                  : 'That is ${change.toDecimalString()} ahead.'}',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 4),

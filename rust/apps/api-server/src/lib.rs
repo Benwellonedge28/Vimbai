@@ -31,6 +31,7 @@ mod offline_staging;
 mod protected_sharing;
 
 pub mod code_delivery;
+mod graphql_door;
 pub mod idempotency;
 pub mod identity;
 pub mod limits;
@@ -2851,10 +2852,14 @@ mod currency_adapters {
 
     #[test]
     fn a_going_concern_check_is_dated_today_unless_the_caller_says_otherwise() {
-        let out = calculate("going-concern-assess", json!({"company_id": "c-1"}));
+        let mut asked = json!({"company_id": "c-1", "financial_data": {
+            "current_assets": 1, "current_liabilities": 1,
+            "non_current_assets": 0, "non_current_liabilities": 0
+        }});
+        let out = calculate("going-concern-assess", asked.clone());
         assert_eq!(out["assessment_date"], json!(today()));
-        let dated = json!({"company_id": "c-1", "assessment_date": "2026-06-30"});
-        let out = calculate("going-concern-assess", dated);
+        asked["assessment_date"] = json!("2026-06-30");
+        let out = calculate("going-concern-assess", asked);
         assert_eq!(out["assessment_date"], json!("2026-06-30"));
     }
 

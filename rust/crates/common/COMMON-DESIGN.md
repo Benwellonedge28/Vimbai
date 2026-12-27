@@ -1896,15 +1896,17 @@ tests are beside the code. Two of its habits are kept for existing users and mus
 3. `numeric` except `approximation`, then `monetary`. Done.
 4. `primitives`, `temporal`, `encoding`, `cryptography`, `accumulation`. Done.
 5. `numeric/approximation`, then `compatibility`. Done.
-6. Move users, one existing file at a time. The acceptance tests, the speed tests and the example of section 4 are done; the balance replay in
-   `ledger.rs` refuses unreadable amounts. The rest is still to do.
+6. Move users, one existing file at a time. Done on 2026-12-27, except the random source below. As section 43.1 says, the older names stay
+   as short forms; a test in `compatibility/deprecated_exports.rs` holds them to their successors. A figure that was not sent is no longer
+   read as zero.
 
 This replaces the order of phases 5 to 11 in section 49, which put Money before the errors and budgets it needs. The specialists follow in the
 order of phases P16 and P25 of [the roadmap](../../../docs/ROADMAP.md), which keeps every need in section 32.
 
 ### Still open
 
-- The random source and library for new identifiers. Section 8.3 sets the rule but no library is approved.
+- The random source and library for new identifiers. Section 8.3 sets the rule but no library is approved. Recommended: the operating
+  system's own, through `getrandom`, which sessions and codes already use.
 - More than six decimal places at the journal boundary, which needs its own approved change.
 - The seventeen OVL findings in section 48, which need evidence from code.
 

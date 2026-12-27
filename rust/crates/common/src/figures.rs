@@ -14,6 +14,19 @@ pub fn read<T: DeserializeOwned>(payload: &Value) -> Result<T, String> {
     T::deserialize(payload).map_err(|error| format!("invalid request: {error}"))
 }
 
+/// A figure the answer cannot do without. One that was not sent, or cannot be read, is refused by name.
+pub fn needed(from: &Value, name: &str) -> Result<Money, String> {
+    amount_of(from.get(name)).map_err(|why| format!("{name}: {why}"))
+}
+
+/// A figure that may be left out, and then there is none of it: a cost nobody had. One that cannot be read is refused.
+pub fn or_nothing(from: &Value, name: &str) -> Result<Money, String> {
+    match from.get(name) {
+        None | Some(Value::Null) => Ok(Money::zero()),
+        _ => needed(from, name),
+    }
+}
+
 /// An amount in an answer, with so many decimal places.
 pub fn text(amount: &Money, places: i64) -> Value {
     Value::String(amount.to_fixed(places))
@@ -126,6 +139,21 @@ mod tests {
         assert_eq!(as_sent(&asked.amount), "12345678901234567890.05");
         assert!(read::<Asked>(&json!({ "amount": "twelve" })).is_err());
         assert!(read::<Asked>(&json!({})).unwrap_err().contains("amount"));
+    }
+
+    #[test]
+    fn a_figure_left_out_is_refused_unless_none_was_meant() {
+        let sent = json!({ "price": "12.50", "cost": null, "fee": "some" });
+        assert_eq!(
+            needed(&sent, "price").as_ref().map(as_sent),
+            Ok(json!("12.50"))
+        );
+        for missing in ["cost", "margin"] {
+            let why = needed(&sent, missing).unwrap_err();
+            assert_eq!(why, format!("{missing}: it was not sent"));
+            assert_eq!(or_nothing(&sent, missing), Ok(Money::zero()));
+        }
+        assert!(or_nothing(&sent, "fee").unwrap_err().starts_with("fee: "));
     }
 
     #[test]

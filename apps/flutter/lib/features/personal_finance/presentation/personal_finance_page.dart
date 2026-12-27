@@ -441,7 +441,7 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                   itemCount: invs.length,
                   itemBuilder: (ctx, i) {
                     final iv = invs[i];
-                    final gain = iv['unrealized_gain'] as num? ?? 0;
+                    final gain = ExactAmount.fromJson(iv['unrealized_gain']);
                     return ListTile(
                       leading: const Icon(Icons.trending_up),
                       title: Text(iv['name']),
@@ -452,7 +452,9 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
                       trailing: Text(
                         '$gain',
                         style: TextStyle(
-                          color: gain >= 0 ? Colors.green : Colors.red,
+                          color: gain >= ExactAmount.zero
+                              ? Colors.green
+                              : Colors.red,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

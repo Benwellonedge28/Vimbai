@@ -12,3 +12,4 @@ How a calculator reads what it is asked and writes its answer. Each group of cal
 | A part is from 0 to 1, a percentage from 0 to 100, and a price is not below zero | `a_part_is_never_more_than_the_whole` |
 | A line that was needed and is not there is named, by `Lines` | `a_line_that_was_needed_and_is_not_there_is_named` |
 | A count out of a number of things is hundredths with two places, and null when there are none (`percent_of_count`) | `a_company_with_nothing_recorded_has_no_rate` in `rust/crates/domains/compliance/src/regulation.rs` |
+| `needed` refuses a figure that was not sent, by name. `or_nothing` is for one that may be left out, such as a cost nobody had | `a_figure_left_out_is_refused_unless_none_was_meant` |

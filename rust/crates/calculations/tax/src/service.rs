@@ -294,4 +294,10 @@ mod tests {
         assert_eq!(out["status"], json!("filed"));
         assert_eq!(out["next_filing_date"], json!("2027-12-31"));
     }
+
+    #[test]
+    fn tax_on_an_income_nobody_sent_is_refused() {
+        let why = calculate(&serde_json::json!({"tax_rate": "0.25"})).unwrap_err();
+        assert!(why.starts_with("taxable_income"), "{why}");
+    }
 }

@@ -34,7 +34,6 @@ pub const STILL_NUMBERED: &[(&str, usize)] = &[
     ("crates/domains/partnerships/src/revaluation.rs", 4),
     ("crates/domains/receivables/src/provision.rs", 2),
     ("crates/domains/treasury/src/foreign_exchange.rs", 1),
-    ("crates/platform/integrations/src/graphql.rs", 6),
 ];
 
 /// Every file, and how many of its lines write a four-digit account number outside a test.

@@ -363,7 +363,7 @@ Change this table in the commit that does the work. Use only these words: not st
 
 | Phase | Work | State | Evidence |
 | --- | --- | --- | --- |
-| P15 | Correct what runs today | in progress | Step 1, the budget comparison, step 2, exact decimals everywhere, step 3, no made-up figures in the ledger reports, and step 4, sign-in codes, are done; `cargo run -p xtask -- safety` keeps binary fractions out. Steps 1 to 5 of `rust/crates/common` are done; see "Build order" in `rust/crates/common/COMMON-DESIGN.md`. |
+| P15 | Correct what runs today | in progress | Step 1, the budget comparison, step 2, exact decimals everywhere, step 3, no made-up figures in the ledger reports, step 4, sign-in codes, step 5, GraphQL from the Book, step 6, unreadable amounts in the app, and step 7, the old names in `common`, are done. Left: the source of random numbers for new identifiers, which waits for the owner; `cargo run -p xtask -- safety` keeps binary fractions out. Steps 1 to 5 of `rust/crates/common` are done; see "Build order" in `rust/crates/common/COMMON-DESIGN.md`. |
 | P16 | First nine specialists | not started | |
 | P17 | Ledger core | not started | Code runs; the work to bring it up to its design has not begun as a phase |
 | P18 | Database | not started | Code runs |

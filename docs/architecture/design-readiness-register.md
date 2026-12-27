@@ -51,8 +51,8 @@ Settled from the designs' own text:
 - **Fixed:** a cash account's minimum balance and interest rate, when sent as text, were stored as nothing. Corrected on 2026-12-26, with a test.
   Accounts saved that way before then keep the nothing they were given and have to be entered again.
 - **Fixed:** the calculators for capital projects, payment planning, disposals of a group company and audit samples read a whole number in a request
-  through a float, which changes the end of one longer than about sixteen digits. Corrected on 2026-12-26 in `amount_of`, with a test. They still
-  read a missing amount as zero; that is part of step 6.
+  through a float, which changes the end of one longer than about sixteen digits. Corrected on 2026-12-26 in `amount_of`, with a test. Since
+  2026-12-27 they refuse a missing amount as well.
 - **Fixed:** the stock valuation took a quantity sent as text, or one with a fraction, for zero. Text is read now, and a fraction is refused. Corrected
   on 2026-12-26, with a test.
 - **Fixed:** the possible loss of a currency hedge and the scores of the balanced scorecard were 100 times too large. The hedge was wrong in three places
@@ -314,6 +314,18 @@ Settled from the designs' own text:
 - **Fixed:** a sign-in code by text message or email was sent to nobody and written into the audit record. It now goes through a message gateway the operator
   sets up, and is in no record. Corrected on 2026-12-27, with tests.
 - **Fixed:** a session alone could replace a second factor without a code from it. It has to be turned off first. Corrected on 2026-12-27, with tests.
+- **Fixed:** many calculators read a figure that was not sent as zero, so a company sold without a price was a loss. They refuse it by name now. Governance took
+  five years for a tenure nobody sent, and going concern took 0.5 for cash over a debt that was not there; both are null. Corrected on 2026-12-27, with tests.
+- **Fixed:** 31 February was read as 3 March, and a clock such as `09:xx` as nine o'clock. Corrected on 2026-12-27, with tests.
+- **Decided from the design:** the older names in `common`, such as `sha256_hex` and `day_of`, stay as short forms (`COMMON-DESIGN.md`, 43.1). What was wrong
+  behind them is corrected, and a test holds each to its successor. This closes step 6 of the build order, except the source of random numbers below.
+- **Open, for the owner:** new identifiers are still made from the clock. Recommended: the random numbers of the operating system, through the library
+  `getrandom`, which the engine already uses for sessions and codes. Identifiers that exist stay as they are.
+- **Fixed:** the app showed an amount it could not read as 0.00, and added such an amount into totals as nothing. It is now "unreadable" everywhere, and no
+  comparison is made with it. Corrected on 2026-12-27, with tests.
+- **Fixed:** the GraphQL address answered sample rows and changed nothing. It now works on the caller's Book. Corrected on 2026-12-27, with tests.
+- **Open, for the owner:** GraphQL `create_transaction` is refused, because the engine keeps no record of that kind. It described a transfer between two people
+  with a fraud score. It can be removed, or built when payments between people are.
 - **Open, for the owner:** which phone and mail provider the message gateway uses. Until one is set up only an authenticator app works, and a password reset code
   is still written to the audit record.
 

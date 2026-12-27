@@ -286,15 +286,15 @@ pub fn update_account<G: Graph + ?Sized>(
             body[key] = value.clone();
         }
     }
-    body["updated_at"] = json!(text(payload, "updated_at"));
-    let body = account_body(
-        &body,
-        field(&existing, "created_at"),
-        field(&existing, "updated_at"),
-    );
-    let records = Records::new(graph, LEDGER_ACCOUNT);
-    records.delete(scope, field(&existing, "id"))?;
-    let saved = records.create(scope, &body)?;
+    let changed_at = match text(payload, "updated_at") {
+        given if given.is_empty() => {
+            vimbai_common::dates::written_at(vimbai_common::clock::moment())
+        }
+        given => given,
+    };
+    let body = account_body(&body, field(&existing, "created_at"), &changed_at);
+    // changed where it stands: it keeps its id, and every line that was posted to it stays joined to it
+    let saved = Records::new(graph, LEDGER_ACCOUNT).update(scope, field(&existing, "id"), &body)?;
     Ok(merge(body, &saved))
 }
 

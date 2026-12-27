@@ -328,4 +328,11 @@ mod tests {
         assert_eq!(z.volume_variance, m("-10000"));
         assert_eq!(z.variance_type, "Favorable");
     }
+
+    #[test]
+    fn a_figure_nobody_sent_is_refused_by_name() {
+        let asked = serde_json::json!({"static_budget": "100", "flexed_budget": "90"});
+        let why = variance_from_json(&asked).unwrap_err();
+        assert!(why.starts_with("actual_result"), "{why}");
+    }
 }

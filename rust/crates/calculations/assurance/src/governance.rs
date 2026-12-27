@@ -9,25 +9,27 @@
 //! 2026-12-26 it always passed.
 
 use serde_json::{Map, Value};
+use vimbai_common::figures::{ratio, text_or_null};
 use vimbai_common::Money;
 
 use crate::{figure, hundredths};
 
-/// A number of people or meetings. A part of one is refused.
-fn count(from: Option<&Value>, key: &str) -> Result<Money, String> {
+/// A number of people or meetings, or nothing when it was not sent. A part of one is refused.
+fn count(from: Option<&Value>, key: &str) -> Result<Option<Money>, String> {
+    let sent = from.and_then(|held| held.get(key));
+    if sent.is_none_or(Value::is_null) {
+        return Ok(None);
+    }
     let count = figure(from, key)?;
     if count.is_negative() || count != count.round(0) {
         return Err(format!("{key} must be a whole number"));
     }
-    Ok(count.round(0))
+    Ok(Some(count.round(0)))
 }
 
-/// A part of the directors, zero when there are none.
-fn part_of(some: &Money, all: &Money) -> Money {
-    if all.is_zero() {
-        return Money::zero();
-    }
-    some.over(all)
+/// A part of the directors, or nothing when either number was not sent or there are no directors.
+fn part_of(some: &Option<Money>, all: &Option<Money>) -> Option<Money> {
+    ratio(some.as_ref()?, all.as_ref()?)
 }
 
 fn metric(area: &str, requirement: &str, compliant: Option<bool>, gap: &str) -> Value {
@@ -45,12 +47,12 @@ fn audit_committee_is_independent(payload: &Value) -> Result<Option<bool>, Strin
     for committee in committees.into_iter().flatten() {
         let name = committee.get("name").and_then(Value::as_str);
         let is_audit = name.is_some_and(|name| name.to_lowercase().contains("audit"));
-        let said = committee
-            .get("independent_members")
-            .is_some_and(|members| !members.is_null());
-        if is_audit && said {
-            let members = count(Some(committee), "members")?;
-            let independent = count(Some(committee), "independent_members")?;
+        if !is_audit {
+            continue;
+        }
+        let members = count(Some(committee), "members")?;
+        let independent = count(Some(committee), "independent_members")?;
+        if let Some((members, independent)) = members.zip(independent) {
             return Ok(Some(!members.is_zero() && independent == members));
         }
     }
@@ -66,12 +68,13 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
     let average_tenure = composition
         .and_then(|c| c.get("avg_tenure"))
         .cloned()
-        .unwrap_or(Value::from(5));
+        .unwrap_or(Value::Null);
 
     let independence_ratio = part_of(&independent_directors, &total_directors);
     let gender_diversity = part_of(&female_directors, &total_directors);
-    let independent = independence_ratio >= hundredths(30);
-    let diverse = gender_diversity >= hundredths(30);
+    let enough = |part: &Option<Money>| part.as_ref().map(|part| *part >= hundredths(30));
+    let independent = enough(&independence_ratio);
+    let diverse = enough(&gender_diversity);
     let has_framework = payload
         .get("risk_management")
         .and_then(|r| r.get("framework"))
@@ -83,21 +86,21 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         metric(
             "Board Composition",
             "At least 30% independent directors",
-            Some(independent),
-            if independent {
-                "Compliant"
-            } else {
-                "Independent director threshold not met"
+            independent,
+            match independent {
+                Some(true) => "Compliant",
+                Some(false) => "Independent director threshold not met",
+                None => "Not checked: the number of directors or of independent ones was not sent",
             },
         ),
         metric(
             "Board Composition",
             "Gender diversity target",
-            Some(diverse),
-            if diverse {
-                "Compliant"
-            } else {
-                "Gender diversity target not met"
+            diverse,
+            match diverse {
+                Some(true) => "Compliant",
+                Some(false) => "Gender diversity target not met",
+                None => "Not checked: the number of directors or of women was not sent",
             },
         ),
         metric(
@@ -145,8 +148,8 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         let meetings = count(Some(committee), "meetings_held")?;
         committee_effectiveness.push(serde_json::json!({
             "name": committee.get("name").cloned().unwrap_or(Value::Null),
-            "members": committee.get("members").cloned().unwrap_or(Value::from(0)),
-            "effective": meetings >= Money::from_i64(4),
+            "members": committee.get("members").cloned().unwrap_or(Value::Null),
+            "effective": meetings.as_ref().map(|held| *held >= Money::from_i64(4)),
             "meetings": meetings,
         }));
     }
@@ -164,8 +167,8 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
         serde_json::json!({
             "total_directors": total_directors,
             "independent_directors": independent_directors,
-            "independence_ratio": independence_ratio.to_fixed(2),
-            "gender_diversity": gender_diversity.to_fixed(2),
+            "independence_ratio": text_or_null(independence_ratio.as_ref(), 2),
+            "gender_diversity": text_or_null(gender_diversity.as_ref(), 2),
             "average_tenure_years": average_tenure,
         }),
     );
@@ -266,13 +269,19 @@ mod tests {
     }
 
     #[test]
-    fn a_missing_tenure_defaults_to_five_years() {
+    fn what_was_not_sent_is_not_checked_and_not_made_up() {
         let out = assess(&json!({
             "company_id": "c-1", "jurisdiction": "ZW", "governance_code": "King IV",
             "board_composition": {"total_directors": 4}
         }))
         .unwrap();
-        assert_eq!(out["board_metrics"]["average_tenure_years"], json!(5));
+        assert!(out["board_metrics"]["average_tenure_years"].is_null());
+        assert!(out["board_metrics"]["gender_diversity"].is_null());
+        assert_eq!(
+            out["areas_not_checked"],
+            json!(["Board Composition", "Board Composition", "Audit Committee"])
+        );
+        assert_eq!(out["non_compliant_areas"], json!(["Risk Management"]));
     }
 
     #[test]

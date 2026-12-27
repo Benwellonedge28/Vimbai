@@ -244,6 +244,22 @@ void main() {
       },
     );
 
+    testWidgets('a difference is ahead, behind, or could not be read', (
+      tester,
+    ) async {
+      const ahead = '"costs":"150.000000","profit":"1000.000000"},';
+      for (final (sent, shown) in [
+        ('-50.000000', 'That is 50.00 behind.'),
+        ('1,000', 'The difference could not be read.'),
+      ]) {
+        final at = _october.indexOf(ahead, _october.indexOf('"change"'));
+        final body = _october.replaceFirst('1000.000000"},', '$sent"},', at);
+        await tester.pumpWidget(const SizedBox());
+        await _open(tester, _serviceReturning(body));
+        expect(find.textContaining(shown), findsOneWidget, reason: sent);
+      }
+    });
+
     testWidgets(
       'cash is shown beside profit, with each account that holds it',
       (tester) async {

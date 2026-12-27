@@ -8,7 +8,7 @@ This section describes the current code. Everything below it is the earlier desi
 | --- | --- |
 | A balance is the replay of the party's own entries | `a_partys_balance_is_the_replay_of_its_own_entries` |
 | An amount that cannot be read gives no balance and names the entry, unless the entry moves nothing (B103-07-B) | `an_amount_that_cannot_be_read_gives_no_balance_and_names_the_entry` |
-| No amount at all is zero, because both ledgers accept such an entry | `an_amount_that_cannot_be_read_gives_no_balance_and_names_the_entry` |
+| No amount at all is zero, because both ledgers accepted such an entry until 2026-12-27. They refuse a new one | `an_amount_that_cannot_be_read_gives_no_balance_and_names_the_entry` |
 
 Pinned source: [rust/crates/common/src/ledger.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/common/src/ledger.rs). Git blob `59a910da33250918945d6c4d50e9ce5c8f9facb4`.
 

@@ -512,6 +512,20 @@ mod tests {
     }
 
     #[test]
+    fn an_account_that_is_changed_stays_the_same_account() {
+        let graph = MemoryGraph::new();
+        seed_opening_chart(&graph, &scope(), "business").expect("a chart");
+        let before = crate::ledger_book::get_account(&graph, &scope(), "4000").expect("sales");
+        crate::ledger_book::update_account(&graph, &scope(), "4000", &json!({"name": "Turnover"}))
+            .expect("renaming sales");
+        let after = crate::ledger_book::get_account(&graph, &scope(), "4000").expect("sales");
+        assert_eq!(after["id"], before["id"]);
+        assert_eq!(after["created_at"], before["created_at"]);
+        assert_eq!(after["account_type"], before["account_type"]);
+        assert_eq!(after["name"], json!("Turnover"));
+    }
+
+    #[test]
     fn a_book_that_renames_its_sales_account_still_sells_through_it() {
         let graph = MemoryGraph::new();
         seed_opening_chart(&graph, &scope(), "business").expect("a chart");

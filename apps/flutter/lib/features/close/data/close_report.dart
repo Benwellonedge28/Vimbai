@@ -69,6 +69,14 @@ class CloseItem {
     }
     final debits = balance.totalDebits;
     final credits = balance.totalCredits;
+    if (!debits.isReadable || !credits.isReadable) {
+      return CloseItem.couldNotCheck(
+        subject: 'Debits and credits',
+        what:
+            'A total of the trial balance could not be read, so whether the ledger adds up is not known from here.',
+        reason: 'the figure sent was not an amount',
+      );
+    }
     if (balance.isBalanced) {
       return CloseItem(
         subject: 'Debits and credits',
@@ -130,6 +138,14 @@ class CloseItem {
         what:
             'The purchases ledger could not be checked, so whether it agrees with the ledger is not known from here.',
         reason: reason ?? 'no reason given',
+      );
+    }
+    if (!check.difference.isReadable) {
+      return CloseItem.couldNotCheck(
+        subject: 'Suppliers and their control account',
+        what:
+            'A figure of the purchases ledger could not be read, so whether it agrees with the ledger is not known from here.',
+        reason: 'the figure sent was not an amount',
       );
     }
     if (check.difference.isZero) {

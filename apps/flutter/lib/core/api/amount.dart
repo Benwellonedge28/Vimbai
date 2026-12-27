@@ -8,11 +8,15 @@
 ///
 /// This is for *display* only. Anything that decides whether an entry balances, or that writes an amount the ledger will
 /// hold, uses [ExactAmount] instead: a double cannot add up money without losing it.
-double amountFromJson(Object? value) {
-  if (value == null) return 0.0;
-  if (value is num) return value.toDouble();
-  if (value is String) return double.tryParse(value.trim()) ?? 0.0;
-  return 0.0;
+///
+/// Null when there is no figure or it cannot be read: a ratio nobody knows is not a ratio of nothing.
+double? amountFromJson(Object? value) {
+  final read = switch (value) {
+    final num number => number.toDouble(),
+    final String text => double.tryParse(text.trim()),
+    _ => null,
+  };
+  return read != null && read.isFinite ? read : null;
 }
 
 /// An amount of money, held exactly.
@@ -32,13 +36,38 @@ class ExactAmount implements Comparable<ExactAmount> {
   /// True when the value is below zero. Absent sign means the digits alone say nothing about direction.
   final bool negative;
 
-  /// The millionths, as digits: no leading zeros, no sign, `'0'` for zero.
+  /// The millionths, as digits: no leading zeros, no sign, `'0'` for zero, and empty for [unreadable].
   final String digits;
 
   const ExactAmount._(this.negative, this.digits);
 
   /// Nothing owed either way.
   static const ExactAmount zero = ExactAmount._(false, '0');
+
+  /// An amount that was sent and could not be read.
+  ///
+  /// It is not zero, not below zero and not above anything, every sum it is part of is unreadable as well, and it is
+  /// written as [unreadableText]. So a figure nobody could read is never taken for nothing, and the engine refuses it if
+  /// it is ever sent back.
+  static const ExactAmount unreadable = ExactAmount._(false, '');
+
+  /// What an amount that could not be read is written as.
+  static const String unreadableText = 'unreadable';
+
+  /// Whether this is a figure at all.
+  bool get isReadable => digits.isNotEmpty;
+
+  /// An exact amount from millionths, however many there are.
+  factory ExactAmount.bigMicros(BigInt micros) => ExactAmount._(
+    micros.isNegative,
+    _strip(micros.abs().toString()),
+  )._normalised();
+
+  /// The millionths with their sign. Only for an amount that [isReadable].
+  BigInt get micros {
+    final magnitude = BigInt.parse(digits);
+    return negative ? -magnitude : magnitude;
+  }
 
   /// An exact amount from a whole number of millionths.
   factory ExactAmount.micros(int micros) {
@@ -99,21 +128,26 @@ class ExactAmount implements Comparable<ExactAmount> {
   ///
   /// A whole number is read from its digits, however long it is. A figure with more than six decimal places is carried
   /// to six, half to even as the engine does it: refusing it would show an amount that is there as nothing. A `double`
-  /// that has already lost digits is read for what it says.
+  /// that has already lost digits is read for what it says. Nothing sent is zero; something that is no figure is
+  /// [unreadable].
   factory ExactAmount.fromJson(Object? value) {
     if (value == null) return zero;
-    if (value is String) return tryParse(value) ?? _carried(value) ?? zero;
-    if (value is int) return tryParse(value.toString()) ?? zero;
+    if (value is String)
+      return tryParse(value) ?? _carried(value) ?? unreadable;
+    if (value is int) return tryParse(value.toString()) ?? unreadable;
     if (value is double) {
-      if (value.isNaN || value.isInfinite) return zero;
+      if (value.isNaN || value.isInfinite) return unreadable;
       // Above 1e21 Dart writes a double with an exponent; its whole digits are asked for instead.
       final text = value.abs() < 1e21
           ? value.toStringAsFixed(20)
           : BigInt.from(value).toString();
       final written = value.toString();
-      return tryParse(written) ?? _carried(written) ?? _carried(text) ?? zero;
+      return tryParse(written) ??
+          _carried(written) ??
+          _carried(text) ??
+          unreadable;
     }
-    return zero;
+    return unreadable;
   }
 
   /// A plain figure with more decimal places than [scale], carried to [scale] places half to even. Null for anything
@@ -137,10 +171,8 @@ class ExactAmount implements Comparable<ExactAmount> {
 
   /// This amount as a `double`, for a caller that counts in floating point on purpose - a ratio, a percentage, a chart
   /// axis. Digits past the fifteenth significant one are lost here; nothing that must add up is ever sent through it.
-  double toDoubleLossy() {
-    final value = double.tryParse(toDecimalString()) ?? 0.0;
-    return value;
-  }
+  /// One that could not be read is not a number here either.
+  double toDoubleLossy() => double.tryParse(toDecimalString()) ?? double.nan;
 
   /// This amount as a plain decimal figure, the way a person writes money.
   @override
@@ -148,6 +180,7 @@ class ExactAmount implements Comparable<ExactAmount> {
 
   /// The value with at least two decimal places and never more than [scale], trailing zeros trimmed beyond the second.
   String toDecimalString() {
+    if (!isReadable) return unreadableText;
     final sign = negative ? '-' : '';
     if (digits.length <= scale) {
       final padded = digits.padLeft(scale + 1, '0');
@@ -162,6 +195,7 @@ class ExactAmount implements Comparable<ExactAmount> {
 
   /// Six decimal places exactly, which is the shape the ledger stores.
   String toLedgerString() {
+    if (!isReadable) return unreadableText;
     final sign = negative ? '-' : '';
     final padded = digits.padLeft(scale + 1, '0');
     final cut = padded.length - scale;
@@ -169,6 +203,7 @@ class ExactAmount implements Comparable<ExactAmount> {
   }
 
   ExactAmount operator +(ExactAmount other) {
+    if (!isReadable || !other.isReadable) return unreadable;
     if (negative == other.negative) {
       return ExactAmount._(
         negative,
@@ -198,6 +233,7 @@ class ExactAmount implements Comparable<ExactAmount> {
   /// same line computed there agree. Hundredths of a cent cannot drift into a total through repeated additions, and a
   /// quantity times a unit price is the figure a person reading the line would work out by hand.
   ExactAmount operator *(ExactAmount other) {
+    if (!isReadable || !other.isReadable) return unreadable;
     if (isZero || other.isZero) return zero;
     final product = BigInt.parse(digits) * BigInt.parse(other.digits);
     final divisor = BigInt.from(10).pow(scale);
@@ -212,7 +248,8 @@ class ExactAmount implements Comparable<ExactAmount> {
   }
 
   /// The same amount in the other direction.
-  ExactAmount negated() => isZero ? zero : ExactAmount._(!negative, digits);
+  ExactAmount negated() =>
+      isZero || !isReadable ? this : ExactAmount._(!negative, digits);
 
   /// True when this amount is exactly nothing.
   bool get isZero => digits == '0';
@@ -220,8 +257,13 @@ class ExactAmount implements Comparable<ExactAmount> {
   /// True when this amount is below zero.
   bool get isNegative => negative && digits != '0';
 
+  /// An order for lists. One that could not be read comes before every figure.
   @override
   int compareTo(ExactAmount other) {
+    if (!isReadable || !other.isReadable) {
+      if (isReadable == other.isReadable) return 0;
+      return isReadable ? 1 : -1;
+    }
     if (negative != other.negative) {
       if (digits == '0' && other.digits == '0') return 0;
       return negative ? -1 : 1;
@@ -230,10 +272,13 @@ class ExactAmount implements Comparable<ExactAmount> {
     return negative ? -magnitude : magnitude;
   }
 
-  bool operator >(ExactAmount other) => compareTo(other) > 0;
-  bool operator <(ExactAmount other) => compareTo(other) < 0;
-  bool operator >=(ExactAmount other) => compareTo(other) >= 0;
-  bool operator <=(ExactAmount other) => compareTo(other) <= 0;
+  bool operator >(ExactAmount other) => _both(other) && compareTo(other) > 0;
+  bool operator <(ExactAmount other) => _both(other) && compareTo(other) < 0;
+  bool operator >=(ExactAmount other) => _both(other) && compareTo(other) >= 0;
+  bool operator <=(ExactAmount other) => _both(other) && compareTo(other) <= 0;
+
+  /// Whether the two can be compared: nothing is more or less than a figure nobody could read.
+  bool _both(ExactAmount other) => isReadable && other.isReadable;
 
   @override
   bool operator ==(Object other) =>

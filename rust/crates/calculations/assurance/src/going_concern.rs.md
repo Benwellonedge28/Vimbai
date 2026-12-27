@@ -1,6 +1,6 @@
 # Going concern compatibility heuristic
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -10,8 +10,9 @@ Whether a company can go on. Exact decimals; scores are answered as text with tw
 | --- | --- |
 | Three warnings mean a high risk | `three_indicators_mean_material_uncertainty` |
 | The date is the caller's, or today at the address `/calc/going-concern-assess`. Until 2026-12-26 it was always 2024-06-30 | `the_assessment_date_is_the_callers`, `a_going_concern_check_is_dated_today_unless_the_caller_says_otherwise` |
-| Without cash figures the cash flow is not called positive | `no_debt_leaves_cash_flow_adequacy_at_half` |
+| Without cash figures the cash flow is not called positive | `without_a_debt_or_cash_figures_nothing_is_said_about_the_cash` |
 | Late dividends and longer loans are shown but do not count | `arrears_and_extensions_are_disclosed_but_do_not_count` |
+| Cash flow over debt is null without cash figures or without a debt. Until 2026-12-27 it was 0.5 without a debt, and otherwise one was added to the debt first | the same test |
 
 Pinned source: [rust/crates/calculations/assurance/src/going_concern.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/assurance/src/going_concern.rs). Git blob `58309205844d8b0d6072b88a18ca5e81534b8cb4`.
 

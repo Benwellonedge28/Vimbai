@@ -1,6 +1,6 @@
 # Master budget and placeholder sheet
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -10,6 +10,7 @@ The budgets of a year in one answer. Exact decimals; amounts are answered as tex
 | --- | --- |
 | Sales, costs and profit from the units and the prices | `master_budget_full` |
 | Stock, assets, equity and financing are the caller's; one that was not sent is null and named in `not_sent`. Until 2026-12-26 they were fixed figures | `figures_nobody_sent_are_named_and_not_made_up` |
+| Sales, costs and overheads are needed, since 2026-12-27; they were read as zero | `figures_nobody_sent_are_named_and_not_made_up` |
 
 Pinned source: [rust/crates/calculations/budgeting/src/master.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/budgeting/src/master.rs). Git blob `d13b578b8cee4db3d8bda6397d40d94e48edf215`.
 

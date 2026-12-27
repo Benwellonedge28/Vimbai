@@ -498,7 +498,7 @@ class _DisposeAssetSheetState extends State<DisposeAssetSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final gainOrLoss =
-        (ExactAmount.tryParse(_proceeds.text) ?? ExactAmount.zero) -
+        (ExactAmount.tryParse(_proceeds.text) ?? ExactAmount.unreadable) -
         widget.asset.netBookValue;
     return Padding(
       padding: EdgeInsets.only(
@@ -566,7 +566,9 @@ class _DisposeAssetSheetState extends State<DisposeAssetSheet> {
             ),
             const SizedBox(height: 12),
             Text(
-              gainOrLoss.isNegative
+              !gainOrLoss.isReadable
+                  ? 'Type what it fetched as a figure, to see the gain or the loss.'
+                  : gainOrLoss.isNegative
                   ? 'That is ${gainOrLoss.negated().toDecimalString()} less than '
                         'it is worth, so the books will show a loss.'
                   : 'That is ${gainOrLoss.toDecimalString()} more than it is '

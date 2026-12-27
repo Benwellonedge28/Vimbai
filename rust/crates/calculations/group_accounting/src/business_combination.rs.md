@@ -1,6 +1,6 @@
 # JSON purchase-price allocation
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -11,6 +11,7 @@ The same sharing for the address `/calc/business-combination-acquire`. Exact dec
 | Liabilities count as positive amounts owed, whichever sign was sent | `liabilities_enter_as_absolute_values` |
 | Amounts keep every digit. One that cannot be read is refused; before 2026-12-26 any amount sent as text counted as zero | `a_large_deal_keeps_its_cent_and_an_unreadable_amount_is_refused` |
 | Costs of the purchase are reported and not taken off the goodwill | `acquisition_costs_are_reported_but_not_deducted_from_goodwill` |
+| The price and every fair value are needed, since 2026-12-27. Costs, later payments and the share of others may be left out | `a_purchase_without_its_price_is_refused` |
 
 Pinned source: [rust/crates/calculations/group_accounting/src/business_combination.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/group_accounting/src/business_combination.rs). Git blob `3aa912560b16a08a4c0e9a43e15f846f49c08ab7`.
 

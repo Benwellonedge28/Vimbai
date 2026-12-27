@@ -13,16 +13,11 @@
 //! produce infinities.
 
 use serde_json::{json, Map, Value};
-use vimbai_common::money::amount_of;
+use vimbai_common::figures::{needed, or_nothing};
 use vimbai_common::Money;
 
 use crate::combination::allocation_pct;
 use crate::consolidation::shown;
-
-/// An amount in the payload: none is zero, and one that cannot be read is an error that names it.
-fn field(payload: &Value, key: &str) -> Result<Money, String> {
-    amount_of(payload.get(key)).map_err(|why| format!("{key}: {why}"))
-}
 
 /// `POST /acquire`.
 pub fn acquire(payload: &Value) -> Result<Value, String> {
@@ -44,7 +39,7 @@ pub fn acquire(payload: &Value) -> Result<Value, String> {
     let mut total_liabilities = Money::zero();
     let mut values = Vec::with_capacity(assets.len());
     for asset in &assets {
-        let value = field(asset, "fair_value")?;
+        let value = needed(asset, "fair_value")?;
         match kind_of(asset).as_str() {
             "tangible" | "intangible" => total_assets = total_assets.plus(&value),
             "liability" => total_liabilities = total_liabilities.plus(&value.abs()),
@@ -54,10 +49,10 @@ pub fn acquire(payload: &Value) -> Result<Value, String> {
     }
     let net_identifiable = total_assets.minus(&total_liabilities);
 
-    let purchase_price = field(payload, "purchase_price")?;
-    let contingent = field(payload, "contingent_consideration")?;
-    let nci = field(payload, "non_controlling_interest")?;
-    let costs = field(payload, "acquisition_costs")?;
+    let purchase_price = needed(payload, "purchase_price")?;
+    let contingent = or_nothing(payload, "contingent_consideration")?;
+    let nci = or_nothing(payload, "non_controlling_interest")?;
+    let costs = or_nothing(payload, "acquisition_costs")?;
     let consideration = purchase_price.plus(&contingent).plus(&nci);
     let goodwill = consideration.minus(&net_identifiable);
     let bargain = goodwill.negate().max_zero();
@@ -189,5 +184,13 @@ mod tests {
         assert_eq!(out["goodwill"], "123456789012342578901.23");
         payload["identifiable_assets"][0]["fair_value"] = json!("3OOO");
         assert!(acquire(&payload).unwrap_err().contains("fair_value"));
+    }
+
+    #[test]
+    fn a_purchase_without_its_price_is_refused() {
+        let asked = json!({"identifiable_assets": [{"type": "tangible", "fair_value": "10"}]});
+        assert!(acquire(&asked).unwrap_err().starts_with("purchase_price"));
+        let asked = json!({"purchase_price": "10", "identifiable_assets": [{"type": "tangible"}]});
+        assert!(acquire(&asked).unwrap_err().starts_with("fair_value"));
     }
 }

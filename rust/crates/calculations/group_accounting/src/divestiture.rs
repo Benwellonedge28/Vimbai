@@ -10,7 +10,7 @@
 //! decides to correct it.
 
 use serde_json::{json, Value};
-use vimbai_common::money::amount_of as money_of;
+use vimbai_common::figures::{needed, or_nothing};
 use vimbai_common::Money;
 
 /// How Python renders a float in an f-string: `100.0`, not `100`, and `33.33` when
@@ -29,12 +29,17 @@ fn python_number(value: &Money) -> String {
 
 /// The disposal's gain and the entries that record it.
 pub fn evaluate(payload: &Value) -> Result<Value, String> {
-    let proceeds = money_of(payload.get("disposal_proceeds"))?;
-    let costs = money_of(payload.get("disposal_costs"))?;
-    let carrying = money_of(payload.get("carrying_value"))?;
-    let goodwill = money_of(payload.get("associated_goodwill"))?;
-    let retained_fv = money_of(payload.get("retained_interest_fair_value"))?;
-    let retained_pct = money_of(payload.get("retained_interest_pct"))?;
+    let proceeds = needed(payload, "disposal_proceeds")?;
+    let costs = or_nothing(payload, "disposal_costs")?;
+    let carrying = needed(payload, "carrying_value")?;
+    let goodwill = or_nothing(payload, "associated_goodwill")?;
+    let retained_pct = or_nothing(payload, "retained_interest_pct")?;
+    // a part that is kept has a value, and the gain is wrong without it
+    let retained_fv = if retained_pct > Money::zero() {
+        needed(payload, "retained_interest_fair_value")?
+    } else {
+        or_nothing(payload, "retained_interest_fair_value")?
+    };
 
     let net_proceeds = proceeds.minus(&costs);
     let gain_loss = net_proceeds.minus(&carrying.minus(&goodwill));
@@ -165,5 +170,22 @@ mod tests {
         let out = evaluate(&payload("100.50", "0.20", "50.00")).unwrap();
         assert_eq!(out["journal_entries"][0], "Dr Cash/Bank (100.3)");
         assert_eq!(out["gain_or_loss"], "50.30");
+    }
+
+    #[test]
+    fn a_sale_without_its_price_is_refused_and_not_a_loss() {
+        for needed in ["disposal_proceeds", "carrying_value"] {
+            let mut asked = payload("1000", "0", "800");
+            asked[needed] = Value::Null;
+            let why = evaluate(&asked).unwrap_err();
+            assert!(why.starts_with(needed), "{why}");
+        }
+        // a part that is kept needs its value; a sale without costs is a sale without costs
+        let mut asked = payload("1000", "0", "800");
+        asked["disposal_costs"] = Value::Null;
+        assert_eq!(evaluate(&asked).unwrap()["gain_or_loss"], "200.00");
+        asked["retained_interest_pct"] = json!(20);
+        asked["retained_interest_fair_value"] = Value::Null;
+        assert!(evaluate(&asked).is_err());
     }
 }

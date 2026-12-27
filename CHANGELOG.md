@@ -6,6 +6,16 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- Calculators for selling or buying a company, projects, budgets, tax, going concern, governance, operational losses and audit samples read a figure that was
+  not sent as zero. They now refuse it by name, or answer null where a figure may be left out. **Callers that relied on this have to send the figure.**
+- A customer or supplier transaction that moves money has to have an amount, and a memo no longer changes the balance it is stamped with.
+- 31 February and other days the calendar does not have were read as days of the next month. They are no longer dates.
+- In the app, an amount that was sent and could not be read was shown as 0.00. It now says "unreadable", every total it is part of says so too, and checks that
+  use it say that nothing could be compared. A savings member is no longer added at nothing when the contribution was mistyped.
+- The month's charge on a very large asset was shown as nothing.
+- The GraphQL address answered sample rows for everybody and said that changes had succeeded without making them. It now reads and changes the caller's own
+  Book, through the same addresses and checks the app uses, and refuses what it cannot do.
+- Changing an account deleted it and made a new one with another id. It is now changed where it stands.
 - A sign-in code by text message or email was never sent and was written into the audit record. It now goes to the person through a message gateway the
   operator sets up, and an engine without one says so. A password reset code goes the same way.
 - A second factor could be replaced by anybody with an open session. It now has to be turned off first, with a code from it or a recovery code.

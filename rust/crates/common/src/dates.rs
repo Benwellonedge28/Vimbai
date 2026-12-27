@@ -11,7 +11,7 @@
 //! day part is taken and the days are counted from it. A date that cannot be read has no day, so a caller
 //! can tell a missing date from the epoch rather than being handed a silent zero.
 
-use crate::temporal::{date_on_day, day_number};
+use crate::temporal::{date_on_day, day_number, read_date};
 use crate::Money;
 
 /// The calendar month written in a business date, with the day and time ignored.
@@ -35,18 +35,11 @@ pub fn month_of(date: &str) -> Option<String> {
     Some(format!("{year}-{month}"))
 }
 
-/// The day part of a date written `YYYY-MM-DD...`, as a count of days from 1970-01-01.
+/// The day part of a date written `YYYY-MM-DD...`, as a count of days from 1970-01-01. A day the calendar does not have, such as
+/// 31 February, is not a date. Until 2026-12-27 it was read as a day early in March.
 pub fn day_of(value: &str) -> Option<i64> {
-    let text = value.trim();
-    let date = text.get(..10)?;
-    let mut parts = date.split('-');
-    let year: i64 = parts.next()?.parse().ok()?;
-    let month: i64 = parts.next()?.parse().ok()?;
-    let day: i64 = parts.next()?.parse().ok()?;
-    if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
-        return None;
-    }
-    Some(day_number(year, month, day))
+    let day = read_date(value.trim().get(..10)?).ok()?;
+    Some(day.day_number())
 }
 
 /// The day a date or a moment was written on: `2026-01-31` of `2026-01-31T23:59:00`. Anything shorter is itself.
@@ -169,6 +162,10 @@ mod tests {
         assert_eq!(day_of(""), None);
         assert_eq!(day_of("not a date"), None);
         assert_eq!(day_of("2026-13-01"), None);
+        assert_eq!(day_of("2026-02-31"), None);
+        assert_eq!(day_of("2026-02-29"), None);
+        assert_eq!(day_of("2026-04-31"), None);
+        assert_eq!(day_of("+026-04-30"), None);
     }
 }
 
@@ -186,20 +183,32 @@ mod tests {
 pub fn instant_of(value: &str) -> Option<f64> {
     let text = value.trim();
     if let Ok(seconds) = text.parse::<f64>() {
-        return Some(seconds);
+        return seconds.is_finite().then_some(seconds);
     }
     let day = day_of(text)?;
     let behind = text.get(10..).unwrap_or("").trim_start_matches(['T', ' ']);
     // an offset is honoured rather than ignored: +02:00 is two hours EARLIER in UTC
-    let (clock, offset) = split_offset(behind);
+    let (clock, offset) = split_offset(behind)?;
     let mut parts = clock.split(':');
-    let hours: i64 = parts.next().unwrap_or("0").trim().parse().unwrap_or(0);
-    let minutes: i64 = parts.next().unwrap_or("0").trim().parse().unwrap_or(0);
-    let seconds: f64 = parts.next().unwrap_or("0").trim().parse().unwrap_or(0.0);
-    if !(0..=24).contains(&hours) || !(0..=59).contains(&minutes) {
+    // a part that is left out is nought; one that is no number makes the whole moment unreadable
+    let mut part = || match parts.next().map(str::trim) {
+        None | Some("") => Some(0.0),
+        Some(written) => written.parse::<f64>().ok(),
+    };
+    let (hours, minutes, seconds) = (part()?, part()?, part()?);
+    let whole = |number: f64| number.fract() == 0.0;
+    if !whole(hours) || !whole(minutes) || parts.next().is_some() {
         return None;
     }
-    Some(day as f64 * 86_400.0 + (hours * 3_600 + minutes * 60) as f64 + seconds - offset as f64)
+    if !(0.0..60.0).contains(&minutes) || !(0.0..61.0).contains(&seconds) {
+        return None;
+    }
+    let into_day = hours * 3_600.0 + minutes * 60.0 + seconds;
+    // 24:00:00 is the end of the day
+    if !(0.0..24.0).contains(&hours) && into_day != 86_400.0 {
+        return None;
+    }
+    Some(day as f64 * 86_400.0 + into_day - offset as f64)
 }
 
 /// The first instant of the month after the one `seconds` falls in, as epoch seconds.
@@ -244,24 +253,33 @@ pub fn month_before(seconds: f64) -> String {
     }
 }
 
-/// The clock part and the offset behind it, in seconds.
-fn split_offset(behind: &str) -> (&str, i64) {
+/// The clock part and the offset behind it, in seconds; nothing when there is an offset that cannot be read.
+fn split_offset(behind: &str) -> Option<(&str, i64)> {
     let trimmed = behind.trim_end_matches('Z');
     let Some(at) = trimmed.rfind(['+', '-']) else {
-        return (trimmed, 0);
+        return Some((trimmed, 0));
     };
-    // a lone date has no offset, and a negative sign that starts the text is not one either
-    if at == 0 {
-        return (trimmed, 0);
+    let (clock, tail) = trimmed.split_at(at);
+    let (sign, written) = match tail.strip_prefix('-') {
+        Some(written) => (-1, written),
+        None => (1, tail.get(1..)?),
+    };
+    let (hours, minutes) = written
+        .split_once(':')
+        .or_else(|| written.split_at_checked(2))?;
+    let number = |part: &str| part.trim().parse::<u32>().ok().map(i64::from);
+    let (hours, minutes) = (
+        number(hours)?,
+        if minutes.is_empty() {
+            0
+        } else {
+            number(minutes)?
+        },
+    );
+    if hours > 23 || minutes > 59 {
+        return None;
     }
-    let offset = trimmed.get(at..).and_then(|tail| {
-        let (hours, minutes) = tail.get(1..)?.split_once(':')?;
-        let hours: i64 = hours.trim().parse().ok()?;
-        let minutes: i64 = minutes.trim().parse().ok()?;
-        let sign = if tail.starts_with('-') { -1 } else { 1 };
-        Some(sign * (hours * 3_600 + minutes * 60))
-    });
-    (trimmed.get(..at).unwrap_or(trimmed), offset.unwrap_or(0))
+    Some((clock, sign * (hours * 3_600 + minutes * 60)))
 }
 
 #[cfg(test)]
@@ -287,6 +305,20 @@ mod instant_tests {
         // a moment that cannot be read has no instant
         assert_eq!(instant_of("not a date"), None);
         assert_eq!(instant_of("2026-13-13"), None);
+        for unreadable in [
+            "NaN",
+            "inf",
+            "2026-11-13T9h30",
+            "2026-11-13T09:xx:00Z",
+            "2026-11-13T09:75:00Z",
+            "2026-11-13T25:00:00Z",
+            "2026-11-13T09:00:00+soon",
+            "2026-02-31T09:00:00Z",
+        ] {
+            assert_eq!(instant_of(unreadable), None, "{unreadable}");
+        }
+        assert_eq!(instant_of("1970-01-01T02:00:00+0200"), Some(0.0));
+        assert_eq!(instant_of("1970-01-01T24:00:00Z"), Some(86_400.0));
     }
 }
 

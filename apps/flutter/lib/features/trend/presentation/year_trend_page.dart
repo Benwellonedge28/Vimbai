@@ -171,7 +171,8 @@ class _YearTrendPageState extends State<YearTrendPage> {
         trailing: const Icon(Icons.cloud_off),
       );
     }
-    final fraction = largest.isZero
+    final fraction =
+        largest.isZero || !largest.isReadable || !month.income!.isReadable
         ? 0.0
         : (month.income!.toDoubleLossy() / largest.toDoubleLossy()).clamp(
             0.0,

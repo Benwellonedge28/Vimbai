@@ -226,7 +226,10 @@ mod tests {
     #[test]
     fn figures_nobody_sent_are_named_and_not_made_up() {
         let out = prepare_from_json(&serde_json::json!({
-            "company_id": "c-1", "total_assets": "750000", "opening_inventory": 40
+            "company_id": "c-1", "total_assets": "750000", "opening_inventory": 40,
+            "expected_sales_units": 1, "selling_price_per_unit": 1, "expected_production_units": 1,
+            "direct_material_cost_per_unit": 0, "direct_labour_cost_per_unit": 0,
+            "variable_overhead_rate": 0, "fixed_overhead": 0, "operating_expenses": 0
         }))
         .unwrap();
         assert_eq!(out["budgeted_balance_sheet"]["total_assets"], "750000.00");
@@ -236,5 +239,8 @@ mod tests {
             out["not_sent"],
             serde_json::json!(["closing_inventory", "total_equity", "financing"])
         );
+        // without sales there is no budget at all
+        let nothing = prepare_from_json(&serde_json::json!({"company_id": "c-1"}));
+        assert!(nothing.unwrap_err().starts_with("expected_sales_units"));
     }
 }

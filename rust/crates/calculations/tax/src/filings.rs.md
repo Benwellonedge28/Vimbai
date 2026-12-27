@@ -1,6 +1,6 @@
 # Filing status and penalty exposure
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -11,6 +11,7 @@ Which returns still have to be sent, and what being late costs. Exact decimals; 
 | Only a return that was not sent adds its penalty | `a_submitted_filing_does_not_add_its_recorded_penalty` |
 | A return without a word about it is still to be sent | `a_filing_without_a_submitted_flag_is_pending` |
 | With nothing left to send, the list holds one sentence | `nothing_outstanding_reads_as_a_sentence_not_an_empty_list` |
+| A penalty nobody stated is null, and so is the total. Until 2026-12-27 it was nothing | `a_filing_without_a_submitted_flag_is_pending` |
 
 A penalty that cannot be read is refused; it counted as 0 until 2026-12-26.
 

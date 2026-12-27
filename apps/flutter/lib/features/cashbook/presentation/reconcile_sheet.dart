@@ -125,7 +125,11 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
             ),
             if (gap != null) ...[
               const SizedBox(height: 12),
-              if (gap.isZero)
+              if (!gap.isReadable)
+                const Text(
+                  'What your books say could not be read, so nothing can be compared.',
+                )
+              else if (gap.isZero)
                 Text(
                   'They agree. Nothing to chase.',
                   style: TextStyle(
@@ -183,6 +187,8 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
 String reconciliationLine(CashReconciliation check) {
   final where = check.agrees
       ? 'agreed'
+      : !check.gap.isReadable
+      ? 'not compared'
       : check.gap.isNegative
       ? 'bank ${check.gap.negated().toDecimalString()} ahead'
       : 'books ${check.gap.toDecimalString()} ahead';

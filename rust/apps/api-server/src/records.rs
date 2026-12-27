@@ -13431,15 +13431,24 @@ async fn post_graphql(
         Some(Json(body)) => body,
         None => Value::Null,
     };
-    // the rates are the Book's own; a caller who names no Book has none
-    let scope = scope_of(&headers).ok();
-    let rates = |from: &str, to: &str| match &scope {
-        Some(scope) => banking::currency::rate_now(graph.as_ref(), scope, from, to)
-            .map_err(|why| why.to_string()),
-        None if from == to => Ok(Some(common::Money::from_i64(1))),
-        None => Ok(None),
-    };
-    answer(integrations::graphql::graphql_request(&asked, &rates))
+    let addresses = crate::accounting_book::router(graph.clone()).merge(
+        Router::new()
+            .route("/bank-feed/transactions", get(get_bank_transactions))
+            .route("/records/budget-register/budgets", get(book_budgets))
+            .route(
+                "/records/budget-register/budgets/:budget_id/variance",
+                get(plan_variance),
+            )
+            .route("/alerts", get(get_alerts))
+            .route("/alerts/:alert_id/acknowledge", put(put_alert_acknowledge))
+            .route("/alerts/:alert_id/resolve", put(put_alert_resolve))
+            .route("/notifications/:id", get(get_inbox))
+            .route("/notifications/:id/read", put(put_notification_read))
+            .route("/currency/currencies", get(get_currencies))
+            .with_state(graph.clone()),
+    );
+    let caller = crate::graphql_door::Caller::new(graph, addresses, &headers);
+    answer(integrations::graphql::graphql_request(&asked, &caller).await)
 }
 
 // ---------------------------------------------------------------------------

@@ -26,14 +26,14 @@ void main() {
   });
 
   test(
-    'a figure that is not a number is read as nothing rather than throwing',
+    'a figure that is not a number is unreadable, and nothing is thrown',
     () {
       final row = BankTransaction.fromJson({
         'id': 't2',
         'amount': 'not a figure',
         'date': '2026-11-17',
       });
-      expect(row.amount, ExactAmount.zero);
+      expect(row.amount, ExactAmount.unreadable);
     },
   );
 }

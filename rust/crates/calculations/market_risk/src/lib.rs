@@ -18,10 +18,9 @@ pub mod options;
 pub mod regulatory;
 pub mod var;
 
-use serde_json::Value;
 use vimbai_common::errors::CommonError;
+use vimbai_common::figures::needed as figure;
 use vimbai_common::figures::read;
-use vimbai_common::money::amount_of;
 use vimbai_common::numeric::approximation::Enclosure;
 use vimbai_common::numeric::decimal::Decimal;
 use vimbai_common::validation::{WorkBudget, WorkCost};
@@ -42,11 +41,6 @@ pub use var::{calculate as calculate_var, Position, VarRequest, VarResult};
 
 #[cfg(test)]
 mod tests;
-
-/// The figure of that name, zero when it was not sent. One that cannot be read is refused by name.
-fn figure(from: &Value, key: &str) -> Result<Money, String> {
-    amount_of(from.get(key)).map_err(|why| format!("{key}: {why}"))
-}
 
 /// So many millionths.
 fn millionths(of: i64) -> Money {

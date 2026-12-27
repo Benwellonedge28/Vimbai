@@ -106,7 +106,7 @@ void main() {
       expect(read(0.1 + 0.2), '0.30');
       expect(read(1e21), '1000000000000000000000.00');
       expect(read(1e-7), '0.00');
-      expect(read('1.2345678x'), '0.00');
+      expect(read('1.2345678x'), 'unreadable');
     },
   );
 
@@ -115,5 +115,57 @@ void main() {
       List.generate(100000, (_) => ExactAmount.parse('1234.567891')),
     );
     expect(total, ExactAmount.parse('123456789.100000'));
+  });
+
+  group('an amount that was sent and could not be read', () {
+    final hundred = ExactAmount.parse('100');
+
+    test('is never nothing', () {
+      for (final sent in ['12,50', 'abc', '', true, double.nan, <int>[]]) {
+        final read = ExactAmount.fromJson(sent);
+        expect(read.isReadable, isFalse, reason: '$sent');
+        expect(read.isZero, isFalse);
+        expect(read.toString(), 'unreadable');
+        expect(read.toLedgerString(), 'unreadable');
+      }
+      expect(ExactAmount.fromJson(null), ExactAmount.zero);
+      expect(exactAmountFromJsonNullable(null), isNull);
+    });
+
+    test('makes every total it is part of unreadable as well', () {
+      const unread = ExactAmount.unreadable;
+      expect(ExactAmount.sum([hundred, unread, hundred]), unread);
+      expect(hundred - unread, unread);
+      expect(unread * hundred, unread);
+      expect(ExactAmount.zero * unread, unread);
+      expect(unread.negated(), unread);
+      expect(unread.toDoubleLossy().isNaN, isTrue);
+    });
+
+    test('is not more or less than any figure, and lists still sort', () {
+      const unread = ExactAmount.unreadable;
+      for (final other in [hundred, ExactAmount.zero, hundred.negated()]) {
+        expect(unread < other || unread > other, isFalse);
+        expect(unread <= other || unread >= other, isFalse);
+        expect(other < unread || other > unread, isFalse);
+        expect(other <= unread || other >= unread, isFalse);
+      }
+      final sorted = [hundred, unread, hundred.negated()]..sort();
+      expect(sorted, [unread, hundred.negated(), hundred]);
+    });
+
+    test('a ratio nobody could read is no ratio', () {
+      expect(amountFromJson('abc'), isNull);
+      expect(amountFromJson(null), isNull);
+      expect(amountFromJson('NaN'), isNull);
+      expect(amountFromJson('1.5'), 1.5);
+      expect(amountFromJson(0), 0.0);
+    });
+  });
+
+  test('millionths go in and come out however many there are', () {
+    final long = ExactAmount.parse('-123456789012345678901234567890.123456');
+    expect(ExactAmount.bigMicros(long.micros), long);
+    expect(ExactAmount.bigMicros(BigInt.zero), ExactAmount.zero);
   });
 }

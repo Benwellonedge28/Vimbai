@@ -1,6 +1,6 @@
 # sales_ledger.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -12,6 +12,7 @@ Transactions of customers, and the balances worked out from them. Every transact
 | The ten transactions shown are the newest ten, in the order they were written | `a_long_ledger_is_added_up_to_the_last_transaction` |
 | A refund undoes a payment, is in the control account, and corrects the balances shown beside older transactions | `a_refund_undoes_a_payment_and_the_control_account_knows_of_it` |
 | An amount that cannot be read gives an error that names the transaction. Other customers can still be opened | `an_unreadable_amount_gives_an_error_that_names_the_transaction` |
+| A new transaction that moves what is owed has to say by how much. One that moves nothing, such as a memo, leaves the balance it is stamped with alone. Until 2026-12-27 a missing amount was zero, and a memo was stamped as if it had been added | `a_transaction_that_moves_money_says_how_much_and_one_that_does_not_changes_nothing` |
 
 The owner decided on 2026-12-26 that a refund raises what the customer owes. This replaces the older rule in the design below that a refund takes away.
 

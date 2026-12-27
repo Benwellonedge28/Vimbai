@@ -46,16 +46,16 @@ pub fn assess(payload: &Value) -> Result<Value, String> {
             .unwrap_or_default()
             .to_string();
         let read = |key| figure(kri, key).map_err(|why| format!("{name}: {why}"));
-        let (current, green, amber) = (
-            read("current_value")?,
-            read("threshold_green")?,
-            read("threshold_amber")?,
-        );
-        let status = if kri.get("current_value").is_none_or(Value::is_null) {
+        let (green, amber) = (read("threshold_green")?, read("threshold_amber")?);
+        let current = match kri.get("current_value") {
+            None | Some(Value::Null) => None,
+            Some(_) => Some(read("current_value")?),
+        };
+        let status = if current.is_none() {
             "NOT_SENT"
-        } else if current <= green {
+        } else if current <= Some(green) {
             "GREEN"
-        } else if current <= amber {
+        } else if current <= Some(amber) {
             "AMBER"
         } else {
             reds += 1;
@@ -156,6 +156,12 @@ mod tests {
         let out = assess(&asked).unwrap();
         assert_eq!(out["kri_status"]["Downtime"], "NOT_SENT");
         asked["loss_events"] = json!([{"loss_amount": "12,000"}]);
+        assert!(assess(&asked).unwrap_err().contains("loss_amount"));
+    }
+
+    #[test]
+    fn a_loss_without_an_amount_is_refused_and_not_free() {
+        let asked = json!({"loss_events": [{"loss_amount": "5"}, {"event": "fire"}]});
         assert!(assess(&asked).unwrap_err().contains("loss_amount"));
     }
 }

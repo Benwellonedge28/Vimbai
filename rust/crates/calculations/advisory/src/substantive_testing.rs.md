@@ -1,6 +1,6 @@
 # Substantive testing misstatement projection
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -12,6 +12,7 @@ What a sample says about a whole account. Address `substantive-testing`.
 | From a tenth of the threshold the account is qualified | `a_projection_past_a_tenth_of_the_threshold_qualifies_the_account` |
 | Large amounts are exact | `large_balances_accumulate_exactly` |
 | Without a sample, or without a population, there is no conclusion | `nothing_tested_is_no_conclusion` |
+| The threshold is needed. An exception whose amount was not sent shows null, since 2026-12-27 | the tests of this file |
 
 Open, for the owner: a tenth of the threshold is strict; the usual limit is the threshold itself.
 

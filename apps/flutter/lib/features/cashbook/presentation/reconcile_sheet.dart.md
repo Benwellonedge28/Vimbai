@@ -1,5 +1,13 @@
 # File companion: reconcile_sheet.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A bank check with a figure that could not be read says "not compared", never "agreed" or ahead. Since 2026-12-27 | `apps/flutter/test/features/cashbook/reconcile_test.dart` |
+
 **Exact source:** [apps/flutter/lib/features/cashbook/presentation/reconcile_sheet.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/cashbook/presentation/reconcile_sheet.dart)
 
 **Git blob:** `b01dc880899f46035bc7f29daf681aa294b173a8` · 6578 bytes · mode `100644`

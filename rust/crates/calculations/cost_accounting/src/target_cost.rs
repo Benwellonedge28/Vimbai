@@ -6,10 +6,7 @@ use vimbai_common::money::amount_of;
 use vimbai_common::Money;
 
 fn money_of(value: Option<&Value>, name: &str) -> Result<Money, String> {
-    match value {
-        None | Some(Value::Null) => Err(format!("{name} is needed")),
-        sent => amount_of(sent).map_err(|why| format!("{name}: {why}")),
-    }
+    amount_of(value).map_err(|why| format!("{name}: {why}"))
 }
 
 fn text_of<'a>(payload: &'a Value, key: &str) -> &'a str {

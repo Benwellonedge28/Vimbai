@@ -158,7 +158,7 @@ pub fn prepare_from_json(payload: &Value) -> Result<Value, String> {
         company_id: text(payload, "company_id"),
         budget_period: text(payload, "budget_period"),
         opening_cash: figure(payload, "opening_cash")?,
-        minimum_cash_balance: figure(payload, "minimum_cash_balance")?,
+        minimum_cash_balance: vimbai_common::figures::or_nothing(payload, "minimum_cash_balance")?,
         expected_receipts: items("expected_receipts")?,
         expected_payments: items("expected_payments")?,
     };

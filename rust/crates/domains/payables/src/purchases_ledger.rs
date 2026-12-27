@@ -95,15 +95,20 @@ pub fn record_transaction(
     if !due.is_empty() && day_of(&due).is_none() {
         return Err(refused("due_date must be a date, like 2026-11-30"));
     }
-    let moved = amount_or_zero(payload, "amount")?;
+    let direction = movement(&text(payload, "transaction_type"));
+    // a transaction that moves what is owed has to say by how much
+    let moved = if direction == 0 {
+        amount_or_zero(payload, "amount")?
+    } else {
+        vimbai_store::read::money(payload, "amount")?
+    };
     let mut before = transactions(graph, scope)?;
     before.retain(|row| field(row, "creditor_id") == creditor);
     let running = balance_of(&replayed(&before)?, &creditor);
-    let direction = movement(&text(payload, "transaction_type"));
-    let after = if direction >= 0 {
-        running.plus(&moved)
-    } else {
-        running.minus(&moved)
+    let after = match direction {
+        0 => running,
+        up if up > 0 => running.plus(&moved),
+        _ => running.minus(&moved),
     };
 
     let mut body = payload.clone();
@@ -1000,5 +1005,25 @@ mod tests {
         let plan = due_plan(&rows, "2026-04-02").expect("planned");
         assert_eq!(plan["overdue"], json!("640.000000"));
         assert_eq!(plan["creditors"][0]["creditor_name"], json!("Paper Co"));
+    }
+
+    #[test]
+    fn a_transaction_that_moves_money_says_how_much_and_one_that_does_not_changes_nothing() {
+        let store = vimbai_store::fake::MemoryGraph::new();
+        let add = |kind: &str, amount: Value| {
+            let row = json!({"creditor_id": "p-1", "creditor_name": "Paper Co", "transaction_type": kind, "amount": amount, "date": "2026-03-01"});
+            record_transaction(&store, &scope(), &row)
+        };
+        assert!(add("payment", Value::Null).is_err());
+        assert!(add("payment", json!("some")).is_err());
+        assert_eq!(
+            add("payment", json!("40.00")).expect("kept")["balance"],
+            json!("-40.000000")
+        );
+        // until 2026-12-27 a memo of 500 was stamped as if it had been a bill
+        assert_eq!(
+            add("memo", json!("500.00")).expect("kept")["balance"],
+            json!("-40.000000")
+        );
     }
 }

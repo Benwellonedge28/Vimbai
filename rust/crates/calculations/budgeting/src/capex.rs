@@ -15,7 +15,7 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use vimbai_common::money::amount_of as money_of;
+use vimbai_common::figures::needed;
 use vimbai_common::Money;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -159,16 +159,16 @@ pub fn prepare_from_json(payload: &Value) -> Result<Value, String> {
         parsed.push(CapexProject {
             project_id: text_of(project, "project_id").to_string(),
             project_name: text_of(project, "project_name").to_string(),
-            initial_investment: money_of(project.get("initial_investment"))?,
-            annual_cash_flow: money_of(project.get("annual_cash_flow"))?,
-            project_life: money_of(project.get("project_life"))?,
+            initial_investment: needed(project, "initial_investment")?,
+            annual_cash_flow: needed(project, "annual_cash_flow")?,
+            project_life: needed(project, "project_life")?,
             priority: project.get("priority").and_then(Value::as_i64).unwrap_or(0),
         });
     }
     let result = prepare_capex_budget(
         text_of(payload, "company_id"),
         text_of(payload, "budget_year"),
-        &money_of(payload.get("total_capex_budget"))?,
+        &needed(payload, "total_capex_budget")?,
         &parsed,
     );
     serde_json::to_value(&result).map_err(|e| e.to_string())
@@ -264,5 +264,15 @@ mod tests {
         let out = prepare_from_json(&payload).unwrap();
         assert_eq!(out["funded_projects"][0]["roi"], "50.00");
         assert_eq!(out["expected_roi"], "50.00");
+    }
+
+    #[test]
+    fn a_project_without_its_cost_is_refused_and_not_free() {
+        let asked = serde_json::json!({
+            "total_capex_budget": "1000",
+            "projects": [{"project_id": "p", "annual_cash_flow": "10", "project_life": 5}]
+        });
+        let why = prepare_from_json(&asked).unwrap_err();
+        assert!(why.starts_with("initial_investment"), "{why}");
     }
 }

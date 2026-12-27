@@ -1,4 +1,8 @@
-//! Which older names have a successor. The older ones stay as they are until every user has moved.
+//! Which older names have a successor.
+//!
+//! The design keeps the older names as short forms (`COMMON-DESIGN.md`, 43.1). They are not a second way of working: each gives
+//! the answer its successor gives, and refuses what cannot be read. New code that needs more than the short form uses the successor.
+//! `ids::service_id` is the exception: it still makes a key from the clock, until a source of random numbers is approved.
 
 /// An older public name and the one that takes its place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,6 +56,32 @@ pub const REMOVED: &[Moved] = &[
 mod tests {
     use super::*;
     use std::collections::BTreeSet;
+
+    #[test]
+    fn a_short_form_gives_the_answer_of_its_successor() {
+        use crate::{cryptography::hashing::sha256, dates, hash, temporal};
+        for text in [
+            "2026-02-28",
+            "2024-02-29",
+            "2026-02-29",
+            "2026-02-31",
+            "soon",
+        ] {
+            let read = temporal::read_date(text).ok().map(|day| day.day_number());
+            assert_eq!(dates::day_of(text), read, "{text}");
+        }
+        for text in [
+            "2026-11-13T14:00:00Z",
+            "2026-11-13T14:00:00+02:00",
+            "2026-11-13T14:99:00Z",
+        ] {
+            let read = temporal::read_moment(text).and_then(|moment| moment.instant());
+            let read = read.ok().map(|at| at.unix_nanoseconds() / 1_000_000_000);
+            let short = dates::instant_of(text).map(|seconds| seconds as i128);
+            assert_eq!(short, read, "{text}");
+        }
+        assert_eq!(hash::sha256_hex(b"abc"), sha256(b"abc").hex());
+    }
 
     /// Using every name makes the compiler check that it still exists.
     #[test]

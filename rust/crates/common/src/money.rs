@@ -509,12 +509,15 @@ impl PartialOrd<BigDecimal> for Money {
 /// Reads an amount out of a JSON payload. Every port that takes money off the wire
 /// came with its own copy of this; the copies disagreed only in wording, so they live
 /// here now and the crates import it.
+///
+/// No amount at all is refused: it is not an amount of nothing. A caller for whom nothing was meant says so, with
+/// `figures::or_nothing`. Until 2026-12-27 it was read as zero, so a company sold without a price was a loss.
 pub fn amount_of(value: Option<&serde_json::Value>) -> Result<Money, String> {
     use serde_json::Value;
     match value {
         Some(Value::String(text)) => Money::parse(text).map_err(|e| e.0),
         Some(Value::Number(number)) => Money::from_number(number).map_err(|e| e.0),
-        Some(Value::Null) | None => Ok(Money::zero()),
+        Some(Value::Null) | None => Err("it was not sent".to_string()),
         Some(other) => Err(format!("expected an amount, found {other}")),
     }
 }
@@ -583,6 +586,13 @@ mod tests {
             let read = amount_of(body.get(key)).map(|amount| amount.to_string());
             assert_eq!(read.as_deref(), Ok(digits));
         }
+    }
+
+    #[test]
+    fn no_amount_at_all_is_not_an_amount_of_nothing() {
+        assert!(amount_of(None).is_err());
+        assert!(amount_of(Some(&serde_json::Value::Null)).is_err());
+        assert_eq!(amount_of(Some(&serde_json::json!(0))), Ok(Money::zero()));
     }
 
     #[test]

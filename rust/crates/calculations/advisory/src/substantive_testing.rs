@@ -15,7 +15,7 @@
 //!   of the threshold, which is far below the threshold itself.
 
 use serde_json::{json, Value};
-use vimbai_common::money::amount_of as money_of;
+use vimbai_common::figures::{needed, or_nothing};
 use vimbai_common::Money;
 
 const TESTS_PERFORMED: [&str; 8] = [
@@ -43,18 +43,18 @@ pub fn evaluate(payload: &Value) -> Result<Value, String> {
         .ok_or("sample_size and population are needed: nothing was tested")?;
     let sample_size =
         usize::try_from(sample_size).map_or(population.len(), |size| size.min(population.len()));
-    let threshold = money_of(payload.get("misstatement_threshold"))?;
+    let threshold = needed(payload, "misstatement_threshold")?;
 
     let mut total = Money::zero();
     let mut exceptions = Vec::new();
 
     for item in population.iter().take(sample_size) {
-        let misstatement = money_of(item.get("misstatement"))?.abs();
+        let misstatement = or_nothing(item, "misstatement")?.abs();
         total = total.plus(&misstatement);
         if misstatement > threshold {
             exceptions.push(json!({
                 "item_id": item.get("item_id").and_then(Value::as_str).unwrap_or(""),
-                "amount": money_of(item.get("amount"))?.to_fixed(2),
+                "amount": item.get("amount").filter(|sent| !sent.is_null()).map(|_| needed(item, "amount")).transpose()?.map(|amount| amount.to_fixed(2)),
                 "misstatement": misstatement.to_fixed(2),
             }));
         }

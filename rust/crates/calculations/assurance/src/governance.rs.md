@@ -1,6 +1,6 @@
 # Governance scoring coverage
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
@@ -11,6 +11,7 @@ Four checks on how a company is governed. Numbers of people are whole numbers, a
 | The score is the part that is met of the checks that were made | `one_gap_scores_two_of_the_three_that_were_checked` |
 | A part of a director is refused | `a_part_of_a_director_is_refused` |
 | The audit committee passes only when all its members are independent. Without `independent_members` it is listed in `areas_not_checked`. Until 2026-12-26 it always passed | `the_audit_committee_passes_only_when_it_was_looked_at` |
+| A number that was not sent is not checked, and is null. Until 2026-12-27 a missing tenure was five years, and missing directors failed the check | `what_was_not_sent_is_not_checked_and_not_made_up` |
 
 Pinned source: [rust/crates/calculations/assurance/src/governance.rs](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/calculations/assurance/src/governance.rs). Git blob `7a7252b656ee066696e8d2e7787b84127921f330`.
 

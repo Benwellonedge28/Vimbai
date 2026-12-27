@@ -15,6 +15,7 @@ This section describes the current code. Everything below it is the earlier desi
 | So does one read by `amount_of`, which four calculators use. Until 2026-12-26 it went through a float | `a_long_whole_number_in_a_body_keeps_its_last_digit` |
 | A sum that multiplies again and again can keep to so many digits, so that it ends; a shorter amount stays as it is | `only_an_amount_with_more_digits_is_shortened` |
 | An amount is never made from a binary fraction or turned into one. `from_f64_shortest` and `to_f64_lossy` were taken out on 2026-12-27 | `the_repository_works_out_every_figure_exactly` in `rust/xtask/src/exact_amounts.rs` |
+| `amount_of` refuses an amount that was not sent. Until 2026-12-27 it was read as zero | `no_amount_at_all_is_not_an_amount_of_nothing` |
 
 A JSON number with a fraction keeps only about sixteen digits, because the JSON reader holds it as a float. A longer amount has to be sent as text.
 

@@ -1,5 +1,14 @@
 # File companion: fixed_asset_register.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested, in `apps/flutter/test/features/assets/fixed_asset_register_test.dart` |
+| --- | --- |
+| The month's charge is worked out on every digit. Until 2026-12-27 an asset of more than nineteen digits, counting its six decimal places, was shown a charge of nothing | `a charge on an asset of thirty digits is a figure and not nothing` |
+| A cost that could not be read gives a charge that is unreadable | `a cost nobody could read gives a charge nobody could read` |
+
 **Exact source:** [apps/flutter/lib/features/assets/data/fixed_asset_register.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/assets/data/fixed_asset_register.dart)
 
 **Git blob:** `423728e40fe5403ee37b590ff73e3431aab56eb0` · 17147 bytes · mode `100644`
