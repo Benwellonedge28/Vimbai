@@ -11,6 +11,7 @@ How a currency is divided: so many decimal places, not applicable, or unknown. I
 | 100.50 yen cannot be paid, and 1.234 dinars can | `a_part_smaller_than_the_smallest_unit_cannot_be_paid` |
 | Every digit of a long amount counts | `a_part_smaller_than_the_smallest_unit_cannot_be_paid` |
 | Unknown is never read as two | `not_knowing_is_not_two_places` |
+| A currency may be divided in parts that are not decimal, such as 240 pence. It then has no number of decimal places | `a_pound_of_240_pence_is_not_a_pound_of_100` |
 
 Currencies divided in another way than by ten are not built.
 

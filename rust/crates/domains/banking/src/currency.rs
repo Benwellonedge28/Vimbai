@@ -364,6 +364,26 @@ pub fn catalogue(today: &str) -> Result<Value, StoreError> {
                 })
             })
             .collect();
+        // no last day means that the source says there is no time limit
+        let exchanged_at: Vec<Value> = register
+            .exchanged_at(one.currency(), today)
+            .map(|terms| json!({ "at": terms.at, "until": terms.last.map(|day| day.to_string()) }))
+            .collect();
+        let mut notes_and_coins: Vec<Value> = register
+            .accepted_on(one.currency(), today)
+            .iter()
+            .map(
+                |piece| json!({ "face": piece.face.to_every_place(), "kind": piece.kind.as_str() }),
+            )
+            .collect();
+        // two series of one value are counted together
+        notes_and_coins.dedup();
+        let cash_rounding: Vec<Value> = register
+            .cash_increments()
+            .iter()
+            .filter(|step| step.currency == *one.currency() && step.period.includes(today))
+            .map(|step| json!({ "place": step.place.as_str(), "step": step.step.to_every_place() }))
+            .collect();
         rows.push(json!({
             "code": one.code.as_str(),
             "name": one.name,
@@ -372,6 +392,10 @@ pub fn catalogue(today: &str) -> Result<Value, StoreError> {
             "replaced_by": successor.map(|next| next.code.as_str()),
             "issued_by": register.issuers_of(one.currency()).map(|by| by.authority.name()).collect::<Vec<_>>(),
             "used_in": used_in,
+            "status": register.status_on(one.currency(), today).iter().map(|now| now.as_str()).collect::<Vec<_>>(),
+            "exchanged_at": exchanged_at,
+            "notes_and_coins": notes_and_coins,
+            "cash_rounding": cash_rounding,
         }));
     }
     rows.sort_by(|one, other| field(one, "code").cmp(field(other, "code")));

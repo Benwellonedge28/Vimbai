@@ -9,6 +9,7 @@ The failures of this crate, each with a fixed code for other programs. An unknow
 | Rule | Where it is tested |
 | --- | --- |
 | An unknown currency is an error and never has two decimal places | `each_currency_has_its_own_places_and_an_unknown_one_has_none` in `registry/lookup.rs` |
+| A note or coin that is not valid has its own code, `currency.invalid_denomination` | `a_note_worth_nothing_or_told_twice_is_refused` in `registry/builder.rs` |
 
 # Ownership
 

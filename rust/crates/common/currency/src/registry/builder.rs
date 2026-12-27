@@ -4,13 +4,15 @@ use std::collections::BTreeMap;
 
 use vimbai_common::temporal::CivilDate;
 
-use super::{snapshots::digest_of, CurrencyRegistry};
+use super::{snapshots::digest_of, CurrencyRegistry, RegistrySnapshotId};
 use crate::definition::CurrencyDefinition;
+use crate::denomination::Denomination;
 use crate::identity::CurrencyId;
 use crate::issuing_authorities::Issuance;
 use crate::jurisdiction::{CurrencyUsage, JurisdictionReference, UsageRole};
 use crate::monetary_unions::MonetaryUnion;
-use crate::redenomination::Redenomination;
+use crate::precision::CashIncrement;
+use crate::redenomination::{RedemptionTerms, Redenomination};
 use crate::CurrencyError;
 
 /// Collects definitions. Nothing can be looked up until [`build`](Self::build) has checked all of them together.
@@ -21,6 +23,9 @@ pub struct RegistryBuilder {
     usages: Vec<CurrencyUsage>,
     unions: Vec<MonetaryUnion>,
     issuances: Vec<Issuance>,
+    denominations: Vec<Denomination>,
+    cash_increments: Vec<CashIncrement>,
+    redemptions: Vec<RedemptionTerms>,
 }
 
 impl RegistryBuilder {
@@ -36,6 +41,9 @@ impl RegistryBuilder {
             usages: registry.own_usages().to_vec(),
             unions: registry.unions().to_vec(),
             issuances: registry.issuances().to_vec(),
+            denominations: registry.denominations().to_vec(),
+            cash_increments: registry.cash_increments().to_vec(),
+            redemptions: registry.redemptions().to_vec(),
         }
     }
 
@@ -69,8 +77,27 @@ impl RegistryBuilder {
         self
     }
 
+    #[must_use]
+    pub fn denomination(mut self, one: Denomination) -> Self {
+        self.denominations.push(one);
+        self
+    }
+
+    #[must_use]
+    pub fn cash_step(mut self, one: CashIncrement) -> Self {
+        self.cash_increments.push(one);
+        self
+    }
+
+    #[must_use]
+    pub fn redemption(mut self, one: RedemptionTerms) -> Self {
+        self.redemptions.push(one);
+        self
+    }
+
     /// Refuses two definitions of one currency, two currencies of one namespace with the same code on the same day, a use told
-    /// twice for the same day, and a change, use, union or issuer that names a currency which is not here.
+    /// twice for the same day, a note, coin, cash step or exchange terms
+    /// told twice or without sense, and anything that names a currency which is not here.
     pub fn build(self) -> Result<CurrencyRegistry, CurrencyError> {
         let Self {
             mut definitions,
@@ -78,6 +105,9 @@ impl RegistryBuilder {
             mut usages,
             mut unions,
             mut issuances,
+            mut denominations,
+            mut cash_increments,
+            mut redemptions,
         } = self;
         definitions.sort_by(|one, other| one.id.cmp(&other.id));
         changes.sort_by(|one, other| {
@@ -91,6 +121,10 @@ impl RegistryBuilder {
         issuances.sort_by(|one, other| {
             (&one.currency, one.authority.name()).cmp(&(&other.currency, other.authority.name()))
         });
+
+        denominations.sort_by_key(Denomination::to_string);
+        cash_increments.sort_by_key(|one| (one.currency.clone(), one.place, one.period.first()));
+        redemptions.sort_by_key(|one| (one.currency.clone(), one.at.clone(), one.first));
 
         let mut by_id = BTreeMap::new();
         let mut by_code: BTreeMap<_, Vec<usize>> = BTreeMap::new();
@@ -126,28 +160,58 @@ impl RegistryBuilder {
                 )));
             }
         }
+        for one in &denominations {
+            one.check()?;
+        }
+        for pair in denominations.windows(2) {
+            if pair[0].to_string() == pair[1].to_string() {
+                return Err(CurrencyError::InvalidDenomination(pair[0].to_string()));
+            }
+        }
+        for one in &cash_increments {
+            one.check()?;
+        }
+        for pair in cash_increments.windows(2) {
+            let same = pair[0].currency == pair[1].currency && pair[0].place == pair[1].place;
+            if same && pair[0].period.overlaps(pair[1].period) {
+                return Err(CurrencyError::InvalidDefinition(format!(
+                    "the cash step of {} in {}",
+                    pair[0].currency, pair[0].place
+                )));
+            }
+        }
+        for one in &redemptions {
+            one.check()?;
+        }
         let named = changes
             .iter()
             .flat_map(|change| [change.from(), change.to()])
             .chain(usages.iter().map(|one| &one.currency))
             .chain(unions.iter().map(MonetaryUnion::currency))
-            .chain(issuances.iter().map(|one| &one.currency));
+            .chain(issuances.iter().map(|one| &one.currency))
+            .chain(denominations.iter().map(|one| &one.currency))
+            .chain(cash_increments.iter().map(|one| &one.currency))
+            .chain(redemptions.iter().map(|one| &one.currency));
         for id in named {
             if !by_id.contains_key(id) {
                 return Err(CurrencyError::UnknownCurrency(id.to_string()));
             }
         }
-        let snapshot = digest_of(&definitions, &changes, &usages, &unions, &issuances);
-        Ok(CurrencyRegistry {
+        let mut registry = CurrencyRegistry {
             definitions,
             changes,
             usages,
             unions,
             issuances,
+            denominations,
+            cash_increments,
+            redemptions,
             by_id,
             by_code,
-            snapshot,
-        })
+            snapshot: RegistrySnapshotId::default(),
+        };
+        registry.snapshot = digest_of(&registry);
+        Ok(registry)
     }
 }
 
@@ -242,5 +306,40 @@ mod tests {
         less.issuances.pop();
         let less = less.build().expect("a register");
         assert_ne!(less.snapshot_id(), bundled().snapshot_id());
+    }
+
+    #[test]
+    fn a_note_worth_nothing_or_told_twice_is_refused() {
+        let note = bundled().denominations()[0].clone();
+        let with = |note| {
+            let builder = RegistryBuilder::from_registry(bundled());
+            builder.denomination(note).build().map(|_| ())
+        };
+        let twice = with(note.clone());
+        assert!(matches!(twice, Err(CurrencyError::InvalidDenomination(_))));
+        let mut worthless = note.clone();
+        worthless.face = vimbai_common::Money::zero();
+        assert!(matches!(
+            with(worthless),
+            Err(CurrencyError::InvalidDenomination(_))
+        ));
+        let mut another = note;
+        another.series = "another".into();
+        assert!(with(another).is_ok());
+    }
+
+    #[test]
+    fn a_place_has_one_cash_step_at_a_time() {
+        let step = bundled().cash_increments()[0].clone();
+        let twice = RegistryBuilder::from_registry(bundled()).cash_step(step.clone());
+        assert!(twice.build().is_err());
+        let mut none = step;
+        none.step = vimbai_common::Money::zero();
+        let none = RegistryBuilder::from_registry(bundled()).cash_step(none);
+        assert!(none.build().is_err());
+        let mut backwards = bundled().redemptions()[0].clone();
+        backwards.last = backwards.first.plus_days(-1).ok();
+        let backwards = RegistryBuilder::from_registry(bundled()).redemption(backwards);
+        assert!(backwards.build().is_err());
     }
 }

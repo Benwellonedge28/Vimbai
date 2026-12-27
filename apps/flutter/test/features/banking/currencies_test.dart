@@ -18,7 +18,8 @@ const _catalogue = r'''
  {"code":"ZAR","name":"South African Rand","decimal_places":2,"used_in":[
   {"code":"LS","name":"Lesotho","as":"legal_tender"},{"code":"NA","name":"Namibia","as":"legal_tender"},
   {"code":"ZA","name":"South Africa","as":"official"}]},
- {"code":"BGN","name":"Bulgarian Lev","decimal_places":2,"in_use":false,"replaced_by":"EUR"},
+ {"code":"BGN","name":"Bulgarian Lev","decimal_places":2,"in_use":false,"replaced_by":"EUR",
+  "exchanged_at":[{"at":"the Bulgarian National Bank","until":null}]},
  {"code":"XXA","name":"Money without an answer"},
  {"code":"USD","name":"US Dollar","decimal_places":2}]}
 ''';
@@ -109,7 +110,11 @@ void main() {
     expect(find.text('three decimal places'), findsOneWidget);
     // money that has ended says so and comes last, and places the engine did not state are not guessed
     expect(
-      find.text('No longer used, replaced by EUR. two decimal places'),
+      find.text(
+        'No longer used, replaced by EUR. '
+        'Exchanged at the Bulgarian National Bank without a time limit. '
+        'two decimal places',
+      ),
       findsOneWidget,
     );
     expect(find.text('decimal places not known'), findsOneWidget);

@@ -16,6 +16,7 @@ pub enum CurrencyError {
     InvalidDefinition(String),
     InvalidEffectivePeriod(String),
     InvalidRedenomination(String),
+    InvalidDenomination(String),
 }
 
 impl CurrencyError {
@@ -31,6 +32,7 @@ impl CurrencyError {
             Self::InvalidDefinition(_) => "currency.invalid_definition",
             Self::InvalidEffectivePeriod(_) => "currency.invalid_effective_period",
             Self::InvalidRedenomination(_) => "currency.invalid_redenomination",
+            Self::InvalidDenomination(_) => "currency.invalid_denomination",
         }
     }
 }
@@ -65,6 +67,7 @@ impl fmt::Display for CurrencyError {
             Self::InvalidRedenomination(what) => {
                 write!(f, "the change from {what} is not a valid one")
             }
+            Self::InvalidDenomination(what) => write!(f, "{what} is not a valid note or coin"),
         }
     }
 }

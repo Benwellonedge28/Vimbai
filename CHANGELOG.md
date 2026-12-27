@@ -6,6 +6,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- A cash box or till is checked by counting the notes and coins; the app works out the total and says how much more or less there is than the books say.
+- The list of currencies tells the notes and coins of seven of them, and where money that has ended, such as the Bulgarian lev, can still be exchanged.
 - The list of currencies says in which countries each one is used today and, for many, who issues it. In the app a currency is found by the name of a
   country, such as "Namibia".
 - A Book can change the money it keeps at any time, in the app and at `/accounting/book-currency`. What is recorded stays exactly as it was written; reports

@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:vimbai_mobile_client/app/config.dart';
+import 'package:vimbai_mobile_client/core/api/amount.dart';
 import 'package:vimbai_mobile_client/core/api/session_token.dart';
 import 'package:vimbai_mobile_client/features/books/data/book_context.dart';
 
@@ -20,6 +21,8 @@ class IsoCurrency {
     this.inUse = true,
     this.replacedBy = '',
     this.usedIn = const [],
+    this.pieces = const [],
+    this.exchangedAt = const [],
   });
 
   final String code;
@@ -37,6 +40,12 @@ class IsoCurrency {
   /// The countries and territories where it is money today, by name.
   final List<String> usedIn;
 
+  /// The notes and coins the engine has on record, the largest first. Empty when it has none.
+  final List<CashPiece> pieces;
+
+  /// Where money that has ended can still be handed in, in words.
+  final List<String> exchangedAt;
+
   factory IsoCurrency.fromJson(Map<String, dynamic> json) => IsoCurrency(
     code: (json['code'] as String?) ?? '',
     name: (json['name'] as String?) ?? '',
@@ -44,6 +53,8 @@ class IsoCurrency {
     inUse: json['in_use'] != false,
     replacedBy: (json['replaced_by'] as String?) ?? '',
     usedIn: _names(json['used_in']),
+    pieces: _pieces(json['notes_and_coins']),
+    exchangedAt: _exchanges(json['exchanged_at']),
   );
 
   /// "two decimal places", "no decimal places", "three decimal places".
@@ -60,9 +71,13 @@ class IsoCurrency {
   /// "No longer used, replaced by EUR", or empty for money in use.
   String get ended {
     if (inUse) return '';
-    return replacedBy.isEmpty
+    final said = replacedBy.isEmpty
         ? 'No longer used'
         : 'No longer used, replaced by $replacedBy';
+    return [
+      said,
+      if (exchangedAt.isNotEmpty) 'Exchanged at ${exchangedAt.join(', ')}',
+    ].join('. ');
   }
 
   /// "South Africa, Lesotho and 2 more", or empty when the engine did not say.
@@ -86,6 +101,34 @@ class IsoCurrency {
   /// "US Dollar (USD), money in two decimal places."
   String get reading => '$name ($code), $placesWord.';
 }
+
+/// One note or coin of a currency.
+class CashPiece {
+  const CashPiece({required this.face, required this.isCoin});
+
+  final ExactAmount face;
+  final bool isCoin;
+}
+
+List<CashPiece> _pieces(Object? rows) => [
+  if (rows is List<dynamic>)
+    for (final row in rows)
+      if (row is Map<String, dynamic> &&
+          ExactAmount.fromJson(row['face']).isReadable)
+        CashPiece(
+          face: ExactAmount.fromJson(row['face']),
+          isCoin: row['kind'] == 'coin',
+        ),
+];
+
+List<String> _exchanges(Object? rows) => [
+  if (rows is List<dynamic>)
+    for (final row in rows)
+      if (row is Map<String, dynamic> && row['at'] is String)
+        row['until'] is String
+            ? '${row['at']} until ${row['until']}'
+            : '${row['at']} without a time limit',
+];
 
 List<String> _names(Object? places) => [
   if (places is List<dynamic>)

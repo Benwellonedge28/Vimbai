@@ -170,6 +170,36 @@ async fn the_catalogue_says_where_money_is_used_and_who_issues_it() {
     assert_eq!(of("TOP")["issued_by"], json!([]));
 }
 
+#[tokio::test]
+async fn the_catalogue_says_what_cash_there_is_and_where_old_money_goes() {
+    let book = Book::open("USD").await;
+    let list = book.get("/currencies/catalogue").await;
+    let rows = list["currencies"].as_array().expect("rows");
+    let of = |code: &str| rows.iter().find(|row| row["code"] == code).expect("a row");
+    let pieces = of("USD")["notes_and_coins"].as_array().expect("pieces");
+    assert_eq!(
+        pieces.first(),
+        Some(&json!({"face": "100.00", "kind": "banknote"}))
+    );
+    assert_eq!(
+        pieces.last(),
+        Some(&json!({"face": "0.01", "kind": "coin"}))
+    );
+    // the dollar is a note and a coin
+    let ones = pieces.iter().filter(|piece| piece["face"] == "1.00");
+    assert_eq!(ones.count(), 2);
+    assert_eq!(of("TOP")["notes_and_coins"], json!([]));
+    assert_eq!(
+        of("BGN")["exchanged_at"],
+        json!([{"at": "the Bulgarian National Bank", "until": null}])
+    );
+    assert_eq!(
+        of("CAD")["cash_rounding"],
+        json!([{"place": "CA", "step": "0.05"}])
+    );
+    assert_eq!(of("ZWG")["cash_rounding"], json!([]));
+}
+
 impl Book {
     async fn get(&self, path: &str) -> Value {
         let (status, answer) = self.call(Method::GET, path, json!({})).await;

@@ -1,3 +1,16 @@
+# lifecycle/history.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What happened to a currency, in order: introduced, replaced, the last day, the end of each exchange. It is worked out from the other records, so no day is
+written down twice.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only what has a day on record is told | `the_guilder_ended_in_steps` |
+
 <!-- Currency history contract; planned design only, no implementation claimed. -->
 
 # Ownership

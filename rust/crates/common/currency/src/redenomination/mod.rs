@@ -2,6 +2,10 @@
 
 mod event;
 mod ratio;
+mod redemption_terms;
+
+pub(crate) use redemption_terms::every_redemption;
 
 pub use event::Redenomination;
 pub use ratio::RedenominationRatio;
+pub use redemption_terms::RedemptionTerms;

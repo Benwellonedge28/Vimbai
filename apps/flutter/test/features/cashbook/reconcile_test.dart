@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:vimbai_mobile_client/features/banking/data/currencies.dart';
 import 'package:vimbai_mobile_client/features/cashbook/data/cashbook_service.dart';
 import 'package:vimbai_mobile_client/features/cashbook/presentation/cash_account_page.dart';
 import 'package:vimbai_mobile_client/features/cashbook/presentation/reconcile_sheet.dart';
@@ -90,6 +91,59 @@ void main() {
 
     expect(
       find.textContaining('The bank shows 150.00 more than your books'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a cash box is counted note by note, to the cent', (
+    tester,
+  ) async {
+    final box = CashAccount.fromJson({
+      ..._accounts.first,
+      'account_type': 'cash',
+    });
+    final currencies = CurrencyService.fresh()
+      ..useClient(
+        MockClient(
+          (_) async => http.Response(
+            '{"currencies":[{"code":"USD","name":"US Dollar","decimal_places":2,"notes_and_coins":['
+            '{"face":"100.00","kind":"banknote"},{"face":"0.05","kind":"coin"}]}]}',
+            200,
+          ),
+        ),
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ReconcileSheet(
+            account: box,
+            service: _service(
+              MockClient((_) async => http.Response('{}', 200)),
+            ),
+            currencies: currencies,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Count the notes and coins'));
+    await tester.pumpAndSettle();
+
+    Finder line(String label) => find.widgetWithText(TextField, label);
+    await tester.enterText(line('How many 100.00 notes'), '11');
+    await tester.enterText(line('How many 0.05 coins'), '3');
+    await tester.enterText(line('Other cash, as an amount'), 'ten');
+    await tester.pumpAndSettle();
+    expect(find.text('That is not a figure.'), findsOneWidget);
+    await tester.enterText(line('Other cash, as an amount'), '10');
+    await tester.pumpAndSettle();
+    expect(find.text('In all 1110.15'), findsOneWidget);
+
+    await tester.tap(find.text('Use this total'));
+    await tester.pumpAndSettle();
+    expect(find.text('1110.15'), findsOneWidget);
+    expect(
+      find.text('There is 39.85 less cash than your books say'),
       findsOneWidget,
     );
   });

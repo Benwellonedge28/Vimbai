@@ -1,3 +1,15 @@
+# denomination/circulation_status.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Whether a note or coin is issued, and whether it is accepted, on a day.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One that is no longer issued is still money until it is withdrawn, such as the 500 euro note | `a_note_that_is_no_longer_issued_is_still_money` |
+
 <!-- Currency circulation status contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -5,11 +5,13 @@ use std::sync::OnceLock;
 
 use super::{RegistryBuilder, RegistrySnapshotId};
 use crate::definition::CurrencyDefinition;
+use crate::denomination::{every_denomination, Denomination};
 use crate::identity::{AlphabeticCode, CurrencyId};
 use crate::issuing_authorities::{every_issuance, Issuance};
 use crate::jurisdiction::{areas::every_usage, CurrencyUsage};
 use crate::monetary_unions::{every_union, MonetaryUnion};
-use crate::redenomination::Redenomination;
+use crate::precision::{every_cash_increment, CashIncrement};
+use crate::redenomination::{every_redemption, RedemptionTerms, Redenomination};
 use crate::standards::iso_4217;
 use crate::CurrencyError;
 
@@ -21,6 +23,9 @@ pub struct CurrencyRegistry {
     pub(super) usages: Vec<CurrencyUsage>,
     pub(super) unions: Vec<MonetaryUnion>,
     pub(super) issuances: Vec<Issuance>,
+    pub(super) denominations: Vec<Denomination>,
+    pub(super) cash_increments: Vec<CashIncrement>,
+    pub(super) redemptions: Vec<RedemptionTerms>,
     pub(super) by_id: BTreeMap<CurrencyId, usize>,
     pub(super) by_code: BTreeMap<AlphabeticCode, Vec<usize>>,
     pub(super) snapshot: RegistrySnapshotId,
@@ -47,6 +52,18 @@ impl CurrencyRegistry {
 
     pub fn issuances(&self) -> &[Issuance] {
         &self.issuances
+    }
+
+    pub fn denominations(&self) -> &[Denomination] {
+        &self.denominations
+    }
+
+    pub fn cash_increments(&self) -> &[CashIncrement] {
+        &self.cash_increments
+    }
+
+    pub fn redemptions(&self) -> &[RedemptionTerms] {
+        &self.redemptions
     }
 
     pub fn snapshot_id(&self) -> &RegistrySnapshotId {
@@ -83,6 +100,15 @@ fn put_together() -> Result<CurrencyRegistry, CurrencyError> {
     }
     for one in every_issuance()? {
         builder = builder.issuance(one);
+    }
+    for one in every_denomination()? {
+        builder = builder.denomination(one);
+    }
+    for one in every_cash_increment()? {
+        builder = builder.cash_step(one);
+    }
+    for one in every_redemption()? {
+        builder = builder.redemption(one);
     }
     builder.build()
 }

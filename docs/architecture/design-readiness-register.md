@@ -412,6 +412,8 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
   parts that hold an amount without a currency (shares, receivables and payables registers, costing, treasury, taxation, partnerships, non-profit) are
   still read as the present money; forecasts and scenario models do not say whether a figure is money; what a customer or supplier owes in the
   old money is turned once and is not revalued as foreign money afterwards; Books with a protected journal cannot change their money.
+- **Open, for the owner:** when a total is rounded because it is paid in cash, as in Canada to five cents, which account takes the difference. Until then
+  the steps are recorded and nothing is rounded.
 - **Open, for the owner:** whether to ask for permission to use the official ISO 4217 list. Until then Vimbai keeps its own table.
 - Sixteen masters still open with a "Worked for" line. Their SHA-256 is recorded by other
   files, so editing them would invalidate those records.

@@ -1,3 +1,17 @@
+# lifecycle/status.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+How a currency stands on a day: not yet introduced, in use, being replaced, ended, redeemable.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Several may hold at once, as for the lev in January 2026 | `several_things_hold_at_once` |
+
+Whether it is legal tender is a different question; `jurisdiction/currency_usage.rs` answers it for each place.
+
 <!-- Currency status contract; planned design only, no implementation claimed. -->
 
 # Ownership

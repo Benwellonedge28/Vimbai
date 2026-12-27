@@ -12,6 +12,7 @@ Puts a register together and refuses one that contradicts itself.
 | A change names two currencies that are in the register | `a_change_to_a_currency_nobody_defined_is_refused` |
 | The order of adding makes no difference | `the_order_of_adding_does_not_change_the_register` |
 | A use told twice for one day, or of a currency nobody defined, is refused | `a_use_told_twice_or_of_an_unknown_currency_is_refused` |
+| A note told twice or worth nothing, two cash steps at one place, and exchange terms that end before they begin are refused | `a_note_worth_nothing_or_told_twice_is_refused`, `a_place_has_one_cash_step_at_a_time` |
 
 <!-- Currency builder contract; planned design only, no implementation claimed. -->
 

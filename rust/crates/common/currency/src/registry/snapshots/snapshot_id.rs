@@ -4,14 +4,10 @@ use std::fmt;
 
 use vimbai_common::cryptography::hashing::sha256;
 
-use crate::definition::CurrencyDefinition;
-use crate::issuing_authorities::Issuance;
-use crate::jurisdiction::CurrencyUsage;
-use crate::monetary_unions::MonetaryUnion;
-use crate::redenomination::Redenomination;
+use crate::registry::CurrencyRegistry;
 
 /// The same currencies and changes always give the same identity. Any difference gives another.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct RegistrySnapshotId(String);
 
 impl RegistrySnapshotId {
@@ -26,14 +22,21 @@ impl fmt::Display for RegistrySnapshotId {
     }
 }
 
-/// Every list has to be in order already.
-pub(in crate::registry) fn digest_of(
-    definitions: &[CurrencyDefinition],
-    changes: &[Redenomination],
-    usages: &[CurrencyUsage],
-    unions: &[MonetaryUnion],
-    issuances: &[Issuance],
-) -> RegistrySnapshotId {
+/// Every list has to be in order already. Neither the indexes nor an earlier identity are part of it.
+pub(in crate::registry) fn digest_of(registry: &CurrencyRegistry) -> RegistrySnapshotId {
+    let CurrencyRegistry {
+        definitions,
+        changes,
+        usages,
+        unions,
+        issuances,
+        denominations,
+        cash_increments,
+        redemptions,
+        by_id: _,
+        by_code: _,
+        snapshot: _,
+    } = registry;
     let mut out = Vec::new();
     // each part is written after its length, so no two lists of parts give the same bytes
     let mut write = |part: &str| {
@@ -43,7 +46,7 @@ pub(in crate::registry) fn digest_of(
     let day = |day: Option<vimbai_common::temporal::CivilDate>| {
         day.map_or_else(|| "-".to_owned(), |day| day.day_number().to_string())
     };
-    write("currency.registry@2");
+    write("currency.registry@3");
     write(&definitions.len().to_string());
     for one in definitions {
         write(&one.id.to_string());
@@ -93,6 +96,31 @@ pub(in crate::registry) fn digest_of(
         write(one.authority.kind().as_str());
         write(&day(one.period.first()));
         write(&day(one.period.last()));
+        write(one.source.as_str());
+    }
+    for one in denominations {
+        write("denomination");
+        write(&one.to_string());
+        write(&day(one.accepted.first()));
+        write(&day(one.accepted.last()));
+        write(&day(one.last_issued));
+        write(one.source.as_str());
+    }
+    for one in cash_increments {
+        write("cash");
+        write(&one.currency.to_string());
+        write(one.place.as_str());
+        write(&one.step.to_every_place());
+        write(&day(one.period.first()));
+        write(&day(one.period.last()));
+        write(one.source.as_str());
+    }
+    for one in redemptions {
+        write("exchange");
+        write(&one.currency.to_string());
+        write(&one.at);
+        write(&day(Some(one.first)));
+        write(&day(one.last));
         write(one.source.as_str());
     }
     RegistrySnapshotId(sha256(&out).hex())

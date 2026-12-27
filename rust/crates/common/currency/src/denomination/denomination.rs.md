@@ -1,3 +1,18 @@
+# denomination/denomination.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One note or coin: its currency, kind, value, series, the days it is accepted, the last day it was issued, and the source.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A value of nothing or less, or the same note told twice, is refused | `a_note_worth_nothing_or_told_twice_is_refused` in `registry/builder.rs` |
+| Every value can be paid in the currency | `every_note_and_coin_can_be_paid_in_its_currency` in `catalogue.rs` |
+
+It holds no counts and no balances.
+
 <!-- Currency denomination contract; planned design only, no implementation claimed. -->
 
 # Ownership

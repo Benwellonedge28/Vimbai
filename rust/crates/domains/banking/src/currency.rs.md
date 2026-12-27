@@ -16,6 +16,7 @@ Currencies, rates and conversion.
 | Changing one thing leaves the others. Until 2026-12-27 a new symbol emptied the name and set the decimal places to none | same test |
 | The catalogue says what has ended on the day it is asked and what came after | `the_catalogue_says_what_is_no_longer_used_and_what_came_after` |
 | The catalogue says where each money is used today, as what, and who issues it | `the_catalogue_says_where_money_is_used_and_who_issues_it` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+| The catalogue tells the notes and coins, the cash steps, how a currency stands today and where old money can be handed in | `the_catalogue_says_what_cash_there_is_and_where_old_money_goes` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
 
 **Contract:** TRUST9-039 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 
