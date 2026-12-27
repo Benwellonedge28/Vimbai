@@ -11,6 +11,9 @@ pub mod conventions;
 mod error;
 pub mod fiscal;
 pub mod holidays;
+pub mod intervals;
+pub mod recurrence;
+pub mod schedules;
 
 pub use error::CalendarError;
 

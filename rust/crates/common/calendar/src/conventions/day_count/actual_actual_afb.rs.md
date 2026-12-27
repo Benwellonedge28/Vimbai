@@ -1,3 +1,15 @@
+# conventions/day_count/actual_actual_afb.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Whole years back from the end, and the rest over 365 or 366.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Whole years are counted back from the end | `whole_years_are_counted_back_from_the_end` |
+
 <!-- Calendar actual actual afb contract; planned design only, no implementation claimed. -->
 
 # Ownership

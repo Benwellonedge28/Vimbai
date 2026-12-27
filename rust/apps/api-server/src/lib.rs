@@ -560,6 +560,10 @@ pub fn calculators() -> BTreeMap<&'static str, Calculator> {
         cost_accounting::cost_of_capital::compound_rate_from_json,
     );
     map.insert(
+        "interest-between-dates",
+        capital_valuation::interest_dates::interest_between_dates_from_json,
+    );
+    map.insert(
         "cost-of-capital-list",
         cost_accounting::cost_of_capital::list_from_json,
     );

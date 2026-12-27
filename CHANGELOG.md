@@ -6,6 +6,11 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- What comes back by itself, such as the rent, is written down once and posted on its day, in the app under "What comes back by itself" and at
+  `/accounting/repeating-entries`. It comes every so many days, weeks, months or years, can end, can move off a day of rest, can be left out once, and can be
+  stopped. None is posted twice. What cannot be posted waits and says why, and a month is not closed by itself while one of its entries waits.
+- Interest between two days at `/calc/interest-between-dates`, counted the way the contract says: actual/360, actual/365, 30/360 and nine others.
+- A loan can say when it is first paid (`first_payment_date`), and its schedule then has a day for each payment.
 - A business can say which days it works, which holidays it keeps and which days it opens all the same, in the app under "Working days and holidays" and at
   `/accounting/working-days`. A holiday can be the same date every year, a weekday of a month, so many days from Easter, or one day only, and can move when it
   falls on a day of rest. An invoice that is due on such a day says so and offers the next working day. No country's list is built in.
@@ -39,6 +44,11 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- A household bill of the 29th, 30th or 31st moved to the 28th after its first month and stayed there. It now keeps its own day and uses the last day of a
+  shorter month only in that month. Bills that already moved have to be given their day again.
+- A subscription ran for 30, 90 or 365 days, so it ended some days early or late. It now runs for a month, three months or a year, and a cycle that is not
+  known is refused. An upgrade is charged for the days that month really has.
+- The months left of a household debt left out the interest that is still to come, so the debt seemed to end too early.
 - A period chosen under "How am I doing" started on the first of the month, whatever day was chosen. It now starts on that day.
 - Till takings were always rounded to two decimals, and reports from Square and Stripe always divided by a hundred. Both now follow the Book's money, and
   **a report in another money is refused**.

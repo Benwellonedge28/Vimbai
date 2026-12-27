@@ -192,7 +192,14 @@ fn run_one(
         }),
     )?;
 
-    // a run a person asked for is a run a person should hear about: it lands in the owner's inbox
+    // a run a person asked for is a run a person should hear about: it lands in the owner's inbox. A daily run that found nothing
+    // to do is no news, and would hide the ones that are
+    let nothing_happened = !failed
+        && !outcome.steps.is_empty()
+        && outcome
+            .steps
+            .iter()
+            .all(|step| step["result"]["nothing_happened"] == json!(true));
     let name = {
         let held = text(rule, "name");
         if held.is_empty() {
@@ -201,24 +208,26 @@ fn run_one(
             held
         }
     };
-    notifications::notifications::create_notification(
-        graph,
-        scope,
-        &json!({
-            "type": if failed { "workflow_failed" } else { "workflow_completed" },
-            "title": if failed { "Automation failed" } else { "Automation completed" },
-            "message": if failed {
-                format!("{name} stopped: {}", outcome.error.clone().unwrap_or_default())
-            } else {
-                format!("{name} ran and completed")
-            },
-            "priority": "normal",
-            "channels": ["in_app"],
-            "recipients": [scope.user_id.clone()],
-            "metadata": { "rule_id": rule_id, "execution_id": id, "scheduled_for": due_at },
-            "created_at": now,
-        }),
-    )?;
+    if !nothing_happened {
+        notifications::notifications::create_notification(
+            graph,
+            scope,
+            &json!({
+                "type": if failed { "workflow_failed" } else { "workflow_completed" },
+                "title": if failed { "Automation failed" } else { "Automation completed" },
+                "message": if failed {
+                    format!("{name} stopped: {}", outcome.error.clone().unwrap_or_default())
+                } else {
+                    format!("{name} ran and completed")
+                },
+                "priority": "normal",
+                "channels": ["in_app"],
+                "recipients": [scope.user_id.clone()],
+                "metadata": { "rule_id": rule_id, "execution_id": id, "scheduled_for": due_at },
+                "created_at": now,
+            }),
+        )?;
+    }
 
     advance(graph, scope, rule, due_at, now)?;
 

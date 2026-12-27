@@ -1,3 +1,11 @@
+# conventions/day_count/custom.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Nobody has asked for a way of their own.
+
 <!-- Calendar custom contract; planned design only, no implementation claimed. -->
 
 # Ownership

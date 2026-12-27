@@ -21,6 +21,7 @@ use accounting::payroll;
 use accounting::periods;
 use accounting::periods::{fiscal_year, working_days};
 use accounting::progress as progress_service;
+use accounting::repeating_entries;
 use accounting::stock_adjustments;
 use accounting::subsidiary_journals as journals;
 use accounting::tax;
@@ -900,6 +901,104 @@ async fn remove_from_working_days(
         Err(response) => return *response,
     };
     answer(working_days::remove(
+        graph.as_ref(),
+        &scope,
+        &id,
+        &crate::today(),
+    ))
+}
+
+/// `GET /accounting/repeating-entries`: what comes back by itself, when it comes next, and what waits.
+async fn list_repeating(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(repeating_entries::list(
+        graph.as_ref(),
+        &scope,
+        &crate::today(),
+    ))
+}
+
+/// `POST /accounting/repeating-entries`: write one down. The first one gives the Book the rule that posts them every day.
+async fn create_repeating(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(may_repeat_entries(graph.as_ref(), &scope).and_then(|()| {
+        let kept =
+            repeating_entries::create(graph.as_ref(), &scope, &body_of(payload), &crate::today())?;
+        automation_hands::standard::install_repeating_rule(graph.as_ref(), &scope, moment())?;
+        Ok(kept)
+    }))
+}
+
+/// A protected journal takes an entry only with the approval of a person, which a clock cannot give.
+fn may_repeat_entries(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+) -> Result<(), store::StoreError> {
+    match crate::journal_trust::mode(graph, &scope.book_id)? {
+        crate::journal_trust::JournalMode::Legacy => Ok(()),
+        crate::journal_trust::JournalMode::Protected(_) => Err(store::StoreError::BadRequest(
+            "A Book with a protected journal cannot have entries that repeat by themselves yet."
+                .into(),
+        )),
+    }
+}
+
+/// `POST /accounting/repeating-entries/post`: post everything that is due now.
+async fn post_repeating(State(graph): GraphState, headers: HeaderMap) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(may_repeat_entries(graph.as_ref(), &scope).and_then(|()| {
+        repeating_entries::post_due(
+            graph.as_ref(),
+            &scope,
+            &crate::today(),
+            &common::dates::written_at(moment()),
+        )
+    }))
+}
+
+/// `POST /accounting/repeating-entries/{id}/skip`: leave out the one of a date.
+async fn skip_repeating(
+    State(graph): GraphState,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(repeating_entries::skip(
+        graph.as_ref(),
+        &scope,
+        &id,
+        &body_of(payload),
+    ))
+}
+
+/// `POST /accounting/repeating-entries/{id}/stop`: no more of it is posted.
+async fn stop_repeating(
+    State(graph): GraphState,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(repeating_entries::stop(
         graph.as_ref(),
         &scope,
         &id,
@@ -2743,6 +2842,23 @@ pub fn router(graph: GraphHandle) -> Router {
             .route(
                 &format!("{prefix}/working-days/:id"),
                 delete(remove_from_working_days),
+            )
+            // what comes back by itself, such as the rent
+            .route(
+                &format!("{prefix}/repeating-entries"),
+                get(list_repeating).post(create_repeating),
+            )
+            .route(
+                &format!("{prefix}/repeating-entries/post"),
+                post(post_repeating),
+            )
+            .route(
+                &format!("{prefix}/repeating-entries/:id/skip"),
+                post(skip_repeating),
+            )
+            .route(
+                &format!("{prefix}/repeating-entries/:id/stop"),
+                post(stop_repeating),
             )
             .route(&format!("{prefix}/fx-settlement"), post(settle_foreign))
             .route(&format!("{prefix}/fx-revaluation"), post(revalue_foreign))

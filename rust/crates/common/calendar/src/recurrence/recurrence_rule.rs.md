@@ -1,3 +1,16 @@
+# recurrence/recurrence_rule.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A first day, how often, and an end: never, on a day, or after so many. Days can be left out or added. It is asked for the next one or for those in some days, at most 10,000 at once. Moving a day of rest is done afterwards, so two that move to one day stay two.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A day can be left out or added. One that is left out still counts as one of so many | `a_day_can_be_left_out_or_added` |
+| It stops at the last year there is | `it_stops_at_the_last_year_there_is` |
+
 <!-- Calendar recurrence rule contract; planned design only, no implementation claimed. -->
 
 # Ownership

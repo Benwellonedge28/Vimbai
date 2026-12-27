@@ -62,6 +62,40 @@ pub fn standard_rules(now: f64) -> Vec<Value> {
     ]
 }
 
+/// The name of the rule that posts what comes back by itself.
+const REPEATING: &str = "Post repeating entries";
+
+/// Give a Book the rule that posts its repeating entries every day, when it has its first one.
+///
+/// A rule by that name is left as it is, so one that a person switched off stays off.
+pub fn install_repeating_rule(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+    now: f64,
+) -> Result<(), StoreError> {
+    let held = automations(graph, scope, &json!({}))?;
+    let there = |rows: &Vec<Value>| rows.iter().any(|row| text(row, "name") == REPEATING);
+    if held.as_array().is_some_and(there) {
+        return Ok(());
+    }
+    let day = 86_400.0;
+    let rule = json!({
+        "name": REPEATING,
+        "description": "Every day, posts the repeating entries that are due, such as the rent.",
+        "trigger": "scheduled",
+        "enabled": true,
+        // the start of the next day, so that it runs before the rule that closes a month
+        "condition": { "schedule": { "due_at": ((now / day).floor() + 1.0) * day, "repeat_seconds": day } },
+        "steps": [{
+            "step_id": "repeat",
+            "step_name": "Post what is due",
+            "action": "post_repeating_entries",
+            "params": {},
+        }],
+    });
+    create_automation_rule(graph, scope, &rule).map(|_| ())
+}
+
 /// Give a Book the rules it starts with, and answer what was added and what was already there.
 pub fn install_standard_rules(
     graph: &(impl Graph + ?Sized),

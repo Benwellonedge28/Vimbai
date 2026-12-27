@@ -1,3 +1,15 @@
+# conventions/day_count/actual_actual_isda.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Each day belongs to its own year of 365 or 366.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Days belong to their own year, on the six examples ISDA published in 1998 | `days_belong_to_their_own_year` |
+
 <!-- Calendar actual actual isda contract; planned design only, no implementation claimed. -->
 
 # Ownership

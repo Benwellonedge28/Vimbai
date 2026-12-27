@@ -6,6 +6,7 @@ This section describes the current code. Everything below it is the earlier desi
 
 | Rule | Where it is tested |
 | --- | --- |
+| The months left of a debt count the interest still to come. A payment that never pays it off has no such number | `the_months_left_count_the_interest_that_is_still_to_come` |
 | A debt's monthly payment is worked out in decimals and rounded once, at the cent | `the_scheduled_payment_is_the_level_payment_over_the_term` |
 | A debt, payment or investment with an amount that cannot be read is an error | Not tested in this file; `amount_on` itself is tested in the database part |
 

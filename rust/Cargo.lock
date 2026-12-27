@@ -3496,6 +3496,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
+ "vimbai_calendar",
  "vimbai_common",
  "vimbai_market_risk",
 ]
@@ -3819,6 +3820,7 @@ name = "vimbai_service_finance"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "vimbai_calendar",
  "vimbai_capital_valuation",
  "vimbai_common",
  "vimbai_store",
@@ -3848,6 +3850,7 @@ version = "0.1.0"
 dependencies = [
  "serde_json",
  "vimbai_books",
+ "vimbai_calendar",
  "vimbai_common",
  "vimbai_store",
 ]
@@ -3970,6 +3973,7 @@ version = "0.1.0"
 dependencies = [
  "serde_json",
  "vimbai_books",
+ "vimbai_calendar",
  "vimbai_common",
  "vimbai_store",
  "vimbai_treasury_fx",

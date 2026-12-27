@@ -26,6 +26,10 @@ Design only. Runtime evidence: NotRun. See the [pass summary](../../../../../rev
 
 ---
 
+| Rule | Where it is tested |
+| --- | --- |
+| Interest between two days | see `interest_dates.rs` |
+
 ## Candidate 103: source-anchored implementation readiness
 
 # Ownership

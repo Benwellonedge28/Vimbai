@@ -65,6 +65,7 @@ services:
   - GET /accounting/progress
   - GET /accounting/purchases-journal
   - GET /accounting/receipts-payments
+  - GET /accounting/repeating-entries
   - GET /accounting/sales-journal
   - GET /accounting/sales-journal/{}
   - GET /accounting/single-entry-conversions
@@ -133,6 +134,10 @@ services:
   - POST /accounting/purchases-journal
   - POST /accounting/purchases-returns-journal
   - POST /accounting/receipts-payments
+  - POST /accounting/repeating-entries
+  - POST /accounting/repeating-entries/post
+  - POST /accounting/repeating-entries/{}/skip
+  - POST /accounting/repeating-entries/{}/stop
   - POST /accounting/sales-journal
   - POST /accounting/sales-returns-journal
   - POST /accounting/single-entry-conversions

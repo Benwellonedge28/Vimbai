@@ -136,7 +136,8 @@ async fn an_upgrade_is_quoted_without_reading_a_stored_plan() {
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{quoted}");
-    assert_eq!(quoted["proration_amount"], json!(150.0));
+    // 30 of the 31 days are left
+    assert_eq!(quoted["proration_amount"], json!(145.16));
     assert_eq!(quoted["new_billing_amount"], json!(199.0));
     assert_eq!(quoted["cycle"], json!("monthly"));
 }

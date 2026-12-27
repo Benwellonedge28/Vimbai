@@ -1,3 +1,18 @@
+# schedules/schedule_generator.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Works out the periods. They follow each other without a gap and do not move for a day of rest; only the payment moves. At most 1,200 periods.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Whole periods fill the contract | `whole_periods_fill_the_contract` |
+| Days left over are a short or a long period at the other end | `days_left_over_are_a_short_or_a_long_period_at_the_other_end` |
+| Payments move to working days and the periods stay | `payments_move_to_working_days_and_the_periods_stay` |
+| A contract that cannot be is refused | `a_contract_that_cannot_be_is_refused` |
+
 <!-- Calendar schedule generator contract; planned design only, no implementation claimed. -->
 
 # Ownership

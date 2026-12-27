@@ -418,6 +418,11 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
 - **Known limits of working days, 2026-12-27:** half days and opening hours are not kept. A holiday that is taken away is gone from past years
   as well; to stop one, give it a last year, which the engine takes and the app does not ask yet. Only the due date of an invoice uses working days so far; pay days,
   bills and reminders do not.
+- **Known limits of what comes back by itself, 2026-12-27:** only entries in the journal come back, not invoices to customers or bills from suppliers.
+  The form in the app takes one amount and two accounts. A Book with a protected journal cannot have them yet. An amount that changes, such as rent that
+  goes up, is stopped and written down again.
+- **Known limits of counting days, 2026-12-27:** debentures, bank deposits and household debts keep their own way of counting and do not ask for one yet.
+  The calculator for interest has no page in the app. A year of 252 working days is in the calendar, and the calculator does not offer it.
 - **Open, for the owner:** which official lists of public holidays Vimbai should offer, if any. Until then each business writes down its own.
 - **Known limits of the financial year, 2026-12-27:** years of whole weeks cannot be chosen yet. Charges for a month, such as depreciation, pay and prepaid
   costs, stay with calendar months and are dated on the last day of the month, also when the Book's own months run from the 15th to the 14th. The longest year a country allows is not checked. The settings `fiscal_year_end` (accounting standards) and

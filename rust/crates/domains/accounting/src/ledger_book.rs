@@ -67,7 +67,9 @@ use vimbai_store::{
 /// an account did should count them as though the business had traded again.
 pub const CLOSING_ENTRY_MODULE: &str = "YearEndClose";
 
-const REFERENCE_CHECKED: [&str; 19] = [
+const REFERENCE_CHECKED: [&str; 20] = [
+    // each time an entry comes back it is posted once: the reference names the entry and the day
+    super::repeating_entries::SOURCE,
     "Banking",
     // a month's depreciation is computed, not typed, so its reference is the asset and the month: a second run of the same
     // month would double a charge that the books have already taken
@@ -338,7 +340,10 @@ pub fn delete_account<G: Graph + ?Sized>(
 // --- the journal ---
 
 /// The journal as it was recorded: what the chain vouches for, and what a correction takes back.
-fn recorded<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Vec<Value>, StoreError> {
+pub(crate) fn recorded<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+) -> Result<Vec<Value>, StoreError> {
     // the lines are records of their own now, so they are read with the entry rather than out of it
     Records::new(graph, JOURNAL_ENTRY).every_with_children(scope, JOURNAL_LINE)
 }
@@ -580,6 +585,24 @@ fn validated_lines(payload: &Value) -> Result<Vec<Value>, StoreError> {
     }).collect()
 }
 
+/// The lines of an entry, balanced, and each naming an account this Book owns.
+pub(crate) fn validated_for_book<G: Graph + ?Sized>(
+    graph: &G,
+    scope: &BookScope,
+    payload: &Value,
+) -> Result<Vec<Value>, StoreError> {
+    let lines = validated_lines(payload)?;
+    for line in &lines {
+        let number = field(line, "account_number");
+        if account_by_number(graph, scope, number)?.is_none() {
+            return Err(refused(&format!(
+                "Account number {number} not found or does not belong to user."
+            )));
+        }
+    }
+    Ok(lines)
+}
+
 fn diagnostic_amount(amount: &Money) -> String {
     if amount.round(WIRE_AMOUNT_SCALE) == *amount {
         amount.to_fixed(WIRE_AMOUNT_SCALE)
@@ -814,16 +837,7 @@ fn write_posting<G: Graph + ?Sized>(
     receipt: Option<vimbai_store::PostingReceipt>,
     security: Option<&JournalSecurityGuard>,
 ) -> Result<Value, StoreError> {
-    let lines = validated_lines(payload)?;
-    // every line must name an account this Book owns
-    for line in &lines {
-        let number = field(line, "account_number");
-        if account_by_number(graph, scope, number)?.is_none() {
-            return Err(refused(&format!(
-                "Account number {number} not found or does not belong to user."
-            )));
-        }
-    }
+    let lines = validated_for_book(graph, scope, payload)?;
 
     // a month that has been reported on and closed cannot be written into: last month's figures have been read, filed
     // and acted on, and an entry arriving now with an old date would change them without anybody being told
@@ -981,15 +995,7 @@ fn save_draft<G: Graph + ?Sized>(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let lines = validated_lines(payload)?;
-    for line in &lines {
-        let number = field(line, "account_number");
-        if account_by_number(graph, scope, number)?.is_none() {
-            return Err(refused(&format!(
-                "Account number {number} not found or does not belong to user."
-            )));
-        }
-    }
+    let lines = validated_for_book(graph, scope, payload)?;
     let reference = text(payload, "reference_number");
     let body = json!({
         "entry_date": text(payload, "entry_date"),

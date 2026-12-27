@@ -8,6 +8,7 @@ Loans, and how each is paid back.
 
 | Rule | Where it is tested |
 | --- | --- |
+| A loan can say when it is first paid; its schedule then has a day for each payment | `a_loan_first_paid_on_the_31st_is_due_on_the_last_day_of_shorter_months` |
 | Every payment is in whole cents, the last one clears what is left, and the lines add up to the loan | `a_loan_pays_down_month_by_month_and_lands_on_nothing` |
 | Without interest the loan is split evenly | `a_loan_at_no_rate_is_the_principal_split_evenly`, `a_zero_rate_pays_the_principal_down_over_the_term` |
 | The loans kept and the live calculator use the same schedule | `a_schedule_ends_at_nothing_owed_and_never_below_it` |

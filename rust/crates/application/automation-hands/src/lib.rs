@@ -1,7 +1,7 @@
 //! What an automation step actually does in a Book.
 //!
 //! A rule is a description: steps, their order, and the action each one names. This crate is the hands. It answers the
-//! actions that are the clock's own work - charging a month's depreciation, closing a month - and it
+//! actions that are the clock's own work - charging a month's depreciation, posting what comes back by itself, closing a month - and it
 //! refuses everything else by name, because a step nothing can do must not be recorded as done.
 //!
 //! Two rules shape every action here:
@@ -25,7 +25,11 @@ use store::{BookScope, Graph, StoreError};
 
 /// The actions this runner knows. A person choosing an action for a step is told these, rather than finding out when the
 /// rule runs that nothing can do what they asked.
-pub const ACTIONS: [&str; 2] = ["post_depreciation", "close_period"];
+pub const ACTIONS: [&str; 3] = [
+    "post_depreciation",
+    "post_repeating_entries",
+    "close_period",
+];
 
 /// The hands a rule is given, bound to one Book and one instant.
 pub struct EngineActions<'a, G: Graph + ?Sized> {
@@ -243,6 +247,40 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
         })
     }
 
+    /// Post every repeating entry that is due. One that cannot be posted is told, and the others are posted all the same.
+    fn post_repeating_entries(&self) -> Result<Value, String> {
+        let made = accounting::repeating_entries::post_due(
+            self.graph,
+            self.scope,
+            &self.day_now(),
+            &written_at(self.now),
+        )
+        .map_err(|error| format!("The repeating entries could not be posted: {error}"))?;
+        let count = made["posted"].as_array().map_or(0, Vec::len);
+        let waiting: Vec<String> = made["waiting"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|one| {
+                let (what, day) = (field(one, "description"), field(one, "date"));
+                format!("{what} of {day}: {}", field(one, "why"))
+            })
+            .collect();
+        if !waiting.is_empty() {
+            return Err(format!(
+                "{count} repeating entries were posted and {} wait. {}",
+                waiting.len(),
+                waiting.join("; ")
+            ));
+        }
+        Ok(json!({
+            "posted": count,
+            "entries": made["posted"],
+            // every day without an entry is no news
+            "nothing_happened": count == 0,
+        }))
+    }
+
     /// Close a month.
     ///
     /// A month that is already closed is not an error: the run asked for a state, and the Book is in it. Anything else
@@ -282,6 +320,24 @@ impl<'a, G: Graph + ?Sized> EngineActions<'a, G> {
                 return Err(format!(
                     "{period} was left open because its depreciation is not in the accounts yet for {}. Post it, then \
                      close the month.",
+                    waiting.join(", ")
+                ));
+            }
+        }
+        if let Some(days) =
+            common::dates::period_days(&period).filter(|_| !closed.contains(&period))
+        {
+            let waiting = accounting::repeating_entries::waiting_in(
+                self.graph,
+                self.scope,
+                days,
+                &self.day_now(),
+            )
+            .map_err(|error| format!("The repeating entries could not be read: {error}"))?;
+            if !waiting.is_empty() {
+                return Err(format!(
+                    "{period} was left open because these repeating entries are not in the accounts yet: {}. Post them or \
+                     leave them out, then close the month.",
                     waiting.join(", ")
                 ));
             }
@@ -326,6 +382,7 @@ impl<G: Graph + ?Sized> StepHandler for EngineActions<'_, G> {
     fn act(&self, request: &ActionRequest<'_>) -> Result<Value, String> {
         match request.action {
             "post_depreciation" => self.post_depreciation(request),
+            "post_repeating_entries" => self.post_repeating_entries(),
             "close_period" => self.close_period(request),
             other => Err(format!(
                 "Nothing here can do \"{other}\", so step {} was not taken. An action is one of {}.",
@@ -631,6 +688,35 @@ mod tests {
             .act(&request("post_depreciation", &params["params"]))
             .expect_err("a year is not a month");
         assert!(refused.contains("write it like 2026-11"), "{refused}");
+    }
+
+    #[test]
+    fn a_month_is_left_open_until_its_repeating_entries_are_posted() {
+        let graph = business();
+        let accounts = accounting::ledger_book::list_accounts(&graph, &scope()).expect("accounts");
+        let of = |kind: &str| {
+            let mut rows = accounts.as_array().expect("rows").iter();
+            let row = rows.find(|row| field(row, "account_type").eq_ignore_ascii_case(kind));
+            field(row.expect("an account"), "account_number").to_owned()
+        };
+        let rent = json!({
+            "description": "Rent", "unit": "month", "first_date": "2026-10-31",
+            "lines": [
+                {"account_number": of("expense"), "debit": "750.00", "credit": "0"},
+                {"account_number": of("asset"), "debit": "0", "credit": "750.00"},
+            ],
+        });
+        accounting::repeating_entries::create(&graph, &scope(), &rent, "2026-10-01").expect("kept");
+        let october = json!({"period": "2026-10"});
+        let refused = act(&graph, "close_period", october.clone()).expect_err("waits");
+        assert!(refused.contains("Rent of 2026-10-31"), "{refused}");
+
+        let posted = act(&graph, "post_repeating_entries", json!({})).expect("posted");
+        assert_eq!(posted["posted"], json!(1));
+        let again = act(&graph, "post_repeating_entries", json!({})).expect("nothing");
+        assert_eq!(again["nothing_happened"], json!(true));
+        act(&graph, "close_period", october).expect("closed");
+        assert_eq!(journals(&graph), 1);
     }
 
     #[test]

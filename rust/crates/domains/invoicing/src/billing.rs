@@ -7,14 +7,16 @@
 //! * a plan keeps the tier, name and monthly price it is given and defaults to 5 users, 1 company and 1,000 calls a
 //!   month when nothing else is said;
 //! * a subscription needs a plan the CALLER holds - another Book's plan is simply not found - and takes the plan's
-//!   tier rather than a tier of its own, with its period running 30, 90 or 365 days from the day it starts;
+//!   tier rather than a tier of its own, with its period running one month, three months or a year from the day it starts;
 //! * the upgrade preview is PURE and does not read a stored plan: it prices the four tiers from a fixed table
 //!   (0, 49, 199 and 999 a month), which is what the shipped endpoint did, so a plan a Book priced itself does not
-//!   change what an upgrade is quoted at. Proration is the daily difference over the days left in the period,
-//!   rounded to cents, and a period end that cannot be read prorates nothing.
+//!   change what an upgrade is quoted at. Proration is the part of the month that is left, by its own
+//!   number of days, rounded to cents, and a period end that cannot be read prorates nothing.
 
 use serde_json::{json, Value};
 
+use vimbai_calendar::arithmetic::{plus_months, MonthEnd};
+use vimbai_common::temporal::read_date;
 use vimbai_common::{dates, Money};
 use vimbai_store::read::{decimal, field, or_default, refused, text, whole};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
@@ -139,6 +141,12 @@ pub fn list_plans(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<Va
     Ok(Value::Array(held.iter().map(plan_answer).collect()))
 }
 
+/// The day so many months later, or earlier when the number is below nothing.
+fn months_from(day: &str, months: i64) -> Option<String> {
+    let day = read_date(dates::day_part(day)).ok()?;
+    Some(plus_months(day, months, MonthEnd::Last).ok()?.to_string())
+}
+
 /// `POST /subscribe`: take a subscription against one of the caller's plans.
 pub fn subscribe(
     graph: &(impl Graph + ?Sized),
@@ -163,12 +171,15 @@ pub fn subscribe(
     if dates::day_of(&today).is_none() {
         return Err(refused("today is required, written as a date"));
     }
-    let days = match cycle.as_str() {
-        "quarterly" => 90,
-        "annual" => 365,
-        _ => 30,
+    let months = match cycle.as_str() {
+        "monthly" => 1,
+        "quarterly" => 3,
+        "annual" => 12,
+        _ => return Err(refused("cycle has to be monthly, quarterly or annual")),
     };
-    let end = dates::date_after(&today, days).unwrap_or_else(|| today.clone());
+    // the day it starts again. One from the 31st starts again on the last day of a shorter month
+    let end = months_from(&today, months)
+        .ok_or_else(|| refused("today is required, written as a date"))?;
     // the tier comes from the plan, not from the caller
     let tier = or_default(&plan, "tier", "basic");
     let fields = json!({
@@ -221,14 +232,17 @@ pub fn preview_upgrade(payload: &Value) -> Result<Value, StoreError> {
     };
     // the daily difference over the days left, and nothing at all when the period end cannot be read
     let proration = if prorate {
-        match dates::days_between(&text(payload, "current_period_end"), &today) {
-            Some(left) => {
-                let remaining = left.max(0);
+        let end = text(payload, "current_period_end");
+        let month = months_from(&end, -1).and_then(|start| dates::days_between(&end, &start));
+        match dates::days_between(&end, &today).zip(month) {
+            Some((left, days)) => {
+                // the prices are for a month, so there is never more than the whole month left
+                let remaining = left.clamp(0, days);
                 // the difference a day, over the days left: multiplied out first so nothing is lost to a division
                 let difference = target_price.minus(&current_price);
                 let change = difference
                     .times(&Money::parse(&remaining.to_string()).unwrap_or_else(|_| Money::zero()))
-                    .over(&Money::parse("30").expect("thirty days in a month"));
+                    .over(&Money::from_i64(days));
                 change.round(2)
             }
             None => Money::zero(),
@@ -310,7 +324,17 @@ mod tests {
         assert_eq!(taken["tier"], json!("basic"));
         assert_eq!(taken["status"], json!("active"));
         assert_eq!(taken["start_date"], json!("2026-03-01"));
-        assert_eq!(taken["current_period_end"], json!("2026-05-30"));
+        assert_eq!(taken["current_period_end"], json!("2026-06-01"));
+        for (cycle, today, end) in [
+            ("monthly", "2026-01-31", "2026-02-28"),
+            ("annual", "2028-02-29", "2029-02-28"),
+        ] {
+            let asked = json!({"company_id": "co-3", "plan_id": field(&plan, "id"), "cycle": cycle, "today": today});
+            let taken = subscribe(&graph, &scope(), &asked).expect("a subscription");
+            assert_eq!(taken["current_period_end"], json!(end));
+        }
+        let weekly = json!({"company_id": "co-3", "plan_id": field(&plan, "id"), "cycle": "weekly", "today": "2026-03-01"});
+        assert!(subscribe(&graph, &scope(), &weekly).is_err());
 
         let listed = subscriptions_for_company(&graph, &scope(), "co-1").expect("a listing");
         assert_eq!(listed.as_array().map(|held| held.len()), Some(1));
@@ -332,19 +356,29 @@ mod tests {
 
     #[test]
     fn an_upgrade_is_quoted_from_the_fixed_table_and_the_days_left() {
-        // thirty days left, moving from basic at 49 to professional at 199: 5 a day for a month
+        // half of April left, moving from basic at 49 to professional at 199
         let quoted = preview_upgrade(&json!({
             "company_id": "co-1",
             "current_plan": "basic",
             "target_plan": "professional",
-            "current_period_end": "2026-04-01",
-            "today": "2026-03-02"
+            "current_period_end": "2026-05-01",
+            "today": "2026-04-16"
         }))
         .expect("a quote");
-        assert_eq!(quoted["proration_amount"], json!(150.0));
+        assert_eq!(quoted["proration_amount"], json!(75.0));
+        // a whole month of 31 days costs the difference for a month and not 155
+        let whole = preview_upgrade(&json!({
+            "company_id": "co-1",
+            "current_plan": "basic",
+            "target_plan": "professional",
+            "current_period_end": "2026-04-01",
+            "today": "2026-03-01"
+        }))
+        .expect("a quote");
+        assert_eq!(whole["proration_amount"], json!(150.0));
         // a price is written with its cents, since it is money that is being quoted
         assert_eq!(quoted["new_billing_amount"], json!(199.0));
-        assert_eq!(quoted["effective_date"], json!("2026-03-02"));
+        assert_eq!(quoted["effective_date"], json!("2026-04-16"));
         assert_eq!(quoted["cycle"], json!("monthly"));
 
         // a period that has already run out prorates nothing, and neither does an unreadable date

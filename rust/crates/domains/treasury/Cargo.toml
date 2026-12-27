@@ -8,6 +8,7 @@ description = "Treasury services: treasury analytics and cash optimisation. Snap
 
 [dependencies]
 vimbai_books = { path = "../../platform/books" }
+vimbai_calendar = { path = "../../common/calendar" }
 vimbai_common = { path = "../../common" }
 vimbai_store = { path = "../../adapters/database" }
 vimbai_treasury_fx = { path = "../../calculations/treasury_fx" }

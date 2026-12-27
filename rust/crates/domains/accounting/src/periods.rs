@@ -24,6 +24,7 @@ pub mod working_days;
 use serde_json::{json, Value};
 use vimbai_books::configuration::financial_year::{financial_years, said};
 use vimbai_calendar::fiscal::FiscalYear;
+use vimbai_calendar::intervals::left_of;
 use vimbai_common::dates::{period_days, period_name};
 use vimbai_common::temporal::{read_date, DatePeriod};
 use vimbai_store::read::{field, refused, text};
@@ -95,14 +96,6 @@ fn closed_spans(
         .collect()
 }
 
-/// Whether every day is inside something that is closed.
-fn all_closed(days: DatePeriod, closed: &[DatePeriod]) -> bool {
-    (0..days.days()).all(|later| {
-        let day = days.first().plus_days(later);
-        day.is_ok_and(|day| closed.iter().any(|span| span.contains(day)))
-    })
-}
-
 /// The periods of a year, by name, and whether each is closed.
 pub(crate) fn periods_of(
     graph: &(impl Graph + ?Sized),
@@ -113,7 +106,7 @@ pub(crate) fn periods_of(
     let with_state = |year: &&FiscalYear| {
         let periods = year.periods().iter();
         periods
-            .map(|one| (one.days, all_closed(one.days, &closed)))
+            .map(|one| (one.days, left_of(one.days, &closed).is_empty()))
             .collect()
     };
     Ok(years.iter().map(with_state).collect())

@@ -1,3 +1,11 @@
+# schedules/settlement_lag.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. So many working days after a trade is `plus_working_days` in `business_days/working_days.rs`. The number is always given and never assumed.
+
 <!-- Calendar settlement lag contract; planned design only, no implementation claimed. -->
 
 # Ownership

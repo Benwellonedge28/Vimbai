@@ -1,3 +1,17 @@
+# recurrence/frequency.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Every so many days; every so many weeks on chosen weekdays; every so many months on the day it began, where a quarter is 3 and a year 12; or a weekday of the month, such as the last Friday. Each one is counted from the first and never from the one before.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The 31st comes back after a short month | `the_31st_comes_back_after_a_short_month` in `recurrence/recurrence_rule.rs` |
+| Weeks come back on the chosen days | `weeks_come_back_on_the_days_that_were_chosen` in `recurrence/recurrence_rule.rs` |
+| A weekday of the month, and every so many days | `a_weekday_of_the_month_and_every_so_many_days` in `recurrence/recurrence_rule.rs` |
+
 <!-- Calendar frequency contract; planned design only, no implementation claimed. -->
 
 # Ownership

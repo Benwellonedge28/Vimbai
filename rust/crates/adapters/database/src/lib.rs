@@ -1197,6 +1197,8 @@ pub const BOOK_YEAR_CHANGE: RecordKind = RecordKind::new("BookYearChange", "OWNS
 /// The days a business works: a week, a holiday, or a day it opens all the same.
 pub const BOOK_WORKING_DAYS: RecordKind =
     RecordKind::new("BookWorkingDays", "OWNS_BOOK_WORKING_DAYS");
+/// An entry that comes back by itself, such as the rent of every month.
+pub const REPEATING_ENTRY: RecordKind = RecordKind::new("RepeatingEntry", "OWNS_REPEATING_ENTRY");
 pub const STANDARDS_CONFIG: RecordKind =
     RecordKind::new("StandardsConfig", "OWNS_STANDARDS_CONFIG");
 pub const ACCOUNT_MAPPING: RecordKind = RecordKind::new("AccountMapping", "OWNS_ACCOUNT_MAPPING");

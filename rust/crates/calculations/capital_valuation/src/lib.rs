@@ -16,6 +16,7 @@ pub mod capital_budgeting;
 pub mod capital_returns;
 pub mod corporate_events;
 pub mod growth;
+pub mod interest_dates;
 pub mod irr;
 pub mod merger;
 pub mod risk_return;

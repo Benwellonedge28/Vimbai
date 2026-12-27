@@ -1,3 +1,11 @@
+# schedules/schedule_period.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One period: its first day, the day the next one starts, whether it is whole, the day it is paid and the day its rate is fixed.
+
 <!-- Schedule interval and stub projection; planned design only, no implementation claimed. -->
 
 # Ownership

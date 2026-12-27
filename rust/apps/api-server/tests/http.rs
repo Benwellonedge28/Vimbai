@@ -982,6 +982,15 @@ async fn the_cost_of_capital_endpoints_answer() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["error"], "Total capital cannot be zero");
 
+    // a deposit of 10000 at 5% for 90 days, at a bank that counts 360
+    let (status, body) = call(
+        "/calc/interest-between-dates",
+        Some(json!({"principal": "10000", "rate_percent": "5", "from": "2026-01-01", "to": "2026-04-01", "day_count": "actual/360"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["interest"], "125.00");
+
     let (status, body) = call(
         "/calc/cost-of-capital-compound-rate",
         Some(json!({"present_value": 1000.0, "future_value": 1610.51, "years": 5})),

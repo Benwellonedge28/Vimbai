@@ -305,7 +305,7 @@ class _PersonalFinancePageState extends State<PersonalFinancePage> {
           title: Text(d['name']),
           subtitle: Text(
             'Balance ${s['balance']} - pay ${s['scheduled_monthly_payment']}/mo'
-            ' - ${s['months_remaining']} months left',
+            ' - ${s['months_remaining'] == null ? 'this payment never pays it off' : '${s['months_remaining']} months left'}',
           ),
           trailing: TextButton(
             onPressed: () => _payDebt(d['id'] as String, d['name'] as String),

@@ -152,3 +152,52 @@ fn a_month_whose_depreciation_cannot_be_posted_is_left_open_and_the_owner_is_tol
         .to_string();
     assert!(inbox.contains("Delivery van"), "{inbox}");
 }
+
+#[test]
+fn rent_is_posted_every_month_before_the_month_is_closed() {
+    let graph = SqliteGraph::in_memory().expect("a store");
+    let scope = BookScope::new("user-1", "book-1");
+    accounting::chart::seed_opening_chart(&graph, &scope, "business").expect("a chart");
+    automation_hands::standard::install_standard_rules(&graph, &scope, NOVEMBER).expect("rules");
+    let accounts = accounting::ledger_book::list_accounts(&graph, &scope).expect("accounts");
+    let of = |kind: &str| {
+        let mut rows = accounts.as_array().expect("rows").iter();
+        let row = rows.find(|row| field(row, "account_type").eq_ignore_ascii_case(kind));
+        field(row.expect("an account"), "account_number").to_owned()
+    };
+    let rent = json!({
+        "description": "Rent", "unit": "month", "first_date": "2026-11-30",
+        "lines": [
+            {"account_number": of("expense"), "debit": "750.00", "credit": "0"},
+            {"account_number": of("asset"), "debit": "0", "credit": "750.00"},
+        ],
+    });
+    accounting::repeating_entries::create(&graph, &scope, &rent, "2026-11-18").expect("kept");
+    for _ in 0..2 {
+        automation_hands::standard::install_repeating_rule(&graph, &scope, NOVEMBER)
+            .expect("a rule");
+    }
+    let day = 86_400.0;
+    let mut now = NOVEMBER;
+    while now < first_of_december() + 31.0 * day {
+        now += day;
+        tick_book(&graph, &scope, now).expect("a tick");
+    }
+    let mut dates: Vec<String> = entries(&graph, &scope)
+        .iter()
+        .map(|entry| field(entry, "entry_date").to_owned())
+        .collect();
+    dates.sort();
+    assert_eq!(dates, ["2026-11-30", "2026-12-30"]);
+    assert_eq!(closed(&graph, &scope), ["2026-11", "2026-12"]);
+    // the days without rent told nobody anything
+    let inbox = notifications::notifications::inbox_of(&graph, &scope, "user-1", &json!({}))
+        .expect("the inbox");
+    let about_rent = inbox["notifications"]
+        .as_array()
+        .expect("messages")
+        .iter()
+        .filter(|one| field(one, "message").starts_with("Post repeating entries"))
+        .count();
+    assert_eq!(about_rent, 2);
+}

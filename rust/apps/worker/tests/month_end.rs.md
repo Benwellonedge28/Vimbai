@@ -1,5 +1,13 @@
 # month_end.rs
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Rent is posted every month before the month is closed | `rent_is_posted_every_month_before_the_month_is_closed` |
+
 Runs the two rules every Book starts with, through the worker, on a real SQLite store.
 
 | Test | What it proves |

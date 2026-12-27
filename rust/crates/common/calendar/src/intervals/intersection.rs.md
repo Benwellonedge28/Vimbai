@@ -1,3 +1,15 @@
+# intervals/intersection.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The days two periods both have.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two periods share the days that are in both | `two_periods_share_the_days_that_are_in_both` |
+
 <!-- Calendar intersection contract; planned design only, no implementation claimed. -->
 
 # Ownership

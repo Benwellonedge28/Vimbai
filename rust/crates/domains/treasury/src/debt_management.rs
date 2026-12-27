@@ -18,7 +18,9 @@
 
 use serde_json::{json, Value};
 
+use vimbai_calendar::arithmetic::{plus_months, MonthEnd};
 use vimbai_common::figures::{self, as_sent};
+use vimbai_common::temporal::read_date;
 use vimbai_common::Money;
 use vimbai_store::amounts::wire;
 use vimbai_store::{BookScope, Graph, Records, StoreError, DEBT_LOAN};
@@ -37,6 +39,13 @@ pub fn create_loan<G: Graph + ?Sized>(
         return Err(StoreError::Invalid("term_months must be positive".into()));
     }
 
+    let first_payment = text(payload, "first_payment_date");
+    if !first_payment.is_empty() && read_date(&first_payment).is_err() {
+        return Err(StoreError::Invalid(
+            "Write first_payment_date like 2027-01-31.".into(),
+        ));
+    }
+
     remember(
         graph,
         scope,
@@ -48,6 +57,7 @@ pub fn create_loan<G: Graph + ?Sized>(
             "principal": wire(&principal),
             "interest_rate": wire(&money_or_nothing(payload, "interest_rate")?),
             "term_months": whole(payload, "term_months"),
+            "first_payment_date": first_payment,
             "remaining_balance": wire(&money_or_nothing(payload, "remaining_balance")?),
             "currency": or_default(payload, "currency", "USD"),
             "created_at": text(payload, "created_at"),
@@ -208,11 +218,19 @@ fn paydown(loan: &Value) -> Result<Vec<Value>, StoreError> {
     let principal = money_or_nothing(loan, "principal")?;
     let rate = money_or_nothing(loan, "interest_rate")?;
     let months = whole(loan, "term_months");
+    let first = field(loan, "first_payment_date");
+    // null for a loan that never said when it is first paid
+    let due = |period: u32| {
+        let first = read_date(first).ok()?;
+        let day = plus_months(first, i64::from(period) - 1, MonthEnd::Last).ok()?;
+        Some(day.to_string())
+    };
     Ok(paydown_rows(&principal, &rate, months)?
         .into_iter()
         .map(|row| {
             json!({
                 "period": row.period,
+                "due_date": due(row.period),
                 "payment": wire(&row.payment),
                 "principal_component": wire(&row.principal_component),
                 "interest_component": wire(&row.interest_component),
@@ -338,6 +356,19 @@ mod tests {
                 "a loan never owes less than nothing"
             );
         }
+    }
+
+    #[test]
+    fn a_loan_first_paid_on_the_31st_is_due_on_the_last_day_of_shorter_months() {
+        let mut one = loan("l-1", "1200.00", "0", 3, "1200.00", "2026-12-01");
+        assert_eq!(paydown(&one).expect("schedule")[0]["due_date"], Value::Null);
+        one["first_payment_date"] = json!("2027-01-31");
+        let rows = paydown(&one).expect("schedule");
+        let due: Vec<_> = rows.iter().map(|row| row["due_date"].as_str()).collect();
+        assert_eq!(
+            due,
+            [Some("2027-01-31"), Some("2027-02-28"), Some("2027-03-31")]
+        );
     }
 
     #[test]

@@ -1,3 +1,15 @@
+# conventions/day_count/actual_actual_icma.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Every period between two payments is the same part of a year. A shorter or longer period at either end is measured against the periods there would have been.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Regular, short and long periods at either end, on the examples ISDA published in 1998 | `every_period_is_the_same_part_of_a_year` |
+
 <!-- Calendar actual actual icma contract; planned design only, no implementation claimed. -->
 
 # Ownership

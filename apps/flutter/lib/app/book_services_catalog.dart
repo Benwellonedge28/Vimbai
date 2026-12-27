@@ -60,6 +60,7 @@ import 'package:vimbai_mobile_client/features/integrity/presentation/ledger_inte
 import 'package:vimbai_mobile_client/features/accounting/presentation/general_ledger_page.dart';
 import 'package:vimbai_mobile_client/features/accounting/presentation/trial_balance_page.dart';
 import 'package:vimbai_mobile_client/features/year_end/presentation/close_the_year_page.dart';
+import 'package:vimbai_mobile_client/features/repeating_entries/presentation/repeating_entries_page.dart';
 import 'package:vimbai_mobile_client/features/working_days/presentation/working_days_page.dart';
 import 'package:vimbai_mobile_client/features/year_end/presentation/when_the_year_starts_page.dart';
 
@@ -461,6 +462,12 @@ List<BookServiceEntry> servicesForTier(String tier) {
           description: '1 January, or any other day',
           icon: Icons.edit_calendar_outlined,
           page: (context) => const WhenTheYearStartsPage(),
+        ),
+        BookServiceEntry(
+          title: 'What comes back by itself',
+          description: 'The rent, and anything else you pay again and again',
+          icon: Icons.event_repeat_outlined,
+          page: (context) => const RepeatingEntriesPage(),
         ),
         BookServiceEntry(
           title: 'Working days and holidays',

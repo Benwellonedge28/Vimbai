@@ -2846,6 +2846,8 @@ these folders says what was built and where it is tested. The pages of the other
 - Years of whole weeks, such as 4-4-5, are worked out here, but a Book cannot choose one yet.
 - The second user is a Book's working days and holidays: `/accounting/working-days`, a page in the app, and the due date of an invoice.
 - A business writes down its own holidays. No official list is built in, and none is chosen.
+- The third part is `conventions/day_count/`, `conventions/roll/`, `recurrence/`, `schedules/` and `intervals/`. Its users are entries that come back by
+  themselves (`/accounting/repeating-entries`), interest between two days (`/calc/interest-between-dates`), household bills, subscriptions and loans.
 - Half days and the hours a business is open are not kept yet.
 - Nothing here says how long a law lets a long year be.
 
