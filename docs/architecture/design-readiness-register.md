@@ -311,7 +311,11 @@ Settled from the designs' own text:
 - **Fixed:** the entry that closes a year is dated in the next year, and that year's profit statement counted it as trading. Corrected on 2026-12-27,
   with tests. The closing taken back before that date was saved as a manual entry and still counts.
 - **Fixed:** the app's budget comparison sent nothing spent for every line. Corrected on 2026-12-27, with tests.
-- **Open:** a sign-in code for a method other than the app is never sent, and setting one up writes the code into the audit record.
+- **Fixed:** a sign-in code by text message or email was sent to nobody and written into the audit record. It now goes through a message gateway the operator
+  sets up, and is in no record. Corrected on 2026-12-27, with tests.
+- **Fixed:** a session alone could replace a second factor without a code from it. It has to be turned off first. Corrected on 2026-12-27, with tests.
+- **Open, for the owner:** which phone and mail provider the message gateway uses. Until one is set up only an authenticator app works, and a password reset code
+  is still written to the audit record.
 
 ## The two halves of a design
 

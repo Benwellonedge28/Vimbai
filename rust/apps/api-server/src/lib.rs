@@ -30,6 +30,7 @@ mod journal_workflow;
 mod offline_staging;
 mod protected_sharing;
 
+pub mod code_delivery;
 pub mod idempotency;
 pub mod identity;
 pub mod limits;

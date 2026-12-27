@@ -41,6 +41,10 @@ postgres:<dsn>` and then points the engine at the new database. Neo4j is never a
 for a deployment: a machine with neither a database nor a file is told so, rather than given an empty store that looks
 like data loss.
 
+`VIMBAI_MESSAGE_GATEWAY_URL` and `VIMBAI_MESSAGE_GATEWAY_SECRET` name the program that sends sign-in codes and password reset codes by text message or email. Both
+have to be set. Without them only an authenticator app works as a second factor, and a password reset code is written to the audit record for you to pass
+on. What the program receives is in `rust/apps/api-server/src/code_delivery.rs.md`.
+
 `VIMBAI_POSTGRES_POOL` sets the connection pool size (four when unset). A pool exhausted by long requests looks like
 "everything is slow" rather than like a database problem, so a deployment under load should raise it before it raises
 anything else.
@@ -114,5 +118,5 @@ In a deployment, in the manifests under `infrastructure/`. On the cluster, the o
 that carry the values for an environment. On a machine, `docs/LOCAL-RUNTIME.md` explains the data directory and the one
 setting that matters there: `VIMBAI_LOCAL_PROFILE`, with `VIMBAI_LOCAL_MEMBERS` naming which services a profile loads.
 
-A secret (`VIMBAI_POSTGRES_URL` when it carries a password, `VIMBAI_JWT_SECRET`) comes from the secret store of whatever
+A secret (`VIMBAI_POSTGRES_URL` when it carries a password, `VIMBAI_JWT_SECRET`, `VIMBAI_MESSAGE_GATEWAY_SECRET`) comes from the secret store of whatever
 runs the manifests, never from the file itself.

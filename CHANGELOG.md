@@ -6,6 +6,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- A sign-in code by text message or email was never sent and was written into the audit record. It now goes to the person through a message gateway the
+  operator sets up, and an engine without one says so. A password reset code goes the same way.
+- A second factor could be replaced by anybody with an open session. It now has to be turned off first, with a code from it or a recovery code.
 - Every amount, rate and percentage in the engine is now worked out in exact decimals, and percentages leave as text with two places. A check in the
   pipeline fails when a binary fraction comes back. Times in seconds are the only exception.
 - Sharing a cost pool over departments kept nothing: a run deleted its own results. Runs are now kept, headcount and expenses are used when they are

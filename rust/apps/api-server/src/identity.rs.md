@@ -9,8 +9,15 @@ This section describes the current code for the points listed. Everything below 
 | Five wrong second-factor codes stop the checking for 15 minutes, answered 429 with the wait | `wrong_second_factor_codes_are_paused_and_a_fresh_sign_in_does_not_start_the_count_again` |
 | Signing in with the password again does not start the count again, and a right code does | the same test |
 | Turning the factor off, and confirming a sent code, use the same count | the same test, for turning it off |
+| A code for `sms` or `email` is sent through the message gateway and is in no answer and no audit record. Until 2026-12-27 it was sent to nobody and written into the audit record | `a_code_goes_to_the_person_and_to_nobody_else` in `rust/apps/api-server/tests/code_delivery_http.rs` |
+| When a code cannot be sent, the person is told so (503) and the code is put out of use | the same test |
+| A new code puts the older one out of use, and a code turns on only the factor it was sent for | the same test |
+| Codes keep going to the address the factor was turned on with, also when the phone number of the account changes | the same test |
+| A factor in use is turned off, with a code from it or a recovery code, before another takes its place (409) | the same test |
+| A factor whose codes are sent gets recovery codes as well | the same test |
+| With a gateway, a code for a new password goes by email and stays out of the audit record. Without one it is still written there, because nobody could get back in otherwise | the same test, with a gateway |
 
-A sent code works once; before, it worked three times. No test covers that, because nothing outside the engine can read a sent code.
+Codes are kept in memory: a restart puts the open ones out of use, and a second engine behind the same address does not know them.
 The count is held in memory, like the password count beside it: a restart clears it, and two engines behind one address count separately.
 
 **Contract:** TRUST7-002 · **Owner lane:** API server · **Status:** Proposed · **Acceptance:** NotRun

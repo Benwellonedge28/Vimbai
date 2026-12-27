@@ -6,7 +6,7 @@
 //! service asks for a [`Sender`] and does not care who fills it.
 
 use std::io::{Read, Write};
-use std::net::TcpStream;
+use std::net::{TcpStream, ToSocketAddrs};
 use std::time::Duration;
 
 use webhooks::webhooks::Sender;
@@ -35,7 +35,14 @@ impl Sender for PlainHttp {
         } else {
             format!("{authority}:80")
         };
-        let mut stream = TcpStream::connect(address.as_str()).map_err(|error| error.to_string())?;
+        // an address that never answers may not hold up whoever waits, such as a person signing in
+        let place = address
+            .to_socket_addrs()
+            .map_err(|error| error.to_string())?
+            .next()
+            .ok_or_else(|| "the address names no machine".to_string())?;
+        let mut stream = TcpStream::connect_timeout(&place, Duration::from_secs(10))
+            .map_err(|error| error.to_string())?;
         stream
             .set_read_timeout(Some(Duration::from_secs(10)))
             .map_err(|error| error.to_string())?;
