@@ -1,3 +1,15 @@
+# discovery/search.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Finds currencies by the beginning of the code or a part of the name.
+
+| Rule | Where it is tested |
+| --- | --- |
+| It gives all that fit and chooses none | `a_search_gives_all_that_fit_and_chooses_none` |
+
 <!-- Currency search contract; planned design only, no implementation claimed. -->
 
 # Ownership

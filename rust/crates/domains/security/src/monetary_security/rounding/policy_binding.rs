@@ -31,15 +31,17 @@ impl<'a> RoundingPolicy<'a> {
         }
         validate_revision(revision)?;
         let entry = require_bound_currency(currency, currency)?;
-        if entry.minor_units < 0 || entry.minor_units > vimbai_store::amounts::WIRE_AMOUNT_SCALE {
-            return Err(refused("security.money.unsupported_rounding_scale"));
-        }
+        let scale = entry
+            .places()
+            .ok()
+            .filter(|places| *places <= vimbai_store::amounts::WIRE_AMOUNT_SCALE)
+            .ok_or_else(|| refused("security.money.unsupported_rounding_scale"))?;
         Ok(Self {
             book_id,
             organisation_id,
             revision,
             currency,
-            scale: entry.minor_units,
+            scale,
         })
     }
 }

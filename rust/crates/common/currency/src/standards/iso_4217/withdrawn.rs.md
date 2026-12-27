@@ -1,3 +1,16 @@
+# standards/iso_4217/withdrawn.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Seven currencies that ended, with their dates, and six legal changes: Zimbabwe 2006, 2008, 2009 and 2024, Curaçao and Sint Maarten 2025, Bulgaria 2026. It is not complete.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The lev and the euro were both money in January 2026 | `the_lev_became_the_euro_and_both_were_money_for_a_month` |
+| Zimbabwe's money can be followed from change to change | `the_money_of_zimbabwe_is_followed_from_the_first_dollar_to_the_zig` in `historical/timeline.rs` |
+
 <!-- Currency withdrawn contract; planned design only, no implementation claimed. -->
 
 # Ownership

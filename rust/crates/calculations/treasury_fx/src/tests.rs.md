@@ -1,8 +1,12 @@
 # Treasury compatibility test suite
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Decimal places of currencies that are not in the list | `a_currency_missing_from_the_list_has_its_own_places_and_an_unknown_one_is_refused` |
 
 The tests over the whole crate. Those of the options, the forecast, the forwards and the payments are in their own files.
 

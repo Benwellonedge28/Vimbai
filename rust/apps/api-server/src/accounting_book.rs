@@ -1395,14 +1395,17 @@ async fn open_pay_run(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    let currency = accounting::document_currency::book_currency(graph.as_ref(), &scope);
-    answer(pay_runs::open(
-        graph.as_ref(),
-        &scope,
-        &currency,
-        &body_of(payload),
-        moment(),
-    ))
+    let opened =
+        accounting::document_currency::book_currency(graph.as_ref(), &scope).and_then(|currency| {
+            pay_runs::open(
+                graph.as_ref(),
+                &scope,
+                &currency,
+                &body_of(payload),
+                moment(),
+            )
+        });
+    answer(opened)
 }
 
 async fn list_pay_runs(

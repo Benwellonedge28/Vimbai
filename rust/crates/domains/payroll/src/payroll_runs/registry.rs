@@ -1,7 +1,6 @@
 //! The runs a Book holds: opening one, finding it, and listing them.
 
 use serde_json::{json, Value};
-use vimbai_common::currencies::decimal_places;
 use vimbai_common::hash::sha256_hex;
 use vimbai_common::ids::service_id;
 use vimbai_store::read::{field, or_default, refused, text};
@@ -71,7 +70,7 @@ fn same_statement(held: &Value, asked: &Value) -> bool {
 
 /// Everything worked out from a statement.
 pub(super) fn figures(currency: &str, payload: &Value) -> Result<Value, StoreError> {
-    let places = decimal_places(currency);
+    let places = vimbai_books::configuration::settings::standard_places(currency)?;
     let people = input_snapshot::people(payload, places)?
         .iter()
         .map(|person| worker_results::work_out(person, places))

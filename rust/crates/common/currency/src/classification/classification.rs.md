@@ -1,3 +1,15 @@
+# classification/classification.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What a code stands for: official money, an own currency, an accounting unit, a metal, or a code set aside. It is not a statement about legal tender or about accounting.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Gold, special drawing rights and the test code are not ordinary money | `gold_and_the_codes_set_aside_are_not_ordinary_money` in `registry/lookup.rs` |
+
 <!-- Currency classification contract; planned design only, no implementation claimed. -->
 
 # Ownership

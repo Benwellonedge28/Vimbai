@@ -1,3 +1,16 @@
+# historical/historical_lookup.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Chooses which currency a code names on a day: one, none, several, one that is no longer used, or one that is not ordinary money.
+
+| Rule | Where it is tested |
+| --- | --- |
+| ZWL in 2009 and ZWL in 2020 are two currencies | `a_code_used_twice_means_the_money_of_its_day` in `registry/lookup.rs` |
+| On a day when nobody used it, it is not turned into its neighbour | `a_code_used_twice_means_the_money_of_its_day` in `registry/lookup.rs` |
+
 <!-- Currency historical lookup contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,11 @@
+# discovery/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `search`. It holds no logic.
+
 # Ownership
 
 This file owns the discovery module surface contract for Currency `discovery`. The planned target `src/discovery/mod.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at pinned source line 502.

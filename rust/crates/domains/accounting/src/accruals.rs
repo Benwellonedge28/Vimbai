@@ -185,7 +185,7 @@ pub fn record_accrual(
         exact_input_amount(payload, "exchange_rate")?
     };
     let foreign =
-        !currency.is_empty() && currency != crate::document_currency::book_currency(graph, scope);
+        !currency.is_empty() && currency != crate::document_currency::book_currency(graph, scope)?;
     let one = Money::from_i64(1);
     let amount = if foreign {
         if rate.is_zero() || rate.is_negative() {
@@ -812,13 +812,9 @@ pub fn record_prepayment(
         stated_total
     };
     // money that already left is recorded where the money the business holds is kept, in the same act as its double entry
-    let cash_currency = if retry.is_some() {
-        document
-            .as_ref()
-            .map(|document| document.currency.clone())
-            .unwrap_or_else(|| crate::document_currency::book_currency(graph, scope))
-    } else {
-        or_default(payload, "document_currency", "USD")
+    let cash_currency = match &document {
+        Some(document) => document.currency.clone(),
+        None => crate::document_currency::book_currency(graph, scope)?,
     };
     let (cash_amount, cash_rate) = if retry.is_some() {
         document

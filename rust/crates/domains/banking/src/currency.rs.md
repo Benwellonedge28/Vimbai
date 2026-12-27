@@ -12,6 +12,9 @@ Currencies, rates and conversion.
 | A rate has to be above zero, and a currency is worth one of itself | `a_new_book_has_no_rates_until_someone_states_one` |
 | The comparison of a direct with a crossed conversion stops when an amount cannot be read | Not tested in this file; `amount_on` itself is tested in the database part |
 | A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
+| Names and decimal places of the world's currencies come from `vimbai_currency`. They cannot be changed; money of the Book's own has to state its places | `changing_the_symbol_leaves_the_rest_and_a_dollar_keeps_its_cents` |
+| Changing one thing leaves the others. Until 2026-12-27 a new symbol emptied the name and set the decimal places to none | same test |
+| The catalogue says what has ended on the day it is asked and what came after | `the_catalogue_says_what_is_no_longer_used_and_what_came_after` |
 
 **Contract:** TRUST9-039 · **Owner lane:** Consumer-facing adapters and domains · **Status:** Proposed · **Acceptance:** NotRun
 

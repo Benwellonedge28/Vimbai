@@ -1,3 +1,11 @@
+# configuration/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `settings`. The other files of this folder are not built yet.
+
 <!-- Src Configuration composition boundary; planned design only, no implementation claimed. -->
 
 # Ownership

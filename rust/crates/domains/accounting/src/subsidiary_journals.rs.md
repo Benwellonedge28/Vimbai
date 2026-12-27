@@ -10,6 +10,7 @@ The journals beside the general ledger, and the ledgers of customers, suppliers,
 | --- | --- |
 | The ledgers of customers and suppliers add up every document, not only the newest 2,000. The asset ledger reads every asset | `the_ledgers_are_added_up_to_the_last_document` |
 | A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
+| A journal line that names no currency is in the Book's own, and what a foreign bill still owes is rounded to its places | `document_currency.rs`: `a_record_that_names_no_money_is_in_the_books_own` |
 
 **Contract:** TRUST6-037 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 

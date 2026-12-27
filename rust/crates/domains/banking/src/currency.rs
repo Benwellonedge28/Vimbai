@@ -19,7 +19,9 @@
 
 use serde_json::{json, Value};
 
+use vimbai_books::configuration::settings::{places_among, standard_places};
 use vimbai_common::Money;
+use vimbai_currency::registry::bundled;
 use vimbai_store::amounts::{amount, amount_on, amount_or_zero, stored_amount, wire};
 use vimbai_store::read::{field, label, refused, text};
 use vimbai_store::{BookScope, Graph, Records, StoreError, CURRENCY, EXCHANGE_RATE};
@@ -89,14 +91,6 @@ fn latest_rates(
     Ok(newest)
 }
 
-/// The decimals a currency declares, two when the currency is not one the Book keeps.
-fn decimal_places(held: &[Value], code: &str) -> i64 {
-    held.iter()
-        .find(|currency| field(currency, "code").eq_ignore_ascii_case(code))
-        .map(|currency| i64::from(vimbai_store::read::whole(currency, "decimal_places")))
-        .unwrap_or(2)
-}
-
 fn find_currency(held: &[Value], code: &str) -> Option<Value> {
     held.iter()
         .find(|currency| field(currency, "code").eq_ignore_ascii_case(code))
@@ -128,7 +122,7 @@ fn seed_defaults(
                 "name": name,
                 "symbol": symbol,
                 // how exact this money is comes from the one catalogue, never from a second table here
-                "decimal_places": vimbai_common::currencies::decimal_places(code),
+                "decimal_places": standard_places(code)?,
                 "is_active": true,
                 "created_at": today,
             }),
@@ -206,7 +200,7 @@ fn converted(
 ) -> Result<(Money, Money), StoreError> {
     let rate = rate_between(held, from, to, 0)
         .ok_or_else(|| refused(&format!("No exchange rate found for {from} to {to}")))?;
-    let places = decimal_places(currencies_held, to);
+    let places = places_among(currencies_held, to)?;
     Ok((amount.times(&rate).round(places), rate))
 }
 
@@ -283,19 +277,19 @@ pub fn create_currency(
     // a currency named by its code alone is filled in from the world's catalogue, so its money is rounded to the places
     // that currency actually has rather than to a guess of two
     let named = text(payload, "name");
-    let stated_places = vimbai_store::read::whole(payload, "decimal_places");
-    let (name, places) = match (named.is_empty(), payload.get("decimal_places")) {
-        (false, Some(_)) => (named, stated_places),
-        _ => match vimbai_common::iso_currencies::find(&code) {
-            Some(known) => (
-                if named.is_empty() {
-                    known.name.to_string()
-                } else {
-                    named
-                },
-                u32::try_from(known.minor_units).unwrap_or(2),
-            ),
-            None => {
+    let stated = stated_places(payload)?;
+    let (name, places) = match bundled().money(&code) {
+        Ok(known) => (
+            if named.is_empty() {
+                known.name.clone()
+            } else {
+                named
+            },
+            agreed_places(&code, stated)?,
+        ),
+        Err(_) => match stated {
+            Some(places) if !named.is_empty() => (named, places),
+            _ => {
                 return Err(refused(&format!(
                     "{code} is not a currency the world uses, so the Book cannot keep money in it. Read the \
                      catalogue at GET /currencies/catalogue and add one of those, or give a name and the decimal \
@@ -315,7 +309,63 @@ pub fn create_currency(
     Records::new(graph, CURRENCY).create(scope, &body)
 }
 
-/// `PUT /currencies/{code}`: the name, symbol and decimal places; a currency's code is what identifies it.
+/// The decimal places a request states. `None` when it says nothing about them.
+fn stated_places(payload: &Value) -> Result<Option<i64>, StoreError> {
+    let stated = match payload.get("decimal_places") {
+        None | Some(Value::Null) => return Ok(None),
+        Some(Value::String(text)) => text.trim().parse().ok(),
+        Some(other) => other.as_i64(),
+    };
+    match stated {
+        // the store keeps an amount to eighteen places
+        Some(places) if (0..=18).contains(&places) => Ok(Some(places)),
+        _ => Err(refused(
+            "decimal_places has to be a whole number from 0 to 18",
+        )),
+    }
+}
+
+/// The places of a currency the world knows. A Book may repeat them but not change them: a dollar with no cents is another money.
+fn agreed_places(code: &str, stated: Option<i64>) -> Result<i64, StoreError> {
+    let known = standard_places(code)?;
+    match stated {
+        Some(places) if places != known => Err(refused(&format!(
+            "{code} has {known} decimal places, not {places}. Give a money of your own another code."
+        ))),
+        _ => Ok(known),
+    }
+}
+
+/// `GET /currencies/catalogue`: the money a Book can choose. What is no longer used on `today` stays in the list and says so.
+pub fn catalogue(today: &str) -> Result<Value, StoreError> {
+    let today =
+        vimbai_common::temporal::read_date(today).map_err(|_| refused("today is not a date"))?;
+    let register = bundled();
+    let mut rows: Vec<Value> = Vec::new();
+    for one in register.definitions() {
+        // where one code was used twice, the later money answers for it, as it does on a document
+        let answers = register
+            .money(one.code.as_str())
+            .is_ok_and(|money| money == one);
+        if !answers {
+            continue;
+        }
+        let successor = register
+            .successor(one.currency())
+            .and_then(|change| register.by_identity(change.to()));
+        rows.push(json!({
+            "code": one.code.as_str(),
+            "name": one.name,
+            "decimal_places": one.places().map_err(|error| refused(&error.to_string()))?,
+            "in_use": one.period.includes(today),
+            "replaced_by": successor.map(|next| next.code.as_str()),
+        }));
+    }
+    rows.sort_by(|one, other| field(one, "code").cmp(field(other, "code")));
+    Ok(json!({ "count": rows.len(), "currencies": rows }))
+}
+
+/// `PUT /currencies/{code}`: the name, symbol and decimal places that were sent; a currency's code is what identifies it.
 pub fn update_currency(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
@@ -325,15 +375,21 @@ pub fn update_currency(
     seed_defaults(graph, scope, &label(payload, "today"))?;
     let held = find_currency(&currencies(graph, scope)?, code).ok_or(StoreError::NotFound)?;
     let id = field(&held, "id").to_string();
-    Records::new(graph, CURRENCY).update(
-        scope,
-        &id,
-        &json!({
-            "name": text(payload, "name"),
-            "symbol": text(payload, "symbol"),
-            "decimal_places": vimbai_store::read::whole(payload, "decimal_places"),
-        }),
-    )
+    // Until 2026-12-27 a change of the symbol alone set the name to nothing and the decimal places to none
+    let mut change = json!({});
+    for key in ["name", "symbol"] {
+        if let Some(stated) = payload.get(key).and_then(Value::as_str) {
+            change[key] = json!(stated);
+        }
+    }
+    if let Some(places) = stated_places(payload)? {
+        let places = match bundled().money(code) {
+            Ok(_) => agreed_places(code, Some(places))?,
+            Err(_) => places,
+        };
+        change["decimal_places"] = json!(places);
+    }
+    Records::new(graph, CURRENCY).update(scope, &id, &change)
 }
 
 /// `DELETE /currencies/{code}`: a currency stops being offered, and the record stays.
@@ -696,7 +752,7 @@ pub fn format_amount(
     seed_defaults(graph, scope, today)?;
     let held = currencies(graph, scope)?;
     let currency = find_currency(&held, code).ok_or(StoreError::NotFound)?;
-    let places = i64::from(vimbai_store::read::whole(&currency, "decimal_places"));
+    let places = places_among(&held, field(&currency, "code"))?;
     let amount = Money::parse(amount_text)
         .map_err(|error| StoreError::Invalid(format!("amount: {error}")))?;
     let fixed = amount.to_fixed(places.max(0));
@@ -917,6 +973,54 @@ mod tests {
             message.contains("No exchange rate found for CHF to JPY"),
             "{message}"
         );
+    }
+
+    #[test]
+    fn changing_the_symbol_leaves_the_rest_and_a_dollar_keeps_its_cents() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let scope = BookScope::new("user-1", "book-1");
+        let change = |code: &str, sent: Value| update_currency(&graph, &scope, code, &sent);
+        let dollar = change("USD", json!({"symbol": "US$"})).expect("a new symbol");
+        assert_eq!(dollar["symbol"], json!("US$"));
+        assert_eq!(dollar["decimal_places"], json!(2));
+        assert!(!field(&dollar, "name").is_empty());
+        assert!(change("USD", json!({"decimal_places": 0})).is_err());
+        assert!(change("USD", json!({"decimal_places": "two"})).is_err());
+
+        // a money of the Book's own says its places itself, and may change them
+        let own = json!({"code": "LETS", "name": "Village hours", "decimal_places": 1});
+        create_currency(&graph, &scope, &own).expect("an own currency");
+        let hours = change("LETS", json!({"decimal_places": 2})).expect("a change");
+        assert_eq!(hours["decimal_places"], json!(2));
+        let guess = json!({"code": "HRS", "name": "Hours"});
+        assert!(
+            create_currency(&graph, &scope, &guess).is_err(),
+            "places were guessed"
+        );
+    }
+
+    #[test]
+    fn the_catalogue_says_what_is_no_longer_used_and_what_came_after() {
+        let row = |today: &str, code: &str| {
+            let list = catalogue(today).expect("the catalogue");
+            let rows = list["currencies"].as_array().expect("rows").clone();
+            let found: Vec<Value> = rows
+                .into_iter()
+                .filter(|r| field(r, "code") == code)
+                .collect();
+            assert_eq!(found.len(), 1, "{code} is there once");
+            found[0].clone()
+        };
+        let lev = row("2026-12-27", "BGN");
+        assert_eq!(
+            (&lev["in_use"], &lev["replaced_by"]),
+            (&json!(false), &json!("EUR"))
+        );
+        assert_eq!(row("2025-12-31", "BGN")["in_use"], json!(true));
+        assert_eq!(row("2026-12-27", "ZWL")["replaced_by"], json!("ZWG"));
+        assert_eq!(row("2026-12-27", "XCG")["in_use"], json!(true));
+        assert_eq!(row("2026-12-27", "KWD")["decimal_places"], json!(3));
+        assert!(catalogue("soon").is_err());
     }
 
     #[test]

@@ -3320,6 +3320,7 @@ dependencies = [
  "vimbai_assurance",
  "vimbai_automation",
  "vimbai_automation_hands",
+ "vimbai_books",
  "vimbai_bridge",
  "vimbai_budgeting",
  "vimbai_cache",
@@ -3418,6 +3419,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "vimbai_books"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "vimbai_common",
+ "vimbai_currency",
+ "vimbai_store",
+]
+
+[[package]]
 name = "vimbai_bridge"
 version = "0.1.0"
 dependencies = [
@@ -3496,6 +3507,13 @@ dependencies = [
  "serde",
  "serde_json",
  "vimbai_capital_valuation",
+ "vimbai_common",
+]
+
+[[package]]
+name = "vimbai_currency"
+version = "0.1.0"
+dependencies = [
  "vimbai_common",
 ]
 
@@ -3663,6 +3681,7 @@ dependencies = [
  "serde",
  "serde_json",
  "vimbai-ledger-core",
+ "vimbai_books",
  "vimbai_common",
  "vimbai_ledger_services",
  "vimbai_store",
@@ -3700,7 +3719,9 @@ name = "vimbai_service_banking"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "vimbai_books",
  "vimbai_common",
+ "vimbai_currency",
  "vimbai_ledger_services",
  "vimbai_store",
 ]
@@ -3799,6 +3820,7 @@ name = "vimbai_service_invoicing"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "vimbai_books",
  "vimbai_common",
  "vimbai_store",
 ]
@@ -3846,6 +3868,7 @@ name = "vimbai_service_payables"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "vimbai_books",
  "vimbai_common",
  "vimbai_store",
 ]
@@ -3865,6 +3888,7 @@ name = "vimbai_service_payroll"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "vimbai_books",
  "vimbai_common",
  "vimbai_store",
 ]
@@ -3898,6 +3922,7 @@ dependencies = [
  "serde_json",
  "vimbai_abac",
  "vimbai_common",
+ "vimbai_currency",
  "vimbai_rbac",
  "vimbai_store",
 ]
@@ -4038,6 +4063,7 @@ dependencies = [
  "serde",
  "serde_json",
  "vimbai_common",
+ "vimbai_currency",
  "vimbai_market_risk",
 ]
 

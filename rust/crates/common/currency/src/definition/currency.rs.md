@@ -1,3 +1,18 @@
+# definition/currency.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What is known about one currency, from one source. A numeric code or a first day that is not recorded stays empty.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A currency has a name | `an_own_currency_has_to_have_a_name` in `custom/custom_definition.rs` |
+| Asking for the places of a currency that has none is an error | `not_knowing_is_not_two_places` in `precision/minor_units.rs` |
+
+Other names, symbols, denominations, countries and extensions are not built.
+
 <!-- Currency currency contract; planned design only, no implementation claimed. -->
 
 # Ownership

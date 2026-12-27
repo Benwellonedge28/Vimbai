@@ -66,7 +66,9 @@ pub struct Outstanding {
 ///
 /// The Book's figure is reduced in proportion to the foreign money that is left, because a settlement clears part of a debt
 /// and not a slice of a rate. A document settled in full leaves nothing, whatever the arithmetic of rounding would say.
-pub fn outstanding_after(document: &ForeignDocument, settled: &Money) -> Outstanding {
+///
+/// [places] is how many decimal places the Book's own money has.
+pub fn outstanding_after(document: &ForeignDocument, settled: &Money, places: i64) -> Outstanding {
     if settled.is_zero() || settled.is_negative() {
         return Outstanding {
             units: document.units.clone(),
@@ -80,7 +82,7 @@ pub fn outstanding_after(document: &ForeignDocument, settled: &Money) -> Outstan
         };
     }
     let left = document.units.minus(settled);
-    let carried = carried_for(&left, &document.units, &document.carried);
+    let carried = carried_for(&left, &document.units, &document.carried, places);
     Outstanding {
         units: left,
         carried,
@@ -88,14 +90,14 @@ pub fn outstanding_after(document: &ForeignDocument, settled: &Money) -> Outstan
 }
 
 /// What [left] of a document's foreign money is carried at, when all [units] of it were carried at [carried].
-fn carried_for(left: &Money, units: &Money, carried: &Money) -> Money {
+fn carried_for(left: &Money, units: &Money, carried: &Money, places: i64) -> Money {
     if left.is_zero() || units.is_zero() {
         return Money::zero();
     }
     if left == units {
         return carried.clone();
     }
-    carried.times(left).over(units).round(2)
+    carried.times(left).over(units).round(places)
 }
 
 /// What a payment of [paying] clears from a document that has already had [already] paid against it.
@@ -103,10 +105,16 @@ fn carried_for(left: &Money, units: &Money, carried: &Money) -> Money {
 /// It is what the document was still carried at before the payment, less what it is carried at after. Taking the
 /// difference of the two balances, instead of rounding each payment by itself, is what makes the payments add back to
 /// exactly what was carried, however many there are, and agree with the balance listed between them.
-pub fn cleared_by(units: &Money, carried: &Money, already: &Money, paying: &Money) -> Money {
+pub fn cleared_by(
+    units: &Money,
+    carried: &Money,
+    already: &Money,
+    paying: &Money,
+    places: i64,
+) -> Money {
     let before = units.minus(already);
     let after = before.minus(paying);
-    carried_for(&before, units, carried).minus(&carried_for(&after, units, carried))
+    carried_for(&before, units, carried, places).minus(&carried_for(&after, units, carried, places))
 }
 
 /// What one currency's documents come to.
@@ -235,7 +243,7 @@ fn cash_book_settlements(
     graph: &(impl Graph + ?Sized),
     scope: &BookScope,
 ) -> Result<Vec<Settled>, StoreError> {
-    let book = crate::document_currency::book_currency(graph, scope)
+    let book = crate::document_currency::book_currency(graph, scope)?
         .trim()
         .to_uppercase();
     let mut settled: Vec<Settled> = Vec::new();
@@ -292,6 +300,7 @@ pub fn fx_balances<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Va
     let mut documents = abroad(graph, scope, "sale", SALES_JOURNAL, "invoice_number")?;
     documents.extend(abroad(graph, scope, "bill", VENDOR_BILL, "bill_number")?);
     let settled = settlements(graph, scope)?;
+    let places = crate::document_currency::book_places(graph, scope)?;
 
     // what each document still owes, and which settlements named nothing this Book can find
     let mut left: Vec<(ForeignDocument, Outstanding)> = Vec::with_capacity(documents.len());
@@ -307,7 +316,7 @@ pub fn fx_balances<G: Graph + ?Sized>(graph: &G, scope: &BookScope) -> Result<Va
             }
             cleared = cleared.plus(&settlement.units);
         }
-        let outstanding = outstanding_after(&document, &cleared);
+        let outstanding = outstanding_after(&document, &cleared, places);
         left.push((document, outstanding));
     }
     for settlement in &settled {
@@ -384,6 +393,23 @@ mod tests {
     }
 
     #[test]
+    fn a_debt_in_a_yen_book_is_cleared_in_whole_yen_and_in_a_dinar_book_to_three_places() {
+        // three units carried at 100, paid one at a time
+        let paid = |already: &str, places: i64| {
+            cleared_by(
+                &money("3"),
+                &money("100"),
+                &money(already),
+                &money("1"),
+                places,
+            )
+        };
+        let each = |places: i64| ["0", "1", "2"].map(|already| paid(already, places));
+        assert_eq!(each(0), ["33", "34", "33"].map(money));
+        assert_eq!(each(3), ["33.333", "33.334", "33.333"].map(money));
+    }
+
+    #[test]
     fn each_money_is_totalled_on_its_own_rather_than_converted_together() {
         let totals = by_currency(vec![
             document("USD", "2026-11-02", "1000", "25500"),
@@ -405,7 +431,7 @@ mod tests {
     #[test]
     fn a_part_payment_leaves_the_rest_of_the_foreign_money_and_its_carried_figure() {
         let document = document("USD", "2026-11-02", "1000", "25500");
-        let left = outstanding_after(&document, &money("400"));
+        let left = outstanding_after(&document, &money("400"), 2);
         assert_eq!(left.units.to_fixed(2), "600.00");
         // 25,500 carried against 1,000 dollars: 600 of them are carried at 15,300
         assert_eq!(left.carried.to_fixed(2), "15300.00");
@@ -426,13 +452,13 @@ mod tests {
             let mut cleared = Money::zero();
             for payment in payments {
                 let paying = money(payment);
-                let share = cleared_by(&whole.units, &whole.carried, &already, &paying);
+                let share = cleared_by(&whole.units, &whole.carried, &already, &paying, 2);
                 assert!(!share.is_negative());
                 already = already.plus(&paying);
                 cleared = cleared.plus(&share);
                 assert_eq!(
                     whole.carried.minus(&cleared),
-                    outstanding_after(&whole, &already).carried,
+                    outstanding_after(&whole, &already, 2).carried,
                     "{carried} over {units}, after {already:?}"
                 );
             }
@@ -443,9 +469,9 @@ mod tests {
     #[test]
     fn a_document_settled_in_full_owes_nothing_whatever_the_rounding_says() {
         let document = document("USD", "2026-11-02", "1000", "25500");
-        let left = outstanding_after(&document, &money("1000"));
+        let left = outstanding_after(&document, &money("1000"), 2);
         assert!(left.units.is_zero() && left.carried.is_zero());
-        let overpaid = outstanding_after(&document, &money("1200"));
+        let overpaid = outstanding_after(&document, &money("1200"), 2);
         assert!(
             overpaid.units.is_zero(),
             "paying more than was owed does not leave a negative debt"
@@ -455,7 +481,7 @@ mod tests {
     #[test]
     fn nothing_settled_leaves_the_document_exactly_as_it_was() {
         let document = document("USD", "2026-11-02", "1000", "25500");
-        let left = outstanding_after(&document, &Money::zero());
+        let left = outstanding_after(&document, &Money::zero(), 2);
         assert_eq!(left.units.to_fixed(2), "1000.00");
         assert_eq!(left.carried.to_fixed(2), "25500.00");
     }

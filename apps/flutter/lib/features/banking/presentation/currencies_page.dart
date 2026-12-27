@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/banking/data/currencies.dart';
+import 'package:vimbai_mobile_client/features/banking/presentation/currency_chooser.dart';
 
 class CurrenciesPage extends StatefulWidget {
   const CurrenciesPage({super.key, this.service, this.today});
@@ -81,8 +82,11 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
       setState(() {
         _book = book;
         _working = false;
-        _said =
-            '${chosen.name} added. Money in this Book can now be kept in it.';
+        // only what the Book says about itself confirms it
+        _said = book.holds(chosen.code)
+            ? '${chosen.name} added. Money in this Book can now be kept in it.'
+            : '${chosen.name} was sent, but the Book does not show it yet. '
+                  'Open this page again to see whether it was added.';
       });
     } catch (failure) {
       if (!mounted) return;
@@ -94,14 +98,16 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
   }
 
   Future<void> _choose() async {
+    // money that has been withdrawn comes last, because old documents may still need it
     final offered = [
-      for (final one in _catalogue)
-        if (!_book.holds(one.code)) one,
+      for (final used in [true, false])
+        for (final one in _catalogue)
+          if (one.inUse == used && !_book.holds(one.code)) one,
     ];
     final chosen = await showModalBottomSheet<IsoCurrency>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => _CurrencyChooser(offered: offered),
+      builder: (context) => CurrencyChooser(offered: offered),
     );
     if (chosen != null) await _add(chosen);
   }
@@ -154,68 +160,6 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
                   ),
               ],
             ),
-    );
-  }
-}
-
-/// The world's currencies, searchable, so the owner picks from the list rather than typing a code.
-class _CurrencyChooser extends StatefulWidget {
-  const _CurrencyChooser({required this.offered});
-
-  final List<IsoCurrency> offered;
-
-  @override
-  State<_CurrencyChooser> createState() => _CurrencyChooserState();
-}
-
-class _CurrencyChooserState extends State<_CurrencyChooser> {
-  String _asked = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final wanted = _asked.trim().toLowerCase();
-    final shown = [
-      for (final one in widget.offered)
-        if (wanted.isEmpty ||
-            one.code.toLowerCase().contains(wanted) ||
-            one.name.toLowerCase().contains(wanted))
-          one,
-    ];
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Which currency',
-                  hintText: 'USD, or dollar',
-                ),
-                onChanged: (value) => setState(() => _asked = value),
-              ),
-            ),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: shown.length,
-                itemBuilder: (context, index) {
-                  final one = shown[index];
-                  return ListTile(
-                    title: Text('${one.code} · ${one.name}'),
-                    subtitle: Text(one.placesWord),
-                    onTap: () => Navigator.of(context).pop(one),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

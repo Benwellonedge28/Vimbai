@@ -1,3 +1,19 @@
+# precision/minor_units.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+How a currency is divided: so many decimal places, not applicable, or unknown. It also says whether an amount can be paid at all.
+
+| Rule | Where it is tested |
+| --- | --- |
+| 100.50 yen cannot be paid, and 1.234 dinars can | `a_part_smaller_than_the_smallest_unit_cannot_be_paid` |
+| Every digit of a long amount counts | `a_part_smaller_than_the_smallest_unit_cannot_be_paid` |
+| Unknown is never read as two | `not_knowing_is_not_two_places` |
+
+Currencies divided in another way than by ten are not built.
+
 <!-- Currency minor units contract; planned design only, no implementation claimed. -->
 
 # Ownership

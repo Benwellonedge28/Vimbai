@@ -31,6 +31,8 @@ pub enum CurrencyError {
     NoRate { from: String, to: String },
     /// The base currency of a transaction is not in the list.
     UnsupportedBase { code: String },
+    /// The list does not say how many decimal places it has, and the register does not know it.
+    UnknownPlaces { code: String },
     /// A rate that is zero or below.
     BadRate { from: String, to: String },
 }
@@ -43,6 +45,12 @@ impl std::fmt::Display for CurrencyError {
             }
             CurrencyError::UnsupportedBase { code } => {
                 write!(f, "Base currency {code} not supported")
+            }
+            CurrencyError::UnknownPlaces { code } => {
+                write!(
+                    f,
+                    "{code} is not a currency known here: put it in the list of currencies with its decimal places"
+                )
             }
             CurrencyError::BadRate { from, to } => {
                 write!(f, "the exchange rate for {from} to {to} must be above zero")
@@ -147,10 +155,17 @@ impl RateBook {
             .find(|currency| currency.code == code)
     }
 
-    /// Two, for a currency that is not in the list.
-    fn decimal_places(&self, code: &str) -> i64 {
-        self.currency(code)
-            .map_or(2, |currency| i64::from(currency.decimal_places))
+    /// From the list, then from the register of currencies. Until 2026-12-27 a currency in neither was taken to have two.
+    fn decimal_places(&self, code: &str) -> Result<i64, CurrencyError> {
+        if let Some(currency) = self.currency(code) {
+            return Ok(i64::from(currency.decimal_places));
+        }
+        vimbai_currency::registry::bundled()
+            .money(code)
+            .and_then(vimbai_currency::definition::CurrencyDefinition::places)
+            .map_err(|_| CurrencyError::UnknownPlaces {
+                code: code.to_string(),
+            })
     }
 
     /// `/convert`: at the rate of that day, rounded once, to the places of the second currency.
@@ -169,17 +184,19 @@ impl RateBook {
             from_currency: from.to_string(),
             to_currency: to.to_string(),
             original_amount: amount.clone(),
-            converted_amount: converted.round_half_up(self.decimal_places(to)),
+            converted_amount: converted.round_half_up(self.decimal_places(to)?),
             rate_used: rate.worth.over(&rate.of),
             rate_date: on.to_string(),
             rounding_mode: "HALF_UP".to_string(),
         })
     }
 
-    /// `/format`: with its symbol, its decimal places and a comma after every thousand.
+    /// `/format`: with its symbol, its decimal places and a comma after every thousand. An unknown currency shows every place.
     pub fn format_amount(&self, code: &str, amount: &Money) -> String {
-        let places = self.decimal_places(code);
-        let written = amount.abs().round_half_up(places).to_fixed(places);
+        let written = match self.decimal_places(code) {
+            Ok(places) => amount.abs().round_half_up(places).to_fixed(places),
+            Err(_) => amount.abs().to_every_place(),
+        };
         let (whole, rest) = match written.find('.') {
             Some(point) => written.split_at(point),
             None => (written.as_str(), ""),

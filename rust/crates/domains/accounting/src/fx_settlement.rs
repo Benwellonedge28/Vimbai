@@ -212,7 +212,10 @@ pub fn settle_difference<G: Graph + ?Sized>(
     scope: &BookScope,
     payload: &Value,
 ) -> Result<Value, StoreError> {
-    let (carried, received) = settlement_figures(payload)?;
+    let (carried, received) = settlement_figures(
+        payload,
+        crate::document_currency::book_places(graph, scope)?,
+    )?;
     if carried.is_zero() || received.is_zero() {
         return Err(StoreError::BadRequest(
             "carried and received must both be more than nothing: they are the two rates the difference is between"
@@ -335,7 +338,7 @@ pub fn settle_difference<G: Graph + ?Sized>(
 /// document said when it was raised, and `units_already_paid` is what earlier payments took off it (nothing when left out).
 /// The share is what the balance falls by, so a bill paid in three parts clears exactly what it was carried at rather than a
 /// cent over or under. A caller that already knows both figures hands them over as they are.
-fn settlement_figures(payload: &Value) -> Result<(Money, Money), StoreError> {
+fn settlement_figures(payload: &Value, places: i64) -> Result<(Money, Money), StoreError> {
     let paying = payload.get("units_paid").filter(|value| !value.is_null());
     let Some(units_paid) = paying.map(|_| amount(payload, "units_paid")).transpose()? else {
         return Ok((amount(payload, "carried")?, amount(payload, "received")?));
@@ -374,8 +377,8 @@ fn settlement_figures(payload: &Value) -> Result<(Money, Money), StoreError> {
         ));
     }
     let carried =
-        crate::fx_balances::cleared_by(&units_total, &carried_total, &already, &units_paid);
-    Ok((carried, units_paid.times(&rate)))
+        crate::fx_balances::cleared_by(&units_total, &carried_total, &already, &units_paid, places);
+    Ok((carried, units_paid.times(&rate).round(places)))
 }
 
 #[cfg(test)]
@@ -420,7 +423,7 @@ mod tests {
             "carried_total": "25500",
             "rate": "27",
         });
-        let (carried, received) = settlement_figures(&payload).expect("a part payment reads");
+        let (carried, received) = settlement_figures(&payload, 2).expect("a part payment reads");
         assert_eq!(carried.to_fixed(2), "10200.00");
         assert_eq!(received.to_fixed(2), "10800.00");
     }
@@ -434,14 +437,14 @@ mod tests {
             "carried_total": "25500",
             "rate": "26",
         });
-        let (first, _) = settlement_figures(&payload).expect("a part payment reads");
+        let (first, _) = settlement_figures(&payload, 2).expect("a part payment reads");
         let rest = json!({
             "units_paid": "666.67",
             "units_total": "1000",
             "carried_total": "25500",
             "rate": "26",
         });
-        let (second, _) = settlement_figures(&rest).expect("the rest reads");
+        let (second, _) = settlement_figures(&rest, 2).expect("the rest reads");
         assert_eq!(
             first.plus(&second).to_fixed(2),
             "25500.00",
@@ -460,7 +463,7 @@ mod tests {
                 "carried_total": "100.01",
                 "rate": "50",
             });
-            settlement_figures(&payload).expect("a half reads").0
+            settlement_figures(&payload, 2).expect("a half reads").0
         };
         assert_eq!(paying("0").plus(&paying("1")).to_fixed(2), "100.01");
     }
@@ -468,13 +471,16 @@ mod tests {
     #[test]
     fn a_payment_beyond_what_is_left_is_refused() {
         for already in ["601", "-1"] {
-            let refused = settlement_figures(&json!({
-                "units_paid": "400",
-                "units_total": "1000",
-                "units_already_paid": already,
-                "carried_total": "25500",
-                "rate": "27",
-            }));
+            let refused = settlement_figures(
+                &json!({
+                    "units_paid": "400",
+                    "units_total": "1000",
+                    "units_already_paid": already,
+                    "carried_total": "25500",
+                    "rate": "27",
+                }),
+                2,
+            );
             let message = refused
                 .err()
                 .map(|error| error.to_string())
@@ -491,7 +497,7 @@ mod tests {
             "carried_total": "25500",
             "rate": "27",
         });
-        let refused = settlement_figures(&payload);
+        let refused = settlement_figures(&payload, 2);
         let message = match refused {
             Ok(_) => String::new(),
             Err(error) => error.to_string(),

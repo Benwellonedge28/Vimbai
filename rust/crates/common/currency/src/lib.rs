@@ -1,0 +1,20 @@
+#![forbid(unsafe_code)]
+//! Which currencies there are, how exact each one is, when it was used, and what replaced it.
+//!
+//! It holds no amounts and no exchange rates, and it converts nothing. An unknown currency is an error here; it never becomes
+//! another currency or two decimal places.
+
+pub mod classification;
+pub mod custom;
+pub mod definition;
+pub mod discovery;
+mod error;
+pub mod historical;
+pub mod identity;
+pub mod precision;
+pub mod provenance;
+pub mod redenomination;
+pub mod registry;
+pub mod standards;
+
+pub use error::CurrencyError;

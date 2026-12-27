@@ -4,8 +4,20 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ## [Unreleased]
 
+### Added
+
+- A Book can be opened in the money it keeps. The app asks for it; until now the choice was ignored and every Book kept US dollars.
+- A register of currencies with their decimal places, the day each began or ended, and what replaced it. It has the Caribbean guilder and Zimbabwe Gold,
+  and says that the Bulgarian lev and the Antillean guilder have ended.
+
 ### Fixed
 
+- Invoices, foreign documents and journals are rounded to the places their currency has: none for yen, three for Kuwaiti dinars. It was always two.
+  **An amount with a part the currency does not have, and an unknown currency, are refused.** Other parts of the engine still round to two.
+- An invoice with a discount stayed unpaid after what was due had been paid, and what was due did not follow a new total.
+- An entry in the cash book in another currency without a rate was counted one for one. It now needs the rate.
+- Changing the symbol of a currency emptied its name and took its decimal places away.
+- Changing a Book's settings without naming a currency turned it into a dollar Book, and a Book whose settings could not be read was taken for one.
 - The sync server made the secret that signs its tokens from the clock, so it could be worked out. It is now random. A secret made the old way is replaced at
   the next start, and **people who use that server sign in again**. A secret the operator set is kept.
 - New identifiers are made from the random numbers of the operating system. They were made from the clock. Existing ones do not change.

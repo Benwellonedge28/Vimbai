@@ -1,5 +1,11 @@
 # File companion: book_sync_service.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`createBook` sends the currency the person chose. The engine keeps dollars when none is sent. The choice is tested in `test/features/books/create_book_money_test.dart`; the engine's side in `rust/apps/api-server/tests/money_of_the_book_http.rs`.
+
 **Exact source:** [apps/flutter/lib/features/books/data/book_sync_service.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/books/data/book_sync_service.dart)
 
 **Git blob:** `25d35342706788fcac4373d5fdd6a00115204150` · 41521 bytes · mode `100644`

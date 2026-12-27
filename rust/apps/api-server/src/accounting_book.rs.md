@@ -1,5 +1,11 @@
 # accounting_book.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+A pay run is opened in the currency of the Book. When the Book's settings cannot be read the request fails; until 2026-12-27 it went on in dollars.
+
 **Contract:** TRUST8-001 · **Owner lane:** API server · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/api-server/src/accounting_book.rs). Pinned source sampled (09bc62ee8fff69ce25750a80a6c88f6a8604e97a). Opening lines sampled from the pinned API source or test. Coverage and behavior below are proposed, not runtime claims.

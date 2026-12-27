@@ -1,5 +1,16 @@
 # File companion: create_book_wizard.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The step that names the Book also shows the money it keeps, US dollars until another is chosen.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only currencies in use are offered for a new Book | `test/features/books/create_book_money_test.dart` |
+| When the list cannot be read the page says so and still shows dollars | same file |
+
 **Exact source:** [apps/flutter/lib/features/books/presentation/create_book_wizard.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/books/presentation/create_book_wizard.dart)
 
 **Git blob:** `25310f81e0819f389feaaed76a16219bd2020465` · 12057 bytes · mode `100644`

@@ -199,7 +199,8 @@ async fn the_purchases_ledger_reconciles_with_its_control_account() {
 
 #[tokio::test]
 async fn an_expense_arrives_pending() {
-    let graph = Scripted::queue(vec![vec![json!({"id": "e-1"})]]);
+    // the settings are read first, for the currency
+    let graph = Scripted::queue(vec![Vec::new(), vec![json!({"id": "e-1"})]]);
     let (status, body) = send(
         graph.clone(),
         "/expenses",

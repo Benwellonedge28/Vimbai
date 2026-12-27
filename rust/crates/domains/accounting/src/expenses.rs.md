@@ -9,6 +9,7 @@ What was spent, and on what.
 | Rule | Where it is tested |
 | --- | --- |
 | A period holds its whole first and last day, however the caller writes them. Until 2026-12-27 dates were compared as text, and an entry of the first or last day could be left out | `a_period_holds_its_first_and_its_last_day_however_they_are_written` in `rust/crates/common/src/dates.rs` |
+| An expense paid in another currency is rounded to the places of the Book's currency | `document_currency.rs`: `a_book_in_yen_gets_no_cents_and_a_book_in_dinars_keeps_the_third_place` |
 
 **Contract:** TRUST7-044 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 

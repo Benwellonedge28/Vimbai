@@ -403,6 +403,11 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
 
 ## Known and left alone
 
+- **Two decimals in other domains.** About a hundred places in finance, assets, costing, treasury, taxation, budgeting, payments and nonprofit still round
+  to two decimals, and several take a record without a currency for dollars. They are wrong for a Book in yen or dinars. Each is corrected in the
+  roadmap phase of its domain.
+- **Changing the currency of a Book that has entries** is not refused, and nothing is converted. **Open, for the owner:** should it be refused?
+- **Open, for the owner:** whether to ask for permission to use the official ISO 4217 list. Until then Vimbai keeps its own table.
 - Sixteen masters still open with a "Worked for" line. Their SHA-256 is recorded by other
   files, so editing them would invalidate those records.
 - 24 of the 227 hashes in `rust/crates/calculations/DESIGN-MANIFEST.json` no longer match. It is a data file, outside a

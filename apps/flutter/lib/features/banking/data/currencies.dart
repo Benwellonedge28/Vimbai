@@ -17,20 +17,33 @@ class IsoCurrency {
     required this.code,
     required this.name,
     required this.decimalPlaces,
+    this.inUse = true,
+    this.replacedBy = '',
   });
 
   final String code;
   final String name;
-  final int decimalPlaces;
+
+  /// Null when the engine did not say. It is never taken for two.
+  final int? decimalPlaces;
+
+  /// False for money that has been withdrawn, such as the Bulgarian lev. Old documents still name it.
+  final bool inUse;
+
+  /// The code of the money that came after it, or empty.
+  final String replacedBy;
 
   factory IsoCurrency.fromJson(Map<String, dynamic> json) => IsoCurrency(
     code: (json['code'] as String?) ?? '',
     name: (json['name'] as String?) ?? '',
     decimalPlaces: _places(json['decimal_places']),
+    inUse: json['in_use'] != false,
+    replacedBy: (json['replaced_by'] as String?) ?? '',
   );
 
   /// "two decimal places", "no decimal places", "three decimal places".
   String get placesWord => switch (decimalPlaces) {
+    null => 'decimal places not known',
     0 => 'no decimal places',
     1 => 'one decimal place',
     2 => 'two decimal places',
@@ -39,15 +52,22 @@ class IsoCurrency {
     _ => '$decimalPlaces decimal places',
   };
 
+  /// "No longer used, replaced by EUR", or empty for money in use.
+  String get ended {
+    if (inUse) return '';
+    return replacedBy.isEmpty
+        ? 'No longer used'
+        : 'No longer used, replaced by $replacedBy';
+  }
+
   /// "US Dollar (USD), money in two decimal places."
   String get reading => '$name ($code), $placesWord.';
 }
 
-int _places(Object? value) {
+int? _places(Object? value) {
   if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value) ?? 2;
-  return 2;
+  if (value is String) return int.tryParse(value);
+  return null;
 }
 
 /// The currencies this Book keeps, as the engine holds them.

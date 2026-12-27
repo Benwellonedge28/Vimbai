@@ -89,7 +89,11 @@ pub fn claim_expense(
             fields.insert("approved_by".into(), json!(""));
             fields.insert("rejection_reason".into(), json!(""));
             fields.insert("amount".into(), wire(&amount));
-            fields.entry("currency").or_insert_with(|| json!("USD"));
+            let currency = match text(payload, "currency").trim() {
+                "" => vimbai_books::configuration::settings::book_currency(graph, scope)?,
+                stated => stated.to_uppercase(),
+            };
+            fields.insert("currency".into(), json!(currency));
         }
         None => return Err(refused("an expense must be an object")),
     }
@@ -286,6 +290,21 @@ mod tests {
         assert_eq!(params["props"]["amount"], json!("240.500000"));
         assert_eq!(params["props"]["currency"], json!("USD"));
         assert_eq!(answer["id"], json!("e-1"));
+    }
+
+    #[test]
+    fn an_expense_that_names_no_currency_is_in_the_books_own() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        Records::new(&graph, vimbai_store::STANDARDS_CONFIG)
+            .create(&scope(), &json!({"reporting_currency": "KWD"}))
+            .expect("a dinar Book");
+        let sent = |currency: &str| {
+            let sent = json!({"company_id": "co-1", "employee_id": "emp-1", "category": "travel",
+                              "amount": "1.234", "currency": currency});
+            claim_expense(&graph, &scope(), &sent).expect("a claim")["currency"].clone()
+        };
+        assert_eq!(sent(""), json!("KWD"));
+        assert_eq!(sent("jpy"), json!("JPY"));
     }
 
     #[test]

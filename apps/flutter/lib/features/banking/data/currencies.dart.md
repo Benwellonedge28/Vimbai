@@ -1,5 +1,16 @@
 # File companion: currencies.dart
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Reads the currencies of the Book and the catalogue of all currencies, and adds one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A currency whose decimal places the engine did not send says "decimal places not known". Until 2026-12-27 it was taken to have two | `test/features/banking/currencies_test.dart` |
+| A currency that has ended says so, with the currency that came after it | same file |
+
 **Exact source:** [apps/flutter/lib/features/banking/data/currencies.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/banking/data/currencies.dart)
 
 **Git blob:** `eae514a39b60f3480753573660399244974a6912` · 5666 bytes · mode `100644`

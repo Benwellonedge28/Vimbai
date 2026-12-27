@@ -261,6 +261,26 @@ fn the_way_through_the_dollar_is_advised_when_it_gives_more() {
 }
 
 #[test]
+fn a_currency_missing_from_the_list_has_its_own_places_and_an_unknown_one_is_refused() {
+    let rate = |to: &str| ExchangeRate {
+        from_currency: "USD".into(),
+        to_currency: to.into(),
+        rate: m("2"),
+        effective_date: "2026-01-01".into(),
+    };
+    let book = RateBook::new(vec![rate("KWD"), rate("QQQ")], Vec::new());
+    let dinars = book
+        .convert("USD", "KWD", &m("0.6172"), "")
+        .expect("a rate");
+    assert_eq!(dinars.converted_amount, m("1.234"));
+    let why = book
+        .convert("USD", "QQQ", &m("1"), "")
+        .expect_err("nobody knows it");
+    assert_eq!(why, CurrencyError::UnknownPlaces { code: "QQQ".into() });
+    assert_eq!(book.format_amount("QQQ", &m("1.23456")), "1.23456");
+}
+
+#[test]
 fn an_amount_is_written_with_its_symbol_and_every_digit() {
     let b = book(json!([]));
     assert_eq!(b.format_amount("USD", &m("1234567.891")), "$1,234,567.89");

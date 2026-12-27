@@ -1,3 +1,17 @@
+# registry/lookup.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Looks a currency up by its code, with a day and a namespace when they are known. `money` is for documents: it also finds money that has ended, because old documents name it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Each currency has its own places and an unknown one is an error | `each_currency_has_its_own_places_and_an_unknown_one_has_none` |
+| A code used twice means the money of its day | `a_code_used_twice_means_the_money_of_its_day` |
+| An own currency called USD does not become the dollar | `an_own_money_named_usd_does_not_become_the_dollar` |
+
 <!-- Currency lookup contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# identity/alphabetic_code.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The letters beside an amount. ISO codes have three letters; an own currency may have two to twelve letters or digits.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Small letters and spaces around it are put right; nothing else is | `a_code_is_put_in_capitals_and_nothing_else_is_guessed` |
+
 <!-- Currency alphabetic code contract; planned design only, no implementation claimed. -->
 
 # Ownership

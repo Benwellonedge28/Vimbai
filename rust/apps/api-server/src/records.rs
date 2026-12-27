@@ -14990,12 +14990,38 @@ async fn post_book(
         Ok(scope) => scope,
         Err(response) => return *response,
     };
-    let opened = book_sync::sync::create_book(
-        graph.as_ref(),
-        &scope,
+    answer(open_with_its_money(
+        &graph,
+        scope,
         &merged_request(payload, query.as_deref()),
-    );
-    answer(opened_book(&graph, scope, opened))
+    ))
+}
+
+/// Opens a Book in the money it was asked for. Until 2026-12-27 the `currency` sent here was ignored and every Book kept dollars.
+///
+/// The currency is checked before anything is written, so a word that is no currency does not leave a Book behind.
+fn open_with_its_money(
+    graph: &GraphHandle,
+    scope: BookScope,
+    request: &Value,
+) -> Result<Value, StoreError> {
+    let currency = store::read::text(request, "currency").trim().to_uppercase();
+    if !currency.is_empty() {
+        vimbai_books::configuration::settings::standard_places(&currency)?;
+    }
+    let created = book_sync::sync::create_book(graph.as_ref(), &scope, request);
+    let opened = opened_book(graph, scope.clone(), created)?;
+    let book_id = opened["book"]["id"].as_str().unwrap_or_default();
+    if !currency.is_empty() && !book_id.is_empty() {
+        let book = BookScope::new(scope.user_id.clone(), book_id.to_string());
+        accounting::standards::configure_organization(
+            graph.as_ref(),
+            &book,
+            book_id,
+            &json!({"reporting_currency": currency}),
+        )?;
+    }
+    Ok(opened)
 }
 
 /// A Book opens with the accounts it takes to write in it.
@@ -18791,7 +18817,7 @@ fn service_root_without_book_security(graph: GraphHandle) -> Router {
         // the currencies of the world, so a Book chooses from them rather than typing a code and hoping
         .route(
             "/currencies/catalogue",
-            get(|| async { answer(Ok(common::iso_currencies::catalogue())) }),
+            get(|| async { answer(banking::currency::catalogue(&crate::today())) }),
         )
         .route(
             "/currencies/:code",

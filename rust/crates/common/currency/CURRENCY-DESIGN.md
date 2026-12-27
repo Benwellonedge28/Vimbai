@@ -1732,6 +1732,16 @@ what its own folder needs.
 
 ### Still open
 
-- The source of official currency data, and its licence, are not chosen.
+- The source of official currency data, and its licence, are not chosen. Until then the crate holds Vimbai's own table, with the changes of money
+  the owner's users meet: Zimbabwe, the Caribbean guilder and the Bulgarian lev. The official ISO 4217 list is not copied.
 
-No test named in this design has been run.
+### Built and still to build
+
+Built on 2026-12-27, with tests: `error`, `identity` (codes, number, namespace, identity of a currency and of a definition), `precision/minor_units`,
+`provenance/source_reference`, `classification`, `definition`, `redenomination` (ratio and event), `historical` (lookup and timeline), `registry`,
+`discovery/search`, `custom/custom_definition` and `standards/iso_4217`.
+
+Still to build: `community`, `compatibility`, `denomination`, `diagnostics`, `digital`, `integrity`, `interoperability`, `issuing_authorities`,
+`jurisdiction`, `lifecycle`, `localisation`, `monetary_unions`, `updates`, `validation`, and the files of the built folders that are not named above.
+
+The other tests this design names have not been written.

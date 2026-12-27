@@ -1,5 +1,11 @@
 # fx_balances.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What is still owed on a foreign document, and what a part payment clears, are rounded to the places of the Book's currency, which the caller passes. Tested by `a_debt_in_a_yen_book_is_cleared_in_whole_yen_and_in_a_dinar_book_to_three_places`.
+
 **Contract:** TRUST6-030 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/fx_balances.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

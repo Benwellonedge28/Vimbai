@@ -1,3 +1,11 @@
+# lib.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The crate `vimbai_books`. Built so far: the money a Book keeps, in `configuration/settings`. It was begun before its phase (P21) because the Currency step needed one place that says which money a Book keeps. The rest of [the design](../BOOKS-DESIGN.md) is still to build.
+
 # Ownership
 
 This file owns the lib contract for Books `src`. The planned target `src/lib.rs` appears in the [pinned master](../BOOKS-DESIGN.md) at source line 289.

@@ -1,3 +1,15 @@
+# standards/iso_4217/active.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The currencies in use: Vimbai's own older table in Common, with the Caribbean guilder and Zimbabwe Gold given their first day and source.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Nothing the older table held is missing, and no currency has other decimal places | `no_currency_vimbai_knew_is_lost_and_none_changed_its_places` |
+
 <!-- Currency active contract; planned design only, no implementation claimed. -->
 
 # Ownership

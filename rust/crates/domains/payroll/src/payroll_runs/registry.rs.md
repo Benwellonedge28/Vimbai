@@ -1,3 +1,11 @@
+# payroll_runs/registry.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The decimal places of the pay come from the register of currencies; an unknown currency is refused and no longer taken to have two.
+
 > **Built 2026-12-26.** What the code does, its rules and its tests are on [the folder page](mod.rs.md). The rest of this page is the earlier design and
 > asks for more than is built.
 

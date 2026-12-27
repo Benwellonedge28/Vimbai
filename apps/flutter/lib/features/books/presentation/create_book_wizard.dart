@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 
+import 'package:vimbai_mobile_client/features/banking/data/currencies.dart';
+import 'package:vimbai_mobile_client/features/banking/presentation/currency_chooser.dart';
 import 'package:vimbai_mobile_client/features/books/data/book_sync_service.dart';
 import 'package:vimbai_mobile_client/features/books/models/book_models.dart';
 import 'package:vimbai_mobile_client/features/organisations/data/organisation_service.dart';
@@ -56,7 +58,10 @@ const List<_TierChoice> _tiers = [
 ];
 
 class CreateBookWizardPage extends StatefulWidget {
-  const CreateBookWizardPage({super.key});
+  const CreateBookWizardPage({super.key, this.currencies});
+
+  /// Where the world's currencies are read; the app's own when left out.
+  final CurrencyService? currencies;
 
   @override
   State<CreateBookWizardPage> createState() => _CreateBookWizardPageState();
@@ -73,6 +78,13 @@ class _CreateBookWizardPageState extends State<CreateBookWizardPage> {
   List<String> _existingFolders = const [];
   bool _creating = false;
   String? _error;
+
+  /// The money the Book keeps its books in. The engine takes US dollars when nothing is chosen, so that is what is shown.
+  IsoCurrency _money = const IsoCurrency(
+    code: 'USD',
+    name: 'US Dollar',
+    decimalPlaces: 2,
+  );
 
   @override
   void initState() {
@@ -124,6 +136,7 @@ class _CreateBookWizardPageState extends State<CreateBookWizardPage> {
         _tier!,
         description: _descriptionCtrl.text.trim(),
         folder: _folder,
+        currency: _money.code,
       );
       if (!mounted) return;
       // The first-run moment: a Book that is inside nobody's organisation cannot be shared with anybody. Offered here,
@@ -144,6 +157,33 @@ class _CreateBookWizardPageState extends State<CreateBookWizardPage> {
           _error = 'The Book was not created: ${CouldNotRead.reasonOf(e)}';
         });
       }
+    }
+  }
+
+  Future<void> _chooseMoney() async {
+    setState(() => _error = null);
+    try {
+      final all = await (widget.currencies ?? CurrencyService.instance)
+          .catalogue();
+      if (!mounted) return;
+      final chosen = await showModalBottomSheet<IsoCurrency>(
+        context: context,
+        isScrollControlled: true,
+        // a new Book is not opened in money that is no longer used
+        builder: (context) => CurrencyChooser(
+          offered: [
+            for (final one in all)
+              if (one.inUse) one,
+          ],
+        ),
+      );
+      if (chosen != null && mounted) setState(() => _money = chosen);
+    } catch (failure) {
+      if (!mounted) return;
+      setState(
+        () => _error =
+            'The currencies could not be read: ${CouldNotRead.reasonOf(failure)}',
+      );
     }
   }
 
@@ -304,7 +344,16 @@ class _CreateBookWizardPageState extends State<CreateBookWizardPage> {
             border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 8),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.payments_outlined),
+          title: Text('Money this Book keeps: ${_money.code}'),
+          subtitle: Text('${_money.name}, ${_money.placesWord}'),
+          trailing: const Text('Change'),
+          onTap: _creating ? null : _chooseMoney,
+        ),
+        const SizedBox(height: 12),
         Text(
           'Folder (optional)',
           style: Theme.of(context).textTheme.titleMedium,

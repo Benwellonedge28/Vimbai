@@ -241,34 +241,37 @@ pub fn create_expense(
         )?
     };
 
-    let cash_request = paid.as_ref().map(|paid| {
-        let (currency, rate, amount) = if let Some(document) = &document {
-            (
-                document.currency.clone(),
-                document.rate.to_string(),
-                document.total.to_string(),
-            )
-        } else {
-            (
-                crate::document_currency::book_currency(graph, scope),
-                "1".into(),
-                total.to_string(),
-            )
-        };
-        json!({
-            "bank_account": paid.held_in,
-            "account_code": expense_account,
-            "entry_date": text(payload, "entry_date"),
-            "voucher_number": reference,
-            "description": note,
-            "amount": amount,
-            "currency": currency,
-            "exchange_rate": rate,
-            "is_debit": false,
-            "book_type": "payments",
-            "status": "posted",
+    let cash_request = paid
+        .as_ref()
+        .map(|paid| -> Result<Value, StoreError> {
+            let (currency, rate, amount) = if let Some(document) = &document {
+                (
+                    document.currency.clone(),
+                    document.rate.to_string(),
+                    document.total.to_string(),
+                )
+            } else {
+                (
+                    crate::document_currency::book_currency(graph, scope)?,
+                    "1".into(),
+                    total.to_string(),
+                )
+            };
+            Ok(json!({
+                "bank_account": paid.held_in,
+                "account_code": expense_account,
+                "entry_date": text(payload, "entry_date"),
+                "voucher_number": reference,
+                "description": note,
+                "amount": amount,
+                "currency": currency,
+                "exchange_rate": rate,
+                "is_debit": false,
+                "book_type": "payments",
+                "status": "posted",
+            }))
         })
-    });
+        .transpose()?;
 
     let mut receipt = json!({
         "reference_number": reference,
@@ -307,7 +310,7 @@ pub fn create_expense(
             .map(|request| {
                 let (mut fields, base) = cashbook::entry_fields(graph, scope, request)?;
                 let carried = if document.is_some() {
-                    base.round(2)
+                    base.round(crate::document_currency::book_places(graph, scope)?)
                 } else {
                     base
                 };

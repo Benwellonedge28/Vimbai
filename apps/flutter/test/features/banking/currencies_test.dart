@@ -15,6 +15,8 @@ const _catalogue = r'''
 {"count":3,"currencies":[
  {"code":"JPY","name":"Japanese Yen","decimal_places":0},
  {"code":"KWD","name":"Kuwaiti Dinar","decimal_places":3},
+ {"code":"BGN","name":"Bulgarian Lev","decimal_places":2,"in_use":false,"replaced_by":"EUR"},
+ {"code":"XXA","name":"Money without an answer"},
  {"code":"USD","name":"US Dollar","decimal_places":2}]}
 ''';
 
@@ -30,7 +32,10 @@ const _heldWithDinar = r'''
 ''';
 
 class _Engine {
-  _Engine({this.addStatus = 200, this.addBody});
+  _Engine({this.addStatus = 200, this.addBody, this.keeps = true});
+
+  /// Whether the Book shows the added currency when it is read again.
+  final bool keeps;
 
   int addStatus;
   String? addBody;
@@ -50,7 +55,7 @@ class _Engine {
           if (addStatus != 200) {
             return http.Response(addBody ?? '{}', addStatus);
           }
-          held = _heldWithDinar;
+          if (keeps) held = _heldWithDinar;
           return http.Response('{"code":"KWD"}', 201);
         }
         return http.Response(held, 200);
@@ -99,6 +104,16 @@ void main() {
     expect(find.text('USD · US Dollar'), findsNothing);
     expect(find.text('KWD · Kuwaiti Dinar'), findsOneWidget);
     expect(find.text('three decimal places'), findsOneWidget);
+    // money that has ended says so and comes last, and places the engine did not state are not guessed
+    expect(
+      find.text('No longer used, replaced by EUR. two decimal places'),
+      findsOneWidget,
+    );
+    expect(find.text('decimal places not known'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('BGN · Bulgarian Lev')).dy,
+      greaterThan(tester.getTopLeft(find.text('KWD · Kuwaiti Dinar')).dy),
+    );
 
     await tester.tap(find.text('KWD · Kuwaiti Dinar'));
     await tester.pumpAndSettle();
@@ -118,6 +133,20 @@ void main() {
       find.text('Kuwaiti Dinar (KWD), three decimal places.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('an added currency the Book does not show is not confirmed', (
+    tester,
+  ) async {
+    final engine = _Engine(keeps: false);
+    await _pump(tester, engine.service);
+    await tester.tap(find.text('Add a currency'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('KWD · Kuwaiti Dinar'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('does not show it yet'), findsOneWidget);
+    expect(find.textContaining('added. Money'), findsNothing);
+    expect(engine.sent.where((one) => one.method == 'POST'), hasLength(1));
   });
 
   testWidgets('a refusal from the engine is shown in its own words', (

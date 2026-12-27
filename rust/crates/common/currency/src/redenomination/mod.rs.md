@@ -1,3 +1,11 @@
+# redenomination/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares `ratio` and `event`. It holds no logic.
+
 <!-- Src Redenomination interface composition; planned design only, no implementation claimed. -->
 
 # Ownership

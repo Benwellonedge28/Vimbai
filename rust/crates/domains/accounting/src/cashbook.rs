@@ -85,7 +85,7 @@ pub fn create_account<G: Graph + ?Sized>(
             "account_type": or_default(payload, "account_type", "bank"),
             "bank_name": text(payload, "bank_name"),
             "account_number": chart_account,
-            "currency": or_default(payload, "currency", "USD"),
+            "currency": crate::document_currency::stated_or_book(graph, scope, payload)?,
             "opening_balance": wire(&opening),
             "current_balance": wire(&opening),
             "is_active": payload.get("is_active").and_then(Value::as_bool).unwrap_or(true),
@@ -326,19 +326,27 @@ pub(crate) fn entry_fields<G: Graph + ?Sized>(
     payload: &Value,
 ) -> Result<(Value, Money), StoreError> {
     let amount_value = amount(payload, "amount")?;
-    let currency = or_default(payload, "currency", "USD");
-    let rate = if payload.get("exchange_rate").is_some() {
-        amount(payload, "exchange_rate")?
-    } else {
-        Money::parse("1").map_err(|error| StoreError::Invalid(format!("{error}")))?
+    // the Book's own money is what a balance is kept in, and it is not always dollars. Until 2026-12-27 an entry that named no money
+    // was taken for dollars, and one in another money without a rate was counted one for one
+    let book = crate::document_currency::book_currency(graph, scope)?;
+    let currency = match vimbai_common::document_money::named_currency(payload.get("currency")) {
+        stated if stated.is_empty() => book.clone(),
+        stated => stated,
     };
-    // the Book's own money is what a balance is kept in, and it is not always dollars: a Book keeping bond notes that
-    // records a dollar entry has to carry it at the rate, or the account's balance adds the two as though they were one
-    let book = crate::document_currency::book_currency(graph, scope);
-    let base = if currency == book {
-        amount_value.clone()
+    let stated_rate =
+        vimbai_common::document_money::exchange_rate(&currency, payload.get("exchange_rate"))
+            .map_err(StoreError::BadRequest)?;
+    let (rate, base) = if currency == book {
+        (Money::from_i64(1), amount_value.clone())
     } else {
-        amount_value.times(&rate)
+        let rate = stated_rate.ok_or_else(|| {
+            StoreError::BadRequest(format!(
+                "This entry is in {currency} but this Book keeps its books in {book}, so the rate is needed: give \
+                 exchange_rate as how much one {currency} is worth in {book}."
+            ))
+        })?;
+        let base = amount_value.times(&rate);
+        (rate, base)
     };
 
     let debit = flag(payload, "is_debit");
@@ -986,7 +994,7 @@ mod tests {
             &graph,
             &scope(),
             &json!({"account_code": "1000", "account_name": "Current", "account_type": "bank",
-                    "opening_balance": "123456789012345678901.55",
+                    "currency": "USD", "opening_balance": "123456789012345678901.55",
                     "current_balance": "1"}),
         )
         .expect("opened");
@@ -1059,6 +1067,19 @@ mod tests {
         let (_, created) = graph.statement(3);
         assert_eq!(created["props"]["base_amount"], json!("135.000000"));
         assert_eq!(created["props"]["reconciled"], json!(false));
+    }
+
+    #[test]
+    fn an_entry_in_another_currency_needs_its_rate() {
+        let graph = FakeGraph::queue(vec![vec![json!({"reporting_currency": "USD"})]]);
+        let why = create_entry(
+            &graph,
+            &scope(),
+            &json!({"entry_date": "2026-03-01T10:00:00Z", "amount": "100", "currency": "GBP",
+                    "is_debit": true, "bank_account": "1000"}),
+        )
+        .expect_err("one pound is not one dollar");
+        assert!(why.to_string().contains("GBP"), "{why}");
     }
 
     #[test]

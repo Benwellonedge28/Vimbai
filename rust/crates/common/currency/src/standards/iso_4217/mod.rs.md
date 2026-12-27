@@ -1,3 +1,11 @@
+# standards/iso_4217/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Brings together the currencies in use, the ones that ended and the codes set aside. **It is not a copy of the official lists.** Their terms of use are not clear, so they were not copied.
+
 # Ownership
 
 This file owns the standards / iso 4217 module surface contract for Currency `standards/iso_4217`. The planned target `src/standards/iso_4217/mod.rs` appears in the [pinned master](../../../CURRENCY-DESIGN.md) at pinned source line 273.

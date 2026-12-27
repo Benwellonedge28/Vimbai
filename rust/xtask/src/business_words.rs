@@ -36,6 +36,9 @@ pub const STILL_NUMBERED: &[(&str, usize)] = &[
     ("crates/domains/treasury/src/foreign_exchange.rs", 1),
 ];
 
+/// The laws that turned one money into another. "1000" there is how many old dollars made one new one, and the crate knows no accounts.
+const THE_CHANGES_OF_MONEY: &str = "crates/common/currency/src/standards/iso_4217/withdrawn.rs";
+
 /// Every file, and how many of its lines write a four-digit account number outside a test.
 ///
 /// A test may write any number it likes: it is standing in for a Book, not posting to one. So the sweep stops where a
@@ -49,6 +52,7 @@ pub fn numbers_by_file(root: &Path) -> Vec<(String, usize)> {
             .to_string_lossy()
             .to_string();
         if relative == THE_STARTING_CHART
+            || relative == THE_CHANGES_OF_MONEY
             || relative.contains("/tests/")
             || relative.ends_with("tests.rs")
         {

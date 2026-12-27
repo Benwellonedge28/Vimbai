@@ -1,5 +1,15 @@
 # records.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+| Rule | Where it is tested |
+| --- | --- |
+| `POST /books` keeps the `currency` it is sent. Until 2026-12-27 it was ignored and every Book kept dollars | `apps/api-server/tests/money_of_the_book_http.rs`: `a_book_in_yen_sells_in_whole_yen`, `a_book_in_dinars_sells_to_the_third_decimal_place` |
+| An unknown currency is refused before anything is written | `a_book_is_not_opened_in_money_nobody_knows` |
+| `GET /currencies/catalogue` answers from `vimbai_currency` and says which money has ended and what replaced it | `the_catalogue_says_which_money_has_ended` |
+
 **Contract:** TRUST7-004 · **Owner lane:** API server · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/apps/api-server/src/records.rs). Pinned source sampled (f52bb25cf1e97594c0075e41950c32098ef6230b). Opening lines were sampled; proposed behavior and test coverage below are not verified runtime claims.

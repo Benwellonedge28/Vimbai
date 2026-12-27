@@ -1,5 +1,18 @@
 # document_currency.rs design contract
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Turns a document in another currency into the money of the Book.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The amount in the Book is rounded to the places of the Book's currency: none for yen, three for Kuwaiti dinars. Until 2026-12-27 it was always two | `a_book_in_yen_gets_no_cents_and_a_book_in_dinars_keeps_the_third_place` |
+| A document amount with a part its currency does not have is refused, and so is an unknown currency | `a_document_with_a_part_its_money_does_not_have_is_refused` |
+| A record that names no currency is in the Book's own | `a_record_that_names_no_money_is_in_the_books_own` |
+| A Book whose settings cannot be read is an error. Until 2026-12-27 it was taken for a dollar Book | No test yet: the test store cannot fail a read |
+
 **Contract:** TRUST6-028 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 
 **Source:** [Pinned Rust file](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/rust/crates/domains/accounting/src/document_currency.rs). Pinned path verified. Not a full source, call-site, profile, or runtime review.

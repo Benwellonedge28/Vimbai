@@ -764,7 +764,7 @@ pub fn create_sale(
             "total_amount": wire(&total),
             "tax_amount": wire(&tax),
             "discount_amount": wire(&discount),
-            "currency": or_default(payload, "currency", "USD"),
+            "currency": crate::document_currency::stated_or_book(graph, scope, payload)?,
             "document_currency": text(payload, "document_currency"),
             "document_rate": text(payload, "document_rate"),
             "document_total": text(payload, "document_total"),
@@ -884,7 +884,7 @@ pub fn create_purchase(
             "total_amount": wire(&total),
             "tax_amount": wire(&tax),
             "discount_amount": wire(&discount),
-            "currency": or_default(payload, "currency", "USD"),
+            "currency": crate::document_currency::stated_or_book(graph, scope, payload)?,
             "document_currency": text(payload, "document_currency"),
             "document_rate": text(payload, "document_rate"),
             "document_total": text(payload, "document_total"),
@@ -1372,7 +1372,7 @@ pub fn create_vendor_bill(
             "invoice_date": text(payload, "entry_date"),
             "due_date": payload.get("due_date").cloned().unwrap_or(Value::Null),
             "total_amount": wire(&total),
-            "currency": or_default(payload, "currency", "USD"),
+            "currency": crate::document_currency::stated_or_book(graph, scope, payload)?,
             "document_currency": text(payload, "document_currency"),
             "document_rate": text(payload, "document_rate"),
             "document_total": text(payload, "document_total"),
@@ -1409,6 +1409,7 @@ pub fn list_vendor_bills(
         Some(rows) => rows.clone(),
         None => return Ok(listed),
     };
+    let places = crate::document_currency::book_places(graph, scope)?;
     let mut enriched: Vec<Value> = Vec::with_capacity(rows.len());
     for row in rows {
         let currency = text(&row, "document_currency").trim().to_uppercase();
@@ -1426,7 +1427,7 @@ pub fn list_vendor_bills(
             };
             let cleared =
                 crate::fx_balances::settled_for(graph, scope, &currency, &document.reference)?;
-            let outstanding = crate::fx_balances::outstanding_after(&document, &cleared);
+            let outstanding = crate::fx_balances::outstanding_after(&document, &cleared, places);
             if let Some(object) = row.as_object_mut() {
                 object.insert("outstanding_units".into(), json!(wire(&outstanding.units)));
                 object.insert(

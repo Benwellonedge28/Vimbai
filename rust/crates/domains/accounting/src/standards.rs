@@ -269,6 +269,7 @@ pub fn measurement_guide(standard_type: &str) -> Result<Value, StoreError> {
 fn config_body(
     organization_id: &str,
     payload: &Value,
+    currency: &str,
     created_at: &str,
     updated_at: &str,
 ) -> Value {
@@ -277,7 +278,7 @@ fn config_body(
         "primary_standard": or_default(payload, "primary_standard", "ifrs"),
         "selected_standards": strings(payload, "selected_standards"),
         "fiscal_year_end": text(payload, "fiscal_year_end"),
-        "reporting_currency": or_default(payload, "reporting_currency", "USD"),
+        "reporting_currency": currency,
         "consolidation_required": payload
             .get("consolidation_required")
             .and_then(Value::as_bool)
@@ -310,9 +311,16 @@ fn replace_configuration<G: Graph + ?Sized>(
         .as_ref()
         .map(|row| field(row, "created_at").to_string())
         .unwrap_or_else(|| text(payload, "created_at"));
+    // Until 2026-12-27 settings sent without a currency turned the Book into a dollar Book, and any word was taken as a currency
+    let currency = match text(payload, "reporting_currency").trim() {
+        "" => reporting_currency(graph, scope)?,
+        stated => stated.to_uppercase(),
+    };
+    vimbai_books::configuration::settings::places(graph, scope, &currency)?;
     let body = config_body(
         organization_id,
         payload,
+        &currency,
         &created_at,
         &text(payload, "updated_at"),
     );
@@ -640,18 +648,11 @@ pub fn compliance_history<G: Graph + ?Sized>(
 
 /// The money this Book keeps its own books in, as the Book stated it; a Book that never said keeps USD, which is what
 /// the shipped settings defaulted to.
-pub fn reporting_currency(graph: &(impl Graph + ?Sized), scope: &BookScope) -> String {
-    Records::new(graph, STANDARDS_CONFIG)
-        .list(scope, 1000)
-        .map(|rows| {
-            rows.into_iter()
-                .map(|row| text(&row, "reporting_currency"))
-                .find(|one| !one.trim().is_empty())
-                .unwrap_or_else(|| "USD".to_string())
-                .trim()
-                .to_uppercase()
-        })
-        .unwrap_or_else(|_| "USD".to_string())
+pub fn reporting_currency(
+    graph: &(impl Graph + ?Sized),
+    scope: &BookScope,
+) -> Result<String, StoreError> {
+    vimbai_books::configuration::settings::book_currency(graph, scope)
 }
 
 #[cfg(test)]
@@ -912,5 +913,17 @@ mod tests {
             &json!({"standard_type": "ifrs"})
         )
         .is_err());
+    }
+
+    #[test]
+    fn settings_sent_without_a_currency_keep_the_books_own() {
+        let graph = vimbai_store::fake::MemoryGraph::new();
+        let scope = BookScope::new("user-1", "book-1");
+        let send = |sent: Value| configure_organization(&graph, &scope, "org-1", &sent);
+        send(json!({"reporting_currency": "kwd"})).expect("a dinar Book");
+        let after = send(json!({"fiscal_year_end": "12-31"})).expect("a change");
+        assert_eq!(after["reporting_currency"], json!("KWD"));
+        assert!(send(json!({"reporting_currency": "money"})).is_err());
+        assert_eq!(reporting_currency(&graph, &scope).expect("read"), "KWD");
     }
 }

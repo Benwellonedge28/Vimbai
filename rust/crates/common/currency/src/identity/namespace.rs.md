@@ -1,3 +1,15 @@
+# identity/namespace.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Who says that a currency exists. `iso4217`, `historical` and `book` are used today, and the list is open.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only lower-case words joined by dots are a namespace | `the_same_key_elsewhere_is_another_currency` in `identity/currency_id.rs` |
+
 <!-- Currency namespace contract; planned design only, no implementation claimed. -->
 
 # Ownership

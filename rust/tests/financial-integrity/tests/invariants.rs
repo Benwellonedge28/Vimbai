@@ -957,11 +957,12 @@ fn exercise_initial_accrual(store: &(impl vimbai_store::Graph + Sync)) {
 
     let scope = BookScope::new("writer", "initial-accrual");
     chart::seed_opening_chart(store, &scope, "business").unwrap();
-    let currency = if document_currency::book_currency(store, &scope) == "JPY" {
-        "EUR"
-    } else {
-        "JPY"
-    };
+    let currency =
+        if document_currency::book_currency(store, &scope).expect("the Book's money") == "JPY" {
+            "EUR"
+        } else {
+            "JPY"
+        };
     let request = json!({
         "period": "2026-11", "amount": "12345678901234567890.000001",
         "currency": currency, "exchange_rate": "2", "expense_account": "6100",

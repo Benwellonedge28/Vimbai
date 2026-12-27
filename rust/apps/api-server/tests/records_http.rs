@@ -2250,6 +2250,8 @@ async fn a_sales_invoice_is_posted_and_answered_over_http() {
         // the chain so far
         vec![],
         vec![json!({"id": "je-1"})],
+        // the Book's settings, for its currency
+        vec![],
         vec![json!({"id": "doc-1"})],
     ]);
     let (status, body) = call_with(
