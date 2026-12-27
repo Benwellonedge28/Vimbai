@@ -1,3 +1,15 @@
+# discovery/filter.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The units that are offered before anybody has typed anything. The choice is Vimbai's own.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Everything offered can be read and is offered once | `everything_offered_can_be_read_and_is_offered_once` |
+
 <!-- Units filter contract; planned design only, no implementation claimed. -->
 
 # Ownership

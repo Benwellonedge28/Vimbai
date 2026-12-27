@@ -5,6 +5,7 @@ resolver = "2"
 members = [
     "crates/common",
     "crates/common/currency",
+    "crates/common/units",
     "apps/api-server",
     "apps/local-runtime",
     "apps/worker",
@@ -22,6 +23,7 @@ members = [
     "crates/domains/accounting",
     "crates/domains/budgeting",
     "crates/domains/costing",
+    "crates/domains/inventory",
     "crates/domains/analytics",
     "crates/domains/data",
     "crates/domains/equity",

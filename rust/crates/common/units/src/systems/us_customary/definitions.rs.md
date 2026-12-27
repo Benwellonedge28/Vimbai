@@ -1,3 +1,18 @@
+# systems/us_customary/definitions.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The units of the United States that differ from the British ones, and the barrel of oil.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Known sizes are exact | `known_conversions_are_exact` in `conversion/engine.rs` |
+| What measures something else is refused | `what_measures_something_else_is_refused` in `conversion/engine.rs` |
+
+The sizes were written from general knowledge of the source each table names, and compared with an open copy of UN/ECE Recommendation 20 on 2026-12-27.
+
 <!-- Units definitions contract; planned design only, no implementation claimed. -->
 
 # Ownership

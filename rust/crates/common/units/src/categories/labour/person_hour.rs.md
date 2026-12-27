@@ -1,3 +1,16 @@
+# categories/labour/person_hour.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Hours of people and of machines, and the working day, which has no fixed number of hours.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Known sizes are exact | `known_conversions_are_exact` in `conversion/engine.rs` |
+| What measures something else is refused | `what_measures_something_else_is_refused` in `conversion/engine.rs` |
+
 <!-- Units person hour contract; planned design only, no implementation claimed. -->
 
 # Ownership

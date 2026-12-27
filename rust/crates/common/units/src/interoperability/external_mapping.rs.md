@@ -1,3 +1,11 @@
+# interoperability/external_mapping.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. The register comes with the program and nobody has asked for a copy of it. A quantity is written with `formatting/quantity_format.rs` and `reference` in `derived/compound_unit.rs`.
+
 <!-- Units external mapping contract; planned design only, no implementation claimed. -->
 
 # Ownership

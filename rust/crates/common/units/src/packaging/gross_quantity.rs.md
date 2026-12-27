@@ -1,3 +1,15 @@
+# packaging/gross_quantity.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Weighed`: the goods, the packaging, and both together.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The packaging is taken off | `the_packaging_is_taken_off` |
+
 <!-- Units gross quantity contract; planned design only, no implementation claimed. -->
 
 # Ownership

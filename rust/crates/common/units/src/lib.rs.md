@@ -1,3 +1,11 @@
+# lib.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The root of the crate. It declares the folders and holds no logic but the two helpers the tests share. Unsafe code is forbidden.
+
 # Ownership
 
 This file owns **lib** for `units/src`. Planned target `src/lib.rs` appears in the [pinned design](../UNITS-DESIGN.md) at source line 368; no existing source is replaced.

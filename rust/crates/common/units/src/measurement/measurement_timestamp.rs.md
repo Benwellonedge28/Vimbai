@@ -1,3 +1,11 @@
+# measurement/measurement_timestamp.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Nothing in Vimbai records how a figure was measured yet. It follows with its first user, which is stock that is weighed, in phase P23.
+
 <!-- Units measurement timestamp contract; planned design only, no implementation claimed. -->
 
 # Ownership

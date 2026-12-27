@@ -9066,6 +9066,7 @@ pub(crate) fn router_without_book_security(graph: GraphHandle) -> Router {
         .merge(crate::accounting_standards::router(graph.clone()))
         // the one surface whose published paths the engine did not answer, because the bare paths it used were taken
         .merge(crate::service_bank_feed::router(graph.clone()))
+        .merge(crate::service_inventory::router(graph.clone()))
         .merge(crate::identity::router(graph.clone()))
         .merge(crate::accounting_book::router(graph))
 }

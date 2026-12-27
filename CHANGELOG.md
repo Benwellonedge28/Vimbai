@@ -6,6 +6,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- Stock can be kept by quantity at `/inventory`: bought by the carton, drum or bag and sold one by one, by the kilogram or in any unit that fits. Nobody
+  can sell more than there is, a litre becomes a kilogram only when the business says what a litre weighs, and a mistake is taken back without erasing it.
+  It keeps quantities only; it does not change the ledger yet, and there is no app screen yet.
 - A newer list of currencies can be used without a new version of the program: a checked file named in `VIMBAI_CURRENCY_LIST`, made with the tool
   `currency-list`. A file that is wrong is refused and the built-in list stays. `GET /currencies/register` tells which list is in use.
 - A group can keep a money of its own, such as vouchers, credit between members or hours of work. In the app: "Add a money of your own". The engine also

@@ -3333,6 +3333,7 @@ dependencies = [
  "vimbai_equity_payroll",
  "vimbai_group_accounting",
  "vimbai_ifrs",
+ "vimbai_inventory",
  "vimbai_ledger_services",
  "vimbai_market_risk",
  "vimbai_notifications",
@@ -3584,6 +3585,16 @@ dependencies = [
  "vimbai_common",
  "vimbai_market_risk",
  "vimbai_treasury_fx",
+]
+
+[[package]]
+name = "vimbai_inventory"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "vimbai_common",
+ "vimbai_store",
+ "vimbai_units",
 ]
 
 [[package]]
@@ -4075,6 +4086,13 @@ dependencies = [
  "vimbai_common",
  "vimbai_currency",
  "vimbai_market_risk",
+]
+
+[[package]]
+name = "vimbai_units"
+version = "0.1.0"
+dependencies = [
+ "vimbai_common",
 ]
 
 [[package]]

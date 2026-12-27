@@ -1,3 +1,16 @@
+# prefixes/prefix.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One prefix, which units take it, and finding it at the start of a word. `u` is read as `µ`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| `mW` is not `MW` | `capitals_matter` |
+| Both ways to read `dag` are found | `a_word_can_start_with_two_prefixes` |
+
 <!-- Units prefix contract; planned design only, no implementation claimed. -->
 
 # Ownership

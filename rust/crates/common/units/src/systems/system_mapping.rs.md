@@ -1,3 +1,11 @@
+# systems/system_mapping.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. Every unit has one size, so systems need no mapping between them; see `conversion/engine.rs`.
+
 <!-- Units system mapping contract; planned design only, no implementation claimed. -->
 
 # Ownership

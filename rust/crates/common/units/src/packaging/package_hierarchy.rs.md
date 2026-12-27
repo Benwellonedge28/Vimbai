@@ -1,3 +1,18 @@
+# packaging/package_hierarchy.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The packages of a product, every edition, and opening packages in packages.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A new edition does not change the old one | `a_new_edition_does_not_change_the_old_one` |
+| Pallets are opened to the last bottle | `packages_in_packages_are_opened_to_the_last` |
+| A package cannot hold itself | `a_package_cannot_hold_itself_or_one_that_is_not_there` |
+| A bag that varies has to be weighed | `a_bag_that_varies_has_to_be_weighed` |
+
 <!-- Units package hierarchy contract; planned design only, no implementation claimed. -->
 
 # Ownership

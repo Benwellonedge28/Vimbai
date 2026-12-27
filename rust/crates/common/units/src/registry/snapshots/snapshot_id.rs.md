@@ -1,3 +1,15 @@
+# registry/snapshots/snapshot_id.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The digest of everything in a register.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Any difference gives another | `the_same_units_give_the_same_identity_and_others_another` in `registry/builder.rs` |
+
 <!-- Units snapshot id contract; planned design only, no implementation claimed. -->
 
 # Ownership

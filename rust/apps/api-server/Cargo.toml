@@ -41,6 +41,7 @@ mfa = { package = "vimbai_sso", path = "../../crates/platform/identity" }
 book_sync = { package = "vimbai_service_offline_sync", path = "../../crates/platform/offline-sync" }
 events = { package = "vimbai_service_events", path = "../../crates/platform/events" }
 data = { package = "vimbai_service_data", path = "../../crates/domains/data" }
+inventory = { package = "vimbai_inventory", path = "../../crates/domains/inventory" }
 invoicing = { package = "vimbai_service_invoicing", path = "../../crates/domains/invoicing" }
 automation = { package = "vimbai_automation", path = "../../crates/domains/automation" }
 automation_hands = { package = "vimbai_automation_hands", path = "../../crates/application/automation-hands" }

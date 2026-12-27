@@ -1,3 +1,15 @@
+# packaging/package_definition.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One package of one product, with an edition: always the same contents, a number of smaller packages, or different each time.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A package without contents or edition is refused | `a_package_cannot_hold_itself_or_one_that_is_not_there` in `packaging/package_hierarchy.rs` |
+
 <!-- Units package definition contract; planned design only, no implementation claimed. -->
 
 # Ownership

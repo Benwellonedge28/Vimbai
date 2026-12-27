@@ -1,3 +1,15 @@
+# packaging/package_unit.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The words for packages. None says how much is inside.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A bag is not a weight and a box is not a number of items | `what_measures_something_else_is_refused` in `conversion/engine.rs` |
+
 <!-- Units package unit contract; planned design only, no implementation claimed. -->
 
 # Ownership

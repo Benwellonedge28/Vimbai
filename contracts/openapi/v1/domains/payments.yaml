@@ -14,7 +14,6 @@ info:
     The addresses this file covers, by prefix group:
     * `/devices`
     * `/integrations`
-    * `/inventory`
     * `/pos-integration`
     * `/pos-metrics`
     * `/till-transactions`
@@ -101,18 +100,6 @@ paths:
       - $ref: "#/components/parameters/BookId"
     post:
       operationId: postIntegrationsWebhook
-      responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
-  /inventory/reconcile:
-    parameters:
-      - $ref: "#/components/parameters/BookId"
-    post:
-      operationId: postInventoryReconcile
-      responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
-  /inventory/sync:
-    parameters:
-      - $ref: "#/components/parameters/BookId"
-    post:
-      operationId: postInventorySync
       responses: { "200": { $ref: "#/components/responses/Answered" }, "401": { $ref: "#/components/responses/Unauthorized" }, "403": { $ref: "#/components/responses/Forbidden" }, "404": { $ref: "#/components/responses/NotFound" }, "422": { $ref: "#/components/responses/Refused" } }
   /pos-integration/devices:
     parameters:

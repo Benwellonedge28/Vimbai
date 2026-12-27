@@ -1,3 +1,11 @@
+# standards/standard_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is `source` in `definition/unit.rs`.
+
 <!-- Units standard reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

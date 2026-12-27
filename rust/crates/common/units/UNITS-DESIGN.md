@@ -2635,6 +2635,15 @@ right, under `src/`, and is not a file to create. The first file listed holds th
 
 ### Still open
 
-- The source of the unit tables and its licence are not chosen.
+- Nothing. The tables of units are Vimbai's own. Each names the public document that defines its sizes: the SI Brochure, NIST SP 811 and
+  Handbook 44, and the British Weights and Measures Act 1985. Sizes are facts, and no list of others was copied. The lines were written
+  from general knowledge of those documents and compared with an open copy of UN/ECE Recommendation 20 on 2026-12-27; nobody has read
+  them against the documents themselves yet.
 
-No test named in this design has been run.
+## As built, 2026-12-27
+
+The crate is `vimbai_units`. Each page under `src/` begins with what was built, or says why there is no file. The first part of Vimbai
+that uses it is the stock register in [Inventory](../../domains/inventory/INVENTORY-DESIGN.md).
+
+Left out, because nothing uses them yet: decibels and other scales that are not straight, UCUM codes, how a figure was measured and how
+sure it is, names in other languages, and traditional units, which a business can add once it names a source for them.

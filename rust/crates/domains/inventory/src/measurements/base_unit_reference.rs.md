@@ -1,3 +1,15 @@
+# measurements/base_unit_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The units a person can choose from.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Everyday units are offered and others are found | `units_are_offered_and_found` |
+
 <!-- Inventory base unit reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

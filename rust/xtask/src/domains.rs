@@ -82,6 +82,10 @@ pub const DOCS: &[Doc] = &[
         domains: &["finance"],
     },
     Doc {
+        file: "inventory.md",
+        domains: &["inventory"],
+    },
+    Doc {
         file: "invoicing.md",
         domains: &["invoicing", "payables"],
     },

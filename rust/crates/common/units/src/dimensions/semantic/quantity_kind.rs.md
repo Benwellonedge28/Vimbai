@@ -1,3 +1,16 @@
+# dimensions/semantic/quantity_kind.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The kinds of quantity, and the words that keep apart what physics alone would mix.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every kind can be read and is there once | `every_kind_can_be_read_and_is_there_once` |
+| A turning force is not energy, a share is not a cow, and a bag is not a box | `what_physics_alone_would_mix_is_kept_apart` |
+
 <!-- Units quantity kind contract; planned design only, no implementation claimed. -->
 
 # Ownership

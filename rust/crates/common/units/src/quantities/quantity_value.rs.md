@@ -1,3 +1,11 @@
+# quantities/quantity_value.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. See `quantities/quantity.rs`. Whoever uses a quantity checks with `is_whole` and `is_negative` whether it makes sense.
+
 <!-- Units quantity value contract; planned design only, no implementation claimed. -->
 
 # Ownership

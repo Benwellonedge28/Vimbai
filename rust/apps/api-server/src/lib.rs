@@ -39,6 +39,7 @@ pub mod outbound;
 pub mod pagination;
 pub mod records;
 pub mod service_bank_feed;
+pub mod service_inventory;
 pub mod sockets;
 pub mod tenancy_gate;
 

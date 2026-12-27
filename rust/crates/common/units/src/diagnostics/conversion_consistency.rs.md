@@ -1,3 +1,11 @@
+# diagnostics/conversion_consistency.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is tested for every pair of units in `conversion/engine.rs`.
+
 <!-- Units conversion consistency contract; planned design only, no implementation claimed. -->
 
 # Ownership

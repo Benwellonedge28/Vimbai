@@ -1,3 +1,11 @@
+# standards/ucum/grammar.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. UCUM codes are used in health care, and nothing in Vimbai sends or receives them.
+
 <!-- Units grammar contract; planned design only, no implementation claimed. -->
 
 # Ownership

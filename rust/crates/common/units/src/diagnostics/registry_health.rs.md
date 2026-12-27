@@ -1,3 +1,11 @@
+# diagnostics/registry_health.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. A register that is wrong cannot be built, and `snapshot_id` tells which one is in use.
+
 <!-- Units registry health contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -405,6 +405,15 @@ pub const YEAR_END_CLOSE: RecordKind = RecordKind::new("YearEndClose", "OWNS_YEA
 pub const STOCK_ADJUSTMENT: RecordKind =
     RecordKind::new("StockAdjustment", "OWNS_STOCK_ADJUSTMENT");
 
+/// Something a business keeps in stock: the unit it is counted in, its packages, and how much there is.
+pub const INVENTORY_ITEM: RecordKind = RecordKind::new("InventoryItem", "OWNS_INVENTORY_ITEM");
+/// Stock that came in or went out. It is written together with the new figure of its item and never changed.
+pub const INVENTORY_MOVEMENT: RecordKind =
+    RecordKind::new("InventoryMovement", "OWNS_INVENTORY_MOVEMENT");
+/// What an item was before its packages were changed.
+pub const INVENTORY_ITEM_REVISION: RecordKind =
+    RecordKind::new("InventoryItemRevision", "OWNS_INVENTORY_ITEM_REVISION");
+
 /// A debt the business has given up on: who owed it, what it came to, and the entry that took it out of the books.
 pub const BAD_DEBT: RecordKind = RecordKind::new("BadDebt", "OWNS_BAD_DEBT");
 

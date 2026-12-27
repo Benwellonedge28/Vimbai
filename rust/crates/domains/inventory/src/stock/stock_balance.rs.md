@@ -1,3 +1,15 @@
+# stock/stock_balance.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+What there is of an item, as it is answered. The figure is written in one step with the movement that made it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| It is the sum of the movements | `bought_in_cartons_and_sold_one_by_one` in `movements/movement.rs` |
+
 <!-- Inventory stock stock balance evidence; planned design only, no implementation claimed. -->
 
 # Ownership

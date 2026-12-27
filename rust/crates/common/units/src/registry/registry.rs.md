@@ -1,3 +1,15 @@
+# registry/registry.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The register. It cannot be changed once it is built. The kilogram is made from the gram when it is asked for.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The tables agree with each other | every test that uses `bundled` |
+
 <!-- Units registry contract; planned design only, no implementation claimed. -->
 
 # Ownership

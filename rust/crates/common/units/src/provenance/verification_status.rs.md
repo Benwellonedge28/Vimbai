@@ -1,3 +1,11 @@
+# provenance/verification_status.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. Only the name of the source is kept. The sizes are facts, and no table of others was copied.
+
 <!-- Units verification status contract; planned design only, no implementation claimed. -->
 
 # Ownership

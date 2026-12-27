@@ -1,3 +1,15 @@
+# quantities/arithmetic/comparison.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Which of two quantities is more, exactly.
+
+| Rule | Where it is tested |
+| --- | --- |
+| In different units too | `quantities_in_different_units_are_compared_exactly` |
+
 <!-- Units comparison contract; planned design only, no implementation claimed. -->
 
 # Ownership

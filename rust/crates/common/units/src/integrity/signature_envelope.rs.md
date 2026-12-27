@@ -1,3 +1,11 @@
+# integrity/signature_envelope.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Not built. The register comes with the program and is not sent by anybody.
+
 # Ownership
 
 This file owns **signature envelope** for `units/integrity`. Planned target `src/integrity/signature_envelope.rs` appears in the [pinned design](../../UNITS-DESIGN.md) at source line 918; no existing source is replaced.

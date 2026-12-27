@@ -1,3 +1,15 @@
+# systems/system_definition.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+How the tables of units are written in this program, and reading them exactly.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Every unit of a kind goes to every other of that kind and back | `every_unit_of_a_kind_goes_to_every_other_and_back` in `conversion/engine.rs` |
+
 <!-- Units system definition contract; planned design only, no implementation claimed. -->
 
 # Ownership

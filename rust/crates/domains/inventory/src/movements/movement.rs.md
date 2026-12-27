@@ -1,3 +1,20 @@
+# movements/movement.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Stock that came in or went out, with what was said and what it was in the unit of the stock. It is never changed.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Bought in cartons and sold one by one, and never more than there is | `bought_in_cartons_and_sold_one_by_one` |
+| Many people cannot sell the same item | `many_people_cannot_sell_the_same_item` |
+| A movement with a reference that is sent twice is recorded once | `a_movement_sent_twice_is_recorded_once` |
+| What makes no sense is refused | `what_makes_no_sense_is_refused` |
+| Thirds are never lost | `thirds_of_a_kilogram_are_never_lost` |
+| The same over HTTP | `rust/apps/api-server/tests/inventory_units_http.rs` |
+
 # Ownership
 
 This file owns immutable operational movement fact.

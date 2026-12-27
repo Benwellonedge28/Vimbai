@@ -1,3 +1,17 @@
+# items/inventory_item.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One thing kept in stock, found by the code the business gives it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A code is one item in its Book, and a request sent twice adds one | `a_code_is_one_item_in_its_book` |
+| An item needs a code, a name and a unit that exists | `an_item_needs_a_code_a_name_and_a_unit` |
+| What a package holds can change, and older movements keep what it held | `a_smaller_carton_does_not_change_what_was_recorded` in `movements/movement.rs` |
+
 <!-- Inventory inventory item contract; planned design only, no implementation claimed. -->
 
 # Ownership

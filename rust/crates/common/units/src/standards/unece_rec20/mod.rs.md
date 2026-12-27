@@ -1,3 +1,11 @@
+# standards/unece_rec20/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the files of this folder. It holds no logic.
+
 # Ownership
 
 This file owns **standards / unece rec20 public surface** for `units/standards/unece_rec20`. Planned target `src/standards/unece_rec20/mod.rs` appears in the [pinned design](../../../UNITS-DESIGN.md) at source line 771; no existing source is replaced.

@@ -1,3 +1,16 @@
+# error.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`UnitError`: every way a unit or a quantity can be wrong, each with a fixed code. It has only the kinds that something returns.
+
+| Rule | Where it is tested |
+| --- | --- |
+| What can mean two units names both | `what_can_mean_two_things_is_not_chosen` in `registry/lookup.rs` |
+| What cannot be turned into something else is refused by name | `what_measures_something_else_is_refused` in `conversion/engine.rs` |
+
 # Ownership
 
 This file owns **error** for `units/src`. Planned target `src/error.rs` appears in the [pinned design](../UNITS-DESIGN.md) at source line 369; no existing source is replaced.

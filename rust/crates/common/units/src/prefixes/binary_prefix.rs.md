@@ -1,3 +1,15 @@
+# prefixes/binary_prefix.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The eight binary prefixes, for information only.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A mebibyte is 1,048,576 bytes and a megabyte 1,000,000 | `known_conversions_are_exact` in `conversion/engine.rs` |
+
 <!-- Units binary prefix contract; planned design only, no implementation claimed. -->
 
 # Ownership

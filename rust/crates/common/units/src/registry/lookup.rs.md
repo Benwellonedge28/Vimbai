@@ -1,3 +1,19 @@
+# registry/lookup.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Finds a unit by identity, sign or name, in that order. A sign goes before a sign with a prefix.
+
+| Rule | Where it is tested |
+| --- | --- |
+| By identity, sign and name | `a_unit_is_found_by_identity_sign_and_name` |
+| Capitals change the unit | `capitals_change_the_unit` |
+| What can mean two things is not chosen | `what_can_mean_two_things_is_not_chosen` |
+| No sign with a prefix can be read as two units | `no_sign_with_a_prefix_can_be_read_as_two_units` |
+| An edition that is not there is refused | `an_edition_that_is_not_there_is_refused` |
+
 <!-- Units lookup contract; planned design only, no implementation claimed. -->
 
 # Ownership

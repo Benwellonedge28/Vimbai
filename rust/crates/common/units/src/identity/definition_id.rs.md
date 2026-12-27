@@ -1,3 +1,15 @@
+# identity/definition_id.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+One edition of a definition, written `imperial/gallon@1`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Another edition is never used instead | `an_edition_that_is_not_there_is_refused` in `registry/lookup.rs` |
+
 <!-- Units definition id contract; planned design only, no implementation claimed. -->
 
 # Ownership

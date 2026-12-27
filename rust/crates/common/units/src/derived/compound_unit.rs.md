@@ -1,3 +1,16 @@
+# derived/compound_unit.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Unit`: one unit, or several with their powers. It is what every quantity carries, and `reference` is how a record keeps it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The order of the parts does not matter | `the_order_of_the_parts_does_not_matter` in `parsing/unit_expression.rs` |
+| A reference is read back with its edition | `a_reference_is_read_back_and_keeps_the_edition` in `parsing/unit_expression.rs` |
+
 <!-- Units compound unit contract; planned design only, no implementation claimed. -->
 
 # Ownership

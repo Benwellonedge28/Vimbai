@@ -1,3 +1,19 @@
+# registry/builder.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Puts a register together.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One identity is never given twice | `one_identity_is_never_given_twice` |
+| A unit needs a name and a size | `a_unit_needs_a_name_and_a_size` |
+| The same units give the same identity | `the_same_units_give_the_same_identity_and_others_another` |
+
+Every unit has one size, so there are no two routes that could disagree. That is how the decision about conversion paths in the design is kept.
+
 <!-- Units builder contract; planned design only, no implementation claimed. -->
 
 # Ownership

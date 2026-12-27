@@ -543,13 +543,23 @@ impl Graph for MemoryGraph {
                 .get("props")
                 .cloned()
                 .ok_or_else(|| StoreError::Graph("a create with no properties".into()))?;
-            self.nodes
+            let mut nodes = self
+                .nodes
                 .lock()
-                .expect("the memory graph is never poisoned")
-                .push(Node {
-                    label,
-                    props: props.clone(),
-                });
+                .expect("the memory graph is never poisoned");
+            // the databases refuse a second record with the same id, so this store does too
+            let id = props.get("id").filter(|id| !id.is_null());
+            if id.is_some()
+                && nodes
+                    .iter()
+                    .any(|node| node.label == label && node.props.get("id") == id)
+            {
+                return Err(StoreError::Graph("this id is in use already".into()));
+            }
+            nodes.push(Node {
+                label,
+                props: props.clone(),
+            });
             return Ok(vec![json!({ "x": props })]);
         }
 

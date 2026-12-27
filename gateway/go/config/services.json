@@ -313,6 +313,14 @@
       "strip_prefix": false
     },
     {
+      "name": "inventory-service",
+      "path": "/inventory",
+      "url": "http://calculation-api:8099",
+      "port": 8099,
+      "auth_required": true,
+      "strip_prefix": false
+    },
+    {
       "name": "invoice-customers-service",
       "path": "/customers",
       "url": "http://calculation-api:8099",

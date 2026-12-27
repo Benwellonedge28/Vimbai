@@ -1,3 +1,18 @@
+# parsing/unit_expression.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Reads units as people write them. At most 200 letters and 16 parts. Brackets are refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Signs, names, powers and compounds | `units_are_read_as_people_write_them` |
+| What makes no sense is refused | `what_makes_no_sense_is_refused` |
+
+A stroke divides by the one part after it: `kg/m*s` is kilograms per metre, times seconds.
+
 <!-- Units unit expression contract; planned design only, no implementation claimed. -->
 
 # Ownership

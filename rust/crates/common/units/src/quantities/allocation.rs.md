@@ -1,5 +1,16 @@
 # quantities/allocation.rs
 
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Shares of a quantity in whole steps that are together exactly the quantity. What is left over goes to the shares that lost the most, and between equals to the first.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Three shares of one metre are one metre | `the_shares_are_together_the_whole` |
+| What cannot be shared is refused | `what_cannot_be_shared_is_refused` |
+
 Design only. The Rust file does not exist and every test is **NotRun**. Required by FC-177 in
 [RECONCILED-REQUIREMENTS.md](../../RECONCILED-REQUIREMENTS.md). The master design had no file for it.
 

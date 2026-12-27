@@ -1,3 +1,11 @@
+# categories/commercial/lot.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. How much is in one depends on the batch; see `conversion/contextual/context.rs`.
+
 <!-- Units lot contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,15 @@
+# quantities/arithmetic/multiplication.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Multiplying and dividing. The unit is multiplied as well.
+
+| Rule | Where it is tested |
+| --- | --- |
+| 5 m × 3 m is an area, and what cancels is gone | `the_unit_is_multiplied_as_well` |
+
 <!-- Units multiplication contract; planned design only, no implementation claimed. -->
 
 # Ownership

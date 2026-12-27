@@ -1,5 +1,5 @@
 {
-  "count": 143,
+  "count": 144,
   "services": [
     {
       "name": "absorption-costing-service",
@@ -757,6 +757,23 @@
         "POST /currency/validate-transaction",
         "PUT /currency/currencies/{}",
         "PUT /currency/rates/{}/{}"
+      ]
+    },
+    {
+      "name": "inventory-service",
+      "port": 8099,
+      "path": "/inventory",
+      "endpoints": [
+        "GET /inventory/items",
+        "GET /inventory/items/{}",
+        "GET /inventory/items/{}/movements",
+        "GET /inventory/units",
+        "POST /inventory/items",
+        "POST /inventory/items/{}/movements",
+        "POST /inventory/items/{}/movements/{}/take-back",
+        "POST /inventory/reconcile",
+        "POST /inventory/sync",
+        "PUT /inventory/items/{}/packages"
       ]
     },
     {

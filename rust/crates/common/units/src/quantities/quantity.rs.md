@@ -1,3 +1,15 @@
+# quantities/quantity.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+An exact figure in one unit. It may be below zero or a part of an item; whoever uses it decides whether that makes sense.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A figure is read exactly | `quantities_that_fit_are_added_exactly` in `quantities/arithmetic/addition.rs` |
+
 <!-- Units quantity contract; planned design only, no implementation claimed. -->
 
 # Ownership

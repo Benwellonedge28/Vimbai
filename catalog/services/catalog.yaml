@@ -3,7 +3,7 @@ catalog:
   version: 1
   generated_by: rust/xtask
   authority: gateway/go/config/services.json for routes, catalog/ownership.json for ownership
-  services: 143
+  services: 144
 domains:
 - name: kernel
   responsibility: 'ledger-core: sole authority for posting integrity, immutability and the hash chain; ledger-services: the kernel services'' HTTP and record surface'
@@ -65,6 +65,9 @@ domains:
 - name: analytics
   responsibility: benchmarking, warehousing and data movement
   target: rust/crates/domains/analytics
+- name: inventory
+  responsibility: stock by quantity, in any unit it is bought or sold in
+  target: rust/crates/domains/inventory
 - name: finance
   responsibility: financial management and decision support
   target: rust/crates/domains/finance
@@ -959,6 +962,25 @@ services:
   - POST /currency/validate-transaction
   - PUT /currency/currencies/{}
   - PUT /currency/rates/{}/{}
+- name: inventory-service
+  domain: inventory
+  target: rust/crates/domains/inventory
+  port: 8099
+  gateway_path: /inventory
+  auth_required: true
+  engine: rust
+  records: false
+  endpoints:
+  - GET /inventory/items
+  - GET /inventory/items/{}
+  - GET /inventory/items/{}/movements
+  - GET /inventory/units
+  - POST /inventory/items
+  - POST /inventory/items/{}/movements
+  - POST /inventory/items/{}/movements/{}/take-back
+  - POST /inventory/reconcile
+  - POST /inventory/sync
+  - PUT /inventory/items/{}/packages
 - name: invoice-customers-service
   domain: invoicing
   target: rust/crates/domains/invoicing
