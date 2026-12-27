@@ -667,3 +667,89 @@ async fn an_entry_cannot_claim_money_the_book_never_kept() {
     book.post("/accounting/journal-entries", entry("USD")).await;
     assert_eq!(book.balance("1000", "debit").await, json!("106.000000"));
 }
+
+#[tokio::test]
+async fn cash_that_was_rounded_clears_the_whole_debt_and_the_cent_is_kept_apart() {
+    let book = Book::open("CAD").await;
+    let receipt = |number: &str, amount: &str, cash: &str| {
+        json!({"receipt_number": number, "entry_date": "2026-12-01", "amount": amount, "cash_received": cash,
+               "source_type": "cash_sale", "bank_account": "1000", "payment_method": "cash"})
+    };
+    let path = "/accounting/cash-receipts-journal";
+    let till = json!({"account_name": "Till", "account_number": "1000", "account_code": "till", "account_type": "cash",
+                      "opening_balance": "0"});
+    book.post("/cashbook/accounts", till).await;
+    book.post(path, receipt("R-1", "12.34", "12.35")).await;
+    assert_eq!(book.balance("4000", "credit").await, json!("12.340000"));
+    assert_eq!(book.balance("1000", "debit").await, json!("12.350000"));
+    assert_eq!(book.balance("5810", "credit").await, json!("0.010000"));
+
+    // paying out: a bill of 10.02 is paid with 10.00, which brings two cents more
+    book.post(
+        "/accounting/cash-disbursements-journal",
+        json!({"payment_number": "P-1", "entry_date": "2026-12-02", "amount": "10.02", "cash_paid": "10.00",
+               "expense_account": "6300", "bank_account": "1000", "payment_method": "cash"}),
+    )
+    .await;
+    assert_eq!(book.balance("1000", "debit").await, json!("2.350000"));
+    assert_eq!(book.balance("5810", "credit").await, json!("0.030000"));
+
+    // a wrong figure is not taken for rounding, and a card is never rounded
+    let (status, answer) = book
+        .call(Method::POST, path, receipt("R-2", "12.34", "12.30"))
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{answer}");
+    let mut card = receipt("R-3", "12.34", "12.35");
+    card["payment_method"] = json!("card");
+    let (status, answer) = book.call(Method::POST, path, card).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{answer}");
+}
+
+#[tokio::test]
+async fn cash_is_not_rounded_where_nobody_does() {
+    let book = Book::open("USD").await;
+    let till = json!({"account_name": "Till", "account_number": "1000", "account_code": "till", "account_type": "cash",
+                      "opening_balance": "0"});
+    book.post("/cashbook/accounts", till).await;
+    let (status, answer) = book
+        .call(
+            Method::POST,
+            "/accounting/cash-receipts-journal",
+            json!({"receipt_number": "R-1", "entry_date": "2026-12-01", "amount": "12.34", "cash_received": "12.35",
+                   "source_type": "cash_sale", "bank_account": "1000", "payment_method": "cash"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{answer}");
+    assert!(
+        answer["error"]
+            .as_str()
+            .is_some_and(|why| why.contains("cash is paid in for USD")),
+        "{answer}"
+    );
+}
+
+#[tokio::test]
+async fn a_till_keeps_every_place_of_its_money() {
+    let book = Book::open("KWD").await;
+    let device = json!({"device_id": "T-1", "device_name": "Till one", "name": "Till one", "device_type": "terminal", "location_id": "L-1"});
+    book.post("/pos-integration/devices", device).await;
+    let taking = json!({"transaction_id": "X-1", "device_id": "T-1", "transaction_type": "sale",
+                        "total_amount": "1.234", "payment_method": "cash"});
+    let kept = book.post("/pos-integration/transactions", taking).await;
+    assert_eq!(kept["total_amount"], json!("1.234"));
+}
+
+#[tokio::test]
+async fn a_report_in_whole_yen_is_not_divided_by_a_hundred() {
+    let book = Book::open("JPY").await;
+    let path = "/pos-integration/integrations/stripe/webhook";
+    let report = |currency: &str| {
+        json!({"id": format!("pi-{currency}"), "amount": 1500, "currency": currency,
+               "metadata": {"device_id": "T-1"}})
+    };
+    book.post(path, report("jpy")).await;
+    let all = book.get("/pos-metrics").await;
+    assert_eq!(all["total_amount_processed"], json!("1500.00"));
+    let (status, answer) = book.call(Method::POST, path, report("usd")).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{answer}");
+}

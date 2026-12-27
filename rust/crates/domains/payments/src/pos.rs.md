@@ -1,10 +1,17 @@
 # pos.rs design contract
 
-## As built, 2026-12-26
+## As built, 2026-12-27
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-The till summary and metrics send amounts as text with two decimal places, such as `"150.50"`. They were JSON numbers before.
+The tills a Book runs, and the takings they report. Amounts are sent as text, such as `"150.50"`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A taking keeps the places of the Book's money: three for Kuwaiti dinars, none for yen. Until 2026-12-27 it was always two | `a_till_keeps_every_place_of_its_money` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
+| Square and Stripe report in the smallest unit, which is a cent for a dollar and a whole yen for a yen. Until 2026-12-27 it was always divided by a hundred | `a_report_in_whole_yen_is_not_divided_by_a_hundred`, same file |
+| A report in another money than the Book's is refused | Same test |
+| Stripe counts Icelandic and Ugandan money in hundredths, and ariary whole | No test of its own yet |
 
 **Batch 071 implementation handoff reconciliation.** Retain legacy one-method POS and pending payment behavior; do not infer custody allocation, cash deposit or owner remittance from sale record. See [operation contracts](../../../../../review/BATCH-071-OPERATION-INDEX.md) and [acceptance method](../../../../../review/BATCH-071-ACCEPTANCE-METHOD.md). Existing master requirements remain intact. No runtime verification performed.
 

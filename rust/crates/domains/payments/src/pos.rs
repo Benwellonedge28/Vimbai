@@ -26,6 +26,7 @@
 
 use serde_json::{json, Value};
 
+use vimbai_books::configuration::settings;
 use vimbai_common::Money;
 use vimbai_store::read::{money_or_nothing, text};
 use vimbai_store::{BookScope, Graph, RecordKind, Records, StoreError};
@@ -232,16 +233,20 @@ pub fn pos_ingest(
         return Err(StoreError::Conflict("Transaction already received".into()));
     }
     let now = moment(payload);
+    let places = settings::places(graph, scope, &settings::book_currency(graph, scope)?)?;
+    let exact = |column: &str| {
+        money_or_nothing(payload, column).map(|amount| amount.round(places).to_fixed(places))
+    };
     Records::new(graph, TAKING).create(
         scope,
         &json!({
             "transaction_id": external,
             "device_id": text(payload, "device_id"),
             "transaction_type": text(payload, "transaction_type"),
-            // what a till took is money, kept to the cent as exact decimals however it arrived
-            "total_amount": money_or_nothing(payload, "total_amount")?.round(2).to_fixed(2),
-            "tax_amount": money_or_nothing(payload, "tax_amount")?.round(2).to_fixed(2),
-            "discount_amount": money_or_nothing(payload, "discount_amount")?.round(2).to_fixed(2),
+            // what a till took is money, kept to the places the Book's money has. Until 2026-12-27 it was always two
+            "total_amount": exact("total_amount")?,
+            "tax_amount": exact("tax_amount")?,
+            "discount_amount": exact("discount_amount")?,
             "payment_method": text(payload, "payment_method"),
             "payment_details": payload.get("payment_details").cloned().unwrap_or(Value::Null),
             "items": payload.get("items").cloned().unwrap_or_else(|| json!([])),
@@ -464,7 +469,7 @@ pub fn pos_sales_summary(
 
     let mut methods = serde_json::Map::new();
     for (name, total) in by_method {
-        methods.insert(name, json!(total.to_fixed(2)));
+        methods.insert(name, json!(total.to_every_place()));
     }
     Ok(json!({
         "device_id": device,
@@ -476,10 +481,10 @@ pub fn pos_sales_summary(
             text(payload, "group_by")
         },
         "total_transactions": rows.len(),
-        "total_sales": sales.to_fixed(2),
-        "total_refunds": refunds.to_fixed(2),
-        "total_voids": voids.to_fixed(2),
-        "net_sales": sales.minus(&refunds).minus(&voids).to_fixed(2),
+        "total_sales": sales.to_every_place(),
+        "total_refunds": refunds.to_every_place(),
+        "total_voids": voids.to_every_place(),
+        "net_sales": sales.minus(&refunds).minus(&voids).to_every_place(),
         "by_payment_method": Value::Object(methods),
         "by_type": {
             "sale": by_type[0].1,
@@ -492,7 +497,7 @@ pub fn pos_sales_summary(
 /// `POST /integrations/{pos_type}/webhook`: a taking reported by an outside system.
 ///
 /// The three transforms are kept exactly as they were, including the awkward ones: Square and Stripe state their amounts
-/// in cents and are divided by a hundred, Shopify states them in money and is not, and a CentOS-named amount that is
+/// in the smallest unit of the money, Shopify states them in money and is not, and a CentOS-named amount that is
 /// missing counts as nothing rather than refusing the report. Anything that is not one of the three named systems is read
 /// as a taking already in this platform's own shape.
 pub fn pos_webhook(
@@ -501,6 +506,32 @@ pub fn pos_webhook(
     pos_type: &str,
     payload: &Value,
 ) -> Result<Value, StoreError> {
+    let kept = settings::book_currency(graph, scope)?;
+    let named = match pos_type {
+        "square" => text(
+            payload.get("total_money").unwrap_or(&Value::Null),
+            "currency",
+        ),
+        "stripe" | "shopify" => text(payload, "currency"),
+        _ => String::new(),
+    };
+    // a taking has no currency of its own, so one in another money would be added up as the Book's
+    if !named.trim().is_empty() && !named.trim().eq_ignore_ascii_case(&kept) {
+        return Err(StoreError::Invalid(format!(
+            "This Book keeps {kept} and the report is in {}, so it was not recorded.",
+            named.trim().to_uppercase()
+        )));
+    }
+    let mut places = settings::places(graph, scope, &kept)?;
+    // Stripe states a few of them its own way
+    if pos_type == "stripe" {
+        places = match kept.as_str() {
+            "ISK" | "UGX" => 2,
+            "MGA" => 0, // the ariary is divided by five, and Stripe counts whole ones
+            _ => places,
+        };
+    }
+    let cents = |held: Option<&Value>| smallest_units(held, places);
     let reported = match pos_type {
         "square" => json!({
             "transaction_id": label(payload, "id"),
@@ -551,15 +582,17 @@ fn label(payload: &Value, key: &str) -> Value {
     }
 }
 
-/// A cents figure, either as `{"amount": 1250}` or as the number itself.
-fn cents(held: Option<&Value>) -> Result<Value, StoreError> {
+/// A figure in the smallest unit of the money, either as `{"amount": 1250}` or as the number itself: cents for a dollar, whole yen for
+/// a yen. Until 2026-12-27 it was always divided by a hundred.
+fn smallest_units(held: Option<&Value>, places: i64) -> Result<Value, StoreError> {
     let inner = match held {
         Some(Value::Object(map)) => map.get("amount").cloned().unwrap_or(json!(0)),
         Some(other) => other.clone(),
         None => json!(0),
     };
     let amount = money_or_nothing(&json!({"amount": inner}), "amount")?;
-    Ok(json!(amount.over(&Money::from_i64(100)).to_fixed(2)))
+    let units = Money::from_i64(10).pow(u32::try_from(places).unwrap_or_default());
+    Ok(json!(amount.over(&units).to_every_place()))
 }
 
 /// `GET /metrics`: what this Book's tills have taken.
@@ -581,7 +614,7 @@ pub fn pos_metrics(graph: &(impl Graph + ?Sized), scope: &BookScope) -> Result<V
         "synced": count_of("synced"),
         "pending": count_of("pending"),
         "failed": count_of("failed"),
-        "total_amount_processed": total.to_fixed(2),
+        "total_amount_processed": total.to_every_place(),
         // a socket is a transport, and this process opens none
         "connected_devices": 0,
         "registered_devices": devices.len(),

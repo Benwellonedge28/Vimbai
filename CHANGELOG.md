@@ -6,6 +6,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- A receipt or payment in cash can say what cash changed hands when the total was rounded, as in Canada to five cents. The debt is cleared in full and the
+  difference goes to a new account, "Cash Rounding Differences".
 - A cash box or till is checked by counting the notes and coins; the app works out the total and says how much more or less there is than the books say.
 - The list of currencies tells the notes and coins of seven of them, and where money that has ended, such as the Bulgarian lev, can still be exchanged.
 - The list of currencies says in which countries each one is used today and, for many, who issues it. In the app a currency is found by the name of a
@@ -20,6 +22,8 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Fixed
 
+- Till takings were always rounded to two decimals, and reports from Square and Stripe always divided by a hundred. Both now follow the Book's money, and
+  **a report in another money is refused**.
 - A petty cash fund could not be changed; every attempt was refused.
 - Spending more than was committed from an appropriation did not lower what was left. It does now, and **releasing more than is committed or returning more
   than was spent is refused**.

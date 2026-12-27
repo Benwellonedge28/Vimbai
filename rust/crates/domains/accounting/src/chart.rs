@@ -84,7 +84,7 @@ pub const CORE: [StandardAccount; 8] = [
 ///
 /// The two return accounts are here because goods coming back is ordinary trading: a sale taken back needs somewhere to
 /// go that is not Sales, and goods returned to a supplier needs somewhere that is not Cost of Sales.
-pub const BUSINESS: [StandardAccount; 24] = [
+pub const BUSINESS: [StandardAccount; 25] = [
     roled(
         "1100",
         "Accounts Receivable",
@@ -130,6 +130,14 @@ pub const BUSINESS: [StandardAccount; 24] = [
         "purchases_returns",
     ),
     roled("5800", "Exchange Loss", "expense", "debit", "exchange_loss"),
+    // where a country has no small coins a total paid in cash is rounded; what that costs or brings is kept apart
+    roled(
+        "5810",
+        "Cash Rounding Differences",
+        "expense",
+        "debit",
+        "rounding_difference",
+    ),
     // the wear on what the business keeps is a cost of trading, and it belongs to a business rather than a household
     roled(
         "6200",

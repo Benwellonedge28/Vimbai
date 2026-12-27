@@ -9,6 +9,7 @@ The accounts a new Book starts with.
 | Rule | Where it is tested |
 | --- | --- |
 | Every account of the Book is looked at before a standard one is added | Not tested in this file; the reading itself is tested in the database part |
+| A business has an account "Cash Rounding Differences" | `cash_that_was_rounded_clears_the_whole_debt_and_the_cent_is_kept_apart` in `rust/apps/api-server/tests/money_of_the_book_http.rs` |
 
 **Contract:** TRUST7-038 · **Owner lane:** Accounting · **Status:** Proposed · **Acceptance:** NotRun
 

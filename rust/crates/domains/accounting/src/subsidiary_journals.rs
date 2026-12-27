@@ -47,6 +47,7 @@ use vimbai_store::{
     SALES_RETURNS_JOURNAL, VENDOR_BILL,
 };
 
+use crate::cash_rounding::rounded_cash;
 use crate::ledger_book;
 use crate::periods;
 use crate::taxes;
@@ -216,6 +217,23 @@ pub(crate) fn post_payload(
              "description": line_note},
         ],
     })
+}
+
+/// A line for [`post_lines`]: a debit, or a credit when `amount` is below nothing.
+fn line(account: &str, amount: &Money, note: &str) -> (String, Money, Money, String) {
+    let (debit, credit) = if amount.is_negative() {
+        (Money::zero(), amount.negate())
+    } else {
+        (amount.clone(), Money::zero())
+    };
+    (account.to_owned(), debit, credit, note.to_owned())
+}
+
+/// The request with the way of payment it will be recorded with.
+fn with_method_or(payload: &Value, default: &str) -> Value {
+    let mut stated = payload.clone();
+    stated["payment_method"] = json!(or_default(payload, "payment_method", default));
+    stated
 }
 
 /// Posts an entry with one line per account it names, and returns the entry's id.
@@ -948,6 +966,8 @@ pub fn create_receipt(
     // the money and what the debt was posted at, the difference the rate made is posted to its own account instead of
     // being left inside receivables or credited to revenue as though the business had earned it.
     let foreign = !text(payload, "document_currency").trim().is_empty();
+    let with_method = with_method_or(payload, "cash");
+    let rounded = rounded_cash(graph, scope, &with_method, "cash_received", &amount)?;
     let entry_id = if foreign {
         let carried = money(payload, "carried")?;
         let mut settlement = payload.clone();
@@ -962,6 +982,26 @@ pub fn create_receipt(
             .as_str()
             .unwrap_or_default()
             .to_string()
+    } else if let Some(rounded) = &rounded {
+        let note = text(payload, "description");
+        let less = amount.minus(&rounded.cash);
+        post_lines(
+            graph,
+            scope,
+            payload,
+            format!("Cash Receipts: {receipt}"),
+            &receipt,
+            "CashReceiptsJournal",
+            &[
+                line(&cash_account, &rounded.cash, &note),
+                line(&revenue_account, &amount.negate(), &note),
+                line(
+                    &rounded.account,
+                    &less,
+                    "Rounded because it was paid in cash",
+                ),
+            ],
+        )?
     } else {
         post(
             graph,
@@ -986,6 +1026,8 @@ pub fn create_receipt(
             "customer_id": payload.get("customer_id").cloned().unwrap_or(Value::Null),
             "receipt_date": text(payload, "entry_date"),
             "amount": wire(&amount),
+            // the cash that changed hands, when it was rounded
+            "cash_received": rounded.map(|rounded| wire(&rounded.cash)),
             "payment_method": or_default(payload, "payment_method", "cash"),
             "reference_number": payload.get("reference_number").cloned().unwrap_or(Value::Null),
             "bank_account": cash_account,
@@ -1059,6 +1101,8 @@ pub fn create_disbursement(
     // what the debt was posted at, the difference the rate made is posted to its own account, on the payable side, where a
     // stronger foreign money is a loss rather than income.
     let foreign = !text(payload, "document_currency").trim().is_empty();
+    let with_method = with_method_or(payload, "check");
+    let rounded = rounded_cash(graph, scope, &with_method, "cash_paid", &amount)?;
     let entry_id = if foreign {
         let carried = money(payload, "carried")?;
         let mut settlement = payload.clone();
@@ -1075,6 +1119,26 @@ pub fn create_disbursement(
             .as_str()
             .unwrap_or_default()
             .to_string()
+    } else if let Some(rounded) = &rounded {
+        let note = text(payload, "description");
+        let more = rounded.cash.minus(&amount);
+        post_lines(
+            graph,
+            scope,
+            payload,
+            format!("Cash Disbursement: {payment}"),
+            &payment,
+            "CashDisbursementsJournal",
+            &[
+                line(&expense_account, &amount, &note),
+                line(&cash_account, &rounded.cash.negate(), &note),
+                line(
+                    &rounded.account,
+                    &more,
+                    "Rounded because it was paid in cash",
+                ),
+            ],
+        )?
     } else {
         post(
             graph,
@@ -1100,6 +1164,7 @@ pub fn create_disbursement(
             "employee_id": payload.get("employee_id").cloned().unwrap_or(Value::Null),
             "payment_date": text(payload, "entry_date"),
             "amount": wire(&amount),
+            "cash_paid": rounded.map(|rounded| wire(&rounded.cash)),
             "payment_method": or_default(payload, "payment_method", "check"),
             "reference_number": payload.get("reference_number").cloned().unwrap_or(Value::Null),
             "bank_account": cash_account,

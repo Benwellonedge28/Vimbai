@@ -3882,6 +3882,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
+ "vimbai_books",
  "vimbai_common",
  "vimbai_store",
 ]

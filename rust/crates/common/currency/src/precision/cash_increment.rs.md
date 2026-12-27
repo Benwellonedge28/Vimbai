@@ -11,7 +11,7 @@ The step a total is rounded to when it is paid in cash, place by place.
 | A place without a recorded step has none, and nothing is rounded there. A step counts from its own day | `cash_is_rounded_where_a_place_does_so_and_nowhere_else` |
 | A place has one step at a time, and a step is more than nothing | `a_place_has_one_cash_step_at_a_time` in `registry/builder.rs` |
 
-The catalogue tells the step. No part of Vimbai rounds a payment by it yet: where the difference is posted is not decided. The table covers 13 places; those of
+The catalogue tells the step, and `rust/crates/domains/accounting/src/cash_rounding.rs` checks a rounded cash payment against it. The table covers 13 places; those of
 Canada, Australia, Hungary, Finland and Belgium were checked against public sources on 2026-12-27, the others were not.
 
 <!-- Currency cash increment contract; planned design only, no implementation claimed. -->

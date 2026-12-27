@@ -34,6 +34,7 @@ pub mod bank_reconciliation;
 pub mod bookkeeping;
 pub mod cash_flow;
 pub mod cash_flow_schedule;
+mod cash_rounding;
 pub mod cashbook;
 pub mod chart;
 pub mod company_accounting;
