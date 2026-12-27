@@ -23,6 +23,8 @@ class IsoCurrency {
     this.usedIn = const [],
     this.pieces = const [],
     this.exchangedAt = const [],
+    this.otherNames = const [],
+    this.symbol = '',
   });
 
   final String code;
@@ -46,6 +48,12 @@ class IsoCurrency {
   /// Where money that has ended can still be handed in, in words.
   final List<String> exchangedAt;
 
+  /// Other names it is found by, such as "Renminbi" or "eNaira". They are never shown as its name.
+  final List<String> otherNames;
+
+  /// The sign that tells it apart, such as "US\$", or its code.
+  final String symbol;
+
   factory IsoCurrency.fromJson(Map<String, dynamic> json) => IsoCurrency(
     code: (json['code'] as String?) ?? '',
     name: (json['name'] as String?) ?? '',
@@ -55,6 +63,11 @@ class IsoCurrency {
     usedIn: _names(json['used_in']),
     pieces: _pieces(json['notes_and_coins']),
     exchangedAt: _exchanges(json['exchanged_at']),
+    otherNames: [
+      for (final list in [json['other_names'], json['digital_forms']])
+        if (list is List<dynamic>) ...list.whereType<String>(),
+    ],
+    symbol: (json['symbol'] as String?) ?? '',
   );
 
   /// "two decimal places", "no decimal places", "three decimal places".
@@ -89,17 +102,63 @@ class IsoCurrency {
       '$one, $two and ${rest.length} more',
   };
 
-  /// Whether [text] is part of the code, the name, or the name of a country that uses it.
+  /// Whether [text] is its sign, or part of the code, a name, or the name of a country that uses it.
   bool matches(String text) {
     final wanted = text.trim().toLowerCase();
     return wanted.isEmpty ||
+        symbol.toLowerCase() == wanted ||
         code.toLowerCase().contains(wanted) ||
         name.toLowerCase().contains(wanted) ||
+        otherNames.any((one) => one.toLowerCase().contains(wanted)) ||
         usedIn.any((place) => place.toLowerCase().contains(wanted));
   }
 
   /// "US Dollar (USD), money in two decimal places."
   String get reading => '$name ($code), $placesWord.';
+}
+
+/// What a money of one's own can be, in the engine's word and in plain words.
+enum OwnMoneyKind {
+  local('local', 'Used in one town or area'),
+  mutualCredit('mutual_credit', 'Credit between members'),
+  timeBased('time_based', 'Hours of work'),
+  cooperative('cooperative', 'Kept by a cooperative'),
+  private('private', 'Kept by one organisation, such as vouchers');
+
+  const OwnMoneyKind(this.word, this.inWords);
+
+  final String word;
+  final String inWords;
+}
+
+/// Money that a group of people keeps among themselves.
+class OwnMoney {
+  const OwnMoney({
+    required this.code,
+    required this.name,
+    required this.community,
+    required this.kind,
+    required this.decimalPlaces,
+    this.minutes,
+  });
+
+  final String code;
+  final String name;
+  final String community;
+  final OwnMoneyKind kind;
+  final int decimalPlaces;
+
+  /// How many minutes of work one unit stands for. Only for [OwnMoneyKind.timeBased].
+  final int? minutes;
+
+  Map<String, dynamic> toJson() => {
+    'code': code,
+    'name': name,
+    'community': community,
+    'kind': kind.word,
+    'decimal_places': decimalPlaces,
+    if (minutes != null) 'minutes': minutes,
+  };
 }
 
 /// One note or coin of a currency.
@@ -290,6 +349,21 @@ class CurrencyService {
       Uri.parse('$_base/currencies'),
       headers: _headers,
       body: jsonEncode({'code': code, if (today.isNotEmpty) 'today': today}),
+    );
+    if (answer.statusCode != 200 && answer.statusCode != 201) {
+      throw Exception(_reason(answer.body, answer.statusCode));
+    }
+  }
+
+  /// Add a money of one's own. The engine decides whether the code is free.
+  Future<void> addOwn(OwnMoney money, {String today = ''}) async {
+    final answer = await _client.post(
+      Uri.parse('$_base/currencies'),
+      headers: _headers,
+      body: jsonEncode({
+        ...money.toJson(),
+        if (today.isNotEmpty) 'today': today,
+      }),
     );
     if (answer.statusCode != 200 && answer.statusCode != 201) {
       throw Exception(_reason(answer.body, answer.statusCode));

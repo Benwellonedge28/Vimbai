@@ -7,9 +7,11 @@ use vimbai_common::temporal::CivilDate;
 use super::{snapshots::digest_of, CurrencyRegistry, RegistrySnapshotId};
 use crate::definition::CurrencyDefinition;
 use crate::denomination::Denomination;
+use crate::digital::DigitalForm;
 use crate::identity::CurrencyId;
 use crate::issuing_authorities::Issuance;
 use crate::jurisdiction::{CurrencyUsage, JurisdictionReference, UsageRole};
+use crate::localisation::{AlternativeName, CurrencySymbol, LocalisedName};
 use crate::monetary_unions::MonetaryUnion;
 use crate::precision::CashIncrement;
 use crate::redenomination::{RedemptionTerms, Redenomination};
@@ -26,6 +28,10 @@ pub struct RegistryBuilder {
     denominations: Vec<Denomination>,
     cash_increments: Vec<CashIncrement>,
     redemptions: Vec<RedemptionTerms>,
+    symbols: Vec<CurrencySymbol>,
+    localised_names: Vec<LocalisedName>,
+    alternative_names: Vec<AlternativeName>,
+    digital_forms: Vec<DigitalForm>,
 }
 
 impl RegistryBuilder {
@@ -44,6 +50,10 @@ impl RegistryBuilder {
             denominations: registry.denominations().to_vec(),
             cash_increments: registry.cash_increments().to_vec(),
             redemptions: registry.redemptions().to_vec(),
+            symbols: registry.symbols().to_vec(),
+            localised_names: registry.localised_names().to_vec(),
+            alternative_names: registry.alternative_names().to_vec(),
+            digital_forms: registry.digital_forms().to_vec(),
         }
     }
 
@@ -95,9 +105,33 @@ impl RegistryBuilder {
         self
     }
 
+    #[must_use]
+    pub fn symbol(mut self, one: CurrencySymbol) -> Self {
+        self.symbols.push(one);
+        self
+    }
+
+    #[must_use]
+    pub fn localised_name(mut self, one: LocalisedName) -> Self {
+        self.localised_names.push(one);
+        self
+    }
+
+    #[must_use]
+    pub fn alternative_name(mut self, one: AlternativeName) -> Self {
+        self.alternative_names.push(one);
+        self
+    }
+
+    #[must_use]
+    pub fn digital_form(mut self, one: DigitalForm) -> Self {
+        self.digital_forms.push(one);
+        self
+    }
+
     /// Refuses two definitions of one currency, two currencies of one namespace with the same code on the same day, a use told
     /// twice for the same day, a note, coin, cash step or exchange terms
-    /// told twice or without sense, and anything that names a currency which is not here.
+    /// told twice or without sense, one symbol for two currencies that are in use together, two names of one currency in one language, and anything that names a currency which is not here.
     pub fn build(self) -> Result<CurrencyRegistry, CurrencyError> {
         let Self {
             mut definitions,
@@ -108,6 +142,10 @@ impl RegistryBuilder {
             mut denominations,
             mut cash_increments,
             mut redemptions,
+            mut symbols,
+            mut localised_names,
+            mut alternative_names,
+            mut digital_forms,
         } = self;
         definitions.sort_by(|one, other| one.id.cmp(&other.id));
         changes.sort_by(|one, other| {
@@ -125,6 +163,15 @@ impl RegistryBuilder {
         denominations.sort_by_key(Denomination::to_string);
         cash_increments.sort_by_key(|one| (one.currency.clone(), one.place, one.period.first()));
         redemptions.sort_by_key(|one| (one.currency.clone(), one.at.clone(), one.first));
+
+        symbols.sort_by(|one, other| one.currency.cmp(&other.currency));
+        localised_names.sort_by(|one, other| {
+            (&one.currency, &one.language).cmp(&(&other.currency, &other.language))
+        });
+        alternative_names
+            .sort_by(|one, other| (&one.currency, &one.name).cmp(&(&other.currency, &other.name)));
+        digital_forms
+            .sort_by(|one, other| (&one.currency, &one.name).cmp(&(&other.currency, &other.name)));
 
         let mut by_id = BTreeMap::new();
         let mut by_code: BTreeMap<_, Vec<usize>> = BTreeMap::new();
@@ -183,6 +230,40 @@ impl RegistryBuilder {
         for one in &redemptions {
             one.check()?;
         }
+        for one in &symbols {
+            one.check()?;
+        }
+        for (at, one) in symbols.iter().enumerate() {
+            let clashes = symbols[at + 1..].iter().any(|other| {
+                let period = |id| by_id.get(id).map(|&at: &usize| definitions[at].period);
+                let together = match (period(&one.currency), period(&other.currency)) {
+                    (Some(one), Some(other)) => one.overlaps(other),
+                    _ => false,
+                };
+                one.currency == other.currency || (one.symbol == other.symbol && together)
+            });
+            if clashes {
+                let named = format!("the symbol of {}", one.currency);
+                return Err(CurrencyError::InvalidDefinition(named));
+            }
+        }
+        for one in &localised_names {
+            one.check()?;
+        }
+        for pair in localised_names.windows(2) {
+            if pair[0].currency == pair[1].currency && pair[0].language == pair[1].language {
+                return Err(CurrencyError::InvalidDefinition(format!(
+                    "the name of {} in {}",
+                    pair[0].currency, pair[0].language
+                )));
+            }
+        }
+        for one in &alternative_names {
+            one.check()?;
+        }
+        for one in &digital_forms {
+            one.check()?;
+        }
         let named = changes
             .iter()
             .flat_map(|change| [change.from(), change.to()])
@@ -191,7 +272,11 @@ impl RegistryBuilder {
             .chain(issuances.iter().map(|one| &one.currency))
             .chain(denominations.iter().map(|one| &one.currency))
             .chain(cash_increments.iter().map(|one| &one.currency))
-            .chain(redemptions.iter().map(|one| &one.currency));
+            .chain(redemptions.iter().map(|one| &one.currency))
+            .chain(symbols.iter().map(|one| &one.currency))
+            .chain(localised_names.iter().map(|one| &one.currency))
+            .chain(alternative_names.iter().map(|one| &one.currency))
+            .chain(digital_forms.iter().map(|one| &one.currency));
         for id in named {
             if !by_id.contains_key(id) {
                 return Err(CurrencyError::UnknownCurrency(id.to_string()));
@@ -206,6 +291,10 @@ impl RegistryBuilder {
             denominations,
             cash_increments,
             redemptions,
+            symbols,
+            localised_names,
+            alternative_names,
+            digital_forms,
             by_id,
             by_code,
             snapshot: RegistrySnapshotId::default(),
@@ -306,6 +395,23 @@ mod tests {
         less.issuances.pop();
         let less = less.build().expect("a register");
         assert_ne!(less.snapshot_id(), bundled().snapshot_id());
+    }
+
+    #[test]
+    fn a_symbol_stands_for_one_currency_and_a_language_has_one_name() {
+        let from = || RegistryBuilder::from_registry(bundled());
+        let mut sign = bundled().symbols()[0].clone();
+        assert!(from().symbol(sign.clone()).build().is_err(), "told twice");
+        sign.currency = CurrencyId::parse("iso4217/KWD").expect("an identity");
+        let taken = from().symbol(sign.clone()).build();
+        assert!(matches!(taken, Err(CurrencyError::InvalidDefinition(_))));
+        // the short one may be shared
+        sign.symbol = "KD".into();
+        assert!(from().symbol(sign.clone()).build().is_ok());
+        sign.symbol = "5".into();
+        assert!(from().symbol(sign).build().is_err(), "a sign is no figure");
+        let name = bundled().localised_names()[0].clone();
+        assert!(from().localised_name(name).build().is_err());
     }
 
     #[test]

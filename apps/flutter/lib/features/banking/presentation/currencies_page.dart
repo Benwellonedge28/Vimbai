@@ -8,6 +8,7 @@ import 'package:vimbai_mobile_client/core/widgets/could_not_read.dart';
 import 'package:vimbai_mobile_client/features/banking/data/currencies.dart';
 import 'package:vimbai_mobile_client/features/banking/presentation/change_book_money_page.dart';
 import 'package:vimbai_mobile_client/features/banking/presentation/currency_chooser.dart';
+import 'package:vimbai_mobile_client/features/banking/presentation/own_money_sheet.dart';
 
 class CurrenciesPage extends StatefulWidget {
   const CurrenciesPage({super.key, this.service, this.today});
@@ -71,22 +72,32 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
   }
 
   /// Asks the engine to add a currency, then reads back what the Book now keeps.
-  Future<void> _add(IsoCurrency chosen) async {
+  Future<void> _add(IsoCurrency chosen) => _send(
+    code: chosen.code,
+    name: chosen.name,
+    send: () => _service.add(chosen.code, today: _today),
+  );
+
+  Future<void> _send({
+    required String code,
+    required String name,
+    required Future<void> Function() send,
+  }) async {
     setState(() {
       _working = true;
       _said = null;
     });
     try {
-      await _service.add(chosen.code, today: _today);
+      await send();
       final book = await _service.read();
       if (!mounted) return;
       setState(() {
         _book = book;
         _working = false;
         // only what the Book says about itself confirms it
-        _said = book.holds(chosen.code)
-            ? '${chosen.name} added. Money in this Book can now be kept in it.'
-            : '${chosen.name} was sent, but the Book does not show it yet. '
+        _said = book.holds(code)
+            ? '$name added. Money in this Book can now be kept in it.'
+            : '$name was sent, but the Book does not show it yet. '
                   'Open this page again to see whether it was added.';
       });
     } catch (failure) {
@@ -111,6 +122,20 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
       builder: (context) => CurrencyChooser(offered: offered),
     );
     if (chosen != null) await _add(chosen);
+  }
+
+  Future<void> _addOwn() async {
+    final money = await showModalBottomSheet<OwnMoney>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => const OwnMoneySheet(),
+    );
+    if (money == null) return;
+    await _send(
+      code: money.code,
+      name: money.name,
+      send: () => _service.addOwn(money, today: _today),
+    );
   }
 
   @override
@@ -153,6 +178,11 @@ class _CurrenciesPageState extends State<CurrenciesPage> {
                   onPressed: _working || _catalogue.isEmpty ? null : _choose,
                   icon: const Icon(Icons.add),
                   label: const Text('Add a currency'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: _working ? null : _addOwn,
+                  child: const Text('Add a money of your own'),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton(

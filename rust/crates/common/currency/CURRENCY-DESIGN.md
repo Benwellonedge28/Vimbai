@@ -1740,11 +1740,12 @@ what its own folder needs.
 Built on 2026-12-27, with tests: `error`, `identity` (codes, number, namespace, identity of a currency and of a definition), `precision/minor_units`,
 `provenance/source_reference`, `classification`, `definition`, `redenomination` (ratio and event), `historical` (lookup and timeline), `registry`,
 `discovery/search`, `custom/custom_definition`, `standards/iso_4217`, `jurisdiction`, `monetary_unions`, `issuing_authorities`,
-`denomination`, `lifecycle`, `precision/cash_increment` and `redenomination/redemption_terms`.
+`denomination`, `lifecycle`, `precision/cash_increment`, `redenomination/redemption_terms`,
+`localisation` (without `cldr`), `digital`, `community` and `discovery`.
 
 A file whose subject is one value of a type in another file is not made; its page says where the subject is.
 
-Still to build: `community`, `compatibility`, `diagnostics`, `digital`, `integrity`, `interoperability`,
-`localisation`, `updates`, `validation`, and the files of the built folders that are not named above.
+Still to build: `compatibility`, `diagnostics`, `integrity`, `interoperability`, `localisation/cldr`,
+`updates`, `validation`, and the files of the built folders that are not named above.
 
 The other tests this design names have not been written.

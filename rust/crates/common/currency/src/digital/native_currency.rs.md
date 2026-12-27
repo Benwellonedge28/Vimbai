@@ -1,3 +1,15 @@
+# digital/native_currency.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The money of six well-known networks, with its decimal places.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A network that is not known gives nothing | `a_known_network_tells_the_places_of_its_money` |
+
 <!-- Currency native currency contract; planned design only, no implementation claimed. -->
 
 # Ownership

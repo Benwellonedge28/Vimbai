@@ -1,3 +1,17 @@
+# digital/cbdc.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Digital money of a central bank, such as the eNaira. It is the naira in another form, so it has no code, places or rate of its own.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Whoever looks for the eNaira finds the naira | `the_digital_form_of_the_naira_is_the_naira` |
+
+It holds the Sand Dollar, JAM-DEX and the eNaira. Trials are left out. The days were not checked against a source.
+
 # Ownership
 
 This file owns the cbdc contract for Currency `digital`. The planned target `src/digital/cbdc.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at source line 460.

@@ -19,6 +19,7 @@
 
 use serde_json::{json, Value};
 
+use crate::own_currency::own_money;
 use vimbai_books::configuration::settings::{places_among, standard_places};
 use vimbai_common::Money;
 use vimbai_currency::registry::bundled;
@@ -278,6 +279,15 @@ pub fn create_currency(
     // that currency actually has rather than to a guess of two
     let named = text(payload, "name");
     let stated = stated_places(payload)?;
+    if let Some(mut own) = own_money(&code, &named, stated, payload)? {
+        own["symbol"] = match text(payload, "symbol") {
+            none if none.trim().is_empty() => json!(code),
+            said => json!(said),
+        };
+        own["is_active"] = json!(true);
+        own["created_at"] = json!(text(payload, "created_at"));
+        return Records::new(graph, CURRENCY).create(scope, &own);
+    }
     let (name, places) = match bundled().money(&code) {
         Ok(known) => (
             if named.is_empty() {
@@ -301,12 +311,24 @@ pub fn create_currency(
     let body = json!({
         "code": code,
         "name": name,
-        "symbol": text(payload, "symbol"),
+        "symbol": match text(payload, "symbol") {
+            none if none.trim().is_empty() => sign_of(&code),
+            said => said,
+        },
         "decimal_places": places,
         "is_active": true,
         "created_at": text(payload, "created_at"),
     });
     Records::new(graph, CURRENCY).create(scope, &body)
+}
+
+/// The sign that tells a currency apart, or its code.
+fn sign_of(code: &str) -> String {
+    let register = bundled();
+    match register.money(code) {
+        Ok(known) => register.sign_of(known).to_owned(),
+        Err(_) => code.to_owned(),
+    }
 }
 
 /// The decimal places a request states. `None` when it says nothing about them.
@@ -384,6 +406,9 @@ pub fn catalogue(today: &str) -> Result<Value, StoreError> {
             .filter(|step| step.currency == *one.currency() && step.period.includes(today))
             .map(|step| json!({ "place": step.place.as_str(), "step": step.step.to_every_place() }))
             .collect();
+        let mut other_names: Vec<&str> = register.names_of(one).skip(1).collect();
+        other_names.sort_unstable();
+        other_names.dedup();
         rows.push(json!({
             "code": one.code.as_str(),
             "name": one.name,
@@ -396,6 +421,10 @@ pub fn catalogue(today: &str) -> Result<Value, StoreError> {
             "exchanged_at": exchanged_at,
             "notes_and_coins": notes_and_coins,
             "cash_rounding": cash_rounding,
+            "symbol": register.sign_of(one),
+            "short_symbol": register.symbol_of(one.currency()).map(|sign| &sign.narrow),
+            "other_names": other_names,
+            "digital_forms": register.digital_forms_of(one.currency()).map(|form| &form.name).collect::<Vec<_>>(),
         }));
     }
     rows.sort_by(|one, other| field(one, "code").cmp(field(other, "code")));

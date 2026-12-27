@@ -33,6 +33,10 @@ pub(in crate::registry) fn digest_of(registry: &CurrencyRegistry) -> RegistrySna
         denominations,
         cash_increments,
         redemptions,
+        symbols,
+        localised_names,
+        alternative_names,
+        digital_forms,
         by_id: _,
         by_code: _,
         snapshot: _,
@@ -46,7 +50,7 @@ pub(in crate::registry) fn digest_of(registry: &CurrencyRegistry) -> RegistrySna
     let day = |day: Option<vimbai_common::temporal::CivilDate>| {
         day.map_or_else(|| "-".to_owned(), |day| day.day_number().to_string())
     };
-    write("currency.registry@3");
+    write("currency.registry@4");
     write(&definitions.len().to_string());
     for one in definitions {
         write(&one.id.to_string());
@@ -121,6 +125,32 @@ pub(in crate::registry) fn digest_of(registry: &CurrencyRegistry) -> RegistrySna
         write(&one.at);
         write(&day(Some(one.first)));
         write(&day(one.last));
+        write(one.source.as_str());
+    }
+    for one in symbols {
+        write("symbol");
+        write(&one.currency.to_string());
+        write(&one.symbol);
+        write(&one.narrow);
+    }
+    for one in localised_names {
+        write("name");
+        write(&one.currency.to_string());
+        write(one.language.as_str());
+        write(&one.one);
+        write(&one.many);
+    }
+    for one in alternative_names {
+        write("other name");
+        write(&one.currency.to_string());
+        write(&one.name);
+    }
+    for one in digital_forms {
+        write("digital form");
+        write(&one.currency.to_string());
+        write(&one.name);
+        write(one.place.as_str());
+        write(&day(one.first));
         write(one.source.as_str());
     }
     RegistrySnapshotId(sha256(&out).hex())

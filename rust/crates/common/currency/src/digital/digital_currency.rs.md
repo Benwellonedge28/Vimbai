@@ -1,3 +1,18 @@
+# digital/digital_currency.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The kinds of digital money: the network's own, a token, a stablecoin, a wrapped currency. Its identity is made of the network and the contract, not of its code.
+
+| Rule | Where it is tested |
+| --- | --- |
+| One code on two networks is two currencies | `one_code_on_two_networks_is_two_currencies` |
+| None is ordinary money, and none stands for the dollar because it is called one | same test |
+
+Whether it counts as cash or as a financial instrument is a question for the accounting standards, not for this file.
+
 <!-- Currency digital currency contract; planned design only, no implementation claimed. -->
 
 # Ownership

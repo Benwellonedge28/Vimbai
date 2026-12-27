@@ -6,9 +6,14 @@ use std::sync::OnceLock;
 use super::{RegistryBuilder, RegistrySnapshotId};
 use crate::definition::CurrencyDefinition;
 use crate::denomination::{every_denomination, Denomination};
+use crate::digital::{every_digital_form, DigitalForm};
 use crate::identity::{AlphabeticCode, CurrencyId};
 use crate::issuing_authorities::{every_issuance, Issuance};
 use crate::jurisdiction::{areas::every_usage, CurrencyUsage};
+use crate::localisation::{
+    every_alternative_name, every_localised_name, every_symbol, AlternativeName, CurrencySymbol,
+    LocalisedName,
+};
 use crate::monetary_unions::{every_union, MonetaryUnion};
 use crate::precision::{every_cash_increment, CashIncrement};
 use crate::redenomination::{every_redemption, RedemptionTerms, Redenomination};
@@ -26,6 +31,10 @@ pub struct CurrencyRegistry {
     pub(super) denominations: Vec<Denomination>,
     pub(super) cash_increments: Vec<CashIncrement>,
     pub(super) redemptions: Vec<RedemptionTerms>,
+    pub(super) symbols: Vec<CurrencySymbol>,
+    pub(super) localised_names: Vec<LocalisedName>,
+    pub(super) alternative_names: Vec<AlternativeName>,
+    pub(super) digital_forms: Vec<DigitalForm>,
     pub(super) by_id: BTreeMap<CurrencyId, usize>,
     pub(super) by_code: BTreeMap<AlphabeticCode, Vec<usize>>,
     pub(super) snapshot: RegistrySnapshotId,
@@ -64,6 +73,22 @@ impl CurrencyRegistry {
 
     pub fn redemptions(&self) -> &[RedemptionTerms] {
         &self.redemptions
+    }
+
+    pub fn symbols(&self) -> &[CurrencySymbol] {
+        &self.symbols
+    }
+
+    pub fn localised_names(&self) -> &[LocalisedName] {
+        &self.localised_names
+    }
+
+    pub fn alternative_names(&self) -> &[AlternativeName] {
+        &self.alternative_names
+    }
+
+    pub fn digital_forms(&self) -> &[DigitalForm] {
+        &self.digital_forms
     }
 
     pub fn snapshot_id(&self) -> &RegistrySnapshotId {
@@ -109,6 +134,18 @@ fn put_together() -> Result<CurrencyRegistry, CurrencyError> {
     }
     for one in every_redemption()? {
         builder = builder.redemption(one);
+    }
+    for one in every_symbol()? {
+        builder = builder.symbol(one);
+    }
+    for one in every_localised_name()? {
+        builder = builder.localised_name(one);
+    }
+    for one in every_alternative_name()? {
+        builder = builder.alternative_name(one);
+    }
+    for one in every_digital_form()? {
+        builder = builder.digital_form(one);
     }
     builder.build()
 }

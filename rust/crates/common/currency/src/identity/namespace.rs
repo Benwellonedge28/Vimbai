@@ -14,6 +14,11 @@ impl CurrencyNamespace {
     /// Money that one Book defines for itself.
     pub const BOOK: &'static str = "book";
 
+    /// Tokens and the money of networks.
+    pub const DIGITAL: &'static str = "digital";
+    /// Money a group of people keeps among themselves.
+    pub const COMMUNITY: &'static str = "community";
+
     pub fn new(text: &str) -> Result<Self, CurrencyError> {
         vimbai_common::foundation::Name::new(text)
             .map(|name| Self(name.as_str().to_owned()))

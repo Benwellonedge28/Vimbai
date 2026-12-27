@@ -4,7 +4,7 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-Finds currencies by the beginning of the code or a part of the name.
+Finds currencies by the beginning of the code or a part of a name: the name of record, another name, one in another language, or that of a digital form.
 
 | Rule | Where it is tested |
 | --- | --- |

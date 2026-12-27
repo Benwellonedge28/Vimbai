@@ -1,3 +1,11 @@
+# digital/mod.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Declares the files of this folder. It holds no logic, and there are no wallets, keys or transfers in it.
+
 # Ownership
 
 This file owns the digital module surface contract for Currency `digital`. The planned target `src/digital/mod.rs` appears in the [pinned master](../../CURRENCY-DESIGN.md) at source line 454.

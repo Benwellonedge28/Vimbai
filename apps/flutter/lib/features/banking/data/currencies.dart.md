@@ -13,6 +13,8 @@ Reads the currencies of the Book and the catalogue of all currencies, and adds o
 | It reads and changes the money the Book keeps. The rate is sent as it was typed | `apps/flutter/test/features/banking/change_book_money_test.dart` |
 | It reads where each currency is used | `apps/flutter/test/features/banking/currencies_test.dart` |
 | It reads the notes and coins, and says where money that ended can be handed in | `apps/flutter/test/features/banking/currencies_test.dart` |
+| A currency is found by its sign, another name or its digital form | `apps/flutter/test/features/banking/currencies_test.dart` |
+| It sends a money of one's own with everything that was asked | `apps/flutter/test/features/banking/currencies_test.dart` |
 
 **Exact source:** [apps/flutter/lib/features/banking/data/currencies.dart](https://github.com/Benwellonedge28/Vimbai/blob/ddae2b599eecf9032955ce2d6fa2698e358ccd1d/apps/flutter/lib/features/banking/data/currencies.dart)
 

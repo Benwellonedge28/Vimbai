@@ -25,5 +25,6 @@
 pub mod bank_feed;
 pub mod currency;
 pub mod integration;
+mod own_currency;
 pub mod reconciliation;
 pub mod relationship;

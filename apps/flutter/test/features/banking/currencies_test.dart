@@ -15,6 +15,8 @@ const _catalogue = r'''
 {"count":3,"currencies":[
  {"code":"JPY","name":"Japanese Yen","decimal_places":0},
  {"code":"KWD","name":"Kuwaiti Dinar","decimal_places":3},
+ {"code":"NGN","name":"Nigerian Naira","decimal_places":2,"symbol":"₦","other_names":["naira nigériane"],
+  "digital_forms":["eNaira"]},
  {"code":"ZAR","name":"South African Rand","decimal_places":2,"used_in":[
   {"code":"LS","name":"Lesotho","as":"legal_tender"},{"code":"NA","name":"Namibia","as":"legal_tender"},
   {"code":"ZA","name":"South Africa","as":"official"}]},
@@ -53,7 +55,11 @@ class _Engine {
         sent.add(request);
         final path = request.url.path;
         if (path.endsWith('/currencies/catalogue')) {
-          return http.Response(_catalogue, 200);
+          return http.Response(
+            _catalogue,
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
         }
         if (request.method == 'POST' && path.endsWith('/currencies')) {
           if (addStatus != 200) {
@@ -158,6 +164,66 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('KWD · Kuwaiti Dinar'), findsNothing);
+  });
+
+  testWidgets('a currency is found by its sign or another of its names', (
+    tester,
+  ) async {
+    await _pump(tester, _Engine().service);
+    await tester.tap(find.text('Add a currency'));
+    await tester.pumpAndSettle();
+    for (final asked in ['₦', 'enaira', 'nigériane']) {
+      await tester.enterText(find.byType(TextField), asked);
+      await tester.pumpAndSettle();
+      expect(find.text('NGN · Nigerian Naira'), findsOneWidget, reason: asked);
+      expect(find.byType(ListTile), findsNWidgets(2), reason: asked);
+    }
+  });
+
+  testWidgets('a money of your own is asked for in full and sent as it is', (
+    tester,
+  ) async {
+    final engine = _Engine(keeps: false);
+    await _pump(tester, engine.service);
+    await tester.tap(find.text('Add a money of your own'));
+    await tester.pumpAndSettle();
+    // nothing is guessed, the decimal places least of all
+    await tester.ensureVisible(find.text('Add it'));
+    await tester.tap(find.text('Add it'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fill this in'), findsNWidgets(2));
+    expect(find.text('Choose one'), findsOneWidget);
+    expect(engine.sent.where((one) => one.method == 'POST'), isEmpty);
+
+    Future<void> fill(String label, String text) =>
+        tester.enterText(find.widgetWithText(TextFormField, label), text);
+    await fill('Its name', 'Village hours');
+    await fill('A short code', 'hours');
+    await fill('Who keeps it', 'Harare Traders');
+    Future<void> choose(String label, String option) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    await choose('What it is', 'Hours of work');
+    await choose('How it is divided', 'Hundredths, as in 1.25');
+    await tester.ensureVisible(find.text('Add it'));
+    await tester.tap(find.text('Add it'));
+    await tester.pumpAndSettle();
+
+    final posted = engine.sent.lastWhere((one) => one.method == 'POST');
+    expect(jsonDecode(posted.body), {
+      'code': 'HOURS',
+      'name': 'Village hours',
+      'community': 'Harare Traders',
+      'kind': 'time_based',
+      'decimal_places': 2,
+      'minutes': 60,
+      'today': '2026-11-19',
+    });
   });
 
   testWidgets('an added currency the Book does not show is not confirmed', (

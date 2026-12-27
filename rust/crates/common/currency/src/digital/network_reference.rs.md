@@ -1,3 +1,15 @@
+# digital/network_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The name of a network, such as `bitcoin`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Only letters, digits and hyphens | `an_address_is_the_same_in_capitals_where_the_network_says_so` in `digital/token_reference.rs` |
+
 <!-- Currency network reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

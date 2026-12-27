@@ -1,3 +1,15 @@
+# community/community_currency.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The kinds of community money, and its definition. The identity is made of the group and the code.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two groups may use one code and have two currencies | `two_groups_with_one_code_have_two_currencies` |
+
 <!-- Currency community currency contract; planned design only, no implementation claimed. -->
 
 # Ownership

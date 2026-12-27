@@ -4,7 +4,7 @@
 
 This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
 
-Who says that a currency exists. `iso4217`, `historical` and `book` are used today, and the list is open.
+Who says that a currency exists. `iso4217`, `historical`, `book`, `digital` and `community` are used today, and the list is open.
 
 | Rule | Where it is tested |
 | --- | --- |

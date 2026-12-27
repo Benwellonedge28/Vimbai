@@ -12,6 +12,13 @@ The proof the roadmap asks for in P16, step 1. Each test goes over HTTP to an en
 | `the_catalogue_says_which_money_has_ended` | The lev has ended and the euro replaced it |
 | `the_catalogue_says_where_money_is_used_and_who_issues_it` | The rand has three countries, a money that ended has none, and an issuer that is not on record is not made up |
 | `the_catalogue_says_what_cash_there_is_and_where_old_money_goes` | The notes and coins of the dollar, the exchange of the lev, and the cash step of Canada |
+| `cash_that_was_rounded_clears_the_whole_debt_and_the_cent_is_kept_apart` | 12.34 dollars received as 12.35 and 10.02 paid as 10.00: the ledger, and what is refused |
+| `cash_is_not_rounded_where_nobody_does` | US dollars have no cash step |
+| `a_till_keeps_every_place_of_its_money` | 1.234 dinars at a till |
+| `a_report_in_whole_yen_is_not_divided_by_a_hundred` | 1500 yen reported by Stripe, and a report in dollars that is refused |
+| `the_catalogue_tells_signs_and_other_names` | The dollar, the pound, the naira, and a dinar without a sign |
+| `a_community_may_keep_money_of_its_own` | Hours of work, six requests that are refused, and no rate until one is stated |
+| `a_token_is_known_by_its_contract_and_is_never_the_dollar` | A stablecoin has no rate to the dollar; bitcoin is known by its network |
 | `a_book_changes_its_money_and_its_entries_stay_as_they_were` | Two changes, a new entry and a correction: the journal is not touched and the trial balance is right after each |
 | `the_rate_a_law_fixed_need_not_be_typed` | A lev Book moves to the euro at 1.95583 without a rate being sent |
 | `the_settings_route_does_not_read_old_figures_as_new_money` | The settings route needs the rate too, and the change is dated |

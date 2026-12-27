@@ -1,3 +1,18 @@
+# localisation/symbol.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The signs written beside an amount. Each currency has one that tells it apart, such as `US$`, and a short one, such as `$`, that others may share.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A sign gives every currency written with it and chooses none. It is never read as a code | `a_dollar_sign_alone_does_not_say_which_dollar` |
+| Two currencies in use together never have the same telling-apart sign, and a sign holds no figure | `a_symbol_stands_for_one_currency_and_a_language_has_one_name` in `registry/builder.rs` |
+
+The table is Vimbai's own and has about seventy currencies. Unicode CLDR has not been used.
+
 <!-- Currency symbol contract; planned design only, no implementation claimed. -->
 
 # Ownership

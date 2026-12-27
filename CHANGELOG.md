@@ -6,6 +6,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- A group can keep a money of its own, such as vouchers, credit between members or hours of work. In the app: "Add a money of your own". The engine also
+  takes digital money, told apart by its network and contract. None of them is given a value in other money until the Book states a rate.
+- The list of currencies tells the sign of each, such as US$ or ZiG, and a currency is found by its sign, by names such as "Renminbi" or "eNaira", and by its
+  French or Portuguese name.
 - A receipt or payment in cash can say what cash changed hands when the total was rounded, as in Canada to five cents. The debt is cleared in full and the
   difference goes to a new account, "Cash Rounding Differences".
 - A cash box or till is checked by counting the notes and coins; the app works out the total and says how much more or less there is than the books say.

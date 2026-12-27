@@ -1,3 +1,17 @@
+# localisation/localised_name.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Names in other languages, for one and for many: "euro" and "euros". English, French and Portuguese, for about twenty currencies.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A currency has one name in a language | `a_symbol_stands_for_one_currency_and_a_language_has_one_name` in `registry/builder.rs` |
+
+The names were written from general knowledge and have not been checked by a native speaker. There are none yet in Shona or Ndebele.
+
 <!-- Currency localised name contract; planned design only, no implementation claimed. -->
 
 # Ownership

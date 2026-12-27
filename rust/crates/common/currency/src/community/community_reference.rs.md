@@ -1,3 +1,15 @@
+# community/community_reference.rs
+
+## As built, 2026-12-27
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The group that keeps the money, written as words with hyphens.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Letters with accents and other signs are refused, so that two groups never become one | `two_groups_with_one_code_have_two_currencies` in `community/community_currency.rs` |
+
 <!-- Currency community reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

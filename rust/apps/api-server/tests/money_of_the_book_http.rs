@@ -753,3 +753,109 @@ async fn a_report_in_whole_yen_is_not_divided_by_a_hundred() {
     let (status, answer) = book.call(Method::POST, path, report("usd")).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{answer}");
 }
+
+#[tokio::test]
+async fn a_community_may_keep_money_of_its_own() {
+    let book = Book::open("USD").await;
+    let hours = |code: &str, minutes: Value| {
+        json!({"code": code, "name": "Village hours", "decimal_places": 2, "kind": "time_based",
+               "community": "Harare Traders", "minutes": minutes})
+    };
+    let kept = book.post("/currencies", hours("hours", json!(60))).await;
+    assert_eq!(
+        kept["identity"],
+        json!("community/harare-traders.HOURS"),
+        "{kept}"
+    );
+    assert_eq!(kept["minutes"], json!("60"));
+    assert_eq!(kept["symbol"], json!("HOURS"));
+    // what an hour is worth in dollars is for the Book to say
+    let asked = json!({"amount": "1", "from_currency": "HOURS", "to_currency": "USD"});
+    let (status, answer) = book.call(Method::POST, "/convert", asked).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{answer}");
+    assert!(answer.to_string().contains("No exchange rate"), "{answer}");
+    for wrong in [
+        hours("ZAR", json!(60)),
+        hours("WORK", json!(0)),
+        hours("H!", json!(60)),
+        json!({"code": "WORK", "name": "Work", "decimal_places": 2, "kind": "local"}),
+        json!({"code": "WORK", "name": "Work", "decimal_places": 2, "kind": "something"}),
+        json!({"code": "WORK", "kind": "local", "community": "Harare Traders"}),
+    ] {
+        let (status, answer) = book.call(Method::POST, "/currencies", wrong.clone()).await;
+        assert_eq!(
+            status,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "{wrong}: {answer}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_token_is_known_by_its_contract_and_is_never_the_dollar() {
+    let book = Book::open("USD").await;
+    let token = json!({"code": "USDX", "name": "Dollar token", "decimal_places": 6, "kind": "stablecoin",
+                       "network": "Ethereum", "contract": "0xAB01", "follows": "USD"});
+    let kept = book.post("/currencies", token.clone()).await;
+    assert_eq!(kept["identity"], json!("digital/ethereum.0xab01"));
+    assert_eq!(kept["follows"], json!("USD"));
+    let asked = json!({"amount": "1", "from_currency": "USDX", "to_currency": "USD"});
+    let (status, answer) = book.call(Method::POST, "/convert", asked).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{answer}");
+    assert!(answer.to_string().contains("No exchange rate"), "{answer}");
+
+    // the money of a known network needs no more than its code
+    let coin = json!({"code": "BTC", "kind": "native", "network": "bitcoin"});
+    let kept = book.post("/currencies", coin).await;
+    assert_eq!(
+        (&kept["name"], &kept["decimal_places"]),
+        (&json!("Bitcoin"), &json!(8))
+    );
+    for (field, value) in [
+        ("contract", json!("")),
+        ("follows", json!("nothing")),
+        ("network", json!("")),
+    ] {
+        let mut wrong = token.clone();
+        wrong["code"] = json!("OTHER");
+        wrong[field] = value;
+        let (status, answer) = book.call(Method::POST, "/currencies", wrong).await;
+        assert_eq!(
+            status,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "{field}: {answer}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn the_catalogue_tells_signs_and_other_names() {
+    let book = Book::open("USD").await;
+    let all = book.get("/currencies/catalogue").await;
+    let find = |code: &str| {
+        let rows = all["currencies"].as_array().expect("rows");
+        rows.iter()
+            .find(|row| row["code"] == code)
+            .cloned()
+            .expect("a currency")
+    };
+    let naira = find("NGN");
+    assert_eq!(naira["digital_forms"], json!(["eNaira"]));
+    let dollar = find("USD");
+    assert_eq!(
+        (&dollar["symbol"], &dollar["short_symbol"]),
+        (&json!("US$"), &json!("$"))
+    );
+    assert!(find("GBP")["other_names"]
+        .as_array()
+        .expect("names")
+        .contains(&json!("livre sterling")));
+    let dinar = find("KWD");
+    assert_eq!(
+        (&dinar["symbol"], &dinar["short_symbol"]),
+        (&json!("KWD"), &Value::Null)
+    );
+    // a currency added without a sign gets its own
+    let gold = book.post("/currencies", json!({"code": "ZWG"})).await;
+    assert_eq!(gold["symbol"], json!("ZiG"));
+}

@@ -5,9 +5,11 @@
 //! another currency or two decimal places.
 
 pub mod classification;
+pub mod community;
 pub mod custom;
 pub mod definition;
 pub mod denomination;
+pub mod digital;
 pub mod discovery;
 mod error;
 pub mod historical;
@@ -15,6 +17,7 @@ pub mod identity;
 pub mod issuing_authorities;
 pub mod jurisdiction;
 pub mod lifecycle;
+pub mod localisation;
 pub mod monetary_unions;
 pub mod precision;
 pub mod provenance;

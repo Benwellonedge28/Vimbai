@@ -34,7 +34,7 @@ class _CurrencyChooserState extends State<CurrencyChooser> {
               child: TextField(
                 decoration: const InputDecoration(
                   labelText: 'Which currency',
-                  hintText: 'USD, dollar, or a country',
+                  hintText: 'USD, dollar, a sign, or a country',
                 ),
                 onChanged: (value) => setState(() => _asked = value),
               ),
