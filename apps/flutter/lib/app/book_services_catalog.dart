@@ -98,7 +98,8 @@ List<BookServiceEntry> servicesForTier(String tier) {
       return [
         BookServiceEntry(
           title: 'Personal finance',
-          description: 'Recurring bills and income, debts, investments and tax estimation',
+          description:
+              'Recurring bills and income, debts, investments and tax estimation',
           icon: Icons.person_outline,
           page: (context) => const PersonalFinancePage(),
         ),
@@ -192,7 +193,8 @@ List<BookServiceEntry> servicesForTier(String tier) {
       return [
         BookServiceEntry(
           title: 'Proof nothing has changed',
-          description: 'That every posted entry is still what it was when it was written',
+          description:
+              'That every posted entry is still what it was when it was written',
           icon: Icons.verified_outlined,
           page: (context) => const LedgerIntegrityPage(),
         ),
@@ -211,31 +213,36 @@ List<BookServiceEntry> servicesForTier(String tier) {
         ),
         BookServiceEntry(
           title: 'How am I doing',
-          description: 'What you have made so far, against the same days before, with what you hold and what is owed',
+          description:
+              'What you have made so far, against the same days before, with what you hold and what is owed',
           icon: Icons.trending_up,
           page: (context) => const HowAmIDoingPage(),
         ),
         BookServiceEntry(
           title: 'Books in order',
-          description: 'Whether the ledger adds up, what is still in draft, and whether suppliers agree',
+          description:
+              'Whether the ledger adds up, what is still in draft, and whether suppliers agree',
           icon: Icons.fact_check_outlined,
           page: (context) => const BooksInOrderPage(),
         ),
         BookServiceEntry(
           title: 'What you owe the taxman',
-          description: 'Tax charged on sales, tax reclaimed on purchases, and what is due',
+          description:
+              'Tax charged on sales, tax reclaimed on purchases, and what is due',
           icon: Icons.receipt_long_outlined,
           page: (context) => const WhatYouOwePage(),
         ),
         BookServiceEntry(
           title: 'The tax ledger',
-          description: 'Each tax as its own account: what it charged, what was taken back, and what has been paid over',
+          description:
+              'Each tax as its own account: what it charged, what was taken back, and what has been paid over',
           icon: Icons.account_balance_outlined,
           page: (context) => const TaxLedgerPage(),
         ),
         BookServiceEntry(
           title: 'The currencies you keep',
-          description: 'The money this Book deals in, and the decimal places each currency has',
+          description:
+              'The money this Book deals in, and the decimal places each currency has',
           icon: Icons.currency_exchange_outlined,
           page: (context) => const CurrenciesPage(),
         ),
@@ -248,7 +255,8 @@ List<BookServiceEntry> servicesForTier(String tier) {
         ),
         BookServiceEntry(
           title: 'The discounts you give',
-          description: 'Each discount, what it takes off, who it is for, and whether it is given automatically',
+          description:
+              'Each discount, what it takes off, who it is for, and whether it is given automatically',
           icon: Icons.local_offer_outlined,
           page: (context) => const DiscountsPage(),
         ),
@@ -301,7 +309,8 @@ List<BookServiceEntry> servicesForTier(String tier) {
         ),
         BookServiceEntry(
           title: 'Things you own',
-          description: 'Vehicles, machines and equipment, and what is left of what they cost',
+          description:
+              'Vehicles, machines and equipment, and what is left of what they cost',
           icon: Icons.inventory_2_outlined,
           page: (context) => const FixedAssetsPage(),
         ),
