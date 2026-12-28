@@ -3608,6 +3608,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "vimbai_jurisdiction"
+version = "0.1.0"
+dependencies = [
+ "vimbai_common",
+]
+
+[[package]]
 name = "vimbai_ledger_services"
 version = "0.1.0"
 dependencies = [
