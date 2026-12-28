@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The changes the owner's users meet: Southern Rhodesia until 18 April 1980 and Zimbabwe from then, Swaziland renamed Eswatini on 19 April 2018, the Netherlands Antilles until 10 October 2010 and the three places that followed it, and South Sudan from 9 July 2011. Rhodesia and Zimbabwe Rhodesia, as claims, are not recorded. This is the one definition; `countries/historical_country.rs` uses it.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The bundled register knows Zimbabwe and what came before it | `the_register_that_comes_with_the_program_knows_zimbabwe_and_what_came_before_it` in `registry/registry.rs` |
+
 <!-- Jurisdiction historical country contract; planned design only, no implementation claimed. -->
 
 # Ownership

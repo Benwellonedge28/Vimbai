@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`CodeScheme` (a list and its edition) and `ExternalIdentifier` (a code exactly as its list writes it).
+
+| Rule | Where it is tested |
+| --- | --- |
+| A leading zero is part of the code | `a_leading_zero_is_part_of_the_code` in `identity/external_identifier.rs` |
+
 <!-- Jurisdiction external identifier contract; planned design only, no implementation claimed. -->
 
 # Ownership

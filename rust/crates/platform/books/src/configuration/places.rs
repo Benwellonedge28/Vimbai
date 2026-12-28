@@ -117,6 +117,16 @@ fn code_of(register: &JurisdictionRegistry, place: &JurisdictionId, query: Tempo
     on_day.map_or(Value::Null, |held| json!(held.code.value()))
 }
 
+/// `from 1980-04-18`, `until 1980-04-18`, or both.
+fn in_words(period: EffectivePeriod) -> String {
+    match (period.from(), period.until()) {
+        (Some(from), Some(until)) => format!("from {from} until {until}"),
+        (Some(from), None) => format!("from {from}"),
+        (None, Some(until)) => format!("until {until}"),
+        (None, None) => "always".to_owned(),
+    }
+}
+
 /// Which place two letters meant on a day. Anything but one place is refused, with what the letters did mean.
 fn place_of_code(
     register: &JurisdictionRegistry,
@@ -136,7 +146,11 @@ fn place_of_code(
                 .iter()
                 .map(|one| {
                     let name = name_of(register, &one.place, asked);
-                    format!("{} ({})", name.as_str().unwrap_or(code.value()), one.period)
+                    format!(
+                        "{} ({})",
+                        name.as_str().unwrap_or(code.value()),
+                        in_words(one.period)
+                    )
                 })
                 .collect();
             Err(refused(&format!(

@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The two letters of ISO 3166-1 as people write them. Vimbai holds no copy of the standard.
+
 <!-- Src Standards Iso 3166 interface composition; planned design only, no implementation claimed. -->
 
 # Ownership

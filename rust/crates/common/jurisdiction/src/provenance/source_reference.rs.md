@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`SourceReference`: what a person can look up. Every place and relationship has one.
+
 <!-- Jurisdiction source reference contract; planned design only, no implementation claimed. -->
 
 # Ownership

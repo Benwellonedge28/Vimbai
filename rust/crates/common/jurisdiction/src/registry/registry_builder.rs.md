@@ -1,3 +1,15 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`RegistryBuilder::build` and `JurisdictionRegistry::with`. The same revision twice is kept once; with different contents it is refused. Two revisions known together may not speak of the same days. One list gives a code to one place at a time. A relationship must join two places of the register. A refused addition leaves the register in use as it was.
+
+| Rule | Where it is tested |
+| --- | --- |
+| J4: an addition that disagrees is refused and leaves the register as it was | `an_addition_that_disagrees_is_refused_and_leaves_the_register_as_it_was` in `registry/registry_builder.rs` |
+| The same revision twice is kept once but two different ones are refused | `the_same_revision_twice_is_kept_once_but_two_different_ones_are_refused` in `registry/registry_builder.rs` |
+| Two revisions known together may not speak of the same days | `two_revisions_known_together_may_not_speak_of_the_same_days` in `registry/registry_builder.rs` |
+
 <!-- Jurisdiction registry builder contract; planned design only, no implementation claimed. -->
 
 # Ownership

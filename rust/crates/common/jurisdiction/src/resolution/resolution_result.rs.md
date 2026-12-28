@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Resolution`: resolved, ambiguous, historical only or unknown, with the candidates. Of the outcomes of section 29.1, overlapping scopes are returned by `resolver.rs`, and conflicting claims wait for the recognition folder.
+
 <!-- Jurisdiction resolution result contract; planned design only, no implementation claimed. -->
 
 # Ownership

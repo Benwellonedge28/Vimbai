@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The crate `vimbai_jurisdiction`. It holds references to places, not conclusions: whether a law or a tax applies is for the part that owns that rule. Its first user is the places a Book is in (`rust/crates/platform/books/src/configuration/places.rs`).
+
 # Ownership
 
 This file owns **lib** for `jurisdiction/src`. Planned target `src/lib.rs` appears in the [pinned design](../JURISDICTION-DESIGN.md) at source line 444; no existing source is replaced.

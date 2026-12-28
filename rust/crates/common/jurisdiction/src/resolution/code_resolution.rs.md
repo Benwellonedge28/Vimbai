@@ -1,3 +1,15 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`resolve_code`: the place a code means on a day, as the register knew it. A list or edition the register does not hold is an error.
+
+| Rule | Where it is tested |
+| --- | --- |
+| J1: the same code in two lists is ambiguous until the list is named, and the leading zero is kept | `the_same_code_in_two_lists_is_ambiguous_until_the_list_is_named` in `resolution/code_resolution.rs` |
+| A code of a place that no longer exists is found only for its own days | `a_code_of_a_place_that_no_longer_exists_is_found_only_for_its_own_days` in `resolution/code_resolution.rs` |
+| J3: a register as known before a change does not know it | `a_register_as_known_before_a_change_does_not_know_it` in `resolution/code_resolution.rs` |
+
 <!-- Register-qualified territory codes; planned design only, no implementation claimed. -->
 
 # Ownership

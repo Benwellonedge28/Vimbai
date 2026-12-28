@@ -436,6 +436,10 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
   hours and dates that nobody entered, such as "Entity_1" and a start on 1 January. They have to come from the Book or be shown as missing.
 - **Open, for the owner:** who may sign a newer list of currencies for every installation. Until then a list is a file that whoever runs the engine puts there.
 - **Open, for the owner:** whether to ask for permission to use the official ISO 4217 list. Until then Vimbai keeps its own table.
+- **Open, for the owner:** which source of country, territory and subdivision data Vimbai uses, and its licence. Until then Jurisdiction keeps Vimbai's own
+  table of 244 places and the changes its users meet, and holds no authorities, unions or subdivisions.
+- **Known limits of the places a Book is in, 2026-12-28:** taxes do not yet say which place they are for, so a Book's taxes in force are shown beside its
+  places, not matched to them. Nothing else in the engine reads the places yet.
 - Sixteen masters still open with a "Worked for" line. Their SHA-256 is recorded by other
   files, so editing them would invalidate those records.
 - 24 of the 227 hashes in `rust/crates/calculations/DESIGN-MANIFEST.json` no longer match. It is a data file, outside a

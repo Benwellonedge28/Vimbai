@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`JurisdictionError`, with a fixed code for programs. An edition or list that is not in the register is `EditionUnavailable`, which is not the same as finding nothing; a reason not given is `MissingContext`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An edition that is not here is an error, not an empty answer | `the_same_code_in_two_lists_is_ambiguous_until_the_list_is_named` in `resolution/code_resolution.rs` |
+
 # Ownership
 
 This file owns **error** for `jurisdiction/src`. Planned target `src/error.rs` appears in the [pinned design](../JURISDICTION-DESIGN.md) at source line 445; no existing source is replaced.

@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`read_alpha2`: two letters in any case become capitals; anything else is refused.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Two letters in any case and nothing else | `two_letters_in_any_case_and_nothing_else` in `standards/iso_3166/alpha2.rs` |
+
 <!-- Jurisdiction alpha2 contract; planned design only, no implementation claimed. -->
 
 # Ownership

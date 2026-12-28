@@ -2596,6 +2596,25 @@ what its own folder needs.
 
 ### Still open
 
-- The source of country and territory data is not chosen.
+- The source of country and territory data is not chosen. Until then the crate holds Vimbai's own table of 244 places, the list Currency held, with
+  the changes the owner's users meet. The official ISO 3166 lists are not copied.
 
-No test named in this design has been run.
+### As built, 2026-12-28
+
+The crate `vimbai_jurisdiction` exists with its first part: `identity`, `temporal`, `provenance`, `definition`, `relationships`, `registry`,
+`resolution`, `context`, `countries`, `historical` and `standards/iso_3166/alpha2`. Every page in these folders says what was built and where it is
+tested. The acceptance cases J0 to J4 of [ACCEPTANCE-148.md](ACCEPTANCE-148.md) are tests in `resolution/code_resolution.rs`,
+`context/jurisdiction_context.rs`, `temporal/temporal_query.rs` and `registry/registry_builder.rs`.
+
+- The first user is the places a Book is in: `/accounting/jurisdiction` and the page "Countries you are in". A Book names a place for a reason
+  (where it is registered, where it works, where its records are kept and twelve more), with the days it holds. Two letters are read on the first day,
+  so `RH` before 18 April 1980 is Southern Rhodesia and `ZW` from then on is Zimbabwe. Asking about a day returns every place named, what holds it, what
+  came before it, and the Book's own taxes in force that day. A Book that said nothing is in no place, and nothing is guessed from its money.
+- A register is put together and checked as a whole: a place that would hold itself on any day, a code given to two places at once, or two revisions
+  that answer for the same days are refused, and the register in use stays as it was.
+- Places are held as data. Each has an identity of its own, `vimbai/zw`, that does not follow a later name or code.
+- Not built yet: authorities and their mandates, supranational unions and their members, recognition and competing claims, treaties, legal systems,
+  regimes, functional, special, maritime, aviation and extraterritorial places, subdivisions, aliases in other languages, search by name, signed
+  updates, and the pages of those folders. No authority, union or subdivision is in the register, because no source for them is chosen.
+
+The other tests this design names have not been written.

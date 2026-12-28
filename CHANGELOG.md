@@ -6,6 +6,10 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- A business can say which countries it is in and why: where it is registered, where it works, where its records are kept and twelve more reasons, in the
+  app under "Countries you are in" and at `/accounting/jurisdiction`. Each holds for the days given. Two letters mean the place they meant on the first
+  day, so a business registered in Southern Rhodesia before 18 April 1980 and in Zimbabwe after keeps both. `/accounting/jurisdictions` lists every country
+  and territory on a day by the name it had then. A business that said nothing is in no country, and none is guessed.
 - A business can say where it is, in the app under "Where your business is" and at `/accounting/time-zone`. Its day starts, its month is closed and its
   rent is posted by the clock of that place. Until now this went by universal time, so a month in New York was closed five hours early.
 - A day can be seen in ten other calendars, such as the Ethiopian and the Islamic one, at `/accounting/calendars/day` and in the app. A holiday can follow

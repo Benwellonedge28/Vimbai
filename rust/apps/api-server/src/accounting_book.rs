@@ -39,7 +39,7 @@ use common::clock::moment;
 use serde_json::{json, Value};
 use store::protected_ledger_read::LedgerResource;
 use store::read::text;
-use vimbai_books::configuration::time_zone;
+use vimbai_books::configuration::{places, time_zone};
 
 use crate::records::{answer, query_object, scope_of, GraphHandle};
 
@@ -934,6 +934,111 @@ async fn remove_from_working_days(
         Err(error) => return answer(Err(error)),
     };
     answer(working_days::remove(graph.as_ref(), &scope, &id, &today))
+}
+
+/// The day it is for the Book, and this moment as text, for the places the Book is in.
+fn book_today(
+    graph: &(impl store::Graph + ?Sized),
+    scope: &store::BookScope,
+) -> Result<(common::temporal::CivilDate, String), store::StoreError> {
+    let now = crate::moment_now()?;
+    Ok((time_zone::day_at(graph, scope, now)?, now.to_string()))
+}
+
+/// `GET /accounting/jurisdiction`: the places the Book is in on a day, what holds each, and the Book's own taxes that hold that day.
+async fn read_places(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    let answered = book_today(graph.as_ref(), &scope).and_then(|(today, _)| {
+        let mut found = places::read(graph.as_ref(), &scope, &asked, today)?;
+        let day = found["date"].clone();
+        let taxes = taxes::list_taxes(graph.as_ref(), &scope, &json!({"date": day}))?;
+        let in_force: Vec<Value> = taxes["taxes"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|tax| tax["in_force"] == json!(true))
+            .cloned()
+            .collect();
+        found["taxes_in_force"] = json!(in_force);
+        Ok(found)
+    });
+    answer(answered)
+}
+
+/// `POST /accounting/jurisdiction`: the Book is in a place for a reason, such as where it is incorporated.
+async fn state_place(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, now)| places::state(graph.as_ref(), &scope, &body, today, &now)),
+    )
+}
+
+/// `POST /accounting/jurisdiction/{id}/end`: the Book is no longer in the place from a day on.
+async fn end_place(
+    State(graph): GraphState,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    payload: Option<Json<Value>>,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let body = body_of(payload);
+    answer(
+        crate::moment_now()
+            .and_then(|now| places::end(graph.as_ref(), &scope, &id, &body, &now.to_string())),
+    )
+}
+
+/// `DELETE /accounting/jurisdiction/{id}`: a place named by mistake.
+async fn remove_place(
+    State(graph): GraphState,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    answer(
+        crate::moment_now()
+            .and_then(|now| places::take_away(graph.as_ref(), &scope, &id, &now.to_string())),
+    )
+}
+
+/// `GET /accounting/jurisdictions`: every country and territory on a day, with its letters and its name then.
+async fn list_places(
+    State(graph): GraphState,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    let scope = match scope_of(&headers) {
+        Ok(scope) => scope,
+        Err(response) => return *response,
+    };
+    let asked = query_object(query.as_deref());
+    answer(
+        book_today(graph.as_ref(), &scope)
+            .and_then(|(today, _)| places::every_place(&asked, today)),
+    )
 }
 
 /// `GET /accounting/time-zone`: the clock of the Book, with the date and time on it.
@@ -2925,6 +3030,14 @@ pub fn router(graph: GraphHandle) -> Router {
                 get(read_time_zone).post(change_time_zone),
             )
             .route(&format!("{prefix}/time-zones"), get(list_time_zones))
+            // the places a Book is in, each for a reason and with its days, and which apply on a day
+            .route(
+                &format!("{prefix}/jurisdiction"),
+                get(read_places).post(state_place),
+            )
+            .route(&format!("{prefix}/jurisdiction/:id"), delete(remove_place))
+            .route(&format!("{prefix}/jurisdiction/:id/end"), post(end_place))
+            .route(&format!("{prefix}/jurisdictions"), get(list_places))
             .route(&format!("{prefix}/calendars"), get(list_calendars))
             .route(&format!("{prefix}/calendars/day"), get(day_in_calendars))
             .route(&format!("{prefix}/working-days/day"), get(read_working_day))

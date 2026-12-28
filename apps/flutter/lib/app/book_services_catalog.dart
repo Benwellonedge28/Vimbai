@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:vimbai_mobile_client/features/other_calendars/presentation/other_calendars_page.dart';
+import 'package:vimbai_mobile_client/features/places/presentation/places_page.dart';
 import 'package:vimbai_mobile_client/features/time_zone/presentation/time_zone_page.dart';
 import 'package:vimbai_mobile_client/features/aged_payables/presentation/aged_payables_page.dart';
 import 'package:vimbai_mobile_client/features/aged_receivables/presentation/aged_receivables_page.dart';
@@ -476,6 +477,12 @@ List<BookServiceEntry> servicesForTier(String tier) {
           description: 'Your time zone: when your day starts and month ends',
           icon: Icons.public_outlined,
           page: (context) => const TimeZonePage(),
+        ),
+        BookServiceEntry(
+          title: 'Countries you are in',
+          description: 'Where you are registered, work and keep your records',
+          icon: Icons.flag_outlined,
+          page: (context) => const PlacesPage(),
         ),
         BookServiceEntry(
           title: 'A day in other calendars',

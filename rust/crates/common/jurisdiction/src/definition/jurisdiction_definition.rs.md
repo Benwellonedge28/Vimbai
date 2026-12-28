@@ -1,3 +1,15 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`JurisdictionDefinition` and `CodeAssignment`. Two names in one language, or two codes of one list, on one day are refused. A renamed place keeps its identity and its old name for old days. No tax rate, balance, entry or personal record is held.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A renamed place keeps its identity and its old name for old days | `a_renamed_place_keeps_its_identity_and_its_old_name_for_old_days` in `definition/jurisdiction_definition.rs` |
+| Two names or two codes of one list on one day are refused | `two_names_or_two_codes_of_one_list_on_one_day_are_refused` in `definition/jurisdiction_definition.rs` |
+| A business cannot make a country | `a_business_cannot_make_a_country_and_a_country_is_not_a_business_note` in `definition/jurisdiction_definition.rs` |
+
 <!-- Jurisdiction jurisdiction definition contract; planned design only, no implementation claimed. -->
 
 # Ownership

@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`JurisdictionRegistry` and `bundled`, the register that comes with the program. `in_effect` gives the revision for a day as known then; a place the register never heard of is an error.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The bundled register knows Zimbabwe and what came before it | `the_register_that_comes_with_the_program_knows_zimbabwe_and_what_came_before_it` in `registry/registry.rs` |
+
 <!-- Jurisdiction registry contract; planned design only, no implementation claimed. -->
 
 # Ownership

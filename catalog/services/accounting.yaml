@@ -16,6 +16,7 @@ services:
   endpoints:
   - DELETE /accounting/accounts/{}
   - DELETE /accounting/journal-entries/{}
+  - DELETE /accounting/jurisdiction/{}
   - DELETE /accounting/measures/{}
   - DELETE /accounting/working-days/{}
   - GET /accounting/accounts
@@ -51,6 +52,8 @@ services:
   - GET /accounting/income-statement
   - GET /accounting/journal-entries
   - GET /accounting/journal-entries/{}
+  - GET /accounting/jurisdiction
+  - GET /accounting/jurisdictions
   - GET /accounting/ledger/checkpoint-candidate
   - GET /accounting/ledger/integrity
   - GET /accounting/ledger/recovery-readiness
@@ -117,6 +120,8 @@ services:
   - POST /accounting/journal-entries/{}/reverse
   - POST /accounting/journal-reviews
   - POST /accounting/journal-reviews/{}/{}
+  - POST /accounting/jurisdiction
+  - POST /accounting/jurisdiction/{}/end
   - POST /accounting/measures
   - POST /accounting/measures/standard
   - POST /accounting/offline-device-quarantines

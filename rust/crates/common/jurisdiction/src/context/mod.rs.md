@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Where a business or a deal is, in each sense that matters.
+
 <!-- Src Context interface composition; planned design only, no implementation claimed. -->
 
 # Ownership

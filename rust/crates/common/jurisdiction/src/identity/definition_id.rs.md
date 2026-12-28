@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`JurisdictionDefinitionId`: a place and a revision counted from 1, written `vimbai/zw@1`.
+
 <!-- Jurisdiction definition id contract; planned design only, no implementation claimed. -->
 
 # Ownership
