@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:vimbai_mobile_client/core/locale/held_locales.g.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
 import 'package:vimbai_mobile_client/features/authentication/presentation/login_page.dart';
 import 'package:vimbai_mobile_client/app/home_page.dart';
 import 'package:vimbai_mobile_client/features/authentication/data/auth_service.dart';
 import 'package:vimbai_mobile_client/core/api/api_client.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   // every request tops the session up first: an access token lasts an hour, and a phone left open past that used to keep
   // sending a dead one and calling itself signed in
   final auth = AuthService();
   ApiClient.beforeRequest = auth.refreshSession;
-  runApp(const MyApp());
+  final language = await Language.load(
+    WidgetsBinding.instance.platformDispatcher.locale,
+  );
+  runApp(LanguageScope(language: language, child: const MyApp()));
 }
 
 class MyApp extends StatefulWidget {
@@ -54,9 +61,20 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    final language = LanguageScope.maybeOf(context);
     return MaterialApp(
       navigatorKey: _navigator,
       title: 'Vimbai Mobile Client',
+      // the app's own words come from its language; Material's own buttons and dates come from flutter_localizations
+      locale: language?.locale,
+      supportedLocales: [
+        for (final one in heldLocales)
+          Locale(
+            one.tag.split('-').first,
+            one.tag.contains('-') ? one.tag.split('-').last : null,
+          ),
+      ],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ThemeData(primarySwatch: Colors.blue),
       home: _isLoading
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))

@@ -5,6 +5,8 @@ import 'package:vimbai_mobile_client/features/books/data/book_context.dart';
 import 'package:vimbai_mobile_client/features/books/models/book_models.dart';
 import 'package:vimbai_mobile_client/features/books/data/book_sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vimbai_mobile_client/core/locale/language.dart';
+import 'package:vimbai_mobile_client/core/locale/language_page.dart';
 import 'package:vimbai_mobile_client/features/authentication/presentation/change_password_page.dart';
 import 'package:vimbai_mobile_client/features/authentication/presentation/two_step_settings_page.dart';
 import 'package:vimbai_mobile_client/features/authentication/presentation/login_page.dart';
@@ -359,25 +361,25 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Vimbai Home (Offline Ready)'),
+        title: Text(context.say('Vimbai')),
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
-            tooltip: 'Find in this Book',
+            tooltip: context.say('Find in this Book'),
             onPressed: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const FindPage())),
           ),
           IconButton(
             icon: const Icon(Icons.apartment),
-            tooltip: 'Your organisations',
+            tooltip: context.say('Your organisations'),
             onPressed: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const OrganisationPage())),
           ),
           IconButton(
             icon: const Icon(Icons.shield_outlined),
-            tooltip: 'Two-step sign-in',
+            tooltip: context.say('Two-step sign-in'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => TwoStepSettingsPage(authService: _authService),
@@ -386,11 +388,19 @@ class _HomePageState extends State<HomePage> {
           ),
           IconButton(
             icon: const Icon(Icons.lock_reset),
-            tooltip: 'Change password',
+            tooltip: context.say('Change password'),
             onPressed: _changePassword,
           ),
           IconButton(
+            icon: const Icon(Icons.translate),
+            tooltip: context.say('Language'),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const LanguagePage())),
+          ),
+          IconButton(
             icon: const Icon(Icons.logout),
+            tooltip: context.say('Sign out'),
             onPressed: () async {
               await _authService.logout();
               if (mounted) {
@@ -406,7 +416,7 @@ class _HomePageState extends State<HomePage> {
             onPressed: _connectivityResult == ConnectivityResult.none
                 ? null
                 : _syncOfflineData,
-            tooltip: 'Sync Offline Data',
+            tooltip: context.say('Sync Offline Data'),
           ),
         ],
       ),
@@ -415,7 +425,7 @@ class _HomePageState extends State<HomePage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _startNewBook,
         icon: const Icon(Icons.add),
-        label: const Text('Start a Book'),
+        label: Text(context.say('Start a Book')),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -438,10 +448,12 @@ class _HomePageState extends State<HomePage> {
                         : Theme.of(context).colorScheme.primaryContainer,
                     child: ListTile(
                       leading: Icon(b == null ? Icons.person : Icons.book),
-                      title: Text(b == null ? 'Personal context' : b.name),
+                      title: Text(
+                        b == null ? context.say('Personal context') : b.name,
+                      ),
                       subtitle: Text(
                         b == null
-                            ? 'tap to choose a Book context'
+                            ? context.say('tap to choose a Book context')
                             : 'your ${b.tier} Book - you are ${b.yourRole}',
                       ),
                       onTap: () {
@@ -468,18 +480,18 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       Expanded(
                         child: Text(
-                          'YOUR BOOKS',
+                          context.say('YOUR BOOKS'),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.add),
-                        tooltip: 'Start a Book',
+                        tooltip: context.say('Start a Book'),
                         onPressed: _startNewBook,
                       ),
                       PopupMenuButton<String>(
                         icon: const Icon(Icons.sort),
-                        tooltip: 'Sort books',
+                        tooltip: context.say('Sort books'),
                         onSelected: _setSortMode,
                         itemBuilder: (ctx) => _sortLabels.entries
                             .map(
@@ -504,7 +516,9 @@ class _HomePageState extends State<HomePage> {
                   TextField(
                     onChanged: (v) => setState(() => _searchQuery = v),
                     decoration: InputDecoration(
-                      hintText: 'Search books by name, folder or category',
+                      hintText: context.say(
+                        'Search books by name, folder or category',
+                      ),
                       prefixIcon: const Icon(Icons.search),
                       isDense: true,
                       border: OutlineInputBorder(
@@ -518,7 +532,7 @@ class _HomePageState extends State<HomePage> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: _searchQuery.trim().isNotEmpty
                           ? Text(
-                              'No books match your search',
+                              context.say('No books match your search'),
                               style: Theme.of(context).textTheme.bodySmall,
                             )
                           : _booksUnread
@@ -532,15 +546,15 @@ class _HomePageState extends State<HomePage> {
                                 const SizedBox(height: 4),
                                 TextButton(
                                   onPressed: _loadBooks,
-                                  child: const Text('Try again'),
+                                  child: Text(context.say('Try again')),
                                 ),
                               ],
                             )
                           : TextButton.icon(
                               onPressed: _openBooksPage,
                               icon: const Icon(Icons.add),
-                              label: const Text(
-                                'No Books yet - create your first',
+                              label: Text(
+                                context.say('No Books yet - create your first'),
                               ),
                             ),
                     )
@@ -566,12 +580,12 @@ class _HomePageState extends State<HomePage> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (invited)
-                                const Chip(label: Text('invited'))
+                                Chip(label: Text(context.say('invited')))
                               else if (active)
                                 const Icon(Icons.check_circle),
                               IconButton(
                                 icon: const Icon(Icons.more_vert),
-                                tooltip: 'Book settings',
+                                tooltip: context.say('Book settings'),
                                 onPressed: () => _openBookSettings(b),
                               ),
                             ],
@@ -583,7 +597,9 @@ class _HomePageState extends State<HomePage> {
                     }),
                   TextButton(
                     onPressed: _openBooksPage,
-                    child: const Text('Manage books, folders and members'),
+                    child: Text(
+                      context.say('Manage books, folders and members'),
+                    ),
                   ),
                 ],
               ),
@@ -604,12 +620,14 @@ class _HomePageState extends State<HomePage> {
                         padding: const EdgeInsets.all(12),
                         child: Column(
                           children: [
-                            const Text(
-                              'Start or select a Book to see its services.',
+                            Text(
+                              context.say(
+                                'Start or select a Book to see its services.',
+                              ),
                             ),
                             TextButton(
                               onPressed: _openBooksPage,
-                              child: const Text('Open Books'),
+                              child: Text(context.say('Open Books')),
                             ),
                           ],
                         ),
@@ -621,7 +639,7 @@ class _HomePageState extends State<HomePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'SERVICES FOR YOUR ${kTierLabels[b.tier] ?? b.tier.toUpperCase()}',
+                        '${context.say('Services for this Book')}: ${context.say(kTierLabels[b.tier] ?? b.tier)}',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 4),
@@ -635,8 +653,8 @@ class _HomePageState extends State<HomePage> {
                           margin: const EdgeInsets.symmetric(vertical: 4),
                           child: ListTile(
                             leading: Icon(e.icon),
-                            title: Text(e.title),
-                            subtitle: Text(e.description),
+                            title: Text(context.say(e.title)),
+                            subtitle: Text(context.say(e.description)),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => Navigator.of(
                               context,
@@ -653,8 +671,8 @@ class _HomePageState extends State<HomePage> {
               // ------------------------------------------------------
               // General tools - available in every Book
               // ------------------------------------------------------
-              const Text(
-                'General tools:',
+              Text(
+                context.say('General tools:'),
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
