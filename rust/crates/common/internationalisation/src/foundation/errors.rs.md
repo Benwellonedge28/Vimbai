@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`InternationalisationError`, each with a fixed code. A language not held is `UnknownLocale`, never a quiet default; text that reads two ways is `Ambiguous` with each reading; a value a message needs and was not given is `MissingArgument`.
+
 <!-- Internationalisation errors contract; planned design only, no implementation claimed. -->
 
 # Ownership

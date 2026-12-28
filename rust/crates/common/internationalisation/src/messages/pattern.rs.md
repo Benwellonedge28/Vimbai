@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`Argument` (text, number, amount with its currency) and `placeholders`: the places in a pattern written `{name}`. A pattern that cannot be read is refused, never shown half done.
+
 <!-- Internationalisation pattern contract; planned design only, no implementation claimed. -->
 
 # Ownership

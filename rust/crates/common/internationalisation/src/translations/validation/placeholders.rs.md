@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built as files: the app's own words are in `apps/flutter/lib/core/locale/words/`, and messages in `messages/`.
+
 # Ownership
 
 This file owns **placeholders** for `internationalisation/translations/validation`. Planned target `src/translations/validation/placeholders.rs` appears in the [pinned design](../../../INTERNATIONALISATION-DESIGN.md) at source line 1574; no existing source is replaced.

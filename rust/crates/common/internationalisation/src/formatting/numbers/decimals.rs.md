@@ -1,3 +1,15 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`format_number` with `Places`: every digit, at least so many places (zeros added, trailing zeros left off, nothing else), or rounded for show half away from zero with `dropped` set. The figure itself never changes.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A tiny number is written and read back unchanged in every language | `a_tiny_number_is_written_and_read_back_unchanged_in_every_language` in `tests/financial_presentation/exact_decimals.rs` |
+| A number rounded for show is marked shortened and left as it was | `a_number_rounded_for_show_is_marked_shortened_and_left_as_it_was` in `tests/financial_presentation/display_precision.rs` |
+| Trailing zeros past the places are left off and nothing else is | `trailing_zeros_past_the_places_are_left_off_and_nothing_else_is` in `tests/financial_presentation/display_precision.rs` |
+
 <!-- Internationalisation decimals contract; planned design only, no implementation claimed. -->
 
 # Ownership

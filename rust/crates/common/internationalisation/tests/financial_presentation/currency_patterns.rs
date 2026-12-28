@@ -29,7 +29,17 @@ fn an_amount_carries_its_code_where_the_language_puts_it_and_a_symbol_alone_is_n
             .text,
         "KWD\u{A0}2,125"
     );
-    assert_eq!(format_amount(&figure("-5"), "USD", 2, &symbols("en")).expect("written").text, "-USD\u{A0}5.00");
-    assert_eq!(format_amount(&figure("-5"), "EUR", 2, &symbols("fr")).expect("written").text, "-5,00\u{A0}EUR");
+    assert_eq!(
+        format_amount(&figure("-5"), "USD", 2, &symbols("en"))
+            .expect("written")
+            .text,
+        "-USD\u{A0}5.00"
+    );
+    assert_eq!(
+        format_amount(&figure("-5"), "EUR", 2, &symbols("fr"))
+            .expect("written")
+            .text,
+        "-5,00\u{A0}EUR"
+    );
     assert!(format_amount(&amount, "$", 2, &symbols("en")).is_err());
 }

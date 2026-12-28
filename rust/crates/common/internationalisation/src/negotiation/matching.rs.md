@@ -1,3 +1,15 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`negotiate`: the first language asked for that is held, or its shorter form, or the fallback the caller names, with a trace of every step. With no fallback named nothing is chosen, and the system's own language is never used.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A language asked for and held is used before any default | `a_language_asked_for_and_held_is_used_before_any_default` in `tests/conformance/locale_resolution.rs` |
+| A region not held falls to its language and says so | `a_region_not_held_falls_to_its_language_and_says_so` in `tests/conformance/locale_resolution.rs` |
+| Nothing held uses the named fallback with a trace, and with none named nothing is chosen | `nothing_held_uses_the_named_fallback_with_a_trace_and_with_none_named_nothing_is_chosen` in `tests/conformance/locale_resolution.rs` |
+
 <!-- Internationalisation matching contract; planned design only, no implementation claimed. -->
 
 # Ownership

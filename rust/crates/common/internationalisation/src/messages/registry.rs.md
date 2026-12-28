@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`MessageCatalogue`: each message in the first language, and translations with exactly the same places, so no language can drop or invent a value.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A translation that drops or invents a place is refused | `a_translation_that_drops_or_invents_a_place_is_refused` in `tests/interoperability/message_catalogues.rs` |
+
 <!-- Internationalisation registry contract; planned design only, no implementation claimed. -->
 
 # Ownership

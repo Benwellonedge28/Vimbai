@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`dart_table` writes the app's table of languages from the register, and `expected_cases` writes amounts in every language as the engine writes them. The app's tests read that file and must write the same, so the app and the engine cannot drift apart.
+
+| Rule | Where it is tested |
+| --- | --- |
+| The app holds the engine's languages and is tested against the engine's own writing | `the_app_holds_the_engines_languages_and_is_tested_against_the_engines_own_writing` in `tests/interoperability/flutter_conformance.rs` |
+
 <!-- Internationalisation snapshot contract; planned design only, no implementation claimed. -->
 
 # Ownership

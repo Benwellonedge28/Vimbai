@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`group`: the whole digits with the language's separator, in its group sizes, from the right, and none below its fewest digits.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A forty digit amount is written whole, in groups of 3 then 2 | `a_forty_digit_amount_is_written_whole` in `tests/financial_presentation/large_amounts.rs` |
+
 <!-- Internationalisation grouping contract; planned design only, no implementation claimed. -->
 
 # Ownership

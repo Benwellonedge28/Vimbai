@@ -1,3 +1,14 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`render`: the message in the language asked or its nearest fallback, saying which; amounts in the language's writing. A value the message needs and was not given stops it: an amount is never shown as nothing or zero.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A message is written in the language asked with the amount in its writing | `a_message_is_written_in_the_language_asked_with_the_amount_in_its_writing` in `tests/interoperability/message_catalogues.rs` |
+| A missing amount stops the message rather than showing zero | `a_missing_amount_stops_the_message_rather_than_showing_zero` in `tests/interoperability/message_catalogues.rs` |
+
 <!-- Internationalisation resolution contract; planned design only, no implementation claimed. -->
 
 # Ownership

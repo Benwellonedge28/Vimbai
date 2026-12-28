@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The crate root. Languages are data in a register; numbers and amounts are written from exact text with every digit; a number is read back strictly; messages are words with typed values. No floating point, clock, file, network or system language is read.
+
 <!-- Internationalisation crate root; planned design only, no implementation claimed. -->
 
 # Ownership

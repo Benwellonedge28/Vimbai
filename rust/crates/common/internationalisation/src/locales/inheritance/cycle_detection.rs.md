@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`find_cycle`: a loop of fallbacks, named in order.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A loop is refused | `a_language_that_falls_back_to_itself_through_others_is_refused` in `locales/registry.rs` |
+
 <!-- Internationalisation cycle detection contract; planned design only, no implementation claimed. -->
 
 # Ownership

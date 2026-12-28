@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: no CLDR data is bundled; the four languages held are Vimbai's own table until the source is chosen.
+
 # Ownership
 
 This file owns **compatibility** for `internationalisation/reference_data`. Planned target `src/reference_data/compatibility.rs` appears in the [pinned design](../../INTERNATIONALISATION-DESIGN.md) at source line 1765; no existing source is replaced.

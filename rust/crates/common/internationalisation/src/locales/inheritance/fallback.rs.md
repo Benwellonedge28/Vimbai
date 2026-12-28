@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`chain`: a language and its fallbacks, nearest first.
+
 <!-- Fallback in internationalisation; planned design only, no implementation claimed. -->
 
 # Ownership

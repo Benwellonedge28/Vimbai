@@ -1,3 +1,21 @@
+## As built, 2026-12-28
+
+`tests/suite.rs` runs the files below, with what they share in `tests/common/`. The rest of the table under this section is not built.
+
+| File | What it shows |
+| --- | --- |
+| `conformance/language_tags.rs` | Tags are read in their usual case; bad tags are refused |
+| `conformance/locale_resolution.rs` | The language chosen and every step are reported; with no fallback named, nothing is chosen (I1) |
+| `financial_presentation/exact_decimals.rs` | 0.0000001 is written and read back unchanged in every language |
+| `financial_presentation/large_amounts.rs` | 123456789012345678901.550001 and a forty-digit amount keep every digit and read back the same (I3) |
+| `financial_presentation/display_precision.rs` | 1.234567 shown as 1.23 is marked shortened and left as it was |
+| `financial_presentation/ambiguous_amounts.rs` | `1,234` without a language is refused with both readings; anything left over is refused (I3) |
+| `financial_presentation/monetary_roundtrip.rs` | `1,234.50` in English and `1.234,50` in Portuguese are one amount |
+| `financial_presentation/negative_amounts.rs` | A minus reads back as the same negative amount |
+| `financial_presentation/currency_patterns.rs` | The code stands where the language puts it; `$` alone is no currency |
+| `interoperability/message_catalogues.rs` | A missing amount stops a message; a translation must keep every place (I4) |
+| `interoperability/flutter_conformance.rs` | The engine writes the app's table of languages and the cases the app is tested against |
+
 # tests/suite.rs and the test files it runs
 
 Design only. None of these Rust files exists. One page covers them because they share one program and one rule for expected results. The list

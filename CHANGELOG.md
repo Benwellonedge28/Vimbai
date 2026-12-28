@@ -6,6 +6,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- The app can be used in French, Portuguese or Spanish as well as English, chosen under "Language". Until a person chooses, the phone's own language is
+  used when the app has it. The home page and every service a Book offers are translated; the words inside each page follow. Amounts are written the way
+  the language writes them, such as `1 234 567,50 USD` in French, and every digit is kept.
 - A business can group its chart of accounts its own way, such as Current assets under Assets, in the app under "Groups of accounts" and at
   `/accounting/account-groups`. Each group holds from a day, so a rename or a move leaves earlier reports as they were. An account is in one group
   at a time, no group can sit under itself, and each group's total counts every account in it or under it once. Accounts in no group are listed apart.

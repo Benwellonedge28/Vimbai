@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built as files: the app's own words are in `apps/flutter/lib/core/locale/words/`, and messages in `messages/`.
+
 <!-- Src Translations Validation interface composition; planned design only, no implementation claimed. -->
 
 # Ownership

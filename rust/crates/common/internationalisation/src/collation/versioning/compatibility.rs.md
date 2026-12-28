@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: sorting by language waits for the Unicode choice; no financial order depends on it.
+
 # Ownership
 
 This file owns **compatibility** for `internationalisation/collation/versioning`. Planned target `src/collation/versioning/compatibility.rs` appears in the [pinned design](../../../INTERNATIONALISATION-DESIGN.md) at source line 1075; no existing source is replaced.
