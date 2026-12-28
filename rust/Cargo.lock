@@ -3504,6 +3504,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "vimbai_classification"
+version = "0.1.0"
+dependencies = [
+ "vimbai_common",
+]
+
+[[package]]
 name = "vimbai_common"
 version = "0.1.0"
 dependencies = [

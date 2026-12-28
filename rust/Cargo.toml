@@ -8,6 +8,7 @@ members = [
     "crates/common/units",
     "crates/common/calendar",
     "crates/common/jurisdiction",
+    "crates/common/classification",
     "apps/api-server",
     "apps/local-runtime",
     "apps/worker",
