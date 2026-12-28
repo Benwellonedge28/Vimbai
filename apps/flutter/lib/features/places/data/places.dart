@@ -108,10 +108,8 @@ class PlaceChoice {
   final String code;
   final String name;
 
-  factory PlaceChoice.fromJson(Map<String, dynamic> json) => PlaceChoice(
-    code: json['code'] as String,
-    name: json['name'] as String,
-  );
+  factory PlaceChoice.fromJson(Map<String, dynamic> json) =>
+      PlaceChoice(code: json['code'] as String, name: json['name'] as String);
 }
 
 /// Every country and territory there is today, and the reasons a business can give.

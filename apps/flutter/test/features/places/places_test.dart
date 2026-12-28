@@ -58,13 +58,15 @@ void main() {
       );
     });
     await tester.pumpWidget(
-      MaterialApp(home: PlacesPage(service: PlacesService(client: client))),
+      MaterialApp(
+        home: PlacesPage(service: PlacesService(client: client)),
+      ),
     );
     await tester.pumpAndSettle();
   }
 
   Future<void> addZimbabwe(WidgetTester tester) async {
-    await tester.tap(find.text('Why you name it'));
+    await tester.tap(find.byType(DropdownButton<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Where it is registered').last);
     await tester.pumpAndSettle();

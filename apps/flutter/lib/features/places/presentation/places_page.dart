@@ -123,9 +123,7 @@ class _PlacesPageState extends State<PlacesPage> {
                     ),
                 if (held != null && held.taxesInForce.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text(
-                    'Your taxes today: ${held.taxesInForce.join(', ')}',
-                  ),
+                  Text('Your taxes today: ${held.taxesInForce.join(', ')}'),
                 ],
                 const Divider(height: 32),
                 Text('Add a country', style: theme.textTheme.titleSmall),
