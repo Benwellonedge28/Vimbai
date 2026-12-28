@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built as files: each scheme carries its source in `schemes/scheme.rs`, and a Book's rows say who said it and when.
+
 <!-- Classification source history contract; planned design only, no implementation claimed. -->
 
 # Ownership

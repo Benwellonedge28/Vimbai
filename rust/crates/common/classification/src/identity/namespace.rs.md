@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`NamespaceId`. `book` is the namespace of a Book's own schemes, which never change a published one.
+
 <!-- Classification namespace contract; planned design only, no implementation claimed. -->
 
 # Ownership

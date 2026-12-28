@@ -2615,6 +2615,30 @@ right, under `src/`, and is not a file to create. The first file listed holds th
 
 ### Still open
 
-- Many schemes are sold under licence (GICS, ICB and others). Each needs permission before its codes are shipped.
+- Many schemes are sold under licence (GICS, ICB and others). Each needs permission before its codes are shipped. No published scheme
+  is bundled until the owner says which may be, and from which source.
 
-No test named in this design has been run.
+### As built, 2026-12-28
+
+The crate `vimbai_classification` exists with `identity`, `codes`, `schemes`, `concepts`, `relationships`, `registry`, `traversal`,
+`assignments`, `classification`, `aggregation`, `mappings` and `crosswalks`. Every page of the crate says what was built and where it is
+tested, where its subject lives, or why it was not built. The acceptance cases of [CLASSIFICATION-ACCEPTANCE-172.md](CLASSIFICATION-ACCEPTANCE-172.md)
+are tests:
+
+| Case | Test |
+| --- | --- |
+| L01, a code in two schemes is not answered by one of them silently | `a_code_in_two_schemes_is_not_answered_by_one_of_them_silently` in `src/registry/tests.rs` |
+| L02, one source mapped to two targets without weights stays unresolved and is not counted twice | `one_source_mapped_to_two_targets_without_weights_stays_unresolved_and_is_counted_in_neither` in `src/crosswalks/crosswalk.rs` |
+| L03, a renamed category keeps its old label in the old edition | `a_renamed_category_keeps_its_old_label_in_the_old_edition` in `src/registry/tests.rs`, and for a Book, `a_rename_from_a_day_leaves_earlier_days_as_they_were` in `rust/crates/domains/accounting/src/chart/hierarchy/tests.rs`; another Book sees none of the groups in `rust/apps/api-server/tests/account_groups_http.rs` |
+| L04, a category of an unchecked scheme is not relied on | `a_category_of_an_unchecked_scheme_is_not_relied_on` in `src/registry/tests.rs` |
+
+- The first user is the groups of a Book's chart of accounts, in `rust/crates/domains/accounting/src/chart/hierarchy/`: a Book makes its own
+  groups, such as Current assets under Assets, each from a day, and puts each account in one group at a time. Each day's groups are an
+  edition of the Book's own scheme `book/account-groups`, checked whole, so a loop or a repeated code is refused on every day it would hold.
+  Totals on a day come from the trial balance, and each account counts once in each group above it. Over HTTP at
+  `/accounting/account-groups`, and in the app as "Groups of accounts".
+- A code is text and keeps its zeros. An edition is a label its publisher gave and is never invented. Suggestions are kept apart and never
+  reported as settled.
+- Not built, because nothing in Vimbai uses them yet or they wait for a published scheme: the published and national schemes, rules,
+  search by words, other formats, updates, dimensions, signed lists and diagnostics as files. Weights in mappings plan; they never move money,
+  and no amount is split here.

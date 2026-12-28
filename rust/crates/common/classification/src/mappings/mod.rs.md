@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+Links from a category of one scheme to categories of another: `ConceptMapping`, `MappingRelation` and `Share`. They are followed in `crosswalks/`.
+
 <!-- Src Mappings interface composition; planned design only, no implementation claimed. -->
 
 # Ownership

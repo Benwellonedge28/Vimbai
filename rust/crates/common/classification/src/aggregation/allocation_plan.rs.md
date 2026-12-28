@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. What it would hold is `project` in `crosswalks/crosswalk.rs`, which gives each target its share; no amount is split here.
+
 <!-- Classification allocation plan contract; planned design only, no implementation claimed. -->
 
 # Ownership

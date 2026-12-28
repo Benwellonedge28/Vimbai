@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`find_cycle`: an iterative search that names a loop of broader links when there is one.
+
+| Rule | Where it is tested |
+| --- | --- |
+| Nothing is broader than itself | `a_tree_has_one_broader_category_a_flat_scheme_none_and_nothing_is_broader_than_itself` in `registry/tests.rs` |
+
 <!-- Classification cycle detection contract; planned design only, no implementation claimed. -->
 
 # Ownership

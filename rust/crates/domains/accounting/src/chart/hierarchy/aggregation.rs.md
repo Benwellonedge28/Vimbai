@@ -1,3 +1,14 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`totals`: each group on a day with its own accounts and the debits, credits and net of every account in it or under it, from the trial balance on that day. An account is counted once in each group above it. Accounts in no group are listed apart, never put in one. A figure that cannot be read is an error, never a zero.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A group counts its own accounts and those of the groups under it once each | `a_group_counts_its_own_accounts_and_those_of_the_groups_under_it_once_each` in `tests.rs` |
+| A Book without groups says so and lists every account apart | `a_book_without_groups_says_so_and_lists_every_account_apart` in `tests.rs` |
+
 <!-- Accounting aggregation contract; planned design only, no implementation claimed. -->
 
 # Ownership

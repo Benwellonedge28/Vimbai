@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The crate root. Classification holds schemes, their editions, categories, the links between categories, the places of subjects in categories and the plans that add them up. It has no floating point, no clock, no thread and no network; the caller gives the day and a `WorkBudget`.
+
 # Ownership
 
 This file owns the lib contract for Classification `src`. The planned target `src/lib.rs` appears in the [pinned master](../CLASSIFICATION-DESIGN.md) at source line 383.

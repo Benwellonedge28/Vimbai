@@ -440,6 +440,11 @@ ledger-services (709). All of ledger-core's are named; the earlier figure of 502
   table of 244 places and the changes its users meet, and holds no authorities, unions or subdivisions.
 - **Known limits of the places a Book is in, 2026-12-28:** taxes do not yet say which place they are for, so a Book's taxes in force are shown beside its
   places, not matched to them. Nothing else in the engine reads the places yet.
+- **Open, for the owner:** which published classification schemes Vimbai may ship, such as ISIC or NACE, and from which source. Many are sold under
+  licence, so none is bundled until the owner says so.
+- **Known limits of a Book's groups of accounts, 2026-12-28:** the balance sheet and the profit and loss statement do not read the groups yet; they are
+  read at `/accounting/account-groups`. A group's total is debits less credits, whatever kind of account it holds. A group cannot yet be changed from the app,
+  only made, filled and removed; a rename or a move is at `/accounting/account-groups/change`.
 - Sixteen masters still open with a "Worked for" line. Their SHA-256 is recorded by other
   files, so editing them would invalidate those records.
 - 24 of the 227 hashes in `rust/crates/calculations/DESIGN-MANIFEST.json` no longer match. It is a data file, outside a

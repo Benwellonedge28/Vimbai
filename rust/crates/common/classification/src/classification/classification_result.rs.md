@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`classify` and `ClassificationResult`: resolved, several (none chosen), only suggested, or unclassified, each said as itself.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A suggestion is never taken as settled and unclassified is said | `a_suggestion_is_never_taken_as_settled_and_unclassified_is_said` in `registry/tests.rs` |
+
 <!-- Classification classification result contract; planned design only, no implementation claimed. -->
 
 # Ownership

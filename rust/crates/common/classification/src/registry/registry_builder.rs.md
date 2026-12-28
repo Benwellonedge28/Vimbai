@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`EditionBuilder::build` checks an edition as a whole: one code per category, at most one broader category in a tree, none in a flat scheme, no category broader than itself through others, and links only between categories it holds.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A tree has one broader category, a flat scheme none, and nothing is broader than itself | `a_tree_has_one_broader_category_a_flat_scheme_none_and_nothing_is_broader_than_itself` in `registry/tests.rs` |
+
 <!-- Classification registry builder contract; planned design only, no implementation claimed. -->
 
 # Ownership

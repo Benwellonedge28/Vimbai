@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`ConceptId`: the lasting identity of a category inside its scheme, apart from its code, which may change.
+
 <!-- Classification concept id contract; planned design only, no implementation claimed. -->
 
 # Ownership

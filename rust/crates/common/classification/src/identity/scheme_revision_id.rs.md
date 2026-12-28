@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`SchemeRevisionId`, written `scheme@edition`. An edition is a label its publisher gave, kept as written; Vimbai does not invent edition numbers.
+
 <!-- Classification scheme revision id contract; planned design only, no implementation claimed. -->
 
 # Ownership

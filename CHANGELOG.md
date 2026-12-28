@@ -6,6 +6,9 @@ Notable changes, newest first. Format follows Keep a Changelog; versions follow 
 
 ### Added
 
+- A business can group its chart of accounts its own way, such as Current assets under Assets, in the app under "Groups of accounts" and at
+  `/accounting/account-groups`. Each group holds from a day, so a rename or a move leaves earlier reports as they were. An account is in one group
+  at a time, no group can sit under itself, and each group's total counts every account in it or under it once. Accounts in no group are listed apart.
 - A business can say which countries it is in and why: where it is registered, where it works, where its records are kept and twelve more reasons, in the
   app under "Countries you are in" and at `/accounting/jurisdiction`. Each holds for the days given. Two letters mean the place they meant on the first
   day, so a business registered in Southern Rhodesia before 18 April 1980 and in Zimbabwe after keeps both. `/accounting/jurisdictions` lists every country

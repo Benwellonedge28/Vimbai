@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built as files: a Book's own scheme is an edition in the `book` namespace; its first user is the groups of accounts.
+
 # Ownership
 
 This file owns the validation contract for Classification `custom`. The planned target `src/custom/validation.rs` appears in the [pinned master](../../CLASSIFICATION-DESIGN.md) at source line 726.

@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built yet: rules that place subjects in categories wait for a first user.
+
 # Ownership
 
 This file owns the validation contract for Classification `rules`. The planned target `src/rules/validation.rs` appears in the [pinned master](../../CLASSIFICATION-DESIGN.md) at source line 606.

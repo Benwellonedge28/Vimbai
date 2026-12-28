@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`rollup_plan`: for each category, the subjects in it or under it, each once, the subjects placed straight in it, and the subjects placed in more than one category. It plans; the caller adds the amounts. Its first user is the groups of a Book's accounts in `rust/crates/domains/accounting/src/chart/hierarchy/`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A subject reached by two ways is in a category once, and one in two places is named | `a_subject_reached_by_two_ways_is_in_a_category_once_and_one_in_two_places_is_named` in `aggregation/rollup_plan.rs` |
+
 <!-- Classification rollup plan contract; planned design only, no implementation claimed. -->
 
 # Ownership
