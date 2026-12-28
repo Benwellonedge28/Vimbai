@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`AuthorityKind`: the sixteen kinds of work of section 22. One authority may do several.
+
 # Ownership
 
 This file owns **authority kind** for `jurisdiction/authorities`. Planned target `src/authorities/authority_kind.rs` appears in the [pinned design](../../JURISDICTION-DESIGN.md) at source line 552; no existing source is replaced.

@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. An area for one purpose is a place of the kind `Functional`, held with `RelationshipKind::AppliesWithin`; none is listed because no source is chosen. Taxation and customs in P23 are its first users.
+
 # Ownership
 
 This file owns **special tax area** for `jurisdiction/functional/taxation`. Planned target `src/functional/taxation/special_tax_area.rs` appears in the [pinned design](../../../JURISDICTION-DESIGN.md) at source line 693; no existing source is replaced.

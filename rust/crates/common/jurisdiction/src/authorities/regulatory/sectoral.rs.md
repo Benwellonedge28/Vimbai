@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. A regulator of one sector is an `AuthorityDefinition` with the work it does; a kind for each sector is added when a part of Vimbai needs one.
+
 # Ownership
 
 This file owns **sectoral** for `jurisdiction/authorities/regulatory`. Planned target `src/authorities/regulatory/sectoral.rs` appears in the [pinned design](../../../JURISDICTION-DESIGN.md) at source line 577; no existing source is replaced.

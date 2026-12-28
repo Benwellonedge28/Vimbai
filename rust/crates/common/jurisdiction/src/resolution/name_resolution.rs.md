@@ -1,3 +1,13 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`find_by_name`: places whose name on the day is the words given, and those whose name holds them, apart. Its user is `/accounting/jurisdictions?name=`.
+
+| Rule | Where it is tested |
+| --- | --- |
+| A name means the place that had it on the day | `a_name_means_the_place_that_had_it_on_the_day` in `resolution/name_resolution.rs` |
+
 <!-- Jurisdiction name resolution contract; planned design only, no implementation claimed. -->
 
 # Ownership

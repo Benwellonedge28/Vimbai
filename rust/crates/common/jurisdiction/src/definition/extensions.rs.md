@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built: no part of Vimbai adds its own fields to a place.
+
 <!-- Jurisdiction extensions contract; planned design only, no implementation claimed. -->
 
 # Ownership

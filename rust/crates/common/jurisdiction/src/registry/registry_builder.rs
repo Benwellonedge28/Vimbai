@@ -5,8 +5,10 @@ use std::collections::BTreeMap;
 use vimbai_common::validation::{WorkBudget, WorkCost};
 
 use super::{snapshots::digest_of, JurisdictionRegistry};
+use crate::authorities::{AuthorityDefinition, AuthoritySuccession};
 use crate::definition::JurisdictionDefinition;
-use crate::identity::{CodeScheme, JurisdictionId};
+use crate::identity::{AuthorityId, CodeScheme, JurisdictionId};
+use crate::recognition::RecognitionClaim;
 use crate::relationships::{check_graph, Relationship, RelationshipKind};
 use crate::JurisdictionError;
 
@@ -15,6 +17,9 @@ pub struct RegistryBuilder {
     edition: String,
     definitions: Vec<JurisdictionDefinition>,
     relationships: Vec<Relationship>,
+    authorities: Vec<AuthorityDefinition>,
+    successions: Vec<AuthoritySuccession>,
+    claims: Vec<RecognitionClaim>,
 }
 
 impl RegistryBuilder {
@@ -38,12 +43,33 @@ impl RegistryBuilder {
         self
     }
 
+    #[must_use]
+    pub fn authority(mut self, authority: AuthorityDefinition) -> Self {
+        self.authorities.push(authority);
+        self
+    }
+
+    #[must_use]
+    pub fn succession(mut self, succession: AuthoritySuccession) -> Self {
+        self.successions.push(succession);
+        self
+    }
+
+    #[must_use]
+    pub fn claim(mut self, claim: RecognitionClaim) -> Self {
+        self.claims.push(claim);
+        self
+    }
+
     /// Checks everything together. A register that fails is not made, so whoever held the last one still holds it unchanged.
     pub fn build(self, budget: &mut WorkBudget) -> Result<JurisdictionRegistry, JurisdictionError> {
         let Self {
             edition,
             mut definitions,
             mut relationships,
+            mut authorities,
+            mut successions,
+            mut claims,
         } = self;
         if edition.is_empty() || edition.len() > 64 || edition.chars().any(char::is_control) {
             return Err(JurisdictionError::unreadable(
@@ -81,16 +107,115 @@ impl RegistryBuilder {
             }
         }
         check_graph(&relationships, budget)?;
-        let snapshot = digest_of(&edition, &definitions, &relationships);
+        check_authorities(
+            &mut authorities,
+            &mut successions,
+            &by_place,
+            &definitions,
+            budget,
+        )?;
+        claims.sort();
+        claims.dedup();
+        for one in &claims {
+            for end in [one.claimant(), one.subject()] {
+                if !by_place.contains_key(end) {
+                    return Err(JurisdictionError::Unknown(end.to_string()));
+                }
+            }
+        }
+        let snapshot = digest_of(
+            &edition,
+            &definitions,
+            &relationships,
+            &authorities,
+            &successions,
+            &claims,
+        );
         Ok(JurisdictionRegistry {
             edition,
             definitions,
             relationships,
+            authorities,
+            successions,
+            claims,
             by_place,
             by_code,
             snapshot,
         })
     }
+}
+
+/// Each authority works for a place of the register on days the place existed; two records of one authority known together speak of
+/// different days; a succession joins two authorities of the register and nobody takes over from itself through others.
+fn check_authorities(
+    authorities: &mut Vec<AuthorityDefinition>,
+    successions: &mut Vec<AuthoritySuccession>,
+    by_place: &BTreeMap<JurisdictionId, Vec<usize>>,
+    definitions: &[JurisdictionDefinition],
+    budget: &mut WorkBudget,
+) -> Result<(), JurisdictionError> {
+    authorities
+        .sort_by(|one, other| (one.id(), one.existence()).cmp(&(other.id(), other.existence())));
+    authorities.dedup();
+    for (at, one) in authorities.iter().enumerate() {
+        budget.charge(WorkCost::work(1))?;
+        let revisions = by_place
+            .get(one.place())
+            .ok_or_else(|| JurisdictionError::Unknown(one.place().to_string()))?;
+        if !revisions
+            .iter()
+            .any(|&revision| definitions[revision].existence().overlaps(one.existence()))
+        {
+            return Err(JurisdictionError::Definition(format!(
+                "{} works for {} on days when that place did not exist",
+                one.id(),
+                one.place()
+            )));
+        }
+        for other in &authorities[at + 1..] {
+            budget.charge(WorkCost::work(1))?;
+            let together = one
+                .known_period()
+                .as_period()
+                .overlaps(other.known_period().as_period());
+            if other.id() == one.id() && together && one.existence().overlaps(other.existence()) {
+                return Err(JurisdictionError::Conflict(format!(
+                    "{} is written down twice for the same days",
+                    one.id()
+                )));
+            }
+        }
+    }
+    successions.sort();
+    successions.dedup();
+    let known: Vec<&AuthorityId> = authorities.iter().map(AuthorityDefinition::id).collect();
+    let mut earlier: BTreeMap<&AuthorityId, Vec<&AuthorityId>> = BTreeMap::new();
+    for one in successions.iter() {
+        for end in [&one.later, &one.earlier] {
+            if !known.contains(&end) {
+                return Err(JurisdictionError::Unknown(end.to_string()));
+            }
+        }
+        earlier.entry(&one.later).or_default().push(&one.earlier);
+    }
+    for &start in earlier.keys() {
+        let mut seen = vec![start];
+        let mut next: Vec<&AuthorityId> = earlier.get(start).cloned().unwrap_or_default();
+        while let Some(one) = next.pop() {
+            budget.charge(WorkCost::work(1))?;
+            if one == start {
+                return Err(JurisdictionError::Cycle(vec![
+                    start.to_string(),
+                    one.to_string(),
+                ]));
+            }
+            if !seen.contains(&one) {
+                seen.push(one);
+                next.extend(earlier.get(one).cloned().unwrap_or_default());
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The same revision given twice is kept once. The same revision with something different in it is refused.
@@ -338,5 +463,93 @@ mod tests {
             .place(corrected)
             .build(&mut budget())
             .is_ok());
+    }
+
+    #[test]
+    fn authorities_work_for_places_of_the_register_on_their_days_and_none_takes_over_from_itself() {
+        use crate::authorities::{AuthorityDefinition, AuthorityKind, AuthoritySuccession};
+        use crate::definition::JurisdictionName;
+        use crate::temporal::TemporalQuery;
+        let source = || SourceReference::new("a test").expect("a source");
+        let since = |text: &str| EffectivePeriod::new(Some(day(text)), None).expect("a period");
+        let until = |text: &str| EffectivePeriod::new(None, Some(day(text))).expect("a period");
+        let body = |key: &str, code: &str, period: EffectivePeriod| {
+            AuthorityDefinition::new(
+                crate::identity::AuthorityId::read(&format!("test/{key}")).expect("an identity"),
+                place_of_code(code).expect("a place"),
+                &[AuthorityKind::Revenue],
+                period,
+                source(),
+            )
+            .and_then(|one| one.named(JurisdictionName::new("en", key, period)?))
+            .expect("an authority")
+        };
+        let follows = |later: &str, earlier: &str| {
+            AuthoritySuccession::new(
+                crate::identity::AuthorityId::read(&format!("test/{later}")).expect("an identity"),
+                crate::identity::AuthorityId::read(&format!("test/{earlier}"))
+                    .expect("an identity"),
+                since("2001-01-01"),
+                source(),
+            )
+            .expect("a succession")
+        };
+        let register = RegistryBuilder::new("test")
+            .place(region("free-zone", "QZ"))
+            .authority(body("old-tax-office", "ZW", until("2001-01-01")))
+            .authority(body("revenue-authority", "ZW", since("2001-01-01")))
+            .succession(follows("revenue-authority", "old-tax-office"))
+            .build(&mut budget());
+        assert!(
+            matches!(register, Err(JurisdictionError::Unknown(_))),
+            "Zimbabwe is not in this register"
+        );
+
+        let mut builder = RegistryBuilder::new("test");
+        for one in crate::countries::every_country().expect("places") {
+            builder = builder.place(one);
+        }
+        let register = builder
+            .authority(body("old-tax-office", "ZW", until("2001-01-01")))
+            .authority(body("revenue-authority", "ZW", since("2001-01-01")))
+            .succession(follows("revenue-authority", "old-tax-office"))
+            .build(&mut budget())
+            .expect("a register");
+        let zimbabwe = place_of_code("ZW").expect("a place");
+        let on = |text: &str| TemporalQuery::on(day(text));
+        let names = |text: &str| -> Vec<String> {
+            register
+                .authorities_of(&zimbabwe, Some(AuthorityKind::Revenue), on(text))
+                .iter()
+                .map(|one| one.id().to_string())
+                .collect()
+        };
+        assert_eq!(names("1995-01-01"), ["test/old-tax-office"]);
+        assert_eq!(names("2026-12-28"), ["test/revenue-authority"]);
+        assert!(register
+            .authorities_of(&zimbabwe, Some(AuthorityKind::Court), on("2026-12-28"))
+            .is_empty());
+
+        let before_the_country = body("colonial-office", "ZW", until("1970-01-01"));
+        assert!(register.with("test-2", [], [], &mut budget()).is_ok());
+        let mut again = RegistryBuilder::new("test");
+        for one in register.definitions() {
+            again = again.place(one.clone());
+        }
+        assert!(
+            again
+                .clone()
+                .authority(before_the_country)
+                .build(&mut budget())
+                .is_err(),
+            "Zimbabwe did not exist in 1969"
+        );
+        let both_ways = again
+            .authority(body("a", "ZW", EffectivePeriod::ALWAYS))
+            .authority(body("b", "ZA", EffectivePeriod::ALWAYS))
+            .succession(follows("a", "b"))
+            .succession(follows("b", "a"))
+            .build(&mut budget());
+        assert!(matches!(both_ways, Err(JurisdictionError::Cycle(_))));
     }
 }

@@ -6,8 +6,10 @@ use std::sync::OnceLock;
 use vimbai_common::validation::{WorkBudget, WorkCost};
 
 use super::{RegistryBuilder, RegistrySnapshotId};
+use crate::authorities::{AuthorityDefinition, AuthorityKind, AuthoritySuccession};
 use crate::definition::JurisdictionDefinition;
-use crate::identity::JurisdictionId;
+use crate::identity::{AuthorityId, JurisdictionId};
+use crate::recognition::{claims_about, RecognitionClaim};
 use crate::relationships::Relationship;
 use crate::temporal::TemporalQuery;
 use crate::JurisdictionError;
@@ -18,6 +20,9 @@ pub struct JurisdictionRegistry {
     pub(super) edition: String,
     pub(super) definitions: Vec<JurisdictionDefinition>,
     pub(super) relationships: Vec<Relationship>,
+    pub(super) authorities: Vec<AuthorityDefinition>,
+    pub(super) successions: Vec<AuthoritySuccession>,
+    pub(super) claims: Vec<RecognitionClaim>,
     pub(super) by_place: BTreeMap<JurisdictionId, Vec<usize>>,
     pub(super) by_code: BTreeMap<String, Vec<(usize, usize)>>,
     pub(super) snapshot: RegistrySnapshotId,
@@ -39,6 +44,61 @@ impl JurisdictionRegistry {
 
     pub fn relationships(&self) -> &[Relationship] {
         &self.relationships
+    }
+
+    /// Every revision of every authority, in the order of their identities.
+    pub fn authorities(&self) -> &[AuthorityDefinition] {
+        &self.authorities
+    }
+
+    pub fn successions(&self) -> &[AuthoritySuccession] {
+        &self.successions
+    }
+
+    pub fn claims(&self) -> &[RecognitionClaim] {
+        &self.claims
+    }
+
+    /// The authorities of a place on the day, as known then, that do this work when one is named.
+    pub fn authorities_of(
+        &self,
+        place: &JurisdictionId,
+        kind: Option<AuthorityKind>,
+        query: TemporalQuery,
+    ) -> Vec<&AuthorityDefinition> {
+        self.authorities
+            .iter()
+            .filter(|one| one.place() == place && query.sees(one.existence(), one.known_period()))
+            .filter(|one| kind.is_none_or(|kind| one.does(kind)))
+            .collect()
+    }
+
+    /// The authority with this identity on the day, as known then.
+    pub fn authority(
+        &self,
+        id: &AuthorityId,
+        query: TemporalQuery,
+    ) -> Result<Option<&AuthorityDefinition>, JurisdictionError> {
+        let all: Vec<&AuthorityDefinition> = self
+            .authorities
+            .iter()
+            .filter(|one| one.id() == id)
+            .collect();
+        if all.is_empty() {
+            return Err(JurisdictionError::Unknown(id.to_string()));
+        }
+        Ok(all
+            .into_iter()
+            .find(|one| query.sees(one.existence(), one.known_period())))
+    }
+
+    /// Every position taken on a place on the day, side by side.
+    pub fn claims_about(
+        &self,
+        place: &JurisdictionId,
+        query: TemporalQuery,
+    ) -> Vec<&RecognitionClaim> {
+        claims_about(&self.claims, place, query)
     }
 
     /// Every place, each once.

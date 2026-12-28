@@ -2613,8 +2613,15 @@ tested. The acceptance cases J0 to J4 of [ACCEPTANCE-148.md](ACCEPTANCE-148.md) 
 - A register is put together and checked as a whole: a place that would hold itself on any day, a code given to two places at once, or two revisions
   that answer for the same days are refused, and the register in use stays as it was.
 - Places are held as data. Each has an identity of its own, `vimbai/zw`, that does not follow a later name or code.
-- Not built yet: authorities and their mandates, supranational unions and their members, recognition and competing claims, treaties, legal systems,
-  regimes, functional, special, maritime, aviation and extraterritorial places, subdivisions, aliases in other languages, search by name, signed
-  updates, and the pages of those folders. No authority, union or subdivision is in the register, because no source for them is chosen.
+- The second part is `authorities` (what a body does, where, under which law, and which took over from which), `recognition` (positions on a
+  place, kept side by side and never settled), `custom/registration.rs` (a business's own places, such as a sales region, beside the public ones
+  and never changing them) and `resolution/name_resolution.rs` (places by their name on a day, used by `/accounting/jurisdictions?name=`). The
+  places a Book is in list the authorities and claims of each.
+- Every page of this crate now says what was built and where it is tested, where its subject lives, or why it was not built.
+- Not built, because nothing in Vimbai needs them yet or their data has no chosen source: subdivisions, unions and their members, special and
+  functional areas, legal systems, regimes, treaties, maritime, aviation, extraterritorial and customary places, boundaries, names in other
+  languages, three-letter and numeric codes, lists in files, signed updates and diagnostics. No authority, union, claim or subdivision is in the
+  register that comes with the program.
+- A business's own places are built and wait for their user: no Book screen adds one yet.
 
 The other tests this design names have not been written.

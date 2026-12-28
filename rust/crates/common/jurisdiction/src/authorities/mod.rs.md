@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+The authorities folder: `AuthorityDefinition`, `AuthorityKind` and `AuthoritySuccession`. The register holds them beside places, and the places a Book is in list the authorities of each place and of what holds it.
+
 <!-- Src Authorities interface composition; planned design only, no implementation claimed. -->
 
 # Ownership

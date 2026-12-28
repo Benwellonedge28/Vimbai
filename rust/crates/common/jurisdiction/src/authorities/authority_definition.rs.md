@@ -1,3 +1,14 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+`AuthorityDefinition`: identity, the place it works for, what it does, the days it existed, its names and the laws that give it its powers (`under`). A place a business keeps for itself has no public authority.
+
+| Rule | Where it is tested |
+| --- | --- |
+| An authority says what it does, and a business's own place has none | `an_authority_says_what_it_does_and_a_business_place_has_none` in `authorities/authority_definition.rs` |
+| An authority works for a place of the register on days the place existed | `authorities_work_for_places_of_the_register_on_their_days_and_none_takes_over_from_itself` in `registry/registry_builder.rs` |
+
 <!-- Jurisdiction authority definition contract; planned design only, no implementation claimed. -->
 
 # Ownership

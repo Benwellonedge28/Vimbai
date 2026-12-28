@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is `latest_known` in `registry/registry.rs` and `Resolution::HistoricalOnly`.
+
 <!-- Jurisdiction historical lookup contract; planned design only, no implementation claimed. -->
 
 # Ownership

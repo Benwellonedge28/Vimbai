@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page: it would hold nothing of its own. It is `AuthorityKind`.
+
 # Ownership
 
 This file owns **authorities / regulatory public surface** for `jurisdiction/authorities/regulatory`. Planned target `src/authorities/regulatory/mod.rs` appears in the [pinned design](../../../JURISDICTION-DESIGN.md) at source line 567; no existing source is replaced.

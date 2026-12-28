@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built: the sort of a place is `JurisdictionKind`, and no other classification of places is needed yet.
+
 <!-- Jurisdiction classification contract; planned design only, no implementation claimed. -->
 
 # Ownership

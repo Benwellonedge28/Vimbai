@@ -7,12 +7,15 @@
 
 mod error;
 
+pub mod authorities;
 pub mod context;
 pub mod countries;
+pub mod custom;
 pub mod definition;
 pub mod historical;
 pub mod identity;
 pub mod provenance;
+pub mod recognition;
 pub mod registry;
 pub mod relationships;
 pub mod resolution;

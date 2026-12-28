@@ -2,9 +2,11 @@
 
 use vimbai_common::validation::WorkBudget;
 
+use crate::authorities::AuthorityDefinition;
 use crate::context::{ContextEntry, ContextKind, JurisdictionContext};
 use crate::definition::JurisdictionDefinition;
 use crate::identity::JurisdictionId;
+use crate::recognition::RecognitionClaim;
 use crate::registry::JurisdictionRegistry;
 use crate::relationships::{holders, overlapping, Holding, Relationship};
 use crate::temporal::TemporalQuery;
@@ -20,6 +22,10 @@ pub struct PlaceOnDay<'a> {
     pub last_known: Option<&'a JurisdictionDefinition>,
     pub holders: Vec<Holding<'a>>,
     pub overlaps: Vec<(&'a JurisdictionId, &'a Relationship)>,
+    /// The authorities of the place and of every place that holds it, on that day, nearest first.
+    pub authorities: Vec<&'a AuthorityDefinition>,
+    /// Every position taken on the place that day, side by side and never settled.
+    pub claims: Vec<&'a RecognitionClaim>,
 }
 
 /// For each reason asked, every place named for it on the day, with everything that holds it. None is chosen over another: a business
@@ -54,10 +60,16 @@ pub fn applicable<'a>(
             ),
             None => (Vec::new(), Vec::new()),
         };
+        let mut authorities = register.authorities_of(&entry.place, None, query);
+        for holding in &held_by {
+            authorities.extend(register.authorities_of(holding.holder, None, query));
+        }
         answer.push(PlaceOnDay {
             entry,
             definition,
             last_known,
+            claims: register.claims_about(&entry.place, query),
+            authorities,
             holders: held_by,
             overlaps,
         });

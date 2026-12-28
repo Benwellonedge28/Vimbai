@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Not built: signed lists of places wait for the owner's decision on who signs reference data, the same question as for currencies.
+
 # Ownership
 
 This file owns **signature envelope** for `jurisdiction/integrity`. Planned target `src/integrity/signature_envelope.rs` appears in the [pinned design](../../JURISDICTION-DESIGN.md) at source line 1023; no existing source is replaced.

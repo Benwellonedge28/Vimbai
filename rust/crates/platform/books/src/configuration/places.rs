@@ -13,7 +13,9 @@ use vimbai_jurisdiction::context::{ContextEntry, ContextKind, JurisdictionContex
 use vimbai_jurisdiction::identity::{CodeScheme, JurisdictionId};
 use vimbai_jurisdiction::registry::{bundled, JurisdictionRegistry};
 use vimbai_jurisdiction::relationships::predecessors;
-use vimbai_jurisdiction::resolution::{applicable, resolve_code, CodeQuery, Resolution};
+use vimbai_jurisdiction::resolution::{
+    applicable, find_by_name, resolve_code, CodeQuery, Resolution,
+};
 use vimbai_jurisdiction::standards::iso_3166::read_alpha2;
 use vimbai_jurisdiction::temporal::{EffectivePeriod, TemporalQuery};
 use vimbai_jurisdiction::JurisdictionError;
@@ -376,6 +378,18 @@ pub fn read(
                 "held_by": holders_json(register, one, asked),
                 "overlaps": overlaps,
                 "came_after": came_after,
+                "authorities": one.authorities.iter().map(|body| json!({
+                    "authority": body.id().to_string(),
+                    "name": body.name_on(asked.day(), "en"),
+                    "of": body.place().to_string(),
+                    "work": body.kinds().iter().map(|kind| kind.name()).collect::<Vec<_>>(),
+                    "source": body.source().as_str(),
+                })).collect::<Vec<_>>(),
+                "claims": one.claims.iter().map(|claim| json!({
+                    "claimant": claim.claimant().to_string(),
+                    "position": claim.position().name(),
+                    "source": claim.source().as_str(),
+                })).collect::<Vec<_>>(),
                 "source": one.definition.or(one.last_known).map(|definition| definition.source().as_str()),
             })
         })
@@ -401,12 +415,20 @@ pub fn read(
 }
 
 /// Every place there is on a day, with its letters and its name that day.
+/// With `name`, only the places called that, or whose name holds it, on that day.
 pub fn every_place(query: &Value, today: CivilDate) -> Result<Value, StoreError> {
     let day = day_of(query, "date")?.unwrap_or(today);
     let asked = TemporalQuery::on(day);
     let register = bundled();
+    let wanted = text(query, "name");
+    let chosen: Vec<&JurisdictionId> = if wanted.trim().is_empty() {
+        register.places().collect()
+    } else {
+        let found = find_by_name(register, &wanted, asked);
+        found.exact.into_iter().chain(found.partial).collect()
+    };
     let mut places = Vec::new();
-    for place in register.places() {
+    for place in chosen {
         let Some(definition) = register.in_effect(place, asked).map_err(mistake)? else {
             continue;
         };
@@ -641,5 +663,12 @@ mod tests {
         assert!(has(&then, "Southern Rhodesia") && !has(&then, "Zimbabwe"));
         assert!(has(&now, "Zimbabwe") && !has(&now, "Southern Rhodesia"));
         assert!(has(&now, "Eswatini") && has(&then, "Swaziland"));
+        let found = every_place(&json!({"name": "guinea"}), day("2026-12-28")).expect("places");
+        assert_eq!(
+            found["places"].as_array().expect("places").len(),
+            4,
+            "{found}"
+        );
+        assert!(has(&found, "Guinea") && !has(&found, "Zimbabwe"));
     }
 }

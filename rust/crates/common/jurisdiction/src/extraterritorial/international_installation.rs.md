@@ -1,3 +1,9 @@
+## As built, 2026-12-28
+
+This section describes the current code. Everything below it is the earlier design; where it says no Rust file exists, it is out of date.
+
+There is no Rust file for this page. Nothing in Vimbai needs embassies, international installations or space registrations yet, and no source for them is chosen.
+
 # Ownership
 
 This file owns **international installation** for `jurisdiction/extraterritorial`. Planned target `src/extraterritorial/international_installation.rs` appears in the [pinned design](../../JURISDICTION-DESIGN.md) at source line 679; no existing source is replaced.
